@@ -37,7 +37,10 @@ export type MatchVerdict =
   | 'observed'
   | 'pending'
   | 'aborted';
-export type SessionVerdict = Exclude<MatchVerdict, 'aborted'> | 'cancelled';
+export type SessionVerdict =
+  | Exclude<MatchVerdict, 'aborted'>
+  | 'cancelled'
+  | 'stopped';
 type Score = readonly [Competitor, Competitor];
 type Contest = {
   title: JSX.Element;
@@ -52,6 +55,8 @@ type Contest = {
       verdict: SessionVerdict;
       review: JSX.Element;
       standings: JSX.Element;
+      /** Where a next game stands; its room is kept, so its words may change. */
+      offer?: string | undefined;
     }
 );
 
@@ -64,6 +69,7 @@ const outcomes = {
   pending: 'neutral',
   aborted: 'neutral',
   cancelled: 'neutral',
+  stopped: 'neutral',
 } as const;
 
 function resultPolicy(
@@ -86,6 +92,8 @@ function useVerdictLabel() {
         return t`Draw`;
       case 'cancelled':
         return t`Cancelled`;
+      case 'stopped':
+        return t`Ended early`;
       case 'aborted':
         return t`Aborted`;
       case 'observed':
@@ -100,6 +108,7 @@ export type Rank = Omit<GameStandingRow, 'ordinal'>;
 export function Standings(props: {
   results: readonly Rank[];
   scoreLabel?: string | null | undefined;
+  unfinished?: boolean | undefined;
   testId?: string;
 }) {
   const { t } = useLingui();
@@ -110,7 +119,11 @@ export function Standings(props: {
     return all.map((row) => ({
       ...row,
       name: row.you ? t`You` : row.name,
-      ordinal: tied ? t`Tied` : undefined,
+      ordinal: tied
+        ? props.unfinished && row.score === null
+          ? '–'
+          : t`Tied`
+        : undefined,
     }));
   });
   return (
@@ -118,6 +131,7 @@ export function Standings(props: {
       <GameStandings
         aria-label={t`Standings`}
         scoreLabel={props.scoreLabel}
+        unfinished={props.unfinished}
         rows={rows()}
       />
     </Section>
@@ -132,6 +146,7 @@ export function Outcome(props: Contest): JSX.Element {
     props.activity === 'session' ? props.review : undefined;
   const standings = () =>
     props.activity === 'session' ? props.standings : undefined;
+  const offer = () => (props.activity === 'session' ? props.offer : undefined);
   const change = () => (props.activity === 'match' ? props.rating : undefined);
   const plan = createMemo(() => resultPolicy(props.activity, props.verdict));
   return (
@@ -153,6 +168,18 @@ export function Outcome(props: Contest): JSX.Element {
         )}
       </Show>
       {standings()}
+      <Show when={offer()}>
+        {(words) => (
+          <p
+            class={`text textBody text-text-secondary ${styles['offer']}`}
+            aria-live="polite"
+            data-result-offer=""
+            data-testid="game-session-rematch-status"
+          >
+            {words()}
+          </p>
+        )}
+      </Show>
       <Show when={props.activity === 'match' && (props.players ?? change())}>
         <div class={styles['rating']} aria-live="polite">
           {change()}

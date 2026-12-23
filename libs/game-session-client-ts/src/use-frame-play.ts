@@ -37,6 +37,7 @@ import type {
 import { useRefusalText } from './game-session-error';
 import { frameViewerHeld, usePersonName } from './game-session-status';
 import { createServerTimedValue } from './server-time';
+import { inTournament } from './tournament-award';
 import type { GameSessionReview } from './use-game-session-review';
 import type {
   GameSessionFrameModel,
@@ -203,11 +204,18 @@ export function useFrameNext(
   model: GameSessionScreenModel
 ): Accessor<FrameNext> {
   const rules = useTurnGames();
-  return createMemo(() => {
+  const by = usePersonName(() => model.aftermath.rematch()?.by ?? '');
+  return createMemo((): FrameNext => {
     const game = model.current();
+    const rematch = model.aftermath.rematch();
     return {
       plays: model.mySide() !== null || model.canCreate(),
       canCreate: model.canCreate(),
+      rematch:
+        rematch === null || rematch.state === 'none'
+          ? null
+          : { ...rematch, state: rematch.state, by: by() },
+      standings: inTournament(game) ? model.openStandings : undefined,
       reviewable:
         game !== null &&
         game.moves.length > 0 &&

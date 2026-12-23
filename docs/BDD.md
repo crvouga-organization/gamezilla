@@ -30,7 +30,7 @@ The linked glossary owns the local meanings. Its `from` entries identify the voc
 |[Puzzles](../specs/puzzles/ubiquitous-language.yml)|puzzle, author, draft|billing, chess, games, profile, runtime, spaces|
 |[Quoridor](../specs/quoridor/ubiquitous-language.yml)|Quoridor, Classic Quoridor, Four-Player King of the Hill|games, puzzles, runtime, spaces|
 |[Room](../specs/room/ubiquitous-language.yml)|room, everyone, present|kernel|
-|[App](../specs/runtime/ubiquitous-language.yml)|recovery copy, Settings, work offline|billing, chess, developer-tools, friends, games, profile, puzzles, sokoban, spaces|
+|[App](../specs/runtime/ubiquitous-language.yml)|recovery copy, Settings, work offline|billing, chess, connect-four, developer-tools, friends, games, profile, puzzles, sokoban, spaces|
 |[Sokoban](../specs/sokoban/ubiquitous-language.yml)|Sokoban, board, board size|profile, puzzles|
 |[Spaces](../specs/spaces/ubiquitous-language.yml)|space, controlling device, Use this device|billing, chess, friends, games, kernel, profile, runtime|
 |[Sync engine](../specs/sync-engine/ubiquitous-language.yml)|note, title, body|kernel|
@@ -63,7 +63,7 @@ On 2026-12-15 the requester confirmed two requirements.
 * [Puzzle ratings](../specs/games/puzzle-rating.feature) decrease equally for a wrong move and a hinted solve from equal settled ratings on an easier puzzle. The example uses 1500 for both people and 1300 for the puzzle. This example makes no claim that every puzzle has this direction of change.
 * Server coverage remains required. Keep actions that lack a server operation visible in a separate [owner review](audits/bdd/SERVER_REVIEW.md). Application or device checks cannot discharge an outstanding server comparison.
 
-On 2026-12-22 this rule reached harder puzzles: a wrong move and a hinted solve still count equally, and neither raises the rating. Only a clean solve does. Stored ratings stay.
+On 2026-12-22 the rule reached harder puzzles: a wrong move and a hinted solve count equally and neither raises the rating. Only a clean solve does. Stored ratings stay.
 
 ## Change record for authorized contributors and agents
 
@@ -87,7 +87,7 @@ Keep Then assertions explicit. Bind simulations to the [shared scenario target](
 
 At feature completion, run `bun run walkthrough:changed --list` (use `--base=<commit>` for committed changes) and `bun run walkthrough:coverage <feature>`. Include affected peers, observers, permissions and device variants. Add or revise plans for changed behavior. Record real interactions with `bun run walkthrough:run <id> --small` or `bun run walkthrough:changed`. Keep fast tests independent. Report run IDs, verification results and gaps. Only the human reviewer can approve an execution.
 
-Use `bun run walkthrough:setup` after installing workspace dependencies. The recorder needs Chromium, FFmpeg with drawtext, libass and libvpx, ffprobe, zip and unzip. The reviewer needs a licensed local @heroui-pro/react 1.0.1 package. Set `HEROUI_PRO_DIR` to its installed directory if it is outside the HeroUI cache. Use `bun run walkthrough:all` to record and serve or `bun run walkthrough:review` to open existing captures at [127.0.0.1:4318](http://127.0.0.1:4318/). See `bun run walkthrough:run --help` for the command reference and authoring guide.
+Use `bun run walkthrough:setup` after installing dependencies. The recorder needs Chromium, FFmpeg with drawtext, libass and libvpx, ffprobe, zip and unzip. The reviewer needs a licensed local @heroui-pro/react 1.0.1 package. Set `HEROUI_PRO_DIR` to its installed directory if it is outside the HeroUI cache. Use `bun run walkthrough:all` to record and serve or `bun run walkthrough:review` to open existing captures at [127.0.0.1:4318](http://127.0.0.1:4318/). See `bun run walkthrough:run --help` for the command reference and authoring guide.
 
 Pass a feature file to `bun run walkthrough:run --list` to find its journeys. In Coverage, check the scope of the linked step. A verified checkpoint covers only the recorded interaction. Use the owning functional suite for the remaining rules, including server-only effects. Keep explicit gaps for cases with no observable journey.
 

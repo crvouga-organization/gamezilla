@@ -43,10 +43,27 @@ export async function lobbySpaceCardText(
   return ui.get(lobbySpaceCardHandle(spaceLink)).text();
 }
 
-function lobbySpaceCardHandle(spaceLink: string): string {
+function linkedSpaceId(spaceLink: string): string {
   const spaceId = /^\/space\/([^/?#]+)/.exec(spaceLink)?.[1];
   if (spaceId === undefined) throw new Error(`Not a space link: ${spaceLink}`);
-  return Handles.spaceLobbyCard(spaceId);
+  return spaceId;
+}
+
+function lobbySpaceCardHandle(spaceLink: string): string {
+  return Handles.spaceLobbyCard(linkedSpaceId(spaceLink));
+}
+
+export const RECOMMENDED_SPACES = 'recommended-spaces-section';
+
+export async function spaceDiscoverable(
+  s: ProductHarness,
+  actorId: string,
+  spaceLink: string
+): Promise<boolean> {
+  const ui = await frontUi(s, actorId);
+  return ui
+    .get(`recommended-space-join-${linkedSpaceId(spaceLink)}`)
+    .isVisible();
 }
 
 export async function activeSpaceVisible(

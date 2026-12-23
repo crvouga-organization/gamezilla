@@ -66,6 +66,7 @@ export type SpaceScreenChromeValue = {
   readonly runsRoom: boolean;
   readonly hostName: string;
   readonly presentCount?: number;
+  readonly inviting?: boolean | undefined;
   readonly presentPeople?: readonly SpacePresencePerson[] | undefined;
   readonly people: readonly SpaceShellPerson[];
   readonly hostOffline: boolean;
@@ -285,6 +286,14 @@ function spaceChromeHandlers(sources: SpaceChromeSources) {
   };
 }
 
+function hostIsAlone(
+  sources: SpaceChromeSources,
+  status: SpaceScreenChromeValue['status']
+): boolean | undefined {
+  if (!sources.runsRoom()) return undefined;
+  return status === 'ready' && sources.participants().length === 1;
+}
+
 function spaceChromeValue(
   sources: SpaceChromeSources,
   props: SpaceScreenChromeProviderProps
@@ -309,6 +318,9 @@ function spaceChromeValue(
     },
     get presentCount() {
       return sources.participants().length;
+    },
+    get inviting() {
+      return hostIsAlone(sources, props.status);
     },
     get presentPeople() {
       return sources.presentPeople();

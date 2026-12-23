@@ -1,3 +1,5 @@
+import { quickPlayKind } from '@libs/quick-play-client-ts/quick-play-kind';
+import { useTellStillPlaying } from '@libs/quick-play-client-ts/quick-start-context';
 import type { GameClientDefinition } from '@libs/spaces-shared-ts/game';
 import type { SelectedGameId } from '@libs/spaces-shared-ts/games';
 import { GamesRoomAttr, ShowGameScreen } from '@libs/spaces-shared-ts/games';
@@ -8,7 +10,10 @@ import { Trans, useLingui } from '@pkgs/lingui-solid-client-ts/macro';
 import { createSubscriptionSignal } from '@pkgs/solid-context-client-ts/subscription-signal';
 import { SpaceHomeDeck } from '@pkgs/space-ui-client-ts/visit';
 import { useSyncEngine } from '@pkgs/sync-engine-client-ts/sync-engine-context';
-import { useLocalSearchParams } from '@pkgs/ui-semantic-client-ts/semantic-navigation';
+import {
+  useLocalSearchParams,
+  useRouter,
+} from '@pkgs/ui-semantic-client-ts/semantic-navigation';
 import { Region } from '@pkgs/ui-semantic-client-ts/semantic-section';
 import { useSpaceSessionStatus } from '@pkgs/ui-semantic-client-ts/semantic-session';
 import {
@@ -16,7 +21,6 @@ import {
   Alerts,
   Failure,
 } from '@pkgs/ui-semantic-client-ts/semantic-state';
-
 import type { JSX } from '@solidjs/web';
 import {
   createEffect,
@@ -31,7 +35,11 @@ import { useGamesRegistry } from './games-registry-context';
 import { encodeSpaceActionKey } from './space-home-actions';
 import { SpaceHomeScreenView } from './space-home-screen-view';
 import { useSpaceOpenRooms } from './space-open-rooms-store';
-import { SPACE_GAME_PARAM } from './space-routes';
+import {
+  SPACE_GAME_PARAM,
+  SPACE_PLAY_PARAM,
+  spaceDetailHref,
+} from './space-routes';
 import { useSpaceSessionUi } from './space-session-ui-context';
 import { DefineBackButton } from './spaces-nav-context';
 import { createPlayLock, PlayLockContext } from './use-game-screen';
@@ -45,14 +53,27 @@ import {
 } from './use-space-room-selector';
 import { useSpaceViewerCan } from './use-space-viewer-can';
 
-function useOpenLinkedGame(
-  games: readonly GameClientDefinition[],
-  selectedGame: () => SelectedGameId,
-  canSelectGame: () => boolean,
-  onSelectGame: (game: SelectedGameId) => void
-): void {
-  const params = useLocalSearchParams<{ game?: string | undefined }>();
+function useOpenLinkedGame(args: {
+  readonly games: readonly GameClientDefinition[];
+  readonly selectedGame: () => SelectedGameId;
+  readonly canSelectGame: () => boolean;
+  readonly playing: () => boolean;
+  readonly onSelectGame: (game: SelectedGameId) => void;
+}): void {
+  const { games, selectedGame, canSelectGame, playing, onSelectGame } = args;
+  const params = useLocalSearchParams<{
+    game?: string | undefined;
+    play?: string | undefined;
+  }>();
   const session = useSpaceSessionStatus();
+  const router = useRouter();
+  const sessionUi = useSpaceSessionUi();
+  const tellStillPlaying = useTellStillPlaying();
+  const refuse = (): void => {
+    const running = games.find((game) => game.id === selectedGame());
+    if (running !== undefined) tellStillPlaying(running.title);
+    router.replace(spaceDetailHref(sessionUi.spaceId));
+  };
   createEffect(
     () => {
       const game = params()[SPACE_GAME_PARAM];
@@ -66,8 +87,10 @@ function useOpenLinkedGame(
       return games.find((g) => g.id === game)?.id;
     },
     (linked) => {
-      if (linked !== undefined && linked !== untrack(selectedGame))
-        untrack(() => onSelectGame(linked));
+      if (linked === undefined || linked === untrack(selectedGame)) return;
+      const toPlay = untrack(() => quickPlayKind(params()[SPACE_PLAY_PARAM]));
+      if (toPlay !== null && untrack(playing)) untrack(refuse);
+      else untrack(() => onSelectGame(linked));
     }
   );
 }
@@ -257,7 +280,13 @@ function useGameMenu(browse: StoredBrowse) {
       if (!lock.held()) showList();
     }
   );
-  useOpenLinkedGame(games, shownGame, canSelectGame, chooseGame);
+  useOpenLinkedGame({
+    games,
+    selectedGame: shownGame,
+    canSelectGame,
+    playing: lock.held,
+    onSelectGame: chooseGame,
+  });
   const selectedMenu = createMemo(
     () => games.find((g) => g.id === shownGame()) ?? null
   );

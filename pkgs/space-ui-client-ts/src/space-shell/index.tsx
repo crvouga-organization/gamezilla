@@ -18,6 +18,7 @@ import {
   Minimize2Icon,
   PowerIcon,
   SettingsIcon,
+  UserPlusIcon,
   UsersIcon,
 } from '@pkgs/ui-root-client-ts/icons';
 import { useWithinMain } from '@pkgs/ui-root-client-ts/landmarks';
@@ -253,6 +254,11 @@ export type SpaceShellChrome = {
   onMembers?: (() => void) | undefined;
   /** How many people are in the space now; People shows it. */
   presentCount?: number | undefined;
+  /**
+   * The host is here alone: People reads as an invitation, in the same place
+   * and as wide as before. Unset where nobody can be invited.
+   */
+  inviting?: boolean | undefined;
   onActivity?: (() => void) | undefined;
   activity?: SpaceUpdate | null | undefined;
   onSettings?: (() => void) | undefined;
@@ -280,6 +286,8 @@ type BarButtonProps = {
   icon: IconComponent;
   destructive?: boolean;
   count?: number | undefined;
+  /** Set, the button holds room for this other wording and shows it when `told`. */
+  other?: { readonly label: string; readonly told: boolean } | undefined;
   cue?: UiCueChoice | undefined;
   disabled?: boolean | undefined;
   testId?: string | undefined;
@@ -323,17 +331,27 @@ function WideBarButton(
   props: BarButtonProps & { press: () => void }
 ): JSX.Element {
   const { opening, openAfterShowing } = useShownChoice();
+  const words = (): JSX.Element => (
+    <>
+      {props.shortLabel}
+      <Show when={props.action === 'people'}>
+        <span class={styles['peopleCount']}>
+          {props.count && props.count > 0 ? ` ${props.count}` : ''}
+        </span>
+      </Show>
+    </>
+  );
   return (
     <Button
       title={
-        <>
-          {props.shortLabel}
-          <Show when={props.action === 'people'}>
-            <span class={styles['peopleCount']}>
-              {props.count && props.count > 0 ? ` ${props.count}` : ''}
+        <Show when={props.other} fallback={words()}>
+          {(other) => (
+            <span class={styles['eitherLabel']}>
+              <span data-shown={String(!other().told)}>{words()}</span>
+              <span data-shown={String(other().told)}>{other().label}</span>
             </span>
-          </Show>
-        </>
+          )}
+        </Show>
       }
       aria-label={props.label}
       size="sm"
@@ -482,10 +500,12 @@ function SpaceTools(
 ): JSX.Element {
   const { t } = useLingui();
   const mode = useLayoutMode();
-  const people = (): string =>
-    props.presentCount === undefined || props.presentCount < 1
+  const people = (): string => {
+    if (props.inviting) return t`Invite people`;
+    return props.presentCount === undefined || props.presentCount < 1
       ? t`People in this space`
       : t`People, ${props.presentCount} in this space`;
+  };
   return (
     <div class={styles['spaceBarTools']} data-space-row="tools">
       <Show when={mode() === 'wide'}>
@@ -502,8 +522,13 @@ function SpaceTools(
         action="people"
         label={people()}
         shortLabel={t`People`}
-        icon={UsersIcon}
-        count={props.presentCount}
+        icon={props.inviting ? UserPlusIcon : UsersIcon}
+        count={props.inviting ? undefined : props.presentCount}
+        other={
+          props.inviting === undefined
+            ? undefined
+            : { label: t`Invite`, told: props.inviting }
+        }
         onPress={props.onMembers}
         testId={props.testIds?.people}
       />
@@ -591,7 +616,9 @@ function SpaceNameSettings(props: SpaceBarProps): JSX.Element {
             <span class={`${styles['placeName']} text textLabel truncate`}>
               {props.spaceName}
             </span>
-            <SettingsIcon size="sm" color="icon" />
+            <Show when={`name:${props.spaceName}`} keyed>
+              {(_name) => <SettingsIcon size="sm" color="icon" />}
+            </Show>
           </button>
         )}
       </Show>

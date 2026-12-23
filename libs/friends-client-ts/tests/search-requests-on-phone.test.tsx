@@ -111,9 +111,9 @@ test('resizing search creates the requests column only when entering wide layout
 test('a long search remains editable without being repeated in the empty heading', () => {
   const query = 'a_really_long_username_that_keeps_going_and_going';
   renderSearch(PHONE, query);
-  expect(screen.getByRole('searchbox', { name: 'Search people' })).toHaveValue(
-    query
-  );
+  expect(
+    screen.getByRole('searchbox', { name: 'Search games and people' })
+  ).toHaveValue(query);
   expect(
     screen.getByText('No people found', { exact: true })
   ).toBeInTheDocument();

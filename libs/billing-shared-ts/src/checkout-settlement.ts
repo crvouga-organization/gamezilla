@@ -16,6 +16,7 @@ export type PendingCheckout = {
   readonly accountId: string;
   readonly customerId: string;
   readonly startedAtMs: number;
+  readonly operationId?: string | undefined;
 };
 
 function identifier(value: unknown): value is string {
@@ -43,13 +44,19 @@ export const checkoutSettlementDue = createMessageNamespace(
     identifier(value['provider']) &&
     identifier(value['accountId']) &&
     identifier(value['customerId']) &&
-    validStart(value['startedAtMs'])
+    validStart(value['startedAtMs']) &&
+    (value['operationId'] === undefined || identifier(value['operationId']))
 );
 
 export function pendingCheckoutId(
-  checkout: Pick<PendingCheckout, 'provider' | 'customerId' | 'startedAtMs'>,
+  checkout: Pick<
+    PendingCheckout,
+    'provider' | 'customerId' | 'startedAtMs' | 'operationId'
+  >,
   stage: 'grace' | 'final'
 ): string {
+  if (checkout.operationId !== undefined)
+    return `billing-checkout:${checkout.provider}:${checkout.customerId}:${checkout.operationId}:${stage}`;
   const window = Math.floor(
     checkout.startedAtMs / CHECKOUT_SETTLEMENT_GRACE_MS
   );

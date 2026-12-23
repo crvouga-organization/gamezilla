@@ -35,6 +35,7 @@ import { createFrameConfirm, FrameConfirmDialog } from './game-frame-shell';
 import type {
   FrameConnection,
   FramePeople,
+  FramePhase,
   FramePlaySetup,
 } from './game-frame-view-types';
 import { useFrameWatcherCount } from './game-frame-watchers';
@@ -49,6 +50,8 @@ import { sessionCompanionFacts } from './session-companion-facts';
 import { framePlays, SessionDenial } from './session-screen-view';
 import { createLossAfterFirstConnection } from './settled-connection-loss';
 import { useBotDraft } from './use-bot-draft';
+import { useBotSettingsMemory } from './use-bot-settings-memory';
+import { useFirstGameLesson } from './use-first-game';
 import {
   useFrameBoardState,
   useFrameNext,
@@ -63,6 +66,7 @@ import type { GameSessionScreenModel } from './use-game-session-screen';
 import { useGameSessionScreen } from './use-game-session-screen';
 import { useLeavePlay } from './use-leave-play';
 import { useLiveCompanion } from './use-live-companion';
+import { useQuickBotStart } from './use-quick-bot-start';
 import { useSessionCues } from './use-session-cues';
 
 export { useLeavePlay } from './use-leave-play';
@@ -87,6 +91,7 @@ const PEOPLE: FramePeople = {
 
 type FrameProps = {
   model: GameSessionScreenModel;
+  gameId: () => string;
   title: JSX.Element;
   onBackFromBoard: (personal: boolean) => void;
   mode: PlayMode;
@@ -188,6 +193,7 @@ function useFrameNavigation(
       },
       draw: () => model.sides().length > 2,
       canCancel: () => play().canCancel,
+      close: model.putAway,
     }
   );
 }
@@ -243,7 +249,8 @@ function useFrameState(props: FrameProps) {
   );
   const refusal = useRefusalText();
   const status = useStageStatus(model, board);
-  const draft = useBotDraft(model, props.mode);
+  const memory = useBotSettingsMemory(model.myId, props.gameId);
+  const draft = useBotDraft(model, props.mode, memory.remember);
   const setup = useFrameSetup(draft.model);
   const opponents = useFrameOpponents(model);
   const table = useFrameTable(model, board);
@@ -286,6 +293,9 @@ function useFrameState(props: FrameProps) {
     leave,
     confirm: useBoardConfirm(model),
     connection,
+    chrome: useSpaceScreenChrome(),
+    opening: useQuickBotStart(model, props.mode, memory).opening,
+    firstGameLesson: useFirstGameLesson(model),
   };
 }
 
@@ -308,15 +318,15 @@ function frameTitle(frame: FrameState, title: JSX.Element) {
     : title;
 }
 
-function framePhase(model: GameSessionScreenModel) {
+function framePhase({ model, opening }: FrameState): FramePhase {
   const status = model.current()?.status ?? 'none';
+  if (opening() && !framePlays(status)) return 'opening';
   return model.startingFromEntry() && status === 'configuring'
     ? 'none'
     : status;
 }
 
 function FrameScreenView(props: FrameScreenViewProps): JSX.Element {
-  const chrome = useSpaceScreenChrome();
   const frame = props.frame;
   const model = frame.model;
   return (
@@ -325,7 +335,8 @@ function FrameScreenView(props: FrameScreenViewProps): JSX.Element {
       goal={frame.shown.goal()}
       ruleReminder={frame.shown.ruleReminder()}
       otherGame={frame.other.notice()}
-      phase={framePhase(model)}
+      phase={framePhase(frame)}
+      onLearn={frame.firstGameLesson()}
       confirm={frame.confirm}
       viewerSide={model.mySide()}
       watchers={frame.heard.watchers()}
@@ -336,7 +347,7 @@ function FrameScreenView(props: FrameScreenViewProps): JSX.Element {
       status={frame.status()}
       canCreate={model.canCreate()}
       quickStart={model.quickStart()}
-      onShare={chrome.onShare}
+      onShare={frame.chrome.onShare}
       entry={model.entry()}
       sides={model.sides()}
       opponents={frame.opponents()}
@@ -409,6 +420,7 @@ export type PlayScreenProps = {
   onBack: () => void;
   title?: string | undefined;
   onHistory?: (() => void) | undefined;
+  onStandings?: (() => void) | undefined;
   onBackFromBoard: (personal: boolean) => void;
 };
 
@@ -429,6 +441,7 @@ export function WiredPlayScreen(
           onBack={props.onBack}
           title={props.title}
           onHistory={props.onHistory}
+          onStandings={props.onStandings}
           onBackFromBoard={props.onBackFromBoard}
           mode={props.mode}
           fallbackTitle={props.fallbackTitle}
@@ -443,7 +456,7 @@ function RoomPlayScreen(props: PlayScreenProps & WiredPlay): JSX.Element {
     props.mode,
     props.onBack,
     () => props.gameId,
-    props.onHistory
+    { history: props.onHistory, standings: props.onStandings }
   );
   const title = (): JSX.Element => props.title ?? props.fallbackTitle;
   const choices = useGameChoicesName();
@@ -461,6 +474,7 @@ function RoomPlayScreen(props: PlayScreenProps & WiredPlay): JSX.Element {
       >
         <GameSessionFrame
           model={model}
+          gameId={() => props.gameId}
           title={title()}
           onBackFromBoard={props.onBackFromBoard}
           mode={props.mode}

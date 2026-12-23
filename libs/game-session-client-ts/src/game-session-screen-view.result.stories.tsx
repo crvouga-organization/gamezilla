@@ -26,12 +26,20 @@ import {
   WATCHED_LINEUP,
   WON_MOVES,
 } from './game-frame-story.example';
-import type { FrameTable } from './game-frame-view-types';
+import type { FrameNext, FrameTable } from './game-frame-view-types';
 import { PlayFriendScreenView } from './play-friend-screen-view';
 
 const DRAWN_MOVES = '000000111111222222433333344444555555666666'
   .split('')
   .map(Number);
+
+const next = (changes: Partial<FrameNext> = {}): FrameNext => ({
+  plays: true,
+  canCreate: true,
+  reviewable: true,
+  rematch: { state: 'offer', by: '', agreed: 0, total: 2 },
+  ...changes,
+});
 
 const meta = {
   id: 'screens-game-sessions-result',
@@ -102,7 +110,7 @@ export const RematchFromDialog: Story = {
   },
 };
 
-/** The viewer lost at a scored table: their place, everyone's points, and that the host starts the rematch. */
+/** The viewer lost at a scored table: their place, everyone's points, and the same rematch button as the winner. */
 export const YouPlacedSecond: Story = {
   args: {
     viewerSide: 'black',
@@ -111,10 +119,10 @@ export const YouPlacedSecond: Story = {
       near: playSeat(seat('black', person('avery'), 'avery')),
       others: [playSeat(seat('white', person('jordan'), 'jordan_plays'))],
     },
-    next: { plays: true, canCreate: false, reviewable: true },
+    next: next({ canCreate: false }),
     result: {
       headline: 'You lost',
-      note: 'Host starts the rematch.',
+      note: null,
       scoreLabel: 'Points',
       standings: [
         {
@@ -166,10 +174,10 @@ export const WatcherSeesResult: Story = {
       near: playSeat(MORGAN),
       others: [playSeat(JORDAN)],
     },
-    next: { plays: false, canCreate: false, reviewable: true },
+    next: next({ plays: false, canCreate: false, rematch: null }),
     result: {
       headline: 'morgan won',
-      note: 'Host starts the rematch.',
+      note: null,
       scoreLabel: null,
       standings: [
         {
@@ -190,7 +198,7 @@ export const Cancelled: Story = {
     phase: 'cancelled',
     record: record(MID_GAME_RECORD),
     status: status({ description: 'Game cancelled.', actor: 'none' }),
-    next: { plays: true, canCreate: true, reviewable: false },
+    next: next({ reviewable: false }),
     result: null,
   },
 };
@@ -282,7 +290,7 @@ export const FinishFromGameMenu: Story = {
             };
           },
           get next() {
-            return { plays: true, canCreate: true, reviewable: true };
+            return next();
           },
           get result() {
             return finished()
@@ -375,7 +383,7 @@ export const WonOpponentAway: Story = {
 
 /**
  * A four-player game the viewer finished second in: every player's place
- * and score, and the host starts the rematch.
+ * and score, and a rematch that needs all four.
  */
 export const FourPlayerResult: Story = {
   render: (args) => onBoard(MID_GAME_MOVES)(args),
@@ -397,10 +405,13 @@ export const FourPlayerResult: Story = {
         playSeat(seat('blue', person('robin'), 'robin')),
       ],
     },
-    next: { plays: true, canCreate: false, reviewable: true },
+    next: next({
+      canCreate: false,
+      rematch: { state: 'offer', by: '', agreed: 0, total: 4 },
+    }),
     result: {
       headline: 'You came 2nd',
-      note: 'Host starts the rematch.',
+      note: null,
       scoreLabel: 'Points',
       standings: [
         { ...STANDINGS[1], place: 1, score: '31' },
@@ -427,5 +438,91 @@ export const FourPlayerResult: Story = {
         },
       ],
     },
+  },
+};
+
+const asked = (
+  rematch: Partial<NonNullable<FrameNext['rematch']>>
+): FrameNext =>
+  next({
+    canCreate: false,
+    rematch: { state: 'offer', by: '', agreed: 1, total: 2, ...rematch },
+  });
+
+/** The viewer asked for a rematch: the button says so, nothing else moved, and there is a way out. */
+export const RematchOffered: Story = {
+  args: { next: asked({ state: 'offered', by: 'You' }) },
+};
+
+/** The opponent asked for a rematch: accept is the one filled command. */
+export const RematchToAnswer: Story = {
+  args: { next: asked({ state: 'answer', by: 'jordan_plays' }) },
+};
+
+/** The opponent declined: the reason is there and the viewer can leave. */
+export const RematchDeclined: Story = {
+  args: { next: asked({ state: 'declined', by: 'jordan_plays', agreed: 0 }) },
+};
+
+/** The opponent left the space: the host can set the table up again for someone else. */
+export const RematchOpponentLeft: Story = {
+  args: {
+    next: next({
+      rematch: { state: 'left', by: 'jordan_plays', agreed: 0, total: 2 },
+    }),
+  },
+};
+
+/** Two of four have agreed and the viewer is asked. */
+export const FourPlayerRematchToAnswer: Story = {
+  ...FourPlayerResult,
+  args: {
+    ...FourPlayerResult.args,
+    next: asked({ state: 'answer', by: 'morgan', agreed: 2, total: 4 }),
+  },
+};
+
+/** One of four resigned: who did it leads, nobody wins, and the scores say how the table stood. */
+export const FourPlayerResigned: Story = {
+  ...FourPlayerResult,
+  args: {
+    ...FourPlayerResult.args,
+    status: status({ description: 'Game drawn.', actor: 'none' }),
+    result: {
+      stopped: true,
+      headline: 'morgan resigned',
+      reason: 'Nobody wins. This is where the game stood.',
+      note: null,
+      scoreLabel: 'Points',
+      standings: (FourPlayerResult.args?.result?.standings ?? []).map((row) =>
+        row.id === 'red'
+          ? { ...row, readiness: { label: 'Resigned', ready: false } }
+          : row
+      ),
+    },
+  },
+};
+
+/** A tournament game: what it earned, and one press back to the standings. */
+export const TournamentGame: Story = {
+  args: {
+    next: next({ standings: () => {} }),
+    result: {
+      headline: 'You won',
+      note: 'You earned 3 points. You are 2nd with 7 points.',
+      scoreLabel: null,
+      standings: STANDINGS,
+    },
+  },
+  play: async ({ canvasElement }) => {
+    const dialog = await within(canvasElement).findByRole('dialog', {
+      name: 'Game over',
+    });
+    await expect(
+      within(dialog).getByTestId('game-session-standings')
+    ).toBeVisible();
+    await expect(
+      within(dialog).queryByTestId('game-session-rematch')
+    ).toBeNull();
   },
 };

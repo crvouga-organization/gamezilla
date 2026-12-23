@@ -12,6 +12,7 @@ import { accountIdOf } from '@libs/harness-ts/identity';
 import { openHarness } from '@libs/harness-ts/open-harness';
 import { composeHarnessSlices } from '@libs/harness-ts/slices';
 import { PROFILE_SUB } from '@libs/profile-shared-ts/sub';
+import { turnSpaceDiscovery } from '@libs/spaces-harness-ts/space-actions';
 import { spacesHarnessSlice } from '@libs/spaces-harness-ts/spaces-harness-slice';
 import { readSpaceLink } from '@libs/spaces-harness-ts/spaces-ui-reads';
 import { Handles } from '@libs/test-ids-shared-ts/handles';
@@ -110,6 +111,7 @@ test('reporting a recommended space blocks the host and sends the exact space fo
   await using s = await openHarness(system, { mode: 'fast' });
   await s.apply(signInWithGoogle, 'alice');
   const { host, id } = await s.read(hostSpace);
+  await s.apply(turnSpaceDiscovery, 'alice');
   await s.apply(signInWithGoogle, 'bob');
   const { reporter, ui, page } = await s.read(discover);
   const report = ui.get(`report-space-${id}`);

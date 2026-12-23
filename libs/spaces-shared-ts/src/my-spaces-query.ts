@@ -26,7 +26,7 @@ export const mySpaces = defineQuery({
         SELECT su.space_id AS id FROM spaces_users AS su INNER JOIN friends AS fu ON su.user_id = fu.friend_id
       )
       SELECT
-        s.id, s.title, s.host_id, s.created_at, s.stopped_at, s.ended_at, s.visibility,
+        s.id, s.title, s.host_id, s.created_at, s.stopped_at, s.ended_at, s.visibility, s.discoverable,
         s.host_account_id, s.host_member_id, s.deleted_at
       FROM visible
       JOIN spaces AS s ON s.id = visible.id

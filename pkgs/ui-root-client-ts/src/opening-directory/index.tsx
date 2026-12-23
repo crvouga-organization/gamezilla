@@ -54,6 +54,8 @@ export type OpeningDirectoryProps = {
   readonly currentTopic: string;
   readonly activeTopic?: string | undefined;
   readonly onSelectTopic: (value: string) => void;
+  /** What stands above the empty state and scrolls with it. */
+  readonly lead?: (() => JSX.Element) | undefined;
   readonly emptyIcon: IconComponent;
   readonly emptyTitle: JSX.Element;
   readonly emptyBody: JSX.Element;
@@ -140,6 +142,7 @@ function OpeningWideHeader(props: {
 function OpeningEmptyPanel(props: {
   readonly wide: boolean;
   readonly active: boolean;
+  readonly lead?: (() => JSX.Element) | undefined;
   readonly icon: IconComponent;
   readonly title: JSX.Element;
   readonly body: JSX.Element;
@@ -154,6 +157,7 @@ function OpeningEmptyPanel(props: {
         data-component="ScrollViewContent"
       >
         <Show when={props.active}>
+          {props.lead?.()}
           <StateBlock
             anchored
             variant="fill"
@@ -192,6 +196,7 @@ function OpeningTopicsBody(props: {
   readonly currentTopic: string;
   readonly activeTopic: string;
   readonly onSelectTopic: (value: string) => void;
+  readonly lead?: (() => JSX.Element) | undefined;
   readonly emptyIcon: IconComponent;
   readonly emptyTitle: JSX.Element;
   readonly emptyBody: JSX.Element;
@@ -209,6 +214,7 @@ function OpeningTopicsBody(props: {
           <OpeningEmptyPanel
             wide={props.wide}
             active={value === props.activeTopic}
+            lead={props.lead}
             icon={props.emptyIcon}
             title={props.emptyTitle}
             body={props.emptyBody}
@@ -404,6 +410,7 @@ export function OpeningDirectory(props: OpeningDirectoryProps): JSX.Element {
       currentTopic={props.currentTopic}
       activeTopic={props.activeTopic ?? 'active'}
       onSelectTopic={props.onSelectTopic}
+      lead={props.lead}
       emptyIcon={props.emptyIcon}
       emptyTitle={props.emptyTitle}
       emptyBody={props.emptyBody}

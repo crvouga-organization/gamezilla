@@ -1,10 +1,9 @@
 import { useMyId } from '@libs/auth-client-ts/use-current-user';
 import { LINKED_MULTIPLAYER_PARAM } from '@libs/game-matchmaking-shared-ts/multiplayer-link';
 import { spaceGameHref } from '@libs/spaces-client-ts/space-routes';
+import { useHostedSpaceId } from '@libs/spaces-client-ts/use-hosted-space-id';
 import { useStartSpace } from '@libs/spaces-client-ts/use-start-space';
 import { useTimers } from '@pkgs/clock-client-ts/solid';
-import sql from '@pkgs/sql-root-shared-ts/sql';
-import { createQuery } from '@pkgs/sync-engine-client-ts/create-query';
 import { useRouter } from '@pkgs/ui-semantic-client-ts/semantic-navigation';
 import {
   type Accessor,
@@ -19,24 +18,6 @@ import {
   type MultiplayerLinkTarget,
   startMultiplayerLinkAttempt,
 } from './multiplayer-link-attempt';
-
-type SpaceRow = { readonly id: string };
-
-export function useHostedSpaceId(myId: Accessor<string>): {
-  readonly id: Accessor<string | null>;
-  readonly ready: Accessor<boolean>;
-} {
-  const { rows, isLoading } = createQuery(
-    () => sql<SpaceRow>`
-      SELECT id FROM spaces
-      WHERE (stopped_at IS NULL AND ended_at IS NULL) AND deleted_at IS NULL
-        AND (host_account_id = ${myId()} OR host_member_id = ${myId()})
-      ORDER BY created_at DESC, id ASC
-      LIMIT 1
-    `
-  );
-  return { id: () => rows()[0]?.id ?? null, ready: () => !isLoading() };
-}
 
 export type MultiplayerLinkOpeningState = {
   readonly opening: Accessor<MultiplayerLinkOpening>;

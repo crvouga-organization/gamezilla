@@ -4,11 +4,15 @@ import {
   Action,
   useOperation,
 } from '@pkgs/ui-semantic-client-ts/semantic-action';
+import {
+  Collection,
+  PreferenceToggle,
+} from '@pkgs/ui-semantic-client-ts/semantic-collection';
 import { Narrative } from '@pkgs/ui-semantic-client-ts/semantic-content';
 import { Section } from '@pkgs/ui-semantic-client-ts/semantic-section';
-
 import type { JSX } from '@solidjs/web';
 import { Show } from 'solid-js';
+import type { SpaceDiscovery } from './use-space-discovery';
 
 export type SpaceShareMode = 'native' | 'copy';
 
@@ -25,7 +29,27 @@ export type SpaceSharingPanelProps = {
   readonly addPeopleFeedback?: JSX.Element;
   /** Whether the viewer hosts this space. */
   readonly youHost?: boolean | undefined;
+  /** Lets the host show the space to strangers; unset where they may not. */
+  readonly discovery?: SpaceDiscovery | undefined;
 };
+
+function AnyoneCanFind(props: {
+  readonly discovery: SpaceDiscovery;
+}): JSX.Element {
+  const { t } = useLingui();
+  return (
+    <Collection scope="topic">
+      <PreferenceToggle
+        title={t`Let anyone find this space`}
+        description={t`When this is on, people you don't know see it under Discover and can join. Your friends can always see it.`}
+        value={props.discovery.anyone === true}
+        disabled={props.discovery.anyone === undefined}
+        change={(anyone) => props.discovery.change(anyone)}
+        switchDataSet={{ testid: Handles.spaceLetAnyoneFind }}
+      />
+    </Collection>
+  );
+}
 
 /** The action bar (Add person + the space link) above the space's live people list. */
 export function SpaceSharingPanel(props: SpaceSharingPanelProps): JSX.Element {
@@ -79,6 +103,9 @@ export function SpaceSharingPanel(props: SpaceSharingPanelProps): JSX.Element {
           </Trans>
         </Show>
       </Narrative>
+      <Show when={props.discovery}>
+        {(discovery) => <AnyoneCanFind discovery={discovery()} />}
+      </Show>
     </Section>
   );
 }

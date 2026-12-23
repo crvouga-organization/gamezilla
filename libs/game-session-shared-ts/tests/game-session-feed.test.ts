@@ -4,6 +4,7 @@ import {
   GameSessionsChanged,
 } from '@libs/game-session-shared-ts/game-session-commands';
 import { gameSessionFeedProjector } from '@libs/game-session-shared-ts/game-session-feed';
+import { GameSessionRematchChanged } from '@libs/game-session-shared-ts/game-session-rematch';
 import {
   type GameSession,
   newGameSession,
@@ -321,4 +322,28 @@ test('an offered draw is told once with who offered it', () => {
 
 test('a log with no game sessions tells nothing of games', () => {
   expect(feedOf()).toEqual([]);
+});
+
+test('a rematch is told once when offered and once when declined', () => {
+  const over = session({ status: 'completed', outcome: 'draw' });
+  const rematch = (agreed: string[], declinedBy = ''): LogEntry => ({
+    seq: 0,
+    actor: { id: 'alice', clientId: 'c' },
+    event: GameSessionRematchChanged({ gameId: 'g1', agreed, declinedBy }),
+  });
+  const told = feedOf(
+    changed(over),
+    rematch(['alice']),
+    changed(over),
+    rematch(['alice', 'bob']),
+    rematch([], 'carol'),
+    rematch([], 'carol')
+  );
+  expect(told.slice(-2)).toEqual([
+    { kind: 'game-rematch-offered', personId: 'alice' },
+    { kind: 'game-rematch-declined', personId: 'carol' },
+  ]);
+  expect(
+    told.filter((event) => event.kind.startsWith('game-rematch'))
+  ).toHaveLength(2);
 });

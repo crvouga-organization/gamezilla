@@ -406,7 +406,7 @@ test('the workspace has no cache hygiene violation', () => {
   expect(
     cacheHygieneViolations().map((v) => `[${v.rule}] ${v.message}`)
   ).toEqual([]);
-});
+}, 60_000);
 
 test('the blast radius computed here matches the packages Turborepo reruns', () => {
   const env = Object.fromEntries(

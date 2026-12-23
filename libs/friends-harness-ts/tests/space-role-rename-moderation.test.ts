@@ -9,7 +9,7 @@ import {
   SPACE_TABLES,
   seedPlaceInSpace,
 } from '@libs/spaces-harness-ts/space-decision-world';
-import { renameSpaceMutation } from '@libs/spaces-shared-ts/rename-space-mutation';
+import { renameSpaceMutation } from '@libs/spaces-shared-ts/space-settings-mutations';
 
 test.each(['guest', 'free account', 'Plus member'])(
   '%s host renames a space through the permission replay host',

@@ -10,7 +10,7 @@ const askToResign = (): string => {
 };
 
 // regression: resign-confirm-promises-loss-at-bigger-table
-test('at a table of more than two, resigning is said to end the game in a draw', () => {
+test('at a table of more than two, resigning is said to end the game with no winner', () => {
   mountFrame(() =>
     frameProps({
       sides: ['white', 'black', 'red', 'blue'],
@@ -26,7 +26,8 @@ test('at a table of more than two, resigning is said to end the game in a draw',
     })
   );
   const asked = askToResign();
-  expect(asked).toContain('The round will end in a draw for all players.');
+  expect(asked).toContain('The game ends for everyone and nobody wins.');
+  expect(asked).not.toContain('draw');
   expect(asked).not.toContain('You lose');
 });
 

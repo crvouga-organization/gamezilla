@@ -12,6 +12,7 @@ import {
   useOpenSpaceGameScreen,
   useSelectedSpaceGame,
 } from '@libs/spaces-client-ts/use-game-screen';
+import { useHostedSpaceId } from '@libs/spaces-client-ts/use-hosted-space-id';
 import { useSpaceCan } from '@libs/spaces-client-ts/use-space-can';
 import {
   type GameReturnScope,
@@ -31,7 +32,6 @@ import {
   Show,
 } from 'solid-js';
 import { useMultiplayerSpaceWarming } from './use-multiplayer-data';
-import { useHostedSpaceId } from './use-multiplayer-link-opening';
 import { useShownName } from './use-shown-name';
 import {
   type DailyMatchPreview,

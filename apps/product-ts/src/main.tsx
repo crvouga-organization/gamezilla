@@ -8,6 +8,10 @@ import {
   deferredModule,
 } from '@libs/app-root-client-ts/cold-spaces-shell';
 import { hasAnyPriorLocalDatabase } from '@libs/app-root-client-ts/local-db-boot-marker';
+import { printedPicture } from '@libs/app-root-client-ts/printed-picture';
+import { QuickPlayShelfView } from '@libs/quick-play-client-ts/quick-play-shelf-view';
+import { QuickPlayGames } from '@libs/runtime-client-ts/quick-play-games';
+import { OpeningHandles as Handles } from '@libs/test-ids-shared-ts/opening-handles';
 import { assert } from '@pkgs/assert-root-shared-ts/singleton';
 import { wallClock, wallTimers } from '@pkgs/clock-shared-ts/wall';
 import { renderApplication } from '@pkgs/ui-shell-client-ts/browser-entry';
@@ -141,16 +145,20 @@ function dispatchPrefetchNow(): void {
   );
 }
 
-function coldIntentSelector(intent: ColdSpacesIntent | null): string | null {
+function coldIntentSelectors(
+  intent: ColdSpacesIntent | null
+): readonly string[] {
   switch (intent?.kind) {
     case 'start-space':
-      return '[data-testid="space-start"]';
+      return ['[data-testid="space-start"]'];
     case 'account-menu':
-      return '[data-testid="status-current-user"]';
+      return ['[data-testid="status-current-user"]'];
     case 'discover':
-      return '[data-testid="spaces-list-ready"] [role="tab"]:nth-of-type(2)';
+      return ['[data-testid="spaces-list-ready"] [role="tab"]:nth-of-type(2)'];
+    case 'play':
+      return intent.choiceTestIds.map((id) => `[data-testid="${id}"]`);
     default:
-      return null;
+      return [];
   }
 }
 
@@ -174,16 +182,15 @@ function createColdRuntimeBridge(args: {
         if (intent?.kind === 'tab') {
           window.history.pushState(null, '', intent.href);
         }
-        const selector = coldIntentSelector(intent);
-        const coldAction =
-          selector === null ? null : replayColdAction(selector);
+        const coldActions = coldIntentSelectors(intent).map(replayColdAction);
         const replay = (): void => {
-          if (!disposed) coldAction?.();
+          if (disposed) return;
+          for (const act of coldActions) act();
         };
         await mod.prepareFullBrowserRuntime(http);
         if (disposed) return;
         args.onLoaded({ component: mod.FullBrowserApp });
-        if (coldAction !== null) wallTimers.setTimeout(replay, 0);
+        if (coldActions.length > 0) wallTimers.setTimeout(replay, 0);
         if (prefetchRequested || intent !== null) dispatchPrefetchNow();
       })
       .catch((error: unknown) => {
@@ -215,6 +222,34 @@ function createColdRuntimeBridge(args: {
       document.removeEventListener('app:prefetch-now', onPrefetchNow);
     },
   };
+}
+
+function ColdPlay(props: {
+  readonly onIntent: (intent: ColdSpacesIntent) => void;
+}): JSX.Element {
+  const [opening, setOpening] = createSignal<string>();
+  return (
+    <QuickPlayShelfView
+      opening={opening()}
+      meanwhile={printedPicture}
+      onChooseKind={(kind) =>
+        props.onIntent({
+          kind: 'play',
+          choiceTestIds: [Handles.quickPlayWith(kind)],
+        })
+      }
+      onPlay={(game, _kind, chosen) => {
+        setOpening(game);
+        props.onIntent({
+          kind: 'play',
+          choiceTestIds: [
+            Handles.quickPlayWith(chosen),
+            Handles.quickPlay(game),
+          ],
+        });
+      }}
+    />
+  );
 }
 
 function AppBoot(props: {
@@ -251,6 +286,11 @@ function AppBoot(props: {
               frame={props.frame}
               onUsable={handleColdUsable}
               onIntent={bridge.setIntent}
+              play={() => (
+                <QuickPlayGames>
+                  <ColdPlay onIntent={bridge.setIntent} />
+                </QuickPlayGames>
+              )}
             />
           ) : null
         }

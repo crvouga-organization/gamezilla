@@ -156,11 +156,11 @@ async function insertSpaceRow(
   const { spaceId, actorMemberId, now, hostingLimitReached } = row;
   await tx.run(sql`
     INSERT INTO spaces (
-      id, host_id, host_member_id, host_account_id, visibility,
+      id, host_id, host_member_id, host_account_id, visibility, discoverable,
       created_at, stopped_at, ended_at, hosting_limit_reached
     )
     VALUES (
-      ${spaceId}, ${env.deviceId}, ${actorMemberId}, ${env.accountId}, ${'public'},
+      ${spaceId}, ${env.deviceId}, ${actorMemberId}, ${env.accountId}, ${'public'}, ${false},
       ${now}, ${null}, ${null}, ${hostingLimitReached}
     )
     ON CONFLICT (id) DO NOTHING

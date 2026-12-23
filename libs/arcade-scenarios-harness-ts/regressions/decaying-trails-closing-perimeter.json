@@ -1,0 +1,150 @@
+{
+  "schema": "regression-case",
+  "version": 1,
+  "id": "decaying-trails-closing-perimeter",
+  "summary": "games/light-cycles/match breaks light-cycles.riders-follow-the-rules: a rider is not where the rules put it: expected [{\"seat\":\"white\",\"x\":…",
+  "invariant": "light-cycles.riders-follow-the-rules",
+  "issue": 3544,
+  "failedAt": "c3ee9cbb28a4141548526e6bf595549230800306",
+  "minimumSteps": 28,
+  "supersededBy": null,
+  "replay": {
+    "schema": "scenario-replay",
+    "version": 1,
+    "fingerprint": "2abc35829f3ea9af",
+    "scenario": {
+      "target": "games/light-cycles/match",
+      "fidelity": "in-process",
+      "seed": 8,
+      "input": {
+        "options": [60, 40, 13],
+        "seed": 304688
+      },
+      "network": null,
+      "steps": [
+        {
+          "action": "run",
+          "args": [50]
+        },
+        {
+          "action": "everyoneSteers",
+          "args": [17, 879]
+        },
+        {
+          "action": "botsPlay",
+          "args": [2, 291]
+        },
+        {
+          "action": "botsPlay",
+          "args": [1, 284]
+        },
+        {
+          "action": "run",
+          "args": [49]
+        },
+        {
+          "action": "run",
+          "args": [54]
+        },
+        {
+          "action": "run",
+          "args": [38]
+        },
+        {
+          "action": "run",
+          "args": [42]
+        },
+        {
+          "action": "badInput",
+          "args": [1, 986]
+        },
+        {
+          "action": "steer",
+          "args": [1, 504, 2, 13]
+        },
+        {
+          "action": "run",
+          "args": [52]
+        },
+        {
+          "action": "run",
+          "args": [27]
+        },
+        {
+          "action": "steer",
+          "args": [2, 945, 3, 1]
+        },
+        {
+          "action": "run",
+          "args": [38]
+        },
+        {
+          "action": "steer",
+          "args": [1, 569, 7, 12]
+        },
+        {
+          "action": "botsPlay",
+          "args": [1, 265]
+        },
+        {
+          "action": "steer",
+          "args": [1, 399, 3, 2]
+        },
+        {
+          "action": "run",
+          "args": [52]
+        },
+        {
+          "action": "badInput",
+          "args": [2, 743]
+        },
+        {
+          "action": "badInput",
+          "args": [2, 666]
+        },
+        {
+          "action": "botsPlay",
+          "args": [2, 205]
+        },
+        {
+          "action": "run",
+          "args": [59]
+        },
+        {
+          "action": "steer",
+          "args": [0, 642, 2, 9]
+        },
+        {
+          "action": "steer",
+          "args": [0, 249, 5, 2]
+        },
+        {
+          "action": "botsPlay",
+          "args": [1, 256]
+        },
+        {
+          "action": "run",
+          "args": [12]
+        },
+        {
+          "action": "catchUp",
+          "args": [3]
+        },
+        {
+          "action": "everyoneSteers",
+          "args": [12, 628]
+        }
+      ],
+      "decisions": {
+        "schedule": {
+          "rest": "first",
+          "picks": []
+        },
+        "network": {
+          "rest": "reliable",
+          "picks": []
+        }
+      }
+    }
+  }
+}
