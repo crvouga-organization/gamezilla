@@ -770,6 +770,12 @@
       "replays": "75b473bb3ebb8462",
       "minimumSteps": 6
     },
+    "resign-from-left-seat-before-play": {
+      "target": "matches/groups",
+      "invariant": "matched-command.answer-says-what-happened",
+      "replays": "b92e9f4e6c25686c",
+      "minimumSteps": 3
+    },
     "seat-back-after-room-ended-turn-game": {
       "target": "matches/groups",
       "invariant": "matched-command.answer-says-what-happened",

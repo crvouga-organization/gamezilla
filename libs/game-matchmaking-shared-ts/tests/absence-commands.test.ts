@@ -190,6 +190,28 @@ test('someone who resigns a game for four is free to go, and the others play on'
   ).rejects.toThrow('A computer player is already playing your side.');
 });
 
+test('before play begins, resigning from a seat the computer took is told the seat is gone, not to abort', async () => {
+  await startTable();
+  await settleMultiplayerClockMutation.run(
+    at(START_MS + TURN_MS),
+    asked('settle')
+  );
+  expect(await saved()).toMatchObject({
+    outcome: 'ongoing',
+    stand_ins: 'white',
+  });
+  const gone = 'A computer player is already playing your side.';
+  await expect(
+    resignMultiplayerMutation.run(
+      at(START_MS + TURN_MS + 1_000),
+      asked('leave')
+    )
+  ).rejects.toThrow(gone);
+  await expect(
+    abortMultiplayerMutation.run(at(START_MS + TURN_MS + 1_000), asked('leave'))
+  ).rejects.toThrow(gone);
+});
+
 test('someone who resigned can take their seat back with a whole turn', async () => {
   await startTable();
   await roundPlayed();

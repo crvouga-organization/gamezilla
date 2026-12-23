@@ -174,7 +174,7 @@ function requireGameNotPaused(stored: MultiplayerGame): void {
 
 const SEATED_COMMANDS: ReadonlySet<GameCommandInput['kind']> = new Set<
   GameCommandInput['kind']
->(['abort', 'offer-draw', 'accept-draw', 'decline-draw']);
+>(['abort', 'resign', 'offer-draw', 'accept-draw', 'decline-draw']);
 
 function requireOwnSeat(
   stored: MultiplayerGame,
