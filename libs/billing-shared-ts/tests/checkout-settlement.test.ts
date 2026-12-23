@@ -50,3 +50,24 @@ test('settlement retries deduplicate within one grace window and preserve final 
   ).not.toBe(first);
   expect(pendingCheckoutId(checkout, 'final')).not.toBe(first);
 });
+
+test('a retried checkout keeps its pending row when the retry starts in a later grace window', () => {
+  const started = { ...checkout, operationId: 'operation-1' };
+  const retried = {
+    ...started,
+    startedAtMs: CHECKOUT_SETTLEMENT_GRACE_MS + 1,
+  };
+  expect(pendingCheckoutId(retried, 'grace')).toBe(
+    pendingCheckoutId(started, 'grace')
+  );
+  expect(pendingCheckoutId(started, 'final')).not.toBe(
+    pendingCheckoutId(started, 'grace')
+  );
+  expect(
+    pendingCheckoutId({ ...started, operationId: 'operation-2' }, 'grace')
+  ).not.toBe(pendingCheckoutId(started, 'grace'));
+  expect(
+    checkoutSettlementDue.validatePayload({ ...checkout, operationId: ' ' })
+  ).toBe(false);
+  expect(checkoutSettlementDue.validatePayload(started)).toBe(true);
+});

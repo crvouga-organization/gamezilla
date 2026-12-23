@@ -618,6 +618,12 @@
       "replays": "58b47da95ee8e0ae",
       "minimumSteps": 1
     },
+    "checkout-retry-across-hour-keeps-one-pending-row": {
+      "target": "commands/everybody",
+      "invariant": "commands.trouble-changes-no-outcome",
+      "replays": "9586ab7a237c8fd8",
+      "minimumSteps": 22
+    },
     "configure-synthetic-population-with-nul-refused-before-rights": {
       "target": "commands/everybody",
       "invariant": "commands.the-refused-hear-why",
