@@ -910,11 +910,11 @@
     }
   ],
   "regressions": {
-    "dropped-working-index": {
+    "dropped-index-rebuilt-by-another-server": {
       "target": "storage/schema",
       "invariant": "schema.nothing-that-works-is-removed",
-      "replays": "a53239637028e140",
-      "minimumSteps": 4
+      "replays": "96c46c16632e5245",
+      "minimumSteps": 3
     },
     "retried-delivery-runs-after-backoff": {
       "target": "storage/outbox",

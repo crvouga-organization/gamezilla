@@ -33,5 +33,10 @@
     "retired": "regression two-tabs-hidden-together-blocked-the-database",
     "reason": "The corpus keeps one active case per fingerprint, and the case orphaned-transactions-stalled-owner-queue (issue 3647) has the same fingerprint (6e774974694ce097) and the same broken contract (browser-database.every-tab-works-again) on browser-database/shared-worker, with a harder multi-tab freeze and transaction-queue history that stalls the owner queue until orphaned beginTx responses are rolled back.",
     "evidence": "libs/browser-database-scenarios-harness-ts/regressions/two-tabs-hidden-together-blocked-the-database.json is marked superseded by orphaned-transactions-stalled-owner-queue. Hidden-tab handover is still checked by pkgs/sql-client-sqlite-web-client-ts/tests/hidden-page-handover.test.ts and by nobody-takes-over in libs/browser-database-scenarios-harness-ts/tests/recovery-defects.test.ts, and orphaned-transactions-stalled-owner-queue plus the orphaned-transaction tests in pkgs/sql-client-sqlite-web-shared-ts/tests/broker-orphaned-tx.test.ts and pkgs/sql-client-sqlite-web-client-ts/tests/shared-worker-transport.test.ts fail without the fix."
+  },
+  {
+    "retired": "regression dropped-working-index",
+    "reason": "The corpus keeps one active case per fingerprint, and the case dropped-index-rebuilt-by-another-server (issue 3518) has the same fingerprint (14e706e21948dd78) and the same broken contract (schema.nothing-that-works-is-removed) on storage/schema, with a shorter history: an interrupted index build, then several servers starting at once, one of which drops the index another has just rebuilt.",
+    "evidence": "libs/storage-scenarios-harness-ts/regressions/dropped-working-index.json is marked superseded by dropped-index-rebuilt-by-another-server. The abandoned index being checked and dropped under the reconcile lock is still checked by pkgs/db-schema-postgres-shared-ts/tests/index-races.test.ts, and the superseded history (an index left by another server, then servers starting together) is covered by the same race."
   }
 ]

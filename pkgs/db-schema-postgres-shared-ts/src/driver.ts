@@ -170,12 +170,39 @@ async function executeIndexPlan(
     if (!isIndexOperation(op)) {
       throw new Error(`db-schema refused plan: ${op.kind} in index phase`);
     }
-    if (
-      op.kind === 'drop_invalid_index' &&
-      !(await isAbandonedPostgresIndex(client, op.name))
-    )
+    if (op.kind === 'drop_invalid_index') {
+      await dropAbandonedIndex(client, op, concurrently);
       continue;
+    }
     await runIndexOp(client, op, concurrently);
+  }
+}
+
+async function dropAbandonedIndex(
+  client: PostgresSqlClient,
+  op: Extract<IndexOp, { kind: 'drop_invalid_index' }>,
+  needsOwnTransaction: boolean
+): Promise<void> {
+  const dropIfAbandoned = async (tx: SqlClient): Promise<void> => {
+    if (needsOwnTransaction) await runServerSql(tx, reconcileIsolationSql());
+    await runServerSql(tx, lockTimeoutSql());
+    await runServerSql(tx, reconcileLockSql());
+    if (
+      await isAbandonedPostgresIndex(
+        { query: (q) => tx.query(q), dbScope: client.dbScope },
+        op.name
+      )
+    )
+      await runIndexOp(tx, op, false);
+  };
+  if (!needsOwnTransaction) {
+    await dropIfAbandoned(client);
+    return;
+  }
+  try {
+    await client.transaction(dropIfAbandoned);
+  } catch (err) {
+    if (!isLockTimeoutError(err)) throw err;
   }
 }
 

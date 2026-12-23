@@ -7,7 +7,7 @@
   "issue": null,
   "failedAt": "9b9a9264bf1119c9b404eaa693ea0ee581431923",
   "minimumSteps": 4,
-  "supersededBy": null,
+  "supersededBy": "dropped-index-rebuilt-by-another-server",
   "replay": {
     "schema": "scenario-replay",
     "version": 1,
