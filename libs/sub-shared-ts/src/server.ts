@@ -38,6 +38,10 @@ export type RoomGrantsCtx = {
   readonly nowMs: number;
 };
 
+export type RoomAdmittedCtx = RoomGrantsCtx & {
+  readonly grants: readonly string[];
+};
+
 export type SessionAdmissionCtx = {
   readonly db: SqlClient;
   readonly accountId: string | null;
@@ -71,6 +75,7 @@ export type SubServer = {
   readonly registerOutbox?: (registry: OutboxConsumerRegistry) => void;
   readonly pubsubTopics?: (ctx: PubSubTopicCtx) => Promise<readonly Topic[]>;
   readonly roomGrants?: (ctx: RoomGrantsCtx) => Promise<readonly string[]>;
+  readonly roomAdmitted?: (ctx: RoomAdmittedCtx) => Promise<void>;
   readonly authorizeMutation?: MutationAuthorize;
   readonly queryRunners?: readonly ResultQueryRunner<unknown, unknown>[];
   readonly externalEventHandlers?: readonly ExternalEventHandlerDeclaration[];
