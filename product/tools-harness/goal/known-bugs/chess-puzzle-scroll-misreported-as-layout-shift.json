@@ -1,0 +1,4 @@
+{
+  "summary": "The tablet Retry journey compared viewport coordinates across 37px of scrolling and misreported a stationary 584px chessboard as a layout shift.",
+  "regressionTest": "product/chess-puzzle-client/tests/puzzle-rectangle.test.ts"
+}

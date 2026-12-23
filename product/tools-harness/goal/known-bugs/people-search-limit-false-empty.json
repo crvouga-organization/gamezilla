@@ -1,0 +1,4 @@
+{
+  "summary": "Rate-limited people search claimed a successful empty result.",
+  "regressionTest": "product/friends-shared/tests/people-search-rate-limit.test.ts"
+}

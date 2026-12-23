@@ -1,0 +1,4 @@
+{
+  "summary": "Pressing a refused Hearts card printed the same rule a second time below the hand, beside the identical line already shown above it.",
+  "regressionTest": "platform/ui-harness/tests/card-table-refusal-once.test.tsx"
+}

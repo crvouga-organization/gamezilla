@@ -1,0 +1,34 @@
+{
+  "name": "@product/hearts-shared",
+  "version": "0.0.0",
+  "private": true,
+  "exports": {
+    "./*": [
+      "./src/*.ts",
+      "./src/*.tsx",
+      "./src/*.d.ts"
+    ]
+  },
+  "scripts": {
+    "lint": "bun run ../../product/tools-harness/scripts/lint-package.ts",
+    "tc": "tsc --noEmit --incremental --tsBuildInfoFile .cache/tc.tsbuildinfo -p ./tsconfig.tc.json",
+    "test": "bun test tests"
+  },
+  "dependencies": {
+    "@product/game-session-shared": "workspace:*",
+    "@platform/assert-shared": "workspace:*",
+    "@platform/turn-game-shared": "workspace:*",
+    "@platform/ui-testing-shared": "workspace:*"
+  },
+  "devDependencies": {
+    "@platform/property-shared": "workspace:*",
+    "@platform/uuid-shared": "workspace:*",
+    "@types/bun": "catalog:",
+    "@typescript/native": "catalog:",
+    "fast-check": "catalog:",
+    "typescript": "catalog:"
+  },
+  "category": "isomorphic",
+  "game": "hearts",
+  "language": "typescript"
+}

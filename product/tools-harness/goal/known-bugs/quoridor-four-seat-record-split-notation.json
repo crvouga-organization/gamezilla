@@ -1,0 +1,4 @@
+{
+  "summary": "Four-seat Hill record splits e5h into single-character lines.",
+  "regressionTest": "platform/ui-harness/tests/storybook/board-regressions-games.checks.ts"
+}

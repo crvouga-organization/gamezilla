@@ -1,0 +1,4 @@
+{
+  "summary": "When the SQLite worker could not start, the app could get stuck on startup. The durable boot path now surfaces recovery and retains the saved database for retry.",
+  "regressionTest": "product/app-client/tests/local-database-boot.test.tsx"
+}

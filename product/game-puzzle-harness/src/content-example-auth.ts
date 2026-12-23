@@ -1,0 +1,27 @@
+import type { AuthClientPort } from '@platform/auth-shared/auth-client-port';
+
+export function contentExampleAuth(): AuthClientPort {
+  const outsideExample = () =>
+    Promise.reject(
+      new Error('Identity changes are outside the puzzle reference app')
+    );
+  return {
+    provider: 'puzzle-reference',
+    session: {
+      getSnapshot: () => ({ isHydrated: true, error: null, session: null }),
+      subscribe: () => () => undefined,
+      refresh: () => Promise.resolve(),
+    },
+    signIn: outsideExample,
+    requestEmailLink: outsideExample,
+    signInWithEmailLink: outsideExample,
+    signOut: outsideExample,
+    signOutEverywhere: outsideExample,
+    listIdentities: outsideExample,
+    prepareLink: outsideExample,
+    linkProvider: outsideExample,
+    unlinkProvider: outsideExample,
+    createSeparateAccount: outsideExample,
+    getFreshToken: () => Promise.resolve(null),
+  };
+}

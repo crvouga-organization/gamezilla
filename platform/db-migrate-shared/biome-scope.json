@@ -1,0 +1,6 @@
+{
+  "plugin:./product/tools-harness/biome-plugins/import-no-ui-framework.grit": [
+    "**/platform/db-migrate-shared/src/**/*.{ts,tsx}",
+    "**/platform/db-migrate-shared/tests/**/*.{ts,tsx}"
+  ]
+}

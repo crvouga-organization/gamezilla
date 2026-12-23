@@ -1,0 +1,8 @@
+{
+  "plugin:./product/tools-harness/biome-plugins/no-bare-fs.grit": [
+    "!**/platform/vite-workspace-resolver-server/src/**"
+  ],
+  "plugin:./product/tools-harness/biome-plugins/import-no-ui-framework.grit": [
+    "**/platform/vite-workspace-resolver-server/src/**/*.{ts,tsx}"
+  ]
+}

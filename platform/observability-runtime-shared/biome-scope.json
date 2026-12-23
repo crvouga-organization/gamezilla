@@ -1,0 +1,5 @@
+{
+  "plugin:./product/tools-harness/biome-plugins/observability-boundary-imports.grit": [
+    "!**/platform/observability-runtime-shared/src/**"
+  ]
+}

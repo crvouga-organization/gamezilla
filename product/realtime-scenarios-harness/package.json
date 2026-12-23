@@ -1,0 +1,46 @@
+{
+  "name": "@product/realtime-scenarios-harness",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "exports": {
+    "./*": "./src/*.ts"
+  },
+  "scripts": {
+    "lint": "bun run ../../product/tools-harness/scripts/lint-package.ts",
+    "tc": "tsc --noEmit --incremental --tsBuildInfoFile .cache/tc.tsbuildinfo -p ./tsconfig.tc.json",
+    "test": "bun test --tsconfig-override ../../tsconfig.json --conditions=browser --conditions=development --preload @platform/bun-test-solid-client/preload --timeout 120000 tests/regression.test.ts tests/exploratory.test.ts",
+    "test:exploratory": "bun test --tsconfig-override ../../tsconfig.json --conditions=browser --conditions=development --preload @platform/bun-test-solid-client/preload --timeout 120000 tests/exploratory.test.ts",
+    "test:regression": "bun test --tsconfig-override ../../tsconfig.json --conditions=browser --conditions=development --preload @platform/bun-test-solid-client/preload --timeout 120000 tests/regression.test.ts",
+    "test:contract:0": "bun test --tsconfig-override ../../tsconfig.json --conditions=browser --conditions=development --preload @platform/bun-test-solid-client/preload --timeout 120000 tests/space-defects.test.ts",
+    "test:contract:1": "bun test --tsconfig-override ../../tsconfig.json --conditions=browser --conditions=development --preload @platform/bun-test-solid-client/preload --timeout 120000 tests/device-defects.test.ts"
+  },
+  "dependencies": {
+    "@product/game-session-shared": "workspace:*",
+    "@product/permissions-shared": "workspace:*",
+    "@product/spaces-client": "workspace:*",
+    "@product/spaces-device-shared": "workspace:*",
+    "@product/spaces-shared": "workspace:*",
+    "@platform/assert-shared": "workspace:*",
+    "@platform/clock-shared": "workspace:*",
+    "@platform/deterministic-scenario-shared": "workspace:*",
+    "@platform/exploratory-testing-shared": "workspace:*",
+    "@platform/harness-shared": "workspace:*",
+    "@platform/kv-shared": "workspace:*",
+    "@platform/message-shared": "workspace:*",
+    "@platform/regression-testing-harness": "workspace:*",
+    "@platform/room-memory-shared": "workspace:*",
+    "@platform/room-harness": "workspace:*",
+    "@platform/room-shared": "workspace:*",
+    "@platform/turn-game-shared": "workspace:*",
+    "fast-check": "catalog:"
+  },
+  "devDependencies": {
+    "@platform/bun-test-solid-client": "workspace:*",
+    "@types/bun": "catalog:",
+    "@typescript/native": "catalog:",
+    "typescript": "catalog:"
+  },
+  "category": "harness",
+  "language": "typescript"
+}

@@ -1,0 +1,4 @@
+{
+  "summary": "A fixed-height speech bubble centred its expand mark on the words, so the mark moved when the companion said something longer or shorter.",
+  "regressionTest": "platform/ui-harness/tests/speech-bubble-whole-message.test.tsx"
+}

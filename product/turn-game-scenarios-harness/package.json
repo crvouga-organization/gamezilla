@@ -1,0 +1,46 @@
+{
+  "name": "@product/turn-game-scenarios-harness",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "exports": {
+    "./*": "./src/*.ts"
+  },
+  "scripts": {
+    "lint": "bun run ../../product/tools-harness/scripts/lint-package.ts",
+    "tc": "tsc --noEmit --incremental --tsBuildInfoFile .cache/tc.tsbuildinfo -p ./tsconfig.tc.json",
+    "test": "bun test --tsconfig-override ../../tsconfig.json --conditions=browser --conditions=development --preload @platform/bun-test-solid-client/preload --timeout 120000 tests/regression.test.ts tests/exploratory-0.test.ts tests/exploratory-1.test.ts tests/exploratory-2.test.ts tests/exploratory-3.test.ts",
+    "test:exploratory": "bun test --tsconfig-override ../../tsconfig.json --conditions=browser --conditions=development --preload @platform/bun-test-solid-client/preload --timeout 120000 tests/exploratory-0.test.ts tests/exploratory-1.test.ts tests/exploratory-2.test.ts tests/exploratory-3.test.ts",
+    "test:regression": "bun test --tsconfig-override ../../tsconfig.json --conditions=browser --conditions=development --preload @platform/bun-test-solid-client/preload --timeout 120000 tests/regression.test.ts",
+    "test:contract:0": "bun test --tsconfig-override ../../tsconfig.json --conditions=browser --conditions=development --preload @platform/bun-test-solid-client/preload --timeout 120000 tests/rules-defects.test.ts",
+    "test:contract:1": "bun test --tsconfig-override ../../tsconfig.json --conditions=browser --conditions=development --preload @platform/bun-test-solid-client/preload --timeout 120000 tests/chess-defects.test.ts"
+  },
+  "dependencies": {
+    "@product/battleship-shared": "workspace:*",
+    "@product/chess-rules-shared": "workspace:*",
+    "@product/connect-four-shared": "workspace:*",
+    "@product/game-matchmaking-shared": "workspace:*",
+    "@product/game-scenarios-harness": "workspace:*",
+    "@product/game-session-harness": "workspace:*",
+    "@product/hearts-shared": "workspace:*",
+    "@product/quoridor-shared": "workspace:*",
+    "@product/word-tiles-shared": "workspace:*",
+    "@platform/assert-shared": "workspace:*",
+    "@platform/deterministic-scenario-shared": "workspace:*",
+    "@platform/exploratory-testing-shared": "workspace:*",
+    "@platform/harness-shared": "workspace:*",
+    "@platform/regression-testing-harness": "workspace:*",
+    "@platform/sync-engine-shared": "workspace:*",
+    "@platform/turn-game-shared": "workspace:*",
+    "fast-check": "catalog:"
+  },
+  "devDependencies": {
+    "@platform/bun-test-solid-client": "workspace:*",
+    "@types/bun": "catalog:",
+    "@typescript/native": "catalog:",
+    "typescript": "catalog:"
+  },
+  "category": "harness",
+  "gameRegistry": true,
+  "language": "typescript"
+}

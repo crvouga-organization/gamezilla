@@ -1,0 +1,33 @@
+import { expect, test } from 'bun:test';
+import { createHarnessObjectStore } from '@product/app-harness/emulates-object-store';
+import { harnessEmulators } from '@product/app-harness/emulators';
+import {
+  createHarnessIdps,
+  harnessAppleClientKeys,
+} from '@product/app-harness/idp';
+
+const clock = { now: () => 1_700_000_000_000 };
+
+test('every vendor emulator is listed and answers its own administration', async () => {
+  const idps = createHarnessIdps({
+    clock,
+    appleKeys: await harnessAppleClientKeys(),
+    toApi: () => async () => new Response(null, { status: 204 }),
+  });
+  const emulators = harnessEmulators({
+    idps,
+    billing: null,
+    shared: [createHarnessObjectStore(clock).emulator],
+  });
+  expect(emulators.map((emulator) => emulator.id)).toEqual([
+    'google',
+    'apple',
+    's3',
+  ]);
+  for (const emulator of emulators) {
+    const state = await emulator.fetch(`${emulator.origin}/__admin/state`);
+    expect([emulator.id, state.status]).toEqual([emulator.id, 200]);
+    const page = await emulator.fetch(`${emulator.origin}/__admin/ui`);
+    expect(page.headers.get('content-type')).toContain('text/html');
+  }
+});

@@ -1,0 +1,18 @@
+language js
+
+file($body) where {
+  $body <: or {
+    includes "/r2/buckets",
+    includes "/dns_records",
+    includes "/tokens",
+    includes "backboard.railway",
+    includes "grafana.com/api"
+  },
+  $body <: contains bubble or {
+    JsStringLiteralExpression() as $node,
+    JsTemplateExpression() as $node
+  } where {
+    $node <: r"(?s).*(?:/r2/buckets|/dns_records|/accounts/[^/`'\x22]*/tokens|backboard\.railway\.(?:app|com)|grafana\.com/api).*",
+    register_diagnostic(span=$node, message="Infrastructure is OpenTofu's (product/infra-shared/tofu): declare the resource there instead of calling a vendor admin API from TypeScript.", severity="error")
+  }
+}

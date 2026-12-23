@@ -1,0 +1,17 @@
+{
+  "$schema": "https://v2-11-3.turborepo.dev/schema.json",
+  "extends": ["//"],
+  "tasks": {
+    "src": {
+      "dependsOn": [
+        "@product/game-puzzle-shared#src",
+        "@platform/assert-shared#src",
+        "@platform/attribute-shared#src",
+        "@platform/chess-board-core-shared#src",
+        "@platform/chess-rules-shared#src",
+        "@platform/room-shared#src",
+        "@platform/turn-game-shared#src"
+      ]
+    }
+  }
+}

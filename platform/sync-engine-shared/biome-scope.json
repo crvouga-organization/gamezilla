@@ -1,0 +1,54 @@
+{
+  "plugin:./product/tools-harness/biome-plugins/no-locale-apis.grit": [
+    "**/platform/sync-engine-shared/src/define-mutation.ts",
+    "**/platform/sync-engine-shared/src/failures.ts",
+    "**/platform/sync-engine-shared/src/mutations-registry.ts",
+    "**/platform/sync-engine-shared/src/mutations-types.ts",
+    "**/platform/sync-engine-shared/src/acknowledge-write-rejection.ts",
+    "**/platform/sync-engine-shared/src/inject-managed-columns.ts",
+    "**/platform/sync-engine-shared/src/managed-columns.ts",
+    "**/platform/sync-engine-shared/src/soft-delete.ts",
+    "**/platform/sync-engine-shared/src/with-framework-mutations.ts",
+    "**/platform/sync-engine-shared/src/wrap-mutation-db.ts",
+    "**/platform/sync-engine-shared/src/app-lifecycle.ts",
+    "**/platform/sync-engine-shared/src/interaction-correlation.ts",
+    "**/platform/sync-engine-shared/src/push-applied.ts",
+    "**/platform/sync-engine-shared/src/storage-full-error.ts"
+  ],
+  "plugin:./product/tools-harness/biome-plugins/no-optional-io.grit": [
+    "**/platform/sync-engine-shared/src/define-mutation.ts",
+    "**/platform/sync-engine-shared/src/failures.ts",
+    "**/platform/sync-engine-shared/src/mutations-registry.ts",
+    "**/platform/sync-engine-shared/src/mutations-types.ts",
+    "**/platform/sync-engine-shared/src/acknowledge-write-rejection.ts",
+    "**/platform/sync-engine-shared/src/inject-managed-columns.ts",
+    "**/platform/sync-engine-shared/src/managed-columns.ts",
+    "**/platform/sync-engine-shared/src/soft-delete.ts",
+    "**/platform/sync-engine-shared/src/with-framework-mutations.ts",
+    "**/platform/sync-engine-shared/src/wrap-mutation-db.ts",
+    "**/platform/sync-engine-shared/src/app-lifecycle.ts",
+    "**/platform/sync-engine-shared/src/interaction-correlation.ts",
+    "**/platform/sync-engine-shared/src/push-applied.ts",
+    "**/platform/sync-engine-shared/src/storage-full-error.ts"
+  ],
+  "plugin:./product/tools-harness/biome-plugins/no-legacy-writes.grit": [
+    "!**/platform/sync-engine-shared/src/define-mutation.ts",
+    "!**/platform/sync-engine-shared/src/failures.ts",
+    "!**/platform/sync-engine-shared/src/mutations-registry.ts",
+    "!**/platform/sync-engine-shared/src/mutations-types.ts",
+    "!**/platform/sync-engine-shared/src/acknowledge-write-rejection.ts",
+    "!**/platform/sync-engine-shared/src/inject-managed-columns.ts",
+    "!**/platform/sync-engine-shared/src/managed-columns.ts",
+    "!**/platform/sync-engine-shared/src/soft-delete.ts",
+    "!**/platform/sync-engine-shared/src/with-framework-mutations.ts",
+    "!**/platform/sync-engine-shared/src/wrap-mutation-db.ts"
+  ],
+  "plugin:./product/tools-harness/biome-plugins/no-sync-engine-terminology.grit": [
+    "**/platform/sync-engine-shared/src/**/*.{ts,tsx}",
+    "**/platform/sync-engine-shared/tests/**/*.{ts,tsx}"
+  ],
+  "plugin:./product/tools-harness/biome-plugins/observability-boundary-imports.grit": [
+    "!**/platform/sync-engine-shared/src/canonical.ts",
+    "!**/platform/sync-engine-shared/src/mutation-observability.ts"
+  ]
+}

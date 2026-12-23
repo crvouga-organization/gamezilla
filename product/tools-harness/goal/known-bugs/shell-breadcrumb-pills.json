@@ -1,0 +1,4 @@
+{
+  "summary": "Subscreens duplicated the app navigation with separate breadcrumb headers; root profiles repeated their title.",
+  "regressionTest": "platform/ui-harness/tests/app-bar-breadcrumbs.test.tsx"
+}

@@ -1,0 +1,4 @@
+{
+  "summary": "On a phone, the board preview of a game session being set up fell under the Players card, after the Start button, so the screen ended on a stray thumbnail. The preview's own card now leads the Players card on a phone (it sits beside it when wide), always before Start.",
+  "regressionTest": "product/game-session-client/tests/game-frame-setup-places.test.tsx"
+}

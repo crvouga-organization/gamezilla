@@ -1,0 +1,4 @@
+{
+  "summary": "Metric footnotes were spans inside description-list groups, violating the dt/dd grammar.",
+  "regressionTest": "platform/ui-harness/tests/hosts.test.tsx"
+}

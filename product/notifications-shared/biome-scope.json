@@ -1,0 +1,14 @@
+{
+  "plugin:./product/tools-harness/biome-plugins/text-must-be-trans.grit": [
+    "**/product/notifications-shared/src/**/*.{ts,tsx}"
+  ],
+  "plugin:./product/tools-harness/biome-plugins/text-must-be-trans-children.grit": [
+    "**/product/notifications-shared/src/**/*.{ts,tsx}"
+  ],
+  "plugin:./product/tools-harness/biome-plugins/no-export-star.grit": [
+    "**/product/notifications-shared/src/**/*.{ts,tsx}"
+  ],
+  "plugin:./product/tools-harness/biome-plugins/no-sync-engine-terminology.grit": [
+    "**/product/notifications-shared/src/**/*.{ts,tsx}"
+  ]
+}

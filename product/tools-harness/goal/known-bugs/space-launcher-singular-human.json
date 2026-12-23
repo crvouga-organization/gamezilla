@@ -1,0 +1,4 @@
+{
+  "summary": "A solo host with bot-filled seats appears as 1 players in the game picker.",
+  "regressionTest": "platform/ui-harness/tests/space-launcher.test.tsx"
+}

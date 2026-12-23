@@ -1,0 +1,35 @@
+{
+  "plugin:./product/tools-harness/biome-plugins/text-must-be-trans.grit": [
+    "**/apps/product-client/src/**/*.{ts,tsx}"
+  ],
+  "plugin:./product/tools-harness/biome-plugins/text-must-be-trans-children.grit": [
+    "**/apps/product-client/src/**/*.{ts,tsx}"
+  ],
+  "plugin:./product/tools-harness/biome-plugins/no-nested-await.grit": [
+    "**/apps/product-client/src/**/*.{ts,tsx}"
+  ],
+  "plugin:./product/tools-harness/biome-plugins/lingui-no-trans-inside-trans.grit": [
+    "**/apps/product-client/**/*.{ts,tsx}"
+  ],
+  "plugin:./product/tools-harness/biome-plugins/lingui-no-single-variables-to-translate.grit": [
+    "**/apps/product-client/**/*.{ts,tsx}"
+  ],
+  "plugin:./product/tools-harness/biome-plugins/no-heavy-client-imports.grit": [
+    "**/apps/product-client/**/*.{ts,tsx}"
+  ],
+  "plugin:./product/tools-harness/biome-plugins/no-bare-fs.grit": [
+    "!**/apps/product-client/src/main.tsx"
+  ],
+  "plugin:./product/tools-harness/biome-plugins/no-wall-io-defaults.grit": [
+    "!**/apps/product-client/src/main.tsx"
+  ],
+  "plugin:./product/tools-harness/biome-plugins/no-ci-verdict.grit": [
+    "!**/apps/product-client/scripts/verify-production-compression.ts"
+  ],
+  "plugin:./product/tools-harness/biome-plugins/observability-boundary-imports.grit": [
+    "!**/apps/product-client/src/main.tsx"
+  ],
+  "plugin:./product/tools-harness/biome-plugins/observability-no-browser-runtime.grit": [
+    "!**/apps/product-client/src/main.tsx"
+  ]
+}

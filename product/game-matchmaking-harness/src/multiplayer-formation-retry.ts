@@ -1,0 +1,25 @@
+import {
+  FORMATION_RETRY_EVENT_PREFIX,
+  scheduleFormationRetry,
+} from '@product/game-matchmaking-shared/formation-retry';
+import { scenarioAction } from '@product/app-harness/actor-ui';
+import type { ProductHarness } from '@product/app-harness/harness';
+import sql from '@platform/sql-shared/sql';
+
+export const retryWaitingOpponents = scenarioAction({
+  name: 'retryWaitingOpponents',
+  act: (s) =>
+    s.harness.serverSql.sqlClient.transaction(async (tx) => {
+      await scheduleFormationRetry(tx, s.harness.clock.now());
+    }),
+});
+
+export async function opponentRetryDelays(s: ProductHarness) {
+  const rows = await s.harness.serverSql.sqlClient.query(
+    sql<{ available_at: string }>`SELECT available_at FROM outbox_events
+      WHERE id LIKE ${`${FORMATION_RETRY_EVENT_PREFIX}%`} AND deleted_at IS NULL`
+  );
+  return rows.map(
+    (row) => new Date(row.available_at).getTime() - s.harness.clock.now()
+  );
+}

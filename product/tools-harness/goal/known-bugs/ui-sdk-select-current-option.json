@@ -1,0 +1,4 @@
+{
+  "summary": "Choosing the already selected option left its picker open because the SDK only reports a change for a different value.",
+  "regressionTest": "platform/ui-client/tests/agent-pickers.test.tsx"
+}

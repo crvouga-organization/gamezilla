@@ -1,0 +1,9 @@
+{
+  "artifacts": [
+    {
+      "path": "product/infra-shared/tofu/modules/observability-views/alert-rules.generated.json",
+      "generator": "bun run product/observability-server/scripts/slo-generate.ts",
+      "freshnessTest": "product/observability-server/tests/slo-artifacts.test.ts"
+    }
+  ]
+}

@@ -1,0 +1,28 @@
+{
+  "name": "@platform/room-server",
+  "version": "0.0.0",
+  "private": true,
+  "exports": {
+    "./grants-header": "./src/grants-header.ts",
+    "./handle-room-service": "./src/handle-room-service.ts",
+    "./room-server": "./src/room-server.ts"
+  },
+  "scripts": {
+    "lint": "bun run ../../product/tools-harness/scripts/lint-package.ts",
+    "tc": "tsc --noEmit --incremental --tsBuildInfoFile .cache/tc.tsbuildinfo -p ./tsconfig.tc.json",
+    "test": "bun test tests"
+  },
+  "dependencies": {
+    "@platform/assert-shared": "workspace:*",
+    "@platform/clock-shared": "workspace:*",
+    "@platform/message-shared": "workspace:*",
+    "@platform/room-shared": "workspace:*"
+  },
+  "devDependencies": {
+    "@types/bun": "catalog:",
+    "@typescript/native": "catalog:",
+    "typescript": "catalog:"
+  },
+  "category": "server",
+  "language": "typescript"
+}

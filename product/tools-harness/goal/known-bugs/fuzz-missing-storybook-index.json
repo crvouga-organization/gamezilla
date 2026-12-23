@@ -1,0 +1,4 @@
+{
+  "summary": "Nightly random run 41259822405 at ccad90a0e failed with HARNESS_SEED=307097627 when platform/ui-harness/tests/storybook-index.test.ts opened a missing .cache/storybook/index.json. Coverage run 41258668451 omitted the same prerequisite. Coverage builds the index before those tests; determinism fuzz selects only tests that consume its seed.",
+  "regressionTest": "product/tools-harness/scripts/fuzz-prerequisites.test.ts"
+}

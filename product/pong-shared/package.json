@@ -1,0 +1,35 @@
+{
+  "name": "@product/pong-shared",
+  "version": "0.0.0",
+  "private": true,
+  "exports": {
+    "./*": [
+      "./src/*.ts"
+    ]
+  },
+  "scripts": {
+    "lint": "bun run ../../product/tools-harness/scripts/lint-package.ts",
+    "tc": "tsc --noEmit --incremental --tsBuildInfoFile .cache/tc.tsbuildinfo -p ./tsconfig.tc.json",
+    "test": "bun test tests"
+  },
+  "dependencies": {
+    "@product/game-session-shared": "workspace:*",
+    "@platform/assert-shared": "workspace:*",
+    "@platform/turn-game-shared": "workspace:*",
+    "@platform/uuid-shared": "workspace:*",
+    "zod": "catalog:"
+  },
+  "devDependencies": {
+    "@product/game-simulation-shared": "workspace:*",
+    "@platform/clock-shared": "workspace:*",
+    "@platform/message-shared": "workspace:*",
+    "@platform/property-shared": "workspace:*",
+    "@types/bun": "catalog:",
+    "@typescript/native": "catalog:",
+    "fast-check": "catalog:",
+    "typescript": "catalog:"
+  },
+  "category": "isomorphic",
+  "game": "pong",
+  "language": "typescript"
+}

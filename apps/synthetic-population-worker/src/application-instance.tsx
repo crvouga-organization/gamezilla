@@ -1,0 +1,54 @@
+import {
+  authenticateThroughUi,
+  awaitApplicationRoute,
+  configureProfile,
+  type SyntheticSignIn,
+} from '@product/synthetic-population-behavior-shared/application-actions';
+import { redactDiagnostic } from '@platform/ui-testing-shared/dom-sanitizer';
+import { createApplicationHost } from './application-host';
+import type { RecordingInput } from './recorded-ui';
+
+export async function createApplicationInstance(
+  input: RecordingInput &
+    SyntheticSignIn & {
+      origin: string;
+      deviceId: string;
+      username: string;
+      avatar: string;
+      route: string;
+    }
+) {
+  const host = await createApplicationHost(input);
+  try {
+    await host.driver.launch();
+    await authenticateThroughUi(host.driver, input);
+    const token = await host.env
+      .createAuthClient(host.env.server)
+      .getFreshToken();
+    if (token === null)
+      throw new Error('Normal authentication did not establish a session');
+    let activation: Promise<void> | null = null;
+    return {
+      ...host,
+      token,
+      route: () => host.history.get(),
+      activate() {
+        activation ??= (async () => {
+          await configureProfile(host.driver, input);
+          host.history.set({ value: input.route, replace: true });
+          await awaitApplicationRoute(host.driver);
+        })();
+        return activation;
+      },
+    };
+  } catch (error) {
+    input.onError(
+      redactDiagnostic(
+        error instanceof Error ? error.message : String(error),
+        input.secrets()
+      ).slice(0, 512)
+    );
+    await host.close();
+    throw error;
+  }
+}

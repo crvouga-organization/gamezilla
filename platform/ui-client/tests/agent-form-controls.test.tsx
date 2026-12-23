@@ -1,0 +1,185 @@
+import { expect, test } from 'bun:test';
+import { Checkbox } from '@platform/ui-client/checkbox';
+import { ChipGroup } from '@platform/ui-client/chip-group';
+import { RangeControl } from '@platform/ui-client/range-control';
+import { SegmentedControl } from '@platform/ui-client/segmented-control';
+import { Switch } from '@platform/ui-client/switch';
+import { TextInput } from '@platform/ui-client/text-input';
+import { Textarea } from '@platform/ui-client/textarea';
+import { render } from '@solidjs/testing-library';
+import { createAgent } from '@ui-sdk/solid/agent';
+import { createSignal, untrack } from 'solid-js';
+
+function createFormState() {
+  const [name, setName] = createSignal('');
+  const [note, setNote] = createSignal('');
+  const [privateGame, setPrivateGame] = createSignal(false);
+  const [sound, setSound] = createSignal(false);
+  const [pace, setPace] = createSignal('normal');
+  const [view, setView] = createSignal('list');
+  const [volume, setVolume] = createSignal(2);
+  return {
+    name,
+    setName,
+    note,
+    setNote,
+    privateGame,
+    setPrivateGame,
+    sound,
+    setSound,
+    pace,
+    setPace,
+    view,
+    setView,
+    volume,
+    setVolume,
+  };
+}
+
+type FormState = ReturnType<typeof createFormState>;
+
+function textFields(state: FormState) {
+  return (
+    <>
+      <TextInput
+        label="Game name"
+        value={state.name()}
+        onChangeText={state.setName}
+      />
+      <Textarea
+        aria-label="Description"
+        value={state.note()}
+        onValueChange={state.setNote}
+      />
+      <TextInput
+        label="Password"
+        secureTextEntry
+        value="private-password"
+        onChangeText={() => undefined}
+      />
+    </>
+  );
+}
+
+function choiceFields(state: FormState) {
+  return (
+    <>
+      <Checkbox
+        label="Private"
+        checked={state.privateGame()}
+        onToggle={state.setPrivateGame}
+      />
+      <Switch
+        label="Sound"
+        value={state.sound()}
+        onValueChange={state.setSound}
+      />
+      <ChipGroup
+        aria-label="Pace"
+        options={[
+          { key: 'normal', label: 'Normal' },
+          { key: 'fast', label: 'Quick' },
+        ]}
+        selected={state.pace()}
+        onSelect={state.setPace}
+      />
+      <SegmentedControl
+        aria-label="Layout"
+        segments={[
+          { key: 'list', label: 'List' },
+          { key: 'grid', label: 'Tiles' },
+        ]}
+        selected={state.view()}
+        onSelect={state.setView}
+      />
+    </>
+  );
+}
+
+function rangeField(state: FormState) {
+  return (
+    <RangeControl
+      label="Volume"
+      min={0}
+      max={10}
+      value={state.volume()}
+      onInput={state.setVolume}
+    />
+  );
+}
+
+function readFormState(state: FormState): unknown[] {
+  return untrack(() => [
+    state.name(),
+    state.note(),
+    state.privateGame(),
+    state.sound(),
+    state.pace(),
+    state.view(),
+    state.volume(),
+  ]);
+}
+
+test('an agent edits named fields, chooses options and adjusts a native slider', async () => {
+  const state = createFormState();
+  render(() => (
+    <>
+      {textFields(state)}
+      {choiceFields(state)}
+      {rangeField(state)}
+    </>
+  ));
+  const agent = createAgent();
+  const snapshot = agent.snapshot();
+  expect(JSON.stringify(snapshot)).not.toContain('private-password');
+  expect(snapshot.find((entry) => entry.label === 'Password')?.['value']).toBe(
+    '[redacted]'
+  );
+  const result = await agent.act({
+    steps: [
+      { ref: 'Game name', action: 'setValue', args: ['Match'] },
+      { ref: 'Description', action: 'setValue', args: ['Friendly'] },
+      { ref: 'Private', action: 'setChecked', args: [true] },
+      { ref: 'Sound', action: 'setChecked', args: [true] },
+      { ref: 'Pace', action: 'setValue', args: ['Quick'] },
+      { ref: 'Layout', action: 'setValue', args: ['Tiles'] },
+      { ref: 'Volume', action: 'setValue', args: [7] },
+    ],
+  });
+  expect(result.error?.message).toBeUndefined();
+  expect(readFormState(state)).toEqual([
+    'Match',
+    'Friendly',
+    true,
+    true,
+    'fast',
+    'grid',
+    7,
+  ]);
+});
+
+test('agent changes respect a locked native range and do not commit a drag', async () => {
+  const [value, setValue] = createSignal(4);
+  const [locked, setLocked] = createSignal(false);
+  const commits: number[] = [];
+  render(() => (
+    <RangeControl
+      label="Playback"
+      min={0}
+      max={10}
+      value={value()}
+      disabled={locked()}
+      onInput={setValue}
+      onCommit={() => commits.push(value())}
+    />
+  ));
+  const agent = createAgent();
+  const adjust = (n: number) =>
+    agent.act({ steps: [{ ref: 'Playback', action: 'setValue', args: [n] }] });
+  await adjust(7);
+  expect(untrack(value)).toBe(7);
+  setLocked(true);
+  await adjust(3);
+  expect(untrack(value)).toBe(7);
+  expect(commits).toEqual([]);
+});

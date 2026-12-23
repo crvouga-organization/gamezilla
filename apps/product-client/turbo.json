@@ -1,0 +1,64 @@
+{
+  "extends": ["//"],
+  "tasks": {
+    "pwa:generate": {
+      "cache": false
+    },
+    "build": {
+      "dependsOn": ["$TURBO_EXTENDS$", "//#task:i18n:compile"]
+    },
+    "src": {
+      "dependsOn": [
+        "@product/app-config-shared#src",
+        "@product/app-client#src",
+        "@product/identity-shared#src",
+        "@product/runtime-client#src",
+        "@product/runtime-shared#src",
+        "@product/spaces-client#src",
+        "@platform/assert-shared#src",
+        "@platform/browser-client#src",
+        "@platform/bun-test-solid-client#src",
+        "@platform/clock-shared#src",
+        "@platform/dev-owner-server#src",
+        "@platform/device-capacitor-client#src",
+        "@platform/feedback-client#src",
+        "@platform/http-client-shared#src",
+        "@platform/object-store-node-fs-server#src",
+        "@platform/os-server#src",
+        "@platform/os-shared#src",
+        "@platform/polyfill-shared#src",
+        "@platform/ui-recovery-client#src",
+        "@platform/ui-shell-client#src",
+        "@platform/vite-exports-server#src",
+        "@platform/vite-workspace-resolver-server#src"
+      ]
+    },
+    "test": {
+      "dependsOn": ["^src"],
+      "inputs": [
+        "$TURBO_DEFAULT$",
+        "!**/*.md",
+        "$TURBO_ROOT$/turbo-platform-key.json",
+        "$TURBO_ROOT$/apps/{harness-ts,product-api,product-client,product-ts,synthetic-population-worker}/package.json",
+        "$TURBO_ROOT$/product/{arcade-scenarios-harness,battleship-client,battleship-harness,battleship-shared,chess-puzzle-client,chess-puzzle-harness,chess-puzzle-server,chess-puzzle-shared,chess-client,chess-harness,chess-root-server,chess-root-shared,chess-rules-shared,chess-game-shared,chess-study-client,command-scenarios-harness,command-server-harness,competitive-intelligence-harness,connect-four-client,connect-four-harness,connect-four-shared,game-catalog-shared,game-scenarios-harness,games-client,games-harness,games-shared,hearts-client,hearts-harness,hearts-shared,journey-scenarios-harness,light-cycles-client,light-cycles-harness,light-cycles-shared,match-scenarios-harness,numberlink-client,numberlink-harness,numberlink-shared,observatory-harness,pong-client,pong-harness,pong-shared,puzzle-models-harness,puzzle-scenarios-harness,quoridor-client,quoridor-harness,quoridor-shared,room-app-server,runtime-client,runtime-harness,runtime-server,runtime-shared,sokoban-client,sokoban-harness,sokoban-mechanics-shared,sokoban-shared,spaces-shared,synthetic-population-harness,turn-game-scenarios-harness,word-tiles-client,word-tiles-harness,word-tiles-shared}/package.json",
+        "$TURBO_ROOT$/platform/{battleship-board-client,chess-board-core-shared,chess-board-client,chess-board-harness,chess-board-shared,chess-companion-shared,chess-rules-shared,hearts-board-client,quoridor-board-client,sokoban-board-client}/package.json"
+      ],
+      "env": ["HARNESS_FIDELITY", "PBT_NUM_RUNS", "PBT_RANDOM", "FC_SEED"],
+      "outputLogs": "errors-only",
+      "outputs": []
+    },
+    "dev": {
+      "dependsOn": ["setup"],
+      "persistent": true,
+      "cache": false,
+      "passThroughEnv": ["*"]
+    },
+    "setup": {
+      "dependsOn": ["//#task:i18n:compile"],
+      "cache": false,
+      "passThroughEnv": ["*"],
+      "inputs": ["$TURBO_DEFAULT$"],
+      "outputs": []
+    }
+  }
+}

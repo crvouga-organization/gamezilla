@@ -1,0 +1,328 @@
+import { pollUntil, scenarioAction } from '@product/app-harness/actor-ui';
+import type { ProductHarness } from '@product/app-harness/harness';
+import {
+  localHourAt,
+  nextScheduleChange,
+  onSchedule,
+} from '@product/synthetic-population-shared/daily-schedule';
+import {
+  type Persona,
+  parsePersona,
+} from '@product/synthetic-population-shared/persona';
+import { HOME_REGIONS } from '@product/synthetic-population-shared/persona-regions';
+import sql from '@platform/sql-shared/sql';
+import { carryOnSyntheticUsers } from './live-synthetic-users';
+import {
+  desiredSyntheticPopulation,
+  givenDesiredSyntheticPopulation,
+} from './observatory-actions';
+import {
+  claimSyntheticUsers,
+  deployedWorkerHeartbeat,
+  runDeployedWorker,
+} from './population-worker';
+import { givenSyntheticUser } from './synthetic-user-fixtures';
+import { syntheticPersonaOf } from './synthetic-user-reads';
+import { workerNow } from './worker-clock';
+
+const HOUR_MS = 60 * 60_000;
+const DAY_END_MS = 5 * 60_000;
+
+type Row = {
+  id: string;
+  personality: unknown;
+  worker_id: string | null;
+  lease_until: string | Date | null;
+};
+
+async function rowOf(s: ProductHarness, name: string): Promise<Row> {
+  const rows = await s.harness.serverSql.sqlClient.query(
+    sql<Row>`SELECT id, personality, worker_id, lease_until FROM population_users WHERE username = ${name} AND deleted_at IS NULL`
+  );
+  const row = rows[0];
+  if (row === undefined) throw new Error(`No Synthetic User is called ${name}`);
+  return row;
+}
+
+export async function syntheticUserOnline(
+  s: ProductHarness,
+  name: string
+): Promise<boolean> {
+  const row = await rowOf(s, name);
+  return (
+    row.worker_id !== null &&
+    row.lease_until !== null &&
+    new Date(row.lease_until).getTime() > workerNow(s.harness.clock)
+  );
+}
+
+export async function syntheticUsersOnline(s: ProductHarness): Promise<number> {
+  const rows = await s.harness.serverSql.sqlClient.query(
+    sql<{
+      id: string;
+    }>`SELECT id FROM population_users WHERE worker_id IS NOT NULL AND lease_until > ${new Date(workerNow(s.harness.clock)).toISOString()} AND deleted_at IS NULL`
+  );
+  return rows.length;
+}
+
+function soonestSchedule(nowMs: number): Persona['dailySchedule'] {
+  let best: { schedule: Persona['dailySchedule']; at: number } | null = null;
+  for (const { timeZone } of HOME_REGIONS) {
+    const next = (Math.floor(localHourAt(timeZone, nowMs)) + 1) % 24;
+    const schedule = { timeZone, startHour: next, endHour: (next + 4) % 24 };
+    if (onSchedule(schedule, nowMs)) continue;
+    const at = nextScheduleChange(schedule, nowMs);
+    if (best === null || at < best.at) best = { schedule, at };
+  }
+  if (best === null) throw new Error('No home region has a day to begin');
+  return best.schedule;
+}
+
+async function writePersona(s: ProductHarness, id: string, persona: Persona) {
+  await s.harness.serverSql.sqlClient.run(
+    sql`UPDATE population_users SET personality = ${JSON.stringify(persona)} WHERE id = ${id}`
+  );
+}
+
+export const givenSyntheticUsersOnline = scenarioAction({
+  name: 'givenSyntheticUsersOnline',
+  act: async (s, count: number) => {
+    const was = await desiredSyntheticPopulation(s);
+    await Promise.resolve(
+      givenDesiredSyntheticPopulation.act(s, Math.max(was, count))
+    );
+    await deployedWorkerHeartbeat(s);
+    await claimSyntheticUsers(s, count);
+    if (was !== Math.max(was, count))
+      await Promise.resolve(givenDesiredSyntheticPopulation.act(s, was));
+    runDeployedWorker(s, true);
+  },
+});
+
+async function offlineRow(
+  s: ProductHarness,
+  taken: readonly string[]
+): Promise<Row | undefined> {
+  const rows = await s.harness.serverSql.sqlClient.query(
+    sql<
+      Row & { username: string }
+    >`SELECT id, username, personality, worker_id, lease_until FROM population_users WHERE worker_id IS NULL AND deleted_at IS NULL ORDER BY created_at, id LIMIT 100`
+  );
+  return rows.find((row) => !taken.includes(row.username));
+}
+
+async function nameOfflineSyntheticUser(
+  s: ProductHarness,
+  name: string,
+  taken: readonly string[] = []
+): Promise<{ id: string; persona: Persona }> {
+  const db = s.harness.serverSql.sqlClient;
+  let row = await offlineRow(s, taken);
+  if (row === undefined) {
+    const size = (
+      await db.query(
+        sql<{
+          id: string;
+        }>`SELECT id FROM population_users WHERE deleted_at IS NULL ORDER BY id ASC LIMIT 1000`
+      )
+    ).length;
+    const desired = await desiredSyntheticPopulation(s);
+    await Promise.resolve(givenDesiredSyntheticPopulation.act(s, size + 1));
+    await deployedWorkerHeartbeat(s);
+    await Promise.resolve(givenDesiredSyntheticPopulation.act(s, desired));
+    row = await offlineRow(s, taken);
+  }
+  if (row === undefined)
+    throw new Error('The Synthetic Population has nobody offline');
+  await db.run(
+    sql`UPDATE population_users SET username = ${name}, kept_away_since = ${null} WHERE id = ${row.id}`
+  );
+  const raw = row.personality;
+  const persona = parsePersona(typeof raw === 'string' ? JSON.parse(raw) : raw);
+  if (persona === null) throw new Error(`${name} has no persona`);
+  return { id: row.id, persona };
+}
+
+export const givenNotOnline = scenarioAction({
+  name: 'givenNotOnline',
+  act: async (s, name: string) => {
+    const { id, persona } = await nameOfflineSyntheticUser(s, name);
+    await writePersona(s, id, {
+      ...persona,
+      dailySchedule: soonestSchedule(workerNow(s.harness.clock)),
+    });
+    runDeployedWorker(s, true);
+  },
+});
+
+async function beginDayNow(s: ProductHarness, id: string) {
+  const rows = await s.harness.serverSql.sqlClient.query(
+    sql<{
+      personality: unknown;
+    }>`SELECT personality FROM population_users WHERE id = ${id}`
+  );
+  const raw = rows[0]?.personality;
+  const persona = parsePersona(typeof raw === 'string' ? JSON.parse(raw) : raw);
+  if (persona === null) throw new Error('That Synthetic User has no persona');
+  const zone = persona.dailySchedule.timeZone;
+  const hour = Math.floor(localHourAt(zone, workerNow(s.harness.clock)));
+  await writePersona(s, id, {
+    ...persona,
+    dailySchedule: {
+      timeZone: zone,
+      startHour: hour,
+      endHour: (hour + 4) % 24,
+    },
+  });
+}
+
+export const givenKeptAway = scenarioAction({
+  name: 'givenKeptAway',
+  act: async (s, name: string) => {
+    const { id } = await nameOfflineSyntheticUser(s, name);
+    await offScheduleExcept(s, [name]);
+    await beginDayNow(s, id);
+    runDeployedWorker(s, true);
+  },
+});
+
+async function offScheduleExcept(s: ProductHarness, named: readonly string[]) {
+  const rows = await s.harness.serverSql.sqlClient.query(
+    sql<{
+      id: string;
+      username: string;
+      personality: unknown;
+    }>`SELECT id, username, personality FROM population_users WHERE worker_id IS NULL AND deleted_at IS NULL ORDER BY created_at, id LIMIT 100`
+  );
+  for (const row of rows) {
+    if (named.includes(row.username)) continue;
+    const raw = row.personality;
+    const persona = parsePersona(
+      typeof raw === 'string' ? JSON.parse(raw) : raw
+    );
+    if (persona === null) continue;
+    const zone = persona.dailySchedule.timeZone;
+    const hour = Math.floor(localHourAt(zone, workerNow(s.harness.clock)));
+    await writePersona(s, row.id, {
+      ...persona,
+      dailySchedule: {
+        timeZone: zone,
+        startHour: (hour + 1) % 24,
+        endHour: hour,
+      },
+    });
+  }
+}
+
+async function keptAway(s: ProductHarness, name: string): Promise<boolean> {
+  const rows = await s.harness.serverSql.sqlClient.query(
+    sql<{
+      kept_away_since: string | Date | null;
+    }>`SELECT kept_away_since FROM population_users WHERE username = ${name} AND deleted_at IS NULL`
+  );
+  return (rows[0]?.kept_away_since ?? null) !== null;
+}
+
+async function untilKeptAway(s: ProductHarness, name: string) {
+  await pollUntil(s, async () => ((await keptAway(s, name)) ? true : null), {
+    maxMs: DAY_END_MS,
+    stepMs: 1_000,
+    description: `${name} is kept away`,
+  });
+}
+
+export const givenKeptAwayLonger = scenarioAction({
+  name: 'givenKeptAwayLonger',
+  act: async (s, first: string, second: string) => {
+    const longerStanding = await nameOfflineSyntheticUser(s, second);
+    const newer = await nameOfflineSyntheticUser(s, first, [second]);
+    await offScheduleExcept(s, []);
+    runDeployedWorker(s, true);
+    await beginDayNow(s, newer.id);
+    await untilKeptAway(s, first);
+    await beginDayNow(s, longerStanding.id);
+    await untilKeptAway(s, second);
+  },
+});
+
+export const givenSyntheticUsersOnlineAmong = scenarioAction({
+  name: 'givenSyntheticUsersOnlineAmong',
+  act: async (s, count: number, name: string) => {
+    await Promise.resolve(givenSyntheticUsersOnline.act(s, count));
+    const db = s.harness.serverSql.sqlClient;
+    const row = (
+      await db.query(
+        sql<{
+          id: string;
+        }>`SELECT id FROM population_users WHERE worker_id IS NOT NULL AND lease_until > ${new Date(workerNow(s.harness.clock)).toISOString()} AND deleted_at IS NULL ORDER BY created_at, id LIMIT 1`
+      )
+    )[0];
+    if (row === undefined)
+      throw new Error('No Synthetic User is online now to be named');
+    await db.run(
+      sql`UPDATE population_users SET username = ${name} WHERE id = ${row.id}`
+    );
+  },
+});
+
+export const givenClosedAfterDay = scenarioAction({
+  name: 'givenClosedAfterDay',
+  act: async (s, name: string) => {
+    await Promise.resolve(givenSyntheticUser.act(s, name, false));
+    const row = await rowOf(s, name);
+    const persona = await syntheticPersonaOf(s, name);
+    if (persona === null) throw new Error(`${name} has no persona`);
+    await writePersona(s, row.id, {
+      ...persona,
+      dailySchedule: soonestSchedule(workerNow(s.harness.clock)),
+    });
+    await carryOnSyntheticUsers(s, {
+      maxMs: DAY_END_MS,
+      only: (member) => member.name === name,
+      settled: async () => !(await syntheticUserOnline(s, name)),
+    });
+    runDeployedWorker(s, true);
+  },
+});
+
+export const dailyScheduleBegins = scenarioAction({
+  name: 'dailyScheduleBegins',
+  act: async (s, name: string) => {
+    const persona = await syntheticPersonaOf(s, name);
+    if (persona === null) throw new Error(`${name} has no persona`);
+    const now = workerNow(s.harness.clock);
+    if (onSchedule(persona.dailySchedule, now)) return;
+    if (!s.session.caps.has('virtualTime')) {
+      await beginDayNow(s, (await rowOf(s, name)).id);
+      return;
+    }
+    const at = nextScheduleChange(persona.dailySchedule, now);
+    if (at - now > 25 * HOUR_MS) throw new Error(`${name} has no day to begin`);
+    await s.session.advanceTime(at - now);
+    await s.session.waitForIdle();
+  },
+});
+
+export const dailyScheduleEnds = scenarioAction({
+  name: 'dailyScheduleEnds',
+  act: async (s, name: string) => {
+    const row = await rowOf(s, name);
+    const persona = await syntheticPersonaOf(s, name);
+    if (persona === null) throw new Error(`${name} has no persona`);
+    const zone = persona.dailySchedule.timeZone;
+    const hour = Math.floor(localHourAt(zone, workerNow(s.harness.clock)));
+    await writePersona(s, row.id, {
+      ...persona,
+      dailySchedule: {
+        timeZone: zone,
+        startHour: (hour + 1) % 24,
+        endHour: hour,
+      },
+    });
+    await carryOnSyntheticUsers(s, {
+      maxMs: DAY_END_MS,
+      only: (member) => member.name === name,
+      settled: async () => !(await syntheticUserOnline(s, name)),
+    });
+  },
+});

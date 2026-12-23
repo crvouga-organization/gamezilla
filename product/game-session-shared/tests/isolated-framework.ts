@@ -1,0 +1,37 @@
+import { defineGame } from '@product/game-session-shared/game-definition';
+import { composeRoomModules } from '@product/spaces-shared/load-game-plugins';
+import { createTurnGames } from '@platform/turn-game-shared/game-rules';
+import { bots, rules } from './reference-game';
+
+export function isolatedFrameworkProof() {
+  const empty = createTurnGames([]);
+  const emptyRooms = composeRoomModules(
+    [],
+    () => 0,
+    () => 0
+  );
+  const definition = defineGame({
+    rules,
+    capabilities: { 'vs-human': {}, 'vs-bot': { bots } },
+    turnAutomation: { choose: () => 'advance-token', perform: async () => {} },
+  });
+  const games = createTurnGames([definition.turnGame]);
+  const rooms = composeRoomModules(
+    [definition],
+    () => 0,
+    () => 0
+  );
+  const action = games
+    .turnsForPosition('race:3')
+    ?.play('race:3', 'advance-token', '', []);
+  return {
+    emptyGames: empty.games.length,
+    emptyRooms: emptyRooms.length,
+    emptyState: emptyRooms[0]?.initial(),
+    offered: games.offers('counting-race', 'vs-bot'),
+    matchmaking: games.offers('counting-race', 'matchmaking'),
+    initial: games.byId('counting-race').initial(),
+    roomCount: rooms.length,
+    action,
+  };
+}

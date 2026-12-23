@@ -1,0 +1,25 @@
+{
+  "files": ["!product/app-shared/locales/*/messages.ts"],
+  "plugin:./product/tools-harness/biome-plugins/text-must-be-trans.grit": [
+    "**/product/app-shared/src/**/*.{ts,tsx}",
+    "**/product/app-shared/tests/**/*.{ts,tsx}"
+  ],
+  "plugin:./product/tools-harness/biome-plugins/text-must-be-trans-children.grit": [
+    "**/product/app-shared/src/**/*.{ts,tsx}",
+    "**/product/app-shared/tests/**/*.{ts,tsx}"
+  ],
+  "plugin:./product/tools-harness/biome-plugins/no-nested-await.grit": [
+    "**/product/app-shared/src/**/*.{ts,tsx}",
+    "**/product/app-shared/tests/**/*.{ts,tsx}"
+  ],
+  "plugin:./product/tools-harness/biome-plugins/no-sync-engine-terminology.grit": [
+    "**/product/app-shared/src/**/*.{ts,tsx}"
+  ],
+  "plugin:./product/tools-harness/biome-plugins/import-auth-vendor.grit": [
+    "!**/product/app-shared/src/auth-client-storage.ts"
+  ],
+  "plugin:./product/tools-harness/biome-plugins/observability-boundary-imports.grit": [
+    "!**/product/app-shared/src/stamp-connection-place.ts",
+    "!**/product/app-shared/src/wrap-sql-client.ts"
+  ]
+}

@@ -1,4 +1,0 @@
-{
-  "summary": "CI Watchdog failed its scheduled run when GitHub answered HTTP 500 to a run cancellation, filing a ci-failure issue for an outage instead of reporting it and retrying on the next sweep",
-  "regressionTest": "libs/tools-harness-ts/scripts/ci-watchdog-cancel.test.ts"
-}

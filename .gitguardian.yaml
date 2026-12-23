@@ -1,4 +1,4 @@
 version: 2
 secret:
   ignored-paths:
-    - "libs/chess-puzzle-harness-ts/fixtures/snapshots/**"
+    - "product/chess-puzzle-harness/fixtures/snapshots/**"

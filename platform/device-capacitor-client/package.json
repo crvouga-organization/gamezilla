@@ -1,0 +1,43 @@
+{
+  "name": "@platform/device-capacitor-client",
+  "version": "0.0.0",
+  "private": true,
+  "exports": {
+    "./*": [
+      "./src/*.ts",
+      "./src/*.tsx",
+      "./src/*.d.ts"
+    ]
+  },
+  "scripts": {
+    "lint": "bun run ../../product/tools-harness/scripts/lint-package.ts",
+    "tc": "tsc --noEmit --incremental --tsBuildInfoFile .cache/tc.tsbuildinfo -p ./tsconfig.tc.json",
+    "test": "bun test --tsconfig-override ../../tsconfig.json --conditions=browser --conditions=development --preload @platform/bun-test-solid-client/preload tests"
+  },
+  "dependencies": {
+    "@capacitor-community/admob": "9.1.0",
+    "@capacitor/app": "9.0.2",
+    "@capacitor/browser": "9.0.2",
+    "@capacitor/core": "9.1.0",
+    "@capacitor/haptics": "9.0.0",
+    "@capacitor/network": "9.0.2",
+    "@capacitor/share": "9.0.2",
+    "@platform/assert-shared": "workspace:*",
+    "@platform/auth-shared": "workspace:*",
+    "@platform/billing-shared": "workspace:*",
+    "@platform/device-shared": "workspace:*",
+    "@platform/secure-storage-shared": "workspace:*",
+    "@platform/sql-client-shared": "workspace:*",
+    "@platform/sql-shared": "workspace:*",
+    "@platform/sync-engine-shared": "workspace:*",
+    "capacitor-secure-storage-plugin": "0.15.0"
+  },
+  "devDependencies": {
+    "@platform/bun-test-solid-client": "workspace:*",
+    "@types/bun": "catalog:",
+    "@typescript/native": "catalog:",
+    "typescript": "catalog:"
+  },
+  "category": "client",
+  "language": "typescript"
+}

@@ -1,0 +1,4 @@
+{
+  "summary": "The d4h/d4v precise wall choice describes an edge without saying the wall starts there.",
+  "regressionTest": "product/quoridor-client/tests/quoridor-precision.test.tsx"
+}

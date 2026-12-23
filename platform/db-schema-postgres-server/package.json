@@ -1,0 +1,36 @@
+{
+  "name": "@platform/db-schema-postgres-server",
+  "version": "0.0.0",
+  "private": true,
+  "exports": {
+    "./*": [
+      "./src/*.ts",
+      "./src/*.tsx",
+      "./src/*.d.ts"
+    ]
+  },
+  "scripts": {
+    "lint": "bun run ../../product/tools-harness/scripts/lint-package.ts",
+    "tc": "tsc --noEmit --incremental --tsBuildInfoFile .cache/tc.tsbuildinfo -p ./tsconfig.tc.json",
+    "test": "bun test --path-ignore-patterns='**/*.contract.test.ts' tests",
+    "test:contract": "bun test tests/postgres-reconcile.contract.test.ts tests/no-downtime.contract.test.ts tests/concurrent-reconcile.contract.test.ts"
+  },
+  "dependencies": {
+    "@platform/sql-client-postgres-server": "workspace:*",
+    "@platform/sql-client-shared": "workspace:*",
+    "@platform/sql-shared": "workspace:*"
+  },
+  "devDependencies": {
+    "@platform/db-schema-postgres-shared": "workspace:*",
+    "@platform/db-schema-shared": "workspace:*",
+    "@platform/db-schema-sqlite-shared": "workspace:*",
+    "@platform/postgres-emulates-server": "workspace:*",
+    "@platform/postgres-local-shared": "workspace:*",
+    "@platform/sql-client-sqlite-shared": "workspace:*",
+    "@types/bun": "catalog:",
+    "@typescript/native": "catalog:",
+    "typescript": "catalog:"
+  },
+  "category": "server",
+  "language": "typescript"
+}

@@ -1,0 +1,33 @@
+{
+  "name": "@platform/kv-postgres-shared",
+  "version": "0.0.0",
+  "private": true,
+  "exports": {
+    "./*": [
+      "./src/*.ts",
+      "./src/*.tsx",
+      "./src/*.d.ts"
+    ]
+  },
+  "scripts": {
+    "lint": "bun run ../../product/tools-harness/scripts/lint-package.ts",
+    "tc": "tsc --noEmit --incremental --tsBuildInfoFile .cache/tc.tsbuildinfo -p ./tsconfig.tc.json",
+    "test:contract": "bun test tests/postgres-storage-knobs.test.ts"
+  },
+  "dependencies": {
+    "@platform/assert-shared": "workspace:*",
+    "@platform/db-schema-postgres-shared": "workspace:*",
+    "@platform/keyword-shared": "workspace:*",
+    "@platform/kv-shared": "workspace:*",
+    "@platform/logger-shared": "workspace:*",
+    "@platform/sql-client-shared": "workspace:*",
+    "@platform/sql-shared": "workspace:*"
+  },
+  "devDependencies": {
+    "@types/bun": "catalog:",
+    "@typescript/native": "catalog:",
+    "typescript": "catalog:"
+  },
+  "category": "isomorphic",
+  "language": "typescript"
+}

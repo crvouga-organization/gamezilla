@@ -1,0 +1,177 @@
+import { describe, expect, test } from 'bun:test';
+import {
+  InboxChoiceRefused,
+  inboxChoiceFailure,
+} from '@product/notifications-client/inbox-choice-failure';
+import { reportingActions } from '@product/notifications-client/notifications-screen';
+import { createNotificationsActions } from '@product/notifications-client/use-notifications-actions';
+import { createHarnessClock } from '@platform/clock-shared/harness-clock';
+import type { OperationOutcome } from '@platform/sync-engine-results-shared/operation-outcome';
+import type { MutateResult } from '@platform/sync-engine-shared/mutations-types';
+
+type Submission = { readonly name: string; readonly args: unknown };
+
+function mountActions(options: {
+  readonly mutate: (name: string) => MutateResult;
+  readonly outcome?: () => OperationOutcome<unknown> | null;
+}) {
+  const time = createHarnessClock();
+  const submitted: Submission[] = [];
+  const opened: unknown[] = [];
+  const actions = createNotificationsActions({
+    mutate: async (mutation, args) => {
+      submitted.push({ name: mutation.name, args });
+      return options.mutate(mutation.name);
+    },
+    openOperation: (_def, selection) => {
+      opened.push(selection);
+      return {
+        getSnapshot: () => options.outcome?.() ?? null,
+        subscribe: () => () => undefined,
+      };
+    },
+    timers: time.timers,
+  });
+  return { actions, submitted, opened, time };
+}
+
+const ACCEPTED: MutateResult = { ok: true, mutationId: 'm1' };
+const OFFLINE: MutateResult = {
+  ok: false,
+  failures: [
+    {
+      rule: 'markNotificationRead',
+      code: 'OFFLINE',
+      message: 'This action needs a connection.',
+    },
+  ],
+};
+
+async function failureOf(run: Promise<void>): Promise<unknown> {
+  try {
+    await run;
+  } catch (error) {
+    return error;
+  }
+  return null;
+}
+
+describe('the inbox choices are engine mutations', () => {
+  test('each choice submits its mutation with the notification id', async () => {
+    const { actions, submitted } = mountActions({ mutate: () => ACCEPTED });
+    await actions.markRead('n1');
+    await actions.archive('n2');
+    await actions.dismiss('n3');
+    await actions.markAllRead();
+    expect(submitted).toEqual([
+      { name: 'markNotificationRead', args: { notificationId: 'n1' } },
+      { name: 'archiveNotification', args: { notificationId: 'n2' } },
+      { name: 'dismissNotification', args: { notificationId: 'n3' } },
+      { name: 'markAllNotificationsRead', args: {} },
+    ]);
+  });
+
+  test('a choice made without a connection is told it needs one', async () => {
+    const { actions } = mountActions({ mutate: () => OFFLINE });
+    const error = await failureOf(actions.markRead('n1'));
+    expect(error).toBeInstanceOf(InboxChoiceRefused);
+    expect(inboxChoiceFailure(error, false)).toBe('connection-missing');
+  });
+
+  test('a refusal by the inbox is a refusal, not a missing connection', async () => {
+    const { actions } = mountActions({
+      mutate: () => ({
+        ok: false,
+        failures: [
+          {
+            rule: 'archiveNotification',
+            code: 'NOTIFICATIONS_NOT_FOUND',
+            message: 'Notification not found',
+          },
+        ],
+      }),
+    });
+    const error = await failureOf(actions.archive('gone'));
+    expect(inboxChoiceFailure(error, true)).toBe('refused');
+  });
+});
+
+describe('performing a notification action', () => {
+  test('resolves once the server operation succeeded', async () => {
+    const { actions, submitted, opened } = mountActions({
+      mutate: () => ACCEPTED,
+      outcome: () => ({ phase: 'succeeded', result: { notificationId: 'n1' } }),
+    });
+    await actions.performAction('n1', 'accept');
+    expect(submitted).toEqual([
+      {
+        name: 'performNotificationAction',
+        args: { notificationId: 'n1', actionId: 'accept' },
+      },
+    ]);
+    expect(opened).toEqual([{ mutationId: 'm1' }]);
+  });
+
+  test('rejects with the server refusal and its message', async () => {
+    const { actions } = mountActions({
+      mutate: () => ACCEPTED,
+      outcome: () => ({
+        phase: 'rejected',
+        code: 'FRIENDS_FORBIDDEN',
+        message: 'Friend request is not pending.',
+      }),
+    });
+    const error = await failureOf(actions.performAction('n1', 'accept'));
+    expect(error).toBeInstanceOf(InboxChoiceRefused);
+    expect(error).toHaveProperty('message', 'Friend request is not pending.');
+    expect(inboxChoiceFailure(error, true)).toBe('refused');
+  });
+
+  test('without a connection nothing is submitted to wait on', async () => {
+    const { actions, opened } = mountActions({ mutate: () => OFFLINE });
+    const error = await failureOf(actions.performAction('n1', 'accept'));
+    expect(inboxChoiceFailure(error, false)).toBe('connection-missing');
+    expect(opened).toEqual([]);
+  });
+
+  test('an outcome that cannot be known rejects as a failure', async () => {
+    const { actions } = mountActions({
+      mutate: () => ACCEPTED,
+      outcome: () => ({ phase: 'unresolved', reason: 'unknown_outcome' }),
+    });
+    const error = await failureOf(actions.performAction('n1', 'accept'));
+    expect(inboxChoiceFailure(error, true)).toBe('failed');
+  });
+
+  test('an operation that never settles fails after its wait', async () => {
+    const { actions, time } = mountActions({
+      mutate: () => ACCEPTED,
+      outcome: () => ({ phase: 'accepted', executing: true }),
+    });
+    const pending = failureOf(actions.performAction('n1', 'accept'));
+    await Promise.resolve();
+    await Promise.resolve();
+    time.clock.advance(30_000);
+    const error = await pending;
+    expect(error).toBeInstanceOf(Error);
+    expect(inboxChoiceFailure(error, true)).toBe('failed');
+  });
+});
+
+test('the retryable answer owns offline feedback even when marking read settles late', async () => {
+  const { actions } = mountActions({ mutate: () => OFFLINE });
+  const reports: (string | null)[] = [];
+  const inbox = reportingActions(
+    actions,
+    (failure) => reports.push(failure),
+    () => false
+  );
+  await inbox.markRead('n1');
+  expect(reports).toEqual(['connection-missing']);
+  const reading = inbox.markRead('n1');
+  const answer = await failureOf(inbox.performAction('n1', 'accept'));
+  await reading;
+  expect(inboxChoiceFailure(answer, false)).toBe('connection-missing');
+  expect(answer).toBeInstanceOf(InboxChoiceRefused);
+  expect(reports).toEqual(['connection-missing', null]);
+});

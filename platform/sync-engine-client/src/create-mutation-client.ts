@@ -1,0 +1,449 @@
+import { assert } from '@platform/assert-shared/singleton';
+import { deferredModule } from '@platform/async-shared/deferred';
+import { serializeTraceContext } from '@platform/observability-shared/correlation';
+import { observeSync, withSpan } from '@platform/observability-shared/span';
+import type { SqlClient } from '@platform/sql-client-shared/interface';
+import {
+  isMutationError,
+  mutationErrorToFailure,
+} from '@platform/sync-engine-shared/failures';
+import {
+  mutationCorrelationIdentity,
+  mutationOriginTraceparent,
+} from '@platform/sync-engine-shared/interaction-correlation';
+import type {
+  MutateResult,
+  Mutation,
+  MutationEnv,
+  MutationError,
+  MutationRegistry,
+} from '@platform/sync-engine-shared/mutations-types';
+import {
+  parseStandardSchema,
+  schemaIssuesToFailures,
+} from '@platform/sync-engine-shared/standard-schema';
+import { isStorageFullError } from '@platform/sync-engine-shared/storage-full-error';
+import type { WriteCaptureSnapshot } from '@platform/sync-engine-shared/write-capture';
+import { reobserveParsedPendingChoice } from '@platform/sync-engine-snapshots-client/reobserve-pending-choice';
+import type { CreateId } from '@platform/uuid-shared/create-id';
+import {
+  nextUniqueMutationId,
+  type QueuedMutationOutcome,
+  type QueueMutationArgs,
+  storeLocalRefusal,
+  writeQueuedMutation,
+} from './apply-queued-mutation';
+import { bindTxToDb } from './merge-upsert';
+import type { MutationVerdict } from './mutation-status';
+import { OFFLINE_REFUSAL } from './online-only-refusal';
+
+export const LOCAL_WRITE_CAPTURE = deferredModule(
+  () => import('@platform/sync-engine-shared/write-capture')
+);
+export const AST_MUTATION_SQL = deferredModule(
+  () => import('@platform/sync-engine-shared/wrap-mutation-db')
+);
+
+export async function prefetchMutationCapture(): Promise<void> {
+  await Promise.all([
+    LOCAL_WRITE_CAPTURE.load(),
+    import('./apply-queued-mutation'),
+  ]);
+}
+
+export type MutationClientIds = {
+  readonly clientId: string;
+};
+
+export type MutationConnectivity = {
+  readonly isOnline: () => boolean;
+};
+
+export type MutationClient = {
+  readonly query: SqlClient['query'];
+  readonly mutate: <A>(
+    m: Mutation<A>,
+    args: A,
+    retryWhile?: AbortSignal
+  ) => Promise<MutateResult>;
+  readonly drain: () => Promise<void>;
+};
+
+export type CreateMutationClientOptions = {
+  readonly db: SqlClient;
+  readonly registry?: MutationRegistry | undefined;
+  readonly env: MutationEnv;
+  readonly ids: MutationClientIds;
+  readonly connectivity: MutationConnectivity;
+  readonly onQueued?: (info: {
+    readonly mutation: Mutation<unknown>;
+    readonly args: unknown;
+    readonly capture: WriteCaptureSnapshot;
+  }) => void;
+  readonly createId: CreateId;
+  readonly awaitVerdict?: (
+    mutationId: string,
+    retryWhile?: AbortSignal
+  ) => Promise<MutationVerdict>;
+};
+
+async function withServerVerdict<A>(
+  m: Mutation<A>,
+  local: MutateResult,
+  awaitVerdict: CreateMutationClientOptions['awaitVerdict'],
+  retryWhile?: AbortSignal
+): Promise<MutateResult> {
+  if (!local.ok || m.pendingUx !== 'pending' || awaitVerdict === undefined) {
+    return local;
+  }
+  const verdict = await awaitVerdict(
+    local.mutationId,
+    m.requiresOnline ? retryWhile : undefined
+  );
+  if (verdict.status !== 'rejected') return local;
+  return {
+    ok: false,
+    failures: [
+      {
+        rule: m.name,
+        code: verdict.code,
+        message: verdict.message,
+        ...(verdict.meta === undefined ? {} : { meta: verdict.meta }),
+      },
+    ],
+  };
+}
+
+function isMutationQueueUniqueError(error: unknown): boolean {
+  const message = error instanceof Error ? error.message : String(error);
+  return /unique constraint failed:\s*sync_engine_mutations(?:\.id)?/i.test(
+    message
+  );
+}
+
+function assertNoInternalTableError(
+  error: unknown,
+  mutation: string,
+  clientId: string
+): void {
+  const message = error instanceof Error ? error.message : String(error);
+  if (
+    !/sync_engine_[a-z0-9_]+|unique constraint failed: sync_engine/i.test(
+      message
+    )
+  )
+    return;
+  assert.fail('sync-engine internal table operation failed', {
+    table: 'sync_engine_mutations',
+    mutation,
+    clientId,
+    error: message,
+  });
+}
+
+async function recordLocalMutationRefusal<A>(
+  args: QueueMutationArgs<A>,
+  error: MutationError
+): Promise<void> {
+  await args.db.transaction(async (tx) => {
+    const createdAt = args.env.now().toISOString();
+    const id = await nextUniqueMutationId(
+      tx,
+      args.createId,
+      args.env.now().getTime()
+    );
+    await storeLocalRefusal(
+      tx,
+      {
+        id,
+        name: args.mutation.name,
+        args: args.value,
+        clientId: args.clientId,
+        originTraceparent: args.originTraceparent,
+        originSessionId: args.originSessionId,
+        originBuildSha: args.originBuildSha,
+        createdAt,
+        deletedAt: createdAt,
+        optimisticWrites: false,
+      },
+      error
+    );
+  });
+}
+
+async function runQueueAttempt<A>(
+  args: QueueMutationArgs<A>,
+  attempt: number
+): Promise<QueuedMutationOutcome> {
+  const mode =
+    args.mutation.startedByApp === true ? undefined : 'foreground-local-write';
+  return args.db.transaction(async (txc) => {
+    bindTxToDb(txc, args.db);
+    const pendingChoice =
+      args.mutation.pendingUx === 'pending'
+        ? reobserveParsedPendingChoice({
+            db: txc,
+            clientId: args.clientId,
+            mutationName: args.mutation.name,
+            parsedValue: args.value,
+          })
+        : undefined;
+    void pendingChoice?.catch(() => undefined);
+    return writeQueuedMutation({
+      tx: txc,
+      args,
+      attempt,
+      loadAst: () => AST_MUTATION_SQL.load(),
+      ...(pendingChoice === undefined ? {} : { pendingChoice }),
+    });
+  }, mode);
+}
+
+async function queueMutation<A>(
+  args: QueueMutationArgs<A>
+): Promise<QueuedMutationOutcome> {
+  await LOCAL_WRITE_CAPTURE.load();
+  let outcome: QueuedMutationOutcome | undefined;
+  for (let attempt = 0; attempt < 8 && outcome === undefined; attempt += 1) {
+    try {
+      outcome = await runQueueAttempt(args, attempt);
+    } catch (e) {
+      if (args.mutation.pendingUx === 'local' && isMutationError(e)) {
+        await recordLocalMutationRefusal(args, e);
+        throw e;
+      }
+      if (!isMutationQueueUniqueError(e) || attempt === 7) throw e;
+    }
+  }
+  assert.defined(outcome, 'sync_engine_mutations row must be queued');
+  return outcome;
+}
+
+function mutateCaughtResult(
+  error: unknown,
+  mutationName: string
+): MutateResult | null {
+  if (isMutationError(error)) {
+    return {
+      ok: false,
+      failures: [mutationErrorToFailure(error, mutationName)],
+    };
+  }
+  if (isStorageFullError(error)) {
+    return {
+      ok: false,
+      failures: [
+        {
+          rule: mutationName,
+          code: 'STORAGE_FULL',
+          message: 'Device storage is full.',
+        },
+      ],
+    };
+  }
+  return null;
+}
+
+function snapshotMutationEnv(env: MutationEnv): MutationEnv {
+  const snapshot: MutationEnv = {
+    actorId: env.actorId,
+    deviceId: env.deviceId,
+    accountId: env.accountId,
+    isAnon: env.isAnon,
+    now: env.now,
+    createId: env.createId,
+    ...(env.turnGames === undefined ? {} : { turnGames: env.turnGames }),
+    ...(env.contentRules === undefined
+      ? {}
+      : { contentRules: env.contentRules }),
+  };
+  if (env.serverNow === undefined) {
+    return snapshot;
+  }
+  return { ...snapshot, serverNow: env.serverNow };
+}
+
+type MutationOrigin = {
+  readonly originTraceparent: string | null;
+  readonly originSessionId: string | null;
+  readonly originBuildSha: string | null;
+};
+
+type MutateCall<A> = {
+  readonly mutation: Mutation<A>;
+  readonly args: A;
+  readonly origin: MutationOrigin;
+  readonly env: MutationEnv;
+  readonly online: boolean;
+};
+
+function captureMutationOrigin(): MutationOrigin {
+  const correlationIdentity = mutationCorrelationIdentity();
+  return {
+    originTraceparent:
+      mutationOriginTraceparent() ?? serializeTraceContext() ?? null,
+    originSessionId: correlationIdentity?.sessionId ?? null,
+    originBuildSha: correlationIdentity?.buildSha ?? null,
+  };
+}
+
+function captureMutateCall<A>(
+  env: MutationEnv,
+  connectivity: MutationConnectivity,
+  mutation: Mutation<A>,
+  args: A
+): MutateCall<A> {
+  return {
+    mutation,
+    args,
+    origin: captureMutationOrigin(),
+    env: snapshotMutationEnv(env),
+    online: connectivity.isOnline(),
+  };
+}
+
+async function queueParsedMutation<A>(
+  options: CreateMutationClientOptions,
+  call: MutateCall<A>,
+  value: A
+): Promise<MutateResult> {
+  const { mutation, origin } = call;
+  try {
+    const queued = await queueMutation({
+      db: options.db,
+      mutation,
+      value,
+      env: call.env,
+      clientId: options.ids.clientId,
+      createId: options.createId,
+      ...origin,
+    });
+    if (!queued.reobserved) {
+      options.onQueued?.({
+        mutation,
+        args: value,
+        capture: queued.capture,
+      });
+    }
+    return { ok: true, mutationId: queued.mutationId };
+  } catch (e) {
+    assertNoInternalTableError(e, mutation.name, options.ids.clientId);
+    const caught = mutateCaughtResult(e, mutation.name);
+    if (caught !== null) return caught;
+    throw e;
+  }
+}
+
+async function applyMutation<A>(
+  options: CreateMutationClientOptions,
+  call: MutateCall<A>
+): Promise<MutateResult> {
+  const parsed = await parseStandardSchema(call.mutation.args, call.args);
+  if (call.mutation.requiresOnline === true && !call.online) {
+    if (parsed.ok && call.mutation.pendingUx === 'pending') {
+      const pendingId = await reobserveParsedPendingChoice({
+        db: options.db,
+        clientId: options.ids.clientId,
+        mutationName: call.mutation.name,
+        parsedValue: parsed.value,
+      });
+      if (pendingId !== null) return { ok: true, mutationId: pendingId };
+    }
+    return {
+      ok: false,
+      failures: [{ rule: call.mutation.name, ...OFFLINE_REFUSAL }],
+    };
+  }
+  if (!parsed.ok) {
+    return {
+      ok: false,
+      failures: schemaIssuesToFailures(parsed.issues, call.mutation.name),
+    };
+  }
+  return queueParsedMutation(options, call, parsed.value);
+}
+
+function isNotStorageFull(result: MutateResult): boolean {
+  return (
+    result.ok ||
+    !result.failures.some((failure) => failure.code === 'STORAGE_FULL')
+  );
+}
+
+type QueuedTurn = {
+  readonly run: () => Promise<void>;
+};
+
+function createMutationTurnQueue() {
+  const foreground: QueuedTurn[] = [];
+  const automatic: QueuedTurn[] = [];
+  let activeCount = 0;
+  let tail: Promise<unknown> = Promise.resolve();
+  const runHead = (): Promise<void> | undefined =>
+    (foreground.shift() ?? automatic.shift())?.run();
+
+  return {
+    enqueue<T>(
+      priority: 'foreground' | 'automatic',
+      work: () => Promise<T>
+    ): Promise<T> {
+      return new Promise<T>((resolve, reject) => {
+        const isFirst = activeCount === 0;
+        activeCount += 1;
+        const runTurn = (): Promise<void> =>
+          Promise.resolve()
+            .then(work)
+            .then(
+              (value) => {
+                activeCount -= 1;
+                resolve(value);
+              },
+              (error) => {
+                activeCount -= 1;
+                reject(error);
+              }
+            );
+        if (isFirst) {
+          tail = tail.then(runTurn);
+        } else {
+          const lane = priority === 'foreground' ? foreground : automatic;
+          lane.push({ run: runTurn });
+          tail = tail.then(runHead);
+        }
+      });
+    },
+    drain(): Promise<void> {
+      return tail.then(
+        () => undefined,
+        () => undefined
+      );
+    },
+  };
+}
+
+export function createMutationClient(
+  options: CreateMutationClientOptions
+): MutationClient {
+  const { db, env, connectivity } = options;
+  const queue = createMutationTurnQueue();
+  return {
+    query: (query) => db.query(query),
+    drain: () => queue.drain(),
+
+    async mutate<A>(
+      m: Mutation<A>,
+      args: A,
+      retryWhile?: AbortSignal
+    ): Promise<MutateResult> {
+      const call = captureMutateCall(env, connectivity, m, args);
+      const priority = m.startedByApp === true ? 'automatic' : 'foreground';
+      const apply = () =>
+        queue.enqueue(priority, () => applyMutation(options, call));
+      const run =
+        m.startedByApp === true
+          ? withSpan('sync.work.automatic', apply)
+          : observeSync('local-write', apply, undefined, isNotStorageFull);
+      return withServerVerdict(m, await run, options.awaitVerdict, retryWhile);
+    },
+  };
+}

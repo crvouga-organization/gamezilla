@@ -5,7 +5,7 @@
       "label": "Workspace: setup",
       "type": "process",
       "command": "bash",
-      "args": ["./libs/tools-harness-ts/workspace/prepare.sh"],
+      "args": ["./product/tools-harness/workspace/prepare.sh"],
       "options": {
         "cwd": "${workspaceFolder}"
       },
@@ -15,7 +15,7 @@
       "label": "Workspace: teardown",
       "type": "process",
       "command": "bash",
-      "args": ["./libs/tools-harness-ts/workspace/teardown.sh"],
+      "args": ["./product/tools-harness/workspace/teardown.sh"],
       "options": {
         "cwd": "${workspaceFolder}"
       },
@@ -25,7 +25,7 @@
       "label": "Workspace: run",
       "type": "process",
       "command": "bash",
-      "args": ["./libs/tools-harness-ts/workspace/run.sh"],
+      "args": ["./product/tools-harness/workspace/run.sh"],
       "options": {
         "cwd": "${workspaceFolder}"
       },

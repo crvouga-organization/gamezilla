@@ -9,16 +9,16 @@ on:
   push:
     branches: [main]
     paths:
-      - 'libs/infra-shared-ts/tofu/**'
-      - 'libs/infra-shared-ts/policy/**'
-      - 'libs/infra-shared-ts/src/legacy-infisical-state.ts'
-      - 'libs/infra-server-ts/scripts/legacy-infisical-state.ts'
-      - 'libs/infra-server-ts/scripts/tofu.ts'
-      - 'libs/observability-server-ts/src/**'
-      - 'libs/observability-server-ts/scripts/**'
-      - 'libs/observability-server-ts/package.json'
-      - 'libs/product-identity/product-identity.json'
-      - 'pkgs/openslo-shared-ts/src/**'
+      - 'product/infra-shared/tofu/**'
+      - 'product/infra-shared/policy/**'
+      - 'product/infra-shared/src/legacy-infisical-state.ts'
+      - 'product/infra-server/scripts/legacy-infisical-state.ts'
+      - 'product/infra-server/scripts/tofu.ts'
+      - 'product/observability-server/src/**'
+      - 'product/observability-server/scripts/**'
+      - 'product/observability-server/package.json'
+      - 'product/identity-data/product-identity.json'
+      - 'platform/openslo-shared/src/**'
       - 'specs/**/*.openslo.yaml'
       - '.github/workflows/infra.yml'
   schedule:
@@ -160,7 +160,7 @@ jobs:
         if: ${{ inputs.abandoned-bootstrap-lock != '' }}
         env:
           TOFU_ABANDONED_LOCK_ID: ${{ inputs.abandoned-bootstrap-lock }}
-        run: bunx turbo run @libs/infra-server-ts#unlock:repository-policy
+        run: bunx turbo run @product/infra-server#unlock:repository-policy
       - name: Refuse automated repository policy apply while factory-paused is active
         if: ${{ inputs.abandoned-bootstrap-lock != '' }}
         env:
@@ -175,10 +175,10 @@ jobs:
           main=$(timeout 15 gh api "repos/$GITHUB_REPOSITORY/commits/main" --jq .sha)
           [[ -n "$main" && "$main" == "$GITHUB_SHA" ]] || { echo "::error::Cannot establish current main before apply"; exit 1; }
       - name: Apply reviewed repository configuration
-        run: bunx turbo run @libs/infra-server-ts#apply:repository-policy
+        run: bunx turbo run @product/infra-server#apply:repository-policy
       - *current-main
       - name: Apply reviewed alert delivery and independent probes
-        run: bunx turbo run @libs/infra-server-ts#apply:alerting
+        run: bunx turbo run @product/infra-server#apply:alerting
 
   infra-fleet:
     name: Shared services
@@ -216,7 +216,7 @@ jobs:
           product-identity-mode: configured
       - *current-main
       - name: Apply the fleet stack
-        run: bun run libs/secrets-server-ts/scripts/secrets-run.ts -- bunx turbo run @libs/infra-server-ts#apply:fleet
+        run: bun run product/secrets-server/scripts/secrets-run.ts -- bunx turbo run @product/infra-server#apply:fleet
 
   infra-production:
     name: Production foundation and edge
@@ -261,7 +261,7 @@ jobs:
         if: ${{ inputs.abandoned-foundation-lock != '' }}
         env:
           TOFU_ABANDONED_LOCK_ID: ${{ inputs.abandoned-foundation-lock }}
-        run: bun run libs/secrets-server-ts/scripts/secrets-run.ts -- bunx turbo run @libs/infra-server-ts#unlock:foundation
+        run: bun run product/secrets-server/scripts/secrets-run.ts -- bunx turbo run @product/infra-server#unlock:foundation
       - name: Refuse automated foundation apply while factory-paused is active
         if: ${{ inputs.abandoned-foundation-lock != '' }}
         env:
@@ -269,10 +269,10 @@ jobs:
         run: *infra-pause-guard
       - *current-main
       - name: Apply the foundation stack
-        run: bun run libs/secrets-server-ts/scripts/secrets-run.ts -- bunx turbo run @libs/infra-server-ts#apply:foundation
+        run: bun run product/secrets-server/scripts/secrets-run.ts -- bunx turbo run @product/infra-server#apply:foundation
       - *current-main
       - name: Apply the edge stack
-        run: bun run libs/secrets-server-ts/scripts/secrets-run.ts -- bunx turbo run @libs/infra-server-ts#apply:edge
+        run: bun run product/secrets-server/scripts/secrets-run.ts -- bunx turbo run @product/infra-server#apply:edge
 
   infra-drift:
     name: Detect infrastructure drift
@@ -314,11 +314,11 @@ jobs:
             exit 1
           fi
       - name: Detect repository configuration drift through OpenTofu
-        run: bunx turbo run @libs/infra-server-ts#drift:repository-policy
+        run: bunx turbo run @product/infra-server#drift:repository-policy
       - name: Detect alert delivery and probe configuration drift
-        run: bunx turbo run @libs/infra-server-ts#drift:alerting
+        run: bunx turbo run @product/infra-server#drift:alerting
       - name: Detect shared services drift through OpenTofu
-        run: bun run libs/secrets-server-ts/scripts/secrets-run.ts -- bunx turbo run @libs/infra-server-ts#drift:fleet
+        run: bun run product/secrets-server/scripts/secrets-run.ts -- bunx turbo run @product/infra-server#drift:fleet
 
   infra-restore-drill:
     name: Restore drill
@@ -357,22 +357,22 @@ jobs:
         id: restore
         env:
           TF_VAR_copy: 'true'
-        run: bun run libs/secrets-server-ts/scripts/secrets-run.ts -- bunx turbo run @libs/infra-server-ts#apply:restore-drill
+        run: bun run product/secrets-server/scripts/secrets-run.ts -- bunx turbo run @product/infra-server#apply:restore-drill
       - name: Check the copy holds what production held
         id: check
         env:
           OBS_READONLY_DATABASE_URL: ${{ secrets.OBS_READONLY_DATABASE_URL }}
-        run: bun run libs/secrets-server-ts/scripts/secrets-run.ts -- bunx turbo run @libs/infra-server-ts#verify:restore-drill
+        run: bun run product/secrets-server/scripts/secrets-run.ts -- bunx turbo run @product/infra-server#verify:restore-drill
       - name: Remove the copy
         if: always() && steps.restore.outcome != 'skipped' && steps.restore.outcome != ''
         env:
           TF_VAR_copy: 'false'
-        run: bun run libs/secrets-server-ts/scripts/secrets-run.ts -- bunx turbo run @libs/infra-server-ts#apply:restore-drill
+        run: bun run product/secrets-server/scripts/secrets-run.ts -- bunx turbo run @product/infra-server#apply:restore-drill
       - name: Record the drill in Grafana
         if: ${{ !cancelled() && steps.restore.outcome != 'skipped' && steps.restore.outcome != '' }}
         env:
           PASSED: ${{ steps.check.outcome == 'success' }}
-        run: bun run apps/product-ts/scripts/restore-drill-result.ts --env prd --passed "$PASSED"
+        run: bun run apps/product/scripts/restore-drill-result.ts --env prd --passed "$PASSED"
 
   retire-ci-bucket:
     name: Retire unused CI artifact bucket
@@ -397,4 +397,4 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: *infra-pause-guard
       - *current-main
-      - run: bash libs/infra-server-ts/scripts/retire-ci-bucket.sh
+      - run: bash product/infra-server/scripts/retire-ci-bucket.sh

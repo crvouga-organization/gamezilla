@@ -1,0 +1,5 @@
+{
+  "plugin:./product/tools-harness/biome-plugins/no-sync-engine-terminology.grit": [
+    "**/product/runtime-shared/src/app-topic-map.ts"
+  ]
+}

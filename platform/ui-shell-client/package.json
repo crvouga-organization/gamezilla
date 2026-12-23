@@ -1,0 +1,59 @@
+{
+  "name": "@platform/ui-shell-client",
+  "version": "0.0.0",
+  "private": true,
+  "sideEffects": [
+    "**/*.css",
+    "./src/browser-entry.ts",
+    "./src/workspace-entry.tsx",
+    "./src/report-entry.ts"
+  ],
+  "type": "module",
+  "exports": {
+    "./browser-entry": "./src/browser-entry.ts",
+    "./evidence": "./src/evidence.ts",
+    "./evidence-draft": "./src/evidence-draft.tsx",
+    "./evidence-studio": "./src/evidence-studio.tsx",
+    "./external-session": "./src/external-session.tsx",
+    "./notification-session": "./src/notification-session.ts",
+    "./opening": "./src/opening.tsx",
+    "./report-entry": "./src/report-entry.ts",
+    "./subject": "./src/subject.ts",
+    "./tasks": "./src/tasks.tsx",
+    "./testing/feedback": "./tests/feedback-subject.ts",
+    "./workspace-entry": "./src/workspace-entry.tsx"
+  },
+  "scripts": {
+    "lint": "bun run ../../product/tools-harness/scripts/lint-package.ts",
+    "tc": "tsc --noEmit --incremental --tsBuildInfoFile .cache/tc.tsbuildinfo -p ./tsconfig.tc.json",
+    "test": "bun test --tsconfig-override ../../tsconfig.json --conditions=browser --conditions=development --preload @platform/bun-test-solid-client/preload tests"
+  },
+  "dependencies": {
+    "@platform/a11y-shared": "workspace:*",
+    "@platform/assert-shared": "workspace:*",
+    "@platform/async-client": "workspace:*",
+    "@platform/browser-client": "workspace:*",
+    "@platform/clock-shared": "workspace:*",
+    "@platform/device-client": "workspace:*",
+    "@platform/feedback-shared": "workspace:*",
+    "@platform/ui-client": "workspace:*",
+    "@platform/ui-shared": "workspace:*",
+    "@platform/ui-semantic-client": "workspace:*",
+    "@solidjs/web": "catalog:",
+    "@ui-sdk/core": "catalog:",
+    "@ui-sdk/solid": "catalog:",
+    "emulates": "catalog:",
+    "modern-screenshot": "catalog:",
+    "solid-js": "catalog:"
+  },
+  "devDependencies": {
+    "@platform/bun-test-solid-client": "workspace:*",
+    "@types/bun": "catalog:",
+    "@typescript/native": "catalog:",
+    "storybook": "catalog:",
+    "storybook-solidjs-vite": "catalog:",
+    "typescript": "catalog:"
+  },
+  "category": "client",
+  "language": "typescript"
+}

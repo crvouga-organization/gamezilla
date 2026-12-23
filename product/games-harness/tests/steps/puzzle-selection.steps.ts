@@ -1,0 +1,121 @@
+import { expect } from 'bun:test';
+import {
+  knownPuzzlesOf,
+  theKnownPuzzle,
+} from '@product/game-session-harness/puzzle-moves';
+import { readPuzzleOnBoard } from '@product/game-session-harness/puzzle-probe';
+import { moveOnToNextPuzzle } from '@product/game-session-harness/puzzle-screen';
+import { Given, Then, When } from '@product/app-harness/define';
+import type { Actor } from '@product/app-harness/parameter-types';
+import { otherDevice } from '@product/app-harness/platform';
+import type { HarnessWorld } from '@product/app-harness/spec-world';
+import { useThisDevice } from '@product/spaces-harness/space-device-control-ui';
+import { turnGameOf } from './game-world';
+import { isStringRecord } from './memo-guards';
+import {
+  currentPuzzle,
+  focusPuzzle,
+  otherDevicePuzzles,
+  ownRatingOf,
+  poolIds,
+  ratingOf,
+  required,
+  SETTLE_MS,
+  servedPuzzle,
+  writePool,
+} from './puzzle-world';
+
+const RATED = 'puzzle-pool:by-rating';
+
+function ratedPuzzle(w: HarnessWorld, rating: number): string {
+  const remembered: unknown = w.memo.get(RATED) ?? {};
+  if (!isStringRecord(remembered))
+    throw new Error('The puzzle pool was not remembered by rating');
+  const ids = remembered;
+  return required(ids[String(rating)], `a puzzle rated ${rating} in the pool`);
+}
+
+Given(
+  'the puzzle pool holds just one puzzle, with a popularity of {int}, played {int} times',
+  async (w, popularity: number, plays: number) => {
+    const { id } = theKnownPuzzle(turnGameOf(w)).record;
+    await writePool(w, [{ id, popularity, plays }]);
+    expect(await poolIds(w)).toEqual([id]);
+  }
+);
+
+Given(
+  "the puzzle pool's unplayed puzzles are rated {ratings}",
+  async (w, ratings: readonly number[]) => {
+    const known = knownPuzzlesOf(turnGameOf(w));
+    const pool = ratings.map((rating, index) => ({
+      id: required(known[index], `a known puzzle to rate ${rating}`).record.id,
+      rating,
+    }));
+    await writePool(w, pool);
+    w.memo.set(
+      RATED,
+      Object.fromEntries(pool.map(({ id, rating }) => [String(rating), id]))
+    );
+  }
+);
+
+Then(
+  '{actor} is served a puzzle rated between {int} and {int}',
+  async (w, actor: Actor, low: number, high: number) => {
+    const rating = await ownRatingOf(w, await servedPuzzle(w, actor));
+    expect(rating).toBeGreaterThanOrEqual(low);
+    expect(rating).toBeLessThanOrEqual(high);
+  }
+);
+
+Then(
+  '{actor} is served the puzzle rated {int}',
+  async (w, actor: Actor, rating: number) => {
+    expect(await servedPuzzle(w, actor)).toBe(ratedPuzzle(w, rating));
+  }
+);
+
+Then(
+  '{actor} is not offered the puzzle rated {int}',
+  async (w, actor: Actor, rating: number) => {
+    expect(await servedPuzzle(w, actor)).not.toBe(ratedPuzzle(w, rating));
+  }
+);
+
+Then(
+  '{actor} is served a puzzle within {int} of their new puzzle rating',
+  async (w, actor: Actor, within: number) => {
+    const served = await ownRatingOf(w, await servedPuzzle(w, actor));
+    const rating = await ratingOf(w, actor);
+    expect(Math.abs(served - rating)).toBeLessThanOrEqual(within);
+  }
+);
+
+When('{actor} opens puzzles on their other device', async (w, actor: Actor) => {
+  await otherDevicePuzzles(w, actor);
+});
+
+When(
+  '{actor} takes over on their other device and moves on to the next puzzle',
+  async (w, actor: Actor) => {
+    const device = otherDevice(actor);
+    await focusPuzzle(w, device);
+    await w.s.apply(useThisDevice, device);
+    await w.s.apply(moveOnToNextPuzzle, device);
+  }
+);
+
+Then(
+  '{actor} is not offered that puzzle on their other device',
+  async (w, actor: Actor) => {
+    const played = currentPuzzle(w, actor);
+    const device = otherDevice(actor);
+    await focusPuzzle(w, device);
+    const onBoard = await w.s.until((surf) => readPuzzleOnBoard(surf, device), {
+      maxMs: SETTLE_MS,
+      pred: (id) => id !== null,
+    });
+    expect(onBoard).not.toBe(played);
+  }
+);

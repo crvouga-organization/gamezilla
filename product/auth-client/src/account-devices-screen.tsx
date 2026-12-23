@@ -1,0 +1,45 @@
+import { useClipboard } from '@platform/device-client/solid';
+import { useRouter } from '@platform/ui-semantic-client/semantic-navigation';
+import type { JSX } from '@solidjs/web';
+import { createMemo } from 'solid-js';
+import { useIsSignedIn } from './access-facts';
+import { AccountDevicesScreenView } from './account-devices-screen-view';
+import { useSignInModal } from './auth-modals-context';
+import { useAccountDevices } from './use-account-devices';
+import { useMyAccountId } from './use-current-user';
+import { useFirstSyncFailed } from './use-first-sync-failed';
+import { useSignOutEverywhere } from './use-sign-out-everywhere';
+
+/** `/more/account/devices`: wires `AccountDevicesScreenView` to sync. */
+export function AccountDevicesScreen(): JSX.Element {
+  const router = useRouter();
+  const accountId = useMyAccountId();
+  const signedIn = useIsSignedIn();
+  const signIn = useSignInModal();
+  const clipboard = useClipboard();
+  const syncFailed = useFirstSyncFailed();
+  const everywhere = useSignOutEverywhere();
+  const scopedAccountId = createMemo(() => (signedIn() ? accountId() : null));
+  const devices = useAccountDevices(scopedAccountId);
+  const status = () => {
+    if (!signedIn() || accountId() === null) return 'signedOut';
+    return devices.isLoading() ? 'loading' : 'ready';
+  };
+  return (
+    <AccountDevicesScreenView
+      status={status()}
+      devices={devices.devices()}
+      accountId={accountId() ?? ''}
+      syncFailed={syncFailed()}
+      onSignIn={() => signIn.open()}
+      onOpenDevice={(deviceId) =>
+        router.push(`/more/account/device/${deviceId}`)
+      }
+      copy={(text) => clipboard.writeText(text)}
+      signingOutEverywhere={everywhere.confirming()}
+      onSignOutEverywhere={everywhere.open}
+      onCancelSignOutEverywhere={everywhere.close}
+      onConfirmSignOutEverywhere={everywhere.confirm}
+    />
+  );
+}

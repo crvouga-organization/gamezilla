@@ -1,0 +1,98 @@
+import '@product/app-harness/preload';
+
+import { expect, test } from 'bun:test';
+import { signInWithGoogleAsAccount } from '@product/app-harness/auth-actions';
+import { defineProductSystem } from '@product/app-harness/define-product-system';
+import type { ProductHarness } from '@product/app-harness/harness';
+import { signedInAccountOf } from '@product/app-harness/identity';
+import { shownText, visible } from '@product/app-harness/observations';
+import type { OpenHarness } from '@product/app-harness/open-harness';
+import { openHarness } from '@product/app-harness/open-harness';
+import { captureSnapshot } from '@product/app-harness/probes';
+import { PRODUCT_HARNESS_TIMEOUT_MS } from '@product/app-harness/product-harness-timeout';
+import { openAccount } from '@product/app-harness/shell-actions';
+import { composeHarnessSlices } from '@product/app-harness/slices';
+import { restoreSystemSnapshot } from '@product/app-harness/system-snapshot';
+import { defineSub } from '@product/sub-shared/manifest';
+import { Handles } from '@product/test-ids-shared/handles';
+import { present } from '@platform/assert-shared/present';
+import { defineTable } from '@platform/db-schema-shared/define-table';
+
+const PROFILE = defineSub({
+  name: 'profile',
+  tables: [
+    defineTable({
+      domain: 'profile',
+      name: 'profile',
+      columns: {
+        username: 'text',
+        avatar_config: 'json',
+        username_changed_at: 'timestamp',
+        username_norm: 'text',
+      },
+    }),
+  ],
+  topicMap: {},
+  queries: [],
+  mutations: () => Promise.resolve([]),
+});
+
+const SYSTEM = defineProductSystem(
+  composeHarnessSlices('snapshots', [{ name: 'profile', sub: PROFILE }])
+);
+
+const CHECKED_WITHIN_MS = 10_000;
+
+function signInMethodsOf(s: ProductHarness): Promise<string | null> {
+  return shownText(s, 'alice', [Handles.accountSignInMethods]);
+}
+
+async function whatPeopleSee(s: OpenHarness) {
+  await s.apply(openAccount, 'alice');
+  await s.apply(openAccount, 'bob');
+  await s.until(signInMethodsOf, {
+    maxMs: CHECKED_WITHIN_MS,
+    pred: (shown) => shown?.includes('Checking') === false,
+  });
+  return {
+    account: await s.read(signedInAccountOf, 'alice'),
+    signInMethods: await s.read(signInMethodsOf),
+    aliceMaySignOut: await s.read(visible, 'alice', [Handles.accountSignOut]),
+    bobMaySignIn: await s.read(visible, 'bob', [Handles.accountSignIn]),
+  };
+}
+
+test(
+  'people see after a restore what they saw when the snapshot was captured',
+  async () => {
+    await using original = await openHarness(SYSTEM);
+    await original.apply(signInWithGoogleAsAccount, 'alice', 'alice');
+    const seen = await whatPeopleSee(original);
+    expect(seen).toEqual({
+      account: expect.any(String),
+      signInMethods: expect.stringContaining('@'),
+      aliceMaySignOut: true,
+      bobMaySignIn: true,
+    });
+    await original.apply(captureSnapshot, ['alice', 'bob']);
+    const snapshot = present(
+      await original.read((s: ProductHarness) => s.probes.snapshot),
+      'the captured snapshot'
+    );
+
+    await using restored = await openHarness(SYSTEM);
+    await restored.read(({ harness }: ProductHarness) =>
+      restoreSystemSnapshot(
+        {
+          harness,
+          clientIds: snapshot.clientIds,
+          liveClients: new Map(),
+          clientSqlByAddress: new Map(),
+        },
+        snapshot
+      )
+    );
+    expect(await whatPeopleSee(restored)).toEqual(seen);
+  },
+  PRODUCT_HARNESS_TIMEOUT_MS
+);

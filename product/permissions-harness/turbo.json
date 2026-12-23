@@ -1,0 +1,36 @@
+{
+  "$schema": "https://turborepo.com/schema.json",
+  "extends": ["//"],
+  "tasks": {
+    "test": {
+      "inputs": [
+        "$TURBO_EXTENDS$",
+        "$TURBO_ROOT$/specs/conformance.yaml",
+        "$TURBO_ROOT$/specs/*/*.dmn"
+      ]
+    },
+    "src": {
+      "dependsOn": [
+        "@product/auth-client#src",
+        "@product/auth-shared#src",
+        "@product/permissions-client#src",
+        "@product/permissions-shared#src",
+        "@platform/assert-shared#src",
+        "@platform/auth-shared#src",
+        "@platform/clock-client#src",
+        "@platform/clock-shared#src",
+        "@platform/db-schema-shared#src",
+        "@platform/dmn-shared#src",
+        "@platform/permissions-shared#src",
+        "@platform/secure-storage-client#src",
+        "@platform/secure-storage-shared#src",
+        "@platform/sql-shared#src",
+        "@platform/sync-engine-client#src",
+        "@platform/sync-engine-harness#src",
+        "@platform/sync-engine-shared#src",
+        "@platform/uuid-client#src",
+        "@platform/uuid-shared#src"
+      ]
+    }
+  }
+}

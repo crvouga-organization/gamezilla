@@ -1,0 +1,7 @@
+{
+  "plugin:./product/tools-harness/biome-plugins/import-no-ui-framework.grit": [
+    "**/platform/pubsub-shared/src/**/*.{ts,tsx}",
+    "**/platform/pubsub-shared/tests/in-memory.test.ts",
+    "**/platform/pubsub-shared/tests/interface.test.ts"
+  ]
+}

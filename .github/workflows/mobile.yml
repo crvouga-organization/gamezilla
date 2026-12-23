@@ -5,36 +5,36 @@ on:
     - cron: '7 10 * * *'
   pull_request:
     paths:
-      - 'apps/product-client-ts/android/**'
-      - 'apps/product-client-ts/src/wall-capacitor.ts'
-      - 'apps/product-client-ts/src/load-platform-ports.ts'
-      - 'pkgs/device-capacitor-client-ts/**'
-      - 'pkgs/db-schema-sqlite-shared-ts/src/catalog.ts'
-      - 'apps/product-client-ts/src/mobile-links.ts'
-      - 'apps/product-client-ts/scripts/mobile-html.mts'
-      - 'apps/product-client-ts/vite.config.mts'
-      - 'apps/product-client-ts/package.json'
-      - 'libs/tools-harness-ts/scripts/prepare-mobile-assets.ts'
-      - 'libs/tools-harness-ts/scripts/mobile-artwork.ts'
-      - 'libs/ui-identity-harness-ts/artwork.ts'
-      - 'pkgs/ui-root-shared-ts/src/app-icon.ts'
-      - 'pkgs/ui-root-shared-ts/src/design-tokens.json'
-      - 'apps/product-client-ts/capacitor.config.ts'
+      - 'apps/product-client/android/**'
+      - 'apps/product-client/src/wall-capacitor.ts'
+      - 'apps/product-client/src/load-platform-ports.ts'
+      - 'platform/device-capacitor-client/**'
+      - 'platform/db-schema-sqlite-shared/src/catalog.ts'
+      - 'apps/product-client/src/mobile-links.ts'
+      - 'apps/product-client/scripts/mobile-html.mts'
+      - 'apps/product-client/vite.config.mts'
+      - 'apps/product-client/package.json'
+      - 'product/tools-harness/scripts/prepare-mobile-assets.ts'
+      - 'product/tools-harness/scripts/mobile-artwork.ts'
+      - 'product/ui-identity-harness/artwork.ts'
+      - 'platform/ui-shared/src/app-icon.ts'
+      - 'platform/ui-shared/src/design-tokens.json'
+      - 'apps/product-client/capacitor.config.ts'
       - '.github/actions/mobile-prepare/**'
       - '.github/actions/mobile-release/**'
       - '.github/workflows/mobile.yml'
   push:
     branches: [main]
     paths:
-      - 'apps/product-client-ts/android/**'
-      - 'apps/product-client-ts/ios/**'
-      - 'apps/product-client-ts/capacitor.config.ts'
-      - 'apps/product-client-ts/package.json'
-      - 'libs/tools-harness-ts/scripts/prepare-mobile-assets.ts'
-      - 'libs/tools-harness-ts/scripts/mobile-artwork.ts'
-      - 'libs/ui-identity-harness-ts/artwork.ts'
-      - 'pkgs/ui-root-shared-ts/src/app-icon.ts'
-      - 'pkgs/ui-root-shared-ts/src/design-tokens.json'
+      - 'apps/product-client/android/**'
+      - 'apps/product-client/ios/**'
+      - 'apps/product-client/capacitor.config.ts'
+      - 'apps/product-client/package.json'
+      - 'product/tools-harness/scripts/prepare-mobile-assets.ts'
+      - 'product/tools-harness/scripts/mobile-artwork.ts'
+      - 'product/ui-identity-harness/artwork.ts'
+      - 'platform/ui-shared/src/app-icon.ts'
+      - 'platform/ui-shared/src/design-tokens.json'
       - '.github/actions/mobile-*/**'
       - '.github/workflows/mobile.yml'
   workflow_dispatch:
@@ -80,7 +80,7 @@ jobs:
             ~/.gradle/wrapper
           key: android-${{ runner.os }}-${{ hashFiles('bun.lock', '**/gradle-wrapper.properties', '**/*.gradle') }}
       - name: Build release bundle
-        working-directory: apps/product-client-ts/android
+        working-directory: apps/product-client/android
         run: |
           "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" 'platforms;android-37.0' 'build-tools;37.0.0'
           ./gradlew :app:bundleRelease --console=plain
@@ -88,7 +88,7 @@ jobs:
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: android-${{ github.sha }}-${{ github.run_attempt }}
-          path: apps/product-client-ts/android/app/build/outputs/bundle/release/app-release.aab
+          path: apps/product-client/android/app/build/outputs/bundle/release/app-release.aab
           if-no-files-found: ignore
           include-hidden-files: true
           overwrite: true
@@ -122,7 +122,7 @@ jobs:
         timeout-minutes: 5
         with:
           path: ~/Library/Caches/mobile-ios-derived
-          key: ios-derived-v2-${{ runner.os }}-${{ hashFiles('apps/product-client-ts/ios/App/CapApp-SPM/Package.swift', 'apps/product-client-ts/ios/App/App.xcodeproj/project.pbxproj', 'bun.lock') }}
+          key: ios-derived-v2-${{ runner.os }}-${{ hashFiles('apps/product-client/ios/App/CapApp-SPM/Package.swift', 'apps/product-client/ios/App/App.xcodeproj/project.pbxproj', 'bun.lock') }}
           restore-keys: |
             ios-derived-v2-${{ runner.os }}-
       - name: Reserve time for iOS result upload
@@ -142,7 +142,7 @@ jobs:
       - name: Test offline storage and Google sign-in on iOS Simulator
         id: simulator
         timeout-minutes: ${{ fromJSON(steps.ios_budget.outputs.minutes) }}
-        working-directory: apps/product-client-ts/ios/App
+        working-directory: apps/product-client/ios/App
         env:
           DEVELOPER_DIR: /Applications/Xcode_27.1.app/Contents/Developer
         run: |
@@ -245,7 +245,7 @@ jobs:
         timeout-minutes: 3
         with:
           path: ~/Library/Caches/mobile-ios-derived
-          key: ios-derived-v2-${{ runner.os }}-${{ hashFiles('apps/product-client-ts/ios/App/CapApp-SPM/Package.swift', 'apps/product-client-ts/ios/App/App.xcodeproj/project.pbxproj', 'bun.lock') }}
+          key: ios-derived-v2-${{ runner.os }}-${{ hashFiles('apps/product-client/ios/App/CapApp-SPM/Package.swift', 'apps/product-client/ios/App/App.xcodeproj/project.pbxproj', 'bun.lock') }}
       - if: always()
         timeout-minutes: 3
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2

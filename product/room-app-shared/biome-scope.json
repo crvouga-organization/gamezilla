@@ -1,0 +1,5 @@
+{
+  "plugin:./product/tools-harness/biome-plugins/import-shared-no-wall-io.grit": [
+    "!**/product/room-app-shared/src/wall-room-server-env.ts"
+  ]
+}

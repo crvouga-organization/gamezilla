@@ -1,0 +1,4 @@
+{
+  "summary": "Unreadable Sokoban described recovery through navigation without providing a destination.",
+  "regressionTest": "product/sokoban-harness/tests/sokoban-player-recovery.test.tsx"
+}

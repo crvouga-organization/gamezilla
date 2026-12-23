@@ -1,0 +1,18 @@
+{
+  "$schema": "https://v2-11-3.turborepo.dev/schema.json",
+  "extends": ["//"],
+  "tasks": {
+    "src": {
+      "dependsOn": [
+        "@product/identity-shared#src",
+        "@product/sub-shared#src",
+        "@platform/db-schema-shared#src",
+        "@platform/pubsub-shared#src",
+        "@platform/sql-client-shared#src",
+        "@platform/sql-shared#src",
+        "@platform/sync-engine-shared#src",
+        "@platform/uuid-shared#src"
+      ]
+    }
+  }
+}

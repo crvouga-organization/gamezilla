@@ -1,0 +1,4 @@
+{
+  "summary": "Inside an open space on desktop the account menu showed twice: once in the app's own chrome and again in the space's bar, because every bar drew the frame's global chrome. An open space's bar now replaces the app bar instead of stacking under it, so the app's account menu shows once, and only outside a space.",
+  "regressionTest": "platform/ui-harness/tests/app-shell.test.tsx"
+}

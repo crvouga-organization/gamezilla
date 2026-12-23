@@ -1,0 +1,6 @@
+{
+  "plugin:./product/tools-harness/biome-plugins/import-no-ui-framework.grit": [
+    "**/platform/secure-storage-shared/src/interface.ts",
+    "**/platform/secure-storage-shared/src/secure-storage-store.ts"
+  ]
+}

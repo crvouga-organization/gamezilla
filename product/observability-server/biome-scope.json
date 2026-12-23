@@ -1,0 +1,8 @@
+{
+  "plugin:./product/tools-harness/biome-plugins/observability-boundary-imports.grit": [
+    "!**/product/observability-server/src/person-trouble-document.ts",
+    "!**/product/observability-server/src/person-trouble-probe.ts",
+    "!**/product/observability-server/src/app-trace-probe.ts",
+    "!**/product/observability-server/src/failing-span-site.ts"
+  ]
+}

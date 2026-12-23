@@ -1,0 +1,4 @@
+{
+  "summary": "Light Cycles SteerUp queried a phone-only direction pad on desktop instead of exercising keyboard steering.",
+  "regressionTest": "platform/ui-harness/tests/storybook/board-regressions-games.checks.ts"
+}

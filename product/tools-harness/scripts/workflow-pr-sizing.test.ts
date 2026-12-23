@@ -1,0 +1,199 @@
+import { expect, test } from 'bun:test';
+import { spawnSync } from 'node:child_process';
+import { mkdtempSync, readFileSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import { removeTree } from '@platform/fs-server/remove-tree';
+import { fieldOf, listItems, parseWorkflowYaml } from './workflow-yaml';
+
+function sizingEnv(dir: string) {
+  return {
+    ...process.env,
+    PATH: dir + ':' + process.env['PATH'],
+    GITHUB_REPOSITORY: 'owner/repo',
+    RUNNER_TEMP: dir,
+    GITHUB_RUN_ID: '1',
+    GITHUB_OUTPUT: join(dir, 'output'),
+    PREVIOUS: '',
+  };
+}
+
+function sizingCommand() {
+  const source = parseWorkflowYaml(
+    readFileSync(
+      join(import.meta.dirname, '../../../.github/workflows/verify-pr.yml'),
+      'utf8'
+    ),
+    'verify-pr.yml'
+  );
+  const job = fieldOf(source['jobs'], 'verify-size');
+  const steps = listItems(fieldOf(job, 'steps'), 'steps');
+  const command = fieldOf(steps[1], 'run');
+  if (typeof command !== 'string') throw new Error('missing PR sizing');
+  return command;
+}
+
+const PR_SIZING_CASES = [
+  [1, { filename: 'README.md' }, 1],
+  [1, { filename: 'mise.toml' }, 16],
+  [1, { filename: 'product/app-harness/scripts/spec-parts.ts' }, 16],
+  [1, { filename: 'product/app-harness/turbo.json' }, 16],
+  [1, { filename: 'specs/games/a.feature', status: 'removed' }, 16],
+  [1, { filename: 'platform/turn-game-shared/src/game-simulation.ts' }, 16],
+  [
+    1,
+    {
+      filename: 'other.ts',
+      previous_filename: 'product/game-simulation-shared/src/replica.ts',
+    },
+    16,
+  ],
+  [8, { filename: 'apps/product/src/main.tsx' }, 2],
+  [1, { filename: 'platform/matchmaking-harness/src/system.ts' }, 1],
+  [1, { filename: 'platform/chess-board-harness/src/scene.ts' }, 2],
+  [1, { filename: 'product/storage-scenarios-harness/src/outbox-world.ts' }, 2],
+  [41, { filename: 'product/profile-client/tests/example.test.ts' }, 1],
+  [1, { filename: 'product/profile-client/src/profile.ts' }, 16],
+  [
+    1,
+    {
+      filename:
+        'product/infra-shared/tofu/modules/synthetic-monitoring/main.tf',
+    },
+    16,
+  ],
+  [1, { filename: 'product/infra-shared/tofu/modules/repository/main.tf' }, 1],
+  [
+    1,
+    { filename: 'product/game-puzzle-client/src/puzzle-interaction-db.ts' },
+    16,
+  ],
+  [101, { filename: 'README.md' }, 16],
+  [1, { filename: 'README.md' }, 1],
+] as const;
+
+test('PR sizing accounts for shared sources and renames', () => {
+  const command = sizingCommand();
+  const dir = mkdtempSync(join(tmpdir(), 'pr-size-'));
+  try {
+    writeFileSync(
+      join(dir, 'gh'),
+      '#!/bin/sh\ncase "$2" in */contents/bun.lock*) cat "$LOCK" ;; *) echo "$FILES" ;; esac\n',
+      {
+        mode: 0o755,
+      }
+    );
+    for (const [count, file, expected] of PR_SIZING_CASES) {
+      const env = {
+        ...sizingEnv(dir),
+        NUMBER: '1',
+        COUNT: String(count),
+        PR_HEAD: 'test-head',
+        LOCK: join(import.meta.dirname, '../../../bun.lock'),
+        FILES: JSON.stringify(Array.from({ length: count }, () => file)),
+      };
+      writeFileSync(env.GITHUB_OUTPUT, '');
+      expect(spawnSync('bash', ['-c', command], { env }).status).toBe(0);
+      const shards = Array.from({ length: expected }, (_, index) => index + 1);
+      expect(readFileSync(env.GITHUB_OUTPUT, 'utf8').trim()).toBe(
+        'shards=' + JSON.stringify(shards)
+      );
+    }
+  } finally {
+    removeTree(dir);
+  }
+});
+
+function mockRunHistory(dir: string) {
+  writeFileSync(
+    join(dir, 'gh'),
+    `#!/bin/sh
+case "$2" in
+  */compare/*) echo "$DELTA" ;;
+  */actions/workflows/*) echo "$HISTORY" ;;
+  */actions/runs/42/jobs*) echo "$JOBS" ;;
+  *) exit 1 ;;
+esac
+`,
+    { mode: 0o755 }
+  );
+}
+
+test('only narrow follow-ups to substantially completed runs reduce runner demand', () => {
+  const command = sizingCommand().replaceAll(
+    'Date.now()',
+    "Date.parse('2026-01-01T00:10:00Z')"
+  );
+  const dir = mkdtempSync(join(tmpdir(), 'pr-follow-up-'));
+  const previous = 'a'.repeat(40);
+  try {
+    mockRunHistory(dir);
+    const file = '.github/workflows/verify-pr.yml';
+    for (const [passed, change, expected, elapsed = 50] of [
+      [12, { filename: file }, 4],
+      [9, { filename: 'product/tools-harness/scripts/verify.ts' }, 6],
+      [8, { filename: file }, 16],
+      [10, { filename: file }, 16, 121],
+      [12, { filename: 'turbo.json' }, 16],
+      [12, { filename: file, previous_filename: 'bun.lock' }, 16],
+    ] as const) {
+      const env = {
+        ...sizingEnv(dir),
+        COUNT: '101',
+        PREVIOUS: previous,
+        PR_HEAD: 'b'.repeat(40),
+        DELTA: JSON.stringify({ status: 'ahead', files: [change] }),
+        HISTORY: JSON.stringify({
+          workflow_runs: [
+            {
+              id: 42,
+              status: 'completed',
+              head_sha: previous,
+              created_at: '2026-01-01T00:00:00Z',
+              updated_at: new Date(
+                Date.UTC(2026, 0, 1, 0, 0, elapsed)
+              ).toISOString(),
+            },
+          ],
+        }),
+        JOBS: JSON.stringify({
+          total_count: 12,
+          jobs: Array.from({ length: 12 }, (_, i) => ({
+            name: 'verify:shards (' + String(i + 1) + '/12)',
+            conclusion: i < passed ? 'success' : 'cancelled',
+          })),
+        }),
+      };
+      writeFileSync(env.GITHUB_OUTPUT, '');
+      expect(spawnSync('bash', ['-c', command], { env }).status).toBe(0);
+      expect(readFileSync(env.GITHUB_OUTPUT, 'utf8').trim()).toBe(
+        'shards=' +
+          JSON.stringify(Array.from({ length: expected }, (_, i) => i + 1))
+      );
+    }
+  } finally {
+    removeTree(dir);
+  }
+});
+
+test('PR sizing reuses admission metadata without repeating file or lock requests', () => {
+  const dir = mkdtempSync(join(tmpdir(), 'pr-prefetch-'));
+  try {
+    writeFileSync(join(dir, 'gh'), '#!/bin/sh\nexit 1\n', { mode: 0o755 });
+    writeFileSync(
+      join(dir, 'pr-files'),
+      JSON.stringify([{ filename: 'product/app-harness/scripts/spec-parts.ts' }])
+    );
+    writeFileSync(
+      join(dir, 'pr-lock'),
+      readFileSync(join(import.meta.dirname, '../../../bun.lock'))
+    );
+    const env = { ...sizingEnv(dir), COUNT: '1' };
+    expect(spawnSync('bash', ['-c', sizingCommand()], { env }).status).toBe(0);
+    expect(readFileSync(env.GITHUB_OUTPUT, 'utf8').trim()).toBe(
+      'shards=[1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16]'
+    );
+  } finally {
+    removeTree(dir);
+  }
+});

@@ -1,0 +1,21 @@
+{
+  "$schema": "https://v2-11-3.turborepo.dev/schema.json",
+  "extends": ["//"],
+  "tasks": {
+    "src": {
+      "dependsOn": [
+        "@product/account-privacy-shared#src",
+        "@product/auth-shared#src",
+        "@product/sub-shared#src",
+        "@platform/clock-shared#src",
+        "@platform/observability-shared#src",
+        "@platform/outbox-shared#src",
+        "@platform/room-shared#src",
+        "@platform/sql-client-shared#src",
+        "@platform/sql-shared#src",
+        "@platform/sync-engine-shared#src",
+        "@platform/uuid-shared#src"
+      ]
+    }
+  }
+}

@@ -1,0 +1,6 @@
+{
+  "plugin:./product/tools-harness/biome-plugins/import-no-ui-framework.grit": [
+    "**/platform/object-store-s3-server/src/**/*.{ts,tsx}",
+    "**/platform/object-store-s3-server/tests/object-store.s3.contract.test.ts"
+  ]
+}

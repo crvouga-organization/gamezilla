@@ -1,0 +1,35 @@
+{
+  "$schema": "https://turborepo.com/schema.json",
+  "extends": ["//"],
+  "tasks": {
+    "test:spec:0": {
+      "inputs": ["$TURBO_EXTENDS$"]
+    },
+    "src": {
+      "dependsOn": [
+        "@product/game-catalog-shared#src",
+        "@product/game-matchmaking-harness#src",
+        "@product/game-matchmaking-shared#src",
+        "@product/game-session-harness#src",
+        "@product/games-harness#src",
+        "@product/app-harness#src",
+        "@product/observatory-actions-harness#src",
+        "@product/observatory-shared#src",
+        "@product/permissions-shared#src",
+        "@product/profile-harness#src",
+        "@product/spaces-harness#src",
+        "@product/sub-shared#src",
+        "@product/synthetic-population-behavior-shared#src",
+        "@product/synthetic-population-client#src",
+        "@product/synthetic-population-server#src",
+        "@product/synthetic-population-shared#src",
+        "@product/test-ids-shared#src",
+        "@platform/assert-shared#src",
+        "@platform/clock-shared#src",
+        "@platform/sql-client-shared#src",
+        "@platform/sql-shared#src",
+        "@platform/sync-engine-server#src"
+      ]
+    }
+  }
+}

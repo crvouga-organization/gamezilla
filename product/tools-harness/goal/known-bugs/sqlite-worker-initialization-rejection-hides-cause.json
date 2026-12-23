@@ -1,0 +1,4 @@
+{
+  "summary": "A rejected SQLite WASM initialization left buffered open requests unanswered, hiding the cause behind the outer database-open timeout.",
+  "regressionTest": "platform/sql-client-sqlite-web-shared/tests/sqlite-worker-startup.test.ts"
+}

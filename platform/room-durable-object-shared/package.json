@@ -1,0 +1,33 @@
+{
+  "name": "@platform/room-durable-object-shared",
+  "version": "0.0.0",
+  "private": true,
+  "exports": {
+    "./adapter-base-types": "./src/adapter-base-types.ts",
+    "./do-schedule": "./src/do-schedule.ts",
+    "./move-receipt": "./src/move-receipt.ts",
+    "./socket-attachment": "./src/socket-attachment.ts",
+    "./storage": "./src/storage.ts",
+    "./storage-keys": "./src/storage-keys.ts",
+    "./types": "./src/types.ts"
+  },
+  "scripts": {
+    "lint": "bun run ../../product/tools-harness/scripts/lint-package.ts",
+    "tc": "tsc --noEmit --incremental --tsBuildInfoFile .cache/tc.tsbuildinfo -p ./tsconfig.tc.json"
+  },
+  "dependencies": {
+    "@platform/assert-shared": "workspace:*",
+    "@platform/clock-shared": "workspace:*",
+    "@platform/keyword-shared": "workspace:*",
+    "@platform/message-shared": "workspace:*",
+    "@platform/room-shared": "workspace:*",
+    "@platform/uuid-shared": "workspace:*"
+  },
+  "devDependencies": {
+    "@types/bun": "catalog:",
+    "@typescript/native": "catalog:",
+    "typescript": "catalog:"
+  },
+  "category": "isomorphic",
+  "language": "typescript"
+}

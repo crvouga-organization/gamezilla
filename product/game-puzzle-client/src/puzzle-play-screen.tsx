@@ -1,0 +1,408 @@
+import { useMyId } from '@product/auth-client/use-current-user';
+import { PUZZLE_REPLY_WINDOW_MS } from '@product/game-puzzle-shared/opponent-stage';
+import { lineActions } from '@product/game-puzzle-shared/step';
+import { DenialModal } from '@product/permissions-client/denial-modal';
+import { ModeScreens } from '@product/spaces-client/mode-screens';
+import { DefineBackButton } from '@product/spaces-client/spaces-nav-context';
+import { t } from '@lingui/core/macro';
+import { present } from '@platform/assert-shared/present';
+import { AttemptPosition } from '@platform/game-companion-client/review';
+import { useGamePresentation } from '@platform/turn-game-client/turn-games-context';
+import { puzzleLineLayout } from '@platform/turn-game-shared/game-puzzles';
+import type { JSX } from '@solidjs/web';
+import {
+  type Accessor,
+  createEffect,
+  createMemo,
+  createSignal,
+  dynamicComponent,
+  Show,
+} from 'solid-js';
+import { DailyPuzzle } from './puzzle-daily-view';
+import { PuzzleFeedRefusedChangeNotice } from './puzzle-feed-refused-change-notice';
+import { usePuzzleGame } from './puzzle-game-context';
+import type { PuzzleShownRatingChange } from './puzzle-play-screen-model';
+import { usePuzzlePrompt } from './puzzle-prompt';
+import {
+  observePuzzleBoard,
+  PuzzleReadinessProbe,
+  type PuzzleReadinessTiming,
+  timeNextPuzzle,
+  usePuzzleReadinessTiming,
+} from './puzzle-readiness-timing';
+import { PuzzleRecommendationLegend } from './puzzle-recommendation-legend';
+import { PuzzleResultAnnouncement } from './puzzle-result-announcement';
+import { PuzzleSetupView } from './puzzle-setup-view';
+import type { SprintMode } from './puzzle-sprint';
+import { PuzzleSprint } from './puzzle-sprint-view';
+import { PuzzleStageScreenView } from './puzzle-stage-screen-view';
+import { PuzzleTestLoadingStatus } from './puzzle-test-loading-status';
+import { PuzzleTestProbes } from './puzzle-test-probes';
+import { usePuzzleAllowance } from './use-puzzle-allowance';
+import { usePuzzleFeedSettings } from './use-puzzle-feed-settings';
+import { usePuzzleLine } from './use-puzzle-line';
+import {
+  type PuzzlePlayScreenModel,
+  usePuzzlePlayScreenState,
+} from './use-puzzle-play-screen-state';
+import type { PuzzlePlayerChromeModel } from './use-puzzle-player-state';
+import { usePuzzlePlayerState } from './use-puzzle-player-state';
+import { PuzzleResultFeedback, usePuzzleResult } from './use-puzzle-result';
+import { usePuzzleResultShare } from './use-puzzle-result-share';
+
+function PuzzlePlayerBoardSlot(props: {
+  available: boolean;
+  p: PuzzlePlayerChromeModel;
+  line: ReturnType<typeof usePuzzleLine>;
+  timing: PuzzleReadinessTiming | undefined;
+}): JSX.Element {
+  const { client } = usePuzzleGame();
+  const Board = dynamicComponent(() => client.Board);
+  const p = props.p;
+  const browse = () =>
+    client.supportsMoveBrowsing &&
+    !p.isSpectator() &&
+    (p.status() !== 'solving' || !p.atFrontier())
+      ? props.line().nav.onNavigate
+      : undefined;
+  observePuzzleBoard(props.timing, () => ({
+    id:
+      props.available && p.status() !== 'loading' && p.boardPosition()
+        ? p.puzzleId()
+        : null,
+    interactive: p.attempt.interactive(),
+  }));
+  return (
+    <AttemptPosition known={(p.boardPosition()?.length ?? 0) > 0}>
+      <Board
+        mode="play"
+        onBrowse={browse()}
+        testId="chess-puzzle-board"
+        position={p.boardPosition() ?? ''}
+        orientation={p.orientation()}
+        interactive={
+          p.status() === 'solving' && p.atFrontier() && !p.opponentAnimating()
+        }
+        setup={null}
+        hand={null}
+        committed={[]}
+        commitment={null}
+        syncKey={p.layoutKey() + p.recommendBump()}
+        progression="turn"
+        replyWindowMs={PUZZLE_REPLY_WINDOW_MS}
+        marks={p.marks()}
+        suggestions={p.suggestions()}
+        lastAction={
+          p.atFrontier()
+            ? (lineActions(p.attempt.line())[p.attempt.solveIdx() - 1] ?? null)
+            : null
+        }
+        onAction={(action: string) =>
+          p.isSpectator() ? p.onRecommendAction(action) : p.onMove(action)
+        }
+      />
+    </AttemptPosition>
+  );
+}
+
+function boardSlotFor(
+  p: PuzzlePlayerChromeModel,
+  timing: PuzzleReadinessTiming | undefined,
+  line: ReturnType<typeof usePuzzleLine>
+) {
+  return (available: Accessor<boolean>): JSX.Element => (
+    <PuzzlePlayerBoardSlot
+      line={line}
+      available={available()}
+      p={p}
+      timing={timing}
+    />
+  );
+}
+
+function PuzzleCompanion(props: { p: PuzzlePlayerChromeModel }): JSX.Element {
+  const { client } = usePuzzleGame();
+  return (
+    <>
+      <PuzzleTestProbes attempt={props.p.attempt} />
+      <PuzzleResultAnnouncement attempt={props.p.attempt} />
+      <Show when={client.Companion} keyed>
+        {(Companion) => <Companion attempt={props.p.attempt} />}
+      </Show>
+    </>
+  );
+}
+
+function useSolverSide(p: PuzzlePlayerChromeModel): () => string | null {
+  const presentation = useGamePresentation();
+  return () => {
+    const position = p.boardPosition();
+    return position === null || position.length === 0
+      ? null
+      : presentation(position).sideLabel(p.orientation());
+  };
+}
+
+function useCorrectSoFar(p: PuzzlePlayerChromeModel): () => boolean {
+  const firstSolveIdx = puzzleLineLayout(usePuzzleGame().game.puzzles).start;
+  return () => p.status() === 'solving' && p.attempt.solveIdx() > firstSolveIdx;
+}
+
+function nextHintCost(helped: boolean, change: PuzzleShownRatingChange) {
+  if (typeof change === 'number')
+    return t`The next hint is free: this try is not rated.`;
+  if (helped) return t`The next hint may cost another star.`;
+  return change === 'unrated'
+    ? t`The next hint costs a star.`
+    : t`The next hint costs rating and a star.`;
+}
+
+function companionOf(
+  p: PuzzlePlayerChromeModel,
+  change: PuzzleShownRatingChange
+) {
+  const words = p.companion()?.text ?? '';
+  return {
+    message:
+      p.idea() === null
+        ? words
+        : `${words} ${nextHintCost(p.attempt.helped(), change)}`,
+    mood: p.companion()?.mood,
+    contextKey: p.companion()?.positionKey ?? '',
+    handles: {
+      observation: p.companion()?.kind ?? '',
+      purpose: p.companion()?.purpose ?? '',
+      puzzleId: p.companion()?.puzzleId ?? '',
+    },
+  };
+}
+
+function PuzzleLegend(props: {
+  p: PuzzlePlayerChromeModel;
+  myId: string;
+}): JSX.Element {
+  return (
+    <PuzzleRecommendationLegend
+      entries={props.p.recommendationEntries}
+      myId={props.myId}
+      onClearMine={props.p.onClearMyRecommendation}
+    />
+  );
+}
+
+function PuzzleOverlay(props: { p: PuzzlePlayerChromeModel }): JSX.Element {
+  return (
+    <>
+      <PuzzleCompanion p={props.p} />
+      <PuzzleResultFeedback model={props.p} />
+      <Show when={props.p.hintDenial()}>
+        {(decision) => (
+          <DenialModal
+            decision={decision()}
+            visible={true}
+            onDismiss={props.p.dismissHintDenial}
+            testId="puzzle-hint-limit"
+          />
+        )}
+      </Show>
+    </>
+  );
+}
+
+function PuzzlePlayerChrome(props: {
+  model: PuzzlePlayerChromeModel;
+  timing: PuzzleReadinessTiming | undefined;
+  probe: JSX.Element;
+}): JSX.Element {
+  const p = props.model;
+  const puzzleGame = usePuzzleGame();
+  const myId = useMyId();
+  const allowance = usePuzzleAllowance();
+  const line = usePuzzleLine();
+  const result = usePuzzleResult(p);
+  const share = usePuzzleResultShare(() =>
+    p.isSpectator() ? null : p.puzzleId()
+  );
+  const correct = useCorrectSoFar(p);
+  const prompt = usePuzzlePrompt(p);
+  const solverSide = useSolverSide(p);
+  const themes = puzzleGame.client.themes;
+  return (
+    <PuzzleStageScreenView
+      supportsMoveBrowsing={puzzleGame.client.supportsMoveBrowsing === true}
+      statusKind={p.statusKind()}
+      solverSide={solverSide()}
+      correct={correct()}
+      companion={{ ...companionOf(p, result.ratingChange()), prompt: prompt() }}
+      elapsedMs={p.clockElapsedMs()}
+      spectator={p.isSpectator()}
+      allowanceLabel={allowance.label()}
+      ratingChange={result.ratingChange()}
+      legend={<PuzzleLegend p={p} myId={myId()} />}
+      board={boardSlotFor(p, props.timing, line)}
+      line={line()}
+      status={p.status()}
+      hintStage={p.hintStage()}
+      ideaShown={p.idea() !== null}
+      helped={p.attempt.helped()}
+      canGoForward={p.canGoForward()}
+      onHint={p.onHint}
+      onSolution={p.onSolution}
+      onRetry={p.onRetry}
+      onSkip={p.onSkip}
+      onNext={timeNextPuzzle(props.timing, p.puzzleId, p.onNext)}
+      themeLabel={themes?.label}
+      result={result.model()}
+      share={share()}
+      probe={props.probe}
+      overlay={<PuzzleOverlay p={p} />}
+    />
+  );
+}
+
+type PuzzlePlayerProps = {
+  timing: PuzzleReadinessTiming | undefined;
+  puzzleId: string;
+  playGeneration: number;
+  readyGeneration: number;
+  startNonce: number;
+  onRequestNext: () => void;
+  probe: JSX.Element;
+};
+
+function PuzzlePlayer(props: PuzzlePlayerProps): JSX.Element {
+  const p = usePuzzlePlayerState({
+    puzzleId: () => props.puzzleId,
+    playGeneration: () => props.playGeneration,
+    readyGeneration: () => props.readyGeneration,
+    startNonce: () => props.startNonce,
+    onRequestNext: props.onRequestNext,
+  });
+  return (
+    <PuzzlePlayerChrome model={p} timing={props.timing} probe={props.probe} />
+  );
+}
+
+function PuzzleSetup(props: {
+  state: PuzzlePlayScreenModel;
+  probe: JSX.Element;
+}): JSX.Element {
+  const owner = useMyId();
+  const { game } = usePuzzleGame();
+  const [training, setTraining] = createSignal<{
+    owner: string;
+    mode: SprintMode;
+  } | null>(null);
+  const eligible = createMemo(() =>
+    game.puzzles.source &&
+    props.state.pickState() !== 'waiting' &&
+    props.state.pendingPuzzle() === null
+      ? owner()
+      : ''
+  );
+  const exit = () => {
+    setTraining(null);
+  };
+  createEffect(eligible, exit);
+  return (
+    <Show
+      when={training()?.owner === eligible() && training()}
+      keyed
+      fallback={
+        <PuzzleFeedSetup
+          state={props.state}
+          probe={props.probe}
+          onSprint={
+            eligible()
+              ? (mode) => setTraining({ owner: eligible(), mode })
+              : undefined
+          }
+        />
+      }
+    >
+      {({ owner, mode }) => (
+        <>
+          <DefineBackButton onPress={exit} label={t`Puzzles`} />
+          <PuzzleSprint mode={mode} owner={owner} onExit={exit} />
+        </>
+      )}
+    </Show>
+  );
+}
+
+function PuzzleFeedSetup(props: {
+  onSprint: ((mode: SprintMode) => void) | undefined;
+  state: PuzzlePlayScreenModel;
+  probe: JSX.Element;
+}): JSX.Element {
+  const allowance = usePuzzleAllowance();
+  const feed = usePuzzleFeedSettings();
+  const { game } = usePuzzleGame();
+  return (
+    <PuzzleSetupView
+      stage={props.state.pickState()}
+      onSprint={props.onSprint}
+      feed={feed()}
+      daily={
+        game.puzzles.daily !== undefined && (
+          <DailyPuzzle
+            pendingPuzzle={props.state.pendingPuzzle()}
+            onStart={props.state.startDaily}
+          />
+        )
+      }
+      allowanceLabel={allowance.label()}
+      onStart={props.state.start}
+      onIncludeAllPuzzles={props.state.includeAllPuzzles}
+      notices={<PuzzleFeedRefusedChangeNotice />}
+      probe={props.probe}
+    />
+  );
+}
+
+/** Playing one puzzle: the board, the move to find, hints and the result. */
+export function PuzzlePlayScreen(): JSX.Element {
+  const state = usePuzzlePlayScreenState();
+  const timing = usePuzzleReadinessTiming();
+  const moveOn = (): void => {
+    const from = state.activePuzzleId();
+    if (from !== null) timing.moveOn(from);
+    state.onRequestNext();
+  };
+  const probe = (
+    <>
+      <PuzzleTestLoadingStatus selection={state.testLoadingStatus()} />
+      <PuzzleReadinessProbe timing={timing} />
+    </>
+  );
+  return (
+    <>
+      <ModeScreens
+        navigation={state.navigation}
+        playBackLabel={t`Puzzles`}
+        setup={() => <PuzzleSetup state={state} probe={probe} />}
+        play={() => (
+          <PuzzlePlayer
+            timing={timing}
+            puzzleId={present(state.activePuzzleId(), 'activePuzzleId()')}
+            playGeneration={state.attemptSeed()}
+            readyGeneration={state.readyGeneration()}
+            startNonce={state.startNonce()}
+            onRequestNext={moveOn}
+            probe={probe}
+          />
+        )}
+      />
+      <Show when={state.startDenial()}>
+        {(decision) => (
+          <DenialModal
+            decision={decision()}
+            visible={true}
+            onDismiss={state.dismissStartDenial}
+            testId="chess-puzzle-limit"
+          />
+        )}
+      </Show>
+    </>
+  );
+}

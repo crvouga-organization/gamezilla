@@ -1,0 +1,21 @@
+import { defineSubClient } from '@product/sub-client/client';
+import { deferredComponent } from '@platform/async-client/deferred-component';
+
+const PrivacyScreen = deferredComponent(
+  () => import('./privacy-screen'),
+  'PrivacyScreen'
+);
+
+export const ACCOUNT_PRIVACY_CLIENT = defineSubClient({
+  name: 'account-privacy',
+  routes: [
+    {
+      path: '/profile/privacy',
+      component: PrivacyScreen,
+    },
+    {
+      path: '/profile/privacy/export/:accountId',
+      component: PrivacyScreen,
+    },
+  ],
+});

@@ -1,0 +1,63 @@
+import type { S3ClientConfig } from '@aws-sdk/client-s3';
+import type { HttpClient } from '@platform/http-client-shared/types';
+
+type S3RequestHandler = Extract<
+  NonNullable<S3ClientConfig['requestHandler']>,
+  { handle: unknown }
+>;
+
+type SdkHttpRequest = {
+  readonly method: string;
+  readonly protocol: string;
+  readonly hostname: string;
+  readonly port?: number;
+  readonly path: string;
+  readonly query?: Record<string, string | readonly string[] | null>;
+  readonly headers: Record<string, string>;
+  readonly body?: BodyInit | null;
+};
+
+function requestUrl(request: SdkHttpRequest): string {
+  const params = new URLSearchParams();
+  for (const [key, value] of Object.entries(request.query ?? {})) {
+    if (value === null) params.append(key, '');
+    else if (typeof value === 'string') params.append(key, value);
+    else for (const item of value) params.append(key, item);
+  }
+  const query = params.toString().replace(/\+/g, '%20');
+  const port = request.port === undefined ? '' : `:${String(request.port)}`;
+  const base = `${request.protocol}//${request.hostname}${port}${request.path}`;
+  return query.length > 0 ? `${base}?${query}` : base;
+}
+
+function emptyBody(): ReadableStream<Uint8Array> {
+  return new ReadableStream({ start: (controller) => controller.close() });
+}
+
+export function createFetchRequestHandler(http: HttpClient): S3RequestHandler {
+  const handler: S3RequestHandler = {
+    async handle(request: SdkHttpRequest) {
+      const hasBody = request.method !== 'GET' && request.method !== 'HEAD';
+      const response = await http.fetch(requestUrl(request), {
+        method: request.method,
+        headers: request.headers,
+        ...(hasBody && request.body != null ? { body: request.body } : {}),
+      });
+      const headers: Record<string, string> = {};
+      response.headers.forEach((value, key) => {
+        headers[key] = value;
+      });
+      return {
+        response: {
+          statusCode: response.status,
+          reason: response.statusText,
+          headers,
+          body: response.body ?? emptyBody(),
+        },
+      };
+    },
+    updateHttpClientConfig: () => {},
+    httpHandlerConfigs: () => ({}),
+  };
+  return handler;
+}

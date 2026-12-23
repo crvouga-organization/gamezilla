@@ -1,0 +1,55 @@
+{
+  "name": "@product/light-cycles-harness",
+  "version": "0.0.0",
+  "private": true,
+  "exports": {
+    "./*": [
+      "./src/*.ts",
+      "./src/*.tsx",
+      "./src/*.d.ts"
+    ]
+  },
+  "scripts": {
+    "bench": "bun scripts/light-cycles.bench.ts",
+    "lint": "bun run ../../product/tools-harness/scripts/lint-package.ts",
+    "tc": "tsc --noEmit --incremental --tsBuildInfoFile .cache/tc.tsbuildinfo -p ./tsconfig.tc.json",
+    "test": "bun test --tsconfig-override ../../tsconfig.json --conditions=browser --conditions=development --preload @platform/bun-test-solid-client/preload --preload @product/app-harness/preload --timeout 240000 tests",
+    "test:spec": "bun run ../../product/app-harness/scripts/test-spec.ts",
+    "test:spec:0": "bun run ../../product/app-harness/scripts/test-spec.ts --part 0/1"
+  },
+  "dependencies": {
+    "@product/game-matchmaking-harness": "workspace:*",
+    "@product/game-session-harness": "workspace:*",
+    "@product/game-simulation-shared": "workspace:*",
+    "@product/app-harness": "workspace:*",
+    "@product/light-cycles-client": "workspace:*",
+    "@product/light-cycles-shared": "workspace:*",
+    "@product/spaces-harness": "workspace:*",
+    "@platform/assert-shared": "workspace:*",
+    "@platform/deterministic-scenario-shared": "workspace:*",
+    "@platform/harness-shared": "workspace:*",
+    "@platform/room-harness": "workspace:*",
+    "@platform/room-shared": "workspace:*",
+    "@platform/turn-game-shared": "workspace:*",
+    "@platform/ui-testing-shared": "workspace:*",
+    "fast-check": "catalog:"
+  },
+  "devDependencies": {
+    "@platform/bun-test-solid-client": "workspace:*",
+    "@platform/object-store-node-fs-server": "workspace:*",
+    "@platform/object-store-shared": "workspace:*",
+    "@platform/openslo-shared": "workspace:*",
+    "@platform/os-server": "workspace:*",
+    "@platform/property-shared": "workspace:*",
+    "@types/bun": "catalog:",
+    "@typescript/native": "catalog:",
+    "typescript": "catalog:"
+  },
+  "category": "harness",
+  "game": "light-cycles",
+  "language": "typescript",
+  "specDomains": [
+    "light-cycles"
+  ],
+  "specParts": 1
+}

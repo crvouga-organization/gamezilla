@@ -1,0 +1,5 @@
+{
+  "plugin:./product/tools-harness/biome-plugins/import-no-ui-framework.grit": [
+    "**/platform/postgres-local-shared/src/**/*.{ts,tsx}"
+  ]
+}

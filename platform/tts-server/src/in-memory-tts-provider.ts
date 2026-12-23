@@ -1,0 +1,92 @@
+import { assert } from '@platform/assert-shared/singleton';
+import type {
+  TtsProvider,
+  TtsSynthesizeInput,
+  TtsSynthesizeOutput,
+} from '@platform/tts-shared/tts-provider';
+
+const SILENT_PCM_SAMPLE = 0x80;
+
+function buildSilentWav(sampleCount: number): Uint8Array {
+  const dataLen = Math.max(1, sampleCount);
+  const totalLen = 44 + dataLen;
+  assert.inRange(
+    totalLen,
+    45,
+    10_000_000,
+    'silent wav buffer length must be bounded'
+  );
+  const buf = new Uint8Array(totalLen);
+  const dv = new DataView(buf.buffer);
+
+  buf.set([0x52, 0x49, 0x46, 0x46], 0);
+  dv.setUint32(4, totalLen - 8, true);
+  buf.set([0x57, 0x41, 0x56, 0x45], 8);
+
+  buf.set([0x66, 0x6d, 0x74, 0x20], 12);
+  dv.setUint32(16, 16, true);
+  dv.setUint16(20, 1, true);
+  dv.setUint16(22, 1, true);
+  dv.setUint32(24, 8000, true);
+  dv.setUint32(28, 8000, true);
+  dv.setUint16(32, 1, true);
+  dv.setUint16(34, 8, true);
+
+  buf.set([0x64, 0x61, 0x74, 0x61], 36);
+  dv.setUint32(40, dataLen, true);
+
+  for (let i = 0; i < dataLen; i++) {
+    buf[44 + i] = SILENT_PCM_SAMPLE;
+  }
+  return buf;
+}
+
+function buildFakeMp3(text: string): Uint8Array {
+  const bytes = new TextEncoder().encode(`__fake_mp3__:${text}`);
+  const outLen = bytes.byteLength + 4;
+  assert.inRange(
+    outLen,
+    4,
+    10_000_000,
+    'fake mp3 buffer length must be bounded'
+  );
+  const out = new Uint8Array(outLen);
+  out.set([0xff, 0xfb, 0x90, 0x00], 0);
+  out.set(bytes, 4);
+  return out;
+}
+
+export type InMemoryTtsProviderOptions = {
+  readonly id?: string;
+};
+
+export class InMemoryTtsProvider implements TtsProvider {
+  readonly id: string;
+  callCount = 0;
+  lastInput: TtsSynthesizeInput | null = null;
+
+  constructor(options: InMemoryTtsProviderOptions = {}) {
+    const id = options.id ?? 'in-memory';
+    assert.nonEmptyString(id, 'in-memory TTS provider id must be non-empty');
+    this.id = id;
+  }
+
+  synthesize(input: TtsSynthesizeInput): Promise<TtsSynthesizeOutput> {
+    assert.nonNegativeInteger(
+      this.callCount,
+      'TTS provider callCount must be a non-negative integer'
+    );
+    this.callCount += 1;
+    this.lastInput = input;
+    if (input.format === 'wav') {
+      return Promise.resolve({
+        bytes: buildSilentWav(input.text.length || 1),
+        contentType: 'audio/wav',
+      });
+    }
+    return Promise.resolve({
+      bytes: buildFakeMp3(input.text),
+      contentType: 'audio/mpeg',
+    });
+  }
+}

@@ -1,0 +1,4 @@
+{
+  "summary": "The winning-alignment browser-read regression fixture omitted closed red and blue seats, declared sides and draw fields required by the complete game-session projection, so it failed before reading the highlighted cells.",
+  "regressionTest": "product/connect-four-harness/tests/connect-four-highlight-read.test.ts"
+}

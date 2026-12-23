@@ -1,0 +1,17 @@
+import { describe, expect, test } from 'bun:test';
+import { existsSync } from 'node:fs';
+import { basename, join } from 'node:path';
+import { REPO_ROOT, SECRETS_PKG_ROOT } from '@product/secrets-server/paths';
+
+describe('secrets paths', () => {
+  test('the package root is product/secrets-server', () => {
+    expect(SECRETS_PKG_ROOT).toBe(
+      join(REPO_ROOT, 'product', basename(SECRETS_PKG_ROOT))
+    );
+    expect(existsSync(join(SECRETS_PKG_ROOT, 'package.json'))).toBe(true);
+  });
+
+  test('the repo root holds package.json', () => {
+    expect(existsSync(join(REPO_ROOT, 'package.json'))).toBe(true);
+  });
+});

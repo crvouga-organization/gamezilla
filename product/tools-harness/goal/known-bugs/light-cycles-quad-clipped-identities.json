@@ -1,0 +1,4 @@
+{
+  "summary": "Four-player phone chips truncate Jordan and overflow Comet wins 0.",
+  "regressionTest": "platform/ui-harness/tests/storybook/board-regressions-games.checks.ts"
+}

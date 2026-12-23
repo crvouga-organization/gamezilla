@@ -1,0 +1,6 @@
+{
+  "plugin:./product/tools-harness/biome-plugins/import-no-ui-framework.grit": [
+    "**/platform/secrets-config-server/src/**/*.{ts,tsx}",
+    "**/platform/secrets-config-server/tests/**/*.{ts,tsx}"
+  ]
+}

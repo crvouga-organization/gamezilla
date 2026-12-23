@@ -1,0 +1,4 @@
+{
+  "summary": "A refused Quoridor wall proposal painted over the existing wall it collided with, so the reason for the refusal was not visible.",
+  "regressionTest": "product/quoridor-client/tests/quoridor-board-truthful-state.test.tsx"
+}

@@ -1,9 +1,9 @@
 {
   "$schema": "https://ui.shadcn.com/schema.json",
   "tailwind": {
-    "css": "pkgs/tailwind-shared-ts/src/lint.css"
+    "css": "platform/tailwind-shared/src/lint.css"
   },
   "aliases": {
-    "ui": "./pkgs/ui-root-client-ts/src"
+    "ui": "./platform/ui-client/src"
   }
 }

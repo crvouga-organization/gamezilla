@@ -1,0 +1,21 @@
+import { writeEmbeddedHref } from '@product/app-shared/embedded-href';
+import { useKv } from '@platform/kv-client/solid';
+import { useLocation } from '@solidjs/router';
+import type { JSX } from '@solidjs/web';
+import { createEffect } from 'solid-js';
+
+function locationHref(pathname: string, search: string, hash: string): string {
+  return `${pathname}${search}${hash}`;
+}
+
+export function EmbeddedHrefPersistence(): JSX.Element {
+  const kv = useKv();
+  const location = useLocation();
+  createEffect(
+    () => locationHref(location.pathname, location.search, location.hash),
+    (href) => {
+      void writeEmbeddedHref(kv, href);
+    }
+  );
+  return null;
+}

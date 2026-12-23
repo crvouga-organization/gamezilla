@@ -1,0 +1,74 @@
+{
+  "name": "@product/profile-harness",
+  "version": "0.0.0",
+  "private": true,
+  "exports": {
+    "./*": [
+      "./src/*.ts",
+      "./src/*.tsx",
+      "./src/*.d.ts"
+    ]
+  },
+  "scripts": {
+    "lint": "bun run ../../product/tools-harness/scripts/lint-package.ts",
+    "tc": "tsc --noEmit --incremental --tsBuildInfoFile .cache/tc.tsbuildinfo -p ./tsconfig.tc.json",
+    "test": "bun test --tsconfig-override ../../tsconfig.json --conditions=browser --conditions=development --preload @platform/bun-test-solid-client/preload --preload @product/app-harness/preload --timeout 240000 tests",
+    "test:spec": "bun run ../../product/app-harness/scripts/test-spec.ts",
+    "test:spec:0": "bun run ../../product/app-harness/scripts/test-spec.ts --part 0/10",
+    "test:spec:1": "bun run ../../product/app-harness/scripts/test-spec.ts --part 1/10",
+    "test:spec:2": "bun run ../../product/app-harness/scripts/test-spec.ts --part 2/10",
+    "test:spec:3": "bun run ../../product/app-harness/scripts/test-spec.ts --part 3/10",
+    "test:spec:4": "bun run ../../product/app-harness/scripts/test-spec.ts --part 4/10",
+    "test:spec:5": "bun run ../../product/app-harness/scripts/test-spec.ts --part 5/10",
+    "test:spec:6": "bun run ../../product/app-harness/scripts/test-spec.ts --part 6/10",
+    "test:spec:7": "bun run ../../product/app-harness/scripts/test-spec.ts --part 7/10",
+    "test:spec:8": "bun run ../../product/app-harness/scripts/test-spec.ts --part 8/10",
+    "test:spec:9": "bun run ../../product/app-harness/scripts/test-spec.ts --part 9/10"
+  },
+  "dependencies": {
+    "@product/auth-shared": "workspace:*",
+    "@product/billing-shared": "workspace:*",
+    "@product/friends-server": "workspace:*",
+    "@product/friends-shared": "workspace:*",
+    "@product/app-harness": "workspace:*",
+    "@product/moderation-shared": "workspace:*",
+    "@product/permissions-harness": "workspace:*",
+    "@product/profile-client": "workspace:*",
+    "@product/profile-shared": "workspace:*",
+    "@product/test-ids-shared": "workspace:*",
+    "@platform/assert-shared": "workspace:*"
+  },
+  "devDependencies": {
+    "@product/account-privacy-harness": "workspace:*",
+    "@product/account-privacy-server": "workspace:*",
+    "@product/billing-harness": "workspace:*",
+    "@product/game-puzzle-catalogue-shared": "workspace:*",
+    "@product/game-puzzle-shared": "workspace:*",
+    "@product/game-session-sub-shared": "workspace:*",
+    "@product/notifications-shared": "workspace:*",
+    "@product/permissions-shared": "workspace:*",
+    "@product/spaces-shared": "workspace:*",
+    "@platform/auth-inhouse-server": "workspace:*",
+    "@platform/bun-test-solid-client": "workspace:*",
+    "@platform/db-schema-shared": "workspace:*",
+    "@platform/db-schema-sqlite-shared": "workspace:*",
+    "@platform/dmn-shared": "workspace:*",
+    "@platform/gherkin-shared": "workspace:*",
+    "@platform/permissions-shared": "workspace:*",
+    "@platform/property-shared": "workspace:*",
+    "@platform/sql-client-shared": "workspace:*",
+    "@platform/sql-client-sqlite-server": "workspace:*",
+    "@platform/sql-shared": "workspace:*",
+    "@platform/sync-engine-shared": "workspace:*",
+    "@types/bun": "catalog:",
+    "@typescript/native": "catalog:",
+    "fast-check": "catalog:",
+    "typescript": "catalog:"
+  },
+  "category": "harness",
+  "language": "typescript",
+  "specDomains": [
+    "profile"
+  ],
+  "specParts": 10
+}

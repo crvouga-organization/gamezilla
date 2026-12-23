@@ -1,0 +1,52 @@
+{
+  "name": "@product/game-session-server",
+  "version": "0.0.0",
+  "private": true,
+  "exports": {
+    "./*": [
+      "./src/*.ts",
+      "./src/*.tsx",
+      "./src/*.d.ts"
+    ]
+  },
+  "scripts": {
+    "lint": "bun run ../../product/tools-harness/scripts/lint-package.ts",
+    "tc": "tsc --noEmit --incremental --tsBuildInfoFile .cache/tc.tsbuildinfo -p ./tsconfig.tc.json",
+    "test": "bun test tests"
+  },
+  "dependencies": {
+    "@product/game-matchmaking-shared": "workspace:*",
+    "@product/game-matchmaking-upkeep-shared": "workspace:*",
+    "@product/game-session-shared": "workspace:*",
+    "@product/game-session-sub-shared": "workspace:*",
+    "@product/notifications-server": "workspace:*",
+    "@product/notifications-shared": "workspace:*",
+    "@product/permissions-server": "workspace:*",
+    "@product/permissions-shared": "workspace:*",
+    "@product/profile-shared": "workspace:*",
+    "@product/spaces-shared": "workspace:*",
+    "@product/sub-shared": "workspace:*",
+    "@platform/assert-shared": "workspace:*",
+    "@platform/outbox-shared": "workspace:*",
+    "@platform/room-shared": "workspace:*",
+    "@platform/sql-client-shared": "workspace:*",
+    "@platform/sql-shared": "workspace:*",
+    "@platform/sync-engine-results-shared": "workspace:*",
+    "@platform/sync-engine-server": "workspace:*",
+    "@platform/sync-engine-shared": "workspace:*",
+    "@platform/turn-game-shared": "workspace:*"
+  },
+  "devDependencies": {
+    "@product/billing-shared": "workspace:*",
+    "@product/friends-shared": "workspace:*",
+    "@product/game-matchmaking-search-shared": "workspace:*",
+    "@platform/matchmaking-sql-shared": "workspace:*",
+    "@types/bun": "catalog:",
+    "@types/pg": "catalog:",
+    "@typescript/native": "catalog:",
+    "typescript": "catalog:"
+  },
+  "category": "server",
+  "gameApi": [],
+  "language": "typescript"
+}

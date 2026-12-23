@@ -1,0 +1,4 @@
+{
+  "summary": "Watching and reconnecting Light Cycles boards advertise unavailable steering controls.",
+  "regressionTest": "platform/ui-harness/tests/storybook/board-regressions-games.checks.ts"
+}

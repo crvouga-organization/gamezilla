@@ -1,0 +1,4 @@
+{
+  "summary": "The shared game-session access probe built a guest's cancel choice before the live authority's initial checkpoint settled, sending a stale game revision and falsely reporting permission denial.",
+  "regressionTest": "product/games-harness/tests/game-session-access-probe.test.ts"
+}

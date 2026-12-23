@@ -1,0 +1,4 @@
+{
+  "summary": "The profile's numbers were written into the centred placeholder text of each tile. A number narrower than the placeholder moved the text, a layout shift. The loaded tiles now replace the placeholder tiles.",
+  "regressionTest": "product/profile-client/tests/profile-identity-facts.test.tsx"
+}

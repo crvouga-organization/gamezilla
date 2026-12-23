@@ -1,0 +1,19 @@
+{
+  "extends": "../../tsconfig.paths.json",
+  "include": [
+    "../../platform/ts-reset-shared/src/ts-reset.ts",
+    "../../platform/ui-client/src/css-modules.d.ts",
+    "../../platform/ui-client/src/lucide-icons.d.ts",
+    "../../platform/ui-client/src/lingui-augmentation.ts",
+    "../../product/app-shared/src/vite-env.d.ts",
+    "./scripts/**/*.ts",
+    "./src/**/*.ts",
+    "./src/**/*.tsx",
+    "./tests/**/*.ts",
+    "./tests/**/*.tsx",
+    "./vite.config.mts"
+  ],
+  "compilerOptions": {
+    "types": ["bun", "node"]
+  }
+}

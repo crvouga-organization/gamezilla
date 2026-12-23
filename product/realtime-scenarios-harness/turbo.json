@@ -1,0 +1,25 @@
+{
+  "$schema": "https://v2-11-3.turborepo.dev/schema.json",
+  "extends": ["//"],
+  "tasks": {
+    "src": {
+      "dependsOn": [
+        "@product/game-session-shared#src",
+        "@product/permissions-shared#src",
+        "@product/spaces-client#src",
+        "@product/spaces-device-shared#src",
+        "@product/spaces-shared#src",
+        "@platform/assert-shared#src",
+        "@platform/clock-shared#src",
+        "@platform/deterministic-scenario-shared#src",
+        "@platform/harness-shared#src",
+        "@platform/kv-shared#src",
+        "@platform/message-shared#src",
+        "@platform/room-memory-shared#src",
+        "@platform/room-harness#src",
+        "@platform/room-shared#src",
+        "@platform/turn-game-shared#src"
+      ]
+    }
+  }
+}

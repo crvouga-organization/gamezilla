@@ -1,0 +1,5 @@
+{
+  "plugin:./product/tools-harness/biome-plugins/import-no-ui-framework.grit": [
+    "**/platform/billing-paddle-harness/src/**/*.{ts,tsx}"
+  ]
+}

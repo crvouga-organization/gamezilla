@@ -1,0 +1,4 @@
+{
+  "summary": "Story history controls did not restore a cornered crate or restart the board",
+  "regressionTest": "platform/ui-harness/tests/storybook/board-regressions-games.checks.ts"
+}

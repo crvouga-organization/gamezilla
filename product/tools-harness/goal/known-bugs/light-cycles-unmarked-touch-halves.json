@@ -1,0 +1,4 @@
+{
+  "summary": "Shared Comet/Ember touch halves were unnamed on the arena despite different input owners.",
+  "regressionTest": "product/light-cycles-client/tests/light-cycles-board.test.tsx"
+}

@@ -1,0 +1,4 @@
+{
+  "summary": "Dragging past a reached Numberlink endpoint and drifting back across the path's earlier cells cut the finished connection before release.",
+  "regressionTest": "product/numberlink-harness/tests/numberlink-pointer-boundary.test.tsx"
+}

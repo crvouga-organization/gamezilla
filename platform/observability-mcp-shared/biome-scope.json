@@ -1,0 +1,8 @@
+{
+  "plugin:./product/tools-harness/biome-plugins/observability-boundary-imports.grit": [
+    "!**/platform/observability-mcp-shared/src/**"
+  ],
+  "plugin:./product/tools-harness/biome-plugins/observability-no-node-runtime.grit": [
+    "!**/platform/observability-mcp-shared/src/**"
+  ]
+}

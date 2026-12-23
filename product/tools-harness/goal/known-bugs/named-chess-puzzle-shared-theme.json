@@ -1,0 +1,4 @@
+{
+  "summary": "Selecting a theme could serve a different position while the assistant scenario waited for companionFork.",
+  "regressionTest": "product/chess-harness/tests/puzzle-catalog-regression.test.ts"
+}

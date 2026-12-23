@@ -1,0 +1,30 @@
+{
+  "name": "@product/web-dev-env-server",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "exports": {},
+  "bin": {
+    "web-dev-env-server": "./scripts/setup-env.ts"
+  },
+  "scripts": {
+    "lint": "bun run ../../product/tools-harness/scripts/lint-package.ts",
+    "tc": "tsc --noEmit --incremental --tsBuildInfoFile .cache/tc.tsbuildinfo -p ./tsconfig.tc.json",
+    "test": "bun test tests"
+  },
+  "dependencies": {
+    "@product/app-config-shared": "workspace:*",
+    "@product/app-shared": "workspace:*",
+    "@platform/assert-shared": "workspace:*",
+    "@platform/fs-server": "workspace:*",
+    "@platform/git-shared": "workspace:*",
+    "@platform/secret-store-shared": "workspace:*"
+  },
+  "devDependencies": {
+    "@types/bun": "catalog:",
+    "@typescript/native": "catalog:",
+    "typescript": "catalog:"
+  },
+  "category": "server",
+  "language": "typescript"
+}

@@ -1,0 +1,27 @@
+{
+  "plugin:./product/tools-harness/biome-plugins/no-tier-vocabulary.grit": [
+    "!**/product/permissions-shared/src/**",
+    "!**/product/permissions-shared/tests/**",
+    "!**/product/permissions-shared/turbo.json"
+  ],
+  "plugin:./product/tools-harness/biome-plugins/no-tier-vocabulary-string.grit": [
+    "!**/product/permissions-shared/src/**",
+    "!**/product/permissions-shared/tests/**",
+    "!**/product/permissions-shared/turbo.json"
+  ],
+  "plugin:./product/tools-harness/biome-plugins/import-access-facts.grit": [
+    "!**/product/permissions-shared/src/**",
+    "!**/product/permissions-shared/tests/**",
+    "!**/product/permissions-shared/turbo.json"
+  ],
+  "plugin:./product/tools-harness/biome-plugins/import-access-model.grit": [
+    "!**/product/permissions-shared/src/**",
+    "!**/product/permissions-shared/tests/**",
+    "!**/product/permissions-shared/turbo.json"
+  ],
+  "plugin:./product/tools-harness/biome-plugins/no-access-state-vocabulary.grit": [
+    "!**/product/permissions-shared/src/**",
+    "!**/product/permissions-shared/tests/**",
+    "!**/product/permissions-shared/turbo.json"
+  ]
+}

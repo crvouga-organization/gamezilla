@@ -1,0 +1,239 @@
+import { GameSetupModeContext } from '@product/spaces-client/game-setup-mode';
+import { present } from '@platform/assert-shared/present';
+import { expect, fn, userEvent, within } from 'storybook/test';
+import type { Meta, StoryObj } from 'storybook-solidjs-vite';
+import { FrameStory } from './game-frame-board.example';
+import {
+  FRAME_CONTROLS_EXCLUDE,
+  frameArgs,
+  PEOPLE,
+} from './game-frame-story.example';
+import { StoryOtherGame } from './game-session-other-game.example';
+import { PlayFriendScreenView } from './play-friend-screen-view';
+
+const meta = {
+  id: 'screens-game-sessions-home',
+  title: 'Screens/Space/Game sessions/Home',
+  component: PlayFriendScreenView,
+  tags: ['autodocs'],
+  parameters: {
+    appRouter: true,
+    controls: { exclude: FRAME_CONTROLS_EXCLUDE },
+  },
+  args: frameArgs(),
+  render: (args) => <FrameStory session={args} />,
+} satisfies Meta<typeof PlayFriendScreenView>;
+export default meta;
+type Story = StoryObj<typeof meta>;
+
+/** No game yet: the people in the space, each one press from a game with them, with settings. */
+export const NoGame: Story = {};
+
+/** Pressing a person opens a table and invites them, in one press. */
+export const ChallengePerson: Story = {
+  play: async ({ args, canvasElement }) => {
+    const canvas = within(canvasElement);
+    const people = await canvas.findAllByTestId('play-friend-challenge');
+    await expect(people).toHaveLength(2);
+    await userEvent.click(present(people[0], 'first challenge row'));
+    await expect(args.onChallenge).toHaveBeenCalledTimes(1);
+    await expect(args.onChallenge).toHaveBeenCalledWith(PEOPLE.jordan, {
+      local: false,
+      minutes: 0,
+      increment: 0,
+    });
+    await expect(args.onChoose).not.toHaveBeenCalled();
+  },
+};
+
+/** Alone in the space: the host can share a link or play locally. */
+export const NobodyElse: Story = {
+  args: { opponents: [] },
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await expect(canvas.getByTestId('play-friend-nobody')).toBeVisible();
+    await expect(canvas.getByTestId('game-session-create')).toBeVisible();
+  },
+};
+
+/** Long usernames end in an ellipsis and never push the invitation mark off the row. */
+export const LongNames: Story = {
+  args: {
+    opponents: [
+      {
+        person: PEOPLE.jordan,
+        plainName: 'jordan_plays_every_single_evening_without_fail',
+        disabled: false,
+      },
+      { person: PEOPLE.morgan, plainName: 'morgan', disabled: false },
+      {
+        person: PEOPLE.robin,
+        plainName: 'robin_the_extraordinarily_patient',
+        disabled: false,
+      },
+    ],
+  },
+};
+
+/** Someone who opens tables but may not invite sees no list: Open table alone. */
+export const MayNotInvite: Story = {
+  args: { opponents: null },
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await expect(canvas.queryByTestId('play-friend-opponents')).toBeNull();
+    await expect(canvas.getByTestId('game-session-create')).toBeVisible();
+  },
+};
+
+/** No game yet, for a bigger game: the second choice plays against bots. */
+export const NoGameManyPlayers: Story = {
+  args: { sides: ['white', 'black', 'red', 'blue'] },
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await expect(canvas.getByTestId('game-session-create')).toBeVisible();
+  },
+};
+
+/** No game yet, and the person may not create one: they wait for the creator. */
+export const WaitingForCreator: Story = { args: { canCreate: false } };
+
+/** Offline before a game: creating one needs the connection, and says so. */
+export const ConnectionNeeded: Story = { args: { connection: 'needed' } };
+
+/** Creating a game was refused: the reason floats over the screen as a toast, with both ways to try again still in place. */
+export const ChoiceRefused: Story = {
+  args: { error: 'The host is offline.' },
+};
+
+/** Someone who may not watch this space's games sees the way forward instead. */
+export const Denied: Story = {
+  args: {
+    denial: {
+      subject: 'permission',
+      title: 'Join this space to watch its games',
+      body: 'Games in a space are for the people in it.',
+      action: { label: 'Join space', onPress: fn() },
+      dataSet: { testid: 'game-session-denial', reason: 'not_granted' },
+    },
+  },
+};
+
+/**
+ * Playing a bot is one press: Start game creates the game with a bot in
+ * every other seat, makes its creator ready and starts. Opening the screen
+ * creates nothing.
+ */
+export const PlayBot: Story = {
+  render: (args) => <FrameStory session={args} mode="vs-bot" />,
+  play: async ({ args, canvasElement }) => {
+    const canvas = within(canvasElement);
+    await userEvent.click(await canvas.findByTestId('game-session-start'));
+    await expect(args.onStartBots).toHaveBeenCalledTimes(1);
+    await expect(args.onChoose).not.toHaveBeenCalled();
+  },
+};
+
+/** Starting against bots was refused: the reason stays, and Start game tries again. */
+export const PlayBotRefused: Story = {
+  args: { error: 'The host is offline.' },
+  render: (args) => <FrameStory session={args} mode="vs-bot" />,
+};
+
+/**
+ * Quoridor's King of the Hill chosen before the table opens: the host sees
+ * the mode they picked beside the one command that opens the table.
+ */
+export const KingOfTheHill: Story = {
+  parameters: {
+    storyRoute: {
+      pathname: '/space/story-room',
+      tab: false,
+      spaceBody: 'shell',
+      spaceTitle: 'Quoridor: King of the Hill',
+    },
+  },
+  args: {
+    title: 'Quoridor: King of the Hill',
+    goal: 'Reach the central hill first. Walls slow the others down.',
+    sides: ['white', 'black', 'red', 'blue'],
+  },
+  render: (args) => (
+    <GameSetupModeContext
+      value={{
+        gameName: 'Quoridor',
+        segments: [
+          { key: 'classic', label: 'Classic' },
+          { key: 'hill', label: 'King of the Hill' },
+        ],
+        selected: 'hill',
+        onSelect: fn(),
+      }}
+    >
+      <FrameStory session={args} gameId="quoridor-hill" />
+    </GameSetupModeContext>
+  ),
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await expect(
+      canvas.getByRole('radio', { name: 'King of the Hill' })
+    ).toBeChecked();
+    await expect(canvas.getByTestId('game-session-create')).toBeVisible();
+  },
+};
+
+/** Playing bots needs the host: someone who may not start a game waits for them. */
+export const PlayBotWaitingForHost: Story = {
+  args: { canCreate: false },
+  render: (args) => <FrameStory session={args} mode="vs-bot" />,
+};
+
+/**
+ * A bot game is still being set up in the space: Play a Friend says it has
+ * to be finished or cancelled before a table for friends opens.
+ */
+export const BotGameElsewhere: Story = {
+  render: (args) => (
+    <StoryOtherGame
+      opened="Connect Four"
+      shown="Connect Four"
+      situation={{ kind: 'elsewhere', mode: 'vs-bot' }}
+    >
+      {(notice) => (
+        <FrameStory
+          session={args}
+          changes={{
+            get otherGame() {
+              return notice;
+            },
+          }}
+        />
+      )}
+    </StoryOtherGame>
+  ),
+};
+
+/**
+ * A table for friends is still being set up in the space: Play Bots says it
+ * has to be finished or cancelled before a bot game starts.
+ */
+export const FriendTableElsewhere: Story = {
+  render: (args) => (
+    <StoryOtherGame
+      opened="Connect Four"
+      shown="Connect Four"
+      situation={{ kind: 'elsewhere', mode: 'vs-human' }}
+    >
+      {(notice) => (
+        <FrameStory
+          session={args}
+          mode="vs-bot"
+          changes={{
+            get otherGame() {
+              return notice;
+            },
+          }}
+        />
+      )}
+    </StoryOtherGame>
+  ),
+};

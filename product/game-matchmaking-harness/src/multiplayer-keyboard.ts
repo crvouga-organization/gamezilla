@@ -1,0 +1,71 @@
+import { timeControlKey } from '@product/game-matchmaking-shared/time-control';
+import { actorUi, scenarioAction } from '@product/app-harness/actor-ui';
+import type { ProductHarness } from '@product/app-harness/harness';
+import { forgetMultiplayerReply } from './multiplayer-commands';
+import {
+  type MultiplayerOpenedPlace,
+  multiplayerPlaceHolding,
+  openMultiplayerPlace,
+} from './multiplayer-places';
+import { clockChoiceOf } from './multiplayer-search-ui';
+import { openFindingAnOpponent } from './opponent-seeking';
+
+async function openWithKeyboard(
+  s: ProductHarness,
+  actor: string,
+  place: MultiplayerOpenedPlace | null
+): Promise<void> {
+  if (place !== null) await openMultiplayerPlace(s, actor, place, 'enter');
+}
+
+export const seekOpponentWithKeyboard = scenarioAction({
+  name: 'seekOpponentWithKeyboard',
+  act: async (s, actor: string, gameId: string, timeControl: string) => {
+    await Promise.resolve(openFindingAnOpponent.act(s, actor, gameId));
+    const ui = await actorUi(s, actor);
+    forgetMultiplayerReply(s, actor);
+    await openWithKeyboard(s, actor, 'home');
+    await ui
+      .get(
+        `multiplayer-time-control-${timeControlKey(clockChoiceOf(timeControl))}`
+      )
+      .key('enter');
+    await ui.get('multiplayer-find').wait('enabled');
+    await ui.get('multiplayer-find').key('enter');
+    await s.session.waitForIdle();
+  },
+});
+
+export async function activateControlWithKeyboard(
+  s: ProductHarness,
+  actor: string,
+  testId: string
+): Promise<void> {
+  const ui = await actorUi(s, actor);
+  await openWithKeyboard(s, actor, multiplayerPlaceHolding(testId));
+  await ui.get(testId).wait('visible');
+  await ui.get(testId).key('enter');
+  await s.session.waitForIdle();
+}
+
+export const pressControlWithKeyboard = scenarioAction({
+  name: 'pressControlWithKeyboard',
+  act: async (s, actor: string, gameId: string, testId: string) => {
+    await Promise.resolve(openFindingAnOpponent.act(s, actor, gameId));
+    await activateControlWithKeyboard(s, actor, testId);
+  },
+});
+
+export const confirmWithKeyboard = scenarioAction({
+  name: 'confirmWithKeyboard',
+  act: async (s, actor: string, gameId: string, kind: 'resign' | 'abort') => {
+    await Promise.resolve(openFindingAnOpponent.act(s, actor, gameId));
+    const ui = await actorUi(s, actor);
+    await openWithKeyboard(s, actor, 'commands');
+    await ui.get(`multiplayer-${kind}`).key('enter');
+    await ui.get('multiplayer-confirm').key('enter');
+    await ui.get('multiplayer-dismiss').expect.visible();
+    await ui.get('multiplayer-dismiss').key('enter');
+    await s.session.waitForIdle();
+  },
+});

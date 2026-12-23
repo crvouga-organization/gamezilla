@@ -1,0 +1,4 @@
+{
+  "summary": "The completed custom Quoridor game covered the space menu during cleanup.",
+  "regressionTest": "product/runtime-harness/tests/multiplayer-search-space-cleanup.test.ts"
+}

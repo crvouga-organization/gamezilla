@@ -1,0 +1,14 @@
+{
+  "plugin:./product/tools-harness/biome-plugins/no-bare-recursive-rm.grit": [
+    "!**/platform/fs-server/src/remove-tree.ts"
+  ],
+  "plugin:./product/tools-harness/biome-plugins/no-bare-rename-sync.grit": [
+    "!**/platform/fs-server/src/rename-replacing.ts"
+  ],
+  "plugin:./product/tools-harness/biome-plugins/no-bare-fs.grit": [
+    "!**/platform/fs-server/src/**"
+  ],
+  "plugin:./product/tools-harness/biome-plugins/import-no-ui-framework.grit": [
+    "**/platform/fs-server/src/**/*.{ts,tsx}"
+  ]
+}

@@ -1,0 +1,4 @@
+{
+  "summary": "The Game Session move-review number input showed its label but had no associated accessible name. Link TextInput fields to their visible labels.",
+  "regressionTest": "platform/ui-harness/tests/hosts.test.tsx"
+}

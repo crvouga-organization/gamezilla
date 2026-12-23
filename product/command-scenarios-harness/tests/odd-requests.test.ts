@@ -1,0 +1,158 @@
+import { expect, test } from 'bun:test';
+import { present } from '@platform/assert-shared/present';
+import { executionDigest } from '@platform/deterministic-scenario-shared/outcome';
+import { replayScenario } from '@platform/deterministic-scenario-shared/replay';
+import type { JsonValue } from '@platform/harness-shared/json';
+import { createRng } from '@platform/harness-shared/rng';
+import { COMMAND_STEPS } from '../src/actions';
+import { oneOf, recipeFor } from '../src/arguments';
+import { COMMANDS, commandNamed, fieldsIn } from '../src/commands';
+import { hasRight } from '../src/rights';
+import { EVERYBODY_TARGET } from '../src/targets';
+import {
+  type Commands,
+  latest,
+  openCommands,
+  signInAll,
+} from './command-script';
+
+const ROUNDS = 6;
+const ENDS_THE_ACCOUNT = 'confirmAccountDeletion';
+const NAMES = [...COMMANDS.keys()].filter((name) => name !== ENDS_THE_ACCOUNT);
+
+const freshFieldsOf = (recipe: JsonValue): readonly string[] =>
+  Object.entries(fieldsIn(JSON.stringify(recipe)))
+    .filter(([, value]) => JSON.stringify(value).startsWith('{"#fresh"'))
+    .map(([field]) => field);
+
+async function sent(
+  script: Commands,
+  seed: string,
+  name: string,
+  change?: 'nul' | readonly string[]
+) {
+  const rng = createRng(seed);
+  const able = await script.read(({ point }) =>
+    point.devices.filter((one) => hasRight(one, name))
+  );
+  const device = oneOf(rng, able);
+  const recipe = recipeFor(commandNamed(name), rng);
+  if (change === undefined)
+    await script.apply(
+      COMMAND_STEPS.modifiedClientSends,
+      device.name,
+      name,
+      recipe
+    );
+  else
+    await script.apply(
+      COMMAND_STEPS.sendsChangedFields,
+      device.name,
+      name,
+      recipe,
+      change
+    );
+  const { delivery, answer } = await script.read(latest);
+  const envelope = present(delivery.envelopes[0], 'the submitted request');
+  return { args: fieldsIn(envelope.args), status: answer.status };
+}
+
+test('an id that is already used is refused with a reason, not with a server failure', async () => {
+  const failing = new Set<string>();
+  for (let round = 0; round < ROUNDS; round += 1) {
+    await using script = await openCommands();
+    await signInAll(script);
+    for (const name of NAMES) {
+      const fresh = freshFieldsOf(
+        recipeFor(commandNamed(name), createRng(name))
+      );
+      const first = await sent(script, `first ${name} ${String(round)}`, name);
+      const again = await sent(
+        script,
+        `again ${name} ${String(round)}`,
+        name,
+        fresh
+      );
+      if (first.status >= 500) failing.add(`${name} as the app sends it`);
+      if (again.status >= 500) failing.add(name);
+    }
+  }
+  expect([...failing]).toEqual([]);
+});
+
+test('a text with a character that the database cannot store is refused, not a server failure', async () => {
+  await using script = await openCommands();
+  await signInAll(script);
+  const failing: string[] = [];
+  for (const name of NAMES) {
+    const { args, status } = await sent(script, `nul ${name}`, name, 'nul');
+    if (status >= 500) failing.push(name);
+    if (
+      Object.values(args).some(
+        (value) => typeof value === 'string' && value.includes('\0')
+      ) &&
+      commandNamed(name).isValid(args)
+    )
+      failing.push(`${name} counted as valid with NUL`);
+  }
+  expect(failing).toEqual([]);
+});
+
+test('changed request fields replay on the same server without joining the random command pool', async () => {
+  await using script = await openCommands();
+  const name = 'offerMultiplayerDraw';
+  await sent(script, 'first', name);
+  await sent(script, 'repeated id', name, ['requestId']);
+  await sent(script, 'unusable text', name, 'nul');
+  const original = await script.finish();
+  expect(original.failure).toBeNull();
+  expect(original.scenario.steps.map((step) => step.action)).toEqual([
+    'modifiedClientSends',
+    'sendsChangedFields',
+    'sendsChangedFields',
+  ]);
+  expect(EVERYBODY_TARGET.actions.map((action) => action.name)).not.toContain(
+    'sendsChangedFields'
+  );
+  const replay = await replayScenario(
+    EVERYBODY_TARGET,
+    original.scenario,
+    null
+  );
+  expect(replay.failure).toBeNull();
+  for (const { id, trust } of EVERYBODY_TARGET.invariants) {
+    expect(replay.checks[id]).toBeGreaterThan(0);
+    expect(original.checks[id]).toBe(
+      trust === 'provisional' ? 0 : replay.checks[id]
+    );
+  }
+  expect(executionDigest(replay)).toBe(executionDigest(original));
+});
+
+test('nested NUL characters and keys are rejected as invalid arguments, while escaped text stays valid', () => {
+  const upload = commandNamed('uploadCatalogueSource');
+  const validArgs = {
+    key: 'lichess',
+    filename: 'puzzles.csv',
+    file: {
+      id: '00000000-0000-4000-8000-000000000000',
+      size: 1,
+      contentType: 'text/csv',
+      sha256: 'a'.repeat(64),
+    },
+  };
+  expect(upload.isValid(validArgs)).toBe(true);
+  expect(upload.isValid({ ...validArgs, filename: 'puzzles\\u0000.csv' })).toBe(
+    true
+  );
+  expect(upload.isValid({ ...validArgs, filename: 'puzzles\0.csv' })).toBe(
+    false
+  );
+  expect(
+    upload.isValid({
+      ...validArgs,
+      file: { ...validArgs.file, contentType: 'text/\0csv' },
+    })
+  ).toBe(false);
+  expect(upload.isValid({ ...validArgs, 'extra\0key': 'ignored' })).toBe(false);
+});

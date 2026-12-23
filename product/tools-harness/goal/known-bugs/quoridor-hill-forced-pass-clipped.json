@@ -1,0 +1,4 @@
+{
+  "summary": "The Hill forced-pass button existed in the accessibility tree but was clipped outside the visible action row, concealing the only legal continuation.",
+  "regressionTest": "platform/ui-harness/tests/storybook/board-regressions-games.checks.ts"
+}

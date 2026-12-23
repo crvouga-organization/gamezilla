@@ -1,0 +1,65 @@
+{
+  "name": "@product/auth-client",
+  "version": "0.0.0",
+  "private": true,
+  "exports": {
+    "./*": [
+      "./src/*.ts",
+      "./src/*.tsx",
+      "./src/*.d.ts"
+    ]
+  },
+  "scripts": {
+    "lint": "bun run ../../product/tools-harness/scripts/lint-package.ts",
+    "tc": "tsc --noEmit --incremental --tsBuildInfoFile .cache/tc.tsbuildinfo -p ./tsconfig.tc.json",
+    "test": "bun test --tsconfig-override ../../tsconfig.json --conditions=browser --conditions=development --preload @platform/bun-test-solid-client/preload tests"
+  },
+  "dependencies": {
+    "@product/auth-shared": "workspace:*",
+    "@product/moderation-client": "workspace:*",
+    "@product/test-ids-shared": "workspace:*",
+    "@lingui/core": "catalog:",
+    "@platform/assert-shared": "workspace:*",
+    "@platform/async-shared": "workspace:*",
+    "@platform/auth-client": "workspace:*",
+    "@platform/auth-shared": "workspace:*",
+    "@platform/clock-client": "workspace:*",
+    "@platform/clock-shared": "workspace:*",
+    "@platform/device-client": "workspace:*",
+    "@platform/device-shared": "workspace:*",
+    "@platform/feedback-shared": "workspace:*",
+    "@platform/http-client-client": "workspace:*",
+    "@platform/http-client-shared": "workspace:*",
+    "@platform/intl-format-client": "workspace:*",
+    "@platform/lingui-solid-client": "workspace:*",
+    "@platform/logger-client": "workspace:*",
+    "@platform/secure-storage-client": "workspace:*",
+    "@platform/secure-storage-shared": "workspace:*",
+    "@platform/solid-context-client": "workspace:*",
+    "@platform/sql-shared": "workspace:*",
+    "@platform/sync-engine-client": "workspace:*",
+    "@platform/sync-engine-shared": "workspace:*",
+    "@platform/turn-game-shared": "workspace:*",
+    "@platform/ui-semantic-client": "workspace:*",
+    "@platform/uuid-client": "workspace:*",
+    "@platform/uuid-shared": "workspace:*",
+    "@solidjs/web": "catalog:",
+    "solid-js": "catalog:"
+  },
+  "devDependencies": {
+    "@product/sub-shared": "workspace:*",
+    "@platform/bun-test-solid-client": "workspace:*",
+    "@platform/db-schema-shared": "workspace:*",
+    "@platform/logger-shared": "workspace:*",
+    "@platform/sql-client-shared": "workspace:*",
+    "@platform/ui-evidence-client": "workspace:*",
+    "@solidjs/router": "catalog:",
+    "@solidjs/testing-library": "catalog:",
+    "@typescript/native": "catalog:",
+    "storybook": "catalog:",
+    "storybook-solidjs-vite": "catalog:",
+    "typescript": "catalog:"
+  },
+  "category": "client",
+  "language": "typescript"
+}

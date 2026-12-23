@@ -1,0 +1,20 @@
+{
+  "$schema": "https://v2-11-3.turborepo.dev/schema.json",
+  "extends": ["//"],
+  "tasks": {
+    "src": {
+      "dependsOn": [
+        "@product/infra-shared#src",
+        "@product/observability-shared#src",
+        "@product/brand-shared#src",
+        "@product/secrets-shared#src",
+        "@platform/assert-shared#src",
+        "@platform/billing-providers-server#src",
+        "@platform/billing-shared#src",
+        "@platform/database-url-policy-shared#src",
+        "@platform/logger-shared#src",
+        "@platform/sql-client-postgres-server#src"
+      ]
+    }
+  }
+}

@@ -1,0 +1,6 @@
+{
+  "plugin:./product/tools-harness/biome-plugins/import-no-ui-framework.grit": [
+    "**/platform/billing-stripe-shared/src/**/*.{ts,tsx}",
+    "**/platform/billing-stripe-shared/tests/**/*.{ts,tsx}"
+  ]
+}

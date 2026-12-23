@@ -1,0 +1,30 @@
+{
+  "plugin:./product/tools-harness/biome-plugins/text-must-be-trans.grit": [
+    "**/product/game-puzzle-shared/src/**/*.{ts,tsx}",
+    "**/product/game-puzzle-shared/tests/**/*.{ts,tsx}"
+  ],
+  "plugin:./product/tools-harness/biome-plugins/text-must-be-trans-children.grit": [
+    "**/product/game-puzzle-shared/src/**/*.{ts,tsx}",
+    "**/product/game-puzzle-shared/tests/**/*.{ts,tsx}"
+  ],
+  "plugin:./product/tools-harness/biome-plugins/no-tier-words-puzzle.grit": [
+    "**/product/game-puzzle-shared/src/**/*.{ts,tsx}",
+    "**/product/game-puzzle-shared/tests/**/*.{ts,tsx}"
+  ],
+  "plugin:./product/tools-harness/biome-plugins/import-no-ui-framework.grit": [
+    "**/product/game-puzzle-shared/src/completion.ts",
+    "**/product/game-puzzle-shared/src/hint-stage.ts",
+    "**/product/game-puzzle-shared/src/move-history.ts",
+    "**/product/game-puzzle-shared/src/next-puzzle-selection.ts",
+    "**/product/game-puzzle-shared/src/opponent-stage.ts",
+    "**/product/game-puzzle-shared/src/opponent-stager.ts",
+    "**/product/game-puzzle-shared/src/pick-state.ts",
+    "**/product/game-puzzle-shared/src/puzzle-clock.ts",
+    "**/product/game-puzzle-shared/src/puzzle-nav.ts",
+    "**/product/game-puzzle-shared/src/recommendations.ts",
+    "**/product/game-puzzle-shared/src/session-start-policy.ts",
+    "**/product/game-puzzle-shared/src/solve-projection.ts",
+    "**/product/game-puzzle-shared/src/solve-status.ts",
+    "**/product/game-puzzle-shared/src/status-kind.ts"
+  ]
+}

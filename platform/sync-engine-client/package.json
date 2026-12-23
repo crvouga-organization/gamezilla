@@ -1,0 +1,54 @@
+{
+  "name": "@platform/sync-engine-client",
+  "version": "0.0.0",
+  "private": true,
+  "sideEffects": false,
+  "exports": {
+    "./sync-engine-context": "./src/sync-engine-context.tsx",
+    "./*": [
+      "./src/*.ts",
+      "./src/*.tsx",
+      "./src/*.d.ts"
+    ]
+  },
+  "scripts": {
+    "lint": "bun run ../../product/tools-harness/scripts/lint-package.ts",
+    "tc": "tsc --noEmit --incremental --tsBuildInfoFile .cache/tc.tsbuildinfo -p ./tsconfig.tc.json",
+    "test": "bun test --tsconfig-override ../../tsconfig.json --conditions=browser --conditions=development --preload @platform/bun-test-solid-client/preload tests"
+  },
+  "dependencies": {
+    "@opentelemetry/api": "catalog:",
+    "@platform/assert-shared": "workspace:*",
+    "@platform/async-shared": "workspace:*",
+    "@platform/clock-shared": "workspace:*",
+    "@platform/db-schema-shared": "workspace:*",
+    "@platform/db-schema-sqlite-shared": "workspace:*",
+    "@platform/equal-shared": "workspace:*",
+    "@platform/http-client-shared": "workspace:*",
+    "@platform/observability-shared": "workspace:*",
+    "@platform/outbox-shared": "workspace:*",
+    "@platform/pubsub-shared": "workspace:*",
+    "@platform/solid-context-client": "workspace:*",
+    "@platform/sql-client-shared": "workspace:*",
+    "@platform/sql-shared": "workspace:*",
+    "@platform/sync-engine-results-shared": "workspace:*",
+    "@platform/sync-engine-shared": "workspace:*",
+    "@platform/sync-engine-snapshots-client": "workspace:*",
+    "@platform/uuid-shared": "workspace:*",
+    "@solidjs/web": "catalog:",
+    "solid-js": "catalog:"
+  },
+  "devDependencies": {
+    "@platform/bun-test-solid-client": "workspace:*",
+    "@platform/property-shared": "workspace:*",
+    "@platform/sql-client-sqlite-shared": "workspace:*",
+    "@platform/ui-evidence-client": "workspace:*",
+    "@solidjs/testing-library": "catalog:",
+    "@types/bun": "catalog:",
+    "@typescript/native": "catalog:",
+    "fast-check": "catalog:",
+    "typescript": "catalog:"
+  },
+  "category": "client",
+  "language": "typescript"
+}

@@ -1,0 +1,8 @@
+{
+  "plugin:./product/tools-harness/biome-plugins/no-raw-create-table.grit": [
+    "!**/platform/db-schema-sqlite-shared/src/emit.ts"
+  ],
+  "plugin:./product/tools-harness/biome-plugins/import-no-ui-framework.grit": [
+    "**/platform/db-schema-sqlite-shared/src/**/*.{ts,tsx}"
+  ]
+}

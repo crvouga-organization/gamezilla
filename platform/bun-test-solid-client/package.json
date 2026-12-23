@@ -1,0 +1,48 @@
+{
+  "name": "@platform/bun-test-solid-client",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "exports": {
+    "./render": "./src/render.tsx",
+    "./*": [
+      "./src/*.ts",
+      "./src/*.tsx",
+      "./src/*.d.ts"
+    ]
+  },
+  "scripts": {
+    "lint": "bun run ../../product/tools-harness/scripts/lint-package.ts",
+    "tc": "tsc --noEmit --incremental --tsBuildInfoFile .cache/tc.tsbuildinfo -p ./tsconfig.tc.json",
+    "test": "bun test tests"
+  },
+  "dependencies": {
+    "@babel/core": "catalog:",
+    "@babel/plugin-transform-explicit-resource-management": "catalog:",
+    "@babel/preset-typescript": "catalog:",
+    "@happy-dom/global-registrator": "catalog:",
+    "@lingui/babel-plugin-lingui-macro": "catalog:",
+    "@lingui/conf": "catalog:",
+    "@lingui/core": "catalog:",
+    "@platform/assert-shared": "workspace:*",
+    "@platform/clock-shared": "workspace:*",
+    "@platform/lingui-solid-client": "workspace:*",
+    "@solidjs/babel-plugin": "catalog:",
+    "@solidjs/testing-library": "catalog:",
+    "@solidjs/web": "catalog:",
+    "@testing-library/jest-dom": "catalog:",
+    "lightningcss": "1.33.0",
+    "solid-js": "catalog:"
+  },
+  "devDependencies": {
+    "@platform/fs-server": "workspace:*",
+    "@platform/property-shared": "workspace:*",
+    "@types/babel__core": "catalog:",
+    "@types/bun": "catalog:",
+    "@typescript/native": "catalog:",
+    "fast-check": "catalog:",
+    "typescript": "catalog:"
+  },
+  "category": "client",
+  "language": "typescript"
+}

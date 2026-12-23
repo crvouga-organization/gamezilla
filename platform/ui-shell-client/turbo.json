@@ -1,0 +1,20 @@
+{
+  "$schema": "https://v2-11-3.turborepo.dev/schema.json",
+  "extends": ["//"],
+  "tasks": {
+    "src": {
+      "dependsOn": [
+        "@platform/a11y-shared#src",
+        "@platform/assert-shared#src",
+        "@platform/async-client#src",
+        "@platform/browser-client#src",
+        "@platform/clock-shared#src",
+        "@platform/device-client#src",
+        "@platform/feedback-shared#src",
+        "@platform/ui-client#src",
+        "@platform/ui-shared#src",
+        "@platform/ui-semantic-client#src"
+      ]
+    }
+  }
+}

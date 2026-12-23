@@ -1,0 +1,32 @@
+{
+  "name": "@platform/sounds-server",
+  "version": "0.0.0",
+  "private": true,
+  "exports": {
+    "./catalog": "./scripts/catalog-schema.ts",
+    "./codegen": "./scripts/codegen.ts",
+    "./lockfile": "./scripts/lockfile.ts",
+    "./reconciler": "./scripts/reconciler.ts",
+    "./sfxmint": "./scripts/sfxmint-adapter.ts",
+    "./yaml": "./scripts/yaml-strict.ts"
+  },
+  "scripts": {
+    "lint": "bun run ../../product/tools-harness/scripts/lint-package.ts",
+    "sounds:check": "bun run scripts/sounds-cli.ts check",
+    "sounds:plan": "bun run scripts/sounds-cli.ts plan",
+    "sounds:warm": "bun run scripts/sounds-cli.ts warm",
+    "tc": "tsc --noEmit --incremental --tsBuildInfoFile .cache/tc.tsbuildinfo -p ./tsconfig.tc.json",
+    "test": "bun test tests"
+  },
+  "devDependencies": {
+    "@platform/fs-server": "workspace:*",
+    "@platform/sounds-shared": "workspace:*",
+    "@platform/turn-game-shared": "workspace:*",
+    "@types/bun": "catalog:",
+    "@typescript/native": "catalog:",
+    "ffmpeg-static": "catalog:",
+    "typescript": "catalog:"
+  },
+  "category": "server",
+  "language": "typescript"
+}

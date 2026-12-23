@@ -1,0 +1,4 @@
+{
+  "summary": "When two parts of one change shared a read and the read failed, only the first was protected: the second reported the same failure as an unhandled rejection, which stopped the local development server.",
+  "regressionTest": "platform/sync-engine-shared/tests/remember-read.test.ts"
+}

@@ -2,20 +2,20 @@
   "ignoreIssues": {
     "**/*.stories.{ts,tsx}": ["exports"],
     "**/src/targets.ts": ["files", "exports"],
-    "apps/review-harness-ts/types/*.d.ts": ["exports"],
-    "apps/review-harness-ts/vite.config.mts": ["exports"]
+    "apps/review-harness/types/*.d.ts": ["exports"],
+    "apps/review-harness/vite.config.mts": ["exports"]
   },
   "workspaces": {
-    "apps/harness-ts": {
+    "apps/harness": {
       "entry": ["tests/walkthroughs/*-smoke.ts"]
     },
-    "apps/product-api-ts": {
+    "apps/product-api": {
       "entry": [
         "tests/cold-options-fast-path.fixture.ts",
         "tests/cold-pubsub-game-plugins.fixture.ts"
       ]
     },
-    "apps/product-ts": {
+    "apps/product": {
       "entry": [
         "scripts/isolated-browser-stack.ts",
         "scripts/run-on-stack.ts",
@@ -23,45 +23,45 @@
         "tests/steps/release-index.ts"
       ]
     },
-    "apps/review-harness-ts": {
+    "apps/review-harness": {
       "vite": false,
       "entry": ["src/main.tsx", "vite.config.mts", "types/*.d.ts"]
     },
-    "libs/*-harness-ts": {
+    "product/*-harness": {
       "entry": ["tests/steps/index.ts", "tests/steps/*.steps.ts"]
     },
-    "libs/friends-harness-ts": {
+    "product/friends-harness": {
       "entry": [
         "tests/dmn/*.binding.ts",
         "tests/steps/index.ts",
         "tests/steps/*.steps.ts"
       ]
     },
-    "libs/game-puzzle-shared-ts": {
+    "product/game-puzzle-shared": {
       "entry": ["tests/native-rating-drill.ts"]
     },
-    "libs/harness-ts": {
+    "product/app-harness": {
       "entry": [
         "scripts/critical-preload.ts",
         "scripts/factory-coverage-inventory.ts"
       ]
     },
-    "libs/runtime-server-ts": {
+    "product/runtime-server": {
       "entry": ["tests/native-index-deadline.ts"]
     },
-    "libs/scenario-player-harness-ts": {
+    "product/scenario-player-harness": {
       "entry": ["scripts/replay-player.ts", "tests/loud-player.ts"]
     },
-    "libs/tools-harness-ts": {
+    "product/tools-harness": {
       "entry": ["scripts/generation-identity.ts"]
     },
-    "pkgs/*-harness-ts": {
+    "platform/*-harness": {
       "entry": ["tests/steps/index.ts", "tests/steps/*.steps.ts"]
     },
-    "pkgs/db-schema-postgres-server-ts": {
+    "platform/db-schema-postgres-server": {
       "entry": ["tests/native-postgres-drill.ts"]
     },
-    "pkgs/ui-root-harness-ts": {
+    "platform/ui-harness": {
       "playwright": false,
       "entry": [
         "storybook/playwright.config.ts",

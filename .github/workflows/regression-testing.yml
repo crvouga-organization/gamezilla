@@ -128,4 +128,4 @@ jobs:
       - name: Resolve or reopen findings by the evidence
         env:
           GH_TOKEN: ${{ github.token }}
-        run: bun libs/exploratory-findings-server-ts/scripts/exploratory-findings.ts resolve .cache/regression-testing/*.json
+        run: bun product/exploratory-findings-server/scripts/exploratory-findings.ts resolve .cache/regression-testing/*.json

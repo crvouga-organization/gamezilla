@@ -1,0 +1,38 @@
+// @io-wall-ok process environment
+import { syncBillingOffer } from '@product/billing-shared/sync-billing-offer';
+import { isProductionEnv } from '@product/infra-shared/env-file';
+import { LOCAL_SECRETS_ENV, secretsEnv } from '@product/infra-shared/envs';
+import {
+  MEMBERSHIP_PROVIDER_MODULES,
+  membershipSecretReader,
+} from '@platform/billing-providers-server/billing-providers';
+import { wallClock } from '@platform/clock-shared/wall';
+import { createGlobalHttpClient } from '@platform/http-client-shared/global';
+import { createLogger } from '@platform/logger-shared/logger';
+import { createBillingScriptSecretStore } from './billing-script-secret-store';
+
+const log = createLogger({ name: 'billing sync', now: wallClock.now });
+const cliHttp = createGlobalHttpClient();
+
+await syncBillingOffer({
+  production: isProductionEnv(
+    secretsEnv(process.env['SECRETS_ENV']?.trim() || LOCAL_SECRETS_ENV)
+  ),
+  createSecretReader: async () =>
+    membershipSecretReader(
+      await createBillingScriptSecretStore({
+        fetchFn: cliHttp.fetch.bind(cliHttp),
+        now: wallClock.now,
+      })
+    ),
+  modules: MEMBERSHIP_PROVIDER_MODULES,
+  now: wallClock.now,
+  fetch: cliHttp.fetch.bind(cliHttp),
+  log,
+}).catch((e: unknown) => {
+  console.error(
+    '[billing sync] failed',
+    e instanceof Error ? e.message : String(e)
+  );
+  process.exit(1);
+});

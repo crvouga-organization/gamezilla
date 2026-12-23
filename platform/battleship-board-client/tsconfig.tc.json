@@ -1,0 +1,15 @@
+{
+  "extends": "../../tsconfig.base.json",
+  "compilerOptions": {
+    "jsx": "preserve",
+    "jsxImportSource": "@solidjs/web"
+  },
+  "include": [
+    "../ts-reset-shared/src/ts-reset.ts",
+    "../ui-client/src/lingui-augmentation.ts",
+    "../ui-client/src/css-modules.d.ts",
+    "../ui-client/src/lucide-icons.d.ts",
+    "./src/**/*.tsx",
+    "./src/**/*.ts"
+  ]
+}

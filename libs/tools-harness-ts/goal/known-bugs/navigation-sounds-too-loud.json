@@ -1,4 +1,0 @@
-{
-  "summary": "Links and top-level tabs played at full cue volume.",
-  "regressionTest": "pkgs/design-system-client-ts/tests/design-system-provider.test.tsx"
-}

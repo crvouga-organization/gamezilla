@@ -1,0 +1,13 @@
+language js
+
+file($body) where {
+  $body <: includes "@platform/harness-shared",
+  $body <: contains bubble or {
+    JsModuleSource() as $src,
+    JsImportCallExpression() as $call where { $call <: `import($src)` },
+    JsCallExpression() as $call where { $call <: `require($src)` }
+  } where {
+    $src <: r"^['\"]@platform/harness-shared(?:/[^'\"]*)?['\"]$",
+    register_diagnostic(span=$src, message="@platform/harness-shared is harness-only. Product apps and non-test product libs receive unpacked clock/timers/createId/random/http; only src/harness/, tests and @apps/product may import @platform/harness-shared.", severity="error")
+  }
+}

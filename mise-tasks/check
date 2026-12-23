@@ -8,7 +8,7 @@ if [[ $# -lt 1 ]]; then
 fi
 filters=()
 for pkg in "$@"; do
-  if [[ ! "$pkg" =~ ^@(apps|libs|pkgs)/[a-z0-9-]+$ ]]; then
+  if [[ ! "$pkg" =~ ^@(apps|product|platform)/[a-z0-9-]+$ ]]; then
     echo "usage: mise run check -- @scope/package [@scope/package ...]" >&2
     exit 2
   fi

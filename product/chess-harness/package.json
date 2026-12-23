@@ -1,0 +1,64 @@
+{
+  "name": "@product/chess-harness",
+  "version": "0.0.0",
+  "private": true,
+  "exports": {
+    "./*": [
+      "./src/*.ts",
+      "./src/*.tsx",
+      "./src/*.d.ts"
+    ]
+  },
+  "scripts": {
+    "lint": "bun run ../../product/tools-harness/scripts/lint-package.ts",
+    "tc": "tsc --noEmit --incremental --tsBuildInfoFile .cache/tc.tsbuildinfo -p ./tsconfig.tc.json",
+    "test": "bun test --tsconfig-override ../../tsconfig.json --conditions=browser --conditions=development --preload @platform/bun-test-solid-client/preload --preload @product/app-harness/preload --timeout 240000 tests",
+    "test:spec": "bun run ../../product/app-harness/scripts/test-spec.ts",
+    "test:spec:0": "bun run ../../product/app-harness/scripts/test-spec.ts --part 0/10",
+    "test:spec:1": "bun run ../../product/app-harness/scripts/test-spec.ts --part 1/10",
+    "test:spec:2": "bun run ../../product/app-harness/scripts/test-spec.ts --part 2/10",
+    "test:spec:3": "bun run ../../product/app-harness/scripts/test-spec.ts --part 3/10",
+    "test:spec:4": "bun run ../../product/app-harness/scripts/test-spec.ts --part 4/10",
+    "test:spec:5": "bun run ../../product/app-harness/scripts/test-spec.ts --part 5/10",
+    "test:spec:6": "bun run ../../product/app-harness/scripts/test-spec.ts --part 6/10",
+    "test:spec:7": "bun run ../../product/app-harness/scripts/test-spec.ts --part 7/10",
+    "test:spec:8": "bun run ../../product/app-harness/scripts/test-spec.ts --part 8/10",
+    "test:spec:9": "bun run ../../product/app-harness/scripts/test-spec.ts --part 9/10"
+  },
+  "dependencies": {
+    "@product/account-privacy-harness": "workspace:*",
+    "@product/chess-game-shared": "workspace:*",
+    "@product/chess-puzzle-harness": "workspace:*",
+    "@product/chess-puzzle-shared": "workspace:*",
+    "@product/chess-client": "workspace:*",
+    "@product/chess-rules-shared": "workspace:*",
+    "@product/game-matchmaking-harness": "workspace:*",
+    "@product/game-session-harness": "workspace:*",
+    "@product/app-harness": "workspace:*",
+    "@product/spaces-harness": "workspace:*",
+    "@product/test-ids-shared": "workspace:*",
+    "@platform/assert-shared": "workspace:*",
+    "@platform/chess-board-core-shared": "workspace:*",
+    "@platform/sounds-shared": "workspace:*"
+  },
+  "devDependencies": {
+    "@product/billing-harness": "workspace:*",
+    "@product/friends-harness": "workspace:*",
+    "@product/profile-harness": "workspace:*",
+    "@platform/bun-test-solid-client": "workspace:*",
+    "@platform/dmn-shared": "workspace:*",
+    "@platform/turn-game-shared": "workspace:*",
+    "@types/bun": "catalog:",
+    "@types/pg": "catalog:",
+    "@typescript/native": "catalog:",
+    "chess.js": "catalog:",
+    "typescript": "catalog:"
+  },
+  "category": "harness",
+  "game": "chess",
+  "language": "typescript",
+  "specDomains": [
+    "chess"
+  ],
+  "specParts": 10
+}

@@ -109,7 +109,7 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
           SHARD: ${{ matrix.shard }}
-        run: exec bun libs/exploratory-operations-harness-ts/scripts/exploratory.ts shard --give-way --input .cache/exploratory/plan/input.json --shard "$SHARD" --out ".cache/exploratory/shard/shard-$SHARD.json"
+        run: exec bun product/exploratory-operations-harness/scripts/exploratory.ts shard --give-way --input .cache/exploratory/plan/input.json --shard "$SHARD" --out ".cache/exploratory/shard/shard-$SHARD.json"
       - name: Keep what this runner found
         if: always()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
@@ -237,7 +237,7 @@ jobs:
       - name: Turn findings into issues
         env:
           GH_TOKEN: ${{ github.token }}
-        run: bun libs/exploratory-findings-server-ts/scripts/exploratory-findings.ts file .cache/exploratory/findings/findings.json
+        run: bun product/exploratory-findings-server/scripts/exploratory-findings.ts file .cache/exploratory/findings/findings.json
 
   exploratory-testing-continue:
     name: exploratory-testing:continue

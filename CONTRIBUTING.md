@@ -25,7 +25,7 @@ Never report a vulnerability in a public issue or pull request. Follow
 
 ## Verification
 
-Use `apps` for entry points, `libs` for product domains and `pkgs` for
+Use `apps` for entry points, `product` for product domains and `platform` for
 reusable code. Check the package manifest and tests before editing.
 Run `bun install --frozen-lockfile`,
 `mise run check -- @scope/package`, `mise run ci-contracts` for CI edits,

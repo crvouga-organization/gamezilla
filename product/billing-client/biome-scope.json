@@ -1,0 +1,14 @@
+{
+  "plugin:./product/tools-harness/biome-plugins/no-tier-vocabulary.grit": [
+    "!**/product/billing-client/src/**",
+    "!**/product/billing-client/tests/**"
+  ],
+  "plugin:./product/tools-harness/biome-plugins/no-tier-vocabulary-string.grit": [
+    "!**/product/billing-client/src/**",
+    "!**/product/billing-client/tests/**"
+  ],
+  "plugin:./product/tools-harness/biome-plugins/no-access-state-vocabulary.grit": [
+    "!**/product/billing-client/src/**",
+    "!**/product/billing-client/tests/**"
+  ]
+}

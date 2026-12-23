@@ -1,0 +1,122 @@
+import { validatePuzzleRecord } from '@product/chess-puzzle-shared/puzzle-records';
+import type { PuzzleRejectionReason } from '@product/chess-puzzle-shared/puzzle-validation';
+import type { CatalogueRow } from '@product/game-puzzle-shared/puzzle-catalogue';
+import { assert } from '@platform/assert-shared/singleton';
+import { puzzleTableRowOf } from './row';
+
+const PUZZLE_DUPLICATE_REASONS = ['duplicateId', 'duplicatePosition'] as const;
+
+type PuzzleDuplicateReason = (typeof PUZZLE_DUPLICATE_REASONS)[number];
+
+export type PuzzleSkipReason = PuzzleRejectionReason | PuzzleDuplicateReason;
+
+export type PuzzleInsertOutcome = {
+  readonly inserted: number;
+  readonly duplicateId: number;
+  readonly duplicatePosition: number;
+};
+
+export type ExistingPuzzleKey = {
+  readonly id: string;
+  readonly position_key: string | null;
+};
+
+export type PuzzleBatchPartition = {
+  readonly novel: readonly CatalogueRow[];
+  readonly duplicateId: number;
+  readonly duplicatePosition: number;
+};
+
+export function partitionPuzzleBatch(
+  rows: readonly CatalogueRow[],
+  existing: readonly ExistingPuzzleKey[]
+): PuzzleBatchPartition {
+  const ids = new Set(existing.map((row) => row.id));
+  const keys = new Set(
+    existing.flatMap((row) =>
+      row.position_key === null ? [] : [row.position_key]
+    )
+  );
+  const novel: CatalogueRow[] = [];
+  let duplicateId = 0;
+  let duplicatePosition = 0;
+  for (const row of rows) {
+    if (ids.has(row.id)) {
+      duplicateId += 1;
+      continue;
+    }
+    if (keys.has(row.position_key)) {
+      duplicatePosition += 1;
+      continue;
+    }
+    ids.add(row.id);
+    keys.add(row.position_key);
+    novel.push(row);
+  }
+  return { novel, duplicateId, duplicatePosition };
+}
+
+export class PuzzleIngestTally {
+  #accepted = 0;
+  #inserted = 0;
+  readonly #skipped: Record<PuzzleSkipReason, number> = {
+    missingField: 0,
+    invalidFen: 0,
+    malformedMove: 0,
+    tooShort: 0,
+    illegalMove: 0,
+    oddLength: 0,
+    invalidNumber: 0,
+    duplicateId: 0,
+    duplicatePosition: 0,
+  };
+
+  accept(record: Readonly<Record<string, unknown>>): CatalogueRow | null {
+    assert.nonNegativeInteger(
+      this.#accepted,
+      'accepted puzzle count must be a non-negative integer'
+    );
+    const result = validatePuzzleRecord(record);
+    if (!result.ok) {
+      this.#skip(result.reason, 1);
+      return null;
+    }
+    this.#accepted += 1;
+    return puzzleTableRowOf(result.puzzle);
+  }
+
+  recordInsert(outcome: PuzzleInsertOutcome): void {
+    assert.nonNegativeInteger(
+      outcome.inserted,
+      'inserted puzzle count must be a non-negative integer'
+    );
+    assert.nonNegativeInteger(
+      outcome.duplicateId,
+      'duplicateId count must be a non-negative integer'
+    );
+    assert.nonNegativeInteger(
+      outcome.duplicatePosition,
+      'duplicatePosition count must be a non-negative integer'
+    );
+    this.#inserted += outcome.inserted;
+    this.#skip('duplicateId', outcome.duplicateId);
+    this.#skip('duplicatePosition', outcome.duplicatePosition);
+  }
+
+  get accepted(): number {
+    return this.#accepted;
+  }
+
+  get inserted(): number {
+    return this.#inserted;
+  }
+
+  skipped(): Readonly<Record<PuzzleSkipReason, number>> {
+    return { ...this.#skipped };
+  }
+
+  #skip(reason: PuzzleSkipReason, count: number): void {
+    if (count <= 0) return;
+    this.#skipped[reason] += count;
+  }
+}

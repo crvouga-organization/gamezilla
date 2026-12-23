@@ -1,0 +1,35 @@
+{
+  "name": "@product/observatory-actions-harness",
+  "version": "0.0.0",
+  "private": true,
+  "exports": {
+    "./*": [
+      "./src/*.ts",
+      "./src/*.tsx",
+      "./src/*.d.ts"
+    ]
+  },
+  "scripts": {
+    "lint": "bun run ../../product/tools-harness/scripts/lint-package.ts",
+    "tc": "tsc --noEmit --incremental --tsBuildInfoFile .cache/tc.tsbuildinfo -p ./tsconfig.tc.json"
+  },
+  "dependencies": {
+    "@product/app-config-shared": "workspace:*",
+    "@product/app-harness": "workspace:*",
+    "@product/observatory-client": "workspace:*",
+    "@product/observatory-server": "workspace:*",
+    "@product/observatory-shared": "workspace:*",
+    "@product/permissions-shared": "workspace:*",
+    "@product/synthetic-population-server": "workspace:*",
+    "@platform/assert-shared": "workspace:*",
+    "@platform/sql-shared": "workspace:*",
+    "@platform/sync-engine-server": "workspace:*"
+  },
+  "devDependencies": {
+    "@types/bun": "catalog:",
+    "@typescript/native": "catalog:",
+    "typescript": "catalog:"
+  },
+  "category": "harness",
+  "language": "typescript"
+}

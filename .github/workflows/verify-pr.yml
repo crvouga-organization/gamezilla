@@ -164,9 +164,9 @@ jobs:
             const direct = new Set(), sources = new Set();
             for (const { filename, previous_filename, status: fileStatus } of files) {
               for (const path of [filename, previous_filename].filter(Boolean)) {
-                if (path === 'libs/srp-lint-harness-ts/srp-ratchet.json') return 16;
+                if (path === 'product/srp-lint-harness/srp-ratchet.json') return 16;
                 if (!path.includes('/') && !path.endsWith('.md')) return 16;
-                const match = /^((?:apps|libs|pkgs)\/[^/]+)\/(.*)$/.exec(path);
+                const match = /^((?:apps|product|platform)\/[^/]+)\/(.*)$/.exec(path);
                 if (!match) {
                   if (path === previous_filename || fileStatus === 'removed') return 16;
                   continue;
@@ -181,7 +181,7 @@ jobs:
             expand(sources, JSON.parse(lock.replace(/,(?=\s*[}\]])/g, '')).workspaces);
             const reached = new Set([...direct, ...sources]);
             const reach = reached.size;
-            const harnesses = [...reached].filter(dir => dir.endsWith('-harness-ts')).length;
+            const harnesses = [...reached].filter(dir => dir.endsWith('-harness')).length;
             if (reach > 64 || harnesses >= 16) return 16;
             if (harnesses >= 10 && reach > 12) return 8;
             console.log(count, 'changed files reach', reach, 'workspaces');
@@ -202,7 +202,7 @@ jobs:
                 !(Date.parse(run.created_at) > Date.now() - 3600000)) return Infinity;
             if (!(Date.parse(run.updated_at) - Date.parse(run.created_at) <= 60000)) return Infinity;
             if (delta.status !== 'ahead' || delta.files.length > 6) return Infinity;
-            const narrow = /^(?:mise-tasks\/ci-contracts$|[.]github\/workflows\/verify-pr[.]yml$|libs\/tools-harness-ts\/scripts\/|(?:apps|libs|pkgs)\/[^/]+\/tests\/)/;
+            const narrow = /^(?:mise-tasks\/ci-contracts$|[.]github\/workflows\/verify-pr[.]yml$|product\/tools-harness\/scripts\/|(?:apps|product|platform)\/[^/]+\/tests\/)/;
             if (!delta.files.every(file => narrow.test(file.filename) &&
                 (!file.previous_filename || narrow.test(file.previous_filename)))) return Infinity;
             const page = JSON.parse(await read('actions/runs/' + run.id + '/jobs?per_page=100', 2000));
@@ -270,7 +270,7 @@ jobs:
               *) docs=false ;;
             esac
             case "$path" in
-              libs/infra-server-ts/*|libs/infra-shared-ts/*) infra=true ;;
+              product/infra-server/*|product/infra-shared/*) infra=true ;;
             esac
           done < "$RUNNER_TEMP/changed"
           echo "docs=$docs" >> "$GITHUB_OUTPUT"
@@ -291,8 +291,8 @@ jobs:
         with:
           path: |
             apps/*/.cache/tc.tsbuildinfo
-            libs/*-harness-ts/.cache/tc.tsbuildinfo
-            libs/*-client-ts/.cache/tc.tsbuildinfo
+            product/*-harness/.cache/tc.tsbuildinfo
+            product/*-client/.cache/tc.tsbuildinfo
           key: tc-v1-${{ runner.os }}-${{ runner.arch }}-${{ env.PR_BASE }}
           restore-keys: tc-v1-${{ runner.os }}-${{ runner.arch }}-
       - &preflight
@@ -305,7 +305,7 @@ jobs:
           PR_LABELS: ${{ toJSON(github.event.pull_request.labels.*.name) }}
           PR_TITLE: ${{ github.event.pull_request.title }}
           PR_BODY: ${{ github.event.pull_request.body }}
-        run: bun libs/tools-harness-ts/scripts/verify-pr-preflight.ts
+        run: bun product/tools-harness/scripts/verify-pr-preflight.ts
       - &contracts
         name: Enforce CI contracts
         if: startsWith(env.VERIFY_PR_SHARD, '1/') && steps.scope.outputs.docs != 'true'
@@ -313,7 +313,7 @@ jobs:
       - &metrics
         name: Measure critical coverage and mutation outcomes
         if: always() && !cancelled() && startsWith(env.VERIFY_PR_SHARD, '1/') && steps.scope.outputs.docs == 'false'
-        run: bun libs/harness-ts/scripts/factory-metrics.ts
+        run: bun product/app-harness/scripts/factory-metrics.ts
       - &reports
         name: Retain critical verification measurements
         if: always() && !cancelled() && startsWith(env.VERIFY_PR_SHARD, '1/') && steps.scope.outputs.docs == 'false'
@@ -335,10 +335,10 @@ jobs:
         run: &gate |
           if [[ "$DOCS_ONLY" == true ]]; then
             [[ "$VERIFY_PR_SHARD" == 1/* ]] || exit 0
-            exec bun libs/tools-harness-ts/scripts/verify-secrets.ts
+            exec bun product/tools-harness/scripts/verify-secrets.ts
           fi
-          trap 'bun libs/harness-ts/scripts/factory-metrics.ts' EXIT
-          bun run libs/secrets-server-ts/scripts/secrets-run.ts --fixture -- bun run libs/tools-harness-ts/scripts/turbo-ci-run.ts verify:ci
+          trap 'bun product/app-harness/scripts/factory-metrics.ts' EXIT
+          bun run product/secrets-server/scripts/secrets-run.ts --fixture -- bun run product/tools-harness/scripts/turbo-ci-run.ts verify:ci
       - name: Confirm completion within the workflow deadline
         run: 'true'
 

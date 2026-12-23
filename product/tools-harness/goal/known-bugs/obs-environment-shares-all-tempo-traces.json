@@ -1,0 +1,4 @@
+{
+  "summary": "Production and development alert evidence selected different credentials but queried every deployment in their shared Tempo tenant, attributing the same failures to both environments.",
+  "regressionTest": "platform/observability-shared/tests/tempo-environment.test.ts"
+}

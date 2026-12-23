@@ -1,0 +1,13 @@
+language js
+
+file($body) where {
+  $body <: includes "apps/",
+  $body <: contains bubble or {
+    JsModuleSource() as $src,
+    JsImportCallExpression() as $call where { $call <: `import($src)` },
+    JsCallExpression() as $call where { $call <: `require($src)` }
+  } where {
+    $src <: r"^['\"](?:@apps/|(?:\.\./)+apps/)[^'\"]*['\"]$",
+    register_diagnostic(span=$src, message="product/ must not import apps/ (tier boundary). Apps compose libs; not the reverse.", severity="error")
+  }
+}

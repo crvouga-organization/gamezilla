@@ -30,7 +30,7 @@
 /* End PBXContainerItemProxy section */
 
 /* Begin PBXFileReference section */
-		C0C000000000000000000013 /* LaunchScreen.storyboard */ = {isa = PBXFileReference; lastKnownFileType = file.storyboard; path = "../product-client-ts/ios/App/App/Base.lproj/LaunchScreen.storyboard"; sourceTree = SOURCE_ROOT; };
+		C0C000000000000000000013 /* LaunchScreen.storyboard */ = {isa = PBXFileReference; lastKnownFileType = file.storyboard; path = "../product-client/ios/App/App/Base.lproj/LaunchScreen.storyboard"; sourceTree = SOURCE_ROOT; };
 		C0C000000000000000000011 /* AppleClient.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = AppleClient.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		C0C000000000000000000012 /* product-identity.generated.xcconfig */ = {isa = PBXFileReference; lastKnownFileType = text.xcconfig; path = "product-identity.generated.xcconfig"; sourceTree = "<group>"; };
 		C0C000000000000000000021 /* apple-client-ui-tests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = "apple-client-ui-tests.xctest"; sourceTree = BUILT_PRODUCTS_DIR; };
@@ -230,8 +230,8 @@
 			mainGroup = C0C000000000000000000002;
 			minimizedProjectReferenceProxies = 1;
 			packageReferences = (
-				C0C0000000000000000000C1 /* XCLocalSwiftPackageReference "../../pkgs/clock-shared-swift" */,
-				C0C0000000000000000000C2 /* XCLocalSwiftPackageReference "../../pkgs/ui-semantic-client-swift" */,
+				C0C0000000000000000000C1 /* XCLocalSwiftPackageReference "../../platform/clock-shared-swift" */,
+				C0C0000000000000000000C2 /* XCLocalSwiftPackageReference "../../platform/ui-semantic-client-swift" */,
 			);
 			preferredProjectObjectVersion = 77;
 			productRefGroup = C0C000000000000000000003 /* Products */;
@@ -530,25 +530,25 @@
 /* End XCConfigurationList section */
 
 /* Begin XCLocalSwiftPackageReference section */
-		C0C0000000000000000000C1 /* XCLocalSwiftPackageReference "../../pkgs/clock-shared-swift" */ = {
+		C0C0000000000000000000C1 /* XCLocalSwiftPackageReference "../../platform/clock-shared-swift" */ = {
 			isa = XCLocalSwiftPackageReference;
-			relativePath = "../../pkgs/clock-shared-swift";
+			relativePath = "../../platform/clock-shared-swift";
 		};
-		C0C0000000000000000000C2 /* XCLocalSwiftPackageReference "../../pkgs/ui-semantic-client-swift" */ = {
+		C0C0000000000000000000C2 /* XCLocalSwiftPackageReference "../../platform/ui-semantic-client-swift" */ = {
 			isa = XCLocalSwiftPackageReference;
-			relativePath = "../../pkgs/ui-semantic-client-swift";
+			relativePath = "../../platform/ui-semantic-client-swift";
 		};
 /* End XCLocalSwiftPackageReference section */
 
 /* Begin XCSwiftPackageProductDependency section */
 		C0C0000000000000000000D1 /* ClockShared */ = {
 			isa = XCSwiftPackageProductDependency;
-			package = C0C0000000000000000000C1 /* XCLocalSwiftPackageReference "../../pkgs/clock-shared-swift" */;
+			package = C0C0000000000000000000C1 /* XCLocalSwiftPackageReference "../../platform/clock-shared-swift" */;
 			productName = ClockShared;
 		};
 		C0C0000000000000000000D2 /* SemanticUI */ = {
 			isa = XCSwiftPackageProductDependency;
-			package = C0C0000000000000000000C2 /* XCLocalSwiftPackageReference "../../pkgs/ui-semantic-client-swift" */;
+			package = C0C0000000000000000000C2 /* XCLocalSwiftPackageReference "../../platform/ui-semantic-client-swift" */;
 			productName = SemanticUI;
 		};
 /* End XCSwiftPackageProductDependency section */

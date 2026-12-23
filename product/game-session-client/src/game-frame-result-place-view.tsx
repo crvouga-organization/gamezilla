@@ -1,0 +1,283 @@
+import { t } from '@lingui/core/macro';
+import {
+  GameActivity,
+  PlaySession,
+} from '@platform/game-ui-client/game-activity';
+import { GameCommand, TurnActions } from '@platform/game-ui-client/game-command';
+import { Trans } from '@platform/lingui-solid-client/macro';
+import { Action } from '@platform/ui-semantic-client/semantic-action';
+import { useSpaceSessionStatus } from '@platform/ui-semantic-client/semantic-session';
+import type { JSX } from '@solidjs/web';
+import { Match, Show, Switch } from 'solid-js';
+import { FrameMovesCard } from './game-frame-moves-view';
+import { FrameOutcomeCard } from './game-frame-outcome-card';
+import {
+  DeclineRematch,
+  RematchAction,
+  RematchClosed,
+  RematchLead,
+} from './game-frame-rematch-readiness';
+import { FrameStage } from './game-frame-stage';
+import {
+  FrameConnectionNotice,
+  FrameErrorView,
+  FrameStatusView,
+} from './game-frame-status-view';
+import { FrameFacts } from './game-session-board-layout';
+import type { FramePlayProps } from './game-session-screen-view';
+import { SessionCompanion } from './session-companion';
+
+type Props = FramePlayProps;
+
+function DoneButton(props: {
+  readonly session: Pick<Props, 'onBack'>;
+  readonly quiet?: boolean | undefined;
+}): JSX.Element {
+  return (
+    <Action
+      purpose={props.quiet ? 'alternative' : 'primary'}
+      label={<Trans>Done</Trans>}
+      task="return"
+      run={() => props.session.onBack()}
+      dataSet={{ testid: 'game-session-back' }}
+    />
+  );
+}
+
+function NewGameButton(props: {
+  readonly session: Pick<Props, 'mode' | 'onChoose'>;
+  readonly quiet?: boolean | undefined;
+}): JSX.Element {
+  return (
+    <GameCommand
+      intent="new-game"
+      cancelled={props.quiet !== true}
+      label={<Trans>New game</Trans>}
+      dataSet={{ testid: 'game-session-new' }}
+      run={() =>
+        props.session.onChoose({
+          operation: 'create',
+          mode: props.session.mode,
+        })
+      }
+    />
+  );
+}
+
+function StandingsButton(props: { readonly open: () => void }): JSX.Element {
+  return (
+    <Action
+      purpose="primary"
+      label={<Trans>Standings</Trans>}
+      name={t`Tournament standings`}
+      task="list"
+      run={() => props.open()}
+      dataSet={{ testid: 'game-session-standings' }}
+    />
+  );
+}
+
+function useNextGame(props: Props) {
+  const session = useSpaceSessionStatus();
+  const plays = () => !session?.readOnly && props.next.plays;
+  const standings = () =>
+    session?.readOnly ? undefined : props.next.standings;
+  const creates = () => plays() && props.next.canCreate;
+  const rematch = () =>
+    plays() && standings() === undefined ? props.next.rematch : null;
+  const untouched = () => (rematch()?.state ?? 'offer') === 'offer';
+  return {
+    standings,
+    creates,
+    rematch,
+    calledOff: () => props.phase === 'cancelled' && creates() && untouched(),
+    organizes: () =>
+      creates() && rematch() === null && props.viewerSide === null,
+    closed: () => {
+      const state = rematch()?.state;
+      return state === 'declined' || (state === 'left' && !creates());
+    },
+  };
+}
+
+function SetUpRematch(props: { readonly session: Props }): JSX.Element {
+  return (
+    <RematchAction
+      session={props.session}
+      label={<Trans>Set up a rematch</Trans>}
+    />
+  );
+}
+
+function NewGameOrDone(props: {
+  readonly session: Props;
+  readonly creates: boolean;
+  readonly quiet?: boolean | undefined;
+}): JSX.Element {
+  return (
+    <Show
+      when={props.creates}
+      fallback={<DoneButton session={props.session} quiet={props.quiet} />}
+    >
+      <NewGameButton session={props.session} quiet={props.quiet} />
+    </Show>
+  );
+}
+
+function ResultPrimaryAction(props: { readonly session: Props }): JSX.Element {
+  const next = useNextGame(props.session);
+  const plain = () => (
+    <NewGameOrDone session={props.session} creates={next.creates()} />
+  );
+  return (
+    <Switch fallback={plain()}>
+      <Match when={next.standings()}>
+        {(open) => <StandingsButton open={open()} />}
+      </Match>
+      <Match when={next.calledOff()}>
+        <NewGameButton session={props.session} />
+      </Match>
+      <Match when={next.rematch()}>
+        {(rematch) => (
+          <RematchLead
+            session={props.session}
+            rematch={rematch()}
+            setUp={
+              next.creates() ? (
+                <SetUpRematch session={props.session} />
+              ) : (
+                plain()
+              )
+            }
+            over={plain()}
+          />
+        )}
+      </Match>
+      <Match when={next.organizes()}>
+        <SetUpRematch session={props.session} />
+      </Match>
+    </Switch>
+  );
+}
+
+function SecondAction(props: { readonly session: Props }): JSX.Element {
+  const next = useNextGame(props.session);
+  return (
+    <Switch>
+      <Match when={next.standings()}>{null}</Match>
+      <Match when={next.calledOff()}>
+        <RematchAction session={props.session} quiet />
+      </Match>
+      <Match when={next.rematch()?.state === 'answer'}>
+        <DeclineRematch session={props.session} />
+      </Match>
+      <Match when={next.closed()}>
+        <RematchClosed />
+      </Match>
+      <Match when={next.rematch() !== null || next.organizes()}>
+        <NewGameOrDone session={props.session} creates={next.creates()} quiet />
+      </Match>
+    </Switch>
+  );
+}
+
+function NextActions(props: { readonly session: Props }): JSX.Element {
+  const phase = (): Record<string, string> => {
+    const state = props.session.next.rematch?.state;
+    return state === undefined ? {} : { phase: state };
+  };
+  return (
+    <TurnActions scope="result" name={t`What next`} dataSet={phase()}>
+      <SecondAction session={props.session} />
+      <Show when={props.session.next.reviewable}>
+        <Action
+          purpose="alternative"
+          label={<Trans>Review</Trans>}
+          name={t`Review moves`}
+          task="history"
+          run={() => {
+            props.session.onSeek(0);
+            props.session.onOpenMoves();
+          }}
+          dataSet={{ testid: 'game-session-review-start' }}
+        />
+      </Show>
+      <Show when={props.session.record?.history}>
+        <Action
+          purpose="alternative"
+          label={<Trans>History</Trans>}
+          name={t`History and stats`}
+          task="list"
+          run={() => props.session.onOpenHistory()}
+          dataSet={{ testid: 'game-session-history-stats' }}
+        />
+      </Show>
+    </TurnActions>
+  );
+}
+
+/**
+ * The result place, once the game is over or called off: the whole final
+ * position with the people around it, and beside it (under it on a phone)
+ * a card that says what happened and every player's finish
+ * (`FrameOutcomeCard`), then what to do next in the bar.
+ */
+export function FrameResultPlace(
+  props: { readonly session: Props } & { readonly confirming: boolean }
+): JSX.Element {
+  const session = useSpaceSessionStatus();
+  return (
+    <GameActivity
+      activity="result"
+      name={props.session.title}
+      facts={<ResultFacts session={props.session} />}
+    >
+      <PlaySession
+        task="result"
+        seats={
+          props.session.table.others.length + (props.session.table.near ? 1 : 0)
+        }
+        phase={props.session.phase}
+        notices={
+          <>
+            <FrameConnectionNotice
+              connection={props.session.connection}
+              afterGame
+            />
+            <FrameErrorView text={props.session.error} />
+          </>
+        }
+        outcome={
+          <Show when={!props.confirming}>
+            <FrameOutcomeCard session={props.session} />
+          </Show>
+        }
+        status={
+          <FrameStatusView
+            status={props.session.status}
+            context="already-reported"
+          />
+        }
+        companion={
+          <Show when={!session?.paused && !session?.following}>
+            <SessionCompanion session={props.session} />
+          </Show>
+        }
+        next={<ResultPrimaryAction session={props.session} />}
+        commands={<NextActions session={props.session} />}
+        history={<FrameMovesCard session={props.session} />}
+      >
+        <FrameStage session={props.session} view="result" />
+      </PlaySession>
+    </GameActivity>
+  );
+}
+
+function ResultFacts(props: { session: Pick<Props, 'status' | 'watchers'> }) {
+  return (
+    <FrameFacts
+      status={props.session.status}
+      watchers={props.session.watchers}
+    />
+  );
+}

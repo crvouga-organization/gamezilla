@@ -1,0 +1,17 @@
+{
+  "plugin:./product/tools-harness/biome-plugins/no-tier-vocabulary.grit": [
+    "!**/product/billing-server/src/**",
+    "!**/product/billing-server/tests/**",
+    "!**/product/billing-server/scripts/**"
+  ],
+  "plugin:./product/tools-harness/biome-plugins/no-tier-vocabulary-string.grit": [
+    "!**/product/billing-server/src/**",
+    "!**/product/billing-server/tests/**",
+    "!**/product/billing-server/scripts/**"
+  ],
+  "plugin:./product/tools-harness/biome-plugins/no-access-state-vocabulary.grit": [
+    "!**/product/billing-server/src/**",
+    "!**/product/billing-server/tests/**",
+    "!**/product/billing-server/scripts/**"
+  ]
+}

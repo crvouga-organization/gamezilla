@@ -1,0 +1,4 @@
+{
+  "summary": "A Pong rematch reaching its score target removed the menu while cleanup was opening it.",
+  "regressionTest": "product/runtime-harness/tests/multiplayer-search-retirement.test.ts"
+}

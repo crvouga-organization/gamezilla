@@ -1,0 +1,4 @@
+{
+  "summary": "Disabling chess input removed the guidance row and changed the surrounding content footprint during puzzle recovery.",
+  "regressionTest": "platform/chess-board-client/tests/guidance-recovery.test.tsx"
+}

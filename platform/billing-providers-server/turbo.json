@@ -1,0 +1,16 @@
+{
+  "$schema": "https://v2-11-3.turborepo.dev/schema.json",
+  "extends": ["//"],
+  "tasks": {
+    "src": {
+      "dependsOn": [
+        "@platform/assert-shared#src",
+        "@platform/billing-paddle-shared#src",
+        "@platform/billing-shared#src",
+        "@platform/billing-store-server#src",
+        "@platform/billing-stripe-server#src",
+        "@platform/secret-store-shared#src"
+      ]
+    }
+  }
+}

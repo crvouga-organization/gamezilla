@@ -1,0 +1,4 @@
+{
+  "summary": "A misplaced tap on the small Battleship phone grid immediately spent the shot; targeting now previews and requires confirmation.",
+  "regressionTest": "product/battleship-client/tests/targeting-precision.test.tsx"
+}

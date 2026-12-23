@@ -1,0 +1,22 @@
+import { clientConfigTopic } from '@product/app-config-shared/sync-topics';
+import { apiRequestAsyncLocalStorage } from '@product/app-shared/request-scope';
+import { serverPubSub } from '@product/pubsub-server/server-pubsub';
+import type { PubSub } from '@platform/pubsub-shared/interface';
+import { notifyChannels } from '@platform/sync-engine-server/notify-channels';
+
+export async function notifyClientConfigChannels(
+  label: string,
+  explicitPubSub?: PubSub
+): Promise<void> {
+  const store = apiRequestAsyncLocalStorage.getStore();
+  if (store === undefined) return;
+  const pubsub = explicitPubSub ?? store.pubsub ?? serverPubSub();
+  if (pubsub === undefined) return;
+  await notifyChannels({
+    pubsub,
+    sql: store.sqlClient,
+    topics: [clientConfigTopic()],
+    label,
+    now: () => store.clock.now(),
+  });
+}

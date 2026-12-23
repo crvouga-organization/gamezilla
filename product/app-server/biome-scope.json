@@ -1,0 +1,21 @@
+{
+  "plugin:./product/tools-harness/biome-plugins/no-sync-engine-terminology.grit": [
+    "**/product/app-server/src/**/*.{ts,tsx}"
+  ],
+  "plugin:./product/tools-harness/biome-plugins/import-access-model.grit": [
+    "!**/product/app-server/src/create-server.ts",
+    "!**/product/app-server/src/browser-telemetry-ingress.ts"
+  ],
+  "plugin:./product/tools-harness/biome-plugins/observability-boundary-imports.grit": [
+    "!**/product/app-server/src/create-server.ts",
+    "!**/product/app-server/src/browser-telemetry-ingress.ts",
+    "!**/product/app-server/src/request-db-middleware.ts",
+    "!**/product/app-server/src/outbox-drain.ts",
+    "!**/product/app-server/src/request-telemetry.ts",
+    "!**/product/app-server/src/room-route.ts",
+    "!**/product/app-server/src/open-request-db-postgres.ts"
+  ],
+  "plugin:./product/tools-harness/biome-plugins/observability-no-worker-runtime.grit": [
+    "!**/product/app-server/src/room-route.ts"
+  ]
+}

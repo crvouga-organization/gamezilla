@@ -1,0 +1,4 @@
+{
+  "summary": "Quad Light Cycles story searched for a phone participant rail on desktop instead of verifying the actual desktop scoreboard.",
+  "regressionTest": "platform/ui-harness/tests/storybook/board-regressions-follow-up.checks.ts"
+}

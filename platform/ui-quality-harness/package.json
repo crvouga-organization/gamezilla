@@ -1,0 +1,33 @@
+{
+  "name": "@platform/ui-quality-harness",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "experience:coverage": "bun scripts/experience.ts",
+    "lint": "bun run ../../product/tools-harness/scripts/lint-package.ts",
+    "tc": "tsc --noEmit --incremental --tsBuildInfoFile .cache/tc.tsbuildinfo -p ./tsconfig.tc.json",
+    "test": "bun test tests",
+    "ui-quality": "bun scripts/run.ts",
+    "ui-quality:prepare": "bun scripts/prepare.ts",
+    "ui-quality:report": "bun scripts/report-cli.ts",
+    "ui-quality:shard": "bun scripts/shard.ts"
+  },
+  "dependencies": {
+    "@platform/assert-shared": "workspace:*"
+  },
+  "devDependencies": {
+    "@platform/experience-coverage-harness": "workspace:*",
+    "@platform/experience-harness": "workspace:*",
+    "@platform/fs-server": "workspace:*",
+    "@platform/ui-quality-shared": "workspace:*",
+    "@playwright/test": "catalog:",
+    "@types/bun": "catalog:",
+    "@typescript/native": "catalog:",
+    "onnxruntime-node": "1.31.1",
+    "sharp": "0.35.5",
+    "typescript": "catalog:"
+  },
+  "category": "harness",
+  "language": "typescript"
+}

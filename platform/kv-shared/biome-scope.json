@@ -1,0 +1,6 @@
+{
+  "plugin:./product/tools-harness/biome-plugins/import-no-ui-framework.grit": [
+    "**/platform/kv-shared/src/interface.ts",
+    "**/platform/kv-shared/src/kv-state-codec.ts"
+  ]
+}

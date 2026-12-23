@@ -1,0 +1,4 @@
+{
+  "summary": "SQLite opening waited for the application module instead of starting alongside it.",
+  "regressionTest": "product/app-client/tests/local-database-failure.test.ts"
+}

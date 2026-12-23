@@ -1,0 +1,4 @@
+{
+  "summary": "Storybook browser tests in concurrent worktrees used the same fixed server port, preventing isolated evidence capture.",
+  "regressionTest": "platform/ui-harness/tests/storybook-test-network.test.ts"
+}

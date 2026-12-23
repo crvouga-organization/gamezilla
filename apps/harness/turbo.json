@@ -1,0 +1,49 @@
+{
+  "$schema": "https://v2-11-3.turborepo.dev/schema.json",
+  "extends": ["//"],
+  "tasks": {
+    "src": {
+      "dependsOn": [
+        "@product/app-client#src",
+        "@product/app-shared#src",
+        "@product/auth-shared#src",
+        "@product/chess-puzzle-harness#src",
+        "@product/app-harness#src",
+        "@product/runtime-harness#src",
+        "@product/sub-shared#src",
+        "@platform/assert-shared#src",
+        "@platform/auth-inhouse-client#src",
+        "@platform/browser-client#src",
+        "@platform/clock-client#src",
+        "@platform/clock-shared#src",
+        "@platform/conformance-shared#src",
+        "@platform/feedback-client#src",
+        "@platform/harness-console-client#src",
+        "@platform/harness-console-shared#src",
+        "@platform/harness-shared#src",
+        "@platform/http-client-client#src",
+        "@platform/http-client-shared#src",
+        "@platform/lingui-solid-client#src",
+        "@platform/logger-shared#src",
+        "@platform/object-store-opfs-client#src",
+        "@platform/object-store-shared#src",
+        "@platform/polyfill-shared#src",
+        "@platform/pubsub-shared#src",
+        "@platform/sync-engine-client#src",
+        "@platform/sync-engine-server#src",
+        "@platform/sync-engine-shared#src",
+        "@platform/ui-recovery-client#src",
+        "@platform/ui-semantic-client#src",
+        "@platform/ui-shell-client#src",
+        "@platform/uuid-client#src",
+        "@platform/uuid-shared#src"
+      ]
+    },
+    "dev": {
+      "dependsOn": ["//#task:i18n:compile"],
+      "persistent": true,
+      "cache": false,
+      "passThroughEnv": ["*"]
+    }
+  }
+}

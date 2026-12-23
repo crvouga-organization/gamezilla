@@ -1,0 +1,4 @@
+{
+  "summary": "A second finger takes over an already held paddle and can stop its owner's drag when cancelled.",
+  "regressionTest": "platform/game-board-ui-client/tests/paddle-court.test.tsx"
+}

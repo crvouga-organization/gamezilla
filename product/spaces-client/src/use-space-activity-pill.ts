@@ -1,0 +1,117 @@
+import { useMyId } from '@product/auth-client/use-current-user';
+import {
+  type SpaceFeedItem,
+  spaceFeedImportant,
+} from '@product/spaces-shared/space-feed';
+import { useTimers } from '@platform/clock-client/solid';
+import type { SpaceUpdate } from '@platform/space-ui-client/visit';
+import { useFeedback } from '@platform/ui-semantic-client/semantic-status';
+import {
+  type Accessor,
+  createEffect,
+  createMemo,
+  createSignal,
+  onCleanup,
+} from 'solid-js';
+import { useSpaceFeedWords } from './use-space-feed-words';
+import { useSpaceRoomStatusField } from './use-space-room-selector';
+
+const SPACE_ACTIVITY_PILL_MS = 5_000;
+
+export function spaceFeedItemIsMine(
+  item: SpaceFeedItem,
+  myId: string
+): boolean {
+  if (myId.length === 0) return false;
+  const event = item.event;
+  if (
+    (event.kind === 'joined' ||
+      event.kind === 'back' ||
+      event.kind === 'left' ||
+      event.kind === 'removed') &&
+    event.personId === myId
+  )
+    return true;
+  return item.actorId === myId;
+}
+
+export function newestToTell(
+  items: readonly SpaceFeedItem[],
+  seen: number,
+  myId: string
+): SpaceFeedItem | null {
+  for (let i = items.length - 1; i >= 0; i--) {
+    const item = items[i];
+    if (item === undefined || item.seq <= seen) return null;
+    if (spaceFeedImportant(item.event) && !spaceFeedItemIsMine(item, myId))
+      return item;
+  }
+  return null;
+}
+
+export type ActivityReading = {
+  readonly items: readonly SpaceFeedItem[];
+  readonly synced: boolean;
+  readonly me: string;
+};
+
+export function createActivityWatch(): (
+  reading: ActivityReading
+) => SpaceFeedItem | null {
+  let seen: number | null = null;
+  return ({ items, synced, me }) => {
+    if (!synced) return null;
+    const last = items.at(-1)?.seq ?? 0;
+    if (seen === null) {
+      seen = last;
+      return null;
+    }
+    const next = newestToTell(items, seen, me);
+    seen = Math.max(seen, last);
+    return next;
+  };
+}
+
+export function useSpaceActivity(
+  items: Accessor<readonly SpaceFeedItem[]>,
+  activityOpen: Accessor<boolean>
+) {
+  const timers = useTimers();
+  const cue = useFeedback();
+  const myId = useMyId();
+  const synced = useSpaceRoomStatusField('isSynced');
+  const [told, setTold] = createSignal<SpaceFeedItem | null>(null);
+  const watch = createActivityWatch();
+  let folding: ReturnType<typeof timers.setTimeout> | null = null;
+  const unfold = (): void => {
+    if (folding !== null) timers.clearTimeout(folding);
+    folding = null;
+  };
+  onCleanup(unfold);
+  createEffect(
+    () => ({ items: items(), synced: synced(), me: myId() }),
+    (reading) => {
+      const next = watch(reading);
+      if (next === null) return;
+      if (next.event.kind === 'ended') cue('session-ended');
+      unfold();
+      setTold(next);
+      folding = timers.setTimeout(() => {
+        folding = null;
+        setTold(null);
+      }, SPACE_ACTIVITY_PILL_MS);
+    }
+  );
+  const describe = useSpaceFeedWords(() => {
+    if (activityOpen()) return items();
+    const current = told();
+    return current === null ? [] : [current];
+  });
+  const activity = createMemo<SpaceUpdate | null>(() => {
+    const item = told();
+    if (item === null) return null;
+    const words = describe(item);
+    return { id: item.id, text: words.text, event: words.event };
+  });
+  return { activity, describe };
+}

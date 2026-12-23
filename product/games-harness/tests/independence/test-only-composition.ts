@@ -1,0 +1,38 @@
+import { realpathSync } from 'node:fs';
+import { join } from 'node:path';
+import { slashPath } from '@platform/os-shared/slash-path';
+import { plugin } from 'bun';
+import { readPackageManifest } from '../package-manifest';
+import { pathPattern } from './path-pattern';
+
+const ROOT = realpathSync(join(import.meta.dir, '../../../..'));
+const CONSUMER = join(import.meta.dir, '../probes/setup-race-game.ts');
+const REGISTRIES: Readonly<Record<string, string>> = {
+  'product/games-harness/src/harness-games.ts':
+    'export const HARNESS_GAMES = [SETUP_RACE_GAME];',
+  'product/games-shared/src/game-plugins.ts':
+    'export const GAME_DEFINITIONS = [SETUP_RACE_GAME.shared];\nexport const PLAYABLE_GAME_DEFINITIONS = GAME_DEFINITIONS;',
+  'product/games-client/src/game-plugins.client.ts':
+    'export const GAME_CLIENT_DEFINITIONS = [SETUP_RACE_GAME.client];',
+};
+
+plugin({
+  name: 'test-only-game-composition',
+  setup(build) {
+    for (const [path, source] of Object.entries(REGISTRIES))
+      build.onLoad({ filter: new RegExp(`${pathPattern(path)}$`) }, () => ({
+        contents: `import { SETUP_RACE_GAME } from ${JSON.stringify(CONSUMER)};\n${source}`,
+        loader: 'js',
+      }));
+    for (const path of new Bun.Glob('{product,platform,apps}/*/package.json').scanSync(
+      ROOT
+    )) {
+      const owner = readPackageManifest(join(ROOT, path));
+      if (owner.game === undefined) continue;
+      const directory = slashPath(path).slice(0, -'package.json'.length);
+      build.onLoad({ filter: new RegExp(pathPattern(`/${directory}`)) }, () => {
+        throw new Error(`ISOLATION_BLOCKED_GAME: ${owner.name ?? path}`);
+      });
+    }
+  },
+});

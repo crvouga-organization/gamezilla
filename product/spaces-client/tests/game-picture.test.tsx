@@ -1,0 +1,51 @@
+import { afterEach, expect, test } from 'bun:test';
+import {
+  GamePicture,
+  loadGamePictures,
+} from '@platform/collab-ui-client/game-picture';
+import { TaskContext } from '@platform/ui-semantic-client/testing';
+import { cleanup, render } from '@solidjs/testing-library';
+import { flush } from 'solid-js';
+
+const PHONE = { width: 390, height: 844 };
+
+afterEach(cleanup);
+
+const picture = (page: Element) =>
+  page.querySelector('[data-component="GameTile"]');
+
+async function unloadedGamePictures() {
+  for (const path of Object.keys(require.cache))
+    if (path.endsWith('/src/game-picture/index.tsx'))
+      delete require.cache[path];
+  return import('@platform/collab-ui-client/game-picture');
+}
+
+test('a picture on its way holds its square', async () => {
+  const fresh = await unloadedGamePictures();
+  const { container } = render(() => (
+    <TaskContext scope="content" viewport={PHONE}>
+      <fresh.GamePicture game="first" />
+      <fresh.GamePicture game="second" />
+    </TaskContext>
+  ));
+  expect(picture(container)).toBeNull();
+  expect(container.querySelectorAll('[data-size="md"]')).toHaveLength(2);
+
+  await fresh.loadGamePictures();
+  flush();
+  expect(
+    container.querySelectorAll('[data-component="GameTile"] svg')
+  ).toHaveLength(2);
+});
+
+test('a picture already downloaded is whole on its first paint', async () => {
+  await loadGamePictures();
+  const { container } = render(() => (
+    <TaskContext scope="content" viewport={PHONE}>
+      <GamePicture game="third" />
+    </TaskContext>
+  ));
+  expect(picture(container)?.querySelector('svg')).not.toBeNull();
+  expect(picture(container)?.getAttribute('data-size')).toBe('md');
+});

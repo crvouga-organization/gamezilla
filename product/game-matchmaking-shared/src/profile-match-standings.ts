@@ -1,0 +1,158 @@
+import { rankEntries } from '@platform/sync-engine-results-shared/result-ranking';
+import type { TurnGames } from '@platform/turn-game-shared/game-rules';
+import { offeredMatchChoices } from './match-choice';
+import { computerPlays } from './match-turn-limit';
+import { matchDrawn, matchWinners } from './match-winners';
+import type { MultiplayerRoster } from './multiplayer-roster';
+import { multiplayerOwner, multiplayerSides } from './multiplayer-roster';
+import type {
+  MatchActivityEntry,
+  MatchBoard,
+  MatchGameBoard,
+} from './profile-match-queries';
+import {
+  PROFILE_BOARD_GAMES_LIMIT,
+  PROFILE_BOARD_LIMIT,
+} from './profile-match-queries';
+import { type ClockSpeed, MULTIPLAYER_SPEEDS } from './time-control';
+
+export type FinishedMatch = MultiplayerRoster & {
+  readonly outcome: string;
+  readonly stand_ins?: string | null;
+  readonly winners?: string | null;
+  readonly time_control: string | null;
+  readonly fen: string;
+};
+
+function nullableText(value: unknown): string | null {
+  return typeof value === 'string' && value.length > 0 ? value : null;
+}
+
+export function finishedMatchOf(
+  row: Readonly<Record<string, unknown>>
+): FinishedMatch {
+  return {
+    white_id: String(row['white_id'] ?? ''),
+    black_id: String(row['black_id'] ?? ''),
+    red_id: nullableText(row['red_id']),
+    blue_id: nullableText(row['blue_id']),
+    outcome: String(row['outcome'] ?? ''),
+    stand_ins: nullableText(row['stand_ins']),
+    winners: nullableText(row['winners']),
+    time_control: nullableText(row['time_control']),
+    fen: String(row['fen'] ?? ''),
+  };
+}
+
+export function matchGameIdOf(
+  rules: TurnGames
+): (match: Pick<FinishedMatch, 'time_control' | 'fen'>) => string | null {
+  const byChoice = new Map(
+    offeredMatchChoices(rules).map(({ id }) => [id, rules.forControl(id).id])
+  );
+  return (match) =>
+    byChoice.get(match.time_control ?? '') ??
+    rules.games.find((game) => game.rules.recognizes(match.fen))?.rules.id ??
+    null;
+}
+
+export function matchSpeedOf(rules: TurnGames) {
+  const speeds = new Map<string, ClockSpeed>();
+  for (const choice of offeredMatchChoices(rules)) {
+    const suffix = choice.ratingPool.split(':').at(-1);
+    const speed = MULTIPLAYER_SPEEDS.find((value) => value === suffix);
+    if (speed) speeds.set(choice.id, speed);
+  }
+  return (match: FinishedMatch) => speeds.get(match.time_control ?? '');
+}
+
+export function matchResultFor(
+  match: Pick<
+    FinishedMatch,
+    'outcome' | 'winners' | 'stand_ins' | keyof MultiplayerRoster
+  >,
+  viewer: string
+): MatchActivityEntry['result'] {
+  if (computerPlays(match, viewer)) return 'lost';
+  if (matchDrawn(match)) return 'draw';
+  return matchWinners(match).some(
+    (side) => multiplayerOwner(match, side) === viewer
+  )
+    ? 'won'
+    : 'lost';
+}
+
+export function boardOf(
+  matches: readonly Pick<
+    FinishedMatch,
+    'outcome' | 'winners' | keyof MultiplayerRoster
+  >[],
+  owner?: string
+): MatchBoard {
+  const scores = new Map<string, { wins: number; games: number }>();
+  for (const match of matches) {
+    const winners = matchWinners(match);
+    for (const side of multiplayerSides(match)) {
+      const person = multiplayerOwner(match, side);
+      if (person.startsWith('deleted:')) continue;
+      const score = scores.get(person) ?? { wins: 0, games: 0 };
+      score.games += 1;
+      if (winners.includes(side)) score.wins += 1;
+      scores.set(person, score);
+    }
+  }
+  const ranked = rankEntries(
+    [...scores].map(([person, score]) => ({
+      id: person,
+      score: score.wins,
+      games: score.games,
+    }))
+  );
+  const standing = (entry: (typeof ranked)[number]) => ({
+    person: entry.id,
+    wins: entry.score,
+    games: entry.games,
+    rank: entry.rank,
+  });
+  const outside = owner
+    ? ranked.find(
+        (row, index) => index >= PROFILE_BOARD_LIMIT && row.id === owner
+      )
+    : undefined;
+  return {
+    entries: ranked.slice(0, PROFILE_BOARD_LIMIT).map(standing),
+    ...(outside ? { outsideLeaders: standing(outside) } : {}),
+    total: ranked.length,
+  };
+}
+
+export function gameBoardsOf(
+  matches: readonly FinishedMatch[],
+  gameOf: (match: FinishedMatch) => string | null,
+  owner?: string,
+  speedOf?: (match: FinishedMatch) => ClockSpeed | undefined
+): MatchGameBoard[] {
+  const groups = new Map<string, FinishedMatch[]>();
+  for (const match of matches) {
+    const id = gameOf(match);
+    if (id === null) continue;
+    const group = groups.get(id) ?? [];
+    group.push(match);
+    groups.set(id, group);
+  }
+  return [...groups]
+    .sort(([a], [b]) => (a < b ? -1 : a > b ? 1 : 0))
+    .slice(0, PROFILE_BOARD_GAMES_LIMIT)
+    .flatMap(([id, group]) => {
+      const played = new Set(speedOf ? group.map(speedOf) : []);
+      const speeds = MULTIPLAYER_SPEEDS.filter((speed) => played.has(speed));
+      if (groups.size < 2 && speeds.length < 2) return [];
+      return [
+        {
+          id,
+          ...boardOf(group, owner),
+          ...(speeds.length > 1 ? { speeds } : {}),
+        },
+      ];
+    });
+}

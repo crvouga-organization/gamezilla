@@ -1,0 +1,4 @@
+{
+  "summary": "Profile quick actions included general space navigation instead of acting on the profile owner.",
+  "regressionTest": "product/profile-client/tests/profile-identity-facts.test.tsx"
+}

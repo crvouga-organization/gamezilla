@@ -136,8 +136,8 @@ runs:
       if: inputs.tofu-providers == 'true'
       uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
       with:
-        path: libs/infra-server-ts/.cache/tofu/plugins
-        key: tofu-providers-v1-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('libs/infra-shared-ts/tofu/stacks/*/.terraform.lock.hcl') }}
+        path: product/infra-server/.cache/tofu/plugins
+        key: tofu-providers-v1-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('product/infra-shared/tofu/stacks/*/.terraform.lock.hcl') }}
         restore-keys: tofu-providers-v1-${{ runner.os }}-${{ runner.arch }}-
 
     - name: Restore generation artifacts
@@ -177,7 +177,7 @@ runs:
           summary=(--summarize=true)
         fi
         if [[ "$SETUP_GENERATE" == 'runtime' ]]; then
-          exec bunx turbo run --framework-inference=false ${summary[@]+"${summary[@]}"} //#task:tokens:generate //#task:sounds:generate @pkgs/object-store-s3-server-ts#generate:browser @libs/infra-report-shared-ts#generate:infra-map //#task:i18n:compile @libs/tools-harness-ts#generate:brand-artifacts @libs/observability-server-ts#generate:slo
+          exec bunx turbo run --framework-inference=false ${summary[@]+"${summary[@]}"} //#task:tokens:generate //#task:sounds:generate @platform/object-store-s3-server#generate:browser @product/infra-report-shared#generate:infra-map //#task:i18n:compile @product/tools-harness#generate:brand-artifacts @product/observability-server#generate:slo
         fi
         exec bun run generate ${summary[@]+-- "${summary[@]}"}
 
@@ -248,7 +248,7 @@ runs:
       env:
         REPOSITORY_IDENTITY_JSON: ${{ inputs.product-identity-json }}
         PRODUCT_IDENTITY_MODE: ${{ inputs.product-identity-mode }}
-      run: bun run libs/secrets-server-ts/scripts/export-product-identity.ts
+      run: bun run product/secrets-server/scripts/export-product-identity.ts
 
     - name: Configure deployment identity
       if: inputs.product-identity-mode == 'configured'

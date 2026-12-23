@@ -29,7 +29,7 @@ runs:
     - name: Install the pinned video recorder
       if: steps.renderer-cache.outputs.cache-hit != 'true'
       shell: bash
-      run: bun run --cwd pkgs/ui-root-harness-ts storybook:video:install
+      run: bun run --cwd platform/ui-harness storybook:video:install
     - name: Save cached visual renderer and ffmpeg
       if: steps.renderer-cache.outputs.cache-hit != 'true'
       uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
@@ -42,7 +42,7 @@ runs:
       id: chrome
       shell: bash
       run: |  # zizmor: ignore[github-env]
-        chrome_path="$(bun run libs/tools-harness-ts/scripts/chrome-for-testing.ts)"
+        chrome_path="$(bun run product/tools-harness/scripts/chrome-for-testing.ts)"
         echo "BUN_CHROME_PATH=$chrome_path" >> "$GITHUB_ENV"
         echo "chrome-path=$chrome_path" >> "$GITHUB_OUTPUT"
     - name: Allow the pinned Chrome its sandbox

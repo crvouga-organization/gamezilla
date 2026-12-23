@@ -1,0 +1,8 @@
+{
+  "plugin:./product/tools-harness/biome-plugins/no-raw-create-table.grit": [
+    "!**/platform/sql-client-shared/tests/agnostic-sql.test.ts"
+  ],
+  "plugin:./product/tools-harness/biome-plugins/import-no-ui-framework.grit": [
+    "**/platform/sql-client-shared/src/interface.ts"
+  ]
+}

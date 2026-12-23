@@ -1,0 +1,48 @@
+{
+  "name": "@product/puzzle-scenarios-harness",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "exports": {
+    "./*": "./src/*.ts"
+  },
+  "scripts": {
+    "lint": "bun run ../../product/tools-harness/scripts/lint-package.ts",
+    "tc": "tsc --noEmit --incremental --tsBuildInfoFile .cache/tc.tsbuildinfo -p ./tsconfig.tc.json",
+    "test": "bun test --shard=1/3 --tsconfig-override ../../tsconfig.json --conditions=browser --conditions=development --preload @platform/bun-test-solid-client/preload --timeout 120000 tests/regression.test.ts tests/exploratory-0.test.ts tests/exploratory-1.test.ts tests/exploratory-2.test.ts",
+    "test:unit:1": "bun test --shard=2/3 --tsconfig-override ../../tsconfig.json --conditions=browser --conditions=development --preload @platform/bun-test-solid-client/preload --timeout 120000 tests/regression.test.ts tests/exploratory-0.test.ts tests/exploratory-1.test.ts tests/exploratory-2.test.ts",
+    "test:unit:2": "bun test --shard=3/3 --tsconfig-override ../../tsconfig.json --conditions=browser --conditions=development --preload @platform/bun-test-solid-client/preload --timeout 120000 tests/regression.test.ts tests/exploratory-0.test.ts tests/exploratory-1.test.ts tests/exploratory-2.test.ts",
+    "test:exploratory": "bun test --tsconfig-override ../../tsconfig.json --conditions=browser --conditions=development --preload @platform/bun-test-solid-client/preload --timeout 120000 tests/exploratory-0.test.ts tests/exploratory-1.test.ts tests/exploratory-2.test.ts",
+    "test:regression": "bun test --tsconfig-override ../../tsconfig.json --conditions=browser --conditions=development --preload @platform/bun-test-solid-client/preload --timeout 120000 tests/regression.test.ts",
+    "test:contract:0": "bun test --tsconfig-override ../../tsconfig.json --conditions=browser --conditions=development --preload @platform/bun-test-solid-client/preload --timeout 120000 tests/attempt-defects.test.ts tests/solver-defects.test.ts"
+  },
+  "dependencies": {
+    "@product/chess-harness": "workspace:*",
+    "@product/game-puzzle-harness": "workspace:*",
+    "@product/game-puzzle-shared": "workspace:*",
+    "@product/game-scenarios-harness": "workspace:*",
+    "@product/games-shared": "workspace:*",
+    "@product/numberlink-harness": "workspace:*",
+    "@product/puzzle-models-harness": "workspace:*",
+    "@product/sokoban-harness": "workspace:*",
+    "@product/turn-game-scenarios-harness": "workspace:*",
+    "@product/word-tiles-harness": "workspace:*",
+    "@platform/assert-shared": "workspace:*",
+    "@platform/deterministic-scenario-shared": "workspace:*",
+    "@platform/exploratory-testing-shared": "workspace:*",
+    "@platform/harness-shared": "workspace:*",
+    "@platform/regression-testing-harness": "workspace:*",
+    "@platform/sync-engine-shared": "workspace:*",
+    "@platform/turn-game-shared": "workspace:*",
+    "fast-check": "catalog:"
+  },
+  "devDependencies": {
+    "@platform/bun-test-solid-client": "workspace:*",
+    "@types/bun": "catalog:",
+    "@typescript/native": "catalog:",
+    "typescript": "catalog:"
+  },
+  "category": "harness",
+  "gameRegistry": true,
+  "language": "typescript"
+}

@@ -1,0 +1,4 @@
+{
+  "summary": "The isolated setup/counting/solo code suites plus game-sessions and game-turns features exceed one 150-second child lifetime: the passing run is killed with exit 137 near the last game-turns examples.",
+  "regressionTest": "product/games-harness/tests/framework-independence.contract.test.ts"
+}

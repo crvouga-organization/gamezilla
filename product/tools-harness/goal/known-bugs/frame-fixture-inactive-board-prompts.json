@@ -1,0 +1,4 @@
+{
+  "summary": "Shared-frame stories hardcoded an interactive board while cancelled, disconnected, stopped or reviewing.",
+  "regressionTest": "platform/ui-harness/tests/storybook/completion/integration.checks.ts"
+}

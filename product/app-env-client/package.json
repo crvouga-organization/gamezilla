@@ -1,0 +1,71 @@
+{
+  "name": "@product/app-env-client",
+  "version": "0.0.0",
+  "private": true,
+  "exports": {
+    "./*": [
+      "./src/*.ts",
+      "./src/*.tsx",
+      "./src/*.d.ts"
+    ]
+  },
+  "scripts": {
+    "lint": "bun run ../../product/tools-harness/scripts/lint-package.ts",
+    "tc": "tsc --noEmit --incremental --tsBuildInfoFile .cache/tc.tsbuildinfo -p ./tsconfig.tc.json"
+  },
+  "dependencies": {
+    "@product/app-config-shared": "workspace:*",
+    "@product/app-shared": "workspace:*",
+    "@product/auth-shared": "workspace:*",
+    "@product/moderation-client": "workspace:*",
+    "@product/moderation-shared": "workspace:*",
+    "@product/identity-shared": "workspace:*",
+    "@product/sub-shared": "workspace:*",
+    "@product/test-ids-shared": "workspace:*",
+    "@opentelemetry/api": "catalog:",
+    "@platform/async-client": "workspace:*",
+    "@platform/async-shared": "workspace:*",
+    "@platform/auth-shared": "workspace:*",
+    "@platform/billing-shared": "workspace:*",
+    "@platform/browser-client": "workspace:*",
+    "@platform/clock-client": "workspace:*",
+    "@platform/clock-shared": "workspace:*",
+    "@platform/device-client": "workspace:*",
+    "@platform/device-shared": "workspace:*",
+    "@platform/feedback-shared": "workspace:*",
+    "@platform/http-client-client": "workspace:*",
+    "@platform/http-client-shared": "workspace:*",
+    "@platform/intl-format-client": "workspace:*",
+    "@platform/kv-shared": "workspace:*",
+    "@platform/lingui-solid-client": "workspace:*",
+    "@platform/logger-shared": "workspace:*",
+    "@platform/object-store-shared": "workspace:*",
+    "@platform/observability-client": "workspace:*",
+    "@platform/observability-shared": "workspace:*",
+    "@platform/pubsub-shared": "workspace:*",
+    "@platform/pubsub-websocket-shared": "workspace:*",
+    "@platform/room-shared": "workspace:*",
+    "@platform/secure-storage-shared": "workspace:*",
+    "@platform/solid-context-client": "workspace:*",
+    "@platform/sounds-shared": "workspace:*",
+    "@platform/sql-client-shared": "workspace:*",
+    "@platform/sql-client-sqlite-shared": "workspace:*",
+    "@platform/sql-client-sqlite-web-client": "workspace:*",
+    "@platform/sql-shared": "workspace:*",
+    "@platform/sync-engine-client": "workspace:*",
+    "@platform/sync-engine-results-shared": "workspace:*",
+    "@platform/sync-engine-shared": "workspace:*",
+    "@platform/ui-semantic-client": "workspace:*",
+    "@platform/uuid-client": "workspace:*",
+    "@platform/uuid-shared": "workspace:*",
+    "@solidjs/web": "catalog:",
+    "solid-js": "catalog:"
+  },
+  "devDependencies": {
+    "@types/bun": "catalog:",
+    "@typescript/native": "catalog:",
+    "typescript": "catalog:"
+  },
+  "category": "client",
+  "language": "typescript"
+}

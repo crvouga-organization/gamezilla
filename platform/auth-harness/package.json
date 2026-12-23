@@ -1,0 +1,56 @@
+{
+  "name": "@platform/auth-harness",
+  "version": "0.0.0",
+  "private": true,
+  "exports": {
+    "./*": [
+      "./src/*.ts",
+      "./src/*.tsx",
+      "./src/*.d.ts"
+    ]
+  },
+  "scripts": {
+    "lint": "bun run ../../product/tools-harness/scripts/lint-package.ts",
+    "tc": "tsc --noEmit --incremental --tsBuildInfoFile .cache/tc.tsbuildinfo -p ./tsconfig.tc.json",
+    "test": "bun test --tsconfig-override ../../tsconfig.json --conditions=browser --conditions=development --preload @platform/bun-test-solid-client/preload --timeout 120000 --path-ignore-patterns=tests/detection/** tests",
+    "test:contract:0": "bun test --tsconfig-override ../../tsconfig.json --conditions=browser --conditions=development --preload @platform/bun-test-solid-client/preload --timeout 120000 tests/detection/method-defects.test.ts",
+    "test:contract:1": "bun test --tsconfig-override ../../tsconfig.json --conditions=browser --conditions=development --preload @platform/bun-test-solid-client/preload --timeout 120000 tests/detection/server-defects.test.ts",
+    "test:contract:2": "bun test --tsconfig-override ../../tsconfig.json --conditions=browser --conditions=development --preload @platform/bun-test-solid-client/preload --timeout 120000 tests/detection/session-defects.test.ts",
+    "test:contract:3": "bun test --tsconfig-override ../../tsconfig.json --conditions=browser --conditions=development --preload @platform/bun-test-solid-client/preload --timeout 120000 tests/detection/provider-defects.test.ts",
+    "test:contract:4": "bun test --tsconfig-override ../../tsconfig.json --conditions=browser --conditions=development --preload @platform/bun-test-solid-client/preload --timeout 120000 tests/detection/link-defects.test.ts",
+    "test:exploratory": "bun test --tsconfig-override ../../tsconfig.json --conditions=browser --conditions=development --preload @platform/bun-test-solid-client/preload --timeout 120000 tests/exploratory.test.ts",
+    "test:regression": "bun test --tsconfig-override ../../tsconfig.json --conditions=browser --conditions=development --preload @platform/bun-test-solid-client/preload --timeout 120000 tests/regression.test.ts",
+    "test:spec": "bun run ../../product/app-harness/scripts/test-spec.ts",
+    "test:spec:0": "bun run ../../product/app-harness/scripts/test-spec.ts --part 0/1"
+  },
+  "dependencies": {
+    "@platform/assert-shared": "workspace:*",
+    "@platform/auth-inhouse-harness": "workspace:*",
+    "@platform/auth-inhouse-shared": "workspace:*",
+    "@platform/auth-shared": "workspace:*",
+    "@platform/deterministic-scenario-shared": "workspace:*",
+    "@platform/harness-shared": "workspace:*",
+    "@platform/sql-client-harness": "workspace:*",
+    "@platform/sql-client-shared": "workspace:*",
+    "@platform/sql-shared": "workspace:*",
+    "fast-check": "catalog:"
+  },
+  "devDependencies": {
+    "@platform/auth-inhouse-client": "workspace:*",
+    "@platform/bun-test-solid-client": "workspace:*",
+    "@platform/exploratory-testing-shared": "workspace:*",
+    "@platform/gherkin-server": "workspace:*",
+    "@platform/gherkin-shared": "workspace:*",
+    "@platform/property-shared": "workspace:*",
+    "@platform/regression-testing-harness": "workspace:*",
+    "@types/bun": "catalog:",
+    "@typescript/native": "catalog:",
+    "typescript": "catalog:"
+  },
+  "category": "harness",
+  "language": "typescript",
+  "specDomains": [
+    "auth"
+  ],
+  "specParts": 1
+}

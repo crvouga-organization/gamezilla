@@ -1,0 +1,14 @@
+{
+  "plugin:./product/tools-harness/biome-plugins/observability-boundary-imports.grit": [
+    "!**/platform/observability-client/src/**"
+  ],
+  "plugin:./product/tools-harness/biome-plugins/observability-no-browser-runtime.grit": [
+    "!**/platform/observability-client/src/**"
+  ],
+  "plugin:./product/tools-harness/biome-plugins/observability-no-node-runtime.grit": [
+    "!**/platform/observability-client/src/**"
+  ],
+  "plugin:./product/tools-harness/biome-plugins/observability-no-worker-runtime.grit": [
+    "!**/platform/observability-client/src/**"
+  ]
+}

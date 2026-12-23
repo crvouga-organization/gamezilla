@@ -1,0 +1,24 @@
+{
+  "$schema": "https://turborepo.com/schema.json",
+  "extends": ["//"],
+  "tasks": {
+    "test:spec:0": {
+      "inputs": ["$TURBO_EXTENDS$"]
+    },
+    "src": {
+      "dependsOn": [
+        "@platform/a11y-shared#src",
+        "@platform/assert-shared#src",
+        "@platform/clock-shared#src",
+        "@platform/deterministic-scenario-shared#src",
+        "@platform/feedback-client#src",
+        "@platform/feedback-server#src",
+        "@platform/feedback-shared#src",
+        "@platform/harness-shared#src",
+        "@platform/http-client-shared#src",
+        "@platform/object-store-shared#src",
+        "@platform/ui-shell-client#src"
+      ]
+    }
+  }
+}

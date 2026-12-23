@@ -1,0 +1,6 @@
+{
+  "plugin:./product/tools-harness/biome-plugins/import-no-ui-framework.grit": [
+    "**/platform/kv-web-client/src/**/*.{ts,tsx}",
+    "**/platform/kv-web-client/tests/**/*.{ts,tsx}"
+  ]
+}

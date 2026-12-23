@@ -1,0 +1,22 @@
+import { returnToTabs } from '@product/app-harness/auth-actions';
+import type { ProductHarness } from '@product/app-harness/harness';
+import type { Run } from '@platform/harness-shared/run-types';
+import { acceptFriendRequest, openFriendsList } from './friends-actions';
+import { friendRowVisible } from './friends-ui-reads';
+import { setupFriendRequest } from './setup-friend-request';
+
+export async function setupFriendsPair(
+  harness: Run<ProductHarness>,
+  a = 'alice',
+  b = 'bob'
+): Promise<void> {
+  await setupFriendRequest(harness, a, b);
+  await harness.apply(acceptFriendRequest, b, a);
+
+  await harness.apply(openFriendsList, a);
+  await harness.until((s) => friendRowVisible(s, a, b));
+  await harness.apply(returnToTabs, a);
+  await harness.apply(openFriendsList, b);
+  await harness.until((s) => friendRowVisible(s, b, a));
+  await harness.apply(returnToTabs, b);
+}

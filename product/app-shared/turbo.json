@@ -1,0 +1,39 @@
+{
+  "$schema": "https://v2-11-3.turborepo.dev/schema.json",
+  "extends": ["//"],
+  "tasks": {
+    "src": {
+      "dependsOn": [
+        "@product/app-config-shared#src",
+        "@product/auth-shared#src",
+        "@product/moderation-shared#src",
+        "@product/identity-shared#src",
+        "@product/sub-shared#src",
+        "@platform/assert-shared#src",
+        "@platform/async-local-shared#src",
+        "@platform/auth-inhouse-shared#src",
+        "@platform/auth-shared#src",
+        "@platform/billing-shared#src",
+        "@platform/browser-shared#src",
+        "@platform/bun-test-solid-client#src",
+        "@platform/clock-shared#src",
+        "@platform/device-shared#src",
+        "@platform/git-shared#src",
+        "@platform/http-client-shared#src",
+        "@platform/keyword-shared#src",
+        "@platform/kv-shared#src",
+        "@platform/logger-shared#src",
+        "@platform/object-store-shared#src",
+        "@platform/observability-shared#src",
+        "@platform/pubsub-shared#src",
+        "@platform/secret-store-shared#src",
+        "@platform/secure-storage-shared#src",
+        "@platform/sql-client-postgres-shared#src",
+        "@platform/sql-client-shared#src",
+        "@platform/sql-shared#src",
+        "@platform/sync-engine-shared#src",
+        "@platform/uuid-shared#src"
+      ]
+    }
+  }
+}

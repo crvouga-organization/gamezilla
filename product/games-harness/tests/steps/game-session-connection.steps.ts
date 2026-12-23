@@ -1,0 +1,81 @@
+import { expect } from 'bun:test';
+import { gameSessionView } from '@product/game-session-harness/game-session-probe';
+import { attemptGameSessionChoice } from '@product/game-session-harness/game-session-ui';
+import {
+  type GameSessionSide,
+  gameSessionSchema,
+} from '@product/game-session-shared/game-session-state';
+import { restoreNetwork } from '@product/app-harness/actions';
+import { Given, Then, When } from '@product/app-harness/define';
+import { cutConnection } from '@product/app-harness/platform';
+import {
+  choose,
+  chosen,
+  current,
+  expectConnectionNeeded,
+} from './game-session-set-up-world';
+import {
+  backToGameSessions,
+  before,
+  hostOf,
+  rememberGameSession,
+} from './game-world';
+
+const SECOND_MS = 1000;
+const RECONNECT_MS = 5 * SECOND_MS;
+
+Given(
+  '{actor} is back online after his offline claim was refused',
+  async (w, actor: string) => {
+    await cutConnection(w, actor);
+    await choose(w, actor, { operation: 'claim', side: 'black' });
+    await expectConnectionNeeded(w, actor);
+    await w.s.apply(restoreNetwork);
+    await w.s.until((s) => gameSessionView(s, actor), {
+      pred: (seen) => seen.connected,
+      maxMs: RECONNECT_MS,
+    });
+  }
+);
+Given('{actor} has started the game session', async (w, actor: string) => {
+  await chosen(w, actor, { operation: 'start' });
+  await rememberGameSession(w);
+});
+Given('{actor} has resigned the game session', async (w, actor: string) => {
+  await chosen(w, actor, { operation: 'resign' });
+  await rememberGameSession(w);
+});
+Given(
+  'the {gameSide} has since been closed',
+  async (w, side: GameSessionSide) => {
+    w.memo.set('game-session-earlier', await current(w));
+    await chosen(w, hostOf(w), { operation: 'close', side });
+  }
+);
+
+When(
+  '{actor} opens the {gameSide} with the earlier set-up',
+  async (w, actor: string, side: GameSessionSide) => {
+    const earlier = gameSessionSchema.parse(w.memo.get('game-session-earlier'));
+    await w.s.apply(attemptGameSessionChoice, actor, {
+      operation: 'open',
+      side,
+      gameId: earlier.id,
+      revision: earlier.revision,
+    });
+  }
+);
+
+Then('the game session is still being set up', async (w) => {
+  const game = await current(w);
+  expect(game.id).toBe(before(w).current?.id ?? '');
+  expect(game.status).toBe('configuring');
+});
+Then('{actor} sees the finished game session', async (w, actor: string) => {
+  await backToGameSessions(w, actor);
+  const seen = await w.s.until((s) => gameSessionView(s, actor), {
+    pred: (view) => view.current?.status === 'completed',
+    maxMs: RECONNECT_MS,
+  });
+  expect(seen.current).toEqual(before(w).current);
+});

@@ -1,0 +1,18 @@
+{
+  "plugin:./product/tools-harness/biome-plugins/text-must-be-trans.grit": [
+    "**/product/auth-server/src/**/*.{ts,tsx}",
+    "**/product/auth-server/tests/**/*.{ts,tsx}"
+  ],
+  "plugin:./product/tools-harness/biome-plugins/text-must-be-trans-children.grit": [
+    "**/product/auth-server/src/**/*.{ts,tsx}",
+    "**/product/auth-server/tests/**/*.{ts,tsx}"
+  ],
+  "plugin:./product/tools-harness/biome-plugins/import-access-facts.grit": [
+    "!**/product/auth-server/src/**",
+    "!**/product/auth-server/tests/**"
+  ],
+  "plugin:./product/tools-harness/biome-plugins/no-access-state-vocabulary.grit": [
+    "!**/product/auth-server/src/**",
+    "!**/product/auth-server/tests/**"
+  ]
+}

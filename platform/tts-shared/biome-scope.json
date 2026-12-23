@@ -1,0 +1,10 @@
+{
+  "plugin:./product/tools-harness/biome-plugins/text-must-be-trans.grit": [
+    "**/platform/tts-shared/src/**/*.{ts,tsx}",
+    "**/platform/tts-shared/tests/**/*.{ts,tsx}"
+  ],
+  "plugin:./product/tools-harness/biome-plugins/text-must-be-trans-children.grit": [
+    "**/platform/tts-shared/src/**/*.{ts,tsx}",
+    "**/platform/tts-shared/tests/**/*.{ts,tsx}"
+  ]
+}

@@ -1,0 +1,4 @@
+{
+  "summary": "createPgPool omitted its awaited onConnect schema pin, so pooled sessions resolved <namespace>_test_scope to public when startup options were not forwarded.",
+  "regressionTest": "platform/sql-client-postgres-server/tests/postgres.contract.test.ts"
+}

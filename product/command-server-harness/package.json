@@ -1,0 +1,42 @@
+{
+  "name": "@product/command-server-harness",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "exports": {
+    "./*": "./src/*.ts"
+  },
+  "scripts": {
+    "lint": "bun run ../../product/tools-harness/scripts/lint-package.ts",
+    "tc": "tsc --noEmit --incremental --tsBuildInfoFile .cache/tc.tsbuildinfo -p ./tsconfig.tc.json",
+    "test": "bun test --tsconfig-override ../../tsconfig.json --conditions=browser --conditions=development --timeout 120000 tests/command-server.test.ts"
+  },
+  "dependencies": {
+    "@product/app-server": "workspace:*",
+    "@product/auth-shared": "workspace:*",
+    "@product/runtime-server": "workspace:*",
+    "@platform/assert-shared": "workspace:*",
+    "@platform/db-schema-sqlite-shared": "workspace:*",
+    "@platform/harness-shared": "workspace:*",
+    "@platform/logger-shared": "workspace:*",
+    "@platform/message-shared": "workspace:*",
+    "@platform/object-store-shared": "workspace:*",
+    "@platform/outbox-shared": "workspace:*",
+    "@platform/room-memory-shared": "workspace:*",
+    "@platform/room-server": "workspace:*",
+    "@platform/room-shared": "workspace:*",
+    "@platform/sql-client-shared": "workspace:*",
+    "@platform/sql-client-sqlite-server": "workspace:*",
+    "@platform/sql-shared": "workspace:*",
+    "@platform/sync-engine-server": "workspace:*",
+    "@platform/sync-engine-shared": "workspace:*"
+  },
+  "devDependencies": {
+    "@types/bun": "catalog:",
+    "@typescript/native": "catalog:",
+    "typescript": "catalog:"
+  },
+  "category": "harness",
+  "gameRegistry": true,
+  "language": "typescript"
+}

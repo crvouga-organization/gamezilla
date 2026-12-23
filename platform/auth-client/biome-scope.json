@@ -1,0 +1,5 @@
+{
+  "plugin:./product/tools-harness/biome-plugins/import-auth-vendor.grit": [
+    "**/platform/auth-client/src/**/*.{ts,tsx}"
+  ]
+}

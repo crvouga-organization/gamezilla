@@ -1,0 +1,15 @@
+{
+  "$schema": "https://v2-11-3.turborepo.dev/schema.json",
+  "extends": ["//"],
+  "tasks": {
+    "src": {
+      "dependsOn": [
+        "@platform/assert-shared#src",
+        "@platform/chess-companion-shared#src",
+        "@platform/chess-rules-shared#src",
+        "@platform/turn-game-shared#src",
+        "@platform/uuid-shared#src"
+      ]
+    }
+  }
+}

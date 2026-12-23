@@ -1,0 +1,4 @@
+{
+  "summary": "Committing an id that already had a stored refusal was a silent no-op in storage, which let the server advance in memory without a durable write. Storage now fails the commit, and the adapters share one contract suite.",
+  "regressionTest": "platform/room-formal-harness/tests/storage-conformance.test.ts"
+}

@@ -1,0 +1,4 @@
+{
+  "summary": "New game after cancellation opened an empty screen instead of creating another table.",
+  "regressionTest": "product/game-session-client/tests/game-frame-result-place.test.tsx"
+}

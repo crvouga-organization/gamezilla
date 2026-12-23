@@ -1,0 +1,332 @@
+import { expect, test } from 'bun:test';
+import { existsSync, readFileSync } from 'node:fs';
+import { join } from 'node:path';
+import { readYamlFixture, valueAt } from './yaml-fixture';
+
+const ROOT = join(import.meta.dirname, '../../..');
+const CLIENT = join(ROOT, 'apps/product-client');
+
+function readText(relativePath: string): string {
+  return readFileSync(join(ROOT, relativePath), 'utf8');
+}
+
+test('iOS bundle includes PrivacyInfo.xcprivacy and export compliance exemption', () => {
+  const privacyPath = join(CLIENT, 'ios/App/App/PrivacyInfo.xcprivacy');
+  expect(existsSync(privacyPath)).toBe(true);
+  const privacy = readFileSync(privacyPath, 'utf8');
+  expect(privacy).toContain('<key>NSPrivacyTracking</key>');
+  expect(privacy).toContain('<false/>');
+  expect(privacy).toContain('<key>NSPrivacyCollectedDataTypes</key>');
+
+  const pbxproj = readText(
+    'apps/product-client/ios/App/App.xcodeproj/project.pbxproj'
+  );
+  expect(pbxproj).toContain('PrivacyInfo.xcprivacy in Resources');
+  expect(pbxproj).toContain('store-billing-plugin.swift in Sources');
+  expect(pbxproj).toContain('native-sqlite-plugin.swift in Sources');
+
+  const infoPlist = readText('apps/product-client/ios/App/App/Info.plist');
+  expect(infoPlist).toContain('<key>ITSAppUsesNonExemptEncryption</key>');
+  expect(infoPlist).toContain('<false/>');
+});
+
+test('Android manifest and Capacitor config enforce secure local-only WebView', () => {
+  const manifest = readText(
+    'apps/product-client/android/app/src/main/AndroidManifest.xml'
+  );
+  expect(manifest).toContain('android:allowBackup="false"');
+  expect(manifest).toContain('android:usesCleartextTraffic="false"');
+  expect(manifest).toContain('android:enableOnBackInvokedCallback="true"');
+
+  const capConfig = readText('apps/product-client/capacitor.config.ts');
+  expect(capConfig).toContain("webDir: 'dist-mobile'");
+  expect(capConfig).toContain("androidScheme: 'https'");
+  expect(capConfig).toContain('allowMixedContent: false');
+  expect(capConfig).toContain('webContentsDebuggingEnabled: false');
+  expect(capConfig).not.toMatch(/\burl\s*:/);
+
+  const mobileHtml = readText('apps/product-client/scripts/mobile-html.mts');
+  expect(mobileHtml).toContain("default-src 'self'");
+  expect(mobileHtml).toContain("object-src 'none'");
+  expect(mobileHtml).toContain("base-uri 'none'");
+  expect(mobileHtml).toContain("form-action 'none'");
+});
+
+test('first-party native billing and iOS SQLite plugins are wired without private WebKit scraping', () => {
+  const capView = readText(
+    'apps/product-client/ios/App/App/CapacitorView.swift'
+  );
+  expect(capView).toContain('registerPluginInstance(StoreBillingPlugin())');
+  expect(capView).toContain('registerPluginInstance(NativeSqlitePlugin())');
+  expect(capView).not.toContain('UserDefaults');
+  expect(capView).not.toContain('localstorage.sqlite3');
+
+  const mainActivity = readText(
+    'apps/product-client/android/app/src/main/java/app/product/mobile/MainActivity.java'
+  );
+  expect(mainActivity).toContain('registerPlugin(StoreBillingPlugin.class)');
+  expect(mainActivity).toContain('registerPlugin(SystemChromePlugin.class)');
+
+  const gradle = readText('apps/product-client/android/app/build.gradle');
+  expect(gradle).toContain('com.android.billingclient:billing:');
+});
+
+test('mobile workflow gates store credentials away from pull requests', () => {
+  const workflow = readText('.github/workflows/mobile.yml');
+  expect(workflow).toContain("github.event_name != 'pull_request'");
+  expect(workflow).toContain('environment: mobile-internal');
+  expect(workflow).not.toMatch(/pull_request_target/);
+
+  const testflight = readText('.github/actions/mobile-release/testflight.sh');
+  const schemeMatch = /-scheme\s+(\S+)/.exec(testflight);
+  expect(schemeMatch?.[1]).toBe('mobile');
+  expect(
+    existsSync(
+      join(
+        CLIENT,
+        `ios/App/App.xcodeproj/xcshareddata/xcschemes/${schemeMatch?.[1]}.xcscheme`
+      )
+    )
+  ).toBe(true);
+  expect(testflight).toContain('testFlightInternalTestingOnly -bool YES');
+  expect(testflight).toContain('CODE_SIGN_STYLE=Manual');
+  expect(testflight).toContain('CODE_SIGN_IDENTITY=Apple Distribution');
+  expect(testflight).toContain('PROVISIONING_PROFILE_SPECIFIER');
+  expect(testflight).toContain('provisioningProfiles -json');
+  expect(testflight).not.toContain('-allowProvisioningUpdates');
+  expect(workflow).toContain('secrets.IOS_APP_STORE_PROFILE_B64');
+
+  const playInternal = readText(
+    '.github/actions/mobile-release/play-internal.mjs'
+  );
+  expect(playInternal).toContain('/tracks/internal');
+  expect(playInternal).not.toContain('/tracks/production');
+
+  const uploadIos = readText('.github/actions/mobile-release/upload-ios.mjs');
+  expect(uploadIos).toContain("buildAudienceType !== 'INTERNAL_ONLY'");
+
+  const playPromote = readText(
+    '.github/actions/mobile-release/play-promote.mjs'
+  );
+  expect(playPromote).toContain('/tracks/internal');
+  expect(workflow).toContain('environment: mobile-production');
+});
+
+test('no competing cross-platform UI or third-party subscription SaaS frameworks are installed', () => {
+  const pkgTexts = [
+    readText('apps/product-client/package.json'),
+    readText('platform/device-capacitor-client/package.json'),
+    readText('platform/billing-store-server/package.json'),
+  ];
+  for (const pkg of pkgTexts) {
+    expect(pkg).not.toContain('react-native');
+    expect(pkg).not.toContain('@ionic/core');
+    expect(pkg).not.toContain('@ionic/react');
+    expect(pkg).not.toContain('purchases-capacitor');
+    expect(pkg).not.toContain('revenuecat');
+  }
+});
+
+test('compact SpaceShell clears the top safe area inset on edge-to-edge mobile devices', () => {
+  const spaceShell = readText(
+    'platform/space-ui-client/src/space-shell/index.tsx'
+  );
+  const barCss = readText(
+    'platform/ui-client/src/app-bar/bar-surface.module.css'
+  );
+  expect(spaceShell).toContain('frame="responsive"');
+  expect(barCss).toMatch(
+    /\.barFrame\[data-layout="compact"\]\s*\{[^}]*env\(safe-area-inset-top/
+  );
+});
+
+test('mobile release infrastructure is declared in OpenTofu with draft-app Play fallback', () => {
+  const globalVars = readText('product/infra-shared/tofu/global.tfvars.json');
+  expect(globalVars).toContain('"mobile-internal"');
+  expect(globalVars).toContain('"mobile-production"');
+
+  const playMain = readText(
+    'apps/product-client/infra/play-publisher/main.tf'
+  );
+  expect(playMain).toContain('androidpublisher.googleapis.com');
+  expect(playMain).toContain('google_iam_workload_identity_pool_provider');
+  expect(playMain).toContain("assertion.ref == 'refs/heads/main'");
+  expect(playMain).toContain('PLAY_WORKLOAD_IDENTITY_PROVIDER');
+  expect(playMain).toContain('PLAY_PUBLISHER_SERVICE_ACCOUNT');
+  expect(
+    existsSync(
+      join(
+        ROOT,
+        'apps/product-client/infra/play-publisher/.terraform.lock.hcl'
+      )
+    )
+  ).toBe(true);
+
+  const playInternal = readText(
+    '.github/actions/mobile-release/play-internal.mjs'
+  );
+  expect(playInternal).toContain("setInternalRelease('completed')");
+  expect(playInternal).toContain("setInternalRelease('draft')");
+});
+
+test('nightly iOS tests and main releases use independent concurrency groups', () => {
+  const workflow = readYamlFixture(join(ROOT, '.github/workflows/mobile.yml'));
+  expect(valueAt(workflow, 'concurrency')).toBeUndefined();
+  expect(valueAt(workflow, 'jobs', 'mobile-android', 'concurrency')).toEqual({
+    group:
+      'mobile-android-${{ github.event.pull_request.number || github.ref }}',
+    'cancel-in-progress': true,
+  });
+  expect(valueAt(workflow, 'jobs', 'mobile-ios', 'concurrency')).toEqual({
+    group:
+      "mobile-ios-${{ github.event_name == 'schedule' && 'nightly' || github.ref }}",
+    'cancel-in-progress': "${{ github.ref != 'refs/heads/main' }}",
+  });
+  expect(valueAt(workflow, 'jobs', 'mobile-play', 'concurrency')).toEqual({
+    group: 'mobile-play-internal',
+    'cancel-in-progress': false,
+  });
+  expect(valueAt(workflow, 'jobs', 'mobile-testflight', 'concurrency')).toEqual(
+    {
+      group: 'mobile-testflight-internal',
+      'cancel-in-progress': false,
+    }
+  );
+  expect(
+    valueAt(workflow, 'jobs', 'mobile-play-promote', 'concurrency')
+  ).toEqual({
+    group: 'mobile-play-production',
+    'cancel-in-progress': false,
+  });
+
+  const rawWorkflow = readText('.github/workflows/mobile.yml');
+  expect(rawWorkflow).toContain('SWIFT_OPTIMIZATION_LEVEL=-Onone');
+  expect(rawWorkflow).toContain('GCC_OPTIMIZATION_LEVEL=0');
+  expect(rawWorkflow).toContain('SWIFT_COMPILATION_MODE=singlefile');
+  expect(rawWorkflow).toContain('DEBUG_INFORMATION_FORMAT=dwarf');
+
+  const testflight = readText('.github/actions/mobile-release/testflight.sh');
+  expect(testflight).toContain('-configuration Release');
+  expect(testflight).not.toContain('SWIFT_OPTIMIZATION_LEVEL=-Onone');
+});
+
+test('TestFlight-only dispatch skips Android and Play promotion', () => {
+  const workflow = readYamlFixture(join(ROOT, '.github/workflows/mobile.yml'));
+  expect(
+    valueAt(
+      workflow,
+      'on',
+      'workflow_dispatch',
+      'inputs',
+      'testflight_only',
+      'default'
+    )
+  ).toBe(false);
+  expect(valueAt(workflow, 'jobs', 'mobile-android', 'if')).toBe(
+    "github.event_name != 'schedule' && (github.event_name != 'workflow_dispatch' || !inputs.testflight_only)"
+  );
+  expect(valueAt(workflow, 'jobs', 'mobile-play', 'needs')).toBe(
+    'mobile-android'
+  );
+  expect(valueAt(workflow, 'jobs', 'mobile-play-promote', 'if')).toContain(
+    '!inputs.testflight_only'
+  );
+  expect(valueAt(workflow, 'jobs', 'mobile-testflight', 'needs')).toBe(
+    'mobile-ios'
+  );
+});
+
+test('iOS preserves phase diagnostics when simulator work times out', () => {
+  const workflow = readYamlFixture(join(ROOT, '.github/workflows/mobile.yml'));
+  const job = valueAt(workflow, 'jobs', 'mobile-ios');
+  const steps = valueAt(job, 'steps');
+  if (!Array.isArray(steps)) throw new Error('Missing iOS steps');
+  const simulator = steps.find(
+    (step: unknown) => valueAt(step, 'id') === 'simulator'
+  );
+  expect(valueAt(simulator, 'timeout-minutes')).toBe(
+    '${{ fromJSON(steps.ios_budget.outputs.minutes) }}'
+  );
+  const preparation = steps.filter((step: unknown) =>
+    ['ios_prepare', 'ios_cache'].includes(String(valueAt(step, 'id')))
+  );
+  expect(preparation).toHaveLength(2);
+  for (const step of preparation) {
+    expect(valueAt(step, 'timeout-minutes')).toBeGreaterThan(0);
+  }
+  const [phases, upload] = steps.filter(
+    (step: unknown) => valueAt(step, 'if') === 'always()'
+  );
+  expect(valueAt(phases, 'with', 'path')).toBe(
+    '${{ runner.temp }}/ios-phases.log'
+  );
+  expect(valueAt(upload, 'with', 'path')).toContain('mobile.xcresult');
+  expect(valueAt(upload, 'with', 'path')).toContain('oauth.xcresult');
+});
+
+test('iOS keeps its build cache and simulator when the tests are red', () => {
+  const workflow = readYamlFixture(join(ROOT, '.github/workflows/mobile.yml'));
+  const steps = valueAt(workflow, 'jobs', 'mobile-ios', 'steps');
+  if (!Array.isArray(steps)) throw new Error('Missing iOS steps');
+  const find = (predicate: (step: unknown) => boolean) =>
+    steps.findIndex(predicate);
+  const restore = find((step) => valueAt(step, 'id') === 'ios_cache');
+  const simulator = find((step) => valueAt(step, 'id') === 'simulator');
+  const save = find((step) =>
+    String(valueAt(step, 'uses')).startsWith('actions/cache/save@')
+  );
+  expect(String(valueAt(steps[restore], 'uses'))).toMatch(
+    /^actions\/cache\/restore@/
+  );
+  expect(save).toBeGreaterThan(simulator);
+  expect(String(valueAt(steps[save], 'if'))).toContain('always()');
+  expect(String(valueAt(steps[save], 'if'))).toContain(
+    'steps.simulator.outputs.built'
+  );
+  expect(valueAt(steps[save], 'with', 'key')).toBe(
+    valueAt(steps[restore], 'with', 'key')
+  );
+  for (const step of steps.filter(
+    (candidate: unknown) => valueAt(candidate, 'if') === 'always()'
+  )) {
+    expect(valueAt(step, 'timeout-minutes')).toBeLessThanOrEqual(3);
+  }
+  const budget = steps.find(
+    (step: unknown) => valueAt(step, 'id') === 'ios_budget'
+  );
+  expect(String(valueAt(budget, 'run'))).toMatch(/\(20 \* 60 /);
+
+  const script = String(valueAt(steps[simulator], 'run'));
+  expect(script).toContain('ensure_simulator()');
+  expect(script).toContain('com.apple.CoreSimulator.CoreSimulatorService');
+  expect(script.match(/^ensure_simulator$/gm)).toHaveLength(2);
+  expect(script).toContain('echo "built=true" >> "$GITHUB_OUTPUT"');
+});
+
+test('Numberlink Android runs nightly and on demand, never on a PR', () => {
+  const workflow = readYamlFixture(
+    join(ROOT, '.github/workflows/numberlink-android.yml')
+  );
+  expect(valueAt(workflow, 'on')).toEqual({
+    schedule: [{ cron: '37 9 * * *' }],
+    workflow_dispatch: null,
+  });
+  expect(valueAt(workflow, 'jobs', 'numberlink-android-input')).toBeDefined();
+  expect(valueAt(workflow, 'jobs', 'numberlink-android-drag')).toBeDefined();
+});
+
+test('nightly iOS tests cannot publish to either store', () => {
+  const workflow = readYamlFixture(join(ROOT, '.github/workflows/mobile.yml'));
+  expect(valueAt(workflow, 'on', 'schedule')).toEqual([{ cron: '7 10 * * *' }]);
+  expect(valueAt(workflow, 'jobs', 'mobile-ios', 'if')).toBe(
+    "github.event_name != 'pull_request'"
+  );
+  for (const job of ['mobile-play', 'mobile-testflight']) {
+    expect(valueAt(workflow, 'jobs', job, 'if')).toBe(
+      "github.ref == 'refs/heads/main' && (github.event_name == 'push' || github.event_name == 'workflow_dispatch')"
+    );
+  }
+  expect(valueAt(workflow, 'jobs', 'mobile-play-promote', 'if')).toContain(
+    "github.event_name == 'workflow_dispatch'"
+  );
+});

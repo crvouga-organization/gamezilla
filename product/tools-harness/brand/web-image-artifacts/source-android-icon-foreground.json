@@ -1,0 +1,8 @@
+{
+  "path": "apps/product-client/src/android-icon-foreground.png",
+  "width": 512,
+  "height": 512,
+  "splash": false,
+  "foregroundOnly": true,
+  "transparent": true
+}

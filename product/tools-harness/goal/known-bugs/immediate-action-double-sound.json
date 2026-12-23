@@ -1,0 +1,4 @@
+{
+  "summary": "An immediate mutation played both the button tap and the outcome.",
+  "regressionTest": "platform/ui-harness/tests/ui-cue-mutations.test.tsx"
+}

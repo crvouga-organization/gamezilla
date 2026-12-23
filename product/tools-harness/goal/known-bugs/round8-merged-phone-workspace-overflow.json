@@ -1,0 +1,4 @@
+{
+  "summary": "Merged record caption, participant rows and duplicate square description push the 390x844 Word Tiles working area below the viewport before input.",
+  "regressionTest": "platform/ui-harness/tests/storybook/board-regressions-follow-up.checks.ts"
+}

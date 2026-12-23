@@ -1,0 +1,26 @@
+import '@product/runtime-harness/journeys.steps';
+import '@product/runtime-harness/quoridor-journey.steps';
+import './api.steps';
+import './battleship.steps';
+import './billing.steps';
+import './bug-reports.steps';
+import './client-config.steps';
+import './connect-four.steps';
+import './contexts-health.steps';
+import './data-copies.steps';
+import './quoridor.steps';
+import './database-trips.steps';
+import './finding-a-person.steps';
+import './google-oauth.steps';
+import './infrastructure.steps';
+import './object-store.steps';
+import './postgres.steps';
+import './realtime-broker.steps';
+import './rooms.steps';
+import './secrets.steps';
+import './team-sign-in.steps';
+import './traces.steps';
+import './web-app.steps';
+import { useLiveWorld } from './live-world';
+
+useLiveWorld();

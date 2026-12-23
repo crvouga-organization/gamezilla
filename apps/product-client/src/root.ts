@@ -1,0 +1,81 @@
+// @io-wall-ok build
+
+import './polyfill-entry';
+import {
+  showBrowserStartupFailure,
+  startBrowserApplication,
+  startupFailureReference,
+} from '@product/app-client/start-browser-application';
+import { tabMark } from '@product/app-client/tab-mark';
+import { wallOfflineNetworkController } from '@product/app-client/wall-offline-network';
+import {
+  createWallOfflineHttp,
+  evaluateOpeningStagesOnWall,
+  refreshStartupModulesOnWall,
+  wallCreateId,
+  warmLocalDatabase,
+  watchStartupStallOnWall,
+} from '@product/app-client/wall-startup';
+import { technicalKey } from '@product/identity-shared/technical-names';
+import { bugReportEndpoint } from '@platform/feedback-client/sender';
+import { bootBrowserBugReports } from '@platform/feedback-client/wall';
+import { globalHttpFetch } from '@platform/http-client-shared/global';
+import { revealNativeSplash } from './load-platform-ports';
+
+if (location.protocol !== 'capacitor:') {
+  warmLocalDatabase();
+}
+
+const STARTUP_RECOVERY = tabMark(technicalKey('dev-startup-recovery', ':'));
+const STALL_RELOAD = tabMark(technicalKey('startup-stall-reload', ':'));
+const offline = wallOfflineNetworkController();
+const startupHttp = createWallOfflineHttp(offline, { fetch: globalHttpFetch });
+
+function reloadWithCurrentModules(): void {
+  void refreshStartupModulesOnWall(document).then(() => location.reload());
+}
+
+function startApplication(): Promise<void> {
+  return startBrowserApplication({
+    load: async () => {
+      await evaluateOpeningStagesOnWall(document);
+      await import('./main');
+    },
+    refreshAssets: () => refreshStartupModulesOnWall(document),
+    recoveryAttempted: STARTUP_RECOVERY.isSet,
+    markRecoveryAttempted: STARTUP_RECOVERY.set,
+    clearRecoveryAttempted: STARTUP_RECOVERY.clear,
+    reload: () => location.reload(),
+    showFailure: (error) => {
+      revealNativeSplash();
+      showBrowserStartupFailure({
+        document,
+        reload: reloadWithCurrentModules,
+        development: import.meta.env.DEV,
+        reference: startupFailureReference(
+          import.meta.env.VITE_COMMIT_HASH ?? '',
+          wallCreateId
+        ),
+        ...(import.meta.env.DEV ? { error } : {}),
+      });
+    },
+  });
+}
+
+watchStartupStallOnWall({
+  document,
+  reload: reloadWithCurrentModules,
+  autoReloadAttempted: STALL_RELOAD.isSet,
+  markAutoReloadAttempted: STALL_RELOAD.set,
+  clearAutoReloadAttempted: STALL_RELOAD.clear,
+});
+
+bootBrowserBugReports({
+  build: import.meta.env.VITE_COMMIT_HASH ?? 'unknown',
+  endpoint: import.meta.env.DEV
+    ? '/api/bug-reports'
+    : bugReportEndpoint(import.meta.env.VITE_API_URL || location.origin),
+  applicationErrorEvent: 'product-crash',
+  http: startupHttp,
+  startApplication,
+});

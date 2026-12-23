@@ -1,0 +1,4 @@
+{
+  "summary": "PublishPending and Published show Ready/Next Publish because document-level flags do not compose current-copy publication state.",
+  "regressionTest": "product/game-puzzle-client/tests/content-publication-states.test.tsx"
+}

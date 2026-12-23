@@ -1,0 +1,4 @@
+{
+  "summary": "Completed game headers omitted the outcome reason, including resignation.",
+  "regressionTest": "product/game-session-client/tests/game-frame-result-place.test.tsx"
+}

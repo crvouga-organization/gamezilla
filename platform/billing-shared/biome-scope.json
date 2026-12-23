@@ -1,0 +1,10 @@
+{
+  "plugin:./product/tools-harness/biome-plugins/import-no-ui-framework.grit": [
+    "**/platform/billing-shared/src/**/*.{ts,tsx}",
+    "**/platform/billing-shared/tests/**/*.{ts,tsx}"
+  ],
+  "plugin:./product/tools-harness/biome-plugins/import-billing-vendor.grit": [
+    "**/platform/billing-shared/src/**/*.{ts,tsx}",
+    "**/platform/billing-shared/tests/**/*.{ts,tsx}"
+  ]
+}

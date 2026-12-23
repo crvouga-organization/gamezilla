@@ -1,0 +1,5 @@
+{
+  "plugin:./product/tools-harness/biome-plugins/import-auth-vendor.grit": [
+    "!**/product/runtime-server/src/app-auth-provider.ts"
+  ]
+}

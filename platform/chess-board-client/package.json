@@ -1,0 +1,65 @@
+{
+  "name": "@platform/chess-board-client",
+  "version": "0.0.0",
+  "private": true,
+  "sideEffects": [
+    "**/*.css"
+  ],
+  "type": "module",
+  "exports": {
+    "./match": "./src/match.ts",
+    "./position": "./src/position.ts",
+    "./testing": "./tests/board-subject.tsx",
+    "./testing/browser": "./tests/browser.ts",
+    "./testing/evidence": "./tests/board-evidence.ts",
+    "./testing/space-preview": "./src/chess-board/space-preview.example.tsx",
+    "./testing/story": "./src/chess-board/chess-board.stories.tsx",
+    "./testing/styles": "./src/board-style-preload.ts",
+    "./testing/examples": "./tests/example-context.tsx",
+    "./testing/host": "./tests/board-host.ts"
+  },
+  "scripts": {
+    "lint": "bun run ../../product/tools-harness/scripts/lint-package.ts",
+    "tc": "tsc --noEmit --incremental --tsBuildInfoFile .cache/tc.tsbuildinfo -p ./tsconfig.tc.json",
+    "test": "bun test --tsconfig-override ../../tsconfig.json --conditions=browser --conditions=development --preload @platform/bun-test-solid-client/preload --preload ./src/board-style-preload.ts tests"
+  },
+  "dependencies": {
+    "@platform/assert-shared": "workspace:*",
+    "@platform/async-client": "workspace:*",
+    "@platform/chess-board-core-shared": "workspace:*",
+    "@platform/chess-board-shared": "workspace:*",
+    "@platform/clock-client": "workspace:*",
+    "@platform/clock-shared": "workspace:*",
+    "@platform/game-board-ui-client": "workspace:*",
+    "@platform/game-ui-client": "workspace:*",
+    "@platform/lingui-solid-client": "workspace:*",
+    "@platform/solid-context-client": "workspace:*",
+    "@platform/sounds-client": "workspace:*",
+    "@platform/sounds-shared": "workspace:*",
+    "@platform/space-ui-client": "workspace:*",
+    "@platform/turn-game-client": "workspace:*",
+    "@platform/ui-client": "workspace:*",
+    "@platform/ui-shared": "workspace:*",
+    "@platform/ui-semantic-client": "workspace:*",
+    "@solidjs/web": "catalog:",
+    "@ui-sdk/core": "catalog:",
+    "@ui-sdk/solid": "catalog:",
+    "chess.js": "catalog:",
+    "solid-js": "catalog:"
+  },
+  "devDependencies": {
+    "@platform/bun-test-solid-client": "workspace:*",
+    "@platform/property-shared": "workspace:*",
+    "@platform/tailwind-shared": "workspace:*",
+    "@solidjs/testing-library": "catalog:",
+    "@types/bun": "catalog:",
+    "@typescript/native": "catalog:",
+    "fast-check": "catalog:",
+    "storybook": "catalog:",
+    "storybook-solidjs-vite": "catalog:",
+    "typescript": "catalog:"
+  },
+  "category": "client",
+  "game": "chess",
+  "language": "typescript"
+}

@@ -1,0 +1,17 @@
+import { Given, When } from '@product/app-harness/define';
+import { dailyScheduleEnds } from '@product/synthetic-population-harness/daily-rhythm-actions';
+import { givenSyntheticUser } from '@product/synthetic-population-harness/synthetic-user-fixtures';
+
+Given(
+  'the Synthetic User {string} has an ongoing {string} game',
+  async (w, name: string, game: string) => {
+    await w.s.apply(givenSyntheticUser, name, true, game);
+    w.memo.set(`ongoingGame:${name}`, game);
+  }
+);
+Given('the Synthetic User {string} is available', async (w, name: string) => {
+  await w.s.apply(givenSyntheticUser, name, false);
+});
+When("{string}'s daily schedule is over", async (w, name: string) => {
+  await w.s.apply(dailyScheduleEnds, name);
+});

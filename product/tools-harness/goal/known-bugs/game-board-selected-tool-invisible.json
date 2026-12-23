@@ -1,0 +1,4 @@
+{
+  "summary": "Selected board tools exposed aria-pressed but kept the same outline appearance as unselected tools.",
+  "regressionTest": "platform/ui-harness/tests/game-frame.test.tsx"
+}

@@ -1,0 +1,44 @@
+{
+  "$schema": "https://v2-11-3.turborepo.dev/schema.json",
+  "extends": ["//"],
+  "tasks": {
+    "src": {
+      "dependsOn": [
+        "@product/observability-shared#src",
+        "@product/identity-shared#src",
+        "@platform/feedback-server#src",
+        "@platform/http-client-shared#src",
+        "@platform/observability-cli-server#src",
+        "@platform/observability-shared#src",
+        "@platform/openslo-shared#src"
+      ]
+    },
+    "configure:slo": {
+      "cache": false,
+      "dependsOn": ["@product/tools-harness#configure:identity"]
+    },
+    "test": {
+      "inputs": [
+        "$TURBO_EXTENDS$",
+        "$TURBO_ROOT$/specs/**",
+        "$TURBO_ROOT$/apps/product/package.json",
+        "$TURBO_ROOT$/product/infra-shared/tofu/**"
+      ]
+    },
+    "generate:slo": {
+      "dependsOn": ["@product/tools-harness#generate:identity"],
+      "inputs": [
+        "src/**",
+        "scripts/slo-generate.ts",
+        "$TURBO_ROOT$/specs/**/*.openslo.yaml",
+        "$TURBO_ROOT$/product/identity-data/product-identity.json",
+        "$TURBO_ROOT$/platform/openslo-shared/src/**",
+        "package.json"
+      ],
+      "outputs": [
+        "$TURBO_ROOT$/product/infra-shared/tofu/modules/observability-views/alert-rules.generated.json",
+        "slo-alert-policies.openslo.yaml"
+      ]
+    }
+  }
+}

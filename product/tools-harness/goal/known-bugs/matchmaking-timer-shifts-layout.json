@@ -1,0 +1,4 @@
+{
+  "summary": "The end-aligned matchmaking timer was edited in place, so its text moved whenever its length changed and every production matchmaking journey recorded a layout shift.",
+  "regressionTest": "product/game-matchmaking-client/tests/multiplayer-elapsed-stable.test.tsx"
+}

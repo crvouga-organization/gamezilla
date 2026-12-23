@@ -1,0 +1,11 @@
+{
+  "plugin:./product/tools-harness/biome-plugins/no-locale-apis.grit": [
+    "**/platform/db-schema-shared/src/**/*.{ts,tsx}"
+  ],
+  "plugin:./product/tools-harness/biome-plugins/no-optional-io.grit": [
+    "**/platform/db-schema-shared/src/**/*.{ts,tsx}"
+  ],
+  "plugin:./product/tools-harness/biome-plugins/import-no-ui-framework.grit": [
+    "**/platform/db-schema-shared/src/**/*.{ts,tsx}"
+  ]
+}

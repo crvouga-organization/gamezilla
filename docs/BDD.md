@@ -77,9 +77,9 @@ Use this outline before implementation and update it with the results. Respect t
 |Automation|Link the exact example to the operation and an independent observation. Include seed, failure and timing cases when applicable.|
 |Results|Record the earlier failure where reproducible, the result after the change, the hosts, any unsupported behavior and each unrun check. Distinguish local decisions, server enforcement, simulations and live observations.|
 
-Register each new model driver’s route and owning feature in [the route list](../libs/harness-ts/src/product-journey.ts). The verifier checks ownership. The runner hashes both model documents per affected partition. When a route finishes, the driver records its name and model revision on the scenario.
+Register each new model driver’s route and owning feature in [the route list](../product/app-harness/src/product-journey.ts). The verifier checks ownership. The runner hashes both model documents per affected partition. When a route finishes, the driver records its name and model revision on the scenario.
 
-The [conformance report](../libs/tools-harness-ts/conformance/evaluate.ts) requires this evidence for every route and required feature variant. The scenario and cleanup must pass. A missing driver blocks certification and leaves the owner an open question. Confirm product intent independently of the chart and verify each outcome through an observable effect before wiring it up.
+The [conformance report](../product/tools-harness/conformance/evaluate.ts) requires this evidence for every route and required feature variant. The scenario and cleanup must pass. A missing driver blocks certification and leaves the owner an open question. Confirm product intent independently of the chart and verify each outcome through an observable effect before wiring it up.
 
 Keep Then assertions explicit. Bind simulations to the [shared scenario target](EXPLORATORY_AND_REGRESSION_TESTING.md#examples).
 

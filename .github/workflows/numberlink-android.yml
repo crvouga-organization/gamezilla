@@ -24,7 +24,7 @@ jobs:
           tools: bun node java
           generate: runtime
       - name: Check Numberlink drawing and input contracts
-        working-directory: libs/numberlink-harness-ts
+        working-directory: product/numberlink-harness
         run: |
           report="$RUNNER_TEMP/numberlink-input.log"
           trap 'tail -100 "$report" | cut -c1-500' EXIT
@@ -51,7 +51,7 @@ jobs:
           tools: bun node java
           generate: runtime
       - name: Bundle the dense Numberlink fixture
-        working-directory: apps/product-client-ts
+        working-directory: apps/product-client
         run: |
           bunx vite build --config scripts/android-drag.vite.mts
           bunx cap sync android
@@ -60,7 +60,7 @@ jobs:
         env:
           LP_NUM_THREADS: "2"
       - name: Build both APKs before measuring input
-        working-directory: apps/product-client-ts/android
+        working-directory: apps/product-client/android
         run: |
           ./gradlew -PmeasureDrag :app:assembleBenchmark :app:assembleBenchmarkAndroidTest --console=plain --max-workers=2
       - name: Precompile the emulator WebView before the first app launch
@@ -81,7 +81,7 @@ jobs:
         timeout-minutes: 12
         env:
           EMULATOR_PID: ${{ steps.emulator.outputs.pid }}
-        working-directory: apps/product-client-ts/android
+        working-directory: apps/product-client/android
         run: |
           LC_ALL=C top -H -b -w 160 -d 1 -p "$EMULATOR_PID" > "$RUNNER_TEMP/android-host.log" &
           monitor=$!
@@ -132,7 +132,7 @@ jobs:
         if: failure()
         with:
           name: numberlink-android-reports
-          path: apps/product-client-ts/android/app/build/reports/androidTests/
+          path: apps/product-client/android/app/build/reports/androidTests/
           if-no-files-found: ignore
           include-hidden-files: true
           overwrite: true
@@ -148,7 +148,7 @@ jobs:
             tail -8 "$RUNNER_TEMP/drag.log" | cut -c1-800 | sed 's/^/Drag sample: /'
           fi
           bun - <<'TS'
-          const reports = new Bun.Glob("apps/product-client-ts/android/app/build/outputs/androidTest-results/**/TEST-*.xml");
+          const reports = new Bun.Glob("apps/product-client/android/app/build/outputs/androidTest-results/**/TEST-*.xml");
           for await (const path of reports.scan(".")) {
             new HTMLRewriter().on("failure, error", {
               element(el) {

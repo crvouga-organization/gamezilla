@@ -1,0 +1,5 @@
+{
+  "plugin:./product/tools-harness/biome-plugins/no-wall-io-defaults.grit": [
+    "!**/platform/feedback-server/src/vite-handler.ts"
+  ]
+}

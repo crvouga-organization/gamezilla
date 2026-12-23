@@ -4,10 +4,10 @@ title = "product monorepo gitleaks config"
 useDefault = true
 
 [[allowlists]]
-description = "Cloudflare resource ids in libs/infra-shared-ts/tofu env files"
+description = "Cloudflare resource ids in product/infra-shared/tofu env files"
 targetRules = ["generic-api-key"]
 condition = "AND"
-paths = ['''(?:^|/)libs/infra-shared-ts/tofu/envs/[a-z0-9-]+\.tfvars\.json$''']
+paths = ['''(?:^|/)product/infra-shared/tofu/envs/[a-z0-9-]+\.tfvars\.json$''']
 regexes = ['''"[a-z_]+":\s*"[0-9a-f]{32}/[0-9a-f]{32,40}"''']
 regexTarget = "line"
 
@@ -15,7 +15,7 @@ regexTarget = "line"
 description = "Fixed in-memory OAuth handoff signing fixture"
 targetRules = ["generic-api-key"]
 condition = "AND"
-paths = ['''^pkgs/auth-inhouse-server-ts/tests/oauth-cross-origin-handoff\.test\.ts$''']
+paths = ['''^platform/auth-inhouse-server/tests/oauth-cross-origin-handoff\.test\.ts$''']
 regexes = ['''^handoff-test-secret-0123456789abcdef$''']
 regexTarget = "secret"
 
@@ -23,7 +23,7 @@ regexTarget = "secret"
 description = "Fixed in-memory IdP route audit signing fixture"
 targetRules = ["generic-api-key"]
 condition = "AND"
-paths = ['''^pkgs/auth-inhouse-server-ts/tests/notification-routes\.test\.ts$''']
+paths = ['''^platform/auth-inhouse-server/tests/notification-routes\.test\.ts$''']
 regexes = ['''^notification-routes-secret-0123456789$''']
 regexTarget = "secret"
 
@@ -31,7 +31,7 @@ regexTarget = "secret"
 description = "Word Tiles lexicon keys (word list id and checksum prefix)"
 targetRules = ["generic-api-key"]
 condition = "AND"
-paths = ['''^libs/word-tiles-shared-ts/src/word-tiles-lexicon\.ts$''']
+paths = ['''^product/word-tiles-shared/src/word-tiles-lexicon\.ts$''']
 regexes = ['''^\s*key:\s*'[a-z0-9]+\.[0-9a-f]{12}',?$''']
 regexTarget = "line"
 
@@ -39,7 +39,7 @@ regexTarget = "line"
 description = "Synthetic harness session tokens in fixture snapshots"
 targetRules = ["generic-api-key"]
 condition = "AND"
-paths = ['''^libs/[a-z0-9-]+-harness-ts/fixtures/snapshots/[a-z0-9-]+\.json$''']
+paths = ['''^product/[a-z0-9-]+-harness/fixtures/snapshots/[a-z0-9-]+\.json$''']
 regexes = ['''^\s*"(?:sessionToken|[{}a-z0-9-]+\.auth\.bearer)":\s*"[^"]+",?$''']
 regexTarget = "line"
 
@@ -47,7 +47,7 @@ regexTarget = "line"
 description = "SLO rule keys in the generated alert rules"
 targetRules = ["generic-api-key"]
 condition = "AND"
-paths = ['''^libs/infra-shared-ts/tofu/modules/observability-views/alert-rules\.generated\.json$''']
+paths = ['''^product/infra-shared/tofu/modules/observability-views/alert-rules\.generated\.json$''']
 regexes = ['''^\s*"key":\s*"slo-[0-9a-f]{8}",?$''']
 regexTarget = "line"
 
@@ -55,6 +55,6 @@ regexTarget = "line"
 description = "Removed synthetic billing PEM kept only in an earlier commit of the provider construction test"
 targetRules = ["private-key"]
 condition = "AND"
-paths = ['''^pkgs/billing-providers-server-ts/tests/provider-modules\.test\.ts$''']
+paths = ['''^platform/billing-providers-server/tests/provider-modules\.test\.ts$''']
 regexes = ['''-----BEGIN PRIVATE KEY-----\\ntest\\n-----END PRIVATE KEY-----''']
 regexTarget = "match"

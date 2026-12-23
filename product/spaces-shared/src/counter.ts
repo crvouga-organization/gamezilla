@@ -1,0 +1,57 @@
+import { createAttrNamespace } from '@platform/attribute-shared/attribute';
+import {
+  createMessageNamespace,
+  isPlainRecord,
+} from '@platform/message-shared/message';
+import type { MessageRouter } from '@platform/message-shared/router';
+import { createMessageRouter } from '@platform/message-shared/router';
+import type { HandleResult, RoomState } from '@platform/room-shared/types';
+import type { GameCommandContext } from './game';
+
+function validateEmptyPayload(p: unknown): p is Record<string, never> {
+  return isPlainRecord(p) && Object.keys(p).length === 0;
+}
+
+const counterRoomNs = createAttrNamespace('counter');
+
+export const CounterRoomAttr = {
+  count: counterRoomNs.integer('count', (v): number =>
+    typeof v === 'number' && Number.isFinite(v) ? Math.trunc(v) : 0
+  ),
+} as const;
+
+export const counterCmdNs = createMessageNamespace('counter-cmd');
+export const Increment = counterCmdNs('increment', validateEmptyPayload);
+const Decrement = counterCmdNs('decrement', validateEmptyPayload);
+
+export const counterEvtNs = createMessageNamespace('counter-evt');
+export const CounterIncremented = counterEvtNs(
+  'incremented',
+  validateEmptyPayload
+);
+const CounterDecremented = counterEvtNs('decremented', validateEmptyPayload);
+
+function readCount(state: RoomState): number {
+  return CounterRoomAttr.count.from(state);
+}
+
+export const counterCommandRouter: MessageRouter<
+  RoomState,
+  GameCommandContext,
+  HandleResult
+> = createMessageRouter<RoomState, GameCommandContext, HandleResult>(
+  counterCmdNs
+)
+  .on(Increment, () => ({ ok: true, events: [CounterIncremented({})] }))
+  .on(Decrement, () => ({ ok: true, events: [CounterDecremented({})] }));
+
+export const counterEventReducer: MessageRouter<RoomState, void, RoomState> =
+  createMessageRouter<RoomState, void, RoomState>(counterEvtNs)
+    .on(CounterIncremented, (state) => ({
+      ...state,
+      ...CounterRoomAttr.count(readCount(state) + 1),
+    }))
+    .on(CounterDecremented, (state) => ({
+      ...state,
+      ...CounterRoomAttr.count(readCount(state) - 1),
+    }));

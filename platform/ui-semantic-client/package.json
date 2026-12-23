@@ -1,0 +1,53 @@
+{
+  "name": "@platform/ui-semantic-client",
+  "version": "0.0.0",
+  "private": true,
+  "sideEffects": [
+    "**/*.css"
+  ],
+  "type": "module",
+  "exports": {
+    "./semantic-action": "./src/semantic-action.tsx",
+    "./semantic-collection": "./src/semantic-collection.tsx",
+    "./semantic-content": "./src/semantic-content.tsx",
+    "./semantic-field": "./src/semantic-field.tsx",
+    "./semantic-identity": "./src/semantic-identity.tsx",
+    "./semantic-navigation": "./src/semantic-navigation.ts",
+    "./semantic-page": "./src/semantic-page.tsx",
+    "./semantic-profile": "./src/semantic-profile.tsx",
+    "./semantic-section": "./src/semantic-section.tsx",
+    "./semantic-selection": "./src/semantic-selection.tsx",
+    "./semantic-session": "./src/semantic-session.tsx",
+    "./semantic-state": "./src/semantic-state.tsx",
+    "./semantic-status": "./src/semantic-status.tsx",
+    "./semantic-surface": "./src/semantic-surface.tsx",
+    "./testing": "./tests/task-context.tsx",
+    "./testing/examples": "./tests/example-context.tsx"
+  },
+  "scripts": {
+    "lint": "bun run ../../product/tools-harness/scripts/lint-package.ts",
+    "tc": "tsc --noEmit --incremental --tsBuildInfoFile .cache/tc.tsbuildinfo -p ./tsconfig.tc.json",
+    "test": "bun test --tsconfig-override ../../tsconfig.json --conditions=browser --conditions=development --preload @platform/bun-test-solid-client/preload tests"
+  },
+  "dependencies": {
+    "@platform/assert-shared": "workspace:*",
+    "@platform/async-shared": "workspace:*",
+    "@platform/clock-client": "workspace:*",
+    "@platform/i18n-shared": "workspace:*",
+    "@platform/lingui-solid-client": "workspace:*",
+    "@platform/ui-client": "workspace:*",
+    "@platform/ui-shared": "workspace:*",
+    "@solidjs/web": "catalog:",
+    "solid-js": "catalog:"
+  },
+  "devDependencies": {
+    "@platform/bun-test-solid-client": "workspace:*",
+    "@types/bun": "catalog:",
+    "@typescript/native": "catalog:",
+    "storybook": "catalog:",
+    "storybook-solidjs-vite": "catalog:",
+    "typescript": "catalog:"
+  },
+  "category": "client",
+  "language": "typescript"
+}

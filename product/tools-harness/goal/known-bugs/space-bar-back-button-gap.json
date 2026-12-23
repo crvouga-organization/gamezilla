@@ -1,0 +1,4 @@
+{
+  "summary": "The space bar's back control was a bare chevron unlike its raised neighbours, with the app status's empty reserved slot sitting between it and the notifications button.",
+  "regressionTest": "platform/ui-harness/tests/space-bar-back.test.tsx"
+}

@@ -1,0 +1,20 @@
+{
+  "$schema": "https://turborepo.com/schema.json",
+  "extends": ["//"],
+  "tasks": {
+    "test:spec:0": {
+      "inputs": ["$TURBO_EXTENDS$"]
+    },
+    "src": {
+      "dependsOn": [
+        "@product/game-matchmaking-harness#src",
+        "@product/app-harness#src",
+        "@product/observatory-actions-harness#src",
+        "@product/observatory-shared#src",
+        "@product/permissions-shared#src",
+        "@product/synthetic-population-harness#src",
+        "@platform/assert-shared#src"
+      ]
+    }
+  }
+}

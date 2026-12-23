@@ -1,0 +1,4 @@
+{
+  "summary": "A fatal PostgreSQL connection error was emitted without a listener, terminating API processes and turning subsequent sign-ins into gateway failures.",
+  "regressionTest": "platform/sql-client-postgres-server/tests/pg-client-session.test.ts"
+}

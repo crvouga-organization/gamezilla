@@ -1,0 +1,10 @@
+{
+  "plugin:./product/tools-harness/biome-plugins/text-must-be-trans.grit": [
+    "**/product/app-config-server/src/**/*.{ts,tsx}",
+    "**/product/app-config-server/tests/**/*.{ts,tsx}"
+  ],
+  "plugin:./product/tools-harness/biome-plugins/text-must-be-trans-children.grit": [
+    "**/product/app-config-server/src/**/*.{ts,tsx}",
+    "**/product/app-config-server/tests/**/*.{ts,tsx}"
+  ]
+}

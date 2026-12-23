@@ -1,0 +1,4 @@
+{
+  "summary": "The latest shot animated only on the target board, so a hit received on the viewer's fleet had no arrival.",
+  "regressionTest": "product/battleship-client/tests/board.test.tsx"
+}

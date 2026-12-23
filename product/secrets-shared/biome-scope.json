@@ -1,0 +1,67 @@
+{
+  "plugin:./product/tools-harness/biome-plugins/no-di-container.grit": [
+    "!**/product/secrets-shared/src/cli-io.ts",
+    "!**/product/secrets-shared/src/node-options.ts",
+    "!**/product/secrets-shared/src/api-url.ts",
+    "!**/product/secrets-shared/src/auth-secrets.ts",
+    "!**/product/secrets-shared/src/cf-account-id.ts",
+    "!**/product/secrets-shared/src/cf-api-token.ts",
+    "!**/product/secrets-shared/src/cloudflare.ts",
+    "!**/product/secrets-shared/src/feedback-secrets.ts",
+    "!**/product/secrets-shared/src/hyperdrive-id.ts",
+    "!**/product/secrets-shared/src/infra-secrets.ts",
+    "!**/product/secrets-shared/src/obs-query-env.ts",
+    "!**/product/secrets-shared/src/secret.ts",
+    "!**/product/secrets-shared/src/secrets-envs.ts",
+    "!**/product/secrets-shared/src/shared-reconcile.ts",
+    "!**/product/secrets-shared/src/shared-secrets.ts",
+    "!**/product/secrets-shared/src/tts-secrets.ts",
+    "!**/product/secrets-shared/src/turbo-token.ts"
+  ],
+  "plugin:./product/tools-harness/biome-plugins/no-bare-fs.grit": [
+    "!**/product/secrets-shared/src/cli-io.ts",
+    "!**/product/secrets-shared/src/node-options.ts",
+    "!**/product/secrets-shared/src/api-url.ts",
+    "!**/product/secrets-shared/src/auth-secrets.ts",
+    "!**/product/secrets-shared/src/cf-account-id.ts",
+    "!**/product/secrets-shared/src/cf-api-token.ts",
+    "!**/product/secrets-shared/src/cloudflare.ts",
+    "!**/product/secrets-shared/src/feedback-secrets.ts",
+    "!**/product/secrets-shared/src/hyperdrive-id.ts",
+    "!**/product/secrets-shared/src/infra-secrets.ts",
+    "!**/product/secrets-shared/src/obs-query-env.ts",
+    "!**/product/secrets-shared/src/secret.ts",
+    "!**/product/secrets-shared/src/secrets-envs.ts",
+    "!**/product/secrets-shared/src/shared-reconcile.ts",
+    "!**/product/secrets-shared/src/shared-secrets.ts",
+    "!**/product/secrets-shared/src/tts-secrets.ts",
+    "!**/product/secrets-shared/src/turbo-token.ts"
+  ],
+  "plugin:./product/tools-harness/biome-plugins/no-wall-io-defaults.grit": [
+    "!**/product/secrets-shared/src/cli-io.ts",
+    "!**/product/secrets-shared/src/node-options.ts",
+    "!**/product/secrets-shared/src/api-url.ts",
+    "!**/product/secrets-shared/src/auth-secrets.ts",
+    "!**/product/secrets-shared/src/cf-account-id.ts",
+    "!**/product/secrets-shared/src/cf-api-token.ts",
+    "!**/product/secrets-shared/src/cloudflare.ts",
+    "!**/product/secrets-shared/src/feedback-secrets.ts",
+    "!**/product/secrets-shared/src/hyperdrive-id.ts",
+    "!**/product/secrets-shared/src/infra-secrets.ts",
+    "!**/product/secrets-shared/src/obs-query-env.ts",
+    "!**/product/secrets-shared/src/secret.ts",
+    "!**/product/secrets-shared/src/secrets-envs.ts",
+    "!**/product/secrets-shared/src/shared-reconcile.ts",
+    "!**/product/secrets-shared/src/shared-secrets.ts",
+    "!**/product/secrets-shared/src/tts-secrets.ts",
+    "!**/product/secrets-shared/src/turbo-token.ts"
+  ],
+  "plugin:./product/tools-harness/biome-plugins/import-shared-no-wall-io.grit": [
+    "!**/product/secrets-shared/src/**",
+    "!**/product/secrets-shared/tests/**"
+  ],
+  "plugin:./product/tools-harness/biome-plugins/import-billing-vendor.grit": [
+    "!**/product/secrets-shared/src/**",
+    "!**/product/secrets-shared/tests/**"
+  ]
+}

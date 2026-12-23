@@ -1,0 +1,4 @@
+{
+  "summary": "Round-over displayed generic waiting copy separately from its winner, obscuring the result hierarchy.",
+  "regressionTest": "product/light-cycles-client/tests/light-cycles-board.test.tsx"
+}

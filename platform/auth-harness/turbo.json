@@ -1,0 +1,29 @@
+{
+  "$schema": "https://turborepo.com/schema.json",
+  "extends": ["//"],
+  "tasks": {
+    "test:spec:0": {
+      "inputs": ["$TURBO_EXTENDS$"]
+    },
+    "test": {
+      "inputs": [
+        "$TURBO_EXTENDS$",
+        "$TURBO_ROOT$/specs/auth/*.qnt",
+        "$TURBO_ROOT$/specs/auth/*.feature"
+      ]
+    },
+    "src": {
+      "dependsOn": [
+        "@platform/assert-shared#src",
+        "@platform/auth-inhouse-harness#src",
+        "@platform/auth-inhouse-shared#src",
+        "@platform/auth-shared#src",
+        "@platform/deterministic-scenario-shared#src",
+        "@platform/harness-shared#src",
+        "@platform/sql-client-harness#src",
+        "@platform/sql-client-shared#src",
+        "@platform/sql-shared#src"
+      ]
+    }
+  }
+}

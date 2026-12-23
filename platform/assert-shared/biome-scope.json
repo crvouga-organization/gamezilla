@@ -1,0 +1,6 @@
+{
+  "plugin:./product/tools-harness/biome-plugins/import-no-ui-framework.grit": [
+    "**/platform/assert-shared/src/**/*.{ts,tsx}",
+    "**/platform/assert-shared/tests/**/*.{ts,tsx}"
+  ]
+}

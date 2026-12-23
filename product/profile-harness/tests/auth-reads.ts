@@ -1,0 +1,13 @@
+import { signedInAccountOf } from '@product/app-harness/identity';
+
+import type { openHarness } from './open-profile-harness';
+
+type Harness = Awaited<ReturnType<typeof openHarness>>;
+
+export async function signedInAs(s: Harness, actorId: string): Promise<string> {
+  const account = await s.until((surf) => signedInAccountOf(surf, actorId), {
+    maxMs: 20_000,
+  });
+  if (account === null) throw new Error(`${actorId} never signed in`);
+  return account;
+}

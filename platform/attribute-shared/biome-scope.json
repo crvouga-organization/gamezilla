@@ -1,0 +1,6 @@
+{
+  "plugin:./product/tools-harness/biome-plugins/import-no-ui-framework.grit": [
+    "**/platform/attribute-shared/src/**/*.{ts,tsx}",
+    "**/platform/attribute-shared/tests/**/*.{ts,tsx}"
+  ]
+}

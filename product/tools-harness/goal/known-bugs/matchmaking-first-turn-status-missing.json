@@ -1,0 +1,4 @@
+{
+  "summary": "The first matched turn in the ready-game story omitted the status and history supplied to its board.",
+  "regressionTest": "platform/ui-harness/tests/storybook/ready-game/integration.checks.ts"
+}

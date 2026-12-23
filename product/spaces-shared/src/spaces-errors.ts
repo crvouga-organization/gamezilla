@@ -1,0 +1,26 @@
+import { assert } from '@platform/assert-shared/singleton';
+
+export type SpacesErrorCode =
+  | 'SPACE_NOT_FOUND'
+  | 'SPACE_STOPPED'
+  | 'SPACE_ENDED'
+  | 'SPACE_FORBIDDEN'
+  | 'SPACE_HOST_ALREADY_MEMBER'
+  | 'SPACE_VISIBILITY_DENIED'
+  | 'SPACE_INVALID_INPUT';
+
+export class SpacesError extends Error {
+  readonly code: SpacesErrorCode;
+
+  constructor(code: SpacesErrorCode, message: string) {
+    assert.nonEmptyString(code, 'SpacesError code must be non-empty');
+    assert.nonEmptyString(message, 'SpacesError message must be non-empty');
+    super(message);
+    this.name = 'SpacesError';
+    this.code = code;
+  }
+}
+
+export function isSpacesError(error: unknown): error is SpacesError {
+  return error instanceof SpacesError;
+}

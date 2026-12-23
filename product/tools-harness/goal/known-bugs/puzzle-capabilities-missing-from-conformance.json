@@ -1,0 +1,4 @@
+{
+  "summary": "The puzzle content permission keys and mutation declarations were absent from the closed capability manifest, leaving their access decisions outside conformance.",
+  "regressionTest": "product/permissions-harness/tests/closed-world.test.ts"
+}

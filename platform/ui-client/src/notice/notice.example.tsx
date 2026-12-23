@@ -1,0 +1,25 @@
+import { ActionNotice } from '@platform/ui-client/action-notice';
+import { Notice } from '@platform/ui-client/notice';
+import type { JSX } from '@solidjs/web';
+import { ExampleRoot } from '../../storybook/fixtures/example-root';
+
+export default function NoticeExample(): JSX.Element {
+  return (
+    <ExampleRoot>
+      <Notice>{'Changes apply the next time you sign in.'}</Notice>
+      <Notice tone="info">{'Rated games count toward your rating.'}</Notice>
+      <Notice tone="warning">{'Moves saved on this device.'}</Notice>
+      <Notice tone="warning" onDismiss={() => undefined}>
+        {"Your space wasn't renamed. That space name is not allowed."}
+      </Notice>
+      <Notice tone="error">
+        {"Couldn't find an account with that email."}
+      </Notice>
+      <ActionNotice
+        title="Puzzles are empty"
+        body="Import a collection to start practicing."
+        action={{ label: 'Import', onClick: () => undefined }}
+      />
+    </ExampleRoot>
+  );
+}

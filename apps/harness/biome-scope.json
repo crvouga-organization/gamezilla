@@ -1,0 +1,60 @@
+{
+  "files": ["!apps/harness/public/sql-workers/**/*.js"],
+  "plugin:./product/tools-harness/biome-plugins/text-use-label.grit": [
+    "!**/apps/harness/src/**"
+  ],
+  "plugin:./product/tools-harness/biome-plugins/text-must-be-trans.grit": [
+    "!**/apps/harness/src/**"
+  ],
+  "plugin:./product/tools-harness/biome-plugins/text-must-be-trans-children.grit": [
+    "!**/apps/harness/src/**"
+  ],
+  "plugin:./product/tools-harness/biome-plugins/lingui-no-trans-inside-trans.grit": [
+    "!**/apps/harness/src/**"
+  ],
+  "plugin:./product/tools-harness/biome-plugins/lingui-no-single-variables-to-translate.grit": [
+    "!**/apps/harness/src/**"
+  ],
+  "plugin:./product/tools-harness/biome-plugins/no-mutation-nondeterminism.grit": [
+    "!**/apps/harness/src/**"
+  ],
+  "plugin:./product/tools-harness/biome-plugins/no-sync-engine-framework-leak.grit": [
+    "!**/apps/harness/src/**"
+  ],
+  "plugin:./product/tools-harness/biome-plugins/no-di-container.grit": [
+    "!**/apps/harness/src/**"
+  ],
+  "plugin:./product/tools-harness/biome-plugins/no-heavy-client-imports.grit": [
+    "!**/apps/harness/src/**"
+  ],
+  "plugin:./product/tools-harness/biome-plugins/no-zod-in-pkgs.grit": [
+    "!**/apps/harness/src/**"
+  ],
+  "plugin:./product/tools-harness/biome-plugins/no-bare-fs.grit": [
+    "!**/apps/harness/src/**"
+  ],
+  "plugin:./product/tools-harness/biome-plugins/no-wall-io-defaults.grit": [
+    "!**/apps/harness/src/**"
+  ],
+  "plugin:./product/tools-harness/biome-plugins/no-inline-style-prop.grit": [
+    "!**/apps/harness/src/**"
+  ],
+  "plugin:./product/tools-harness/biome-plugins/no-world-objects.grit": [
+    "!**/apps/harness/**"
+  ],
+  "plugin:./product/tools-harness/biome-plugins/no-raw-create-table.grit": [
+    "!**/apps/harness/src/**"
+  ],
+  "plugin:./product/tools-harness/biome-plugins/import-billing-vendor.grit": [
+    "!**/apps/harness/**",
+    "!**/apps/harness/src/**"
+  ],
+  "plugin:./product/tools-harness/biome-plugins/import-auth-vendor.grit": [
+    "!**/apps/harness/**",
+    "!**/apps/harness/src/**"
+  ],
+  "plugin:./product/tools-harness/biome-plugins/import-product-no-harness.grit": [
+    "!**/apps/harness/src/**",
+    "!**/apps/harness/**"
+  ]
+}

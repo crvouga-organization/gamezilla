@@ -1,0 +1,6 @@
+{
+  "plugin:./product/tools-harness/biome-plugins/import-no-ui-framework.grit": [
+    "**/platform/equal-shared/src/**/*.{ts,tsx}",
+    "**/platform/equal-shared/tests/is-equal.test.ts"
+  ]
+}

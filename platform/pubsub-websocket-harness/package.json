@@ -1,0 +1,26 @@
+{
+  "name": "@platform/pubsub-websocket-harness",
+  "version": "0.0.0",
+  "private": true,
+  "scripts": {
+    "lint": "bun run ../../product/tools-harness/scripts/lint-package.ts",
+    "tc": "tsc --noEmit --incremental --tsBuildInfoFile .cache/tc.tsbuildinfo -p ./tsconfig.tc.json",
+    "test": "bun test tests"
+  },
+  "dependencies": {
+    "@platform/assert-shared": "workspace:*"
+  },
+  "devDependencies": {
+    "@platform/clock-shared": "workspace:*",
+    "@platform/logger-shared": "workspace:*",
+    "@platform/pubsub-contract-harness": "workspace:*",
+    "@platform/pubsub-shared": "workspace:*",
+    "@platform/pubsub-websocket-server": "workspace:*",
+    "@platform/pubsub-websocket-shared": "workspace:*",
+    "@types/bun": "catalog:",
+    "@typescript/native": "catalog:",
+    "typescript": "catalog:"
+  },
+  "category": "harness",
+  "language": "typescript"
+}

@@ -1,0 +1,10 @@
+{
+  "plugin:./product/tools-harness/biome-plugins/text-must-be-trans.grit": [
+    "**/product/profile-harness/src/**/*.{ts,tsx}",
+    "**/product/profile-harness/tests/**/*.{ts,tsx}"
+  ],
+  "plugin:./product/tools-harness/biome-plugins/text-must-be-trans-children.grit": [
+    "**/product/profile-harness/src/**/*.{ts,tsx}",
+    "**/product/profile-harness/tests/**/*.{ts,tsx}"
+  ]
+}

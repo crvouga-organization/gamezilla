@@ -1,0 +1,4 @@
+{
+  "summary": "Reusing a content document identity for different initial work returned success without keeping the new draft.",
+  "regressionTest": "product/game-puzzle-shared/tests/content-transactions.test.ts"
+}

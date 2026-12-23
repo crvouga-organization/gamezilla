@@ -1,0 +1,4 @@
+{
+  "summary": "Word Tiles daily game setup stalled for 90 seconds on the opener's visibility cleanup during Alice’s Google press. An acknowledged press must finish when the opener stops answering.",
+  "regressionTest": "platform/ui-testing-bun-webview-shared/tests/bun-webview-driver.test.ts"
+}

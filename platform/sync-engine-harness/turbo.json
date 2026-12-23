@@ -1,0 +1,59 @@
+{
+  "$schema": "https://turborepo.com/schema.json",
+  "extends": ["//"],
+  "tasks": {
+    "test": {
+      "inputs": [
+        "$TURBO_EXTENDS$",
+        "$TURBO_ROOT$/product/{account-privacy-shared,auth-shared,billing-server,billing-shared,friends-shared,game-matchmaking-shared,game-puzzle-catalogue-shared,game-puzzle-server,game-puzzle-shared,game-session-sub-shared,notifications-server,notifications-shared,observatory-server,observatory-shared,permissions-shared,profile-shared,spaces-shared,synthetic-population-server,synthetic-population-shared}/src/**/*.{ts,tsx}"
+      ]
+    },
+    "test:spec:0": {
+      "inputs": ["$TURBO_EXTENDS$"]
+    },
+    "test:spec:1": {
+      "inputs": ["$TURBO_EXTENDS$"]
+    },
+    "test:spec:2": {
+      "inputs": ["$TURBO_EXTENDS$"]
+    },
+    "test:spec:3": {
+      "inputs": ["$TURBO_EXTENDS$"]
+    },
+    "src": {
+      "dependsOn": [
+        "@platform/assert-shared#src",
+        "@platform/clock-shared#src",
+        "@platform/db-schema-shared#src",
+        "@platform/db-schema-sqlite-shared#src",
+        "@platform/deterministic-scenario-shared#src",
+        "@platform/harness-shared#src",
+        "@platform/http-client-shared#src",
+        "@platform/object-store-shared#src",
+        "@platform/pubsub-shared#src",
+        "@platform/sql-client-shared#src",
+        "@platform/sql-client-sqlite-server#src",
+        "@platform/sql-shared#src",
+        "@platform/sync-engine-client#src",
+        "@platform/sync-engine-results-shared#src",
+        "@platform/sync-engine-server#src",
+        "@platform/sync-engine-shared#src",
+        "@platform/sync-engine-snapshots-client#src",
+        "@platform/ui-evidence-server#src",
+        "@platform/uuid-shared#src"
+      ]
+    },
+    "bench": {
+      "cache": false
+    },
+    "fault-evidence": {
+      "cache": false
+    },
+    "formal-nightly": {
+      "cache": false
+    },
+    "mutation-evidence": {
+      "cache": false
+    }
+  }
+}

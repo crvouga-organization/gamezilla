@@ -1,0 +1,4 @@
+{
+  "summary": "Gate task inputs named files that had been renamed (apps/product-client/babel.config.js for ci:i18n, product/chess-puzzle-client/src/personal-chess-stats-client.tsx for ci:statecharts), so the files those gates really read were not in their Turbo hash and edits to them replayed stale cached verdicts.",
+  "regressionTest": "product/tools-harness/scripts/cache-hygiene.test.ts"
+}

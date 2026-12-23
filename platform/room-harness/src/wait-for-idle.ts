@@ -1,0 +1,310 @@
+import type { Scheduler as VirtualScheduler } from '@platform/harness-shared/scheduler';
+import type { InMemoryClientStorage } from '@platform/room-memory-shared/client-storage';
+import type { InMemoryRoomStorage } from '@platform/room-memory-shared/room-storage';
+import type { RoomClient } from '@platform/room-client/room-client';
+import type { RoomServer } from '@platform/room-server/room-server';
+import {
+  entriesFor,
+  RoomEventWithheld,
+} from '@platform/room-shared/private-events';
+import type {
+  LogEntry,
+  RoomCommandPayload,
+  RoomEvent,
+  RoomModule,
+  RoomState,
+} from '@platform/room-shared/types';
+import type { HarnessLoopbackRoomTransport } from './loopback-transport';
+import type { HarnessRoomNetwork } from './network';
+import type { SerialQueue } from './serial-queue';
+
+const MAX_DRAIN_ROUNDS = 500;
+
+export type RoomHarnessClientSlot<
+  S extends RoomState,
+  C extends RoomCommandPayload,
+  E extends RoomEvent,
+> = {
+  readonly key: string;
+  room: RoomClient<S, C, E, string> | null;
+  transport: HarnessLoopbackRoomTransport<S, C, E> | null;
+  clientStorage: InMemoryClientStorage;
+  connectionId: string;
+  identity: string;
+  clientId: string;
+  crashed: boolean;
+  scheduleDispose?: () => void;
+  stopWatching?: () => void;
+  noticeClosed?: () => void;
+};
+
+function eraseEventTypes<
+  S extends RoomState,
+  C extends RoomCommandPayload,
+  E extends RoomEvent,
+>(
+  module: RoomModule<S, C, E, string>
+): RoomModule<S, RoomCommandPayload, RoomEvent, string> {
+  return module;
+}
+
+export function clientDomainHash<
+  S extends RoomState,
+  C extends RoomCommandPayload,
+  E extends RoomEvent,
+>(
+  module: RoomModule<S, C, E, string>,
+  room: RoomClient<S, C, E, string>
+): string {
+  const hashing: RoomModule<RoomState, RoomCommandPayload, RoomEvent, string> =
+    module;
+  return hashing.hash(room.state.read());
+}
+
+export async function foldServerDomainState<
+  S extends RoomState,
+  C extends RoomCommandPayload,
+  E extends RoomEvent,
+>(args: {
+  readonly module: RoomModule<S, C, E, string>;
+  readonly storage: InMemoryRoomStorage;
+  readonly topic: string;
+}): Promise<S> {
+  return foldLog(
+    args.module,
+    await args.storage.loadEventsAfter(args.topic, 0)
+  );
+}
+
+export function foldLog<
+  S extends RoomState,
+  C extends RoomCommandPayload,
+  E extends RoomEvent,
+>(module: RoomModule<S, C, E, string>, entries: readonly LogEntry[]): S {
+  const folding = eraseEventTypes(module);
+  let state = folding.initial();
+  for (const e of entries) {
+    state = folding.reduce(state, e.event);
+  }
+  return state;
+}
+
+export async function serverDomainHash<
+  S extends RoomState,
+  C extends RoomCommandPayload,
+  E extends RoomEvent,
+>(args: {
+  readonly module: RoomModule<S, C, E, string>;
+  readonly storage: InMemoryRoomStorage;
+  readonly topic: string;
+}): Promise<string> {
+  const state = await foldServerDomainState(args);
+  return args.module.hash(state);
+}
+
+export async function foldViewerDomainState<
+  S extends RoomState,
+  C extends RoomCommandPayload,
+  E extends RoomEvent,
+>(args: {
+  readonly module: RoomModule<S, C, E, string>;
+  readonly storage: InMemoryRoomStorage;
+  readonly topic: string;
+  readonly viewer: string;
+}): Promise<S> {
+  const folding = eraseEventTypes(args.module);
+  const entries = await args.storage.loadEventsAfter(args.topic, 0);
+  let state = folding.initial();
+  for (const e of entriesFor(folding, entries, args.viewer)) {
+    if (!RoomEventWithheld.is(e.event)) state = folding.reduce(state, e.event);
+  }
+  return state;
+}
+
+async function viewerDomainHash<
+  S extends RoomState,
+  C extends RoomCommandPayload,
+  E extends RoomEvent,
+>(args: {
+  readonly module: RoomModule<S, C, E, string>;
+  readonly storage: InMemoryRoomStorage;
+  readonly topic: string;
+  readonly viewer: string;
+}): Promise<string> {
+  const state = await foldViewerDomainState(args);
+  return args.module.hash(state);
+}
+
+export type DrainCtx<
+  S extends RoomState,
+  C extends RoomCommandPayload,
+  E extends RoomEvent,
+> = {
+  readonly seed: bigint;
+  readonly now: () => number;
+  readonly network: HarnessRoomNetwork;
+  readonly scheduler: VirtualScheduler;
+  readonly serverQueue: SerialQueue;
+  readonly clients: ReadonlyMap<string, RoomHarnessClientSlot<S, C, E>>;
+  readonly carryOnAfterMs?: number | undefined;
+};
+
+async function flushClientIoAndTransports<
+  S extends RoomState,
+  C extends RoomCommandPayload,
+  E extends RoomEvent,
+>(clients: ReadonlyMap<string, RoomHarnessClientSlot<S, C, E>>): Promise<void> {
+  const flushes: Promise<void>[] = [];
+  for (const slot of clients.values()) {
+    if (slot.transport !== null) {
+      flushes.push(slot.transport.flushSendChain());
+    }
+    if (slot.room !== null) {
+      flushes.push(slot.room.persistence.flush());
+    }
+  }
+  await Promise.all(flushes);
+}
+
+async function flushClientIoOnly<
+  S extends RoomState,
+  C extends RoomCommandPayload,
+  E extends RoomEvent,
+>(clients: ReadonlyMap<string, RoomHarnessClientSlot<S, C, E>>): Promise<void> {
+  for (const slot of clients.values()) {
+    if (slot.room !== null) await slot.room.persistence.flush();
+  }
+}
+
+export async function flushRoomAux<
+  S extends RoomState,
+  C extends RoomCommandPayload,
+  E extends RoomEvent,
+>(ctx: Pick<DrainCtx<S, C, E>, 'clients' | 'serverQueue'>): Promise<void> {
+  await flushClientIoAndTransports(ctx.clients);
+  await ctx.serverQueue.flush();
+}
+
+export async function drainRoomHarness<
+  S extends RoomState,
+  C extends RoomCommandPayload,
+  E extends RoomEvent,
+>(ctx: DrainCtx<S, C, E>): Promise<void> {
+  const { carryOnAfterMs } = ctx;
+  const rounds =
+    carryOnAfterMs === undefined ? MAX_DRAIN_ROUNDS : carryOnAfterMs + 1;
+  for (let round = 0; round < rounds; round += 1) {
+    await Promise.resolve();
+    await flushRoomAux(ctx);
+    await Promise.resolve();
+    await ctx.scheduler.runFor(0);
+    await flushRoomAux(ctx);
+    if (ctx.network.netPendingCount() === 0) {
+      await Promise.resolve();
+      await Promise.resolve();
+      await flushClientIoOnly(ctx.clients);
+      await ctx.scheduler.runFor(0);
+      await flushRoomAux(ctx);
+      if (ctx.network.netPendingCount() === 0) return;
+      continue;
+    }
+    if (round === carryOnAfterMs) return;
+    await ctx.scheduler.runFor(1);
+  }
+  throw new Error(
+    `drain timeout seed=${ctx.seed.toString(16)} now=${String(ctx.now())} pending=${String(ctx.scheduler.pendingTaskCount())} net=${String(ctx.network.netPendingCount())} held=${ctx.network.heldSummary().join(',')}`
+  );
+}
+
+export type ConvergeCtx<
+  S extends RoomState,
+  C extends RoomCommandPayload,
+  E extends RoomEvent,
+> = DrainCtx<S, C, E> & {
+  readonly module: RoomModule<S, C, E, string>;
+  readonly storage: InMemoryRoomStorage;
+  readonly topic: string;
+  readonly getServer: () => RoomServer<S, C, E, string>;
+  readonly ensureConnected: (key: string) => Promise<void>;
+  readonly prepareForIdle?: () => Promise<void>;
+};
+
+function clientsAllSynced<
+  S extends RoomState,
+  C extends RoomCommandPayload,
+  E extends RoomEvent,
+>(clients: ReadonlyMap<string, RoomHarnessClientSlot<S, C, E>>): boolean {
+  for (const slot of clients.values()) {
+    if (slot.room === null) return false;
+    if (!slot.room.status.read().isSynced) return false;
+  }
+  return true;
+}
+
+async function nudgeUntilSynced<
+  S extends RoomState,
+  C extends RoomCommandPayload,
+  E extends RoomEvent,
+>(ctx: DrainCtx<S, C, E>): Promise<void> {
+  for (let attempt = 0; attempt < 8; attempt += 1) {
+    await drainRoomHarness(ctx);
+    if (clientsAllSynced(ctx.clients)) return;
+    await ctx.scheduler.runFor(25);
+  }
+}
+
+export async function recoverAllRoom<
+  S extends RoomState,
+  C extends RoomCommandPayload,
+  E extends RoomEvent,
+>(ctx: ConvergeCtx<S, C, E>): Promise<void> {
+  if (ctx.prepareForIdle !== undefined) {
+    await ctx.prepareForIdle();
+  }
+  ctx.network.restoreAllNetwork();
+  await drainRoomHarness(ctx);
+  for (const key of ctx.clients.keys()) {
+    await ctx.ensureConnected(key);
+  }
+  await nudgeUntilSynced(ctx);
+}
+
+export async function checkRoomConverged<
+  S extends RoomState,
+  C extends RoomCommandPayload,
+  E extends RoomEvent,
+>(
+  ctx: Pick<
+    ConvergeCtx<S, C, E>,
+    'module' | 'storage' | 'topic' | 'getServer' | 'clients'
+  >
+): Promise<boolean> {
+  const serverHash = await serverDomainHash({
+    module: ctx.module,
+    storage: ctx.storage,
+    topic: ctx.topic,
+  });
+  const liveHash = ctx.module.hash(ctx.getServer().getCommittedState());
+  if (liveHash !== serverHash) return false;
+
+  const serverTip = await ctx.storage.getLastSeq(ctx.topic);
+  for (const slot of ctx.clients.values()) {
+    if (slot.room === null) return false;
+    if (!slot.room.status.read().isSynced) return false;
+    const expected =
+      ctx.module.audience === undefined
+        ? serverHash
+        : await viewerDomainHash({
+            module: ctx.module,
+            storage: ctx.storage,
+            topic: ctx.topic,
+            viewer: slot.identity,
+          });
+    if (clientDomainHash(ctx.module, slot.room) !== expected) return false;
+    if (slot.room.diagnostics.sequence() !== serverTip) return false;
+    const memory = slot.room.diagnostics.pendingIds();
+    const durable = await slot.clientStorage.loadQueued();
+    if (memory.length > 0 || durable.length > 0) return false;
+  }
+  return true;
+}

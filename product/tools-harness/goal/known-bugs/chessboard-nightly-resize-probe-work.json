@@ -1,0 +1,4 @@
+{
+  "summary": "The 200-case generated resize contract reached its 60-second deadline while each center tap rebuilt an unchanged chess position for the browser probe.",
+  "regressionTest": "platform/chess-board-harness/tests/browser/resize.contract.test.ts"
+}

@@ -1,0 +1,63 @@
+{
+  "name": "@product/game-matchmaking-harness",
+  "version": "0.0.0",
+  "private": true,
+  "exports": {
+    "./*": [
+      "./src/*.ts",
+      "./src/*.tsx",
+      "./src/*.d.ts"
+    ]
+  },
+  "scripts": {
+    "lint": "bun run ../../product/tools-harness/scripts/lint-package.ts",
+    "tc": "tsc --noEmit --incremental --tsBuildInfoFile .cache/tc.tsbuildinfo -p ./tsconfig.tc.json",
+    "test": "bun test tests"
+  },
+  "dependencies": {
+    "@product/app-server": "workspace:*",
+    "@product/auth-shared": "workspace:*",
+    "@product/game-matchmaking-search-shared": "workspace:*",
+    "@product/game-matchmaking-shared": "workspace:*",
+    "@product/game-matchmaking-upkeep-shared": "workspace:*",
+    "@product/app-harness": "workspace:*",
+    "@product/notifications-harness": "workspace:*",
+    "@product/notifications-shared": "workspace:*",
+    "@product/permissions-shared": "workspace:*",
+    "@product/spaces-harness": "workspace:*",
+    "@product/test-ids-shared": "workspace:*",
+    "@platform/assert-shared": "workspace:*",
+    "@platform/gherkin-shared": "workspace:*",
+    "@platform/matchmaking-sql-shared": "workspace:*",
+    "@platform/permissions-shared": "workspace:*",
+    "@platform/sounds-shared": "workspace:*",
+    "@platform/sql-client-shared": "workspace:*",
+    "@platform/sql-shared": "workspace:*",
+    "@platform/sync-engine-server": "workspace:*",
+    "@platform/sync-engine-shared": "workspace:*"
+  },
+  "devDependencies": {
+    "@product/profile-shared": "workspace:*",
+    "@product/spaces-shared": "workspace:*",
+    "@platform/outbox-shared": "workspace:*",
+    "@platform/property-shared": "workspace:*",
+    "@types/bun": "catalog:",
+    "@types/pg": "catalog:",
+    "@typescript/native": "catalog:",
+    "fast-check": "catalog:",
+    "typescript": "catalog:"
+  },
+  "category": "harness",
+  "gameApi": [
+    "matched-game-app.steps",
+    "matched-game-fixtures",
+    "matched-game-seats",
+    "matched-game-world",
+    "multiplayer-board",
+    "multiplayer-game-record",
+    "multiplayer-review",
+    "multiplayer-time",
+    "opponent-seeking"
+  ],
+  "language": "typescript"
+}

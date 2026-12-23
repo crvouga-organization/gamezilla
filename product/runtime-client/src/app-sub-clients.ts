@@ -1,0 +1,133 @@
+import { ACCOUNT_PRIVACY_CLIENT } from '@product/account-privacy-client/sub-client';
+import { deferredModule } from '@product/app-client/cold-spaces-shell';
+import { yieldMacrotask } from '@product/app-client/turn-gap';
+import {
+  evaluateStagedModulesOnWall,
+  preloadStagedModulesOnWall,
+} from '@product/app-client/wall-startup';
+import { BILLING_CLIENT } from '@product/billing-client/sub-client';
+import { FRIENDS_CLIENT } from '@product/friends-client/sub-client';
+import { createMultiplayerLinkClient } from '@product/game-matchmaking-client/multiplayer-link-client';
+import { createDeferredPuzzleCatalogueClient } from '@product/game-puzzle-client/deferred-catalogue-client';
+import { createPuzzleLinkClient } from '@product/game-puzzle-client/puzzle-link-client';
+import { NOTIFICATIONS_CLIENT } from '@product/notifications-client/sub-client';
+import { OBSERVATORY_CLIENT } from '@product/observatory-client/sub-client';
+import {
+  ADMINISTRATION_PATH,
+  PUZZLE_CATALOGUE_PATH,
+} from '@product/observatory-shared/observatory-routes';
+import { PERMISSIONS_CLIENT } from '@product/permissions-client/sub-client';
+import { PROFILE_CLIENT } from '@product/profile-client/sub-client';
+import { createSearchClient } from '@product/search-client/create-sub-client';
+import { createDeferredSpacesClient } from '@product/spaces-client/deferred-sub-client';
+import { createDeferredGameRegistry } from '@product/spaces-client/game-registry-source';
+import { defineSubClient, type SubClient } from '@product/sub-client/client';
+import { createSyntheticPopulationClient } from '@product/synthetic-population-client/sub-client';
+import { deferredComponent } from '@platform/async-client/deferred-component';
+import {
+  DeferredLiveSessionReporter,
+  prefetchLiveSessionReporter,
+} from './deferred-live-reporter';
+import { GAME_PLUGIN_STAGE, NAVIGATION_STAGE } from './game-chunks';
+import { QuickPlayGames } from './quick-play-games';
+
+export function preloadNavigation(): void {
+  preloadStagedModulesOnWall(NAVIGATION_STAGE);
+}
+
+const GAME_PLUGINS = deferredModule(() => import('./game-plugins-bundle'));
+
+function loadBundledPlugins() {
+  return GAME_PLUGINS.load().then((loaded) =>
+    loaded.loadGamePluginsAcrossTurns(yieldMacrotask)
+  );
+}
+
+const loadedListeners: (() => void)[] = [];
+
+export function onAppGamePluginsLoaded(listener: () => void): () => void {
+  if (GAME_PLUGINS.peek() !== undefined) listener();
+  loadedListeners.push(listener);
+  return () => {
+    const index = loadedListeners.indexOf(listener);
+    if (index >= 0) loadedListeners.splice(index, 1);
+  };
+}
+
+const GAME_REGISTRY = createDeferredGameRegistry(async () => {
+  await evaluateStagedModulesOnWall(GAME_PLUGIN_STAGE);
+  const loaded = await loadBundledPlugins();
+  for (const listener of [...loadedListeners]) listener();
+  return {
+    games: loaded.definitions,
+    clients: loaded.clients,
+  };
+});
+
+async function loadTurnGames() {
+  await GAME_REGISTRY.load();
+  const loaded = await loadBundledPlugins();
+  return loaded.turnGames;
+}
+
+async function loadGames() {
+  await GAME_REGISTRY.load();
+  const loaded = await loadBundledPlugins();
+  return loaded.definitions;
+}
+
+const SPACES_CLIENT = createDeferredSpacesClient({
+  registry: GAME_REGISTRY,
+});
+
+const PUZZLE_CATALOGUE_CLIENT = createDeferredPuzzleCatalogueClient({
+  path: PUZZLE_CATALOGUE_PATH,
+  administration: ADMINISTRATION_PATH,
+  loadGames: async () => {
+    await GAME_REGISTRY.load();
+    const loaded = await loadBundledPlugins();
+    return {
+      turnGames: loaded.turnGames,
+      clients: loaded.clients,
+    };
+  },
+});
+
+const SYNTHETIC_POPULATION_CLIENT = createSyntheticPopulationClient({
+  loadGames: async () => {
+    await GAME_REGISTRY.load();
+    const loaded = await loadBundledPlugins();
+    return loaded.clients;
+  },
+});
+
+const SearchWithGames = deferredComponent(() => import('./search-with-games'));
+
+export const APP_SUB_CLIENTS: readonly SubClient[] = [
+  PROFILE_CLIENT,
+  ACCOUNT_PRIVACY_CLIENT,
+  defineSubClient({
+    name: 'quick-play',
+    routes: [],
+    chrome: QuickPlayGames,
+  }),
+  SPACES_CLIENT,
+  createPuzzleLinkClient({
+    turnGames: loadTurnGames,
+    games: loadGames,
+  }),
+  createMultiplayerLinkClient(loadTurnGames),
+  FRIENDS_CLIENT,
+  NOTIFICATIONS_CLIENT,
+  createSearchClient(SearchWithGames),
+  BILLING_CLIENT,
+  PERMISSIONS_CLIENT,
+  defineSubClient({
+    name: 'observatory',
+    routes: OBSERVATORY_CLIENT.routes,
+    session: DeferredLiveSessionReporter,
+    prefetch: prefetchLiveSessionReporter,
+  }),
+  SYNTHETIC_POPULATION_CLIENT,
+  PUZZLE_CATALOGUE_CLIENT,
+];

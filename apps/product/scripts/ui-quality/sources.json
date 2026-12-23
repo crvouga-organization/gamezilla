@@ -1,0 +1,97 @@
+[
+  {
+    "package": "@apps/product",
+    "directory": "apps/product",
+    "parts": 1
+  },
+  {
+    "package": "@product/battleship-harness",
+    "directory": "product/battleship-harness",
+    "parts": 10
+  },
+  {
+    "package": "@product/billing-harness",
+    "directory": "product/billing-harness",
+    "parts": 24
+  },
+  {
+    "package": "@product/chess-harness",
+    "directory": "product/chess-harness",
+    "parts": 13
+  },
+  {
+    "package": "@product/connect-four-harness",
+    "directory": "product/connect-four-harness",
+    "parts": 3
+  },
+  {
+    "package": "@product/friends-harness",
+    "directory": "product/friends-harness",
+    "parts": 64
+  },
+  {
+    "package": "@product/game-puzzle-harness",
+    "directory": "product/game-puzzle-harness",
+    "parts": 4
+  },
+  {
+    "package": "@product/games-harness",
+    "directory": "product/games-harness",
+    "parts": 190
+  },
+  {
+    "package": "@product/hearts-harness",
+    "directory": "product/hearts-harness",
+    "parts": 4
+  },
+  {
+    "package": "@product/light-cycles-harness",
+    "directory": "product/light-cycles-harness",
+    "parts": 1
+  },
+  {
+    "package": "@product/numberlink-harness",
+    "directory": "product/numberlink-harness",
+    "parts": 1
+  },
+  {
+    "package": "@product/observatory-harness",
+    "directory": "product/observatory-harness",
+    "parts": 1
+  },
+  {
+    "package": "@product/pong-harness",
+    "directory": "product/pong-harness",
+    "parts": 1
+  },
+  {
+    "package": "@product/profile-harness",
+    "directory": "product/profile-harness",
+    "parts": 22
+  },
+  {
+    "package": "@product/quoridor-harness",
+    "directory": "product/quoridor-harness",
+    "parts": 3
+  },
+  {
+    "package": "@product/runtime-harness",
+    "directory": "product/runtime-harness",
+    "parts": 15
+  },
+  {
+    "package": "@product/sokoban-harness",
+    "directory": "product/sokoban-harness",
+    "parts": 1
+  },
+  {
+    "package": "@product/synthetic-population-harness",
+    "directory": "product/synthetic-population-harness",
+    "parts": 1
+  },
+  {
+    "package": "@product/word-tiles-harness",
+    "directory": "product/word-tiles-harness",
+    "parts": 1
+  }
+]

@@ -1,0 +1,654 @@
+{
+  "apps/harness": {
+    "SRP-MOD-EXPORTS": 2,
+    "SRP-PKG-PREFIX-CLUSTER": 1
+  },
+  "apps/product-api": {
+    "SRP-MOD-IO-CAPS": 3,
+    "SRP-PKG-COHESION": 1
+  },
+  "apps/product-client": {
+    "SRP-MOD-IO-CAPS": 1,
+    "SRP-PKG-COHESION": 1
+  },
+  "apps/product": {
+    "SRP-MOD-EXPORTS": 1,
+    "SRP-MOD-IO-CAPS": 9,
+    "SRP-PKG-COHESION": 1,
+    "SRP-PKG-PREFIX-CLUSTER": 1
+  },
+  "apps/synthetic-population-worker": {
+    "SRP-PKG-PREFIX-CLUSTER": 1
+  },
+  "product/account-privacy-client": {
+    "SRP-PKG-PREFIX-CLUSTER": 1
+  },
+  "product/account-privacy-harness": {
+    "SRP-MOD-EXPORTS": 1
+  },
+  "product/account-privacy-server": {
+    "SRP-PKG-COHESION": 1
+  },
+  "product/app-config-shared": {
+    "SRP-PKG-COHESION": 1
+  },
+  "product/app-env-client": {
+    "SRP-PKG-COHESION": 1
+  },
+  "product/app-client": {
+    "SRP-MOD-IO-CAPS": 2,
+    "SRP-PKG-COHESION": 1,
+    "SRP-PKG-PREFIX-CLUSTER": 1
+  },
+  "product/app-shared": {
+    "SRP-MOD-EXPORTS": 1,
+    "SRP-PKG-COHESION": 1
+  },
+  "product/auth-client": {
+    "SRP-FN-BOOL-FLAG": 1,
+    "SRP-PKG-COHESION": 1,
+    "SRP-PKG-PREFIX-CLUSTER": 1
+  },
+  "product/auth-server": {
+    "SRP-PKG-COHESION": 1
+  },
+  "product/auth-shared": {
+    "SRP-PKG-COHESION": 1,
+    "SRP-PKG-PREFIX-CLUSTER": 1
+  },
+  "product/battleship-harness": {
+    "SRP-MOD-EXPORTS": 1
+  },
+  "product/battleship-shared": {
+    "SRP-MOD-EXPORTS": 3
+  },
+  "product/billing-client": {
+    "SRP-PKG-PREFIX-CLUSTER": 1
+  },
+  "product/billing-harness": {
+    "SRP-MOD-EXPORTS": 2,
+    "SRP-MOD-IO-CAPS": 1,
+    "SRP-PKG-COHESION": 1
+  },
+  "product/billing-server": {
+    "SRP-PKG-COHESION": 1,
+    "SRP-PKG-PREFIX-CLUSTER": 1
+  },
+  "product/billing-shared": {
+    "SRP-PKG-COHESION": 1,
+    "SRP-PKG-PREFIX-CLUSTER": 1
+  },
+  "product/chess-puzzle-client": {
+    "SRP-PKG-PREFIX-CLUSTER": 1
+  },
+  "product/chess-puzzle-harness": {
+    "SRP-PKG-COHESION": 1,
+    "SRP-PKG-PREFIX-CLUSTER": 1
+  },
+  "product/chess-puzzle-server": {
+    "SRP-PKG-COHESION": 1,
+    "SRP-PKG-PREFIX-CLUSTER": 1
+  },
+  "product/chess-puzzle-shared": {
+    "SRP-PKG-COHESION": 1,
+    "SRP-PKG-PREFIX-CLUSTER": 1
+  },
+  "product/chess-harness": {
+    "SRP-PKG-COHESION": 1
+  },
+  "product/connect-four-harness": {
+    "SRP-MOD-EXPORTS": 1
+  },
+  "product/connect-four-shared": {
+    "SRP-MOD-EXPORTS": 1
+  },
+  "product/db-server": {
+    "SRP-PKG-COHESION": 1
+  },
+  "product/db-shared": {
+    "SRP-MOD-IO-CAPS": 1,
+    "SRP-PKG-COHESION": 1
+  },
+  "product/friends-client": {
+    "SRP-PKG-PREFIX-CLUSTER": 1
+  },
+  "product/friends-harness": {
+    "SRP-MOD-EXPORTS": 2,
+    "SRP-PKG-COHESION": 1,
+    "SRP-PKG-PREFIX-CLUSTER": 1
+  },
+  "product/friends-server": {
+    "SRP-PKG-PREFIX-CLUSTER": 1
+  },
+  "product/friends-shared": {
+    "SRP-PKG-COHESION": 1,
+    "SRP-PKG-PREFIX-CLUSTER": 1
+  },
+  "product/game-matchmaking-client": {
+    "SRP-MOD-EXPORTS": 1,
+    "SRP-PKG-PREFIX-CLUSTER": 1
+  },
+  "product/game-matchmaking-harness": {
+    "SRP-FN-BOOL-FLAG": 1,
+    "SRP-MOD-EXPORTS": 3,
+    "SRP-PKG-COHESION": 1,
+    "SRP-PKG-PREFIX-CLUSTER": 1
+  },
+  "product/game-matchmaking-shared": {
+    "SRP-MOD-EXPORTS": 2,
+    "SRP-PKG-COHESION": 1,
+    "SRP-PKG-PREFIX-CLUSTER": 1
+  },
+  "product/game-puzzle-catalogue-shared": {
+    "SRP-FN-BOOL-FLAG": 1,
+    "SRP-MOD-EXPORTS": 1,
+    "SRP-PKG-COHESION": 1
+  },
+  "product/game-puzzle-client": {
+    "SRP-MOD-EXPORTS": 1,
+    "SRP-PKG-COHESION": 1,
+    "SRP-PKG-PREFIX-CLUSTER": 1
+  },
+  "product/game-puzzle-harness": {
+    "SRP-MOD-EXPORTS": 3,
+    "SRP-PKG-COHESION": 1,
+    "SRP-PKG-PREFIX-CLUSTER": 1
+  },
+  "product/game-puzzle-shared": {
+    "SRP-FN-BOOL-FLAG": 1,
+    "SRP-MOD-EXPORTS": 4,
+    "SRP-PKG-COHESION": 1,
+    "SRP-PKG-PREFIX-CLUSTER": 1
+  },
+  "product/game-session-client": {
+    "SRP-MOD-EXPORTS": 2,
+    "SRP-PKG-COHESION": 1,
+    "SRP-PKG-PREFIX-CLUSTER": 1
+  },
+  "product/game-session-harness": {
+    "SRP-FN-BOOL-FLAG": 1,
+    "SRP-MOD-EXPORTS": 9,
+    "SRP-PKG-COHESION": 1,
+    "SRP-PKG-PREFIX-CLUSTER": 1
+  },
+  "product/game-session-shared": {
+    "SRP-FN-BOOL-FLAG": 1,
+    "SRP-MOD-EXPORTS": 3,
+    "SRP-PKG-PREFIX-CLUSTER": 1
+  },
+  "product/games-harness": {
+    "SRP-MOD-EXPORTS": 1
+  },
+  "product/app-harness": {
+    "SRP-FN-BOOL-FLAG": 1,
+    "SRP-MOD-EXPORTS": 5,
+    "SRP-MOD-IO-CAPS": 3,
+    "SRP-PKG-COHESION": 1,
+    "SRP-PKG-PREFIX-CLUSTER": 1
+  },
+  "product/hearts-client": {
+    "SRP-FN-BOOL-FLAG": 2,
+    "SRP-MOD-EXPORTS": 1
+  },
+  "product/hearts-harness": {
+    "SRP-MOD-EXPORTS": 2
+  },
+  "product/hearts-shared": {
+    "SRP-MOD-EXPORTS": 3
+  },
+  "product/infra-server": {
+    "SRP-MOD-EXPORTS": 4,
+    "SRP-MOD-IO-CAPS": 5,
+    "SRP-PKG-COHESION": 1,
+    "SRP-PKG-PREFIX-CLUSTER": 1
+  },
+  "product/infra-shared": {
+    "SRP-MOD-EXPORTS": 4,
+    "SRP-PKG-COHESION": 1,
+    "SRP-PKG-PREFIX-CLUSTER": 1
+  },
+  "product/light-cycles-client": {
+    "SRP-PKG-COHESION": 1
+  },
+  "product/light-cycles-harness": {
+    "SRP-MOD-EXPORTS": 3,
+    "SRP-PKG-COHESION": 1
+  },
+  "product/notifications-client": {
+    "SRP-FN-BOOL-FLAG": 1,
+    "SRP-PKG-PREFIX-CLUSTER": 1
+  },
+  "product/notifications-shared": {
+    "SRP-PKG-COHESION": 1,
+    "SRP-PKG-PREFIX-CLUSTER": 1
+  },
+  "product/numberlink-client": {
+    "SRP-PKG-COHESION": 1
+  },
+  "product/numberlink-harness": {
+    "SRP-FN-BOOL-FLAG": 1
+  },
+  "product/numberlink-shared": {
+    "SRP-PKG-PREFIX-CLUSTER": 1
+  },
+  "product/observability-server": {
+    "SRP-MOD-EXPORTS": 2,
+    "SRP-PKG-COHESION": 1,
+    "SRP-PKG-PREFIX-CLUSTER": 1
+  },
+  "product/observability-shared": {
+    "SRP-PKG-COHESION": 1
+  },
+  "product/observatory-actions-harness": {
+    "SRP-MOD-EXPORTS": 1
+  },
+  "product/observatory-client": {
+    "SRP-PKG-PREFIX-CLUSTER": 1
+  },
+  "product/observatory-server": {
+    "SRP-PKG-PREFIX-CLUSTER": 1
+  },
+  "product/observatory-shared": {
+    "SRP-MOD-EXPORTS": 2
+  },
+  "product/permissions-shared": {
+    "SRP-MOD-EXPORTS": 1,
+    "SRP-PKG-PREFIX-CLUSTER": 1
+  },
+  "product/pong-client": {
+    "SRP-PKG-COHESION": 1
+  },
+  "product/pong-harness": {
+    "SRP-PKG-COHESION": 1
+  },
+  "product/brand-shared": {
+    "SRP-PKG-COHESION": 1
+  },
+  "product/profile-client": {
+    "SRP-PKG-PREFIX-CLUSTER": 1
+  },
+  "product/profile-harness": {
+    "SRP-MOD-EXPORTS": 2,
+    "SRP-PKG-COHESION": 1
+  },
+  "product/profile-shared": {
+    "SRP-MOD-EXPORTS": 1,
+    "SRP-PKG-COHESION": 1,
+    "SRP-PKG-PREFIX-CLUSTER": 1
+  },
+  "product/quoridor-client": {
+    "SRP-FN-BOOL-FLAG": 1,
+    "SRP-PKG-COHESION": 1
+  },
+  "product/quoridor-shared": {
+    "SRP-MOD-EXPORTS": 1
+  },
+  "product/room-app-shared": {
+    "SRP-MOD-IO-CAPS": 1
+  },
+  "product/runtime-harness": {
+    "SRP-FN-BOOL-FLAG": 2,
+    "SRP-MOD-EXPORTS": 5,
+    "SRP-PKG-COHESION": 1,
+    "SRP-PKG-PREFIX-CLUSTER": 1
+  },
+  "product/runtime-server": {
+    "SRP-PKG-COHESION": 1,
+    "SRP-PKG-PREFIX-CLUSTER": 1
+  },
+  "product/secrets-server": {
+    "SRP-MOD-EXPORTS": 3,
+    "SRP-PKG-COHESION": 1
+  },
+  "product/secrets-shared": {
+    "SRP-MOD-IO-CAPS": 10,
+    "SRP-PKG-COHESION": 1
+  },
+  "product/sokoban-harness": {
+    "SRP-MOD-EXPORTS": 2,
+    "SRP-PKG-COHESION": 1
+  },
+  "product/sokoban-shared": {
+    "SRP-MOD-EXPORTS": 1,
+    "SRP-PKG-PREFIX-CLUSTER": 1
+  },
+  "product/spaces-client": {
+    "SRP-FN-BOOL-FLAG": 1,
+    "SRP-MOD-EXPORTS": 1,
+    "SRP-PKG-COHESION": 1,
+    "SRP-PKG-PREFIX-CLUSTER": 1
+  },
+  "product/spaces-harness": {
+    "SRP-FN-BOOL-FLAG": 1,
+    "SRP-MOD-EXPORTS": 3,
+    "SRP-PKG-COHESION": 1
+  },
+  "product/spaces-server": {
+    "SRP-PKG-PREFIX-CLUSTER": 1
+  },
+  "product/spaces-shared": {
+    "SRP-MOD-EXPORTS": 2,
+    "SRP-PKG-COHESION": 1,
+    "SRP-PKG-PREFIX-CLUSTER": 1
+  },
+  "product/sub-shared": {
+    "SRP-MOD-EXPORTS": 1,
+    "SRP-PKG-COHESION": 1
+  },
+  "product/synthetic-population-client": {
+    "SRP-MOD-EXPORTS": 1,
+    "SRP-PKG-PREFIX-CLUSTER": 1
+  },
+  "product/synthetic-population-harness": {
+    "SRP-FN-BOOL-FLAG": 2,
+    "SRP-MOD-EXPORTS": 1,
+    "SRP-PKG-PREFIX-CLUSTER": 1
+  },
+  "product/synthetic-population-server": {
+    "SRP-PKG-PREFIX-CLUSTER": 1
+  },
+  "product/synthetic-population-shared": {
+    "SRP-MOD-EXPORTS": 1,
+    "SRP-PKG-COHESION": 1
+  },
+  "product/tools-harness": {
+    "SRP-MOD-EXPORTS": 15,
+    "SRP-MOD-IO-CAPS": 22,
+    "SRP-PKG-COHESION": 1,
+    "SRP-PKG-NAME": 1,
+    "SRP-PKG-PREFIX-CLUSTER": 1
+  },
+  "product/word-tiles-client": {
+    "SRP-MOD-EXPORTS": 1
+  },
+  "product/word-tiles-harness": {
+    "SRP-MOD-EXPORTS": 1
+  },
+  "product/word-tiles-shared": {
+    "SRP-MOD-EXPORTS": 2
+  },
+  "platform/alloy-server": {
+    "SRP-MOD-IO-CAPS": 1
+  },
+  "platform/assert-shared": {
+    "SRP-FN-BOOL-FLAG": 1
+  },
+  "platform/async-shared": {
+    "SRP-PKG-COHESION": 1
+  },
+  "platform/auth-inhouse-server": {
+    "SRP-PKG-PREFIX-CLUSTER": 1
+  },
+  "platform/auth-inhouse-shared": {
+    "SRP-MOD-EXPORTS": 1,
+    "SRP-PKG-COHESION": 1
+  },
+  "platform/auth-harness": {
+    "SRP-MOD-EXPORTS": 2
+  },
+  "platform/billing-paddle-shared": {
+    "SRP-FN-BOOL-FLAG": 1,
+    "SRP-MOD-EXPORTS": 1
+  },
+  "platform/billing-shared": {
+    "SRP-PKG-COHESION": 1
+  },
+  "platform/billing-stripe-server": {
+    "SRP-FN-BOOL-FLAG": 1
+  },
+  "platform/billing-stripe-shared": {
+    "SRP-PKG-COHESION": 1
+  },
+  "platform/bun-test-solid-client": {
+    "SRP-MOD-IO-CAPS": 1,
+    "SRP-PKG-COHESION": 1
+  },
+  "platform/chess-board-core-shared": {
+    "SRP-FN-BOOL-FLAG": 3,
+    "SRP-MOD-EXPORTS": 2
+  },
+  "platform/chess-board-client": {
+    "SRP-PKG-COHESION": 1,
+    "SRP-PKG-PREFIX-CLUSTER": 1
+  },
+  "platform/chess-board-harness": {
+    "SRP-MOD-EXPORTS": 3,
+    "SRP-PKG-PREFIX-CLUSTER": 1
+  },
+  "platform/chess-board-shared": {
+    "SRP-FN-BOOL-FLAG": 2,
+    "SRP-PKG-COHESION": 1
+  },
+  "platform/chess-rules-shared": {
+    "SRP-MOD-EXPORTS": 1
+  },
+  "platform/collab-shared": {
+    "SRP-PKG-COHESION": 1
+  },
+  "platform/conformance-server": {
+    "SRP-MOD-IO-CAPS": 1
+  },
+  "platform/conformance-shared": {
+    "SRP-PKG-COHESION": 1
+  },
+  "platform/db-schema-harness": {
+    "SRP-MOD-EXPORTS": 1,
+    "SRP-PKG-COHESION": 1
+  },
+  "platform/dev-owner-server": {
+    "SRP-MOD-EXPORTS": 1,
+    "SRP-MOD-IO-CAPS": 8
+  },
+  "platform/device-shared": {
+    "SRP-PKG-COHESION": 1
+  },
+  "platform/feedback-client": {
+    "SRP-MOD-EXPORTS": 2
+  },
+  "platform/feedback-harness": {
+    "SRP-MOD-EXPORTS": 1
+  },
+  "platform/feedback-server": {
+    "SRP-PKG-COHESION": 1
+  },
+  "platform/feedback-shared": {
+    "SRP-MOD-EXPORTS": 1
+  },
+  "platform/game-board-ui-client": {
+    "SRP-PKG-COHESION": 1
+  },
+  "platform/game-ui-client": {
+    "SRP-MOD-EXPORTS": 1,
+    "SRP-PKG-COHESION": 1,
+    "SRP-PKG-PREFIX-CLUSTER": 1
+  },
+  "platform/gherkin-shared": {
+    "SRP-MOD-EXPORTS": 1,
+    "SRP-PKG-COHESION": 1
+  },
+  "platform/harness-console-client": {
+    "SRP-PKG-PREFIX-CLUSTER": 1
+  },
+  "platform/harness-shared": {
+    "SRP-FN-BOOL-FLAG": 1,
+    "SRP-PKG-COHESION": 1,
+    "SRP-PKG-PREFIX-CLUSTER": 1
+  },
+  "platform/keyword-shared": {
+    "SRP-MOD-EXPORTS": 1
+  },
+  "platform/matchmaking-harness": {
+    "SRP-MOD-EXPORTS": 2
+  },
+  "platform/object-store-s3-shared": {
+    "SRP-PKG-COHESION": 1
+  },
+  "platform/observability-cli-server": {
+    "SRP-MOD-IO-CAPS": 1
+  },
+  "platform/observability-cli-shared": {
+    "SRP-PKG-COHESION": 1
+  },
+  "platform/observability-client": {
+    "SRP-FN-BOOL-FLAG": 1,
+    "SRP-MOD-EXPORTS": 1,
+    "SRP-PKG-COHESION": 1
+  },
+  "platform/observability-server": {
+    "SRP-PKG-COHESION": 1
+  },
+  "platform/observability-shared": {
+    "SRP-MOD-EXPORTS": 3,
+    "SRP-PKG-COHESION": 1,
+    "SRP-PKG-PREFIX-CLUSTER": 1
+  },
+  "platform/observability-runtime-shared": {
+    "SRP-PKG-COHESION": 1
+  },
+  "platform/openslo-shared": {
+    "SRP-PKG-COHESION": 1
+  },
+  "platform/os-server": {
+    "SRP-PKG-COHESION": 1
+  },
+  "platform/os-shared": {
+    "SRP-PKG-COHESION": 1
+  },
+  "platform/outbox-shared": {
+    "SRP-PKG-COHESION": 1
+  },
+  "platform/quint-server": {
+    "SRP-MOD-IO-CAPS": 3,
+    "SRP-PKG-PREFIX-CLUSTER": 1
+  },
+  "platform/quint-shared": {
+    "SRP-MOD-IO-CAPS": 1,
+    "SRP-PKG-COHESION": 1
+  },
+  "platform/room-formal-harness": {
+    "SRP-MOD-EXPORTS": 1,
+    "SRP-MOD-IO-CAPS": 1,
+    "SRP-PKG-COHESION": 1
+  },
+  "platform/room-client": {
+    "SRP-PKG-COHESION": 1
+  },
+  "platform/room-harness": {
+    "SRP-FN-BOOL-FLAG": 1,
+    "SRP-MOD-EXPORTS": 3,
+    "SRP-PKG-COHESION": 1,
+    "SRP-PKG-PREFIX-CLUSTER": 1
+  },
+  "platform/room-server": {
+    "SRP-PKG-COHESION": 1
+  },
+  "platform/room-shared": {
+    "SRP-PKG-COHESION": 1
+  },
+  "platform/sounds-client": {
+    "SRP-MOD-EXPORTS": 1
+  },
+  "platform/space-ui-client": {
+    "SRP-PKG-COHESION": 1
+  },
+  "platform/sql-client-postgres-server": {
+    "SRP-PKG-COHESION": 1
+  },
+  "platform/sql-client-postgres-shared": {
+    "SRP-PKG-COHESION": 1
+  },
+  "platform/sql-client-harness": {
+    "SRP-MOD-EXPORTS": 1,
+    "SRP-PKG-COHESION": 1
+  },
+  "platform/sql-client-shared": {
+    "SRP-PKG-COHESION": 1
+  },
+  "platform/sql-client-sqlite-shared": {
+    "SRP-PKG-COHESION": 1
+  },
+  "platform/sql-client-sqlite-web-client": {
+    "SRP-PKG-COHESION": 1
+  },
+  "platform/sql-client-sqlite-web-shared": {
+    "SRP-MOD-EXPORTS": 1,
+    "SRP-PKG-COHESION": 1,
+    "SRP-PKG-PREFIX-CLUSTER": 1
+  },
+  "platform/sql-shared": {
+    "SRP-MOD-EXPORTS": 1,
+    "SRP-PKG-COHESION": 1
+  },
+  "platform/sync-engine-client": {
+    "SRP-PKG-PREFIX-CLUSTER": 1
+  },
+  "platform/sync-engine-harness": {
+    "SRP-MOD-EXPORTS": 8,
+    "SRP-MOD-IO-CAPS": 1,
+    "SRP-PKG-COHESION": 1,
+    "SRP-PKG-PREFIX-CLUSTER": 1
+  },
+  "platform/sync-engine-results-shared": {
+    "SRP-MOD-EXPORTS": 1,
+    "SRP-PKG-COHESION": 1,
+    "SRP-PKG-PREFIX-CLUSTER": 1
+  },
+  "platform/sync-engine-server": {
+    "SRP-MOD-EXPORTS": 1,
+    "SRP-PKG-COHESION": 1,
+    "SRP-PKG-PREFIX-CLUSTER": 1
+  },
+  "platform/sync-engine-shared": {
+    "SRP-MOD-EXPORTS": 2,
+    "SRP-PKG-COHESION": 1
+  },
+  "platform/sync-engine-snapshots-client": {
+    "SRP-FN-BOOL-FLAG": 1,
+    "SRP-MOD-EXPORTS": 2,
+    "SRP-PKG-COHESION": 1,
+    "SRP-PKG-PREFIX-CLUSTER": 1
+  },
+  "platform/turn-game-shared": {
+    "SRP-MOD-EXPORTS": 1
+  },
+  "platform/ui-devtools-client": {
+    "SRP-PKG-COHESION": 1,
+    "SRP-PKG-PREFIX-CLUSTER": 1
+  },
+  "platform/ui-devtools-shared": {
+    "SRP-FN-BOOL-FLAG": 2,
+    "SRP-MOD-EXPORTS": 2,
+    "SRP-PKG-COHESION": 1,
+    "SRP-PKG-PREFIX-CLUSTER": 1
+  },
+  "platform/ui-client": {
+    "SRP-FN-BOOL-FLAG": 2,
+    "SRP-MOD-EXPORTS": 5,
+    "SRP-PKG-COHESION": 1,
+    "SRP-PKG-PREFIX-CLUSTER": 1
+  },
+  "platform/ui-harness": {
+    "SRP-MOD-IO-CAPS": 2,
+    "SRP-PKG-COHESION": 1
+  },
+  "platform/ui-shared": {
+    "SRP-FN-BOOL-FLAG": 1,
+    "SRP-MOD-EXPORTS": 2,
+    "SRP-PKG-COHESION": 1,
+    "SRP-PKG-PREFIX-CLUSTER": 1
+  },
+  "platform/ui-testing-bun-webview-server": {
+    "SRP-MOD-IO-CAPS": 1,
+    "SRP-PKG-COHESION": 1,
+    "SRP-PKG-PREFIX-CLUSTER": 1
+  },
+  "platform/ui-testing-bun-webview-shared": {
+    "SRP-MOD-IO-CAPS": 2
+  },
+  "platform/ui-testing-shared": {
+    "SRP-PKG-COHESION": 1
+  },
+  "platform/vite-workspace-resolver-server": {
+    "SRP-PKG-COHESION": 1
+  }
+}

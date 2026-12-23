@@ -1,0 +1,4 @@
+{
+  "summary": "Links and top-level tabs played at full cue volume.",
+  "regressionTest": "platform/design-system-client/tests/design-system-provider.test.tsx"
+}

@@ -30,7 +30,7 @@ printf 'subjectAltName=IP:127.0.0.1\nextendedKeyUsage=serverAuth\n' > "$tls/ext"
 "$openssl" x509 -req -days 1 -in "$tls/csr" -CA "$tls/ca.pem" -CAkey "$tls/ca.key" \
   -CAcreateserial -extfile "$tls/ext" -out "$tls/cert"
 xcrun simctl keychain "$device" add-root-cert "$tls/ca.pem"
-bun "$GITHUB_WORKSPACE/pkgs/auth-inhouse-harness-ts/tests/ios-oauth-server.ts" "$scheme" "$tls/cert" "$tls/key" &
+bun "$GITHUB_WORKSPACE/platform/auth-inhouse-harness/tests/ios-oauth-server.ts" "$scheme" "$tls/cert" "$tls/key" &
 oauth_pid=$!
 trap 'kill "$oauth_pid" 2>/dev/null || true' EXIT
 curl --retry 5 --retry-connrefused -fsS --cacert "$tls/ca.pem" https://127.0.0.1:18443/api/health | jq -e '.status == "ok"'

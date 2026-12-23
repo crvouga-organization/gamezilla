@@ -1,0 +1,4 @@
+{
+  "summary": "The Storybook preset compiled Solid JSX before Lingui could bind Trans. Opening a game with the Unrated fact or a puzzle stage threw a ReferenceError.",
+  "regressionTest": "platform/ui-harness/tests/storybook-lingui-build.test.ts"
+}

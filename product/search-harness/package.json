@@ -1,0 +1,30 @@
+{
+  "name": "@product/search-harness",
+  "version": "0.0.0",
+  "private": true,
+  "exports": {
+    "./*": [
+      "./src/*.ts",
+      "./src/*.tsx",
+      "./src/*.d.ts"
+    ]
+  },
+  "scripts": {
+    "lint": "bun run ../../product/tools-harness/scripts/lint-package.ts",
+    "tc": "tsc --noEmit --incremental --tsBuildInfoFile .cache/tc.tsbuildinfo -p ./tsconfig.tc.json"
+  },
+  "dependencies": {
+    "@product/app-harness": "workspace:*",
+    "@product/search-client": "workspace:*",
+    "@product/search-shared": "workspace:*",
+    "@product/test-ids-shared": "workspace:*",
+    "@product/user-search-shared": "workspace:*",
+    "@platform/harness-shared": "workspace:*"
+  },
+  "devDependencies": {
+    "@typescript/native": "catalog:",
+    "typescript": "catalog:"
+  },
+  "category": "harness",
+  "language": "typescript"
+}

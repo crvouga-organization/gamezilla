@@ -1,0 +1,13 @@
+{
+  "$schema": "https://v2-11-3.turborepo.dev/schema.json",
+  "extends": ["//"],
+  "tasks": {
+    "src": {
+      "dependsOn": [
+        "@platform/chess-board-core-shared#src",
+        "@platform/chess-rules-shared#src",
+        "@platform/ui-shared#src"
+      ]
+    }
+  }
+}

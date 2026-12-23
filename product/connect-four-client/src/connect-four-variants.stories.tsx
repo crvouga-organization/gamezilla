@@ -1,0 +1,222 @@
+import {
+  connectFourEndingReason,
+  decodeConnectFour,
+  encodeConnectFour,
+  playStep,
+} from '@product/connect-four-shared/connect-four';
+import { connectFourRules } from '@product/connect-four-shared/connect-four-rules';
+import {
+  parseRulesAction,
+  stepDisplayLabel,
+} from '@product/connect-four-shared/connect-four-steps';
+import { renderCompanionReview } from '@product/game-session-client/companion-review-story.example';
+import {
+  BOARD_CONTROLS_EXCLUDE,
+  boardArgs,
+  type GameTableStory,
+  renderGameTable,
+} from '@product/game-session-client/game-frame-table.example';
+import { TWO_PLAYER_SIDES } from '@platform/turn-game-shared/game-rules';
+import { createSignal, merge } from 'solid-js';
+import { expect, userEvent, within } from 'storybook/test';
+import type { Meta, StoryObj } from 'storybook-solidjs-vite';
+import { PARITY_SETUP } from './connect-four-challenges';
+import {
+  ConnectFourAnalysisBoard,
+  ConnectFourGameBoard,
+} from './connect-four-frame';
+import { connectFourPresentation } from './connect-four-presentation';
+import { ConnectFourRematch } from './connect-four-rematch';
+import { connectFourCompanion } from './connect-four-review';
+
+const variantRender: NonNullable<
+  Meta<typeof ConnectFourGameBoard>['render']
+> = (args, context) => {
+  const [game, setGame] = createSignal(decodeConnectFour(args.position));
+  const board = merge(boardArgs(''), args, {
+    get position() {
+      return encodeConnectFour(game());
+    },
+    get interactive() {
+      return game().result === 0;
+    },
+    onAction: (action: string) => {
+      const current = game();
+      const step = parseRulesAction(action, current.config);
+      if (!step) return;
+      const next = playStep(current, step);
+      if (next) setGame(next);
+    },
+  });
+  const table = {
+    get turn() {
+      return game().turn === 1 ? 'white' : 'black';
+    },
+    get viewer() {
+      const { result, turn } = game();
+      const mover = result === 0 ? turn : turn === 1 ? 2 : 1;
+      return mover === 1 ? 'white' : 'black';
+    },
+    get moves() {
+      return game().steps.map(stepDisplayLabel);
+    },
+    get ending(): GameTableStory['ending'] {
+      const current = game();
+      const reason = connectFourEndingReason(current);
+      if (!reason) return undefined;
+      return {
+        winner:
+          current.result === 3
+            ? 'draw'
+            : current.result === 1
+              ? 'white'
+              : 'black',
+        reason,
+      };
+    },
+  };
+  return renderGameTable(
+    { gameId: 'connect-four', presentation: connectFourPresentation },
+    TWO_PLAYER_SIDES,
+    board,
+    { parameters: { ...context.parameters, table } }
+  );
+};
+
+const meta = {
+  id: 'screens-games-connect-four-variants',
+  title: 'Screens/Space/Boards/Connect Four/Variants',
+  component: ConnectFourGameBoard,
+  tags: ['autodocs'],
+  render: variantRender,
+  parameters: {
+    appRouter: true,
+    controls: { exclude: [...BOARD_CONTROLS_EXCLUDE] },
+    table: { turn: 'white' } satisfies GameTableStory,
+  },
+  args: boardArgs('c4:2:p71:', { interactive: true }),
+} satisfies Meta<typeof ConnectFourGameBoard>;
+
+export default meta;
+type Story = StoryObj<typeof meta>;
+
+/** Pop Out: switch to Pop bottom and eject your own bottom disc to connect four. */
+export const PopOutWin: Story = {
+  args: { position: 'c4:2:p71:2,0,0,1,1,4,3,3,3,5,2,6' },
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const popToggle = await canvas.findByTestId('game-session-board-pop');
+    await userEvent.click(popToggle);
+    await userEvent.click(canvas.getByTestId('game-session-board-column-4'));
+    for (const cell of [7, 8, 9, 10]) {
+      await expect(
+        canvas.getByTestId(`game-session-board-cell-${cell}`)
+      ).toHaveAttribute('data-winning', 'true');
+    }
+  },
+};
+
+/** Wide 8×7 board with extra tactical space across 8 columns. */
+export const WideBoard8x7: Story = {
+  args: { position: 'c4:2:c81:3,4,4,3,5,2,6,5' },
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await expect(
+      await canvas.findByTestId('game-session-board-column-8')
+    ).toBeVisible();
+  },
+};
+
+/** Connect 5 on a 9×7 board: four discs do not win; the fifth finishes the line. */
+export const ConnectFive9x7: Story = {
+  args: { position: 'c4:2:c91:2,0,3,0,4,0,5,0' },
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await userEvent.click(
+      await canvas.findByTestId('game-session-board-column-7')
+    );
+    for (const cell of [2, 3, 4, 5, 6]) {
+      await expect(
+        canvas.getByTestId(`game-session-board-cell-${cell}`)
+      ).toHaveAttribute('data-winning', 'true');
+    }
+  },
+};
+
+/** Best of 3 match series: Red leads 1–0 entering Round 2 with Yellow moving first. */
+export const BestOfThreeSeries: Story = {
+  args: { position: 'c4:2:c72:0,1,0,1,0,1,0' },
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await expect(await canvas.findByTestId('game-session-board')).toBeVisible();
+  },
+};
+
+/** Free play from the same positions as the interaction checks. */
+export const PopOutPractice: Story = { args: { ...PopOutWin.args } };
+export const FivePractice: Story = { args: { ...ConnectFive9x7.args } };
+export const SeriesPractice: Story = {
+  args: { position: 'c4:2:c72:0,1,0,1,0,1' },
+};
+
+export const RetryPop: Story = {
+  parameters: { liveAudio: true },
+  render: () => (
+    <ConnectFourRematch
+      position="c4:2:p71:2,0,0,1,1,4,3,3,3,5,2,6"
+      onExit={() => undefined}
+    />
+  ),
+};
+
+export const ParityPractice: Story = {
+  parameters: { liveAudio: true },
+  render: () => (
+    <ConnectFourRematch
+      position={'c4:1:' + PARITY_SETUP}
+      onExit={() => undefined}
+    />
+  ),
+};
+
+const POP_OUT_GAME = 'c4:2:p71:2,0,0,1,1,4,3,3,3,5,2,6';
+
+/** Trying other moves in a finished Pop Out game: the practice board asks whether to drop a disc or pop one. */
+export const AnalyzePopOut: Story = {
+  render: () =>
+    renderCompanionReview(
+      {
+        companion: connectFourCompanion,
+        moves: connectFourRules.moves(POP_OUT_GAME, '', []),
+        board: (shown) => (
+          <ConnectFourAnalysisBoard
+            position={shown.position}
+            suggested={shown.suggested}
+            lastAction={shown.lastAction}
+            orientation="white"
+            interactive
+            sound={false}
+            syncKey={0}
+            onAction={() => undefined}
+            testId="companion-analysis-board"
+            setup={null}
+            hand={null}
+            committed={[]}
+            commitment={null}
+            replay
+          />
+        ),
+      },
+      { ply: 12, report: false }
+    ),
+  play: async ({ canvasElement }) => {
+    const page = within(canvasElement.ownerDocument.body);
+    const pop = await page.findByTestId('companion-pop');
+    await userEvent.click(pop);
+    await expect(pop).toHaveAttribute('aria-pressed', 'true');
+    await expect(page.getByTestId('companion-analysis-board')).toHaveAttribute(
+      'data-pop-mode',
+      'true'
+    );
+  },
+};

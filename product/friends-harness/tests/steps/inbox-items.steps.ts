@@ -1,0 +1,77 @@
+import { expect } from 'bun:test';
+import {
+  archiveInboxItem,
+  chooseInboxList,
+  inboxItemState,
+  markInboxRead,
+  openInboxItem,
+} from '@product/friends-harness/inbox-items';
+import { Given, Then, When } from '@product/app-harness/define';
+import type { Actor } from '@product/app-harness/parameter-types';
+import { rememberedUsername } from '@product/profile-harness/remembered-username';
+
+const SECOND_MS = 1_000;
+
+When(
+  '{actor} opens the friend request from {actor}',
+  async (w, actor: Actor, from: Actor) => {
+    await w.s.apply(openInboxItem, actor, rememberedUsername(w, from));
+  }
+);
+
+When('{actor} marks the inbox read', async (w, actor: Actor) => {
+  await w.s.apply(markInboxRead, actor);
+});
+
+When(
+  '{actor} archives the friend request from {actor}',
+  async (w, actor: Actor, from: Actor) => {
+    await w.s.apply(archiveInboxItem, actor, rememberedUsername(w, from));
+  }
+);
+
+Given(
+  '{actor} has archived the friend request from {actor}',
+  async (w, actor: Actor, from: Actor) => {
+    await w.s.apply(archiveInboxItem, actor, rememberedUsername(w, from));
+  }
+);
+
+When('{actor} looks at the waiting inbox', async (w, actor: Actor) => {
+  await w.s.apply(chooseInboxList, actor, 'waiting');
+});
+
+Then(
+  "{actor}'s inbox shows the friend request from {actor} as marked opened",
+  async (w, actor: Actor, from: Actor) => {
+    const username = rememberedUsername(w, from);
+    await w.s.until((harness) => inboxItemState(harness, actor, username), {
+      pred: (state) => state === 'opened',
+      maxMs: 15 * SECOND_MS,
+    });
+  }
+);
+
+Then(
+  "{actor}'s inbox shows the friend request from {actor} as still waiting",
+  async (w, actor: Actor, from: Actor) => {
+    const username = rememberedUsername(w, from);
+    await w.s.until((harness) => inboxItemState(harness, actor, username), {
+      pred: (state) => state === 'waiting',
+      maxMs: 15 * SECOND_MS,
+    });
+  }
+);
+
+Then(
+  "{actor}'s archived inbox shows the friend request from {actor}",
+  async (w, actor: Actor, from: Actor) => {
+    await w.s.apply(chooseInboxList, actor, 'archived');
+    const username = rememberedUsername(w, from);
+    await w.s.until((harness) => inboxItemState(harness, actor, username), {
+      pred: (state) => state !== null,
+      maxMs: 15 * SECOND_MS,
+    });
+    expect(await w.s.read(inboxItemState, actor, username)).not.toBeNull();
+  }
+);

@@ -1,0 +1,273 @@
+import { useMyId } from '@product/auth-client/use-current-user';
+import type { MultiplayerGame } from '@product/game-matchmaking-shared/game-state';
+import {
+  isFinished,
+  MULTIPLAYER_GAME_COLUMNS,
+} from '@product/game-matchmaking-shared/game-state';
+import { computerPlays } from '@product/game-matchmaking-shared/match-turn-limit';
+import { multiplayerSideOf } from '@product/game-matchmaking-shared/multiplayer-roster';
+import { PERMISSION } from '@product/permissions-shared/permission-catalog';
+import { useSpaceRoomSessionId } from '@product/spaces-client/space-room-context';
+import { useShownInMode } from '@product/spaces-client/use-mode-visit';
+import { useSpaceCan } from '@product/spaces-client/use-space-can';
+import sql, { idents } from '@platform/sql-shared/sql';
+import { createQuery } from '@platform/sync-engine-client/create-query';
+import { useSyncEngineInstance } from '@platform/sync-engine-client/sync-engine-context';
+import { useTurnGames } from '@platform/turn-game-client/turn-games-context';
+import { type Accessor, createEffect, createMemo } from 'solid-js';
+import {
+  awaitsMatchRoom,
+  matchingMultiplayerRoomGame,
+  withRoom,
+} from './multiplayer-room-game';
+import {
+  applyOptimisticGame,
+  applyOptimisticSearch,
+  isOptimisticGameSettled,
+  isOptimisticSearchSettled,
+  type OptimisticMatchmaking,
+} from './optimistic-matchmaking';
+import { useMatchRoom } from './use-match-room';
+import { useMatchedGameToday } from './use-matched-game-today';
+
+export type MultiplayerSearchRow = {
+  readonly search_id: string;
+  readonly match_id?: string | null;
+  readonly standing: string;
+  readonly time_control: string | null;
+  readonly stakes?: string | null;
+  readonly joined_at_ms: number | null;
+};
+
+export type MultiplayerRatingRow = {
+  readonly speed: string;
+  readonly rating: number;
+  readonly games: number;
+  readonly casual_games?: number | null;
+};
+
+const GAME_COLUMNS = idents(
+  MULTIPLAYER_GAME_COLUMNS.map((column) => `g.${column}`)
+);
+
+export function useMultiplayerScopeQueries(
+  myId: Accessor<string>,
+  spaceId: Accessor<string | null | undefined>
+) {
+  const spaces = createQuery(
+    () =>
+      sql<{
+        host_member_id: string;
+      }>`SELECT host_member_id FROM spaces WHERE id = ${spaceId() ?? ''} AND deleted_at IS NULL AND (stopped_at IS NULL AND ended_at IS NULL)`
+  );
+  const games = createQuery(
+    () => sql<MultiplayerGame>`SELECT ${GAME_COLUMNS} FROM chess_multiplayer_games AS g
+    JOIN chess_multiplayer_players AS p ON p.game_id = g.id
+    JOIN spaces AS s ON s.host_member_id = p.owner_id
+    WHERE s.id = ${spaceId() ?? ''} AND s.deleted_at IS NULL AND (s.stopped_at IS NULL AND s.ended_at IS NULL)
+      AND p.deleted_at IS NULL AND g.deleted_at IS NULL`
+  );
+  const searches = createQuery(
+    () => sql<MultiplayerSearchRow>`
+    SELECT c.search_id, c.match_id, c.standing, c.time_control, c.stakes, c.joined_at_ms
+    FROM chess_opponent_searches AS c
+    JOIN spaces AS s ON s.host_member_id = c.owner_id
+    WHERE s.id = ${spaceId() ?? ''} AND s.deleted_at IS NULL AND (s.stopped_at IS NULL AND s.ended_at IS NULL)
+      AND c.deleted_at IS NULL`
+  );
+  const ratings = createQuery(
+    () => sql<MultiplayerRatingRow>`SELECT speed, rating, games, casual_games FROM chess_multiplayer_ratings
+    WHERE owner_id = ${myId()} AND deleted_at IS NULL`
+  );
+  return { spaces, games, searches, ratings };
+}
+
+export function useMultiplayerSpaceWarming() {
+  const myId = useMyId();
+  const spaceId = useSpaceRoomSessionId();
+  const sync = useSyncEngineInstance();
+  const canWatch = useSpaceCan(
+    () => spaceId() ?? '',
+    PERMISSION.gameMultiplayerWatch
+  );
+  const scope = useMultiplayerScopeQueries(myId, spaceId);
+  useMatchedGameToday();
+  createEffect(
+    () => (canWatch() ? spaceId() : null),
+    (id) => {
+      if (!id) return;
+      const held = sync.subscribeQueries([
+        { name: 'chessMultiplayerSpace', params: { spaceId: id } },
+      ]);
+      return () => held.unsubscribe();
+    }
+  );
+  return () => scope.spaces.rows()[0]?.host_member_id === myId();
+}
+
+function useSpaceSubscription(
+  spaceId: Accessor<string | null | undefined>,
+  sync: ReturnType<typeof useSyncEngineInstance>
+): void {
+  createEffect(spaceId, (id) => {
+    if (!id) return;
+    const held = sync.subscribeQueries([
+      { name: 'chessMultiplayerSpace', params: { spaceId: id } },
+    ]);
+    void sync.refreshQueries();
+    return () => held.unsubscribe();
+  });
+}
+
+function useOwnGame(
+  games: ReturnType<typeof useMultiplayerScopeQueries>['games'],
+  gameId: () => string
+): () => MultiplayerGame | null {
+  const rules = useTurnGames();
+  return () =>
+    games
+      .rows()
+      .find(
+        (row) =>
+          rules.games
+            .find((game) => game.rules.id === gameId())
+            ?.rules.recognizes(row.fen) === true
+      ) ?? null;
+}
+
+function useOptimisticReconcile(
+  rawSearch: Accessor<MultiplayerSearchRow | null>,
+  rawGame: Accessor<MultiplayerGame | null>,
+  optimistic: OptimisticMatchmaking | undefined
+): void {
+  if (optimistic === undefined) return;
+  createEffect(
+    () => {
+      const current = optimistic.search();
+      return isOptimisticSearchSettled(rawSearch(), rawGame(), current)
+        ? (current?.token ?? null)
+        : null;
+    },
+    (token) => {
+      if (token !== null) optimistic.settleSearch(token);
+    }
+  );
+  createEffect(
+    () => isOptimisticGameSettled(rawGame(), optimistic.game()),
+    (settled) => {
+      if (settled) optimistic.settleGame();
+    }
+  );
+}
+
+export function useShownMultiplayerGame(
+  current: Accessor<MultiplayerGame | null>,
+  following: (game: MultiplayerGame) => boolean
+): Accessor<MultiplayerGame | null> {
+  return useShownInMode(
+    current,
+    (game) => game.id,
+    (game) => game.outcome !== 'ongoing',
+    (game) => isFinished(game.outcome) && following(game)
+  );
+}
+
+export function useUnmatchedSearch(
+  search: Accessor<MultiplayerSearchRow | null>,
+  game: Accessor<MultiplayerGame | null>,
+  optimistic?: OptimisticMatchmaking
+): Accessor<MultiplayerSearchRow | null> {
+  const matched = createMemo<string | undefined>((previous) => {
+    const row = search();
+    if (row && game()?.outcome === 'ongoing') return row.search_id;
+    return previous;
+  });
+  return () => {
+    const consumed = matched();
+    const row = applyOptimisticSearch(
+      search(),
+      game(),
+      optimistic?.search() ?? null
+    );
+    return row?.standing === 'waiting' && row.search_id === consumed
+      ? null
+      : row;
+  };
+}
+
+function useStoredMatch(
+  games: ReturnType<typeof useMultiplayerScopeQueries>['games'],
+  gameId: () => string
+) {
+  const rules = useTurnGames();
+  const ownGame = useOwnGame(games, gameId);
+  const roomGame = useMatchRoom(() => ownGame()?.id);
+  const awaitingRoom = () =>
+    awaitsMatchRoom(ownGame(), roomGame.opening(), rules);
+  const rawGame = () => {
+    const row = ownGame();
+    return row === null || awaitingRoom()
+      ? null
+      : withRoom(row, roomGame.game());
+  };
+  return { ownGame, roomGame, awaitingRoom, rawGame };
+}
+
+export function useMultiplayerData(
+  gameId: () => string,
+  optimistic?: OptimisticMatchmaking
+) {
+  const myId = useMyId();
+  const spaceId = useSpaceRoomSessionId();
+  const sync = useSyncEngineInstance();
+  const scope = useMultiplayerScopeQueries(myId, spaceId);
+  const { searches, ratings, spaces, games } = scope;
+  const seeksForSpace = useSpaceCan(
+    () => spaceId() ?? '',
+    PERMISSION.matchmakingSeekForSpace
+  );
+  useSpaceSubscription(spaceId, sync);
+  const match = useStoredMatch(games, gameId);
+  const { ownGame, roomGame, awaitingRoom, rawGame } = match;
+  const heldGame = () => {
+    const current = rawGame();
+    return current?.outcome === 'ongoing' && computerPlays(current, myId())
+      ? null
+      : current;
+  };
+  const rawSearch = () => searches.rows()[0] ?? null;
+  useOptimisticReconcile(rawSearch, rawGame, optimistic);
+  const current = () =>
+    applyOptimisticGame(rawGame(), optimistic?.game() ?? null);
+  const game = useShownMultiplayerGame(
+    current,
+    (match) => !seeksForSpace() && multiplayerSideOf(match, myId()) === null
+  );
+  const search = useUnmatchedSearch(rawSearch, heldGame, optimistic);
+  return {
+    gameId,
+    myId,
+    spaceId,
+    seeksForSpace,
+    game,
+    current,
+    rawGame,
+    stored: ownGame,
+    room: roomGame.room,
+    presence: roomGame.presence,
+    execution: () =>
+      matchingMultiplayerRoomGame(ownGame(), roomGame.game())?.execution,
+    search,
+    rawSearch,
+    ratings: ratings.rows,
+    participant: () => {
+      const current = game();
+      return current !== null && multiplayerSideOf(current, myId()) !== null;
+    },
+    scopeLoading: () => spaces.isLoading() || games.isLoading(),
+    loading: () =>
+      searches.isLoading() || ratings.isLoading() || awaitingRoom(),
+  };
+}
+
+export type MultiplayerData = ReturnType<typeof useMultiplayerData>;

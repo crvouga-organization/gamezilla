@@ -1,0 +1,17 @@
+{
+  "$schema": "https://v2-11-3.turborepo.dev/schema.json",
+  "extends": ["//"],
+  "tasks": {
+    "src": {
+      "dependsOn": [
+        "@product/synthetic-population-shared#src",
+        "@product/test-ids-shared#src",
+        "@platform/assert-shared#src",
+        "@platform/clock-shared#src",
+        "@platform/turn-game-shared#src",
+        "@platform/ui-testing-shared#src",
+        "@platform/uuid-shared#src"
+      ]
+    }
+  }
+}

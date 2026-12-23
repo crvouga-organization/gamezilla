@@ -1,0 +1,17 @@
+{
+  "$schema": "https://v2-11-3.turborepo.dev/schema.json",
+  "extends": ["//"],
+  "tasks": {
+    "src": {
+      "dependsOn": [
+        "@platform/auth-inhouse-shared#src",
+        "@platform/auth-client#src",
+        "@platform/auth-shared#src",
+        "@platform/browser-client#src",
+        "@platform/browser-shared#src",
+        "@platform/clock-shared#src",
+        "@platform/http-client-shared#src"
+      ]
+    }
+  }
+}

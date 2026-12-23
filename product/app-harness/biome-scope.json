@@ -1,0 +1,73 @@
+{
+  "plugin:./product/tools-harness/biome-plugins/text-use-label.grit": [
+    "!**/product/app-harness/src/**"
+  ],
+  "plugin:./product/tools-harness/biome-plugins/text-must-be-trans.grit": [
+    "!**/product/app-harness/src/**"
+  ],
+  "plugin:./product/tools-harness/biome-plugins/text-must-be-trans-children.grit": [
+    "!**/product/app-harness/src/**"
+  ],
+  "plugin:./product/tools-harness/biome-plugins/lingui-no-trans-inside-trans.grit": [
+    "!**/product/app-harness/src/**"
+  ],
+  "plugin:./product/tools-harness/biome-plugins/lingui-no-single-variables-to-translate.grit": [
+    "!**/product/app-harness/src/**"
+  ],
+  "plugin:./product/tools-harness/biome-plugins/no-mutation-nondeterminism.grit": [
+    "!**/product/app-harness/src/**"
+  ],
+  "plugin:./product/tools-harness/biome-plugins/no-sync-engine-framework-leak.grit": [
+    "!**/product/app-harness/src/**"
+  ],
+  "plugin:./product/tools-harness/biome-plugins/no-di-container.grit": [
+    "!**/product/app-harness/src/**"
+  ],
+  "plugin:./product/tools-harness/biome-plugins/no-heavy-client-imports.grit": [
+    "!**/product/app-harness/src/**"
+  ],
+  "plugin:./product/tools-harness/biome-plugins/no-zod-in-pkgs.grit": [
+    "!**/product/app-harness/src/**"
+  ],
+  "plugin:./product/tools-harness/biome-plugins/no-bare-fs.grit": [
+    "!**/product/app-harness/src/**"
+  ],
+  "plugin:./product/tools-harness/biome-plugins/no-wall-io-defaults.grit": [
+    "!**/product/app-harness/src/**"
+  ],
+  "plugin:./product/tools-harness/biome-plugins/no-inline-style-prop.grit": [
+    "!**/product/app-harness/src/**"
+  ],
+  "plugin:./product/tools-harness/biome-plugins/no-dst-raw-selectors.grit": [
+    "**/product/app-harness/src/**/*.{ts,tsx}"
+  ],
+  "plugin:./product/tools-harness/biome-plugins/no-dst-raw-driver-imports.grit": [
+    "**/product/app-harness/**/*.steps.{ts,tsx}"
+  ],
+  "plugin:./product/tools-harness/biome-plugins/no-world-objects.grit": [
+    "!**/product/app-harness/**"
+  ],
+  "plugin:./product/tools-harness/biome-plugins/no-raw-create-table.grit": [
+    "!**/product/app-harness/src/**"
+  ],
+  "plugin:./product/tools-harness/biome-plugins/import-billing-vendor.grit": [
+    "!**/product/app-harness/src/**"
+  ],
+  "plugin:./product/tools-harness/biome-plugins/no-access-state-vocabulary.grit": [
+    "!**/product/app-harness/**"
+  ],
+  "plugin:./product/tools-harness/biome-plugins/import-auth-vendor.grit": [
+    "!**/product/app-harness/src/**"
+  ],
+  "plugin:./product/tools-harness/biome-plugins/import-product-no-harness.grit": [
+    "!**/product/app-harness/src/**",
+    "!**/product/app-harness/scripts/**"
+  ],
+  "plugin:./product/tools-harness/biome-plugins/observability-boundary-imports.grit": [
+    "!**/product/app-harness/src/test-failure-spans.ts",
+    "!**/product/app-harness/src/preload.ts"
+  ],
+  "plugin:./product/tools-harness/biome-plugins/observability-no-node-runtime.grit": [
+    "!**/product/app-harness/src/preload.ts"
+  ]
+}

@@ -1,0 +1,141 @@
+// @io-wall-ok filesystem
+import { existsSync, readdirSync, readFileSync } from 'node:fs';
+import { join } from 'node:path';
+import type {
+  FeatureProse,
+  Glossary,
+  QuintSpecNames,
+} from '@platform/gherkin-shared/glossary';
+import {
+  checkLanguage,
+  featureProse,
+  parseGlossary,
+} from '@platform/gherkin-shared/glossary';
+import { quintNames } from '@platform/quint-shared/names';
+import { alloyNames } from './spec-alloy-names';
+import { REPO_ROOT, SPECS_DIR } from './spec-constants';
+
+export const GLOSSARY_FILE = 'ubiquitous-language.yml';
+export const KERNEL_GLOSSARY = `${SPECS_DIR}/${GLOSSARY_FILE}`;
+
+function readGlossary(
+  uri: string,
+  domain: string | null,
+  problems: string[]
+): Glossary {
+  const path = join(REPO_ROOT, uri);
+  if (!existsSync(path)) {
+    problems.push(
+      `${uri}: missing — every bounded context declares its ubiquitous language (product/tools-harness/scripts/spec-glossary.ts)`
+    );
+    return { uri, domain, context: '', purpose: '', terms: [] };
+  }
+  let data: unknown;
+  try {
+    data = Bun.YAML.parse(readFileSync(path, 'utf8'));
+  } catch (cause) {
+    problems.push(
+      `${uri}: not YAML: ${cause instanceof Error ? cause.message : String(cause)}`
+    );
+    return { uri, domain, context: '', purpose: '', terms: [] };
+  }
+  const parsed = parseGlossary(data, uri, domain);
+  problems.push(...parsed.problems);
+  return parsed.glossary;
+}
+
+function domains(): readonly string[] {
+  const root = join(REPO_ROOT, SPECS_DIR);
+  if (!existsSync(root)) return [];
+  return readdirSync(root, { withFileTypes: true })
+    .filter((entry) => entry.isDirectory())
+    .map((entry) => entry.name)
+    .sort();
+}
+
+function filesOf(domain: string, suffix: string): readonly string[] {
+  return readdirSync(join(REPO_ROOT, SPECS_DIR, domain))
+    .filter((name) => name.endsWith(suffix))
+    .sort()
+    .map((name) => `${SPECS_DIR}/${domain}/${name}`);
+}
+
+export function languageProblems(
+  campaignDomains: ReadonlySet<string> = new Set()
+): readonly string[] {
+  const problems: string[] = [];
+  const kernel = readGlossary(KERNEL_GLOSSARY, null, problems);
+  const glossaries = new Map<string, Glossary>();
+  const features: FeatureProse[] = [];
+  const quint: QuintSpecNames[] = [];
+  for (const domain of domains()) {
+    glossaries.set(
+      domain,
+      readGlossary(`${SPECS_DIR}/${domain}/${GLOSSARY_FILE}`, domain, problems)
+    );
+    for (const uri of filesOf(domain, '.feature')) {
+      features.push({
+        uri,
+        domain,
+        lines: featureProse(readFileSync(join(REPO_ROOT, uri), 'utf8')),
+      });
+    }
+    for (const uri of filesOf(domain, '.qnt')) {
+      if (campaignDomains.has(domain)) continue;
+      quint.push({
+        uri,
+        domain,
+        ...quintNames(readFileSync(join(REPO_ROOT, uri), 'utf8')),
+      });
+    }
+    for (const uri of filesOf(domain, '.als')) {
+      quint.push({
+        uri,
+        domain,
+        module: null,
+        imports: [],
+        declarations: alloyNames(readFileSync(join(REPO_ROOT, uri), 'utf8')),
+      });
+    }
+  }
+  return [
+    ...problems,
+    ...checkLanguage({ kernel, glossaries, features, quint }),
+  ];
+}
+
+export function maintenanceVocabulary(): ReadonlyMap<
+  string,
+  readonly string[]
+> {
+  const out = new Map<string, readonly string[]>();
+  for (const domain of domains()) {
+    const glossary = readGlossary(
+      `${SPECS_DIR}/${domain}/${GLOSSARY_FILE}`,
+      domain,
+      []
+    );
+    if (glossary.profile !== 'maintenance') continue;
+    out.set(
+      domain,
+      glossary.terms.flatMap((term) => [term.term, ...term.forms])
+    );
+  }
+  return out;
+}
+
+export function productVocabulary(): ReadonlyMap<string, readonly string[]> {
+  return new Map(
+    domains().map((domain) => {
+      const glossary = readGlossary(
+        `${SPECS_DIR}/${domain}/${GLOSSARY_FILE}`,
+        domain,
+        []
+      );
+      return [
+        domain,
+        glossary.terms.flatMap((term) => [term.term, ...term.forms]),
+      ] as const;
+    })
+  );
+}

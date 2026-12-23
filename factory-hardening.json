@@ -5,28 +5,28 @@
   "productionReady": false,
   "commands": {
     "setup": "bun install --frozen-lockfile",
-    "focus": "mise run check -- @libs/game-simulation-shared-ts",
+    "focus": "mise run check -- @product/game-simulation-shared",
     "contracts": "mise run ci-contracts",
-    "coverage": "bun libs/tools-harness-ts/scripts/verify-coverage.ts --critical",
+    "coverage": "bun product/tools-harness/scripts/verify-coverage.ts --critical",
     "pr": "mise run verify-pr",
     "release": "mise run verify",
-    "policy": "bun libs/infra-server-ts/scripts/verify-repository-policy.ts",
-    "impact": "bun libs/tools-harness-ts/scripts/verify-pr-preflight.ts --impact libs/auth-shared-ts/src/sign-in-pending-parse.ts",
-    "metrics": "bun libs/harness-ts/scripts/factory-metrics.ts",
-    "uiEvidence": "bun libs/harness-ts/scripts/factory-ui-evidence.ts candidate.json run.json jobs.json",
-    "authorization": "bun libs/permissions-shared-ts/tests/scripted-mutants.ts",
-    "gameContracts": "cd libs/games-harness-ts && bun run test:contract:0",
-    "nativeRestore": "bun run pkgs/db-schema-postgres-server-ts/tests/native-postgres-drill.ts",
-    "sqlContracts": "bash pkgs/sql-client-contract-harness-ts/verify-postgres.sh",
-    "coverageInventory": "bun libs/harness-ts/scripts/factory-coverage-inventory.ts accepted-coverage.json",
-    "mergeEvidence": "bun libs/harness-ts/scripts/factory-merge-evidence.ts target.json evidence.json accepted-coverage.json",
-    "uiCatalog": "bun run generate:runtime && bun run storybook:build && bun pkgs/ui-root-harness-ts/scripts/storybook-coverage.ts",
-    "uiSweep": "bun pkgs/ui-quality-harness-ts/scripts/run.ts --scope all",
-    "chessMutations": "bun libs/chess-rules-shared-ts/tests/scripted-mutants.ts",
-    "puzzleMutations": "bun libs/game-puzzle-shared-ts/tests/scripted-mutants.ts",
-    "swiftClock": "cd pkgs/clock-shared-swift && bun run tc && bun run test",
-    "verifyApi": "bun run --filter @apps/product-api-ts verify:api",
-    "runtimeScenarios": "cd libs/runtime-harness-ts && bun run test:spec"
+    "policy": "bun product/infra-server/scripts/verify-repository-policy.ts",
+    "impact": "bun product/tools-harness/scripts/verify-pr-preflight.ts --impact product/auth-shared/src/sign-in-pending-parse.ts",
+    "metrics": "bun product/app-harness/scripts/factory-metrics.ts",
+    "uiEvidence": "bun product/app-harness/scripts/factory-ui-evidence.ts candidate.json run.json jobs.json",
+    "authorization": "bun product/permissions-shared/tests/scripted-mutants.ts",
+    "gameContracts": "cd product/games-harness && bun run test:contract:0",
+    "nativeRestore": "bun run platform/db-schema-postgres-server/tests/native-postgres-drill.ts",
+    "sqlContracts": "bash platform/sql-client-contract-harness/verify-postgres.sh",
+    "coverageInventory": "bun product/app-harness/scripts/factory-coverage-inventory.ts accepted-coverage.json",
+    "mergeEvidence": "bun product/app-harness/scripts/factory-merge-evidence.ts target.json evidence.json accepted-coverage.json",
+    "uiCatalog": "bun run generate:runtime && bun run storybook:build && bun platform/ui-harness/scripts/storybook-coverage.ts",
+    "uiSweep": "bun platform/ui-quality-harness/scripts/run.ts --scope all",
+    "chessMutations": "bun product/chess-rules-shared/tests/scripted-mutants.ts",
+    "puzzleMutations": "bun product/game-puzzle-shared/tests/scripted-mutants.ts",
+    "swiftClock": "cd platform/clock-shared-swift && bun run tc && bun run test",
+    "verifyApi": "bun run --filter @apps/product-api verify:api",
+    "runtimeScenarios": "cd product/runtime-harness && bun run test:spec"
   },
   "minimumCd": {
     "standard": "https://minimumcd.org/",
@@ -189,7 +189,7 @@
     "deferred": {
       "selected": 19,
       "scope": "All 19 exercised under local fixtures. Failures addressed across reruns. Synthetic worker split in two, schema and matchmaking mutation tests rerun separately. No hosted nightly result.",
-      "restoredMatchRegression": "libs/game-matchmaking-client-ts/tests/multiplayer-room-game.test.ts",
+      "restoredMatchRegression": "product/game-matchmaking-client/tests/multiplayer-room-game.test.ts",
       "knownLimits": "One heavy slot. Several admission attempts exhausted 900 seconds. Runtime scenario diagnostics do not substitute for browser checks."
     },
     "postFixAttempts": {
@@ -638,19 +638,19 @@
         ],
         "scope": "Raised floors on matching observations. Added eight independently measured packages. Exact integer products distinguish near-equal ratios.",
         "secondRound": {
-          "@libs/auth-shared-ts": {
+          "@product/auth-shared": {
             "lines": [1347, 1449],
             "functions": [141, 151]
           },
-          "@pkgs/sql-client-root-shared-ts": {
+          "@platform/sql-client-shared": {
             "lines": [1363, 1375],
             "functions": [269, 281]
           },
-          "@pkgs/sync-engine-results-shared-ts": {
+          "@platform/sync-engine-results-shared": {
             "lines": [548, 548],
             "functions": [68, 68]
           },
-          "@pkgs/sync-engine-shared-ts": {
+          "@platform/sync-engine-shared": {
             "lines": [2481, 2899],
             "functions": [267, 333]
           }
@@ -784,12 +784,12 @@
       "currentReleaseGate": "First admitted full release run (Dec 20). Found and fixed two real failures: connect-four spec wording violated the glossary (reworded, spec:inputs regenerated, specs ok across 3351 scenarios), and push-delivery-order used a 500-tick settle budget that the bounded-retry change exceeded for bursts of 8 (budget raised to 5000, assertions unchanged, passes at FC_SEED=424242). Third run stopped at 38 of 59 tasks: 7 chess-board browser contract tests cannot launch Chrome because this host sets kernel.apparmor_restrict_unprivileged_userns=1 and Bun.WebView passes no --no-sandbox. Host constraint, not a code defect; no sandbox change was made. Remaining 21 tasks have no verdict.",
       "harnessReview": {
         "passedByPackage": {
-          "runtime-harness-ts": 147,
-          "infra-server-ts": 267,
+          "runtime-harness": 147,
+          "infra-server": 267,
           "harness-ts": 214,
-          "bun-test-solid-client-ts": 14,
-          "ui-root-harness-ts": 1592,
-          "vite-workspace-resolver-server-ts": 64
+          "bun-test-solid-client": 14,
+          "ui-harness": 1592,
+          "vite-workspace-resolver-server": 64
         },
         "tasks": 24,
         "cachedOnFinalRun": 21,
@@ -848,7 +848,7 @@
       "wallP95Ms": 120263,
       "mixedOutcomeRate": null
     },
-    "historyInputs": "Optional .cache/factory-metrics/merges.json and quality.json use bounded observation windows. Field contracts and negative examples live in libs/harness-ts/scripts/factory-history.test.ts."
+    "historyInputs": "Optional .cache/factory-metrics/merges.json and quality.json use bounded observation windows. Field contracts and negative examples live in product/app-harness/scripts/factory-history.test.ts."
   },
   "requirements": [
     {
@@ -860,7 +860,7 @@
       "gap": "Hosted lifecycle unproven",
       "remediation": "Exercise a sandbox PR through recovery",
       "enforcement": "App-bound verdicts",
-      "evidence": "libs/tools-harness-ts/scripts/factory-readiness.test.ts",
+      "evidence": "product/tools-harness/scripts/factory-readiness.test.ts",
       "limitations": "No live activation"
     },
     {
@@ -872,7 +872,7 @@
       "gap": "Provider cancellation semantics",
       "remediation": "Exercise cancellation in sandbox",
       "enforcement": "Chained admission",
-      "evidence": "libs/tools-harness-ts/scripts/factory-readiness.test.ts",
+      "evidence": "product/tools-harness/scripts/factory-readiness.test.ts",
       "limitations": "No external audit log"
     },
     {
@@ -884,7 +884,7 @@
       "gap": "No live settings inventory",
       "remediation": "Compare effective grants and deployment rules",
       "enforcement": "Cache graph validation",
-      "evidence": "libs/tools-harness-ts/scripts/cache-hygiene.test.ts",
+      "evidence": "product/tools-harness/scripts/cache-hygiene.test.ts",
       "limitations": "Local sources only"
     },
     {
@@ -896,7 +896,7 @@
       "gap": "Verify platform and native toolchains, dependencies and project checks in clean hosted environments.",
       "remediation": "Confirm compiler targets on independent runners and review exceptions.",
       "enforcement": "Reject missing and non-regular TypeScript inputs, invalid compiler options, global errors, omitted project inputs and root tool diagnostics. Negative fixtures cover TS2304, TS2322 and missing files.",
-      "evidence": "libs/tools-harness-ts/scripts/p10-config-policy.test.ts",
+      "evidence": "product/tools-harness/scripts/p10-config-policy.test.ts",
       "limitations": "TypeScript API checks exclude external declaration bodies under skipLibCheck. Native and platform builds remain separate checks."
     },
     {
@@ -908,7 +908,7 @@
       "gap": "Existing bounded exceptions",
       "remediation": "Remove exceptions or independently renew them before 2027-03-19 UTC",
       "enforcement": "Check named complexity options, lint scope, additional directives and expiry. Protect the lint configuration and implementation with reviewed digests.",
-      "evidence": "libs/tools-harness-ts/scripts/p10-config-policy.test.ts",
+      "evidence": "product/tools-harness/scripts/p10-config-policy.test.ts",
       "limitations": "The unused PgQueryFn export retains its exact exception. Its separately tested removal needs coordinated policy and digest changes beyond the 40-path review limit."
     },
     {
@@ -920,7 +920,7 @@
       "gap": "Runtime paths require explicit review",
       "remediation": "Resolve generated imports in platform builds",
       "enforcement": "Reject computed loader arguments and captured require, resolve, glob and createRequire references, including casts and literal keys. Check the four reviewed dynamic imports and discovered modules.",
-      "evidence": "libs/tools-harness-ts/scripts/p10-config-policy.test.ts",
+      "evidence": "product/tools-harness/scripts/p10-config-policy.test.ts",
       "limitations": "Alias and data flow analysis remain incomplete. Vite resolved 16 journey modules with other dependencies externalized. Bun matched all 52 parameters in order."
     },
     {
@@ -932,7 +932,7 @@
       "gap": "No full platform run",
       "remediation": "Run release and nightly profiles",
       "enforcement": "Stage catalog and batch inventory",
-      "evidence": "libs/tools-harness-ts/scripts/bun-test-batches.test.ts",
+      "evidence": "product/tools-harness/scripts/bun-test-batches.test.ts",
       "limitations": "Mobile and browser evidence outstanding"
     },
     {
@@ -944,7 +944,7 @@
       "gap": "The measured set does not cover all workspaces. Independent baseline acceptance is outstanding.",
       "remediation": "Measure additional packages and maintain stable per-package floors across runners",
       "enforcement": "Require 95% changed statements per package, literal test commands, equivalent passing cases and checked counters. Bind workspace dependencies, tooling, patches and source files into the input digest.",
-      "evidence": "libs/tools-harness-ts/scripts/coverage-thresholds.ts",
+      "evidence": "product/tools-harness/scripts/coverage-thresholds.ts",
       "limitations": "Cross-process coverage is unattributed. Trusted review is required because local test processes can write counts."
     },
     {
@@ -956,7 +956,7 @@
       "gap": "Selected operators and domains",
       "remediation": "Compare live transport and provider results against the local mutation campaigns. Tournament capability is unsupported by the game contract.",
       "enforcement": "Require named kills in their originating batch, clean controls, injection proof, assertion witnesses and sixteen JUnit cases including four weak controls.",
-      "evidence": "libs/tools-harness-ts/scripts/verify-coverage.ts",
+      "evidence": "product/tools-harness/scripts/verify-coverage.ts",
       "limitations": "A killed mutant does not establish general correctness"
     },
     {
@@ -968,7 +968,7 @@
       "gap": "Independent oracles remain incomplete",
       "remediation": "Extend the independent models to remaining games and exercise deployed transport faults.",
       "enforcement": "Check chess replay, Connect Four bitboards, Hearts deals and scoring, Battleship fleet transcripts, Quoridor paths and Word Tiles hands. Test Pong return timing, contact, scoring and replay. Verify puzzle clocks, cold starts and preview isolation.",
-      "evidence": "libs/chess-rules-shared-ts/tests/engine-differential.test.ts",
+      "evidence": "product/chess-rules-shared/tests/engine-differential.test.ts",
       "limitations": "Pong return oracle uses the standard court without spin or power-ups. Hearts starts from supplied random draws. Public histories cannot prove the private origin of each tile or ship."
     },
     {
@@ -980,7 +980,7 @@
       "gap": "Regional failures untested",
       "remediation": "Exercise the deployed transport in an isolated region",
       "enforcement": "Room replay, partitions, fencing and rating retries. Verify isolated notebook writes, rebuilt simulation links, attempt-specific puzzle previews and rejection of stale game restoration.",
-      "evidence": "libs/game-session-harness-ts/tests/concurrent-live-rooms.test.ts",
+      "evidence": "product/game-session-harness/tests/concurrent-live-rooms.test.ts",
       "limitations": "The 250 ms read deadline cannot cancel upstream work. Distinct IDs do not guarantee delivery order. Virtual rooms and loopback do not establish production latency."
     },
     {
@@ -992,7 +992,7 @@
       "gap": "External boundary coverage incomplete",
       "remediation": "Complete provider and wire inventories",
       "enforcement": "Refuse invalid quota counts and conflicting or cancelled charge retries. Reject cross-account payments, ambiguous catalogs, invalid totals and incomplete pages. Verify emulator requests and checkout identities.",
-      "evidence": "libs/auth-shared-ts/tests/sign-in-return.test.ts",
+      "evidence": "product/auth-shared/tests/sign-in-return.test.ts",
       "limitations": "Provider tests use local transports. Paddle excludes zero-value payments and requires a valid capture time for completed positive totals. Unrecognized refund states and inconsistent adjustment items block writes. Provider responses and rounding remain unverified live. Untagged legacy customers and unreconciled line totals require reconciliation."
     },
     {
@@ -1004,7 +1004,7 @@
       "gap": "Hosted credential grants unknown",
       "remediation": "Provision scoped credentials and retire legacy Worker admin access",
       "enforcement": "Inspect parsed review workflow permissions and token locations plus the metadata-only scope gate. Mobile signing is restricted to protected jobs. Public readiness and release probe failures use bounded diagnostics.",
-      "evidence": "libs/tools-harness-ts/scripts/factory-readiness.test.ts",
+      "evidence": "product/tools-harness/scripts/factory-readiness.test.ts",
       "limitations": "Hosted permissions and runner isolation are external. Existing account IDs need a coordinated privacy migration. Built-in action access still depends on platform enforcement."
     },
     {
@@ -1016,7 +1016,7 @@
       "gap": "No hosted attestation verified",
       "remediation": "Verify provenance and SBOM in an isolated hosted release",
       "enforcement": "Verify signer, source commit and reconstructed release identity before promotion",
-      "evidence": "libs/infra-server-ts/tests/release-handover.test.ts",
+      "evidence": "product/infra-server/tests/release-handover.test.ts",
       "limitations": "Local file and provider fixtures. The model and tokenizer substitution tests use the actual cached materials."
     },
     {
@@ -1028,7 +1028,7 @@
       "gap": "PR gate hit its deadline with a partial cache. Clean hosted timing, UI and independent checks unconfirmed.",
       "remediation": "Profile clean sharded runners",
       "enforcement": "Require all 27 named CI suites exactly once, successful merge queue coverage, and complete current verdicts. Reject missing inputs, substituted steps and stale results.",
-      "evidence": "libs/tools-harness-ts/scripts/verify-pr-preflight.test.ts",
+      "evidence": "product/tools-harness/scripts/verify-pr-preflight.test.ts",
       "limitations": "PR clock excludes the UI stage (1140s stop, 1200s ceiling) and external app. Full queue workflow also needs trusted cache and Actions permissions."
     },
     {
@@ -1040,7 +1040,7 @@
       "gap": "Admin and ordinary agents may share control",
       "remediation": "Isolate app and admin credentials outside repository",
       "enforcement": "Reject substituted app IDs, missing or changed digests, altered shard and scope decisions, missing job prerequisites and suppressed failures.",
-      "evidence": "libs/infra-shared-ts/policy/git-hygiene-test.rego",
+      "evidence": "product/infra-shared/policy/git-hygiene-test.rego",
       "limitations": "Not applied. Digest rotations need a coordinated independent review."
     },
     {
@@ -1052,7 +1052,7 @@
       "gap": "Trusted review services unavailable",
       "remediation": "Provision both identities and independently revalidate every queued PR",
       "enforcement": "Verify current identities, commit, roles, review order, latest run, complete UI job times, required steps and checks. Reject conflicting authors and stale or future completions.",
-      "evidence": "libs/tools-harness-ts/scripts/verify-pr-preflight.test.ts",
+      "evidence": "product/tools-harness/scripts/verify-pr-preflight.test.ts",
       "limitations": "Schema checks cannot assess review quality or prove a repair"
     },
     {
@@ -1064,7 +1064,7 @@
       "gap": "Hosted ruleset, reviewer identities and organization queue unverified",
       "remediation": "Provision protections and demonstrate an exact integration merge",
       "enforcement": "Rego denies missing, duplicate or substituted required checks. The verifier rejects failed or incomplete references, skipped critical packages and inconsistent tier or aggregate coverage in either report.",
-      "evidence": "libs/harness-ts/scripts/factory-merge-evidence.test.ts",
+      "evidence": "product/app-harness/scripts/factory-merge-evidence.test.ts",
       "limitations": "Local evidence verification cannot authenticate the collector, publish checks or prove hosted enforcement. Personal owners lack a native queue."
     },
     {
@@ -1076,7 +1076,7 @@
       "gap": "Managed backups, pooler behavior and scale unproven",
       "remediation": "Rehearse point-in-time restore and connection pooling on a protected provider",
       "enforcement": "Test restore, WAL replay, cancellation, index drift and rating races. Share the physical session across request adapters. Await BEGIN before issuing writes, discard failed rollbacks and drain on close.",
-      "evidence": "pkgs/db-schema-postgres-server-ts/tests/native-postgres-drill.ts",
+      "evidence": "platform/db-schema-postgres-server/tests/native-postgres-drill.ts",
       "limitations": "Local PostgreSQL 18.7. Awaiting BEGIN costs a pipeline round trip. Catalog reads cannot exclude later DDL. Unsafe lastInsertRowid values return 0. Hosted recovery and pooling remain unverified."
     },
     {
@@ -1088,7 +1088,7 @@
       "gap": "Hosted signing and full reproducibility unproven",
       "remediation": "Compare independent full builds with hosted attestations",
       "enforcement": "Verify web and mobile bundle contents, generated headers and associations, Worker modules, configuration and SBOM. Reject mismatched additions and name collisions. Require an external artifact verdict before promotion.",
-      "evidence": "libs/infra-server-ts/tests/release-handover.test.ts",
+      "evidence": "product/infra-server/tests/release-handover.test.ts",
       "limitations": "Earlier paired builds used synthetic inputs and shared dependencies. Current packaging was tested separately. A fresh independent build and hosted attestation remain outstanding."
     },
     {
@@ -1100,7 +1100,7 @@
       "gap": "No independent production or artifact attestor deployed",
       "remediation": "Provision app and verify controlled rollout on the actual target",
       "enforcement": "Verify app verdicts and immutable materials, then compare the active Worker version with the approved predecessor before promotion",
-      "evidence": "libs/tools-harness-ts/scripts/factory-readiness.test.ts",
+      "evidence": "product/tools-harness/scripts/factory-readiness.test.ts",
       "limitations": "No live traffic changed. Direct go-live, handovers and unverified migration paths stay blocked. Emergency rollback shares the traffic queue."
     },
     {
@@ -1112,7 +1112,7 @@
       "gap": "Short sample window",
       "remediation": "Validate external SLO and synthetic signals",
       "enforcement": "Require all targets in one round and the expected manifest. Verify fresh PostgreSQL and PubSub measurements, response metadata and elapsed time before promotion and after recovery.",
-      "evidence": "libs/infra-server-ts/tests/promote.test.ts",
+      "evidence": "product/infra-server/tests/promote.test.ts",
       "limitations": "Two seconds of allowed clock skew. Local fixtures cannot establish live provider timing or long-term health."
     },
     {
@@ -1124,7 +1124,7 @@
       "gap": "Provider timing and external writers untested",
       "remediation": "Rehearse rollback against the configured provider",
       "enforcement": "Require full traffic, matching rollback annotation, the expected immediate predecessor and healthy targets. Reject implicit rollback reruns.",
-      "evidence": "libs/infra-server-ts/tests/worker-release-recovery.test.ts",
+      "evidence": "product/infra-server/tests/worker-release-recovery.test.ts",
       "limitations": "The 29-second budget excludes queue and startup. Readback cannot prevent external writers. Snapshots merge by ID in memory. A trusted external receipt is necessary to detect whole-object replacement. Test receipts last only for the fixture lifetime."
     },
     {
@@ -1136,7 +1136,7 @@
       "gap": "No independently controlled repair loop",
       "remediation": "Provision independent receipt production and validate the deployment against the actual provider.",
       "enforcement": "Require conclusive monitoring and a fresh signed receipt. Recheck the Git revision, test bytes and issue immediately before closure.",
-      "evidence": "libs/observability-server-ts/tests/slo-failure-issues-cli.test.ts",
+      "evidence": "product/observability-server/tests/slo-failure-issues-cli.test.ts",
       "limitations": "Offline drill uses real red and green assertions with fixture Git and issue ports. Hosted issue recheck and close are separate calls. A newer main revision holds closure."
     },
     {
@@ -1148,7 +1148,7 @@
       "gap": "No production-scale baseline",
       "remediation": "Capture representative production percentiles and saturation behavior",
       "enforcement": "Interrupt the second batch, verify atomic rollback and retry. Require at most six writes for a game and 513 commands.",
-      "evidence": "libs/runtime-server-ts/tests/app-recovery.test.ts",
+      "evidence": "product/runtime-server/tests/app-recovery.test.ts",
       "limitations": "Emulation cannot establish service capacity"
     },
     {
@@ -1160,7 +1160,7 @@
       "gap": "Fresh local full sweep, hosted browser fleet and assistive technology validation pending.",
       "remediation": "Run the complete browser fleet on each candidate and verify event identity",
       "enforcement": "Verify workflow steps, order, artifact transfer and tested revision. Reject absent or altered inventory and incompatible baselines. Preserve diagnostics and publish a baseline only after acceptance.",
-      "evidence": "pkgs/ui-quality-harness-ts/tests/accessibility-report.test.ts",
+      "evidence": "platform/ui-quality-harness/tests/accessibility-report.test.ts",
       "limitations": "Prepared all 3,636 cases and verified all prior error cases in local Chromium. Full execution on the rebuilt bundle, hosted browsers and assistive technologies remain unverified."
     },
     {
@@ -1172,7 +1172,7 @@
       "gap": "Longitudinal flake baseline absent",
       "remediation": "Collect distinct historical run evidence",
       "enforcement": "Separate focused traces from canonical reports. Verify a failed case remains queryable by name. Reserve suite partitions. Wait for app readiness and fail on Solid warnings or errors through disposal. Preserve underlying exceptions.",
-      "evidence": "libs/runtime-harness-ts/tests/steps/index.ts",
+      "evidence": "product/runtime-harness/tests/steps/index.ts",
       "limitations": "Scoped to the development runtime scenario runner. Abrupt termination can leave a reservation. A long-term hosted reliability baseline remains outstanding."
     },
     {
@@ -1184,7 +1184,7 @@
       "gap": "Cold runner parity unverified",
       "remediation": "Compare hosted planning inputs, assignments and actual results with the local replay.",
       "enforcement": "Verify disjoint PR assignments and compare full-stage batch identities and hashes against task discovery.",
-      "evidence": "libs/tools-harness-ts/scripts/workflow-pr-sizing.test.ts",
+      "evidence": "product/tools-harness/scripts/workflow-pr-sizing.test.ts",
       "limitations": "Planning uses local toolchains and fixtures. Hosted runner capacity, task execution, timings and cache identity remain unverified."
     },
     {
@@ -1196,7 +1196,7 @@
       "gap": "Local three-worker PR run missed the 120-second limit starting with 103 cached tasks out of 1091.",
       "remediation": "Measure cache isolation cost and redistribute work",
       "enforcement": "Check every worker assignment and compare the complete case sets. Mark failed instrumented validation incomplete. Preserve deadlines, cache checks and coverage floors.",
-      "evidence": "libs/tools-harness-ts/scripts/ci-duration.test.ts",
+      "evidence": "product/tools-harness/scripts/ci-duration.test.ts",
       "limitations": "Actual multi-worker throughput and the 120-second hosted budget remain unverified."
     },
     {
@@ -1208,7 +1208,7 @@
       "gap": "Static impact cannot see every runtime edge",
       "remediation": "Compare discovery results with full gate outcomes",
       "enforcement": "Cycle-safe import traversal with focused test discovery",
-      "evidence": "libs/tools-harness-ts/scripts/p10-config-policy.test.ts",
+      "evidence": "product/tools-harness/scripts/p10-config-policy.test.ts",
       "limitations": "Discovery never reduces the verification set"
     },
     {
@@ -1220,7 +1220,7 @@
       "gap": "No persistent assignment service",
       "remediation": "Connect external queue with non-overlapping scope",
       "enforcement": "Regression tests for independent review findings",
-      "evidence": "libs/game-matchmaking-shared-ts/tests/multiplayer-clock.property.test.ts",
+      "evidence": "product/game-matchmaking-shared/tests/multiplayer-clock.property.test.ts",
       "limitations": "Agents shared a checkout with explicit file ownership"
     },
     {
@@ -1232,7 +1232,7 @@
       "gap": "Semantic risk can exceed path classification",
       "remediation": "Bind external review to actual consumers and rollout scope",
       "enforcement": "Nine impact categories including unknown and broad changes. Rename fixture preserves original risk.",
-      "evidence": "libs/tools-harness-ts/scripts/verify-pr-preflight.test.ts",
+      "evidence": "product/tools-harness/scripts/verify-pr-preflight.test.ts",
       "limitations": "Classifier supplements mandatory verification"
     },
     {
@@ -1244,7 +1244,7 @@
       "gap": "Policy source can still change",
       "remediation": "Independently evaluate trusted policy revision",
       "enforcement": "Simulated base workflow and local checks rejected 39 critical workflow regressions and 81 suite removals, substitutions and duplicates. Metadata simulation accepted 40 governance paths and refused 41.",
-      "evidence": "libs/tools-harness-ts/scripts/p10-config-policy.test.ts",
+      "evidence": "product/tools-harness/scripts/p10-config-policy.test.ts",
       "limitations": "Protected workflow steps use exact text. Intentional formatting changes require synchronized policy review. Hosted policy ownership remains unverified."
     },
     {
@@ -1256,7 +1256,7 @@
       "gap": "Editable workflows and exception paths",
       "remediation": "Audit cancellations, discovery and exceptions outside repo",
       "enforcement": "Scope, holdouts and admission",
-      "evidence": "libs/tools-harness-ts/scripts/factory-readiness.test.ts",
+      "evidence": "product/tools-harness/scripts/factory-readiness.test.ts",
       "limitations": "No claim of tamper resistance on hosted service"
     },
     {
@@ -1268,7 +1268,7 @@
       "gap": "Independent merge, production, quality and agent observations unavailable",
       "remediation": "Supply authenticated histories and reconcile observation windows with provider data.",
       "enforcement": "Aggregate validation, run timing, mixed task hashes and per-case outcomes. Report ambiguous, skipped, missing and failed cases separately.",
-      "evidence": "libs/harness-ts/scripts/factory-metrics.test.ts",
+      "evidence": "product/app-harness/scripts/factory-metrics.test.ts",
       "limitations": "Absent inputs remain unavailable. PR workflow duration excludes UI and independent verification. Resolved automatic merge outcomes exclude pending and cancelled attempts, reported separately."
     },
     {
@@ -1280,7 +1280,7 @@
       "gap": "Historical observations are local",
       "remediation": "Refresh measurements on each independently verified revision",
       "enforcement": "Schema, file and status checks plus critical input fingerprint",
-      "evidence": "libs/tools-harness-ts/scripts/factory-readiness.test.ts",
+      "evidence": "product/tools-harness/scripts/factory-readiness.test.ts",
       "limitations": "Unsigned local snapshot for the critical package trees and measurement tools. Build trials use the base commit label with unpublished worktree edits. They have no hosted provenance."
     },
     {
@@ -1292,7 +1292,7 @@
       "gap": "No hosted adversarial exercise",
       "remediation": "Rehearse actual hosted identities and deployment faults in isolation",
       "enforcement": "Reject missing suites, substituted workflows, skipped shards, altered inventories, fabricated evidence and stale release inputs. Local controls also caught four Hearts and five Pong defects plus a runtime warning.",
-      "evidence": "libs/infra-server-ts/tests/promote.test.ts",
+      "evidence": "product/infra-server/tests/promote.test.ts",
       "limitations": "Local ports do not exercise live credentials"
     },
     {
@@ -1316,7 +1316,7 @@
       "gap": "No independently verified complete lifecycle",
       "remediation": "Verify representative change, defect and rollback in isolated deployment",
       "enforcement": "Require external verdict before release",
-      "evidence": "libs/tools-harness-ts/scripts/factory-readiness.test.ts",
+      "evidence": "product/tools-harness/scripts/factory-readiness.test.ts",
       "limitations": "Production readiness withheld"
     }
   ],

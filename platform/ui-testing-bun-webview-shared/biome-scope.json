@@ -1,0 +1,6 @@
+{
+  "plugin:./product/tools-harness/biome-plugins/import-no-ui-framework.grit": [
+    "**/platform/ui-testing-bun-webview-shared/src/**/*.{ts,tsx}",
+    "**/platform/ui-testing-bun-webview-shared/tests/**/*.{ts,tsx}"
+  ]
+}

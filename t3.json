@@ -4,7 +4,7 @@
   "scripts": [
     {
       "name": "Localhost",
-      "command": "./libs/tools-harness-ts/workspace/run.sh",
+      "command": "./product/tools-harness/workspace/run.sh",
       "icon": "play"
     }
   ]

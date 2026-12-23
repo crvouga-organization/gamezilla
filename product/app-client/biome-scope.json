@@ -1,0 +1,26 @@
+{
+  "plugin:./product/tools-harness/biome-plugins/text-must-be-trans.grit": [
+    "**/product/app-client/src/**/*.{ts,tsx}"
+  ],
+  "plugin:./product/tools-harness/biome-plugins/text-must-be-trans-children.grit": [
+    "**/product/app-client/src/**/*.{ts,tsx}"
+  ],
+  "plugin:./product/tools-harness/biome-plugins/no-nested-await.grit": [
+    "**/product/app-client/src/**/*.{ts,tsx}"
+  ],
+  "plugin:./product/tools-harness/biome-plugins/no-sync-engine-terminology.grit": [
+    "**/product/app-client/src/**/*.{ts,tsx}"
+  ],
+  "plugin:./product/tools-harness/biome-plugins/import-auth-vendor.grit": [
+    "!**/product/app-client/src/wall-client-env.ts"
+  ],
+  "plugin:./product/tools-harness/biome-plugins/observability-boundary-imports.grit": [
+    "!**/product/app-client/src/boot-browser-observability.ts",
+    "!**/product/app-client/src/start-browser-observability.ts",
+    "!**/product/app-client/src/wall-client-env.ts"
+  ],
+  "plugin:./product/tools-harness/biome-plugins/observability-no-browser-runtime.grit": [
+    "!**/product/app-client/src/boot-browser-observability.ts",
+    "!**/product/app-client/src/start-browser-observability.ts"
+  ]
+}

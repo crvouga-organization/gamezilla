@@ -1,0 +1,15 @@
+{
+  "plugin:./product/tools-harness/biome-plugins/no-world-objects.grit": [
+    "!**/platform/harness-shared/**"
+  ],
+  "plugin:./product/tools-harness/biome-plugins/import-no-ui-framework.grit": [
+    "**/platform/harness-shared/src/**/*.{ts,tsx}",
+    "**/platform/harness-shared/tests/scheduler.contract.test.ts",
+    "**/platform/harness-shared/tests/network.contract.test.ts"
+  ],
+  "plugin:./product/tools-harness/biome-plugins/import-harness-core-no-fast-check.grit": [
+    "**/platform/harness-shared/src/**/*.{ts,tsx}",
+    "**/platform/harness-shared/tests/**/*.{ts,tsx}",
+    "!**/platform/harness-shared/src/fast-check.ts"
+  ]
+}

@@ -1,0 +1,20 @@
+{
+  "$schema": "https://v2-11-3.turborepo.dev/schema.json",
+  "extends": ["//"],
+  "tasks": {
+    "src": {
+      "dependsOn": [
+        "@product/chess-game-shared#src",
+        "@product/chess-puzzle-client#src",
+        "@product/chess-study-client#src",
+        "@product/game-menu-client#src",
+        "@product/how-to-play-client#src",
+        "@platform/assert-shared#src",
+        "@platform/chess-board-client#src",
+        "@platform/chess-companion-shared#src",
+        "@platform/lingui-solid-client#src",
+        "@platform/turn-game-shared#src"
+      ]
+    }
+  }
+}

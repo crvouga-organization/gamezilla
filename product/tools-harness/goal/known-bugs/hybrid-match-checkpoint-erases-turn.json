@@ -1,0 +1,4 @@
+{
+  "summary": "A simulation checkpoint unconditionally cleared the matched game's turn, making a genuinely composed turn-and-simulation game lose its turn owner.",
+  "regressionTest": "product/game-session-shared/tests/simulation-hybrid-match.contract.test.ts"
+}

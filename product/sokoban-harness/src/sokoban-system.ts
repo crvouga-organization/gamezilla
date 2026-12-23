@@ -1,0 +1,79 @@
+import {
+  type ContentHarness,
+  type ContentHarnessGame,
+  contentDefinition,
+} from '@product/game-puzzle-harness/content-system';
+import { createContentApp } from '@product/game-puzzle-harness/example-app';
+import type { ExampleRules } from '@product/game-puzzle-harness/example-app-rules';
+import { sokobanGameClient } from '@product/sokoban-client/sokoban-game-client';
+import { initialSokobanDefinition } from '@product/sokoban-shared/sokoban-board-edits';
+import { sokobanWarehousePacks } from '@product/sokoban-shared/sokoban-catalog';
+import { sokobanPuzzleContent } from '@product/sokoban-shared/sokoban-puzzle-content';
+import { sokobanStarterPack } from '@product/sokoban-shared/sokoban-starter-pack';
+import { systemTarget } from '@platform/deterministic-scenario-shared/system-target';
+import type {
+  BundledPuzzlePack,
+  PuzzleContent,
+} from '@platform/turn-game-shared/puzzle-content';
+import { SOKOBAN_ACTIONS } from './sokoban-action-list';
+import { SAVED_SOKOBAN } from './sokoban-invariants';
+
+function sokobanContentFor(rules: ExampleRules): PuzzleContent {
+  return {
+    ...sokobanPuzzleContent,
+    get rulesVersion() {
+      return sokobanPuzzleContent.rulesVersion + rules.version - 1;
+    },
+  };
+}
+
+const FIXTURE_PUZZLES = 3;
+
+function firstPuzzles(pack: BundledPuzzlePack): BundledPuzzlePack {
+  return { ...pack, puzzles: pack.puzzles.slice(0, FIXTURE_PUZZLES) };
+}
+
+function shippedPacks(): readonly BundledPuzzlePack[] {
+  const warehouse = sokobanWarehousePacks[0];
+  return [
+    sokobanStarterPack,
+    ...(warehouse === undefined ? [] : [firstPuzzles(warehouse)]),
+  ];
+}
+
+const client = sokobanGameClient.puzzleContent;
+if (client === undefined) throw new Error('Sokoban registers no puzzle client');
+
+const SOKOBAN_GAME: ContentHarnessGame = {
+  id: 'sokoban',
+  title: 'Sokoban',
+  client,
+  content: sokobanContentFor,
+  packs: shippedPacks,
+  app: (content) =>
+    createContentApp([
+      { id: 'sokoban', content, sample: initialSokobanDefinition() },
+    ]),
+};
+
+export type SokobanHarness = ContentHarness;
+
+const content = contentDefinition(SOKOBAN_GAME, SOKOBAN_ACTIONS, {
+  name: 'sokoban',
+  id: 'games/sokoban/workspace',
+  title: 'Sokoban building, proof, saved play and pack progress',
+  sources: [
+    'product/sokoban-harness',
+    'product/sokoban-client',
+    'product/sokoban-shared',
+    'product/game-puzzle-harness',
+    'product/game-puzzle-shared',
+  ],
+  simulation:
+    'Uses the mounted builder and player, local storage and an in-process sync server. Ships the full starter pack and three puzzles from the first warehouse pack.',
+});
+export const SOKOBAN = {
+  ...content,
+  invariants: [...content.invariants, SAVED_SOKOBAN],
+};
+export const SOKOBAN_TARGET = systemTarget(SOKOBAN);

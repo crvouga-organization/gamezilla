@@ -1,0 +1,4 @@
+{
+  "summary": "New tiles received from another player appeared without the board placement animation.",
+  "regressionTest": "platform/ui-harness/tests/word-tile-board.test.tsx"
+}

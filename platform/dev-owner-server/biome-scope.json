@@ -1,0 +1,11 @@
+{
+  "plugin:./product/tools-harness/biome-plugins/no-bare-rename-sync.grit": [
+    "!**/platform/dev-owner-server/src/dev-owner*.ts"
+  ],
+  "plugin:./product/tools-harness/biome-plugins/no-bare-fs.grit": [
+    "!**/platform/dev-owner-server/src/**"
+  ],
+  "plugin:./product/tools-harness/biome-plugins/import-no-ui-framework.grit": [
+    "**/platform/dev-owner-server/src/**/*.{ts,tsx}"
+  ]
+}

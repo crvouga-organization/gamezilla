@@ -1,0 +1,10 @@
+{
+  "plugin:./product/tools-harness/biome-plugins/observability-boundary-imports.grit": [
+    "!**/apps/synthetic-population-worker/src/wall-telemetry.ts",
+    "!**/apps/synthetic-population-worker/src/wall-metrics.ts"
+  ],
+  "plugin:./product/tools-harness/biome-plugins/observability-no-node-runtime.grit": [
+    "!**/apps/synthetic-population-worker/src/wall-telemetry.ts",
+    "!**/apps/synthetic-population-worker/src/wall-metrics.ts"
+  ]
+}

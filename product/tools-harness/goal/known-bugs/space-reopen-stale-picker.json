@@ -1,0 +1,4 @@
+{
+  "summary": "Opening a hosted space exposed the game picker from incomplete room history before the saved puzzle appeared.",
+  "regressionTest": "product/games-harness/tests/reopen-space-game.test.ts"
+}

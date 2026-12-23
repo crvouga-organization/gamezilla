@@ -1,0 +1,8 @@
+{
+  "plugin:./product/tools-harness/biome-plugins/no-bare-fs.grit": [
+    "!**/platform/os-server/src/memory-budget.ts"
+  ],
+  "plugin:./product/tools-harness/biome-plugins/import-no-ui-framework.grit": [
+    "**/platform/os-server/src/**/*.{ts,tsx}"
+  ]
+}

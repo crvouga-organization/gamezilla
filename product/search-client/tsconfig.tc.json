@@ -1,0 +1,20 @@
+{
+  "extends": "../../tsconfig.base.json",
+  "compilerOptions": {
+    "jsx": "preserve",
+    "jsxImportSource": "@solidjs/web"
+  },
+  "include": [
+    "../../platform/ts-reset-shared/src/ts-reset.ts",
+    "../../platform/ui-client/src/css-modules.d.ts",
+    "../../platform/ui-client/src/lucide-icons.d.ts",
+    "../../platform/ui-client/src/lingui-augmentation.ts",
+    "../app-shared/src/vite-env.d.ts",
+    "../../platform/bun-test-solid-client/src/jest-dom.d.ts",
+    "./src/**/*.ts",
+    "./src/**/*.tsx",
+    "./tests/**/*.ts",
+    "./tests/**/*.tsx"
+  ],
+  "exclude": ["node_modules"]
+}

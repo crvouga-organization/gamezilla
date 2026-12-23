@@ -1,0 +1,4 @@
+{
+  "summary": "numberlink story missing next puzzle: attempt fixture omitted existing production status/continuation controls.",
+  "regressionTest": "platform/ui-harness/tests/storybook/board-regressions-layout-fixes.checks.ts"
+}

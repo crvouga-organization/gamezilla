@@ -1,0 +1,9 @@
+{
+  "plugin:./product/tools-harness/biome-plugins/import-no-ui-framework.grit": [
+    "**/platform/sounds-shared/src/in-memory-audio-playback-port.ts",
+    "**/platform/sounds-shared/src/ports.ts",
+    "**/platform/sounds-shared/src/web-audio-playback-port.ts",
+    "**/platform/sounds-shared/src/safe-audio-play.ts",
+    "**/platform/sounds-shared/src/sound-engine.ts"
+  ]
+}

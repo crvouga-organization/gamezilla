@@ -1,0 +1,4 @@
+{
+  "summary": "After both Connect Four players saw the seventh move, the result scrim intercepted End space during host cleanup.",
+  "regressionTest": "product/runtime-harness/tests/multiplayer-search-space-cleanup.test.ts"
+}

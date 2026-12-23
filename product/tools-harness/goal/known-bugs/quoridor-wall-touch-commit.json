@@ -1,0 +1,4 @@
+{
+  "summary": "Tapping a small Quoridor wall anchor committed immediately without a persistent preview or chance to cancel.",
+  "regressionTest": "product/quoridor-client/tests/quoridor-board-regressions.test.tsx"
+}

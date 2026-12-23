@@ -1,0 +1,47 @@
+import { actorUi } from '@product/app-harness/actor-ui';
+import type { ProductHarness } from '@product/app-harness/harness';
+import { bringToFront } from '@product/app-harness/observations';
+import { Handles } from '@product/test-ids-shared/handles';
+
+async function markerText(
+  s: ProductHarness,
+  actorId: string,
+  handle: string
+): Promise<string | null> {
+  try {
+    await bringToFront(s, actorId);
+    return await actorUi(s, actorId).then((ui) => ui.get(handle).text());
+  } catch {
+    return null;
+  }
+}
+
+export async function personIdleShown(
+  s: ProductHarness,
+  observerId: string,
+  memberId: string
+): Promise<boolean> {
+  return (
+    (await markerText(s, observerId, Handles.spaceMemberIdle(memberId))) === '1'
+  );
+}
+
+export async function personPresenceCount(
+  s: ProductHarness,
+  observerId: string,
+  memberId: string
+): Promise<number> {
+  const raw = await markerText(s, observerId, Handles.spacePerson(memberId));
+  const count = Number.parseInt(raw ?? '', 10);
+  return Number.isFinite(count) ? count : 0;
+}
+
+export async function ownActivityAt(
+  s: ProductHarness,
+  actorId: string
+): Promise<number | null> {
+  const raw = (await markerText(s, actorId, Handles.spaceOwnActivity))?.trim();
+  if (raw === undefined || raw.length === 0) return null;
+  const at = Number(raw);
+  return Number.isFinite(at) ? at : null;
+}

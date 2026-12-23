@@ -1,0 +1,4 @@
+{
+  "summary": "The selected targeting square overwrote the shot's pending emphasis while waiting for its outcome.",
+  "regressionTest": "product/battleship-client/tests/board.test.tsx"
+}

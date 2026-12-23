@@ -1,0 +1,4 @@
+{
+  "summary": "Model proof cache inputs still referenced removed platform/quint and platform/conformance directories, so changing the split verifier could reuse an obsolete proof. Tools also retained a removed platform/assert input.",
+  "regressionTest": "product/tools-harness/scripts/cache-package-paths.test.ts"
+}

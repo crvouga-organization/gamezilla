@@ -1,0 +1,29 @@
+{
+  "$schema": "https://v2-11-3.turborepo.dev/schema.json",
+  "extends": ["//"],
+  "tasks": {
+    "src": {
+      "dependsOn": [
+        "@product/observatory-shared#src",
+        "@product/permissions-client#src",
+        "@product/permissions-shared#src",
+        "@product/profile-client#src",
+        "@product/profile-shared#src",
+        "@product/sub-client#src",
+        "@product/synthetic-population-shared#src",
+        "@platform/assert-shared#src",
+        "@platform/async-client#src",
+        "@platform/clock-client#src",
+        "@platform/clock-shared#src",
+        "@platform/intl-format-client#src",
+        "@platform/lingui-solid-client#src",
+        "@platform/sync-engine-client#src",
+        "@platform/sync-engine-results-shared#src",
+        "@platform/sync-engine-shared#src",
+        "@platform/sync-engine-snapshots-client#src",
+        "@platform/ui-records-client#src",
+        "@platform/ui-semantic-client#src"
+      ]
+    }
+  }
+}

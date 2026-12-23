@@ -1,0 +1,33 @@
+{
+  "name": "@platform/quint-server",
+  "version": "0.0.0",
+  "private": true,
+  "exports": {
+    "./*": [
+      "./src/*.ts",
+      "./src/*.tsx",
+      "./src/*.d.ts"
+    ]
+  },
+  "scripts": {
+    "lint": "bun run ../../product/tools-harness/scripts/lint-package.ts",
+    "tc": "tsc --noEmit --incremental --tsBuildInfoFile .cache/tc.tsbuildinfo -p ./tsconfig.tc.json",
+    "test": "bun test --max-concurrency=$(bun ../os-server/src/test-concurrency.ts) tests"
+  },
+  "dependencies": {
+    "@informalsystems/quint": "catalog:",
+    "@platform/assert-shared": "workspace:*",
+    "@platform/conformance-server": "workspace:*",
+    "@platform/conformance-shared": "workspace:*",
+    "@platform/fs-server": "workspace:*",
+    "@platform/os-shared": "workspace:*",
+    "@platform/quint-shared": "workspace:*"
+  },
+  "devDependencies": {
+    "@types/bun": "catalog:",
+    "@typescript/native": "catalog:",
+    "typescript": "catalog:"
+  },
+  "category": "server",
+  "language": "typescript"
+}

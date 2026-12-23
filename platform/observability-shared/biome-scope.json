@@ -1,0 +1,57 @@
+{
+  "plugin:./product/tools-harness/biome-plugins/observability-no-raw-attributes.grit": [
+    "!**/platform/observability-shared/src/attributes.ts",
+    "!**/platform/observability-shared/src/connection-place.ts",
+    "!**/platform/observability-shared/src/correlation.ts",
+    "!**/platform/observability-shared/src/deployment-environment.ts",
+    "!**/platform/observability-shared/src/events.ts",
+    "!**/platform/observability-shared/src/identity.ts",
+    "!**/platform/observability-shared/src/log.ts",
+    "!**/platform/observability-shared/src/narrate.ts",
+    "!**/platform/observability-shared/src/otlp-auth.ts",
+    "!**/platform/observability-shared/src/redaction.ts",
+    "!**/platform/observability-shared/src/span.ts",
+    "!**/platform/observability-shared/src/assert-trace.ts",
+    "!**/platform/observability-shared/src/identity-resolver.ts",
+    "!**/platform/observability-shared/src/indexed.ts",
+    "!**/platform/observability-shared/src/local-clock.ts",
+    "!**/platform/observability-shared/src/local-explorer.ts",
+    "!**/platform/observability-shared/src/mutation-trace-index.ts",
+    "!**/platform/observability-shared/src/ndjson.ts",
+    "!**/platform/observability-shared/src/normalize-id.ts",
+    "!**/platform/observability-shared/src/normalize.ts",
+    "!**/platform/observability-shared/src/person-name.ts",
+    "!**/platform/observability-shared/src/person-trouble.ts",
+    "!**/platform/observability-shared/src/pg-stats.ts",
+    "!**/platform/observability-shared/src/place.ts",
+    "!**/platform/observability-shared/src/tempo.ts",
+    "!**/platform/observability-shared/src/types.ts"
+  ],
+  "plugin:./product/tools-harness/biome-plugins/observability-core-no-runtime.grit": [
+    "**/platform/observability-shared/src/**/*.{ts,tsx}"
+  ],
+  "plugin:./product/tools-harness/biome-plugins/observability-boundary-imports.grit": [
+    "!**/platform/observability-shared/src/**",
+    "!**/platform/observability-shared/tests/**",
+    "!**/platform/observability-shared/configs/collector-ci.yaml"
+  ],
+  "plugin:./product/tools-harness/biome-plugins/observability-no-browser-runtime.grit": [
+    "!**/platform/observability-shared/src/**",
+    "!**/platform/observability-shared/tests/**",
+    "!**/platform/observability-shared/configs/collector-ci.yaml"
+  ],
+  "plugin:./product/tools-harness/biome-plugins/observability-no-node-runtime.grit": [
+    "!**/platform/observability-shared/src/**",
+    "!**/platform/observability-shared/tests/**",
+    "!**/platform/observability-shared/configs/collector-ci.yaml"
+  ],
+  "plugin:./product/tools-harness/biome-plugins/observability-no-worker-runtime.grit": [
+    "!**/platform/observability-shared/src/**",
+    "!**/platform/observability-shared/tests/**",
+    "!**/platform/observability-shared/configs/collector-ci.yaml"
+  ],
+  "plugin:./product/tools-harness/biome-plugins/observability-identity-via-scope.grit": [
+    "!**/platform/observability-shared/src/identity.ts",
+    "!**/platform/observability-shared/src/identity-scope.ts"
+  ]
+}

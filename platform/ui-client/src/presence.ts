@@ -1,0 +1,126 @@
+import {
+  afterPaint,
+  useOptionalFramePort,
+  useOptionalTimers,
+} from '@platform/clock-client/solid';
+import {
+  type Accessor,
+  createEffect,
+  createSignal,
+  onCleanup,
+  untrack,
+} from 'solid-js';
+import type { UiCue } from './theme-context/index';
+import { useUiCue } from './theme-context/index';
+
+export { type SwipeDismissHandle, useSwipeDismiss } from './swipe-dismiss';
+
+export type PresenceCues = {
+  readonly open?: UiCue | undefined;
+  readonly close?: UiCue | undefined;
+};
+
+export type Presence = {
+  readonly mounted: Accessor<boolean>;
+  readonly ending: Accessor<boolean>;
+  readonly ref: (el: HTMLElement) => void;
+};
+
+function finiteAnimations(el: HTMLElement | undefined): Animation[] {
+  if (el === undefined || !el.isConnected) return [];
+  if (typeof el.getAnimations !== 'function') return [];
+  return el.getAnimations({ subtree: true }).filter((animation) => {
+    const end = animation.effect?.getComputedTiming().endTime;
+    return typeof end === 'number' && Number.isFinite(end) && end > 0;
+  });
+}
+
+function finishExitAnimations(
+  el: HTMLElement | undefined,
+  isCurrent: () => boolean,
+  unmount: () => void
+): void {
+  if (!isCurrent()) return;
+  const running = finiteAnimations(el);
+  if (running.length === 0) {
+    unmount();
+    return;
+  }
+  void Promise.allSettled(running.map((a) => a.finished)).then(() => {
+    if (isCurrent()) unmount();
+  });
+}
+
+function useExitEffect(args: {
+  readonly ending: Accessor<boolean>;
+  readonly getEl: () => HTMLElement | undefined;
+  readonly unmount: () => void;
+}): void {
+  const frame = untrack(useOptionalFramePort);
+  const timers = untrack(useOptionalTimers);
+  let generation = 0;
+  let stopExit = (): void => undefined;
+  onCleanup(() => stopExit());
+  createEffect(
+    () => args.ending(),
+    (leaving) => {
+      generation += 1;
+      stopExit();
+      stopExit = (): void => undefined;
+      if (!leaving) return;
+      const token = generation;
+      const run = (): void =>
+        finishExitAnimations(
+          args.getEl(),
+          () => token === generation,
+          args.unmount
+        );
+      if (!frame?.synchronizedWithPaint || timers === undefined) {
+        run();
+        return;
+      }
+      stopExit = afterPaint(frame, timers, () => {
+        stopExit = (): void => undefined;
+        run();
+      });
+    }
+  );
+}
+
+export function createPresence(
+  visible: Accessor<boolean>,
+  cues?: PresenceCues
+): Presence {
+  const cue = useUiCue();
+  let el: HTMLElement | undefined;
+  const [mounted, setMounted] = createSignal<boolean>((prev) =>
+    visible() ? true : (prev ?? false)
+  );
+  const ending = (): boolean => mounted() && !visible();
+  useExitEffect({
+    ending,
+    getEl: () => el,
+    unmount: () => setMounted(false),
+  });
+  createEffect(
+    () => {
+      const shown = visible();
+      return { shown, sound: shown ? cues?.open : cues?.close };
+    },
+    ({ shown, sound }, previous) => {
+      if (shown === (previous?.shown ?? false) || sound === undefined) return;
+      untrack(() => cue(sound));
+    }
+  );
+  return {
+    mounted,
+    ending,
+    ref: (node) => {
+      el = node;
+    },
+  };
+}
+
+export function endingStyleAttr(ending: boolean): '' | undefined {
+  return ending ? '' : undefined;
+}

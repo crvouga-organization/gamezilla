@@ -1,5 +1,5 @@
 import { type DummyRuleMap, defineConfig } from 'oxlint';
-import scope from './libs/tools-harness-ts/port/solid-scope.json' with {
+import scope from './product/tools-harness/port/solid-scope.json' with {
   type: 'json',
 };
 
@@ -231,8 +231,8 @@ export default defineConfig({
   settings: {
     solid: { version: 2 },
     shadcn: {
-      componentImports: ['^@pkgs/ui$'],
-      note: 'Use the Tailwind theme in pkgs/tailwind-shared-ts/src/tailwind.css and the components exported by @pkgs/ui.',
+      componentImports: ['^@platform/ui$'],
+      note: 'Use the Tailwind theme in platform/tailwind-shared/src/tailwind.css and the components exported by @platform/ui.',
     },
   },
   rules: {
@@ -285,7 +285,7 @@ export default defineConfig({
       },
     },
     {
-      files: ['pkgs/ui-root-client-ts/src/brand-logos/index.tsx'],
+      files: ['platform/ui-client/src/brand-logos/index.tsx'],
       rules: { 'shadcn/no-raw-colors': 'off' },
     },
   ],

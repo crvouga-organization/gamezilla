@@ -1,0 +1,36 @@
+{
+  "name": "@product/db-shared",
+  "version": "0.0.0",
+  "private": true,
+  "exports": {
+    "./*": [
+      "./src/*.ts",
+      "./src/*.tsx",
+      "./src/*.d.ts"
+    ]
+  },
+  "scripts": {
+    "lint": "bun run ../../product/tools-harness/scripts/lint-package.ts",
+    "tc": "tsc --noEmit --incremental --tsBuildInfoFile .cache/tc.tsbuildinfo -p ./tsconfig.tc.json"
+  },
+  "dependencies": {
+    "@product/identity-shared": "workspace:*",
+    "@platform/clock-shared": "workspace:*",
+    "@platform/database-url-policy-shared": "workspace:*",
+    "@platform/http-client-shared": "workspace:*",
+    "@platform/sql-client-shared": "workspace:*"
+  },
+  "devDependencies": {
+    "@types/bun": "catalog:",
+    "@types/node": "catalog:",
+    "@types/pg": "catalog:",
+    "@typescript/native": "catalog:",
+    "typescript": "catalog:"
+  },
+  "category": "isomorphic",
+  "language": "typescript",
+  "wallModules": {
+    "src/cli-io.ts": "CLI wall adapter: mints ids at the process entry point.",
+    "src/database-url-policy.ts": "Re-exports the database URL policy with its environment override read."
+  }
+}

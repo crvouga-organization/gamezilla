@@ -1,0 +1,80 @@
+{
+  "name": "@product/billing-harness",
+  "version": "0.0.0",
+  "private": true,
+  "exports": {
+    "./*": [
+      "./src/*.ts",
+      "./src/*.tsx",
+      "./src/*.d.ts"
+    ]
+  },
+  "scripts": {
+    "formal-nightly": "bun scripts/formal-nightly.ts",
+    "lint": "bun run ../../product/tools-harness/scripts/lint-package.ts",
+    "tc": "tsc --noEmit --incremental --tsBuildInfoFile .cache/tc.tsbuildinfo -p ./tsconfig.tc.json",
+    "test": "bun test --tsconfig-override ../../tsconfig.json --conditions=browser --conditions=development --preload @platform/bun-test-solid-client/preload tests",
+    "test:spec": "bun run ../../product/app-harness/scripts/test-spec.ts",
+    "test:spec:0": "bun run ../../product/app-harness/scripts/test-spec.ts --part 0/10",
+    "test:spec:1": "bun run ../../product/app-harness/scripts/test-spec.ts --part 1/10",
+    "test:spec:2": "bun run ../../product/app-harness/scripts/test-spec.ts --part 2/10",
+    "test:spec:3": "bun run ../../product/app-harness/scripts/test-spec.ts --part 3/10",
+    "test:spec:4": "bun run ../../product/app-harness/scripts/test-spec.ts --part 4/10",
+    "test:spec:5": "bun run ../../product/app-harness/scripts/test-spec.ts --part 5/10",
+    "test:spec:6": "bun run ../../product/app-harness/scripts/test-spec.ts --part 6/10",
+    "test:spec:7": "bun run ../../product/app-harness/scripts/test-spec.ts --part 7/10",
+    "test:spec:8": "bun run ../../product/app-harness/scripts/test-spec.ts --part 8/10",
+    "test:spec:9": "bun run ../../product/app-harness/scripts/test-spec.ts --part 9/10"
+  },
+  "dependencies": {
+    "@product/account-privacy-harness": "workspace:*",
+    "@product/auth-shared": "workspace:*",
+    "@product/billing-client": "workspace:*",
+    "@product/billing-server": "workspace:*",
+    "@product/billing-shared": "workspace:*",
+    "@product/app-harness": "workspace:*",
+    "@product/sub-shared": "workspace:*",
+    "@product/test-ids-shared": "workspace:*",
+    "@platform/assert-shared": "workspace:*",
+    "@platform/billing-stripe-shared": "workspace:*",
+    "@platform/gherkin-shared": "workspace:*",
+    "@platform/harness-shared": "workspace:*",
+    "@platform/sql-client-shared": "workspace:*",
+    "@platform/sql-shared": "workspace:*",
+    "@platform/sync-engine-client": "workspace:*",
+    "hono": "catalog:",
+    "stripe": "catalog:"
+  },
+  "devDependencies": {
+    "@product/permissions-harness": "workspace:*",
+    "@product/permissions-shared": "workspace:*",
+    "@platform/billing-paddle-harness": "workspace:*",
+    "@platform/billing-paddle-shared": "workspace:*",
+    "@platform/billing-shared": "workspace:*",
+    "@platform/billing-stripe-harness": "workspace:*",
+    "@platform/billing-stripe-server": "workspace:*",
+    "@platform/bun-test-solid-client": "workspace:*",
+    "@platform/clock-shared": "workspace:*",
+    "@platform/db-schema-shared": "workspace:*",
+    "@platform/db-schema-sqlite-shared": "workspace:*",
+    "@platform/dmn-shared": "workspace:*",
+    "@platform/logger-shared": "workspace:*",
+    "@platform/outbox-shared": "workspace:*",
+    "@platform/property-shared": "workspace:*",
+    "@platform/sql-client-sqlite-server": "workspace:*",
+    "@platform/sql-client-sqlite-shared": "workspace:*",
+    "@platform/sync-engine-results-shared": "workspace:*",
+    "@platform/sync-engine-server": "workspace:*",
+    "@platform/sync-engine-shared": "workspace:*",
+    "@types/bun": "catalog:",
+    "@typescript/native": "catalog:",
+    "fast-check": "catalog:",
+    "typescript": "catalog:"
+  },
+  "category": "harness",
+  "language": "typescript",
+  "specDomains": [
+    "billing"
+  ],
+  "specParts": 10
+}

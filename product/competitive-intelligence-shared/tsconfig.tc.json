@@ -1,0 +1,11 @@
+{
+  "extends": "../../tsconfig.base.json",
+  "include": [
+    "src",
+    "tests",
+    "../../platform/ts-reset-shared/src/ts-reset.ts",
+    "../../platform/ui-client/src/*.d.ts",
+    "../../platform/ui-client/src/lingui-augmentation.ts",
+    "../../product/app-shared/src/vite-env.d.ts"
+  ]
+}

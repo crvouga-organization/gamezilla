@@ -1,0 +1,4 @@
+{
+  "summary": "Quoridor bot matches exceeded the test budget because every path edge reparsed every placed wall. Canonical blocked-edge sets are reused for immutable wall lists.",
+  "regressionTest": "product/quoridor-shared/tests/quoridor-integrity.test.ts"
+}

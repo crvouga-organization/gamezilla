@@ -1,0 +1,4 @@
+{
+  "summary": "Trio phone seat facts force nowrap, pushing Nova, Out and You outside the crashed rider card; desktop names truncate.",
+  "regressionTest": "platform/ui-harness/tests/storybook/board-regressions-games.checks.ts"
+}

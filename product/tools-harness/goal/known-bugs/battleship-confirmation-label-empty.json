@@ -1,0 +1,4 @@
+{
+  "summary": "Battleship shot confirmation used Button children instead of title, leaving its visible action label empty.",
+  "regressionTest": "product/battleship-client/tests/targeting-precision.test.tsx"
+}

@@ -1,0 +1,13 @@
+{
+  "plugin:./product/tools-harness/biome-plugins/import-no-ui-framework.grit": [
+    "**/platform/room-durable-object-server/src/**/*.{ts,tsx}"
+  ],
+  "plugin:./product/tools-harness/biome-plugins/observability-boundary-imports.grit": [
+    "!**/platform/room-durable-object-server/src/adapter-base.ts",
+    "!**/platform/room-durable-object-server/src/observability.ts"
+  ],
+  "plugin:./product/tools-harness/biome-plugins/observability-no-worker-runtime.grit": [
+    "!**/platform/room-durable-object-server/src/adapter-base.ts",
+    "!**/platform/room-durable-object-server/src/observability.ts"
+  ]
+}

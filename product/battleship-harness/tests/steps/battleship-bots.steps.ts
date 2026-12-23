@@ -1,0 +1,31 @@
+import { expect } from 'bun:test';
+import {
+  type BattleshipBotDifficulty,
+  establishBattleshipBots,
+} from '@product/battleship-harness/battleship-bots';
+import { Given, Then } from '@product/app-harness/define';
+import { sees } from './battleship-world';
+
+function difficultyNamed(text: string): BattleshipBotDifficulty {
+  const difficulty = text.toLowerCase();
+  if (difficulty === 'easy' || difficulty === 'medium' || difficulty === 'hard')
+    return difficulty;
+  throw new Error(`Unknown difficulty ${text}`);
+}
+
+Given(
+  '{actor} is ready for a game session of Battleship against the {word} bot',
+  async (w, actor: string, difficulty: string) => {
+    await w.s.apply(
+      establishBattleshipBots,
+      actor,
+      difficultyNamed(difficulty)
+    );
+  }
+);
+Then('the Battleship bot is ready with a complete fleet', async (w) => {
+  const game = (await sees(w, 'alice')).screen.current;
+  expect(game?.status).toBe('active');
+  expect(game?.black.kind).toBe('bot');
+  expect(game?.setupReady).toContain('black');
+});

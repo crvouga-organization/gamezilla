@@ -1,0 +1,52 @@
+{
+  "name": "@product/sokoban-harness",
+  "version": "0.0.0",
+  "private": true,
+  "exports": {
+    "./*": [
+      "./src/*.ts",
+      "./src/*.tsx",
+      "./src/*.d.ts"
+    ]
+  },
+  "scripts": {
+    "lint": "bun run ../../product/tools-harness/scripts/lint-package.ts",
+    "tc": "tsc --noEmit --incremental --tsBuildInfoFile .cache/tc.tsbuildinfo -p ./tsconfig.tc.json",
+    "test": "bun test --tsconfig-override ../../tsconfig.json --conditions=browser --conditions=development --preload @platform/bun-test-solid-client/preload tests",
+    "test:spec": "bun run ../../product/app-harness/scripts/test-spec.ts",
+    "test:spec:0": "bun run ../../product/app-harness/scripts/test-spec.ts --part 0/1"
+  },
+  "dependencies": {
+    "@product/game-puzzle-harness": "workspace:*",
+    "@product/sokoban-client": "workspace:*",
+    "@product/sokoban-shared": "workspace:*",
+    "@platform/assert-shared": "workspace:*",
+    "@platform/deterministic-scenario-shared": "workspace:*",
+    "@platform/gherkin-shared": "workspace:*",
+    "@platform/harness-shared": "workspace:*",
+    "@platform/keyword-shared": "workspace:*",
+    "@platform/kv-client": "workspace:*",
+    "@platform/turn-game-shared": "workspace:*",
+    "@solidjs/testing-library": "catalog:"
+  },
+  "devDependencies": {
+    "@platform/bun-test-solid-client": "workspace:*",
+    "@platform/clock-client": "workspace:*",
+    "@platform/clock-shared": "workspace:*",
+    "@platform/sokoban-board-client": "workspace:*",
+    "@platform/ui-client": "workspace:*",
+    "@solidjs/web": "catalog:",
+    "@types/bun": "catalog:",
+    "@types/pg": "catalog:",
+    "@typescript/native": "catalog:",
+    "solid-js": "catalog:",
+    "typescript": "catalog:"
+  },
+  "category": "harness",
+  "game": "sokoban",
+  "language": "typescript",
+  "specDomains": [
+    "sokoban"
+  ],
+  "specParts": 1
+}

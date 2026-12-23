@@ -1,0 +1,4 @@
+{
+  "summary": "The earlier every-commit release policy required queue max. The CI stage policy now intentionally coalesces pending commits to minimize stale deployments; active applies must still never be cancelled. The regression asserts serialized deployment with cancellation disabled.",
+  "regressionTest": "product/tools-harness/scripts/workflow-remote.test.ts"
+}

@@ -1,0 +1,65 @@
+{
+  "name": "@product/chess-puzzle-server",
+  "version": "0.0.0",
+  "private": true,
+  "exports": {
+    "./*": [
+      "./src/*.ts",
+      "./src/*.tsx",
+      "./src/*.d.ts"
+    ]
+  },
+  "scripts": {
+    "export:puzzles-load": "bun run scripts/export-chess-puzzles-load.ts",
+    "initialize:catalog": "bun run scripts/initialize-puzzle-catalog.ts",
+    "lint": "bun run ../../product/tools-harness/scripts/lint-package.ts",
+    "seed:puzzles": "bun run scripts/seed-chess-puzzles.ts",
+    "tc": "tsc --noEmit --incremental --tsBuildInfoFile .cache/tc.tsbuildinfo -p ./tsconfig.tc.json",
+    "test": "bun test tests",
+    "validate:puzzles": "bun run scripts/validate-chess-puzzles.ts"
+  },
+  "dependencies": {
+    "@product/chess-game-shared": "workspace:*",
+    "@product/chess-puzzle-shared": "workspace:*",
+    "@product/db-shared": "workspace:*",
+    "@product/game-puzzle-catalogue-shared": "workspace:*",
+    "@product/game-puzzle-shared": "workspace:*",
+    "@product/infra-shared": "workspace:*",
+    "@product/secrets-server": "workspace:*",
+    "@platform/assert-shared": "workspace:*",
+    "@platform/clock-shared": "workspace:*",
+    "@platform/database-url-policy-server": "workspace:*",
+    "@platform/db-migrate-shared": "workspace:*",
+    "@platform/http-client-shared": "workspace:*",
+    "@platform/logger-shared": "workspace:*",
+    "@platform/object-store-node-fs-server": "workspace:*",
+    "@platform/object-store-shared": "workspace:*",
+    "@platform/pubsub-shared": "workspace:*",
+    "@platform/secret-store-shared": "workspace:*",
+    "@platform/secrets-config-server": "workspace:*",
+    "@platform/sql-client-postgres-server": "workspace:*",
+    "@platform/sql-client-shared": "workspace:*",
+    "@platform/sql-shared": "workspace:*",
+    "@platform/sync-engine-server": "workspace:*",
+    "@platform/sync-engine-shared": "workspace:*",
+    "@platform/uuid-shared": "workspace:*",
+    "chess.js": "catalog:",
+    "csv-parse": "catalog:",
+    "fzstd": "catalog:"
+  },
+  "devDependencies": {
+    "@platform/chess-rules-shared": "workspace:*",
+    "@platform/db-schema-shared": "workspace:*",
+    "@platform/db-schema-sqlite-shared": "workspace:*",
+    "@platform/property-shared": "workspace:*",
+    "@platform/sql-client-sqlite-shared": "workspace:*",
+    "@types/bun": "catalog:",
+    "@types/pg": "catalog:",
+    "@typescript/native": "catalog:",
+    "fast-check": "catalog:",
+    "typescript": "catalog:"
+  },
+  "category": "server",
+  "game": "chess",
+  "language": "typescript"
+}

@@ -1,0 +1,64 @@
+import { expect } from 'bun:test';
+import {
+  multiplayerText,
+  multiplayerView,
+  shownMultiplayerText,
+} from '@product/game-matchmaking-harness/multiplayer-reads';
+import { openFindingAnOpponent } from '@product/game-matchmaking-harness/opponent-seeking';
+import { Given, Then, When } from '@product/app-harness/define';
+import type { HarnessWorld } from '@product/app-harness/spec-world';
+import { gameOf } from './game-world';
+import { otherDevice, readyPeople, seenOn } from './matched-game';
+
+async function notOffered(
+  w: HarnessWorld,
+  actor: string,
+  controls: readonly string[]
+) {
+  const device = seenOn(w, actor);
+  const shows =
+    (await w.s.read(multiplayerView, device)).game === null
+      ? 'multiplayer-find'
+      : 'multiplayer-game';
+  await w.s.until((s) => multiplayerText(s, device, shows), {
+    pred: (text) => text !== null,
+  });
+  for (const control of controls) {
+    await w.s.until((s) => shownMultiplayerText(s, device, control), {
+      pred: (text) => text === null,
+    });
+    expect(await w.s.read(shownMultiplayerText, device, control)).toBeNull();
+  }
+}
+
+Given(
+  '{actor} has a free account and has never had a matched game',
+  (w, actor: string) => readyPeople(w, [actor])
+);
+
+When('{actor} opens finding an opponent', async (w, actor: string) => {
+  await w.s.apply(openFindingAnOpponent, actor, gameOf(w).shared.id);
+});
+When(
+  '{actor} opens finding an opponent on another device',
+  async (w, actor: string) => {
+    const device = await otherDevice(w, actor);
+    await w.s.apply(openFindingAnOpponent, device, gameOf(w).shared.id);
+  }
+);
+
+Then('{actor} cannot resign, abort or offer a draw', (w, actor: string) =>
+  notOffered(w, actor, [
+    'multiplayer-resign',
+    'multiplayer-abort',
+    'multiplayer-offer-draw',
+  ])
+);
+Then(
+  '{actor} cannot find a new opponent or offer a rematch',
+  (w, actor: string) =>
+    notOffered(w, actor, [
+      'multiplayer-new-opponent',
+      'multiplayer-offer-rematch',
+    ])
+);

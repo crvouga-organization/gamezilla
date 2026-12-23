@@ -1,0 +1,8 @@
+{
+  "plugin:./product/tools-harness/biome-plugins/import-no-ui-framework.grit": [
+    "**/platform/billing-stripe-harness/src/**/*.{ts,tsx}",
+    "**/platform/billing-stripe-harness/tests/offer-reconcile.test.ts",
+    "**/platform/billing-stripe-harness/tests/stripe-membership.contract.test.ts",
+    "**/platform/billing-stripe-harness/tests/stripe-membership.test.ts"
+  ]
+}

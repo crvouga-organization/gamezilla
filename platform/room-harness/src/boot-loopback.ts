@@ -1,0 +1,123 @@
+import type { Clock, Timers } from '@platform/clock-shared/types';
+import { InMemoryClientStorage } from '@platform/room-memory-shared/client-storage';
+import { LoopbackRoomTransport } from '@platform/room-memory-shared/loopback-transport';
+import { InMemoryRoomStorage } from '@platform/room-memory-shared/room-storage';
+import { RoomClient } from '@platform/room-client/room-client';
+import { RoomServer } from '@platform/room-server/room-server';
+import { createTimerScheduleStack } from '@platform/room-shared/timer-schedule-stack';
+import type {
+  RoomCommandPayload,
+  RoomError,
+  RoomEvent,
+  RoomModule,
+  RoomState,
+} from '@platform/room-shared/types';
+import type { CreateId } from '@platform/uuid-shared/create-id';
+import { scheduledCommandSink, scheduledDispatchSink } from './command-views';
+
+export type LoopbackRoomSystem<
+  S extends RoomState,
+  C extends RoomCommandPayload,
+  E extends RoomEvent,
+> = {
+  server: RoomServer<S, C, E, string>;
+  room: RoomClient<S, C, E, string>;
+  transport: LoopbackRoomTransport;
+};
+
+export type OpenLoopbackRoomArgs<
+  S extends RoomState,
+  C extends RoomCommandPayload,
+  E extends RoomEvent,
+> = {
+  topic: string;
+  module: RoomModule<S, C, E, string>;
+  clock: Clock;
+  timers: Timers;
+  createId: CreateId;
+  identity?: string;
+  clientId?: string;
+  connectionId?: string;
+  server?: RoomServer<S, C, E, string>;
+  onError?: (err: RoomError | Error) => void;
+};
+
+async function resolveLoopbackServer<
+  S extends RoomState,
+  C extends RoomCommandPayload,
+  E extends RoomEvent,
+>(args: OpenLoopbackRoomArgs<S, C, E>): Promise<RoomServer<S, C, E, string>> {
+  if (args.server !== undefined) return args.server;
+  const schedule = createTimerScheduleStack({
+    clock: args.clock,
+    timers: args.timers,
+    createId: args.createId,
+    topic: args.topic,
+  });
+  const server = new RoomServer<S, C, E, string>({
+    topic: args.topic,
+    module: args.module,
+    storage: new InMemoryRoomStorage(),
+    clock: args.clock,
+    timers: args.timers,
+    effectHandlers: [schedule.handler],
+  });
+  const sink = scheduledCommandSink(server);
+  schedule.bindInject((cmd) => sink.injectCommand(cmd));
+  await server.ready;
+  return server;
+}
+
+async function openLoopbackClientRoom<
+  S extends RoomState,
+  C extends RoomCommandPayload,
+  E extends RoomEvent,
+>(
+  args: OpenLoopbackRoomArgs<S, C, E>,
+  identity: string,
+  transport: LoopbackRoomTransport
+): Promise<RoomClient<S, C, E, string>> {
+  const clientSchedule = createTimerScheduleStack({
+    clock: args.clock,
+    timers: args.timers,
+    createId: args.createId,
+    topic: args.topic,
+  });
+  const room = await RoomClient.open<S, C, E, string>({
+    topic: args.topic,
+    module: args.module,
+    storage: new InMemoryClientStorage(),
+    transport,
+    identity,
+    clock: args.clock,
+    timers: args.timers,
+    createId: args.createId,
+    effectHandlers: [clientSchedule.handler],
+    ...(args.onError !== undefined ? { onError: args.onError } : {}),
+  });
+  const sink = scheduledDispatchSink(room);
+  clientSchedule.bindInject((cmd) => {
+    sink.command(cmd.payload);
+  });
+  return room;
+}
+
+export async function openLoopbackRoom<
+  S extends RoomState,
+  C extends RoomCommandPayload,
+  E extends RoomEvent,
+>(args: OpenLoopbackRoomArgs<S, C, E>): Promise<LoopbackRoomSystem<S, C, E>> {
+  const server = await resolveLoopbackServer(args);
+  const connectionId = args.connectionId ?? `loopback-${args.createId()}`;
+  const identity = args.identity ?? 'test-user';
+  const clientId = args.clientId ?? connectionId;
+
+  const transport = new LoopbackRoomTransport({
+    server,
+    connectionId,
+    identity,
+    clientId,
+  });
+  const room = await openLoopbackClientRoom(args, identity, transport);
+  return { server, room, transport };
+}

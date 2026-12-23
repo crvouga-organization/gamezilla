@@ -1,0 +1,11 @@
+{
+  "plugin:./product/tools-harness/biome-plugins/no-bare-fs.grit": [
+    "!**/product/db-server/src/dev-vars.ts"
+  ],
+  "plugin:./product/tools-harness/biome-plugins/no-wall-io-defaults.grit": [
+    "!**/product/db-server/src/database-url-policy-tooling.ts"
+  ],
+  "plugin:./product/tools-harness/biome-plugins/import-shared-no-wall-io.grit": [
+    "!**/product/db-server/src/**"
+  ]
+}

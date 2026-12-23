@@ -1,0 +1,9 @@
+{
+  "plugin:./product/tools-harness/biome-plugins/no-locale-apis.grit": [
+    "!**/platform/sql-cli-shared/src/summary.ts"
+  ],
+  "plugin:./product/tools-harness/biome-plugins/import-no-ui-framework.grit": [
+    "**/platform/sql-cli-shared/src/**/*.{ts,tsx}",
+    "**/platform/sql-cli-shared/tests/**/*.{ts,tsx}"
+  ]
+}

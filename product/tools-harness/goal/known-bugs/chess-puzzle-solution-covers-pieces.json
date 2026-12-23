@@ -1,0 +1,4 @@
+{
+  "summary": "The heavy solution arrow concealed the f3 knight and e5 pawn silhouettes.",
+  "regressionTest": "platform/chess-board-client/tests/puzzle-board-feedback.test.ts"
+}

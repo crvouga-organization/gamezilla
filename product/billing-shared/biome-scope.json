@@ -1,0 +1,17 @@
+{
+  "plugin:./product/tools-harness/biome-plugins/no-tier-vocabulary.grit": [
+    "!**/product/billing-shared/src/**",
+    "!**/product/billing-shared/tests/**",
+    "!**/product/billing-shared/turbo.json"
+  ],
+  "plugin:./product/tools-harness/biome-plugins/no-tier-vocabulary-string.grit": [
+    "!**/product/billing-shared/src/**",
+    "!**/product/billing-shared/tests/**",
+    "!**/product/billing-shared/turbo.json"
+  ],
+  "plugin:./product/tools-harness/biome-plugins/no-access-state-vocabulary.grit": [
+    "!**/product/billing-shared/src/**",
+    "!**/product/billing-shared/tests/**",
+    "!**/product/billing-shared/turbo.json"
+  ]
+}

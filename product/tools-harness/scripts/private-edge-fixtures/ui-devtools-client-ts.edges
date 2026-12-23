@@ -1,0 +1,5 @@
+src/app-stage/app-stage.example.tsx -> platform/ui-client/storybook/fixtures/example-root
+src/data-table/data-table.example.tsx -> platform/ui-client/storybook/fixtures/example-root
+src/json-view/json-view.example.tsx -> platform/ui-client/storybook/fixtures/example-root
+src/tab-strip/tab-strip.example.tsx -> platform/ui-client/storybook/fixtures/example-root
+src/window-manager/window-manager.example.tsx -> platform/ui-client/storybook/fixtures/example-root

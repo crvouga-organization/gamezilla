@@ -1,0 +1,16 @@
+{
+  "plugin:./product/tools-harness/biome-plugins/no-locale-apis.grit": [
+    "!**/platform/permissions-shared/src/quota-window.ts"
+  ],
+  "plugin:./product/tools-harness/biome-plugins/no-tier-vocabulary.grit": [
+    "!**/platform/permissions-shared/src/**",
+    "!**/platform/permissions-shared/tests/**"
+  ],
+  "plugin:./product/tools-harness/biome-plugins/no-tier-vocabulary-string.grit": [
+    "!**/platform/permissions-shared/src/**",
+    "!**/platform/permissions-shared/tests/**"
+  ],
+  "plugin:./product/tools-harness/biome-plugins/import-no-ui-framework.grit": [
+    "**/platform/permissions-shared/src/**/*.{ts,tsx}"
+  ]
+}
