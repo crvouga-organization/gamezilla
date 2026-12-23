@@ -158,17 +158,17 @@ jobs:
           }
 
           async function size() {
-            if (count > 100) return 16;
+            if (count > 100) return 12;
             const files = JSON.parse(await prefetched('pr-files', 'pulls/' + NUMBER + '/files?per_page=100'));
-            if (files.length !== count) return 16;
+            if (files.length !== count) return 12;
             const direct = new Set(), sources = new Set();
             for (const { filename, previous_filename, status: fileStatus } of files) {
               for (const path of [filename, previous_filename].filter(Boolean)) {
-                if (path === 'libs/srp-lint-harness-ts/srp-ratchet.json') return 16;
-                if (!path.includes('/') && !path.endsWith('.md')) return 16;
+                if (path === 'libs/srp-lint-harness-ts/srp-ratchet.json') return 12;
+                if (!path.includes('/') && !path.endsWith('.md')) return 12;
                 const match = /^((?:apps|libs|pkgs)\/[^/]+)\/(.*)$/.exec(path);
                 if (!match) {
-                  if (path === previous_filename || fileStatus === 'removed') return 16;
+                  if (path === previous_filename || fileStatus === 'removed') return 12;
                   continue;
                 }
                 direct.add(match[1]);
@@ -182,7 +182,7 @@ jobs:
             const reached = new Set([...direct, ...sources]);
             const reach = reached.size;
             const harnesses = [...reached].filter(dir => dir.endsWith('-harness-ts')).length;
-            if (reach > 64 || harnesses >= 16) return 16;
+            if (reach > 64 || harnesses >= 16) return 12;
             if (harnesses >= 10 && reach > 12) return 8;
             console.log(count, 'changed files reach', reach, 'workspaces');
             return reach > 32 ? 8 : reach > 12 ? 4 : reach > 5 || harnesses >= 4 || count > 6 ? 2 : 1;
@@ -216,7 +216,7 @@ jobs:
           const limit = followUpLimit().catch(() => Infinity);
           const width = await size().catch(() => {
             console.log('::warning::Workspace estimate unavailable, sizing by file count');
-            return count > 40 ? 16 : count > 20 ? 8 : count > 10 ? 4 : count > 6 ? 2 : 1;
+            return count > 40 ? 12 : count > 20 ? 8 : count > 10 ? 4 : count > 6 ? 2 : 1;
           });
           const runners = Math.min(width, await limit);
           console.log('PR verification runners:', runners);
@@ -224,22 +224,18 @@ jobs:
           appendFileSync(GITHUB_OUTPUT, 'shards=' + JSON.stringify(shards) + '\n');
           JS
 
-  verify-shards:
+  verify-contracts:
+    name: verify:contracts
     needs: [verify-size]
     if: needs.verify-size.outputs.shards != '[1]'
-    env:
-      SHARED_STARTED: ${{ needs.verify-size.outputs.started }}
-      VERIFY_PR_SHARD: ${{ matrix.shard }}/${{ strategy.job-total }}
-    name: verify:shards (${{ matrix.shard }}/${{ strategy.job-total }})
     runs-on: ubuntu-24.04
     timeout-minutes: 5
     permissions:
       contents: read
       actions: read # read the workflow deadline
-    strategy:
-      fail-fast: true
-      matrix:
-        shard: ${{ fromJSON(needs.verify-size.outputs.shards) }}
+    env:
+      SHARED_STARTED: ${{ needs.verify-size.outputs.started }}
+      VERIFY_PR_SHARD: contracts
     steps:
       - *pr-budget
       - &checkout
@@ -277,27 +273,16 @@ jobs:
           echo "infra=$infra" >> "$GITHUB_OUTPUT"
       - &setup
         uses: ./.github/actions/setup
-        if: env.VERIFY_PR_SHARD != '' && (startsWith(env.VERIFY_PR_SHARD, '1/') || steps.scope.outputs.docs != 'true')
+        if: env.VERIFY_PR_SHARD != '' && (env.VERIFY_PR_SHARD == 'contracts' || startsWith(env.VERIFY_PR_SHARD, '1/') || steps.scope.outputs.docs != 'true')
         timeout-minutes: ${{ fromJSON(steps.budget.outputs.minutes) }}
         with:
           product-identity-json: ${{ vars.PRODUCT_IDENTITY_JSON }}
           workspace: ${{ steps.scope.outputs.docs != 'true' }}
           generate: runtime
           tools: ${{ steps.scope.outputs.docs == 'true' && 'bun gitleaks' || (steps.scope.outputs.infra == 'true' && 'bun node gitleaks actionlint zizmor ast-grep opentofu conftest' || 'bun node gitleaks actionlint zizmor ast-grep') }}
-      - &typecheck-cache
-        name: Restore incremental TypeScript state
-        if: env.VERIFY_PR_SHARD != '' && steps.scope.outputs.docs != 'true'
-        uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
-        with:
-          path: |
-            apps/*/.cache/tc.tsbuildinfo
-            libs/*-harness-ts/.cache/tc.tsbuildinfo
-            libs/*-client-ts/.cache/tc.tsbuildinfo
-          key: tc-v1-${{ runner.os }}-${{ runner.arch }}-${{ env.PR_BASE }}
-          restore-keys: tc-v1-${{ runner.os }}-${{ runner.arch }}-
       - &preflight
         name: Run pull request preflight checks
-        if: startsWith(env.VERIFY_PR_SHARD, '1/')
+        if: env.VERIFY_PR_SHARD == 'contracts' || env.VERIFY_PR_SHARD == '1/1'
         env:
           DOCS_ONLY: ${{ steps.scope.outputs.docs }}
           PRODUCT_IDENTITY_JSON: ${{ vars.PRODUCT_IDENTITY_JSON }}
@@ -308,15 +293,15 @@ jobs:
         run: bun libs/tools-harness-ts/scripts/verify-pr-preflight.ts
       - &contracts
         name: Enforce CI contracts
-        if: startsWith(env.VERIFY_PR_SHARD, '1/') && steps.scope.outputs.docs != 'true'
+        if: (env.VERIFY_PR_SHARD == 'contracts' || env.VERIFY_PR_SHARD == '1/1') && steps.scope.outputs.docs != 'true'
         run: bash mise-tasks/ci-contracts
       - &metrics
         name: Measure critical coverage and mutation outcomes
-        if: always() && !cancelled() && startsWith(env.VERIFY_PR_SHARD, '1/') && steps.scope.outputs.docs == 'false'
+        if: always() && !cancelled() && (env.VERIFY_PR_SHARD == 'contracts' || env.VERIFY_PR_SHARD == '1/1') && steps.scope.outputs.docs == 'false'
         run: bun libs/harness-ts/scripts/factory-metrics.ts
       - &reports
         name: Retain critical verification measurements
-        if: always() && !cancelled() && startsWith(env.VERIFY_PR_SHARD, '1/') && steps.scope.outputs.docs == 'false'
+        if: always() && !cancelled() && (env.VERIFY_PR_SHARD == 'contracts' || env.VERIFY_PR_SHARD == '1/1') && steps.scope.outputs.docs == 'false'
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: factory-measures-${{ github.run_id }}-${{ github.run_attempt }}-${{ strategy.job-index || 0 }}
@@ -328,6 +313,41 @@ jobs:
           if-no-files-found: error
           retention-days: 3
           overwrite: true
+      - name: Confirm completion within the workflow deadline
+        run: 'true'
+
+  verify-shards:
+    needs: [verify-size]
+    if: needs.verify-size.outputs.shards != '[1]'
+    env:
+      SHARED_STARTED: ${{ needs.verify-size.outputs.started }}
+      VERIFY_PR_SHARD: ${{ matrix.shard }}/${{ strategy.job-total }}
+    name: verify:shards (${{ matrix.shard }}/${{ strategy.job-total }})
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    permissions:
+      contents: read
+      actions: read # read the workflow deadline
+    strategy:
+      fail-fast: true
+      matrix:
+        shard: ${{ fromJSON(needs.verify-size.outputs.shards) }}
+    steps:
+      - *pr-budget
+      - *checkout
+      - *scope
+      - *setup
+      - &typecheck-cache
+        name: Restore incremental TypeScript state
+        if: env.VERIFY_PR_SHARD != '' && steps.scope.outputs.docs != 'true'
+        uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: |
+            apps/*/.cache/tc.tsbuildinfo
+            libs/*-harness-ts/.cache/tc.tsbuildinfo
+            libs/*-client-ts/.cache/tc.tsbuildinfo
+          key: tc-v1-${{ runner.os }}-${{ runner.arch }}-${{ env.PR_BASE }}
+          restore-keys: tc-v1-${{ runner.os }}-${{ runner.arch }}-
       - name: Run the pull request gate
         env: &gate-env
           VERIFY_DEADLINE_SECONDS: '300'
@@ -344,7 +364,7 @@ jobs:
 
   verify-end:
     name: verify:end
-    needs: [verify-size, verify-shards]
+    needs: [verify-size, verify-shards, verify-contracts]
     if: always() && !cancelled()
     runs-on: ubuntu-24.04
     timeout-minutes: 5
@@ -361,12 +381,13 @@ jobs:
         env:
           SIZE_RESULT: ${{ needs.verify-size.result }}
           SHARDS_RESULT: ${{ needs.verify-shards.result }}
+          CONTRACTS_RESULT: ${{ needs.verify-contracts.result }}
         run: |
           [[ "$SIZE_RESULT" == success ]] || exit 1
           expected=success
           if [[ "$VERIFY_PR_SHARD" == 1/1 ]]; then expected=skipped; fi
-          if [[ "$SHARDS_RESULT" != "$expected" ]]; then
-            echo "::error::Pull request gate failed (verify-shards=${SHARDS_RESULT})."
+          if [[ "$SHARDS_RESULT" != "$expected" || "$CONTRACTS_RESULT" != "$expected" ]]; then
+            echo "::error::Pull request gate failed (verify-shards=${SHARDS_RESULT}, verify-contracts=${CONTRACTS_RESULT})."
             exit 1
           fi
       - *checkout
