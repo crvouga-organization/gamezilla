@@ -316,7 +316,9 @@ function failingClient(
     run: async (query) => {
       if (
         trip.armed &&
-        query.sql.includes('UPDATE sync_engine_query_snapshots SET')
+        query.sql.includes('sync_engine_query_snapshots') &&
+        (query.sql.includes('UPDATE sync_engine_query_snapshots SET') ||
+          query.sql.includes('DO UPDATE SET'))
       ) {
         trip.armed = false;
         throw new Error('disk I/O error while replacing the snapshot');

@@ -14,7 +14,14 @@ import {
   prefetchMutationCapture,
 } from '@pkgs/sync-engine-client-ts/create-mutation-client';
 import { ensureFrameworkSchema } from '@pkgs/sync-engine-client-ts/local-schema';
+import {
+  applyFullMerge,
+  applyResultSnapshot,
+  applyRowImages,
+} from '@pkgs/sync-engine-client-ts/merge';
+import { bindTxToDb } from '@pkgs/sync-engine-client-ts/merge-upsert';
 import { MutationUploadQueue } from '@pkgs/sync-engine-client-ts/mutation-upload-queue';
+import { isOptimisticPeerCacheKnownEmpty } from '@pkgs/sync-engine-client-ts/optimistic-peer-rows';
 import { createTableChangeBus } from '@pkgs/sync-engine-client-ts/table-change-bus';
 import { defineMutation } from '@pkgs/sync-engine-shared-ts/define-mutation';
 import { buildPushAppliedUpsertStatement } from '@pkgs/sync-engine-shared-ts/push-applied';
@@ -26,7 +33,14 @@ const budgetNotes = defineTable({
     body: 'text',
   },
 });
-const budgetSchema = registerTables([budgetNotes]);
+const budgetTags = defineTable({
+  domain: 'budget',
+  name: 'budget_tags',
+  columns: {
+    label: 'text',
+  },
+});
+const budgetSchema = registerTables([budgetNotes, budgetTags]);
 
 function noteArgsSchema() {
   return {
@@ -123,6 +137,7 @@ function roundTripCountingDb(inner: SqlClient) {
     run: (q) => inner.run(q),
     transaction: (fn) => inner.transaction((tx) => fn(wrapTx(tx))),
   };
+  bindTxToDb(db, inner);
   return {
     db,
     waves: () => waves.map((wave) => [...wave]),
@@ -262,9 +277,11 @@ test('upload acknowledgement batches verdicts, optimistic cleanup, and push curs
     });
 
     counted.reset();
+    expect(isOptimisticPeerCacheKnownEmpty(raw)).toBe(false);
     queue.start();
     expect(await committed.promise).toEqual([queued.mutationId]);
     await queue.stop();
+    expect(isOptimisticPeerCacheKnownEmpty(raw)).toBe(true);
     const waves = counted.waves();
     expect(waves).toHaveLength(1);
     expect(waves[0]?.at(-1)).toBe('COMMIT');
@@ -375,6 +392,118 @@ test('buildPushAppliedUpsertStatement preserves monotonic sequences and replaces
       { topic: 'space:s1', last_push_seq: '12' },
       { topic: 'user:alice', last_push_seq: '2' },
     ]);
+  } finally {
+    await raw.disconnect();
+  }
+});
+
+test('applyFullMerge and applyRowImages collapse to at most 2 pipelined sqlite turns', async () => {
+  const { raw, env } = await openFixture();
+  const counted = roundTripCountingDb(raw);
+  const deps = {
+    db: counted.db,
+    registry: {},
+    env,
+    bus: createTableChangeBus(),
+    clientId: 'device-1',
+  };
+  try {
+    counted.reset();
+    expect(
+      await applyFullMerge(deps, {
+        scopeHash: 'scope-full',
+        queryName: 'notesAndTags',
+        checkpoint: '10',
+        hash: 'hash-1',
+        tables: {
+          budget_notes: [{ id: 'n1', body: 'one', deleted_at: null }],
+          budget_tags: [{ id: 't1', label: 'urgent', deleted_at: null }],
+        },
+      })
+    ).toBe('applied');
+    expect(counted.waves().length).toBeLessThanOrEqual(2);
+    expect(counted.waves().at(-1)?.at(-1)).toBe('COMMIT');
+
+    counted.reset();
+    expect(
+      await applyRowImages(
+        deps,
+        {
+          budget_notes: [{ id: 'n2', body: 'two', deleted_at: null }],
+          budget_tags: [{ id: 't2', label: 'live', deleted_at: null }],
+        },
+        {
+          topic: 'user:alice',
+          pushSeq: '11',
+          checkpoint: '11',
+          scopes: [{ scope: 'scope-full', queryName: 'notesAndTags' }],
+          rowScopes: new Set(['scope-full']),
+        }
+      )
+    ).toBe('applied');
+    expect(counted.waves().length).toBeLessThanOrEqual(2);
+    expect(counted.waves().at(-1)?.at(-1)).toBe('COMMIT');
+  } finally {
+    await raw.disconnect();
+  }
+});
+
+test('applyResultSnapshot collapses reads, upsert, eviction, and commit to at most 2 sqlite turns', async () => {
+  const { raw, env } = await openFixture();
+  const counted = roundTripCountingDb(raw);
+  const deps = {
+    db: counted.db,
+    registry: {},
+    env,
+    bus: createTableChangeBus(),
+    clientId: 'device-1',
+  };
+  const resultBase = {
+    queryName: 'summary',
+    retention: 'opportunistic',
+    isCurrent: () => true,
+    pinned: () => new Set<string>(['scope-result-2']),
+    limits: { maxScopes: 1, maxBytes: 1024 * 1024 },
+  };
+  try {
+    expect(
+      await applyResultSnapshot(deps, {
+        ...resultBase,
+        scopeHash: 'scope-result-1',
+        checkpoint: '12',
+        hash: 'res-1',
+        result: {
+          value: { count: 1 },
+          sources: ['budget_notes'],
+          sourceAsOf: '12',
+          period: null,
+        },
+      })
+    ).toBe('applied');
+
+    counted.reset();
+    expect(
+      await applyResultSnapshot(deps, {
+        ...resultBase,
+        scopeHash: 'scope-result-2',
+        checkpoint: '13',
+        hash: 'res-2',
+        result: {
+          value: { count: 2 },
+          sources: ['budget_notes'],
+          sourceAsOf: '13',
+          period: null,
+        },
+      })
+    ).toBe('applied');
+    expect(counted.waves().length).toBeLessThanOrEqual(2);
+    expect(counted.waves().at(-1)?.at(-1)).toBe('COMMIT');
+    const remainingSnapshots = await raw.query(sql<{ scope_hash: string }>`
+      SELECT scope_hash
+      FROM sync_engine_query_snapshots
+      WHERE kind = 'result' AND deleted_at IS NULL
+    `);
+    expect(remainingSnapshots).toEqual([{ scope_hash: 'scope-result-2' }]);
   } finally {
     await raw.disconnect();
   }
