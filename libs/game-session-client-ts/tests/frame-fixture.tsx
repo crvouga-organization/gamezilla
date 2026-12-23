@@ -250,7 +250,6 @@ export function FrameScenario(input: {
       companion={state().companion}
       companionReview={state().companionReview}
       board={state().board}
-      directBoard={state().directBoard}
       canFlip={state().canFlip}
       setupBoard={state().setupBoard}
       playfield={state().playfield}

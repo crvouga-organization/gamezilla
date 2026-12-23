@@ -113,6 +113,11 @@
 .actions [data-component="GameActionBar"] > [data-variant="solid"] {
   flex-basis: var(--result-action-solid-basis, 100%);
 }
+.actions
+  [data-component="GameActionBar"][data-phase="rematch-available"]
+  > :global(.btn:not([data-kind="board-tool"])) {
+  flex-basis: 100%;
+}
 .body li[data-place] > div {
   min-height: 44px;
   padding-block: var(--ui-space-1);

@@ -7,6 +7,7 @@ import { createOnlineSpaceHostsRunner } from './online-space-hosts-runner';
 import { createRecommendedSpacesRunner } from './recommended-spaces-runner';
 import type { SpaceBlockRelation } from './space-restrictions';
 import { registerSpaceRestrictions } from './space-restrictions';
+import { tellRoomOfAdmittedSeat } from './space-room-admitted';
 import { spaceRoomGrants } from './space-room-grants';
 import { registerSpaceWithdrawal } from './space-withdrawal-consumer';
 
@@ -31,6 +32,7 @@ export function createSpacesServer(
       return spaceIds.map((id) => roomTopic(id));
     },
     roomGrants: spaceRoomGrants,
+    roomAdmitted: tellRoomOfAdmittedSeat(rooms),
     registerOutbox: (registry) => {
       registerSpaceWithdrawal(registry, rooms, blocks);
       if (blocks !== null) registerSpaceRestrictions(registry, rooms, blocks);

@@ -147,9 +147,47 @@ function comings(): Telling {
   };
 }
 
+function arrivals() {
+  const seated = new Set<string>();
+  const unseen = new Set<string>();
+  const arriving = new Set<string>();
+  const forget = (personId: string): void => {
+    seated.delete(personId);
+    unseen.delete(personId);
+    arriving.delete(personId);
+  };
+  return {
+    observe({ event, actor }: LogEntry): void {
+      if (SpaceSeatJoined.is(event)) {
+        const personId = event.payload.memberId;
+        if (seated.has(personId)) return;
+        seated.add(personId);
+        unseen.add(personId);
+        return;
+      }
+      if (SpaceSeatLeft.is(event) || MemberLeft.is(event))
+        forget(event.payload.memberId);
+      else if (actor !== undefined) unseen.delete(actor.id);
+    },
+    silences(event: SpaceFeedEvent): boolean {
+      if (event.kind === 'away' && unseen.has(event.personId)) {
+        arriving.add(event.personId);
+        return true;
+      }
+      if (event.kind !== 'back' || !arriving.has(event.personId)) return false;
+      arriving.delete(event.personId);
+      unseen.delete(event.personId);
+      return true;
+    },
+  };
+}
+
 function steppingOut(): Telling {
   let away: SpaceAwayMap = {};
-  return ({ event }) => {
+  const arrived = arrivals();
+  return (entry) => {
+    const { event } = entry;
+    arrived.observe(entry);
     if (SpaceSeatLeft.is(event)) {
       const remaining = { ...away };
       delete remaining[event.payload.memberId];
@@ -159,7 +197,7 @@ function steppingOut(): Telling {
     if (!SpaceAwayChanged.is(event)) return null;
     const events = awayChanges(away, event.payload.away);
     away = event.payload.away;
-    return events;
+    return events.filter((change) => !arrived.silences(change));
   };
 }
 
@@ -176,13 +214,9 @@ function changes(): Telling {
 
 const spaceFeedProjector: SpaceFeedProjector = () => {
   const tellings = [comings(), steppingOut(), changes()];
-  return (entry) => {
-    for (const telling of tellings) {
-      const told = telling(entry);
-      if (told !== null) return told;
-    }
-    return [];
-  };
+  return (entry) =>
+    tellings.map((telling) => telling(entry)).find((told) => told !== null) ??
+    [];
 };
 
 export type SpaceFeed = (

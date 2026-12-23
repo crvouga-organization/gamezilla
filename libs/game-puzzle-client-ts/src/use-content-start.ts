@@ -53,7 +53,12 @@ export function useContentStart(input: {
     () => contentSubscriptionPlan(selection()),
     () => contentPreloadPlan(selection())
   );
-  const packsReady = usePlatformPacksReady(gameId, ready, content.library);
+  const packsReady = usePlatformPacksReady(
+    gameId,
+    ready,
+    content.library,
+    dailyEditionIds
+  );
   const syncError = (): string | null => {
     const error = engine.status().lastError;
     return isTransientConnectionError(error) ? null : error;

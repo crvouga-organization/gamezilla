@@ -1,0 +1,4 @@
+{
+  "summary": "The first time someone joined a space, its activity said they were back. A new member counts as away until their device connects, and the feed told that first connection as a return. It now stays quiet about the gap before a first arrival, so people read that someone joined, and only a later return is told as being back.",
+  "regressionTest": "specs/spaces/space-live-presence.feature"
+}
