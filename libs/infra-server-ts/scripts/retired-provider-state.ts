@@ -1,9 +1,14 @@
+// @io-wall-ok filesystem
+
+import { readFileSync } from 'node:fs';
 import {
+  lockedProviders,
   retiredProviderAddresses,
   retiredStateRemoveArgs,
 } from '@libs/infra-shared-ts/retired-provider-state';
 import {
   initArgs,
+  stackDir,
   statePullArgs,
   type Target,
   type TofuPaths,
@@ -20,6 +25,9 @@ export async function forgetRetiredProviderState(input: {
   local: boolean;
 }): Promise<boolean> {
   const { paths, target, env } = input;
+  const locked = lockedProviders(
+    readFileSync(`${stackDir(paths, target.stack)}/.terraform.lock.hcl`, 'utf8')
+  );
   if ((await tofuInit(initArgs(paths, target), env)) !== 0)
     fail(`${target.stack}: tofu init failed`);
   const pulled = spawnTool('tofu', statePullArgs(paths, target), {
@@ -28,7 +36,7 @@ export async function forgetRetiredProviderState(input: {
   });
   if (pulled.status !== 0)
     fail(`${target.stack}: tofu state pull failed: ${pulled.stderr}`);
-  const addresses = retiredProviderAddresses(pulled.stdout);
+  const addresses = retiredProviderAddresses(pulled.stdout, locked);
   if (addresses.length === 0) return true;
   writeLine(
     `[infra] ${target.stack}: state of retired providers: ${addresses.join(', ')}`

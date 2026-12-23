@@ -3,6 +3,7 @@ import { mkdirSync, mkdtempSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import {
+  lockedProviders,
   retiredProviderAddresses,
   retiredStateRemoveArgs,
 } from '@libs/infra-shared-ts/retired-provider-state';
@@ -16,7 +17,10 @@ import { pinnedTool } from '../scripts/tofu-process';
 
 const target: Target = { stack: 'foundation', env: 'prd' };
 
-const GRAFANA = 'provider["registry.opentofu.org/grafana/grafana"]';
+const RETIRED = 'provider["registry.opentofu.org/example/retired"]';
+const KEPT = 'registry.opentofu.org/example/kept';
+const LOCK = `provider "${KEPT}" {\n  version = "1.0.0"\n}\n`;
+const locked = lockedProviders(LOCK);
 
 function resource(
   fields: Record<string, unknown>,
@@ -29,36 +33,25 @@ function legacyState(): string {
   const resources = [
     resource(
       {
-        module: 'module.observability',
-        type: 'grafana_cloud_access_policy',
+        module: 'module.telemetry',
+        type: 'retired_policy',
         name: 'write',
       },
-      GRAFANA
+      RETIRED
     ),
     resource(
       {
-        module: 'module.observability_views[0]',
-        type: 'grafana_dashboard',
+        module: 'module.views[0]',
+        type: 'retired_dashboard',
         name: 'this',
         instances: [{ index_key: 'a.json' }, { index_key: 'b.json' }],
       },
-      `${GRAFANA}.views`
+      `${RETIRED}.views`
     ),
+    resource({ mode: 'data', type: 'retired_policies', name: 'kept' }, RETIRED),
     resource(
-      { mode: 'data', type: 'grafana_cloud_access_policies', name: 'kept' },
-      GRAFANA
-    ),
-    resource(
-      { mode: 'data', type: 'http', name: 'kept_rules' },
-      'provider["registry.opentofu.org/hashicorp/http"]'
-    ),
-    resource(
-      {
-        module: 'module.secrets',
-        type: 'infisical_secret',
-        name: 'managed',
-      },
-      'provider["registry.opentofu.org/infisical/infisical"]'
+      { module: 'module.secrets', type: 'other_secret', name: 'managed' },
+      'provider["registry.opentofu.org/example/other"]'
     ),
     resource(
       {
@@ -73,17 +66,20 @@ function legacyState(): string {
   return JSON.stringify({ version: 4, resources });
 }
 
-test('only resources of retired providers are forgotten, each address once', () => {
-  expect(retiredProviderAddresses(legacyState())).toEqual([
-    'data.grafana_cloud_access_policies.kept',
-    'data.http.kept_rules',
-    'module.observability.grafana_cloud_access_policy.write',
-    'module.observability_views[0].grafana_dashboard.this',
-    'module.secrets.infisical_secret.managed',
+test('only resources of providers the lock file no longer declares are forgotten, each address once', () => {
+  expect(locked).toEqual(new Set([KEPT]));
+  expect(retiredProviderAddresses(legacyState(), locked)).toEqual([
+    'data.retired_policies.kept',
+    'module.secrets.other_secret.managed',
+    'module.telemetry.retired_policy.write',
+    'module.views[0].retired_dashboard.this',
   ]);
-  expect(retiredProviderAddresses('')).toEqual([]);
+  expect(retiredProviderAddresses('', locked)).toEqual([]);
   expect(
-    retiredProviderAddresses(JSON.stringify({ version: 4, resources: [] }))
+    retiredProviderAddresses(
+      JSON.stringify({ version: 4, resources: [] }),
+      locked
+    )
   ).toEqual([]);
 });
 
@@ -131,14 +127,14 @@ test('OpenTofu forgets retired provider state without the provider and without d
     writeFileSync(join(stack, 'terraform.tfstate'), legacyState());
     expect(tofu('plan', '-no-color').exitCode).toBe(1);
     const pulled = tofu('state', 'pull').stdout.toString();
-    const addresses = retiredProviderAddresses(pulled);
+    const addresses = retiredProviderAddresses(pulled, locked);
     const removed = tofu(
       ...retiredStateRemoveArgs(paths, target, addresses).slice(1)
     );
     expect(removed.stderr.toString()).toBe('');
     expect(removed.exitCode).toBe(0);
     expect(
-      retiredProviderAddresses(tofu('state', 'pull').stdout.toString())
+      retiredProviderAddresses(tofu('state', 'pull').stdout.toString(), locked)
     ).toEqual([]);
     expect(
       tofu('state', 'list', ...varFileArgs(paths, target)).stdout.toString()

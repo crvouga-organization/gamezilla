@@ -1,7 +1,7 @@
 import { expect, test } from 'bun:test';
 import { readFileSync } from 'node:fs';
 
-// regression: live-grafana-diagnostics-report-infrastructure-drift
+// regression: live-diagnostics-report-infrastructure-drift
 test('foundation outputs keep deployment settings without persisting changing diagnostics', () => {
   const source = readFileSync(
     new URL(

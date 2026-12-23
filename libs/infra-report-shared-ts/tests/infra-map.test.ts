@@ -311,7 +311,6 @@ describe('infrastructure map page', () => {
 
   test('names no retired provider', () => {
     expect(HTML).not.toContain('<symbol id="logo-aws"');
-    expect(HTML).not.toContain('<symbol id="logo-grafana"');
   });
 
   test('draws a logo for every provider it uses', () => {

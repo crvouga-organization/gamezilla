@@ -270,7 +270,7 @@ test('span filters express status, name, duration and attribute questions', asyn
   ).toEqual([traceIdOf(3)]);
 });
 
-// regression: obs-environment-shares-all-tempo-traces
+// regression: obs-environment-shares-all-traces
 test('another environment in the same bucket is never read', async () => {
   const store = await archiveOf(SPANS, { environment: ENV });
   await archiveOf([{ trace: 50, atMs: T0 + 10 * MIN, name: 'dev.only' }], {
@@ -289,7 +289,7 @@ test('another environment in the same bucket is never read', async () => {
   ).toBe(true);
 });
 
-// regression: obs-tempo-search-truncates-silently
+// regression: obs-trace-search-truncates-silently
 test('a window holding more export files than the budget keeps the newest and says so', async () => {
   const store = await archiveOf(SPANS, { environment: ENV });
   const traces = new ArchiveTraceStore({

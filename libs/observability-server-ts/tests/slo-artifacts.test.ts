@@ -32,7 +32,7 @@ const isEvidenceWatch = (rule: AlertRule) =>
   rule.name.startsWith('Evidence quiet for ');
 const good: AlertRule = requiredValue(ALL_RULES[0], 'an alert rule');
 
-// regression: grafana-alert-rules-hand-written
+// regression: alert-rules-hand-written
 describe('the generated alert policies', () => {
   test(`match the objective files and catalog; fix drift with: ${FIX}`, () => {
     expect(readRepoFile(POLICIES_FILE)).toBe(
@@ -162,9 +162,9 @@ describe('a rule that would mislead', () => {
   });
 
   test('with a command that is not bun obs', () => {
-    expect(ruleIssues([{ ...good, investigate: 'open grafana' }])[0]).toContain(
-      'must be a bun obs command'
-    );
+    expect(
+      ruleIssues([{ ...good, investigate: 'open the dashboard' }])[0]
+    ).toContain('must be a bun obs command');
   });
 
   test('that reads a metric nobody emits, or none', () => {

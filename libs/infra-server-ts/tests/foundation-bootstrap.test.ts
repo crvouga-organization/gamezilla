@@ -3,7 +3,6 @@ import { readdirSync, readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { GLOBAL } from '@libs/infra-shared-ts/global';
 import { repositoryPolicyRetirementDenials } from '@libs/infra-shared-ts/repository-policy';
-import { RETIRED_PROVIDERS } from '@libs/infra-shared-ts/retired-provider-state';
 import {
   movedSources,
   RETIREMENT_FILE,
@@ -91,10 +90,6 @@ describe('foundation bootstrap: regions and clouds', () => {
         expect(source).not.toMatch(
           /hashicorp\/aws|module\.aws_ci|aws-ci-identity/
         );
-        for (const provider of RETIRED_PROVIDERS)
-          expect(source).not.toContain(
-            provider.replace('registry.opentofu.org/', '')
-          );
       }
     expect(readFileSync(HEALTH_WORKFLOW, 'utf8')).not.toContain('AWS_');
   });

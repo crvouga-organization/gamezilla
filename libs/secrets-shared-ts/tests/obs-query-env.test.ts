@@ -14,7 +14,7 @@ describe('production query credentials', () => {
       true
     );
     expect(productionQueryRequested(['production-diagnostics'])).toBe(true);
-    expect(productionQueryRequested(['last', '--source', 'tempo'])).toBe(false);
+    expect(productionQueryRequested(['last', '--source', 'local'])).toBe(false);
     expect(productionQueryRequested(['last', '--source=prod'])).toBe(true);
     expect(productionQueryRequested(['last'])).toBe(false);
     expect(

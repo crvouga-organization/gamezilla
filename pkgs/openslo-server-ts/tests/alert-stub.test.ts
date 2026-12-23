@@ -55,7 +55,7 @@ const SLOW = 'alert:requests-are-answered:requests-are-answered-slow-burn';
 const DAILY = 'alert:requests-are-answered:requests-are-answered-daily-burn';
 const ALERTS = [DRIFT, DAILY, FAST, SLOW];
 
-// regression: slo-alerts-absent-while-grafana-archived
+// regression: slo-alerts-absent-while-alerting-archived
 describe('alerts through the generated stub', () => {
   test('no measurements cannot certify an objective or its alerts', () => {
     const run = runStub('openslo-empty');

@@ -72,7 +72,7 @@ async function archiveWith(
   return new ArchiveTraceStore({ store, environment: ENV, now: () => nowMs });
 }
 
-// regression: tempo-search-hides-errors-without-count-metadata
+// regression: trace-search-hides-errors-without-count-metadata
 test('last errors reads the failure and its counts from the archived trace', async () => {
   const traceId = '11111111111111111111111111111111';
   const nowMs = 1_700_000_010_000;

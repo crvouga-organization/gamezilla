@@ -1,5 +1,6 @@
 import { assert } from '@pkgs/assert-root-shared-ts/singleton';
 import * as z from 'zod';
+import { parseConfig } from './hcl-parse';
 import {
   stackDir,
   type Target,
@@ -7,11 +8,7 @@ import {
   varFileArgs,
 } from './tofu-command';
 
-export const RETIRED_PROVIDERS: readonly string[] = [
-  'registry.opentofu.org/grafana/grafana',
-  'registry.opentofu.org/hashicorp/http',
-  'registry.opentofu.org/infisical/infisical',
-];
+const BUILTIN_PROVIDER = /^terraform\.io\/builtin\//;
 
 const MAX_STATE_RESOURCES = 10_000;
 
@@ -41,12 +38,28 @@ function addressOf(resource: StateResource): string {
   return resource.module === undefined ? local : `${resource.module}.${local}`;
 }
 
-export function retiredProviderAddresses(stateText: string): string[] {
+export function lockedProviders(lockText: string): ReadonlySet<string> {
+  const sources = new Set<string>();
+  for (const block of parseConfig(lockText).blocks) {
+    const source = block.labels[0];
+    if (block.type === 'provider' && source !== undefined) sources.add(source);
+  }
+  return sources;
+}
+
+function isRetired(source: string, locked: ReadonlySet<string>): boolean {
+  return !BUILTIN_PROVIDER.test(source) && !locked.has(source);
+}
+
+export function retiredProviderAddresses(
+  stateText: string,
+  locked: ReadonlySet<string>
+): string[] {
   if (stateText.trim() === '') return [];
   const state = stateSchema.parse(JSON.parse(stateText));
   const addresses = new Set<string>();
   for (const resource of state.resources)
-    if (RETIRED_PROVIDERS.includes(providerSource(resource.provider)))
+    if (isRetired(providerSource(resource.provider), locked))
       addresses.add(addressOf(resource));
   return [...addresses].sort();
 }
