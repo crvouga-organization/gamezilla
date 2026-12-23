@@ -1,6 +1,6 @@
 import type { Sql } from '@pkgs/sql-root-shared-ts/sql';
 
-export const MAX_COMBINED_SQL_WEIGHT = 8_500;
+export const MAX_COMBINED_SQL_WEIGHT = 9_000;
 export const HEAVY_READ_WEIGHT = 1_000;
 const CTE_WEIGHT_PENALTY = 300;
 const WINDOW_WEIGHT_PENALTY = 600;
