@@ -1,0 +1,107 @@
+{
+  "schema": "regression-case",
+  "version": 1,
+  "id": "quad-stall-after-result-stale-basis",
+  "summary": "light-cycles-quad-network breaks absent-riders: the arena stalled while white was away (431 ticks in 14697 ms) the arena stalled while blue…",
+  "invariant": "absent-riders",
+  "issue": 3578,
+  "failedAt": "7d0e7006a1e62f6bfcade271c96df620cd9562e5",
+  "minimumSteps": 18,
+  "supersededBy": null,
+  "replay": {
+    "schema": "scenario-replay",
+    "version": 1,
+    "fingerprint": "2454d990fff9bb1a",
+    "scenario": {
+      "target": "light-cycles-quad-network",
+      "fidelity": "in-process",
+      "seed": 864362768,
+      "input": null,
+      "network": null,
+      "steps": [
+        {
+          "action": "advanceArena",
+          "args": [2908]
+        },
+        {
+          "action": "dropConnection",
+          "args": ["alice"]
+        },
+        {
+          "action": "dropConnection",
+          "args": ["dave"]
+        },
+        {
+          "action": "dropConnection",
+          "args": ["carol"]
+        },
+        {
+          "action": "advanceArena",
+          "args": [641]
+        },
+        {
+          "action": "advanceArena",
+          "args": [1275]
+        },
+        {
+          "action": "advanceArena",
+          "args": [250]
+        },
+        {
+          "action": "advanceArena",
+          "args": [3431]
+        },
+        {
+          "action": "advanceArena",
+          "args": [2322]
+        },
+        {
+          "action": "advanceArena",
+          "args": [1560]
+        },
+        {
+          "action": "advanceArena",
+          "args": [675]
+        },
+        {
+          "action": "dropConnection",
+          "args": ["dave"]
+        },
+        {
+          "action": "joinLateSpectator",
+          "args": []
+        },
+        {
+          "action": "advanceArena",
+          "args": [605]
+        },
+        {
+          "action": "advanceArena",
+          "args": [1480]
+        },
+        {
+          "action": "advanceArena",
+          "args": [629]
+        },
+        {
+          "action": "forgeCommand",
+          "args": ["stale-basis"]
+        },
+        {
+          "action": "advanceArena",
+          "args": [1479]
+        }
+      ],
+      "decisions": {
+        "schedule": {
+          "rest": "first",
+          "picks": []
+        },
+        "network": {
+          "rest": "reliable",
+          "picks": []
+        }
+      }
+    }
+  }
+}
