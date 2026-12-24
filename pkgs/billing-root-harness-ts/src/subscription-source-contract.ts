@@ -1,12 +1,12 @@
 import { describe } from 'bun:test';
 import type { ContractSituation } from '@pkgs/billing-root-shared-ts/contract-fixtures';
-import type { MembershipBilling } from '@pkgs/billing-root-shared-ts/membership';
-import { membershipSource } from '@pkgs/billing-root-shared-ts/membership-source';
-import { createMembershipProviders } from '@pkgs/billing-root-shared-ts/providers';
+import { createSubscriptionProviders } from '@pkgs/billing-root-shared-ts/providers';
+import type { SubscriptionBilling } from '@pkgs/billing-root-shared-ts/subscription';
+import { subscriptionSource } from '@pkgs/billing-root-shared-ts/subscription-source';
 import { describeAuthoritativeSourceContract } from '@pkgs/notification-adapter-shared-ts/authoritative-source-contract';
 
-export type MembershipSourceContractHarness = {
-  readonly billing: MembershipBilling;
+export type SubscriptionSourceContractHarness = {
+  readonly billing: SubscriptionBilling;
   setSubscription(subscription: {
     readonly id: string;
     readonly customerId: string;
@@ -17,7 +17,7 @@ export type MembershipSourceContractHarness = {
 };
 
 async function openSource(
-  open: () => Promise<MembershipSourceContractHarness>
+  open: () => Promise<SubscriptionSourceContractHarness>
 ) {
   const harness = await open();
   const { billing } = harness;
@@ -31,8 +31,11 @@ async function openSource(
       })
     ).customerId;
   return {
-    source: membershipSource(
-      createMembershipProviders({ all: [billing], checkout: billing.provider })
+    source: subscriptionSource(
+      createSubscriptionProviders({
+        all: [billing],
+        checkout: billing.provider,
+      })
     ),
     present: async () => {
       const customerId = await customer();
@@ -53,11 +56,11 @@ async function openSource(
   };
 }
 
-export function describeMembershipSourceContract(
+export function describeSubscriptionSourceContract(
   name: string,
-  open: () => Promise<MembershipSourceContractHarness>
+  open: () => Promise<SubscriptionSourceContractHarness>
 ): void {
-  describe(`${name} is an authoritative membership source`, () =>
+  describe(`${name} is an authoritative subscription source`, () =>
     describeAuthoritativeSourceContract(() => openSource(open), {
       discovers: true,
     }));

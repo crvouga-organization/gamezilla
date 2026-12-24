@@ -26,7 +26,7 @@ import { SPACES_PRIVACY } from '@libs/spaces-shared-ts/account-privacy';
 import type { AccountPrivacyContribution } from '@libs/sub-shared-ts/account-privacy';
 import type { ComposedSubs } from '@libs/sub-shared-ts/compose';
 import type { SubServer } from '@libs/sub-shared-ts/server';
-import type { MembershipProviders } from '@pkgs/billing-root-shared-ts/providers';
+import type { SubscriptionProviders } from '@pkgs/billing-root-shared-ts/providers';
 import type { RoomServicePort } from '@pkgs/room-root-shared-ts/room-service';
 import type {
   QueryContract,
@@ -40,7 +40,7 @@ import {
 
 export type AppSubServerDeps = {
   readonly rooms: RoomServicePort;
-  readonly billing: MembershipProviders | null;
+  readonly billing: SubscriptionProviders | null;
   readonly externalReads?: Parameters<typeof createBillingServer>[1];
 };
 

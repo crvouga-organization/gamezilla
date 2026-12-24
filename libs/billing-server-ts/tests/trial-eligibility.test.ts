@@ -5,11 +5,11 @@ import {
   type BillingSummaryValue,
   billingSummary,
 } from '@libs/billing-shared-ts/billing-summary-query';
+import { createSubscriptionProviders } from '@pkgs/billing-root-shared-ts/providers';
 import type {
-  MembershipBilling,
   StartCheckoutInput,
-} from '@pkgs/billing-root-shared-ts/membership';
-import { createMembershipProviders } from '@pkgs/billing-root-shared-ts/providers';
+  SubscriptionBilling,
+} from '@pkgs/billing-root-shared-ts/subscription';
 import { createHarnessClock } from '@pkgs/clock-shared-ts/harness-clock';
 import type { SqlClient } from '@pkgs/sql-client-root-shared-ts/interface';
 import sql from '@pkgs/sql-root-shared-ts/sql';
@@ -43,10 +43,10 @@ async function storePayment(db: SqlClient): Promise<void> {
 
 async function summaryOf(
   db: SqlClient,
-  adapter: MembershipBilling
+  adapter: SubscriptionBilling
 ): Promise<BillingSummaryValue> {
   const time = createHarnessClock({ startMs: NOW_MS });
-  const providers = createMembershipProviders({
+  const providers = createSubscriptionProviders({
     all: [adapter],
     checkout: adapter.provider,
   });

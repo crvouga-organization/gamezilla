@@ -1,8 +1,8 @@
-import type { MembershipProviderSecretDef } from '@pkgs/billing-root-shared-ts/provider-module';
+import type { SubscriptionProviderSecretDef } from '@pkgs/billing-root-shared-ts/provider-module';
 
 import { StripeSecretKeys } from './secret-keys';
 
-type ValidateInput = Parameters<MembershipProviderSecretDef['validate']>[0];
+type ValidateInput = Parameters<SubscriptionProviderSecretDef['validate']>[0];
 
 function requireNonEmpty(value: string, label: string): void {
   if (value.trim().length === 0) {
@@ -55,26 +55,27 @@ function validateStripeWebhookSecretValue(input: ValidateInput): Promise<void> {
   return Promise.resolve();
 }
 
-export const billingStripeSecretDefs: readonly MembershipProviderSecretDef[] = [
-  {
-    name: StripeSecretKeys.secretKey,
-    hint: 'Stripe secret API key (sk_live_… or sk_test_…) — Dashboard → Developers → API keys',
-    optional: true,
-    pushToApiWorker: true,
-    validate: validateStripeSecretKeyValue,
-  },
-  {
-    name: StripeSecretKeys.publishableKey,
-    hint: 'Stripe publishable key (pk_live_… or pk_test_…)',
-    optional: true,
-    pushToApiWorker: false,
-    validate: validateStripePublishableKeyValue,
-  },
-  {
-    name: StripeSecretKeys.webhookSecret,
-    hint: 'Stripe webhook signing secret (whsec_…) — Dashboard → Developers → Webhooks',
-    optional: true,
-    pushToApiWorker: true,
-    validate: validateStripeWebhookSecretValue,
-  },
-];
+export const billingStripeSecretDefs: readonly SubscriptionProviderSecretDef[] =
+  [
+    {
+      name: StripeSecretKeys.secretKey,
+      hint: 'Stripe secret API key (sk_live_… or sk_test_…) — Dashboard → Developers → API keys',
+      optional: true,
+      pushToApiWorker: true,
+      validate: validateStripeSecretKeyValue,
+    },
+    {
+      name: StripeSecretKeys.publishableKey,
+      hint: 'Stripe publishable key (pk_live_… or pk_test_…)',
+      optional: true,
+      pushToApiWorker: false,
+      validate: validateStripePublishableKeyValue,
+    },
+    {
+      name: StripeSecretKeys.webhookSecret,
+      hint: 'Stripe webhook signing secret (whsec_…) — Dashboard → Developers → Webhooks',
+      optional: true,
+      pushToApiWorker: true,
+      validate: validateStripeWebhookSecretValue,
+    },
+  ];

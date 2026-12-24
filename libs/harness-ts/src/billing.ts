@@ -5,17 +5,17 @@ import {
   harnessBillingOrigin,
 } from '@libs/sub-shared-ts/harness-constants';
 import type { ServerHttp } from '@libs/sub-shared-ts/sync';
-import type { PlusMembershipOffer } from '@pkgs/billing-root-shared-ts/offer';
-import type { MembershipProviders } from '@pkgs/billing-root-shared-ts/providers';
+import type { SubscriptionOffer } from '@pkgs/billing-root-shared-ts/offer';
+import type { SubscriptionProviders } from '@pkgs/billing-root-shared-ts/providers';
 import {
-  createMembershipProviders,
-  membershipCallbackPath,
+  createSubscriptionProviders,
+  subscriptionCallbackPath,
 } from '@pkgs/billing-root-shared-ts/providers';
-import type { StripeMembershipBilling } from '@pkgs/billing-stripe-server-ts/stripe-membership';
+import type { StripeSubscriptionBilling } from '@pkgs/billing-stripe-server-ts/stripe-subscription';
 import {
   createStripeClient,
-  createStripeMembershipBilling,
-} from '@pkgs/billing-stripe-server-ts/stripe-membership';
+  createStripeSubscriptionBilling,
+} from '@pkgs/billing-stripe-server-ts/stripe-subscription';
 import { reconcileStripeOffer } from '@pkgs/billing-stripe-shared-ts/offer-reconcile';
 import type { Clock, Timers } from '@pkgs/clock-shared-ts/types';
 import { hostLimit } from '@pkgs/gherkin-shared-ts/registry';
@@ -100,7 +100,7 @@ function providerClock(app: Clock): ProviderClock {
 
 export type HarnessBillingProvider = {
   readonly id: string;
-  readonly offer: PlusMembershipOffer;
+  readonly offer: SubscriptionOffer;
   readonly origin: string;
   readonly secretKey: string;
   readonly webhookSecret: string;
@@ -131,7 +131,7 @@ export type BillingProviderStorage = NonNullable<
 
 type ProviderDeps = {
   readonly openStorage?: () => BillingProviderStorage;
-  readonly offer: PlusMembershipOffer;
+  readonly offer: SubscriptionOffer;
   readonly clock: Clock;
   readonly timers: Timers;
   readonly toApi: (netNode: string) => ServerHttp;
@@ -214,7 +214,7 @@ async function reconcileProvider(
     stripe,
     deps.offer,
     {
-      callbackUrl: `${HARNESS_SERVER_URL}${membershipCallbackPath(deps.offer, id)}`,
+      callbackUrl: `${HARNESS_SERVER_URL}${subscriptionCallbackPath(deps.offer, id)}`,
     },
     createNoopLogger()
   );
@@ -383,7 +383,7 @@ export function harnessBillingFetchFrom(args: {
 }
 
 export type HarnessBillingProviders = {
-  readonly offer: PlusMembershipOffer;
+  readonly offer: SubscriptionOffer;
   all(): readonly HarnessBillingProvider[];
   get(id: string): HarnessBillingProvider | undefined;
   checkout(): HarnessBillingProvider;
@@ -395,7 +395,7 @@ export type HarnessBillingProviders = {
 
 export async function openHarnessBillingProviders(args: {
   readonly openStorage?: () => BillingProviderStorage;
-  readonly offer: PlusMembershipOffer | undefined;
+  readonly offer: SubscriptionOffer | undefined;
   readonly clock: Clock;
   readonly timers: Timers;
   readonly toApi: (netNode: string) => ServerHttp;
@@ -471,14 +471,16 @@ export function harnessMembershipBilling(args: {
   readonly net: HarnessNet;
   readonly from: string;
   readonly clock: Clock;
-}): MembershipProviders | null {
+}): SubscriptionProviders | null {
   const billing = args.billing;
   if (billing === null) return null;
-  const adapters = new Map<string, StripeMembershipBilling>();
-  const adapterOf = (node: HarnessBillingProvider): StripeMembershipBilling => {
+  const adapters = new Map<string, StripeSubscriptionBilling>();
+  const adapterOf = (
+    node: HarnessBillingProvider
+  ): StripeSubscriptionBilling => {
     const known = adapters.get(node.id);
     if (known !== undefined) return known;
-    const adapter = createStripeMembershipBilling({
+    const adapter = createStripeSubscriptionBilling({
       provider: node.id,
       secretKey: node.secretKey,
       webhookSecret: node.webhookSecret,
@@ -499,8 +501,8 @@ export function harnessMembershipBilling(args: {
     adapters.set(node.id, adapter);
     return adapter;
   };
-  const current = (): MembershipProviders =>
-    createMembershipProviders({
+  const current = (): SubscriptionProviders =>
+    createSubscriptionProviders({
       all: billing.all().map(adapterOf),
       checkout: billing.checkout().id,
     });

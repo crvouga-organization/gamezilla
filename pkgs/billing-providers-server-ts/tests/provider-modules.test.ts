@@ -1,16 +1,16 @@
 import { describe, expect, test } from 'bun:test';
 import { PaddleSecretKeys } from '@pkgs/billing-paddle-shared-ts/secret-keys';
 import {
-  createConfiguredMembershipProviders,
-  MEMBERSHIP_PROVIDER_MODULES,
-  MembershipProviderConfigError,
+  createConfiguredSubscriptionProviders,
+  SUBSCRIPTION_PROVIDER_MODULES,
+  SubscriptionProviderConfigError,
 } from '@pkgs/billing-providers-server-ts/billing-providers';
 import { CONTRACT_OFFER } from '@pkgs/billing-root-shared-ts/contract-fixtures';
 import type {
-  MembershipProviderEnv,
-  MembershipProviderModule,
+  SubscriptionProviderEnv,
+  SubscriptionProviderModule,
 } from '@pkgs/billing-root-shared-ts/provider-module';
-import { isMembershipProviderId } from '@pkgs/billing-root-shared-ts/providers';
+import { isSubscriptionProviderId } from '@pkgs/billing-root-shared-ts/providers';
 import {
   AppleSecretKeys,
   GoogleSecretKeys,
@@ -18,7 +18,7 @@ import {
 import { StripeSecretKeys } from '@pkgs/billing-stripe-shared-ts/secret-keys';
 
 type ReconcileLog = Parameters<
-  NonNullable<MembershipProviderModule['reconcile']>
+  NonNullable<SubscriptionProviderModule['reconcile']>
 >[0]['log'];
 
 const noop = (): void => {};
@@ -31,7 +31,9 @@ const silentLog: ReconcileLog = {
   child: () => silentLog,
 };
 
-function env(secrets: Readonly<Record<string, string>>): MembershipProviderEnv {
+function env(
+  secrets: Readonly<Record<string, string>>
+): SubscriptionProviderEnv {
   return {
     readSecret: (name) => Promise.resolve(secrets[name] ?? null),
     offer: CONTRACT_OFFER,
@@ -59,27 +61,27 @@ const CONFIGURED: Readonly<Record<string, Readonly<Record<string, string>>>> = {
 };
 
 function secretNames(): string[] {
-  return MEMBERSHIP_PROVIDER_MODULES.flatMap((m) =>
+  return SUBSCRIPTION_PROVIDER_MODULES.flatMap((m) =>
     m.secrets.map((s) => s.name)
   );
 }
 
 describe('the provider modules', () => {
   test('ids are unique slugs', () => {
-    const ids = MEMBERSHIP_PROVIDER_MODULES.map((m) => m.provider);
+    const ids = SUBSCRIPTION_PROVIDER_MODULES.map((m) => m.provider);
     expect(new Set(ids).size).toBe(ids.length);
-    for (const id of ids) expect(isMembershipProviderId(id)).toBe(true);
+    for (const id of ids) expect(isSubscriptionProviderId(id)).toBe(true);
   });
 
   test('secret names never collide, and every one is optional', () => {
     const names = secretNames();
     expect(new Set(names).size).toBe(names.length);
-    for (const m of MEMBERSHIP_PROVIDER_MODULES) {
+    for (const m of SUBSCRIPTION_PROVIDER_MODULES) {
       for (const secret of m.secrets) expect(secret.optional).toBe(true);
     }
   });
 
-  for (const module of MEMBERSHIP_PROVIDER_MODULES) {
+  for (const module of SUBSCRIPTION_PROVIDER_MODULES) {
     test(`${module.provider}: unconfigured builds nothing`, async () => {
       expect(await module.create(env({}))).toBeNull();
       if (module.reconcile !== undefined) {
@@ -104,7 +106,7 @@ describe('the provider modules', () => {
   }
 });
 
-describe('createConfiguredMembershipProviders', () => {
+describe('createConfiguredSubscriptionProviders', () => {
   test('any configured subset, with any of it taking checkouts', async () => {
     const ids = Object.keys(CONFIGURED);
     for (let mask = 1; mask < 1 << ids.length; mask += 1) {
@@ -114,7 +116,7 @@ describe('createConfiguredMembershipProviders', () => {
         {}
       );
       for (const checkout of subset) {
-        const providers = await createConfiguredMembershipProviders({
+        const providers = await createConfiguredSubscriptionProviders({
           env: env(secrets),
           chooseCheckout: () => checkout,
         });
@@ -127,7 +129,7 @@ describe('createConfiguredMembershipProviders', () => {
   });
 
   test('nothing configured is no billing', async () => {
-    const providers = await createConfiguredMembershipProviders({
+    const providers = await createConfiguredSubscriptionProviders({
       env: env({}),
       chooseCheckout: (configured) => configured[0] ?? null,
     });
@@ -140,35 +142,37 @@ describe('createConfiguredMembershipProviders', () => {
       secrets: [],
       create: () => Promise.reject(new Error('half its bindings are set')),
     };
-    const result = createConfiguredMembershipProviders({
+    const result = createConfiguredSubscriptionProviders({
       env: env({}),
       chooseCheckout: () => null,
-      modules: [...MEMBERSHIP_PROVIDER_MODULES, misconfigured],
+      modules: [...SUBSCRIPTION_PROVIDER_MODULES, misconfigured],
       log: silentLog,
     });
-    await expect(result).rejects.toBeInstanceOf(MembershipProviderConfigError);
+    await expect(result).rejects.toBeInstanceOf(
+      SubscriptionProviderConfigError
+    );
     await expect(result).rejects.toThrow('billing provider broken');
   });
 });
 
-describe('createConfiguredMembershipProviders error isolation', () => {
+describe('createConfiguredSubscriptionProviders error isolation', () => {
   test('a broken secondary provider logs an error and does not disable Stripe', async () => {
     const logged: Array<{
       readonly message: string;
       readonly meta: Readonly<Record<string, unknown>> | undefined;
     }> = [];
-    const brokenApple: MembershipProviderModule = {
+    const brokenApple: SubscriptionProviderModule = {
       provider: 'apple',
       secrets: [],
       create: () =>
         Promise.reject(new Error('missing APPLE_APP_STORE_PRIVATE_KEY')),
     };
-    const providers = await createConfiguredMembershipProviders({
+    const providers = await createConfiguredSubscriptionProviders({
       env: env(CONFIGURED['stripe'] ?? {}),
       chooseCheckout: (configured) =>
         configured.includes('stripe') ? 'stripe' : null,
       modules: [
-        ...MEMBERSHIP_PROVIDER_MODULES.filter((m) => m.provider !== 'apple'),
+        ...SUBSCRIPTION_PROVIDER_MODULES.filter((m) => m.provider !== 'apple'),
         brokenApple,
       ],
       log: {
@@ -185,21 +189,23 @@ describe('createConfiguredMembershipProviders error isolation', () => {
   });
 
   test('still throws when the chosen checkout provider failed to initialize', async () => {
-    const brokenStripe: MembershipProviderModule = {
+    const brokenStripe: SubscriptionProviderModule = {
       provider: 'stripe',
       secrets: [],
       create: () => Promise.reject(new Error('invalid stripe config')),
     };
-    const result = createConfiguredMembershipProviders({
+    const result = createConfiguredSubscriptionProviders({
       env: env(CONFIGURED['paddle'] ?? {}),
       chooseCheckout: () => 'stripe',
       modules: [
         brokenStripe,
-        ...MEMBERSHIP_PROVIDER_MODULES.filter((m) => m.provider !== 'stripe'),
+        ...SUBSCRIPTION_PROVIDER_MODULES.filter((m) => m.provider !== 'stripe'),
       ],
       log: silentLog,
     });
-    await expect(result).rejects.toBeInstanceOf(MembershipProviderConfigError);
+    await expect(result).rejects.toBeInstanceOf(
+      SubscriptionProviderConfigError
+    );
     await expect(result).rejects.toThrow('billing provider stripe');
   });
 });

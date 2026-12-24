@@ -1,32 +1,32 @@
 import { assert } from '@pkgs/assert-root-shared-ts/singleton';
-import type { MembershipBilling } from '@pkgs/billing-root-shared-ts/membership';
 import type {
-  MembershipProviderEnv,
-  MembershipProviderModule,
+  SubscriptionProviderEnv,
+  SubscriptionProviderModule,
 } from '@pkgs/billing-root-shared-ts/provider-module';
+import type { SubscriptionBilling } from '@pkgs/billing-root-shared-ts/subscription';
 import { billingStripeSecretDefs } from '@pkgs/billing-stripe-shared-ts/secret-defs';
 import {
   StripeBindingKeys,
   StripeSecretKeys,
 } from '@pkgs/billing-stripe-shared-ts/secret-keys';
-import type { StripeMembershipTransport } from './stripe-membership';
+import type { StripeSubscriptionTransport } from './stripe-subscription';
 
 const STRIPE_PROVIDER = 'stripe';
 
 async function transportOf(
-  env: Pick<MembershipProviderEnv, 'readSecret' | 'fetch'>
-): Promise<StripeMembershipTransport> {
+  env: Pick<SubscriptionProviderEnv, 'readSecret' | 'fetch'>
+): Promise<StripeSubscriptionTransport> {
   const origin = await env.readSecret(StripeBindingKeys.apiOrigin);
   return origin === null ? { fetch: env.fetch } : { origin, fetch: env.fetch };
 }
 
-class LazyStripeMembershipBilling implements MembershipBilling {
+class LazyStripeSubscriptionBilling implements SubscriptionBilling {
   readonly provider = STRIPE_PROVIDER;
-  private pending: Promise<MembershipBilling> | undefined;
+  private pending: Promise<SubscriptionBilling> | undefined;
 
-  constructor(private readonly load: () => Promise<MembershipBilling>) {}
+  constructor(private readonly load: () => Promise<SubscriptionBilling>) {}
 
-  private billing(): Promise<MembershipBilling> {
+  private billing(): Promise<SubscriptionBilling> {
     assert.ok(
       typeof this.load === 'function',
       'lazy Stripe billing loader must be a function'
@@ -38,8 +38,8 @@ class LazyStripeMembershipBilling implements MembershipBilling {
     return this.pending;
   }
 
-  async cancelMembership(subscriptionId: string) {
-    return (await this.billing()).cancelMembership(subscriptionId);
+  async cancelSubscription(subscriptionId: string) {
+    return (await this.billing()).cancelSubscription(subscriptionId);
   }
   async readPayments(customerId: string) {
     return (await this.billing()).readPayments(customerId);
@@ -48,36 +48,38 @@ class LazyStripeMembershipBilling implements MembershipBilling {
     return (await this.billing()).refundPayment(paymentId);
   }
   async startCheckout(
-    input: Parameters<MembershipBilling['startCheckout']>[0]
+    input: Parameters<SubscriptionBilling['startCheckout']>[0]
   ) {
     return (await this.billing()).startCheckout(input);
   }
   async closeCheckouts(customerId: string) {
     return (await this.billing()).closeCheckouts(customerId);
   }
-  async readLiveMembership(customerId: string) {
-    return (await this.billing()).readLiveMembership(customerId);
+  async readLiveSubscription(customerId: string) {
+    return (await this.billing()).readLiveSubscription(customerId);
   }
-  async openPortal(input: Parameters<MembershipBilling['openPortal']>[0]) {
+  async openPortal(input: Parameters<SubscriptionBilling['openPortal']>[0]) {
     return (await this.billing()).openPortal(input);
   }
-  async readCallback(input: Parameters<MembershipBilling['readCallback']>[0]) {
+  async readCallback(
+    input: Parameters<SubscriptionBilling['readCallback']>[0]
+  ) {
     return (await this.billing()).readCallback(input);
   }
-  async readMembership(subscriptionId: string) {
-    return (await this.billing()).readMembership(subscriptionId);
+  async readSubscription(subscriptionId: string) {
+    return (await this.billing()).readSubscription(subscriptionId);
   }
-  async listMemberships(
-    request: Parameters<MembershipBilling['listMemberships']>[0]
+  async listSubscriptions(
+    request: Parameters<SubscriptionBilling['listSubscriptions']>[0]
   ) {
-    return (await this.billing()).listMemberships(request);
+    return (await this.billing()).listSubscriptions(request);
   }
   async readPaidCheckout(sessionId: string) {
     return (await this.billing()).readPaidCheckout(sessionId);
   }
 }
 
-export const STRIPE_MEMBERSHIP_PROVIDER: MembershipProviderModule = {
+export const STRIPE_SUBSCRIPTION_PROVIDER: SubscriptionProviderModule = {
   provider: STRIPE_PROVIDER,
   secrets: billingStripeSecretDefs,
 
@@ -86,11 +88,11 @@ export const STRIPE_MEMBERSHIP_PROVIDER: MembershipProviderModule = {
     if (secretKey === null) return null;
     const webhookSecret = await env.readSecret(StripeSecretKeys.webhookSecret);
     const transport = await transportOf(env);
-    return new LazyStripeMembershipBilling(async () => {
-      const { createStripeMembershipBilling } = await import(
-        './stripe-membership'
+    return new LazyStripeSubscriptionBilling(async () => {
+      const { createStripeSubscriptionBilling } = await import(
+        './stripe-subscription'
       );
-      return createStripeMembershipBilling({
+      return createStripeSubscriptionBilling({
         secretKey,
         webhookSecret,
         offer: env.offer,
@@ -106,7 +108,7 @@ export const STRIPE_MEMBERSHIP_PROVIDER: MembershipProviderModule = {
     const [{ reconcileStripeOffer }, { createStripeClient }] =
       await Promise.all([
         import('@pkgs/billing-stripe-shared-ts/offer-reconcile'),
-        import('./stripe-membership'),
+        import('./stripe-subscription'),
       ]);
     const result = await reconcileStripeOffer(
       createStripeClient(secretKey, await transportOf(env)),

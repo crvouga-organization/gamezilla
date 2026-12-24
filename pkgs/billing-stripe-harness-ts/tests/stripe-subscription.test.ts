@@ -1,11 +1,11 @@
 import { describe, expect, test } from 'bun:test';
-import type { MembershipStatus } from '@pkgs/billing-root-shared-ts/membership';
-import type { PlusMembershipOffer } from '@pkgs/billing-root-shared-ts/offer';
+import type { SubscriptionOffer } from '@pkgs/billing-root-shared-ts/offer';
+import type { SubscriptionStatus } from '@pkgs/billing-root-shared-ts/subscription';
 import { StripeTestMode } from '@pkgs/billing-stripe-harness-ts/stripe-test-mode';
-import { createStripeMembershipBilling } from '@pkgs/billing-stripe-server-ts/stripe-membership';
-import { membershipStatusOf } from '@pkgs/billing-stripe-shared-ts/membership-status';
+import { createStripeSubscriptionBilling } from '@pkgs/billing-stripe-server-ts/stripe-subscription';
+import { subscriptionStatusOf } from '@pkgs/billing-stripe-shared-ts/subscription-status';
 
-const offer: PlusMembershipOffer = {
+const offer: SubscriptionOffer = {
   product: {
     catalogProductId: 'subscription',
     name: 'Unlimited',
@@ -39,12 +39,12 @@ const offer: PlusMembershipOffer = {
     cancellationReasons: ['too_expensive', 'other'],
   },
   callbackPath: '/api/billing/callback',
-  callbackDescription: 'Acme membership callbacks',
+  callbackDescription: 'Acme subscription callbacks',
 };
 
-describe('membershipStatusOf', () => {
+describe('subscriptionStatusOf', () => {
   test('maps every Stripe subscription status onto ours', () => {
-    const cases: ReadonlyArray<readonly [string, MembershipStatus]> = [
+    const cases: ReadonlyArray<readonly [string, SubscriptionStatus]> = [
       ['incomplete', 'incomplete'],
       ['trialing', 'trialing'],
       ['active', 'active'],
@@ -55,12 +55,12 @@ describe('membershipStatusOf', () => {
       ['paused', 'ended'],
     ];
     for (const [stripeStatus, expected] of cases) {
-      expect(membershipStatusOf(stripeStatus)).toBe(expected);
+      expect(subscriptionStatusOf(stripeStatus)).toBe(expected);
     }
   });
 
   test('an unknown status fails closed to ended', () => {
-    expect(membershipStatusOf('mystery_status')).toBe('ended');
+    expect(subscriptionStatusOf('mystery_status')).toBe('ended');
   });
 });
 
@@ -75,7 +75,7 @@ async function openAdapter(
       Object.values(offer.prices).map((spec) => spec.catalogPriceId)
     );
   }
-  const billing = createStripeMembershipBilling({
+  const billing = createStripeSubscriptionBilling({
     secretKey: stripe.secretKey,
     webhookSecret: options.webhookSecret === null ? null : stripe.webhookSecret,
     offer,
@@ -85,7 +85,7 @@ async function openAdapter(
   return { stripe, billing };
 }
 
-describe('StripeMembershipBilling', () => {
+describe('StripeSubscriptionBilling', () => {
   test('a paid checkout is a trialing subscription on the offer price, carrying the account', async () => {
     const { stripe, billing } = await openAdapter();
     const result = await billing.startCheckout({
@@ -121,7 +121,7 @@ describe('StripeMembershipBilling', () => {
   });
 });
 
-describe('StripeMembershipBilling', () => {
+describe('StripeSubscriptionBilling', () => {
   test('startCheckout reuses a supplied customer', async () => {
     const { stripe, billing } = await openAdapter();
     const existing = await stripe.stripe.customers.create({
@@ -166,7 +166,7 @@ describe('StripeMembershipBilling', () => {
   });
 });
 
-describe('StripeMembershipBilling', () => {
+describe('StripeSubscriptionBilling', () => {
   test('readCallback is unverified without a signing secret', async () => {
     const { stripe, billing } = await openAdapter({ webhookSecret: null });
     const result = await billing.readCallback(
@@ -221,7 +221,7 @@ describe('StripeMembershipBilling', () => {
   });
 });
 
-describe('StripeMembershipBilling', () => {
+describe('StripeSubscriptionBilling', () => {
   test('readCallback ignores an unrelated event type', async () => {
     const { stripe, billing } = await openAdapter();
     const customer = await stripe.stripe.customers.create({});
@@ -235,7 +235,7 @@ describe('StripeMembershipBilling', () => {
   });
 });
 
-describe('StripeMembershipBilling without a signing secret', () => {
+describe('StripeSubscriptionBilling without a signing secret', () => {
   test('without a signing secret, a callback is confirmed by reading the event from Stripe', async () => {
     // regression: billing-stripe-callbacks-all-refused-without-signing-secret
     const { stripe, billing } = await openAdapter({ webhookSecret: null });
@@ -304,11 +304,11 @@ describe('StripeTestMode', () => {
   });
 });
 
-describe('StripeMembershipBilling without network retries', () => {
+describe('StripeSubscriptionBilling without network retries', () => {
   test('a connection that fails is asked once and the failure surfaces at once', async () => {
     // regression: billing-stripe-sdk-retries-sleep-on-the-wall-clock
     let asked = 0;
-    const billing = createStripeMembershipBilling({
+    const billing = createStripeSubscriptionBilling({
       secretKey: 'sk_test_no_retries',
       webhookSecret: null,
       offer,
@@ -322,7 +322,7 @@ describe('StripeMembershipBilling without network retries', () => {
         },
       },
     });
-    await expect(billing.readMembership('sub_gone')).rejects.toThrow();
+    await expect(billing.readSubscription('sub_gone')).rejects.toThrow();
     expect(asked).toBe(1);
   });
 });

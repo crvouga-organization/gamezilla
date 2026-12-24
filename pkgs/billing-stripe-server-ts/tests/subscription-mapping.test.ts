@@ -2,9 +2,9 @@ import { describe, expect, test } from 'bun:test';
 import { CONTRACT_OFFER } from '@pkgs/billing-root-shared-ts/contract-fixtures';
 import type {
   CallbackResult,
-  MembershipStatus,
-} from '@pkgs/billing-root-shared-ts/membership';
-import { createStripeMembershipBilling } from '@pkgs/billing-stripe-server-ts/stripe-membership';
+  SubscriptionStatus,
+} from '@pkgs/billing-root-shared-ts/subscription';
+import { createStripeSubscriptionBilling } from '@pkgs/billing-stripe-server-ts/stripe-subscription';
 import Stripe from 'stripe';
 
 const NOW_MS = 1_800_000_000_000;
@@ -12,7 +12,7 @@ const PERIOD_END_S = NOW_MS / 1000 + 7 * 86_400;
 const ENDED_EARLY_S = NOW_MS / 1000 - 86_400;
 const WEBHOOK_SECRET = 'whsec_matrix';
 
-const STATUS: ReadonlyArray<readonly [string, MembershipStatus]> = [
+const STATUS: ReadonlyArray<readonly [string, SubscriptionStatus]> = [
   ['incomplete', 'incomplete'],
   ['incomplete_expired', 'ended'],
   ['trialing', 'trialing'],
@@ -153,11 +153,11 @@ function label(c: Case): string {
 }
 
 function openBilling(): {
-  readonly billing: ReturnType<typeof createStripeMembershipBilling>;
+  readonly billing: ReturnType<typeof createStripeSubscriptionBilling>;
   serve(subscription: Record<string, unknown>): void;
 } {
   let current: Record<string, unknown> = {};
-  const billing = createStripeMembershipBilling({
+  const billing = createStripeSubscriptionBilling({
     secretKey: 'sk_test_matrix',
     webhookSecret: WEBHOOK_SECRET,
     offer: CONTRACT_OFFER,
@@ -199,7 +199,7 @@ async function projectCase(
   });
 }
 
-describe('Stripe → membership mapping, every combination', () => {
+describe('Stripe → subscription mapping, every combination', () => {
   const all = cases();
 
   test('the matrix covers the full cartesian product', () => {
@@ -236,7 +236,7 @@ describe('Stripe → membership mapping, every combination', () => {
   }
 });
 
-describe('Stripe → when a membership last changed', () => {
+describe('Stripe → when a subscription last changed', () => {
   const at = (daysAgo: number) => NOW_MS / 1000 - daysAgo * 86_400;
   const subscription = {
     id: 'sub_when',
@@ -254,7 +254,7 @@ describe('Stripe → when a membership last changed', () => {
   test('a check reports the latest time Stripe recorded on the subscription', async () => {
     const rig = openBilling();
     rig.serve(subscription);
-    expect((await rig.billing.readMembership('sub_when'))?.changedAtMs).toBe(
+    expect((await rig.billing.readSubscription('sub_when'))?.changedAtMs).toBe(
       at(2) * 1000
     );
   });

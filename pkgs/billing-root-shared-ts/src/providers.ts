@@ -1,24 +1,24 @@
-import type { MembershipBilling } from './membership';
-import type { PlusMembershipOffer } from './offer';
+import type { SubscriptionOffer } from './offer';
+import type { SubscriptionBilling } from './subscription';
 
-export type MembershipProviders = {
-  readonly checkout: MembershipBilling;
-  readonly byId: ReadonlyMap<string, MembershipBilling>;
+export type SubscriptionProviders = {
+  readonly checkout: SubscriptionBilling;
+  readonly byId: ReadonlyMap<string, SubscriptionBilling>;
 };
 
 const PROVIDER_ID = /^[a-z][a-z0-9-]{0,31}$/;
 
-export function isMembershipProviderId(value: string): boolean {
+export function isSubscriptionProviderId(value: string): boolean {
   return PROVIDER_ID.test(value);
 }
 
-export function createMembershipProviders(args: {
-  readonly all: readonly MembershipBilling[];
+export function createSubscriptionProviders(args: {
+  readonly all: readonly SubscriptionBilling[];
   readonly checkout: string;
-}): MembershipProviders {
-  const byId = new Map<string, MembershipBilling>();
+}): SubscriptionProviders {
+  const byId = new Map<string, SubscriptionBilling>();
   for (const billing of args.all) {
-    if (!isMembershipProviderId(billing.provider)) {
+    if (!isSubscriptionProviderId(billing.provider)) {
       throw new Error(
         `billing: provider id '${billing.provider}' must be a lowercase slug`
       );
@@ -40,11 +40,11 @@ export function createMembershipProviders(args: {
   return { checkout, byId };
 }
 
-export function membershipCallbackPath(
-  offer: PlusMembershipOffer,
+export function subscriptionCallbackPath(
+  offer: SubscriptionOffer,
   provider: string
 ): string {
-  if (!isMembershipProviderId(provider)) {
+  if (!isSubscriptionProviderId(provider)) {
     throw new Error(
       `billing: provider id '${provider}' must be a lowercase slug`
     );

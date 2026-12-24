@@ -1,9 +1,9 @@
 // regression: refund-kept-grace
 import { describe, expect, test } from 'bun:test';
 import { CONTRACT_OFFER } from '@pkgs/billing-root-shared-ts/contract-fixtures';
-import type { CallbackResult } from '@pkgs/billing-root-shared-ts/membership';
+import type { CallbackResult } from '@pkgs/billing-root-shared-ts/subscription';
 import { StripeTestMode } from '@pkgs/billing-stripe-harness-ts/stripe-test-mode';
-import { createStripeMembershipBilling } from '@pkgs/billing-stripe-server-ts/stripe-membership';
+import { createStripeSubscriptionBilling } from '@pkgs/billing-stripe-server-ts/stripe-subscription';
 
 const NOW_MS = 1_800_000_000_000;
 const DAY_MS = 86_400_000;
@@ -30,7 +30,7 @@ async function paidMember() {
     default_payment_method: card.id,
   });
   stripe.advance(10 * DAY_MS);
-  const billing = createStripeMembershipBilling({
+  const billing = createStripeSubscriptionBilling({
     secretKey: stripe.secretKey,
     webhookSecret: stripe.webhookSecret,
     offer: CONTRACT_OFFER,
@@ -81,7 +81,7 @@ const REFUNDED = {
   endsAtPeriodEnd: false,
 } as const;
 
-describe('a refunded membership has no paid time left', () => {
+describe('a refunded subscription has no paid time left', () => {
   test('refunded, then canceled: the cancellation ends it with nothing left', async () => {
     const member = await paidMember();
     await member.refund();
@@ -132,7 +132,7 @@ describe('a refunded membership has no paid time left', () => {
   });
 });
 
-describe('a refund ends the membership whatever became of the next payment', () => {
+describe('a refund ends the subscription whatever became of the next payment', () => {
   test.each([
     ['failed', 'pm_card_chargeCustomerFail', 2 * HOUR_MS],
     ['is not charged yet', 'pm_card_visa', 0],

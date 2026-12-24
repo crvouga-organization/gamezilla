@@ -1,9 +1,9 @@
 import type { BillingRouteDeps } from '@libs/billing-shared-ts/billing-route-deps';
 import type {
   CallbackResult,
-  MembershipBilling,
   ReadCallbackInput,
-} from '@pkgs/billing-root-shared-ts/membership';
+  SubscriptionBilling,
+} from '@pkgs/billing-root-shared-ts/subscription';
 import type { Reconcile } from '@pkgs/notification-adapter-shared-ts/notification-route';
 import {
   processExternalEvents,
@@ -18,7 +18,7 @@ import {
 import type { VerifiedReconciliation } from './reconcile-verified-change';
 
 export type BillingCallbackHint = {
-  readonly provider: MembershipBilling;
+  readonly provider: SubscriptionBilling;
   readonly callback: ReadCallbackInput;
   readonly change: Extract<CallbackResult, { kind: 'membership' | 'payments' }>;
   readonly readAtMs: number;

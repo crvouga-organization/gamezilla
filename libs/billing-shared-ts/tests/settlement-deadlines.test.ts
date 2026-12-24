@@ -16,7 +16,7 @@ import {
 import { BILLING_TABLES } from '@libs/billing-shared-ts/tables';
 import { CASE_NOW_MS } from '@libs/permissions-shared-ts/people';
 import { openConformanceDb } from '@libs/permissions-shared-ts/world';
-import type { MembershipChange } from '@pkgs/billing-root-shared-ts/membership';
+import type { SubscriptionChange } from '@pkgs/billing-root-shared-ts/subscription';
 import { OUTBOX_TABLES } from '@pkgs/outbox-shared-ts/tables';
 import sql from '@pkgs/sql-root-shared-ts/sql';
 
@@ -71,7 +71,7 @@ test('a delayed retry cannot postpone either settlement deadline', async () => {
 
 test('membership rechecks honor the period end, apply a minimum delay and stop on termination', async () => {
   await using f = await fixture();
-  const change: MembershipChange = {
+  const change: SubscriptionChange = {
     ...checkout,
     subscriptionId: 'renew',
     offerPriceKey: null,

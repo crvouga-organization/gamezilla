@@ -4,12 +4,12 @@ import { applyMembershipChange } from '@libs/billing-server-ts/apply-membership-
 import { registerMembershipRecheck } from '@libs/billing-server-ts/membership-recheck-consumer';
 import { MEMBERSHIP_RECHECK_AFTER_PERIOD_END_MS } from '@libs/billing-shared-ts/membership-recheck';
 import { BILLING_TABLES } from '@libs/billing-shared-ts/tables';
+import { createSubscriptionProviders } from '@pkgs/billing-root-shared-ts/providers';
 import type {
-  MembershipBilling,
-  MembershipChange,
-  MembershipPayment,
-} from '@pkgs/billing-root-shared-ts/membership';
-import { createMembershipProviders } from '@pkgs/billing-root-shared-ts/providers';
+  SubscriptionBilling,
+  SubscriptionChange,
+  SubscriptionPayment,
+} from '@pkgs/billing-root-shared-ts/subscription';
 import { registerTables } from '@pkgs/db-schema-root-shared-ts/register-tables';
 import { reconcileSqliteSchema } from '@pkgs/db-schema-sqlite-shared-ts/reconcile-sqlite-schema';
 import { OutboxConsumerRegistry } from '@pkgs/outbox-shared-ts/define-consumer';
@@ -27,8 +27,8 @@ const DAY_MS = 24 * 60 * 60 * 1000;
 
 function change(
   periodEndMs: number,
-  status: MembershipChange['membership']['status'] = 'active'
-): MembershipChange {
+  status: SubscriptionChange['membership']['status'] = 'active'
+): SubscriptionChange {
   return {
     provider: 'stub',
     customerId: 'cus_ada',
@@ -39,25 +39,25 @@ function change(
 }
 
 function stubProvider(
-  current: () => MembershipChange | null,
-  payments: readonly MembershipPayment[] = []
+  current: () => SubscriptionChange | null,
+  payments: readonly SubscriptionPayment[] = []
 ) {
   const reads: string[] = [];
-  const provider: MembershipBilling = {
+  const provider: SubscriptionBilling = {
     provider: 'stub',
     startCheckout: () => Promise.reject(new Error('unused')),
     openPortal: () => Promise.reject(new Error('unused')),
-    cancelMembership: async () => {},
+    cancelSubscription: async () => {},
     refundPayment: async () => {},
     readCallback: async () => ({ kind: 'ignored' }),
     closeCheckouts: async () => null,
-    readLiveMembership: async () => null,
+    readLiveSubscription: async () => null,
     readPayments: async () => payments,
-    readMembership: async (id) => {
+    readSubscription: async (id) => {
       reads.push(id);
       return current();
     },
-    listMemberships: async () => ({ memberships: [], cursor: null }),
+    listSubscriptions: async () => ({ subscriptions: [], cursor: null }),
     readPaidCheckout: async () => null,
   };
   return { provider, reads };
@@ -98,7 +98,7 @@ describe('a membership whose renewal news never arrived', () => {
       const registry = new OutboxConsumerRegistry();
       registerMembershipRecheck(
         registry,
-        createMembershipProviders({ all: [provider], checkout: 'stub' })
+        createSubscriptionProviders({ all: [provider], checkout: 'stub' })
       );
       await syncOutboxSubscriptions(db, { clock, registry });
       await applyMembershipChange({
@@ -147,7 +147,7 @@ describe('a membership whose renewal news never arrived', () => {
       const registry = new OutboxConsumerRegistry();
       registerMembershipRecheck(
         registry,
-        createMembershipProviders({ all: [provider], checkout: 'stub' })
+        createSubscriptionProviders({ all: [provider], checkout: 'stub' })
       );
       const ports = createHarnessAdapters({ seed: 12 });
       time.now = NOW + 365 * DAY_MS;
@@ -160,15 +160,15 @@ describe('a membership whose renewal news never arrived', () => {
 });
 
 async function recheckWorld(
-  current: () => MembershipChange | null,
-  payments: readonly MembershipPayment[] = []
+  current: () => SubscriptionChange | null,
+  payments: readonly SubscriptionPayment[] = []
 ) {
   const world = await openWorld();
   const { provider, reads } = stubProvider(current, payments);
   const registry = new OutboxConsumerRegistry();
   registerMembershipRecheck(
     registry,
-    createMembershipProviders({ all: [provider], checkout: 'stub' })
+    createSubscriptionProviders({ all: [provider], checkout: 'stub' })
   );
   await syncOutboxSubscriptions(world.db, { clock: world.clock, registry });
   const ports = createHarnessAdapters({ seed: 13 });
@@ -239,7 +239,7 @@ describe('a membership whose provider is not configured when its re-check runs',
       const restored = new OutboxConsumerRegistry();
       registerMembershipRecheck(
         restored,
-        createMembershipProviders({ all: [provider], checkout: 'stub' })
+        createSubscriptionProviders({ all: [provider], checkout: 'stub' })
       );
       time.now += DAY_MS;
       await drainOutbox({
@@ -263,7 +263,7 @@ describe('a payment whose news never arrived', () => {
   test('is kept as evidence by the re-check that reads the renewal', async () => {
     // regression: billing-payment-evidence-only-from-callbacks
     const firstEnd = NOW + DAY_MS;
-    const renewal: MembershipPayment = {
+    const renewal: SubscriptionPayment = {
       id: 'pay_renewal',
       paidAtMs: firstEnd,
       amountMinor: 500,

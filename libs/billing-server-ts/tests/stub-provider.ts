@@ -1,10 +1,10 @@
-import type { MembershipBilling } from '@pkgs/billing-root-shared-ts/membership';
+import type { SubscriptionBilling } from '@pkgs/billing-root-shared-ts/subscription';
 import type { SqlClient } from '@pkgs/sql-client-root-shared-ts/interface';
 import sql from '@pkgs/sql-root-shared-ts/sql';
 
 export function stubProvider(
-  overrides: Partial<MembershipBilling> = {}
-): MembershipBilling {
+  overrides: Partial<SubscriptionBilling> = {}
+): SubscriptionBilling {
   return {
     provider: 'stub',
     startCheckout: async (input) => ({
@@ -13,14 +13,14 @@ export function stubProvider(
       url: 'https://pay.test/cs_1',
     }),
     openPortal: async () => ({ url: 'https://pay.test/portal' }),
-    cancelMembership: async () => {},
+    cancelSubscription: async () => {},
     refundPayment: async () => {},
     readCallback: async () => ({ kind: 'ignored' }),
-    readMembership: async () => null,
-    listMemberships: async () => ({ memberships: [], cursor: null }),
+    readSubscription: async () => null,
+    listSubscriptions: async () => ({ subscriptions: [], cursor: null }),
     readPaidCheckout: async () => null,
     closeCheckouts: async () => null,
-    readLiveMembership: async () => null,
+    readLiveSubscription: async () => null,
     readPayments: async () => [],
     ...overrides,
   };

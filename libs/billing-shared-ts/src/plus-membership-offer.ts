@@ -1,7 +1,7 @@
 import { PRODUCT_NAME } from '@libs/product-identity-shared-ts/product-identity';
 import type {
   OfferPriceSpec,
-  PlusMembershipOffer,
+  SubscriptionOffer,
 } from '@pkgs/billing-root-shared-ts/offer';
 
 export const PLUS_MEMBERSHIP_OFFER = {
@@ -73,6 +73,6 @@ export const PLUS_MEMBERSHIP_OFFER = {
   },
   callbackPath: '/api/billing/callback',
   callbackDescription: `${PRODUCT_NAME} plus membership projection`,
-} as const satisfies PlusMembershipOffer & {
+} as const satisfies SubscriptionOffer & {
   readonly prices: Record<string, OfferPriceSpec>;
 };

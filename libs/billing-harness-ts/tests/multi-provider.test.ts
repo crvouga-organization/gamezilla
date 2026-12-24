@@ -6,11 +6,11 @@ import { checkoutExecutor } from '@libs/billing-server-ts/checkout-executor';
 import { PLUS_MEMBERSHIP_OFFER } from '@libs/billing-shared-ts/plus-membership-offer';
 import { BILLING_TABLES } from '@libs/billing-shared-ts/tables';
 import { FakePaddle } from '@pkgs/billing-paddle-harness-ts/fake-paddle';
-import { PaddleMembershipBilling } from '@pkgs/billing-paddle-shared-ts/paddle-membership';
-import type { MembershipBilling } from '@pkgs/billing-root-shared-ts/membership';
-import { createMembershipProviders } from '@pkgs/billing-root-shared-ts/providers';
+import { PaddleSubscriptionBilling } from '@pkgs/billing-paddle-shared-ts/paddle-subscription';
+import { createSubscriptionProviders } from '@pkgs/billing-root-shared-ts/providers';
+import type { SubscriptionBilling } from '@pkgs/billing-root-shared-ts/subscription';
 import { StripeTestMode } from '@pkgs/billing-stripe-harness-ts/stripe-test-mode';
-import { createStripeMembershipBilling } from '@pkgs/billing-stripe-server-ts/stripe-membership';
+import { createStripeSubscriptionBilling } from '@pkgs/billing-stripe-server-ts/stripe-subscription';
 import { registerTables } from '@pkgs/db-schema-root-shared-ts/register-tables';
 import { reconcileSqliteSchema } from '@pkgs/db-schema-sqlite-shared-ts/reconcile-sqlite-schema';
 import { createNoopLogger } from '@pkgs/logger-shared-ts/logger';
@@ -32,7 +32,7 @@ type ProviderId = 'stripe' | 'paddle';
 class TwoProviders {
   readonly stripe = new StripeTestMode({ nowMs: NOW });
   readonly paddle = new FakePaddle();
-  readonly adapters: Readonly<Record<ProviderId, MembershipBilling>>;
+  readonly adapters: Readonly<Record<ProviderId, SubscriptionBilling>>;
   checkoutAt: ProviderId = 'stripe';
   private seq = 0;
 
@@ -41,14 +41,14 @@ class TwoProviders {
       this.paddle.seedPrice(spec.catalogPriceId);
     }
     this.adapters = {
-      stripe: createStripeMembershipBilling({
+      stripe: createStripeSubscriptionBilling({
         secretKey: this.stripe.secretKey,
         webhookSecret: this.stripe.webhookSecret,
         offer: PLUS_MEMBERSHIP_OFFER,
         now: () => NOW,
         transport: { origin: this.stripe.origin, fetch: this.stripe.fetch },
       }),
-      paddle: new PaddleMembershipBilling({
+      paddle: new PaddleSubscriptionBilling({
         apiKey: this.paddle.apiKey,
         webhookSecret: this.paddle.webhookSecret,
         offer: PLUS_MEMBERSHIP_OFFER,
@@ -62,7 +62,7 @@ class TwoProviders {
   private app(configured: readonly ProviderId[]): Hono {
     const inner = new BillingApp({
       getSqlClient: () => this.db,
-      billing: createMembershipProviders({
+      billing: createSubscriptionProviders({
         all: configured.map((id) => this.adapters[id]),
         checkout: this.checkoutAt,
       }),
@@ -90,7 +90,7 @@ class TwoProviders {
 
   async checkout(accountId: string): Promise<number> {
     const executor = checkoutExecutor({
-      billing: createMembershipProviders({
+      billing: createSubscriptionProviders({
         all: [this.adapters.stripe, this.adapters.paddle],
         checkout: this.checkoutAt,
       }),

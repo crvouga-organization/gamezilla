@@ -6,7 +6,7 @@ import {
 } from '@pkgs/billing-paddle-shared-ts/offer-reconcile';
 import { PaddleApi } from '@pkgs/billing-paddle-shared-ts/paddle-api';
 import { isRecord } from '@pkgs/billing-paddle-shared-ts/paddle-guards';
-import { PaddleMembershipBilling } from '@pkgs/billing-paddle-shared-ts/paddle-membership';
+import { PaddleSubscriptionBilling } from '@pkgs/billing-paddle-shared-ts/paddle-subscription';
 import { paddlePriceFields } from '@pkgs/billing-paddle-shared-ts/paddle-subscription-fields';
 import {
   CONTRACT_NOW_MS,
@@ -158,7 +158,7 @@ test('Paddle archives old price and creates a new versioned price when unit_pric
 
 test('Paddle startCheckout supports priceKey selection and trialEligible=false suppression', async () => {
   const writes: { route: string; body: unknown }[] = [];
-  const billing = new PaddleMembershipBilling({
+  const billing = new PaddleSubscriptionBilling({
     origin,
     apiKey: 'fixture',
     webhookSecret: null,
@@ -229,7 +229,7 @@ test('Paddle readPaidCheckout resolves transaction -> subscription and populates
     status: 'active',
     items: [{ price: monthlyPrice }],
   };
-  const billing = new PaddleMembershipBilling({
+  const billing = new PaddleSubscriptionBilling({
     origin,
     apiKey: 'fixture',
     webhookSecret: null,
@@ -347,8 +347,8 @@ const EDGE_RESPONSES: Readonly<
   },
 };
 
-function makeEdgeBilling(): PaddleMembershipBilling {
-  return new PaddleMembershipBilling({
+function makeEdgeBilling(): PaddleSubscriptionBilling {
+  return new PaddleSubscriptionBilling({
     origin,
     apiKey: 'fixture',
     webhookSecret: null,

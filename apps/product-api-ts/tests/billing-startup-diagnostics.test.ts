@@ -46,7 +46,7 @@ describe('createMembershipBilling startup diagnostics', () => {
     });
   });
 
-  test('logs kind, message, and configuredProvider on MembershipProviderConfigError without leaking secret values', async () => {
+  test('logs kind, message, and configuredProvider on SubscriptionProviderConfigError without leaking secret values', async () => {
     const { log, errors } = captureLogger();
     const secretValue = 'apple_private_key_super_secret_do_not_log';
     const billing = await createMembershipBilling({
@@ -67,7 +67,9 @@ describe('createMembershipBilling startup diagnostics', () => {
         entry.message ===
         'Invalid billing configuration. Purchases are disabled.'
     );
-    expect(diagnostic?.context?.['kind']).toBe('MembershipProviderConfigError');
+    expect(diagnostic?.context?.['kind']).toBe(
+      'SubscriptionProviderConfigError'
+    );
     expect(diagnostic?.context?.['configuredProvider']).toBeNull();
     expect(typeof diagnostic?.context?.['message']).toBe('string');
     expect(JSON.stringify(errors)).not.toContain(secretValue);

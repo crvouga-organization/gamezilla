@@ -1,5 +1,5 @@
 import { expect, test } from 'bun:test';
-import { PaddleMembershipBilling } from '@pkgs/billing-paddle-shared-ts/paddle-membership';
+import { PaddleSubscriptionBilling } from '@pkgs/billing-paddle-shared-ts/paddle-subscription';
 import { signPaddlePayload } from '@pkgs/billing-paddle-shared-ts/signature';
 import { CONTRACT_OFFER } from '@pkgs/billing-root-shared-ts/contract-fixtures';
 
@@ -12,7 +12,7 @@ test('a signed completed payment reaches the payment evidence handler', async ()
     occurred_at: '2027-01-15T08:00:00.000Z',
     data: { id: 'txn_paid', customer_id: 'ctm_alice' },
   });
-  const billing = new PaddleMembershipBilling({
+  const billing = new PaddleSubscriptionBilling({
     apiKey: 'test',
     webhookSecret: 'secret',
     offer: CONTRACT_OFFER,

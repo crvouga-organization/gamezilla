@@ -14,11 +14,11 @@ import {
 } from '@libs/billing-server-ts/apply-membership-change';
 import { reconcileAccountMembership } from '@libs/billing-server-ts/reconcile-account-membership';
 import { BILLING_TABLES } from '@libs/billing-shared-ts/tables';
+import { createSubscriptionProviders } from '@pkgs/billing-root-shared-ts/providers';
 import type {
-  MembershipBilling,
-  MembershipChange,
-} from '@pkgs/billing-root-shared-ts/membership';
-import { createMembershipProviders } from '@pkgs/billing-root-shared-ts/providers';
+  SubscriptionBilling,
+  SubscriptionChange,
+} from '@pkgs/billing-root-shared-ts/subscription';
 import { registerTables } from '@pkgs/db-schema-root-shared-ts/register-tables';
 import { reconcileSqliteSchema } from '@pkgs/db-schema-sqlite-shared-ts/reconcile-sqlite-schema';
 import { createNoopLogger } from '@pkgs/logger-shared-ts/logger';
@@ -91,7 +91,7 @@ export function modelSteps(states: readonly TlaState[]): readonly ModelStep[] {
   });
 }
 
-function changeOf(entry: Content): MembershipChange | null {
+function changeOf(entry: Content): SubscriptionChange | null {
   if (entry.st === 'none') return null;
   return {
     provider: PROVIDER,
@@ -112,7 +112,7 @@ type ProviderWorld = {
   pending: Content | null;
 };
 
-function providerOf(world: ProviderWorld): MembershipBilling {
+function providerOf(world: ProviderWorld): SubscriptionBilling {
   const unavailable = () => {
     if (!world.up) throw new Error('provider unavailable');
   };
@@ -120,21 +120,21 @@ function providerOf(world: ProviderWorld): MembershipBilling {
     provider: PROVIDER,
     startCheckout: () => Promise.reject(new Error('not modelled')),
     openPortal: () => Promise.reject(new Error('not modelled')),
-    cancelMembership: () => Promise.reject(new Error('not modelled')),
+    cancelSubscription: () => Promise.reject(new Error('not modelled')),
     refundPayment: () => Promise.reject(new Error('not modelled')),
     readCallback: async () => ({ kind: 'ignored' }),
     closeCheckouts: async () => null,
     readPayments: async () => [],
     readPaidCheckout: async () => null,
-    listMemberships: async () => ({ memberships: [], cursor: null }),
-    readLiveMembership: async () => {
+    listSubscriptions: async () => ({ subscriptions: [], cursor: null }),
+    readLiveSubscription: async () => {
       const reading = world.pending;
       if (reading?.st === 'active') world.pending = null;
       if (reading === null) unavailable();
       const live = reading ?? world.authority;
       return live.st === 'active' ? changeOf(live) : null;
     },
-    readMembership: async () => {
+    readSubscription: async () => {
       const reading = world.pending;
       world.pending = null;
       if (reading === null) unavailable();
@@ -199,7 +199,7 @@ async function openWorld(world: ProviderWorld, time: { now: number }) {
   );
   const clock = { now: () => time.now };
   const membership = providerOf(world);
-  const billing = createMembershipProviders({
+  const billing = createSubscriptionProviders({
     all: [membership],
     checkout: PROVIDER,
   });
@@ -244,7 +244,7 @@ async function applyReading(
       accountId: ACCOUNT,
       change,
       readAtMs: taken.readAtMs,
-      read: () => world.membership.readMembership(SUBSCRIPTION),
+      read: () => world.membership.readSubscription(SUBSCRIPTION),
     });
     return true;
   } catch {

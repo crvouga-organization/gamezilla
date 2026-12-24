@@ -51,7 +51,7 @@ async function providerMemberships(
 ): Promise<readonly MembershipRow[]> {
   const rows: MembershipRow[] = [];
   for (const subscription of await providerSubscriptionsOf(world)) {
-    const change = await world.observer.readMembership(subscription.id);
+    const change = await world.observer.readSubscription(subscription.id);
     if (change === null) continue;
     rows.push({
       subscriptionId: change.subscriptionId,

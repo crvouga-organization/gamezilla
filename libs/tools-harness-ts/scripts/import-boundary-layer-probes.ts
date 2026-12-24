@@ -265,7 +265,7 @@ export const LAYER_PROBES: readonly Probe[] = [
   {
     path: 'libs/zz-server-ts/src/route.ts',
     source:
-      "import { PaddleMembershipBilling } from '@pkgs/billing-paddle-shared-ts/paddle-membership';",
+      "import { PaddleSubscriptionBilling } from '@pkgs/billing-paddle-shared-ts/paddle-subscription';",
     message:
       'Product code knows billing only through the @pkgs/billing-root-shared-ts',
   },

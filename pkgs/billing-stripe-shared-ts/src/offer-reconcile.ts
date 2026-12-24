@@ -1,12 +1,12 @@
 import type {
   CancellationReason,
   OfferPriceSpec,
-  PlusMembershipOffer,
+  SubscriptionOffer,
 } from '@pkgs/billing-root-shared-ts/offer';
 import type { Logger } from '@pkgs/logger-shared-ts/logger';
 import type Stripe from 'stripe';
 
-import { STRIPE_MEMBERSHIP_CALLBACK_EVENT_TYPES } from './callback-events';
+import { STRIPE_SUBSCRIPTION_CALLBACK_EVENT_TYPES } from './callback-events';
 
 type StripeCancellationReason =
   Stripe.BillingPortal.ConfigurationCreateParams.Features.SubscriptionCancel.CancellationReason.Option;
@@ -88,7 +88,7 @@ async function findProductByCatalogId(
 
 async function ensureProduct(
   stripe: Stripe,
-  offer: PlusMembershipOffer,
+  offer: SubscriptionOffer,
   log: Logger
 ): Promise<Stripe.Product> {
   const def = offer.product;
@@ -251,7 +251,7 @@ type SubscriptionUpdateParam = NonNullable<
   WithTrialUpdateBehavior;
 
 function portalFeaturesParam(
-  offer: PlusMembershipOffer,
+  offer: SubscriptionOffer,
   productId: string,
   priceIdsByKey: Readonly<Record<string, string>>
 ): PortalFeaturesParam {
@@ -380,7 +380,7 @@ function featuresMatchLive(
 
 async function reconcilePortalConfiguration(args: {
   readonly stripe: Stripe;
-  readonly offer: PlusMembershipOffer;
+  readonly offer: SubscriptionOffer;
   readonly ctx: OfferReconcileContext;
   readonly productId: string;
   readonly priceIdsByKey: Readonly<Record<string, string>>;
@@ -436,7 +436,7 @@ async function reconcileWebhookEndpoint(args: {
   readonly stripe: Stripe;
   readonly log: Logger;
 }): Promise<{ readonly id: string; readonly secret: string | null }> {
-  const wantedEvents = [...STRIPE_MEMBERSHIP_CALLBACK_EVENT_TYPES];
+  const wantedEvents = [...STRIPE_SUBSCRIPTION_CALLBACK_EVENT_TYPES];
   const listed = await args.stripe.webhookEndpoints.list({ limit: 100 });
   const live =
     listed.data.find((e) => e.url === args.ctx.callbackUrl) ??
@@ -472,7 +472,7 @@ async function reconcileWebhookEndpoint(args: {
 
 export async function reconcileStripeOffer(
   stripe: Stripe,
-  offer: PlusMembershipOffer,
+  offer: SubscriptionOffer,
   ctx: OfferReconcileContext,
   log: Logger
 ): Promise<OfferReconcileResult> {

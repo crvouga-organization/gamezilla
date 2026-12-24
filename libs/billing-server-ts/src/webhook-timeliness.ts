@@ -1,4 +1,4 @@
-import type { MembershipChange } from '@pkgs/billing-root-shared-ts/membership';
+import type { SubscriptionChange } from '@pkgs/billing-root-shared-ts/subscription';
 import type { WebhookTimeliness } from '@pkgs/observability-root-shared-ts/billing-metrics';
 import type {
   SqlClient,
@@ -19,7 +19,7 @@ function periodEndOf(value: Projection['current_period_end']): number | null {
 
 export async function isAlreadyShown(
   db: Pick<SqlTx, 'query'>,
-  change: MembershipChange
+  change: SubscriptionChange
 ): Promise<boolean> {
   const [local] = await db.query(
     statement<Projection>`SELECT price_key, status, current_period_end, cancel_at_period_end FROM billing_subscriptions WHERE id = ${`${change.provider}:${change.subscriptionId}`} AND deleted_at IS NULL LIMIT 1`
@@ -35,7 +35,7 @@ export async function isAlreadyShown(
 
 export async function webhookTimeliness(
   sql: SqlClient,
-  change: MembershipChange
+  change: SubscriptionChange
 ): Promise<WebhookTimeliness> {
   return (await isAlreadyShown(sql, change)) ? 'late' : 'first';
 }

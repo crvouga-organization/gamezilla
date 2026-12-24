@@ -1,5 +1,5 @@
 import type { ProductHarness } from '@libs/harness-ts/harness';
-import { membershipStatusOf } from '@pkgs/billing-stripe-shared-ts/membership-status';
+import { subscriptionStatusOf } from '@pkgs/billing-stripe-shared-ts/subscription-status';
 import {
   billingProviders,
   customerAt,
@@ -76,5 +76,5 @@ export async function membershipsCharged(
   const everywhere = await subscriptionsEverywhere(s, accountId);
   return everywhere
     .flatMap((at) => at.subscriptions)
-    .filter((sub) => membershipStatusOf(sub.status) !== 'ended').length;
+    .filter((sub) => subscriptionStatusOf(sub.status) !== 'ended').length;
 }

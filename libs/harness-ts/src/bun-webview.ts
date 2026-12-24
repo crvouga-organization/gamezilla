@@ -1,7 +1,7 @@
 // @io-wall-ok random network filesystem environment
 import { localRoomService } from '@libs/room-app-shared-ts/local-room-service';
 import { STACK_BILLING_TEST_KEY } from '@libs/sub-shared-ts/harness-constants';
-import { createStripeClient } from '@pkgs/billing-stripe-server-ts/stripe-membership';
+import { createStripeClient } from '@pkgs/billing-stripe-server-ts/stripe-subscription';
 import { realTimeRuntime } from '@pkgs/harness-root-shared-ts/real-time-runtime';
 import type {
   Ports,

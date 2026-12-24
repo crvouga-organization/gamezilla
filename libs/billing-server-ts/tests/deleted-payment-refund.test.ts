@@ -2,8 +2,8 @@ import { expect, test } from 'bun:test';
 import { AUTH_TABLES } from '@libs/auth-shared-ts/tables';
 import { BillingApp } from '@libs/billing-server-ts/billing-app';
 import { BILLING_TABLES } from '@libs/billing-shared-ts/tables';
-import type { MembershipBilling } from '@pkgs/billing-root-shared-ts/membership';
-import { createMembershipProviders } from '@pkgs/billing-root-shared-ts/providers';
+import { createSubscriptionProviders } from '@pkgs/billing-root-shared-ts/providers';
+import type { SubscriptionBilling } from '@pkgs/billing-root-shared-ts/subscription';
 import { registerTables } from '@pkgs/db-schema-root-shared-ts/register-tables';
 import { reconcileSqliteSchema } from '@pkgs/db-schema-sqlite-shared-ts/reconcile-sqlite-schema';
 import { createNoopLogger } from '@pkgs/logger-shared-ts/logger';
@@ -16,7 +16,7 @@ import { createHarnessAdapters } from '@pkgs/uuid-shared-ts/harness-adapters';
 
 const CONFIRMED = '2026-10-01T00:00:00.000Z';
 
-function partiallyRefundedProvider(onRefund: () => void): MembershipBilling {
+function partiallyRefundedProvider(onRefund: () => void): SubscriptionBilling {
   return {
     provider: 'stub',
     startCheckout: async () => ({
@@ -25,12 +25,12 @@ function partiallyRefundedProvider(onRefund: () => void): MembershipBilling {
       url: 'https://pay.test',
     }),
     openPortal: async () => ({ url: 'https://pay.test' }),
-    cancelMembership: async () => {},
+    cancelSubscription: async () => {},
     refundPayment: async () => {
       onRefund();
     },
-    readMembership: async () => null,
-    listMemberships: async () => ({ memberships: [], cursor: null }),
+    readSubscription: async () => null,
+    listSubscriptions: async () => ({ subscriptions: [], cursor: null }),
     readPaidCheckout: async () => null,
     readCallback: async () => ({
       kind: 'payments',
@@ -39,7 +39,7 @@ function partiallyRefundedProvider(onRefund: () => void): MembershipBilling {
       paidAtMs: Date.parse(CONFIRMED),
     }),
     closeCheckouts: async () => null,
-    readLiveMembership: async () => null,
+    readLiveSubscription: async () => null,
     readPayments: async () => [
       {
         id: 'late-payment',
@@ -60,7 +60,7 @@ async function seedPendingClosure(db: SqlClient): Promise<void> {
 
 function appFor(
   db: SqlClient,
-  provider: MembershipBilling,
+  provider: SubscriptionBilling,
   ports: ReturnType<typeof createHarnessAdapters>
 ) {
   return new BillingApp({
@@ -68,7 +68,7 @@ function appFor(
     clock: ports.clock,
     createId: ports.createId,
     log: createNoopLogger(),
-    billing: createMembershipProviders({ all: [provider], checkout: 'stub' }),
+    billing: createSubscriptionProviders({ all: [provider], checkout: 'stub' }),
     notifyUser: async () => {},
   })
     .build()

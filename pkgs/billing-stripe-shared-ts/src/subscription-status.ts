@@ -1,6 +1,6 @@
-import type { MembershipStatus } from '@pkgs/billing-root-shared-ts/membership';
+import type { SubscriptionStatus } from '@pkgs/billing-root-shared-ts/subscription';
 
-export function membershipStatusOf(stripeStatus: string): MembershipStatus {
+export function subscriptionStatusOf(stripeStatus: string): SubscriptionStatus {
   switch (stripeStatus) {
     case 'incomplete':
       return 'incomplete';

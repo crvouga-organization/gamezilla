@@ -8,7 +8,7 @@ import {
 import { BILLING_TABLES } from '@libs/billing-shared-ts/tables';
 import { paymentReconciledEvent } from '@libs/billing-shared-ts/telemetry';
 import { openConformanceDb } from '@libs/permissions-shared-ts/world';
-import type { MembershipPayment } from '@pkgs/billing-root-shared-ts/membership';
+import type { SubscriptionPayment } from '@pkgs/billing-root-shared-ts/subscription';
 import { OUTBOX_TABLES } from '@pkgs/outbox-shared-ts/tables';
 import sql from '@pkgs/sql-root-shared-ts/sql';
 
@@ -24,7 +24,7 @@ const end = Date.parse('2027-08-05T00:00:00.000Z');
 async function fixture() {
   const db = await openConformanceDb([...BILLING_TABLES, ...OUTBOX_TABLES]);
   function record(
-    payments: readonly MembershipPayment[],
+    payments: readonly SubscriptionPayment[],
     nowMs = payment.paidAtMs,
     accountId = 'alice',
     provider = 'stripe'

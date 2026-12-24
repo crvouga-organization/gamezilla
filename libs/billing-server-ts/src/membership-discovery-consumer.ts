@@ -9,12 +9,12 @@ import {
 } from '@libs/billing-shared-ts/membership-discovery';
 import type { MembershipRow } from '@libs/billing-shared-ts/membership-row';
 import { readBillingGracePeriodMs } from '@libs/permissions-shared-ts/read-access';
+import type { SubscriptionProviders } from '@pkgs/billing-root-shared-ts/providers';
 import type {
-  Membership,
-  MembershipBilling,
-  MembershipListing,
-} from '@pkgs/billing-root-shared-ts/membership';
-import type { MembershipProviders } from '@pkgs/billing-root-shared-ts/providers';
+  Subscription,
+  SubscriptionBilling,
+  SubscriptionListing,
+} from '@pkgs/billing-root-shared-ts/subscription';
 import type { OutboxConsumerRegistry } from '@pkgs/outbox-shared-ts/define-consumer';
 import { readOverdueOutboxWork } from '@pkgs/outbox-shared-ts/overdue';
 import { defineRecurringOutboxConsumer } from '@pkgs/outbox-shared-ts/recurring';
@@ -80,7 +80,7 @@ function sameMembership(
     MembershipRow,
     'status' | 'current_period_end' | 'cancel_at_period_end'
   >,
-  membership: Membership
+  membership: Subscription
 ): boolean {
   const periodEndMs =
     row.current_period_end === null
@@ -95,8 +95,8 @@ function sameMembership(
 
 async function settledLocally(
   ctx: OutboxConsumerCtx,
-  provider: MembershipBilling,
-  listing: MembershipListing
+  provider: SubscriptionBilling,
+  listing: SubscriptionListing
 ): Promise<boolean> {
   const rows = await ctx.tx.query(sql<{
     status: string | null;
@@ -111,7 +111,7 @@ async function settledLocally(
   const row = rows[0];
   if (
     row !== undefined &&
-    (row.deleted_at !== null || sameMembership(row, listing.membership))
+    (row.deleted_at !== null || sameMembership(row, listing.subscription))
   )
     return true;
   return await closedWithAccount(ctx, provider, listing);
@@ -119,8 +119,8 @@ async function settledLocally(
 
 async function closedWithAccount(
   ctx: OutboxConsumerCtx,
-  provider: MembershipBilling,
-  listing: MembershipListing
+  provider: SubscriptionBilling,
+  listing: SubscriptionListing
 ): Promise<boolean> {
   const closures = await ctx.tx.query(sql<{ id: string }>`
     SELECT id FROM billing_account_closures
@@ -132,13 +132,13 @@ async function closedWithAccount(
 
 async function reconcileListing(
   ctx: OutboxConsumerCtx,
-  provider: MembershipBilling,
-  listing: MembershipListing,
+  provider: SubscriptionBilling,
+  listing: SubscriptionListing,
   transact: Transact
 ): Promise<MembershipReconciliation | null> {
   if (await settledLocally(ctx, provider, listing)) return null;
   const readAtMs = ctx.clock.now();
-  const change = await provider.readMembership(listing.subscriptionId);
+  const change = await provider.readSubscription(listing.subscriptionId);
   if (change === null || change.provider !== provider.provider) return null;
   return await reconcileMembershipChange({
     transact,
@@ -154,7 +154,7 @@ async function reconcileListing(
 
 async function discoverPage(
   ctx: OutboxConsumerCtx,
-  provider: MembershipBilling,
+  provider: SubscriptionBilling,
   scan: {
     readonly cursor: string | null;
     readonly limit: number;
@@ -163,13 +163,13 @@ async function discoverPage(
     readonly transact: Transact;
   }
 ): Promise<string | null> {
-  const page = await provider.listMemberships({
+  const page = await provider.listSubscriptions({
     cursor: scan.cursor,
     limit: scan.limit,
     endedSinceMs: scan.endedSinceMs,
     customerId: null,
   });
-  for (const listing of page.memberships) {
+  for (const listing of page.subscriptions) {
     const reconciled = await reconcileListing(
       ctx,
       provider,
@@ -193,7 +193,7 @@ function discoveryDue(progress: DiscoveryProgress, nowMs: number): boolean {
 
 async function scanPages(
   ctx: OutboxConsumerCtx,
-  provider: MembershipBilling,
+  provider: SubscriptionBilling,
   scan: {
     readonly claimed: DiscoveryProgress;
     readonly limits: DiscoveryLimits;
@@ -245,7 +245,7 @@ async function scanPages(
 
 async function discoverMemberships(
   ctx: OutboxConsumerCtx,
-  provider: MembershipBilling,
+  provider: SubscriptionBilling,
   limits: DiscoveryLimits = DISCOVERY_LIMITS,
   transact: Transact = transactWithin(ctx.tx)
 ): Promise<Discovery> {
@@ -318,7 +318,7 @@ function reportFailedRound(): void {
 
 async function discoverOutsideTx(
   ctx: OutboxPrepareCtx,
-  providers: MembershipProviders | null,
+  providers: SubscriptionProviders | null,
   limits: DiscoveryLimits
 ): Promise<PreparedDiscovery> {
   try {
@@ -356,7 +356,7 @@ async function discoverOutsideTx(
 
 export function registerMembershipDiscovery(
   registry: OutboxConsumerRegistry,
-  providers: MembershipProviders | null,
+  providers: SubscriptionProviders | null,
   limits: DiscoveryLimits = DISCOVERY_LIMITS
 ): void {
   registry.register(

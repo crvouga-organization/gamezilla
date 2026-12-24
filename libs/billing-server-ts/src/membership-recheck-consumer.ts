@@ -6,13 +6,13 @@ import {
   scheduleMembershipRecheckAt,
 } from '@libs/billing-shared-ts/membership-recheck';
 import { recordPaymentEvidence } from '@libs/billing-shared-ts/payment-evidence';
+import type { SubscriptionProviders } from '@pkgs/billing-root-shared-ts/providers';
 import type {
-  MembershipBilling,
-  MembershipChange,
-  MembershipPayment,
-  MembershipStatus,
-} from '@pkgs/billing-root-shared-ts/membership';
-import type { MembershipProviders } from '@pkgs/billing-root-shared-ts/providers';
+  SubscriptionBilling,
+  SubscriptionChange,
+  SubscriptionPayment,
+  SubscriptionStatus,
+} from '@pkgs/billing-root-shared-ts/subscription';
 import type { Clock } from '@pkgs/clock-shared-ts/types';
 import { createLogger } from '@pkgs/logger-shared-ts/logger';
 import {
@@ -68,7 +68,7 @@ async function scheduleSuccessorRecheck(
   target: MembershipRecheckTarget
 ): Promise<void> {
   const rows = await ctx.tx.query(sql<{
-    status: MembershipStatus;
+    status: SubscriptionStatus;
     current_period_end: string | Date | null;
   }>`
     SELECT status, current_period_end
@@ -98,20 +98,20 @@ type PreparedRecheck =
   | { readonly kind: 'unverifiable' }
   | {
       readonly kind: 'ready';
-      readonly provider: MembershipBilling;
-      readonly change: MembershipChange;
+      readonly provider: SubscriptionBilling;
+      readonly change: SubscriptionChange;
       readonly readAtMs: number;
-      readonly payments: readonly MembershipPayment[];
+      readonly payments: readonly SubscriptionPayment[];
     };
 
 async function prepareRecheck(
-  providers: MembershipProviders | null,
+  providers: SubscriptionProviders | null,
   target: MembershipRecheckTarget,
   readAtMs: number
 ): Promise<PreparedRecheck> {
   const provider = providers?.byId.get(target.provider);
   if (provider === undefined) return { kind: 'provider_unavailable' };
-  const change = await provider.readMembership(target.subscriptionId);
+  const change = await provider.readSubscription(target.subscriptionId);
   if (change === null || change.provider !== provider.provider) {
     return { kind: 'unverifiable' };
   }
@@ -120,10 +120,10 @@ async function prepareRecheck(
 }
 
 function cachedProvider(
-  provider: MembershipBilling,
+  provider: SubscriptionBilling,
   customerId: string,
-  payments: readonly MembershipPayment[]
-): MembershipBilling {
+  payments: readonly SubscriptionPayment[]
+): SubscriptionBilling {
   return {
     ...provider,
     readPayments: (cid) =>
@@ -173,7 +173,7 @@ async function applyPreparedRecheck(
 
 export function registerMembershipRecheck(
   registry: OutboxConsumerRegistry,
-  providers: MembershipProviders | null
+  providers: SubscriptionProviders | null
 ): void {
   registry.register(
     defineOutboxConsumer({

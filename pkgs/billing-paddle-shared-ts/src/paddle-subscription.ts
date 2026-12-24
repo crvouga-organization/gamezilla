@@ -1,71 +1,75 @@
 import { assert } from '@pkgs/assert-root-shared-ts/singleton';
+import type { SubscriptionOffer } from '@pkgs/billing-root-shared-ts/offer';
+import {
+  governingSubscription,
+  isSubscriptionLive,
+} from '@pkgs/billing-root-shared-ts/precedence';
+import { matchesOfferPriceHandle } from '@pkgs/billing-root-shared-ts/regional-pricing';
 import type {
   CallbackResult,
-  MembershipBilling,
-  MembershipChange,
-  MembershipListPage,
-  MembershipListRequest,
   OpenPortalInput,
   PaidCheckout,
   ReadCallbackInput,
   StartCheckoutInput,
   StartCheckoutResult,
-} from '@pkgs/billing-root-shared-ts/membership';
-import type { PlusMembershipOffer } from '@pkgs/billing-root-shared-ts/offer';
-import {
-  governingMembership,
-  isMembershipLive,
-} from '@pkgs/billing-root-shared-ts/precedence';
-import { matchesOfferPriceHandle } from '@pkgs/billing-root-shared-ts/regional-pricing';
+  SubscriptionBilling,
+  SubscriptionChange,
+  SubscriptionListPage,
+  SubscriptionListRequest,
+} from '@pkgs/billing-root-shared-ts/subscription';
 
 import {
-  PADDLE_MEMBERSHIP_CALLBACK_EVENTS,
   PADDLE_PAYMENT_CALLBACK_EVENT,
+  PADDLE_SUBSCRIPTION_CALLBACK_EVENTS,
   PADDLE_SUBSCRIPTION_ENDED_EVENT,
 } from './callback-events';
-import { membershipStatusOf } from './membership-status';
-import type { PaddleFetch } from './paddle-api';
-import { PaddleApi, paddleOriginForApiKey } from './paddle-api';
+import {
+  PaddleApi,
+  type PaddleFetch,
+  paddleOriginForApiKey,
+} from './paddle-api';
 import { PaddleApiError } from './paddle-api-error';
 import {
   isPaddleCustomer,
   isPaddleEvent,
   isPaddlePortalSession,
   isPaddlePrice,
-  isPaddleRefundTransaction,
   isPaddleSubscription,
   isPaddleTransaction,
-  isRefundAdjustment,
 } from './paddle-guards';
-import { listPaddleMemberships } from './paddle-membership-listing';
 import {
   chargesFor,
   checkoutItemFor,
   checkReady,
-  checkRefundAmounts,
   PAID_TRANSACTION_STATUSES,
   type PaddlePick,
   paddleChangedAt,
   paddlePriceFields,
-  toMembership,
+  toSubscription,
 } from './paddle-subscription-fields';
-import { readPaddlePayments, requireUniqueRows } from './payment-history';
-import { planPaddleRefund } from './refund-plan';
+import { listPaddleSubscriptions } from './paddle-subscription-listing';
+import {
+  readPaddlePayments,
+  refundPaddlePayment,
+  requireUniqueRows,
+} from './payment-history';
 import { verifyPaddleSignature } from './signature';
-import type {
-  PaddleEvent,
-  PaddlePrice,
-  PaddleSubscription,
-  PaddleTransaction,
+import { subscriptionStatusOf } from './subscription-status';
+import {
+  PADDLE_CUSTOM_DATA,
+  PADDLE_SIGNATURE_HEADER,
+  type PaddleEvent,
+  type PaddlePrice,
+  type PaddleSubscription,
+  type PaddleTransaction,
 } from './wire';
-import { PADDLE_CUSTOM_DATA, PADDLE_SIGNATURE_HEADER } from './wire';
 
 export const PADDLE_PROVIDER = 'paddle';
 
-export type PaddleMembershipBillingOptions = {
+export type PaddleSubscriptionBillingOptions = {
   readonly apiKey: string;
   readonly webhookSecret: string | null;
-  readonly offer: PlusMembershipOffer;
+  readonly offer: SubscriptionOffer;
   readonly now: () => number;
   readonly fetch: PaddleFetch;
   readonly origin?: string;
@@ -84,8 +88,8 @@ function parseJson(raw: string): unknown {
   }
 }
 
-export class PaddleMembershipBilling implements MembershipBilling {
-  async cancelMembership(subscriptionId: string): Promise<void> {
+export class PaddleSubscriptionBilling implements SubscriptionBilling {
+  async cancelSubscription(subscriptionId: string): Promise<void> {
     const subscription = await this.current(subscriptionId);
     if (subscription === null || subscription.status === 'canceled') return;
     await this.api.send(
@@ -99,53 +103,13 @@ export class PaddleMembershipBilling implements MembershipBilling {
     return readPaddlePayments(this.api, customerId);
   }
 
-  async refundPayment(paymentId: string): Promise<void> {
-    const adjustments = await this.api.list(
-      `/adjustments?transaction_id=${encodeURIComponent(paymentId)}&per_page=200`,
-      isRefundAdjustment
-    );
-    requireUniqueRows(adjustments);
-    if (adjustments.some((entry) => entry.transaction_id !== paymentId))
-      throw new Error('paddle: refund adjustment does not match transaction');
-    if (
-      adjustments.some(
-        (adjustment) =>
-          adjustment.action === 'refund' &&
-          adjustment.status === 'pending_approval'
-      )
-    )
-      return;
-    const hasApproved = adjustments.some(
-      (entry) => entry.action === 'refund' && entry.status === 'approved'
-    );
-    const transaction = hasApproved
-      ? await this.api.data(
-          'GET',
-          `/transactions/${encodeURIComponent(paymentId)}`,
-          isPaddleRefundTransaction
-        )
-      : null;
-    if (transaction !== null) {
-      if (transaction.id !== paymentId)
-        throw new Error('paddle: refund transaction identity changed');
-      checkRefundAmounts(adjustments, transaction);
-    }
-    const plan = planPaddleRefund(
-      adjustments,
-      transaction?.details.line_items ?? []
-    );
-    if (plan === null) return;
-    await this.api.send('POST', '/adjustments', {
-      action: 'refund',
-      transaction_id: paymentId,
-      ...plan,
-      reason: 'Membership payment after confirmed account deletion',
-    });
+  refundPayment(paymentId: string): Promise<void> {
+    return refundPaddlePayment(this.api, paymentId);
   }
   readonly provider = PADDLE_PROVIDER;
   private readonly api: PaddleApi;
 
-  constructor(private readonly options: PaddleMembershipBillingOptions) {
+  constructor(private readonly options: PaddleSubscriptionBillingOptions) {
     assert.nonEmptyString(options.apiKey, 'Paddle API key must be non-empty');
     this.api = new PaddleApi({
       apiKey: options.apiKey,
@@ -243,11 +207,11 @@ export class PaddleMembershipBilling implements MembershipBilling {
     if (live.some((subscription) => subscription.customer_id !== customerId))
       throw new Error('paddle: subscription customer does not match');
     requireUniqueRows(live);
-    return governingMembership(
+    return governingSubscription(
       live.filter((subscription) =>
-        isMembershipLive(membershipStatusOf(subscription.status))
+        isSubscriptionLive(subscriptionStatusOf(subscription.status))
       ),
-      (subscription) => toMembership(subscription, false)
+      (subscription) => toSubscription(subscription, false)
     );
   }
 
@@ -298,21 +262,21 @@ export class PaddleMembershipBilling implements MembershipBilling {
     return [...ready].sort((a, b) => (a.id < b.id ? -1 : a.id > b.id ? 1 : 0));
   }
 
-  async closeCheckouts(customerId: string): Promise<MembershipChange | null> {
+  async closeCheckouts(customerId: string): Promise<SubscriptionChange | null> {
     await this.cancelCheckouts(await this.readyCheckouts(customerId));
-    return await this.readLiveMembership(customerId);
+    return await this.readLiveSubscription(customerId);
   }
 
-  async readLiveMembership(
+  async readLiveSubscription(
     customerId: string
-  ): Promise<MembershipChange | null> {
+  ): Promise<SubscriptionChange | null> {
     const live = await this.liveSubscription(customerId);
     return live === null ? null : this.changeOf(live, false);
   }
 
   async startCheckout(input: StartCheckoutInput): Promise<StartCheckoutResult> {
     const customer = input.customerId ?? (await this.mintCustomer(input));
-    const change = await this.readLiveMembership(customer);
+    const change = await this.readLiveSubscription(customer);
     if (change !== null) {
       return { kind: 'live_membership', customerId: customer, change };
     }
@@ -334,7 +298,7 @@ export class PaddleMembershipBilling implements MembershipBilling {
         url: this.checkoutLink(open),
       };
     }
-    const paidMeanwhile = await this.readLiveMembership(customer);
+    const paidMeanwhile = await this.readLiveSubscription(customer);
     if (paidMeanwhile !== null) {
       return {
         kind: 'live_membership',
@@ -436,7 +400,7 @@ export class PaddleMembershipBilling implements MembershipBilling {
     if (event === null) return { kind: 'unverified' };
     if (event.event_type === PADDLE_PAYMENT_CALLBACK_EVENT)
       return this.paymentCallback(event);
-    if (PADDLE_MEMBERSHIP_CALLBACK_EVENTS[event.event_type] !== true) {
+    if (PADDLE_SUBSCRIPTION_CALLBACK_EVENTS[event.event_type] !== true) {
       return { kind: 'ignored' };
     }
     const id = readString(event.data.id);
@@ -455,13 +419,15 @@ export class PaddleMembershipBilling implements MembershipBilling {
       : { kind: 'membership', ...change };
   }
 
-  async readMembership(subscriptionId: string) {
+  async readSubscription(subscriptionId: string) {
     const subscription = await this.current(subscriptionId);
     return subscription === null ? null : this.changeOf(subscription, false);
   }
 
-  listMemberships(request: MembershipListRequest): Promise<MembershipListPage> {
-    return listPaddleMemberships(this.api, request);
+  listSubscriptions(
+    request: SubscriptionListRequest
+  ): Promise<SubscriptionListPage> {
+    return listPaddleSubscriptions(this.api, request);
   }
 
   private async readTransaction(
@@ -493,8 +459,8 @@ export class PaddleMembershipBilling implements MembershipBilling {
     }
     const subscriptionId = readString(transaction.subscription_id);
     if (subscriptionId === null) return null;
-    const change = await this.readMembership(subscriptionId);
-    if (change === null || !isMembershipLive(change.membership.status)) {
+    const change = await this.readSubscription(subscriptionId);
+    if (change === null || !isSubscriptionLive(change.membership.status)) {
       return null;
     }
     if (change.customerId !== transaction.customer_id) {
@@ -513,7 +479,7 @@ export class PaddleMembershipBilling implements MembershipBilling {
   private changeOf(
     subscription: PaddleSubscription,
     ended: boolean
-  ): MembershipChange | null {
+  ): SubscriptionChange | null {
     const customerId = readString(subscription.customer_id);
     if (customerId === null) return null;
     return {
@@ -521,7 +487,7 @@ export class PaddleMembershipBilling implements MembershipBilling {
       customerId,
       subscriptionId: subscription.id,
       offerPriceKey: this.offerPriceKey(subscription),
-      membership: toMembership(subscription, ended),
+      membership: toSubscription(subscription, ended),
       ...paddlePriceFields(subscription),
       ...paddleChangedAt(subscription),
     };

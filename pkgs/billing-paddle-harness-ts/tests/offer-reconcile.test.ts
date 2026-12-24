@@ -9,7 +9,7 @@ import { PaddleApi } from '@pkgs/billing-paddle-shared-ts/paddle-api';
 import { CONTRACT_OFFER } from '@pkgs/billing-root-shared-ts/contract-fixtures';
 import type {
   OfferPriceSpec,
-  PlusMembershipOffer,
+  SubscriptionOffer,
 } from '@pkgs/billing-root-shared-ts/offer';
 import { createNoopLogger } from '@pkgs/logger-shared-ts/logger';
 
@@ -25,7 +25,7 @@ function priceOf(
 }
 const ctx = { callbackUrl: 'https://api.test/api/billing/callback/paddle' };
 
-const OFFER: PlusMembershipOffer = {
+const OFFER: SubscriptionOffer = {
   ...CONTRACT_OFFER,
   prices: {
     ...CONTRACT_OFFER.prices,
@@ -117,7 +117,7 @@ describe('reconcilePaddleOffer on a second run', () => {
   test('a new amount retires the old price for a new versioned one', async () => {
     const { paddle, api } = open();
     const first = await reconcilePaddleOffer(api, OFFER, ctx, log);
-    const cheaper: PlusMembershipOffer = {
+    const cheaper: SubscriptionOffer = {
       ...OFFER,
       prices: {
         ...OFFER.prices,
@@ -141,7 +141,7 @@ describe('reconcilePaddleOffer when the offer changes', () => {
   test('a new billing cycle retires the old price for a new one', async () => {
     const { paddle, api } = open();
     const first = await reconcilePaddleOffer(api, OFFER, ctx, log);
-    const weekly: PlusMembershipOffer = {
+    const weekly: SubscriptionOffer = {
       ...OFFER,
       prices: {
         ...OFFER.prices,

@@ -1,7 +1,7 @@
 import type {
-  MembershipBilling,
-  MembershipPayment,
-} from '@pkgs/billing-root-shared-ts/membership';
+  SubscriptionBilling,
+  SubscriptionPayment,
+} from '@pkgs/billing-root-shared-ts/subscription';
 import type { SqlTx } from '@pkgs/sql-client-root-shared-ts/interface';
 import { isTransientConflict } from '@pkgs/sql-client-root-shared-ts/transient-conflict';
 import sql from '@pkgs/sql-root-shared-ts/sql';
@@ -29,7 +29,7 @@ type ClosureRow = {
 
 function isUnsettledSince(
   confirmedAtMs: number
-): (payment: MembershipPayment) => boolean {
+): (payment: SubscriptionPayment) => boolean {
   return (payment) =>
     payment.paidAtMs >= confirmedAtMs &&
     payment.refundedMinor < payment.amountMinor;
@@ -82,7 +82,7 @@ async function claimClosure(
 async function settleClosure(
   tx: SqlTx,
   args: {
-    readonly provider: MembershipBilling;
+    readonly provider: SubscriptionBilling;
     readonly closure: ClosureRow;
     readonly nowMs: number;
   }
@@ -105,7 +105,7 @@ async function settleClosure(
 export async function settleClosedCustomerPayments(
   tx: SqlTx,
   args: {
-    readonly provider: MembershipBilling;
+    readonly provider: SubscriptionBilling;
     readonly nowMs: number;
     readonly limit: number;
   }

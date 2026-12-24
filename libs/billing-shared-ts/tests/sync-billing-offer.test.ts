@@ -2,8 +2,8 @@ import { describe, expect, mock, test } from 'bun:test';
 import { PLUS_MEMBERSHIP_OFFER } from '@libs/billing-shared-ts/plus-membership-offer';
 import type { SyncBillingOfferOptions } from '@libs/billing-shared-ts/sync-billing-offer';
 import { syncBillingOffer } from '@libs/billing-shared-ts/sync-billing-offer';
-import type { MembershipProviderModule } from '@pkgs/billing-root-shared-ts/provider-module';
-import { membershipCallbackPath } from '@pkgs/billing-root-shared-ts/providers';
+import type { SubscriptionProviderModule } from '@pkgs/billing-root-shared-ts/provider-module';
+import { subscriptionCallbackPath } from '@pkgs/billing-root-shared-ts/providers';
 import { createNoopLogger } from '@pkgs/logger-shared-ts/logger';
 
 const now = () => 123;
@@ -11,7 +11,7 @@ const log = createNoopLogger();
 
 function fixture(values: Record<string, string> = {}) {
   const reconcile = mock(async () => ({ synced: true }));
-  const module: MembershipProviderModule = {
+  const module: SubscriptionProviderModule = {
     provider: 'test',
     secrets: [],
     create: async () => null,
@@ -57,7 +57,7 @@ describe('billing deployment', () => {
     expect(f.reconcile).toHaveBeenCalledWith({
       readSecret: expect.any(Function),
       offer: PLUS_MEMBERSHIP_OFFER,
-      callbackUrl: `https://api.example.com${membershipCallbackPath(PLUS_MEMBERSHIP_OFFER, 'test')}`,
+      callbackUrl: `https://api.example.com${subscriptionCallbackPath(PLUS_MEMBERSHIP_OFFER, 'test')}`,
       now,
       fetch: f.fetch,
       log,

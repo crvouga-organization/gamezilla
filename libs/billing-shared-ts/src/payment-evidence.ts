@@ -1,4 +1,4 @@
-import type { MembershipPayment } from '@pkgs/billing-root-shared-ts/membership';
+import type { SubscriptionPayment } from '@pkgs/billing-root-shared-ts/subscription';
 import {
   createMessageNamespace,
   isPlainRecord,
@@ -14,7 +14,7 @@ import { recordPaymentTelemetry } from './telemetry';
 
 type PreparedPayment = {
   readonly id: string;
-  readonly payment: MembershipPayment;
+  readonly payment: SubscriptionPayment;
   readonly eraseBy: string;
 };
 
@@ -22,7 +22,7 @@ function nonnegativeInteger(value: number): boolean {
   return Number.isSafeInteger(value) && value >= 0;
 }
 
-function validatePayment(payment: MembershipPayment): void {
+function validatePayment(payment: SubscriptionPayment): void {
   if (
     typeof payment.id !== 'string' ||
     !payment.id ||
@@ -38,8 +38,8 @@ function validatePayment(payment: MembershipPayment): void {
 }
 
 function matchDuplicate(
-  payment: MembershipPayment,
-  prior?: MembershipPayment
+  payment: SubscriptionPayment,
+  prior?: SubscriptionPayment
 ): void {
   if (!prior) return;
   if (
@@ -214,7 +214,7 @@ export async function recordPaymentEvidence(
   tx: SqlTx,
   accountId: string,
   provider: string,
-  input: { payments: readonly MembershipPayment[]; nowMs: number }
+  input: { payments: readonly SubscriptionPayment[]; nowMs: number }
 ): Promise<void> {
   const { payments, nowMs } = input;
   const byId = new Map<string, PreparedPayment>();

@@ -1,12 +1,12 @@
 import { changedAt } from '@pkgs/billing-root-shared-ts/changed-at';
-import type { Membership } from '@pkgs/billing-root-shared-ts/membership';
-import type { PlusMembershipOffer } from '@pkgs/billing-root-shared-ts/offer';
+import type { SubscriptionOffer } from '@pkgs/billing-root-shared-ts/offer';
 import { matchesOfferPriceHandle } from '@pkgs/billing-root-shared-ts/regional-pricing';
-import { membershipStatusOf } from '@pkgs/billing-stripe-shared-ts/membership-status';
+import type { Subscription } from '@pkgs/billing-root-shared-ts/subscription';
 import {
   STRIPE_CATALOG_PRICE_METADATA_KEY,
   STRIPE_PRICE_VERSION_METADATA_KEY,
 } from '@pkgs/billing-stripe-shared-ts/offer-reconcile';
+import { subscriptionStatusOf } from '@pkgs/billing-stripe-shared-ts/subscription-status';
 
 export type UnknownRecord = Record<string, unknown>;
 
@@ -89,7 +89,7 @@ function priceHandles(price: UnknownRecord): readonly string[] {
 
 export function readOfferPriceKey(
   subscription: UnknownRecord,
-  offer: PlusMembershipOffer
+  offer: SubscriptionOffer
 ): string | null {
   const price = asRecord(firstItem(subscription)?.['price']);
   if (price === null) return null;
@@ -151,13 +151,13 @@ export function creditCentsFromCustomer(
   return Math.max(0, -Math.trunc(balance));
 }
 
-export function toMembership(
+export function toSubscription(
   subscription: UnknownRecord,
   forcedEnded: boolean
-): Membership {
+): Subscription {
   const status = forcedEnded
     ? 'ended'
-    : membershipStatusOf(readString(subscription, 'status') ?? '');
+    : subscriptionStatusOf(readString(subscription, 'status') ?? '');
   return {
     status,
     periodEndMs: accessEndMs(subscription, status === 'ended'),

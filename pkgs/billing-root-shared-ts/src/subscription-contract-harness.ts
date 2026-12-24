@@ -1,5 +1,5 @@
 import type { ContractSituation } from './contract-fixtures';
-import type { MembershipBilling, ReadCallbackInput } from './membership';
+import type { ReadCallbackInput, SubscriptionBilling } from './subscription';
 
 export type ContractSubscription = {
   readonly id: string;
@@ -27,8 +27,8 @@ export type ContractCallbackKind =
   | 'subscription_resumed'
   | 'unrelated';
 
-export type MembershipBillingContractHarness = {
-  readonly billing: MembershipBilling;
+export type SubscriptionBillingContractHarness = {
+  readonly billing: SubscriptionBilling;
   setSubscription(subscription: ContractSubscription): void;
   setUnavailable(unavailable: boolean): void;
   callback(args: {

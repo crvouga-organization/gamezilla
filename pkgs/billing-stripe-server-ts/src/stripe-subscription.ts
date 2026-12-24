@@ -1,21 +1,21 @@
 import { assert } from '@pkgs/assert-root-shared-ts/singleton';
 import { changedAt } from '@pkgs/billing-root-shared-ts/changed-at';
+import type { SubscriptionOffer } from '@pkgs/billing-root-shared-ts/offer';
+import { isSubscriptionLive } from '@pkgs/billing-root-shared-ts/precedence';
 import type {
   CallbackResult,
-  Membership,
-  MembershipBilling,
-  MembershipChange,
-  MembershipListPage,
-  MembershipListRequest,
   OpenPortalInput,
   PaidCheckout,
   ReadCallbackInput,
   StartCheckoutInput,
   StartCheckoutResult,
-} from '@pkgs/billing-root-shared-ts/membership';
-import type { PlusMembershipOffer } from '@pkgs/billing-root-shared-ts/offer';
-import { isMembershipLive } from '@pkgs/billing-root-shared-ts/precedence';
-import { STRIPE_MEMBERSHIP_CALLBACK_EVENTS } from '@pkgs/billing-stripe-shared-ts/callback-events';
+  Subscription,
+  SubscriptionBilling,
+  SubscriptionChange,
+  SubscriptionListPage,
+  SubscriptionListRequest,
+} from '@pkgs/billing-root-shared-ts/subscription';
+import { STRIPE_SUBSCRIPTION_CALLBACK_EVENTS } from '@pkgs/billing-stripe-shared-ts/callback-events';
 import {
   STRIPE_PORTAL_CONFIGURATION_ID,
   STRIPE_PORTAL_CONFIGURATION_METADATA_KEY,
@@ -25,7 +25,6 @@ import {
   expireStripeCheckouts,
   liveStripeSubscription,
 } from './stripe-checkout-reuse';
-import { listStripeMemberships } from './stripe-membership-listing';
 import { lastPaymentRefunded } from './stripe-refunds';
 import { startStripeCheckout } from './stripe-start-checkout';
 import type { UnknownRecord } from './stripe-subscription-fields';
@@ -38,8 +37,9 @@ import {
   readPriceFields,
   readString,
   stripeChangedAt,
-  toMembership,
+  toSubscription,
 } from './stripe-subscription-fields';
+import { listStripeSubscriptions } from './stripe-subscription-listing';
 
 export const STRIPE_PROVIDER = 'stripe';
 
@@ -84,7 +84,7 @@ function disputeTimestampMs(
 function disputePatch(
   event: Stripe.Event,
   nowMs: number
-): Pick<MembershipChange, 'disputedAtMs'> {
+): Pick<SubscriptionChange, 'disputedAtMs'> {
   if (
     event.type !== 'charge.dispute.created' &&
     event.type !== 'charge.dispute.closed'
@@ -100,7 +100,7 @@ function disputePatch(
   return { disputedAtMs: status === 'lost' ? disputedMs : null };
 }
 
-export type StripeMembershipTransport = {
+export type StripeSubscriptionTransport = {
   readonly origin?: string;
   readonly maxNetworkRetries?: number;
   readonly fetch?: (
@@ -109,8 +109,8 @@ export type StripeMembershipTransport = {
   ) => Promise<Response>;
 };
 
-export class StripeMembershipBilling implements MembershipBilling {
-  async cancelMembership(subscriptionId: string): Promise<void> {
+export class StripeSubscriptionBilling implements SubscriptionBilling {
+  async cancelSubscription(subscriptionId: string): Promise<void> {
     const subscription = await this.current(subscriptionId);
     if (
       subscription === null ||
@@ -153,14 +153,14 @@ export class StripeMembershipBilling implements MembershipBilling {
     );
   }
   private readonly stripe: Stripe;
-  private readonly offer: PlusMembershipOffer;
+  private readonly offer: SubscriptionOffer;
   private readonly webhookSecret: string | null;
   private readonly now: () => number;
   readonly provider: string;
 
   constructor(options: {
     readonly stripe: Stripe;
-    readonly offer: PlusMembershipOffer;
+    readonly offer: SubscriptionOffer;
     readonly webhookSecret: string | null;
     readonly now: () => number;
     readonly provider?: string;
@@ -168,7 +168,7 @@ export class StripeMembershipBilling implements MembershipBilling {
     assert.defined(options.stripe, 'Stripe client must be provided');
     assert.ok(
       typeof options.now === 'function',
-      'Stripe membership clock must be a function'
+      'Stripe subscription clock must be a function'
     );
     this.stripe = options.stripe;
     this.offer = options.offer;
@@ -187,14 +187,14 @@ export class StripeMembershipBilling implements MembershipBilling {
     });
   }
 
-  async closeCheckouts(customerId: string): Promise<MembershipChange | null> {
+  async closeCheckouts(customerId: string): Promise<SubscriptionChange | null> {
     await expireStripeCheckouts(this.stripe, customerId);
-    return await this.readLiveMembership(customerId);
+    return await this.readLiveSubscription(customerId);
   }
 
-  async readLiveMembership(
+  async readLiveSubscription(
     customerId: string
-  ): Promise<MembershipChange | null> {
+  ): Promise<SubscriptionChange | null> {
     const live = await liveStripeSubscription(this.stripe, customerId);
     return live === null ? null : await this.changeOf(live, false);
   }
@@ -343,7 +343,7 @@ export class StripeMembershipBilling implements MembershipBilling {
     const event = await this.authenticEvent(input.rawBody, signature);
     if (event === null) return { kind: 'unverified' };
 
-    if (STRIPE_MEMBERSHIP_CALLBACK_EVENTS[event.type] !== true) {
+    if (STRIPE_SUBSCRIPTION_CALLBACK_EVENTS[event.type] !== true) {
       return { kind: 'ignored' };
     }
     if (event.type === 'charge.succeeded') {
@@ -367,15 +367,17 @@ export class StripeMembershipBilling implements MembershipBilling {
         };
   }
 
-  async readMembership(subscriptionId: string) {
+  async readSubscription(subscriptionId: string) {
     const subscription = await this.current(subscriptionId);
     return subscription === null
       ? null
       : await this.changeOf(subscription, false);
   }
 
-  listMemberships(request: MembershipListRequest): Promise<MembershipListPage> {
-    return listStripeMemberships(this.stripe, request);
+  listSubscriptions(
+    request: SubscriptionListRequest
+  ): Promise<SubscriptionListPage> {
+    return listStripeSubscriptions(this.stripe, request);
   }
 
   async readPaidCheckout(sessionId: string): Promise<PaidCheckout | null> {
@@ -395,7 +397,7 @@ export class StripeMembershipBilling implements MembershipBilling {
     if (subscription === null) return null;
     const change = await this.changeOf(subscription, false);
     if (change === null) return null;
-    if (!isMembershipLive(change.membership.status)) return null;
+    if (!isSubscriptionLive(change.membership.status)) return null;
     return {
       accountId: session.client_reference_id,
       change,
@@ -405,7 +407,7 @@ export class StripeMembershipBilling implements MembershipBilling {
   private async changeOf(
     subscription: UnknownRecord,
     deleted: boolean
-  ): Promise<MembershipChange | null> {
+  ): Promise<SubscriptionChange | null> {
     const subscriptionId = readString(subscription, 'id');
     const customerId = readId(subscription, 'customer');
     if (subscriptionId === null || customerId === null) return null;
@@ -415,7 +417,7 @@ export class StripeMembershipBilling implements MembershipBilling {
       customerId,
       subscriptionId,
       offerPriceKey: readOfferPriceKey(subscription, this.offer),
-      membership: await this.membershipOf(subscription, deleted),
+      membership: await this.subscriptionOf(subscription, deleted),
       ...readPriceFields(subscription),
       ...stripeChangedAt(subscription),
       ...(creditCents === undefined ? {} : { creditCents }),
@@ -438,27 +440,27 @@ export class StripeMembershipBilling implements MembershipBilling {
     }
   }
 
-  private async membershipOf(
-    subscription: UnknownRecord,
+  private async subscriptionOf(
+    stripeSubscription: UnknownRecord,
     deleted: boolean
-  ): Promise<Membership> {
-    const membership = toMembership(subscription, deleted);
-    if (membership.status !== 'ended') return membership;
-    const subscriptionId = readString(subscription, 'id');
-    const latestInvoice = readId(subscription, 'latest_invoice');
-    if (subscriptionId === null || latestInvoice === null) return membership;
+  ): Promise<Subscription> {
+    const subscription = toSubscription(stripeSubscription, deleted);
+    if (subscription.status !== 'ended') return subscription;
+    const subscriptionId = readString(stripeSubscription, 'id');
+    const latestInvoice = readId(stripeSubscription, 'latest_invoice');
+    if (subscriptionId === null || latestInvoice === null) return subscription;
     return (await lastPaymentRefunded(
       this.stripe,
       subscriptionId,
       latestInvoice
     ))
       ? { status: 'ended', periodEndMs: null, endsAtPeriodEnd: false }
-      : membership;
+      : subscription;
   }
 }
 
 function stripeClientConfig(
-  transport: StripeMembershipTransport | undefined
+  transport: StripeSubscriptionTransport | undefined
 ): Pick<Stripe.StripeConfig, 'host' | 'port' | 'protocol'> {
   if (transport?.origin === undefined) return {};
   const url = new URL(transport.origin);
@@ -473,7 +475,7 @@ function stripeClientConfig(
 
 export function createStripeClient(
   secretKey: string,
-  transport?: StripeMembershipTransport
+  transport?: StripeSubscriptionTransport
 ): Stripe {
   return new Stripe(secretKey, {
     httpClient: Stripe.createFetchHttpClient(transport?.fetch),
@@ -484,15 +486,15 @@ export function createStripeClient(
   });
 }
 
-export function createStripeMembershipBilling(args: {
+export function createStripeSubscriptionBilling(args: {
   readonly secretKey: string;
   readonly webhookSecret: string | null;
-  readonly offer: PlusMembershipOffer;
+  readonly offer: SubscriptionOffer;
   readonly now: () => number;
-  readonly transport?: StripeMembershipTransport;
+  readonly transport?: StripeSubscriptionTransport;
   readonly provider?: string;
-}): StripeMembershipBilling {
-  return new StripeMembershipBilling({
+}): StripeSubscriptionBilling {
+  return new StripeSubscriptionBilling({
     stripe: createStripeClient(args.secretKey, args.transport),
     offer: args.offer,
     webhookSecret: args.webhookSecret,

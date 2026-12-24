@@ -1,5 +1,5 @@
-import { membershipSource } from '@pkgs/billing-root-shared-ts/membership-source';
-import type { MembershipProviders } from '@pkgs/billing-root-shared-ts/providers';
+import type { SubscriptionProviders } from '@pkgs/billing-root-shared-ts/providers';
+import { subscriptionSource } from '@pkgs/billing-root-shared-ts/subscription-source';
 import type { Clock } from '@pkgs/clock-shared-ts/types';
 import type { Logger } from '@pkgs/logger-shared-ts/logger';
 import { readableSource } from '@pkgs/notification-adapter-shared-ts/authoritative-source';
@@ -21,7 +21,7 @@ import type {
 } from './reconcile-billing-callback';
 
 export type BillingCallbackAdapterDeps = {
-  readonly billing: MembershipProviders | null;
+  readonly billing: SubscriptionProviders | null;
   readonly clock: Clock;
   readonly log: Logger;
   readonly reconcile: ReconcileBillingCallback;
@@ -99,7 +99,7 @@ export class BillingCallbackRoutes {
       '/billing/callback/:provider',
       defineNotificationRoute({
         name: 'billing provider callback',
-        source: readableSource(membershipSource(deps.billing)),
+        source: readableSource(subscriptionSource(deps.billing)),
         read: (receipt) => readBillingCallback(deps, receipt),
         reconcile: deps.reconcile,
         reply: replyTo,

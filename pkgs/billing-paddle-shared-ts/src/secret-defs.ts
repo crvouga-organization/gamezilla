@@ -1,9 +1,9 @@
-import type { MembershipProviderSecretDef } from '@pkgs/billing-root-shared-ts/provider-module';
+import type { SubscriptionProviderSecretDef } from '@pkgs/billing-root-shared-ts/provider-module';
 
 import { PaddleSecretKeys } from './secret-keys';
 import { PADDLE_LIVE_ORIGIN, PADDLE_SANDBOX_ORIGIN } from './wire';
 
-type ValidateInput = Parameters<MembershipProviderSecretDef['validate']>[0];
+type ValidateInput = Parameters<SubscriptionProviderSecretDef['validate']>[0];
 
 const API_KEY = /^pdl_(live|sdbx)_apikey_[A-Za-z0-9_]+$/;
 
@@ -61,26 +61,27 @@ function validatePaddleCheckoutUrlValue(input: ValidateInput): Promise<void> {
   return Promise.resolve();
 }
 
-export const billingPaddleSecretDefs: readonly MembershipProviderSecretDef[] = [
-  {
-    name: PaddleSecretKeys.apiKey,
-    hint: 'Paddle API key (pdl_live_apikey_… or pdl_sdbx_apikey_…) — Paddle → Developer tools → Authentication',
-    optional: true,
-    pushToApiWorker: true,
-    validate: validatePaddleApiKeyValue,
-  },
-  {
-    name: PaddleSecretKeys.webhookSecret,
-    hint: 'Paddle notification destination secret (pdl_ntfset_…) — printed by billing:sync when it creates the destination',
-    optional: true,
-    pushToApiWorker: true,
-    validate: validatePaddleWebhookSecretValue,
-  },
-  {
-    name: PaddleSecretKeys.checkoutUrl,
-    hint: 'Paddle hosted checkout link (https://pay.paddle.io/hsc_…) — Paddle → Checkout → Hosted checkouts',
-    optional: true,
-    pushToApiWorker: true,
-    validate: validatePaddleCheckoutUrlValue,
-  },
-];
+export const billingPaddleSecretDefs: readonly SubscriptionProviderSecretDef[] =
+  [
+    {
+      name: PaddleSecretKeys.apiKey,
+      hint: 'Paddle API key (pdl_live_apikey_… or pdl_sdbx_apikey_…) — Paddle → Developer tools → Authentication',
+      optional: true,
+      pushToApiWorker: true,
+      validate: validatePaddleApiKeyValue,
+    },
+    {
+      name: PaddleSecretKeys.webhookSecret,
+      hint: 'Paddle notification destination secret (pdl_ntfset_…) — printed by billing:sync when it creates the destination',
+      optional: true,
+      pushToApiWorker: true,
+      validate: validatePaddleWebhookSecretValue,
+    },
+    {
+      name: PaddleSecretKeys.checkoutUrl,
+      hint: 'Paddle hosted checkout link (https://pay.paddle.io/hsc_…) — Paddle → Checkout → Hosted checkouts',
+      optional: true,
+      pushToApiWorker: true,
+      validate: validatePaddleCheckoutUrlValue,
+    },
+  ];

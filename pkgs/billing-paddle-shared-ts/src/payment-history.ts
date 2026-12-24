@@ -1,11 +1,14 @@
-import type { MembershipPayment } from '@pkgs/billing-root-shared-ts/membership';
+import type { SubscriptionPayment } from '@pkgs/billing-root-shared-ts/subscription';
 import type { PaddleApi } from './paddle-api';
 import {
   isPaddleAdjustmentRow,
   isPaddlePaidTransaction,
+  isPaddleRefundTransaction,
+  isRefundAdjustment,
   type PaddlePaidTransaction,
 } from './paddle-guards';
-import { minorAmount } from './refund-plan';
+import { checkRefundAmounts } from './paddle-subscription-fields';
+import { minorAmount, planPaddleRefund } from './refund-plan';
 
 export function requireUniqueRows(
   rows: readonly { readonly id: string }[]
@@ -17,7 +20,7 @@ export function requireUniqueRows(
 async function paymentOf(
   api: PaddleApi,
   transaction: PaddlePaidTransaction
-): Promise<MembershipPayment> {
+): Promise<SubscriptionPayment> {
   const paid = transaction.payments
     .filter((payment) => payment.status === 'captured')
     .map((payment) => Date.parse(payment.captured_at ?? ''));
@@ -56,7 +59,7 @@ async function paymentOf(
 export async function readPaddlePayments(
   api: PaddleApi,
   customerId: string
-): Promise<MembershipPayment[]> {
+): Promise<SubscriptionPayment[]> {
   const transactions = await api.list(
     `/transactions?customer_id=${encodeURIComponent(customerId)}&status=completed&per_page=200`,
     isPaddlePaidTransaction
@@ -71,4 +74,51 @@ export async function readPaddlePayments(
     return minorAmount(transaction.details.totals.grand_total) > 0;
   });
   return Promise.all(paid.map((transaction) => paymentOf(api, transaction)));
+}
+
+export async function refundPaddlePayment(
+  api: PaddleApi,
+  paymentId: string
+): Promise<void> {
+  const adjustments = await api.list(
+    `/adjustments?transaction_id=${encodeURIComponent(paymentId)}&per_page=200`,
+    isRefundAdjustment
+  );
+  requireUniqueRows(adjustments);
+  if (adjustments.some((entry) => entry.transaction_id !== paymentId))
+    throw new Error('paddle: refund adjustment does not match transaction');
+  if (
+    adjustments.some(
+      (adjustment) =>
+        adjustment.action === 'refund' &&
+        adjustment.status === 'pending_approval'
+    )
+  )
+    return;
+  const hasApproved = adjustments.some(
+    (entry) => entry.action === 'refund' && entry.status === 'approved'
+  );
+  const transaction = hasApproved
+    ? await api.data(
+        'GET',
+        `/transactions/${encodeURIComponent(paymentId)}`,
+        isPaddleRefundTransaction
+      )
+    : null;
+  if (transaction !== null) {
+    if (transaction.id !== paymentId)
+      throw new Error('paddle: refund transaction identity changed');
+    checkRefundAmounts(adjustments, transaction);
+  }
+  const plan = planPaddleRefund(
+    adjustments,
+    transaction?.details.line_items ?? []
+  );
+  if (plan === null) return;
+  await api.send('POST', '/adjustments', {
+    action: 'refund',
+    transaction_id: paymentId,
+    ...plan,
+    reason: 'Membership payment after confirmed account deletion',
+  });
 }

@@ -2,9 +2,9 @@
 import { expect, test } from 'bun:test';
 import { generateKeyPairSync } from 'node:crypto';
 import { CONTRACT_OFFER } from '@pkgs/billing-root-shared-ts/contract-fixtures';
-import { membershipGrantsAccess } from '@pkgs/billing-root-shared-ts/precedence';
-import { AppleMembershipBilling } from '@pkgs/billing-store-server-ts/apple-membership';
-import { GoogleMembershipBilling } from '@pkgs/billing-store-server-ts/google-membership';
+import { subscriptionGrantsAccess } from '@pkgs/billing-root-shared-ts/precedence';
+import { AppleSubscriptionBilling } from '@pkgs/billing-store-server-ts/apple-subscription';
+import { GoogleSubscriptionBilling } from '@pkgs/billing-store-server-ts/google-subscription';
 import { timingSafeEqualStrings } from '@pkgs/billing-store-server-ts/store-jwt';
 
 const { privateKey: ecPrivateKey } = generateKeyPairSync('ec', {
@@ -42,8 +42,8 @@ function isAppleSandboxApiUrl(value: string): boolean {
 function makeAppleBilling(args: {
   readonly jwsMap: Readonly<Record<string, Record<string, unknown>>>;
   readonly fetch: (input: RequestInfo | URL) => Promise<Response>;
-}): AppleMembershipBilling {
-  return new AppleMembershipBilling({
+}): AppleSubscriptionBilling {
+  return new AppleSubscriptionBilling({
     keyId: 'KEY1234567',
     issuerId: 'issuer-uuid',
     privateKeyPem: ecPrivateKey,
@@ -55,8 +55,8 @@ function makeAppleBilling(args: {
   });
 }
 
-function makeGoogleBilling(onAck: () => void): GoogleMembershipBilling {
-  return new GoogleMembershipBilling({
+function makeGoogleBilling(onAck: () => void): GoogleSubscriptionBilling {
+  return new GoogleSubscriptionBilling({
     packageName: 'app.exampleproduct.mobile',
     serviceAccount: {
       clientEmail: 'billing@exampleproduct.iam.gserviceaccount.com',
@@ -95,7 +95,7 @@ function makeGoogleBilling(onAck: () => void): GoogleMembershipBilling {
   });
 }
 
-test('AppleMembershipBilling verifies purchase with sandbox fallback', async () => {
+test('AppleSubscriptionBilling verifies purchase with sandbox fallback', async () => {
   const calls: string[] = [];
   const billing = makeAppleBilling({
     jwsMap: {
@@ -173,7 +173,9 @@ test('Apple sandbox URL check requires the StoreKit sandbox hostname', () => {
   ).toBe(false);
 });
 
-function makeAppleCallbackBilling(expiredAtMs: number): AppleMembershipBilling {
+function makeAppleCallbackBilling(
+  expiredAtMs: number
+): AppleSubscriptionBilling {
   return makeAppleBilling({
     jwsMap: {
       'payload-cancel': {
@@ -227,7 +229,7 @@ function makeAppleCallbackBilling(expiredAtMs: number): AppleMembershipBilling {
   });
 }
 
-test('AppleMembershipBilling handles ASSN v2 lifecycle callbacks and rejects forged JWS', async () => {
+test('AppleSubscriptionBilling handles ASSN v2 lifecycle callbacks and rejects forged JWS', async () => {
   const expiredAtMs = NOW_MS - 86_400_000;
   const billing = makeAppleCallbackBilling(expiredAtMs);
 
@@ -251,7 +253,7 @@ test('AppleMembershipBilling handles ASSN v2 lifecycle callbacks and rejects for
     expect(refunded.membership.status).toBe('ended');
     expect(refunded.membership.periodEndMs).toBeNull();
     expect(
-      membershipGrantsAccess(
+      subscriptionGrantsAccess(
         { ...refunded.membership, verifiedAtMs: NOW_MS },
         {
           nowMs: NOW_MS,
@@ -279,7 +281,7 @@ test('AppleMembershipBilling handles ASSN v2 lifecycle callbacks and rejects for
   expect(invalid).toEqual({ kind: 'unverified' });
 });
 
-test('GoogleMembershipBilling verifies purchase, acknowledges, and handles RTDN callbacks', async () => {
+test('GoogleSubscriptionBilling verifies purchase, acknowledges, and handles RTDN callbacks', async () => {
   let acknowledged = false;
   const billing = makeGoogleBilling(() => {
     acknowledged = true;
@@ -317,7 +319,7 @@ test('GoogleMembershipBilling verifies purchase, acknowledges, and handles RTDN 
   expect(timingSafeEqualStrings('abc', 'abd')).toBe(false);
 });
 
-test('AppleMembershipBilling normalizes uppercase StoreKit UUID appAccountToken', async () => {
+test('AppleSubscriptionBilling normalizes uppercase StoreKit UUID appAccountToken', async () => {
   const billing = makeAppleBilling({
     jwsMap: {
       'tx-uuid': {

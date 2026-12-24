@@ -29,7 +29,7 @@ export type OfferPriceSpec = {
   >;
 };
 
-export type PlusMembershipOffer = {
+export type SubscriptionOffer = {
   readonly product: {
     readonly catalogProductId: string;
     readonly name: string;

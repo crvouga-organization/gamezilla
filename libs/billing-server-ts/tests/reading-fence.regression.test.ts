@@ -6,9 +6,9 @@ import {
 } from '@libs/billing-server-ts/apply-membership-change';
 import { BILLING_TABLES } from '@libs/billing-shared-ts/tables';
 import type {
-  MembershipChange,
-  MembershipStatus,
-} from '@pkgs/billing-root-shared-ts/membership';
+  SubscriptionChange,
+  SubscriptionStatus,
+} from '@pkgs/billing-root-shared-ts/subscription';
 import { registerTables } from '@pkgs/db-schema-root-shared-ts/register-tables';
 import { reconcileSqliteSchema } from '@pkgs/db-schema-sqlite-shared-ts/reconcile-sqlite-schema';
 import { OUTBOX_TABLES } from '@pkgs/outbox-shared-ts/tables';
@@ -21,10 +21,10 @@ const NOW = 1_800_000_000_000;
 const DAY_MS = 24 * 60 * 60 * 1000;
 
 function changeOf(reading: {
-  readonly status: MembershipStatus;
+  readonly status: SubscriptionStatus;
   readonly periodEndMs: number;
 }) {
-  const change: MembershipChange = {
+  const change: SubscriptionChange = {
     provider: 'stub',
     customerId: 'cus_fence',
     subscriptionId: 'sub_fence',

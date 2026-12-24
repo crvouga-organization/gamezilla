@@ -58,7 +58,7 @@ export const REPRESENTATIVE_MUTANTS: readonly Mutant[] = [
   {
     id: 'membership/a-failed-payment-ends-it',
     kind: 'wrong state transition',
-    file: 'pkgs/billing-stripe-shared-ts/src/membership-status.ts',
+    file: 'pkgs/billing-stripe-shared-ts/src/subscription-status.ts',
     find: "return 'delinquent';",
     replace: "return 'ended';",
     breaks:
@@ -332,7 +332,7 @@ export const REPRESENTATIVE_MUTANTS: readonly Mutant[] = [
     id: 'membership/a-payment-in-the-meantime-goes-unnoticed',
     kind: 'concurrency',
     file: 'pkgs/billing-stripe-server-ts/src/stripe-start-checkout.ts',
-    find: 'const paidMeanwhile = await liveMembership(args, customer);',
+    find: 'const paidMeanwhile = await liveSubscription(args, customer);',
     replace: 'const paidMeanwhile = existing;',
     breaks:
       'specs/billing/subscribe.feature: subscribing again takes no second payment',

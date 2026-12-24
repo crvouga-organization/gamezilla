@@ -17,8 +17,8 @@ import {
   authorizeOperation,
   OperationRefused,
 } from '@libs/permissions-shared-ts/server';
-import type { MembershipBilling } from '@pkgs/billing-root-shared-ts/membership';
-import { createMembershipProviders } from '@pkgs/billing-root-shared-ts/providers';
+import { createSubscriptionProviders } from '@pkgs/billing-root-shared-ts/providers';
+import type { SubscriptionBilling } from '@pkgs/billing-root-shared-ts/subscription';
 import { OUTBOX_TABLES } from '@pkgs/outbox-shared-ts/tables';
 import { OperationFault } from '@pkgs/sync-engine-server-ts/operation-errors';
 
@@ -30,12 +30,12 @@ export const BILLING_ROUTE_TABLES = [
 
 const PROVIDER = 'conformance';
 
-const stubProvider: MembershipBilling = {
+const stubProvider: SubscriptionBilling = {
   provider: PROVIDER,
-  cancelMembership: () =>
+  cancelSubscription: () =>
     Promise.reject(new Error('cancellation is outside this fixture')),
   closeCheckouts: async () => null,
-  readLiveMembership: async () => null,
+  readLiveSubscription: async () => null,
   readPayments: () => Promise.resolve([]),
   refundPayment: () =>
     Promise.reject(new Error('refund is outside this fixture')),
@@ -47,8 +47,8 @@ const stubProvider: MembershipBilling = {
     }),
   openPortal: () => Promise.resolve({ url: 'https://pay.test/portal' }),
   readCallback: () => Promise.resolve({ kind: 'ignored' }),
-  readMembership: () => Promise.resolve(null),
-  listMemberships: async () => ({ memberships: [], cursor: null }),
+  readSubscription: () => Promise.resolve(null),
+  listSubscriptions: async () => ({ subscriptions: [], cursor: null }),
   readPaidCheckout: () => Promise.resolve(null),
 };
 
@@ -64,7 +64,7 @@ function billingOperation(
     if (!paymentsOffered(c))
       throw new OperationRefused('billing is not configured');
     const executor = executorOf({
-      billing: createMembershipProviders({
+      billing: createSubscriptionProviders({
         all: [stubProvider],
         checkout: PROVIDER,
       }),

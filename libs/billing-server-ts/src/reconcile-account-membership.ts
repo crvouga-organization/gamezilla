@@ -3,10 +3,10 @@ import { CustomerLinks } from '@libs/billing-shared-ts/customer-links';
 import { MembershipRepository } from '@libs/billing-shared-ts/membership-repository';
 import { readBillingGracePeriodMs } from '@libs/permissions-shared-ts/read-access';
 import type {
-  MembershipBilling,
-  MembershipChange,
-  MembershipListPage,
-} from '@pkgs/billing-root-shared-ts/membership';
+  SubscriptionBilling,
+  SubscriptionChange,
+  SubscriptionListPage,
+} from '@pkgs/billing-root-shared-ts/subscription';
 import { transactWith } from './apply-membership-change';
 import { reconcileMembershipChange } from './reconcile-membership-change';
 
@@ -16,7 +16,7 @@ export type ReconcileAccountMembershipResult =
   | { readonly kind: 'unavailable' };
 
 type Reading = {
-  readonly change: MembershipChange;
+  readonly change: SubscriptionChange;
   readonly readAtMs: number;
 };
 
@@ -32,7 +32,7 @@ class ProviderUnavailable extends Error {}
 
 async function fromProvider<T>(
   deps: BillingRouteDeps,
-  provider: MembershipBilling,
+  provider: SubscriptionBilling,
   read: () => Promise<T>
 ): Promise<T> {
   try {
@@ -47,10 +47,10 @@ async function fromProvider<T>(
 }
 
 function ownedBy(
-  provider: MembershipBilling,
+  provider: SubscriptionBilling,
   customerId: string,
-  change: MembershipChange | null
-): change is MembershipChange {
+  change: SubscriptionChange | null
+): change is SubscriptionChange {
   return (
     change !== null &&
     change.provider === provider.provider &&
@@ -60,14 +60,14 @@ function ownedBy(
 
 async function readProvider(args: {
   readonly deps: BillingRouteDeps;
-  readonly provider: MembershipBilling;
+  readonly provider: SubscriptionBilling;
   readonly accountId: string;
   readonly customerId: string;
 }): Promise<ProviderReadings> {
   const { deps, provider, customerId } = args;
   const liveReadAtMs = deps.clock.now();
   const live = await fromProvider(deps, provider, () =>
-    provider.readLiveMembership(customerId)
+    provider.readLiveSubscription(customerId)
   );
   const ownLive = ownedBy(provider, customerId, live)
     ? { change: live, readAtMs: liveReadAtMs }
@@ -80,7 +80,7 @@ async function readProvider(args: {
     if (subscriptionId === ownLive?.change.subscriptionId) continue;
     const readAtMs = deps.clock.now();
     const change = await fromProvider(deps, provider, () =>
-      provider.readMembership(subscriptionId)
+      provider.readSubscription(subscriptionId)
     );
     if (ownedBy(provider, customerId, change)) known.push({ change, readAtMs });
   }
@@ -96,7 +96,7 @@ async function readProvider(args: {
 
 async function readEndedMemberships(args: {
   readonly deps: BillingRouteDeps;
-  readonly provider: MembershipBilling;
+  readonly provider: SubscriptionBilling;
   readonly customerId: string;
   readonly skip: ReadonlySet<string>;
 }): Promise<readonly Reading[]> {
@@ -106,19 +106,19 @@ async function readEndedMemberships(args: {
   const readings: Reading[] = [];
   let cursor: string | null = null;
   for (let pages = 0; pages < MAX_MEMBERSHIP_PAGES; pages++) {
-    const page: MembershipListPage = await fromProvider(deps, provider, () =>
-      provider.listMemberships({
+    const page: SubscriptionListPage = await fromProvider(deps, provider, () =>
+      provider.listSubscriptions({
         cursor,
         limit: MEMBERSHIPS_PER_CUSTOMER_PAGE,
         endedSinceMs,
         customerId,
       })
     );
-    for (const listing of page.memberships) {
+    for (const listing of page.subscriptions) {
       if (args.skip.has(listing.subscriptionId)) continue;
       const readAtMs = deps.clock.now();
       const change = await fromProvider(deps, provider, () =>
-        provider.readMembership(listing.subscriptionId)
+        provider.readSubscription(listing.subscriptionId)
       );
       if (ownedBy(provider, customerId, change))
         readings.push({ change, readAtMs });
@@ -131,7 +131,7 @@ async function readEndedMemberships(args: {
 
 async function project(args: {
   readonly deps: BillingRouteDeps;
-  readonly provider: MembershipBilling;
+  readonly provider: SubscriptionBilling;
   readonly accountId: string;
   readonly reading: Reading;
 }): Promise<boolean> {
@@ -144,7 +144,7 @@ async function project(args: {
     provider,
     change,
     readAtMs,
-    read: () => provider.readMembership(change.subscriptionId),
+    read: () => provider.readSubscription(change.subscriptionId),
     accountHint: args.accountId,
   });
   return reconciliation.kind === 'projected' && reconciliation.applied;
@@ -170,7 +170,7 @@ const UNAVAILABLE: ProviderOutcome = {
 
 async function projectKnown(args: {
   readonly deps: BillingRouteDeps;
-  readonly provider: MembershipBilling;
+  readonly provider: SubscriptionBilling;
   readonly accountId: string;
   readonly readings: readonly Reading[];
 }): Promise<boolean> {
@@ -186,7 +186,7 @@ async function projectKnown(args: {
 async function reconcileProvider(args: {
   readonly deps: BillingRouteDeps;
   readonly links: CustomerLinks;
-  readonly provider: MembershipBilling;
+  readonly provider: SubscriptionBilling;
   readonly accountId: string;
 }): Promise<ProviderOutcome> {
   const { deps, links, provider, accountId } = args;

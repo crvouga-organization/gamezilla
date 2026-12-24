@@ -5,16 +5,16 @@ import {
   CONTRACT_SITUATIONS,
   type ContractSituation,
 } from './contract-fixtures';
-import type { StartCheckoutResult } from './membership';
+import { isSubscriptionProviderId } from './providers';
+import type { StartCheckoutResult } from './subscription';
 import type {
   ContractCallbackKind,
   ContractSignature,
   ContractSubscription,
   ContractUnreachable,
-  MembershipBillingContractHarness,
-} from './membership-contract-harness';
-import { describeListing } from './membership-listing-contract';
-import { isMembershipProviderId } from './providers';
+  SubscriptionBillingContractHarness,
+} from './subscription-contract-harness';
+import { describeListing } from './subscription-listing-contract';
 
 const RETURN_URL = 'https://app.test/more/billing';
 
@@ -33,7 +33,7 @@ function assertAbsoluteUrl(url: string): void {
 }
 
 async function changeOf(
-  harness: MembershipBillingContractHarness,
+  harness: SubscriptionBillingContractHarness,
   subscription: ContractSubscription,
   kind: ContractCallbackKind = 'subscription_changed'
 ) {
@@ -46,7 +46,7 @@ async function changeOf(
     })
   );
   if (result.kind !== 'membership') {
-    throw new Error(`expected a membership change, got ${result.kind}`);
+    throw new Error(`expected a subscription change, got ${result.kind}`);
   }
   return result;
 }
@@ -59,11 +59,11 @@ function opened(result: StartCheckoutResult) {
 }
 
 function describeSessions(
-  open: () => Promise<MembershipBillingContractHarness>
+  open: () => Promise<SubscriptionBillingContractHarness>
 ): void {
   test('the provider id is a lowercase slug', async () => {
     const { billing } = await open();
-    expect(isMembershipProviderId(billing.provider)).toBe(true);
+    expect(isSubscriptionProviderId(billing.provider)).toBe(true);
   });
 
   test('checkout mints a customer when the account has none', async () => {
@@ -104,7 +104,7 @@ function describeSessions(
 }
 
 function describeOneCheckout(
-  open: () => Promise<MembershipBillingContractHarness>
+  open: () => Promise<SubscriptionBillingContractHarness>
 ): void {
   test('checkout again while one is open hands back that checkout', async () => {
     const { billing } = await open();
@@ -117,7 +117,7 @@ function describeOneCheckout(
     expect(again.url).toBe(first.url);
   });
 
-  test('checkout for a customer with a live membership opens none', async () => {
+  test('checkout for a customer with a live subscription opens none', async () => {
     const harness = await open();
     const first = await harness.billing.startCheckout(
       checkoutInput('acct-1', null)
@@ -141,7 +141,7 @@ function describeOneCheckout(
     });
   });
 
-  test('an ended membership does not stop a new checkout', async () => {
+  test('an ended subscription does not stop a new checkout', async () => {
     const harness = await open();
     const first = await harness.billing.startCheckout(
       checkoutInput('acct-1', null)
@@ -162,7 +162,7 @@ function describeOneCheckout(
 }
 
 function describeClosingCheckouts(
-  open: () => Promise<MembershipBillingContractHarness>
+  open: () => Promise<SubscriptionBillingContractHarness>
 ): void {
   test('closing checkouts leaves none open: the next checkout is a new one', async () => {
     const { billing } = await open();
@@ -177,7 +177,7 @@ function describeClosingCheckouts(
     expect(again.url).not.toBe(first.url);
   });
 
-  test('closing checkouts reports a live membership the app may not know', async () => {
+  test('closing checkouts reports a live subscription the app may not know', async () => {
     const harness = await open();
     const first = await harness.billing.startCheckout(
       checkoutInput('acct-1', null)
@@ -210,10 +210,10 @@ function describeClosingCheckouts(
   });
 }
 
-function describeLiveMembership(
-  open: () => Promise<MembershipBillingContractHarness>
+function describeLiveSubscription(
+  open: () => Promise<SubscriptionBillingContractHarness>
 ): void {
-  test('a customer with a live membership reads it without any notification', async () => {
+  test('a customer with a live subscription reads it without any notification', async () => {
     const harness = await open();
     const first = await harness.billing.startCheckout(
       checkoutInput('acct-1', null)
@@ -225,7 +225,7 @@ function describeLiveMembership(
       situation: 'trialing',
     });
     expect(
-      await harness.billing.readLiveMembership(first.customerId)
+      await harness.billing.readLiveSubscription(first.customerId)
     ).toMatchObject({
       provider: harness.billing.provider,
       customerId: first.customerId,
@@ -234,7 +234,7 @@ function describeLiveMembership(
     });
   });
 
-  test('a customer whose membership ended reads none', async () => {
+  test('a customer whose subscription ended reads none', async () => {
     const harness = await open();
     const first = await harness.billing.startCheckout(
       checkoutInput('acct-1', null)
@@ -246,30 +246,30 @@ function describeLiveMembership(
       situation: 'ended_at_period_end',
     });
     expect(
-      await harness.billing.readLiveMembership(first.customerId)
+      await harness.billing.readLiveSubscription(first.customerId)
     ).toBeNull();
   });
 
-  test('reading a live membership leaves the open checkout in place', async () => {
+  test('reading a live subscription leaves the open checkout in place', async () => {
     const { billing } = await open();
     const first = opened(
       await billing.startCheckout(checkoutInput('acct-1', null))
     );
-    expect(await billing.readLiveMembership(first.customerId)).toBeNull();
+    expect(await billing.readLiveSubscription(first.customerId)).toBeNull();
     const again = opened(
       await billing.startCheckout(checkoutInput('acct-1', first.customerId))
     );
     expect(again.url).toBe(first.url);
   });
 
-  test('reading a live membership at an unreachable provider throws', async () => {
+  test('reading a live subscription at an unreachable provider throws', async () => {
     const harness = await open();
     const first = await harness.billing.startCheckout(
       checkoutInput('acct-1', null)
     );
     harness.setUnavailable(true);
     await expect(
-      harness.billing.readLiveMembership(first.customerId)
+      harness.billing.readLiveSubscription(first.customerId)
     ).rejects.toThrow();
   });
 }
@@ -282,7 +282,7 @@ const SUBSCRIPTION: ContractSubscription = {
 };
 
 function describeAuthenticity(
-  open: () => Promise<MembershipBillingContractHarness>
+  open: () => Promise<SubscriptionBillingContractHarness>
 ): void {
   const rejected: readonly ContractSignature[] = [
     'missing',
@@ -320,7 +320,7 @@ function describeAuthenticity(
 }
 
 function describeSituationProjection(
-  open: () => Promise<MembershipBillingContractHarness>,
+  open: () => Promise<SubscriptionBillingContractHarness>,
   situation: ContractSituation,
   reason: string | undefined
 ): void {
@@ -342,7 +342,7 @@ function describeSituationProjection(
 }
 
 function describeProjection(
-  open: () => Promise<MembershipBillingContractHarness>,
+  open: () => Promise<SubscriptionBillingContractHarness>,
   unreachable: ContractUnreachable
 ): void {
   for (const situation of CONTRACT_SITUATIONS) {
@@ -352,7 +352,7 @@ function describeProjection(
 }
 
 function describeCallbackProjection(
-  open: () => Promise<MembershipBillingContractHarness>
+  open: () => Promise<SubscriptionBillingContractHarness>
 ): void {
   test('a paused-subscription callback reports it ended', async () => {
     const harness = await open();
@@ -401,14 +401,14 @@ function describeCallbackProjection(
 }
 
 function describeDelivery(
-  open: () => Promise<MembershipBillingContractHarness>
+  open: () => Promise<SubscriptionBillingContractHarness>
 ): void {
   describeLateDelivery(open);
   describeRetriedDelivery(open);
 }
 
 function describeLateDelivery(
-  open: () => Promise<MembershipBillingContractHarness>
+  open: () => Promise<SubscriptionBillingContractHarness>
 ): void {
   test('a late, stale delivery reports the current state', async () => {
     const harness = await open();
@@ -443,7 +443,7 @@ function describeLateDelivery(
 }
 
 function describeRetriedDelivery(
-  open: () => Promise<MembershipBillingContractHarness>
+  open: () => Promise<SubscriptionBillingContractHarness>
 ): void {
   test('a callback about a subscription the provider does not know is ignored', async () => {
     const harness = await open();
@@ -487,20 +487,20 @@ function describeRetriedDelivery(
 }
 
 function describeRecheck(
-  open: () => Promise<MembershipBillingContractHarness>
+  open: () => Promise<SubscriptionBillingContractHarness>
 ): void {
   test('a re-check reports what a callback about it reports', async () => {
     const harness = await open();
     const change = await changeOf(harness, SUBSCRIPTION);
     const { kind: _kind, ...reported } = change;
-    expect(await harness.billing.readMembership(SUBSCRIPTION.id)).toEqual(
+    expect(await harness.billing.readSubscription(SUBSCRIPTION.id)).toEqual(
       reported
     );
   });
 
   test('a re-check of a subscription the provider does not know is null', async () => {
     const harness = await open();
-    expect(await harness.billing.readMembership('sub_unknown')).toBeNull();
+    expect(await harness.billing.readSubscription('sub_unknown')).toBeNull();
   });
 
   test('a re-check while the provider is unreachable throws', async () => {
@@ -508,28 +508,29 @@ function describeRecheck(
     harness.setSubscription(SUBSCRIPTION);
     harness.setUnavailable(true);
     await expect(
-      harness.billing.readMembership(SUBSCRIPTION.id)
+      harness.billing.readSubscription(SUBSCRIPTION.id)
     ).rejects.toThrow();
   });
 }
 
-export function describeMembershipBillingContract(
+export function describeSubscriptionBillingContract(
   name: string,
-  open: () => Promise<MembershipBillingContractHarness>,
+  open: () => Promise<SubscriptionBillingContractHarness>,
   options: { readonly unreachable?: ContractUnreachable } = {}
 ): void {
-  describe(`${name} satisfies the membership contract`, () => {
+  describe(`${name} satisfies the subscription contract`, () => {
     describe('sessions', () => describeSessions(open));
     describe('one checkout at a time', () => describeOneCheckout(open));
     describe('closing checkouts before a switch', () =>
       describeClosingCheckouts(open));
-    describe('reading a live membership', () => describeLiveMembership(open));
+    describe('reading a live subscription', () =>
+      describeLiveSubscription(open));
     describe('authenticity', () => describeAuthenticity(open));
     describe('projection', () =>
       describeProjection(open, options.unreachable ?? {}));
     describe('delivery', () => describeDelivery(open));
     describe('re-check', () => describeRecheck(open));
-    describe('listing live memberships', () =>
+    describe('listing live subscriptions', () =>
       describeListing(open, options.unreachable ?? {}));
   });
 }

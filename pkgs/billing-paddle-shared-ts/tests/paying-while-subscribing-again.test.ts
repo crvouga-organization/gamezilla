@@ -1,5 +1,5 @@
 import { expect, test } from 'bun:test';
-import { PaddleMembershipBilling } from '@pkgs/billing-paddle-shared-ts/paddle-membership';
+import { PaddleSubscriptionBilling } from '@pkgs/billing-paddle-shared-ts/paddle-subscription';
 import {
   CONTRACT_NOW_MS,
   CONTRACT_OFFER,
@@ -49,7 +49,7 @@ function paddleSays(path: string, paid: boolean): readonly unknown[] {
 async function subscribesAgain(paysBeforeRequest: number) {
   const requests: string[] = [];
   const written: string[] = [];
-  const billing = new PaddleMembershipBilling({
+  const billing = new PaddleSubscriptionBilling({
     origin: 'https://paddle.test',
     apiKey: 'fixture',
     webhookSecret: null,
@@ -76,9 +76,9 @@ async function subscribesAgain(paysBeforeRequest: number) {
 
 test.each([
   ['before anything was asked', 0],
-  ['after the memberships were read', 1],
+  ['after the subscriptions were read', 1],
 ])(
-  'subscribing again shows the membership that was paid %s',
+  'subscribing again shows the subscription that was paid %s',
   async (_when, at) => {
     const { answer, written } = await subscribesAgain(at);
     expect(answer).toMatchObject({

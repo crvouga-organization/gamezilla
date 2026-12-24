@@ -7,8 +7,8 @@ import {
 import type {
   ContractSubscription,
   ContractUnreachable,
-  MembershipBillingContractHarness,
-} from './membership-contract-harness';
+  SubscriptionBillingContractHarness,
+} from './subscription-contract-harness';
 
 const SUBSCRIPTION: ContractSubscription = {
   id: 'sub_contract',
@@ -22,7 +22,7 @@ const DAY_MS = 24 * 60 * 60 * 1000;
 const ONLY_LIVE = null;
 
 async function listEverything(
-  harness: MembershipBillingContractHarness,
+  harness: SubscriptionBillingContractHarness,
   limit: number,
   endedSinceMs: number | null = ONLY_LIVE,
   customerId: string | null = null
@@ -30,14 +30,14 @@ async function listEverything(
   const listed = [];
   let cursor: string | null = null;
   for (let page = 0; page < 20; page += 1) {
-    const read = await harness.billing.listMemberships({
+    const read = await harness.billing.listSubscriptions({
       cursor,
       limit,
       endedSinceMs,
       customerId,
     });
-    expect(read.memberships.length).toBeLessThanOrEqual(limit);
-    listed.push(...read.memberships);
+    expect(read.subscriptions.length).toBeLessThanOrEqual(limit);
+    listed.push(...read.subscriptions);
     cursor = read.cursor;
     if (cursor === null) return listed;
   }
@@ -45,9 +45,9 @@ async function listEverything(
 }
 
 function describeEndedListing(
-  open: () => Promise<MembershipBillingContractHarness>
+  open: () => Promise<SubscriptionBillingContractHarness>
 ): void {
-  test('listing reports a membership that ended inside the window it is asked for', async () => {
+  test('listing reports a subscription that ended inside the window it is asked for', async () => {
     const harness = await open();
     harness.setSubscription({
       ...SUBSCRIPTION,
@@ -62,12 +62,12 @@ function describeEndedListing(
         subscriptionId: 'sub_over',
         customerId: SUBSCRIPTION.customerId,
         accountId: 'acct-over',
-        membership: CONTRACT_EXPECTED.canceled_immediately,
+        subscription: CONTRACT_EXPECTED.canceled_immediately,
       },
     ]);
   });
 
-  test('listing leaves out a membership that ended before the window it is asked for', async () => {
+  test('listing leaves out a subscription that ended before the window it is asked for', async () => {
     const harness = await open();
     harness.setSubscription({
       ...SUBSCRIPTION,
@@ -79,10 +79,10 @@ function describeEndedListing(
 }
 
 function describeScopedListing(
-  open: () => Promise<MembershipBillingContractHarness>,
+  open: () => Promise<SubscriptionBillingContractHarness>,
   unreachable: ContractUnreachable
 ): void {
-  test('listing for one customer reports only that customer’s memberships', async () => {
+  test('listing for one customer reports only that customer’s subscriptions', async () => {
     const harness = await open();
     harness.setSubscription({
       ...SUBSCRIPTION,
@@ -112,7 +112,7 @@ function describeScopedListing(
     });
     return;
   }
-  test('listing leaves out a first payment that never completed even when asked for ended memberships', async () => {
+  test('listing leaves out a first payment that never completed even when asked for ended subscriptions', async () => {
     const harness = await open();
     harness.setSubscription({
       ...SUBSCRIPTION,
@@ -126,7 +126,7 @@ function describeScopedListing(
 }
 
 export function describeListing(
-  open: () => Promise<MembershipBillingContractHarness>,
+  open: () => Promise<SubscriptionBillingContractHarness>,
   unreachable: ContractUnreachable
 ): void {
   describeEndedListing(open);
@@ -136,9 +136,9 @@ export function describeListing(
 }
 
 function describeLiveListing(
-  open: () => Promise<MembershipBillingContractHarness>
+  open: () => Promise<SubscriptionBillingContractHarness>
 ): void {
-  test('listing reports a live membership with the account it was bought for', async () => {
+  test('listing reports a live subscription with the account it was bought for', async () => {
     const harness = await open();
     harness.setSubscription({
       ...SUBSCRIPTION,
@@ -151,12 +151,12 @@ function describeLiveListing(
         subscriptionId: 'sub_listed',
         customerId: SUBSCRIPTION.customerId,
         accountId: 'acct-listed',
-        membership: CONTRACT_EXPECTED.trialing,
+        subscription: CONTRACT_EXPECTED.trialing,
       },
     ]);
   });
 
-  test('listing leaves out memberships that ended when asked only for live ones', async () => {
+  test('listing leaves out subscriptions that ended when asked only for live ones', async () => {
     const harness = await open();
     harness.setSubscription({
       ...SUBSCRIPTION,
@@ -168,9 +168,9 @@ function describeLiveListing(
 }
 
 function describePagedListing(
-  open: () => Promise<MembershipBillingContractHarness>
+  open: () => Promise<SubscriptionBillingContractHarness>
 ): void {
-  test('listing page by page visits every live membership once', async () => {
+  test('listing page by page visits every live subscription once', async () => {
     const harness = await open();
     const ids = ['sub_a', 'sub_b', 'sub_c', 'sub_d', 'sub_e'];
     for (const id of ids)
@@ -188,19 +188,19 @@ function describePagedListing(
     const harness = await open();
     for (const id of ['sub_a', 'sub_b', 'sub_c'])
       harness.setSubscription({ ...SUBSCRIPTION, id, customerId: `cus_${id}` });
-    const first = await harness.billing.listMemberships({
+    const first = await harness.billing.listSubscriptions({
       cursor: null,
       limit: 2,
       endedSinceMs: ONLY_LIVE,
       customerId: null,
     });
-    const again = await harness.billing.listMemberships({
+    const again = await harness.billing.listSubscriptions({
       cursor: first.cursor,
       limit: 2,
       endedSinceMs: ONLY_LIVE,
       customerId: null,
     });
-    const visited = [...first.memberships, ...again.memberships].map(
+    const visited = [...first.subscriptions, ...again.subscriptions].map(
       (entry) => entry.subscriptionId
     );
     expect(visited.sort()).toEqual(['sub_a', 'sub_b', 'sub_c']);
@@ -212,7 +212,7 @@ function describePagedListing(
     harness.setSubscription(SUBSCRIPTION);
     harness.setUnavailable(true);
     await expect(
-      harness.billing.listMemberships({
+      harness.billing.listSubscriptions({
         cursor: null,
         limit: 10,
         endedSinceMs: ONLY_LIVE,
