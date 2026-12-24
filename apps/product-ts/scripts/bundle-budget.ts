@@ -46,6 +46,7 @@ const VITE_MAP_DEPS_TABLE = /__vite__mapDeps.*?\(m\.f=\[([^\]]+)\]\)/s;
 const VITE_PRELOAD_CALL =
   /import\((?:["'`])\.\/([^"'`]+\.js)(?:["'`])\)(?:(?!import\(|__vite__mapDeps)[\s\S]){0,120}?,\s*__vite__mapDeps\(\[([0-9,\s]+)\]\)/g;
 const APPLICATION_CHUNK = /^assets\/main-[^/]+\.js$/;
+const BOOT_CHUNK = /^assets\/boot-(?!error-)[^/]+\.js$/;
 const STARTUP_BOOT_CHUNKS: readonly RegExp[] = [
   APPLICATION_CHUNK,
   /^assets\/full-browser-runtime-[^/]+\.js$/,
@@ -102,6 +103,14 @@ function reachablePaths(
 function startupClosureBytes(files: readonly BundleFile[]): number {
   const seeds = files
     .filter((file) => APPLICATION_CHUNK.test(file.path))
+    .map((file) => file.path);
+  const reached = reachablePaths(files, seeds);
+  return totalBytes(files, (path) => reached.has(path));
+}
+
+function bootClosureBytes(files: readonly BundleFile[]): number {
+  const seeds = files
+    .filter((file) => BOOT_CHUNK.test(file.path))
     .map((file) => file.path);
   const reached = reachablePaths(files, seeds);
   return totalBytes(files, (path) => reached.has(path));
@@ -183,6 +192,11 @@ export const BUNDLE_BUDGETS: readonly BundleBudget[] = [
       const referenced = new Set(openingDocumentPaths(html));
       return totalBytes(files, (path) => referenced.has(path));
     },
+  },
+  {
+    name: 'boot closure: decoded bytes of boot.js and every chunk it imports statically before staged opening runs',
+    maxBytes: 120_000,
+    measure: bootClosureBytes,
   },
   {
     name: 'application chunk: decoded bytes of the chunk the opening screen loads before the app is usable',

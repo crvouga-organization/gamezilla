@@ -61,6 +61,11 @@ const BOOT_LEAF_ENTRIES: readonly string[] = [
   '/object-store-opfs-shared-ts/src/impl-cache-api.ts',
   '/object-store-root-shared-ts/src/impl-in-memory.ts',
   '/ui-root-client-ts/src/icons.ts',
+  '/feedback-shared-ts/src/context.ts',
+  '/product-identity-shared-ts/src/technical-names.ts',
+  '/app-root-client-ts/src/local-db-boot-marker.ts',
+  '/app-root-client-ts/src/wall-offline-network.ts',
+  '/app-root-client-ts/src/wall-startup.ts',
 ];
 
 function publicDocumentsDev(): Plugin {

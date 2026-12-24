@@ -1,4 +1,5 @@
 import {
+  afterPaint,
   type FramePort,
   useOptionalFramePort,
   useOptionalTimers,
@@ -36,12 +37,7 @@ export function useStageReady(priority: 'immediate' | 'after-controls') {
   if (priority === 'immediate' || !frame?.synchronizedWithPaint || !timers)
     return () => true;
   const [ready, setReady] = createSignal(false);
-  let stop = () => frame.cancel(request);
-  const request = frame.request(() => {
-    const timer = timers.setTimeout(() => setReady(true), 0);
-    stop = () => timers.clearTimeout(timer);
-  });
-  onCleanup(() => stop());
+  onCleanup(afterPaint(frame, timers, () => setReady(true)));
   return ready;
 }
 

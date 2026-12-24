@@ -60,6 +60,9 @@
   gap: var(--ui-space-1);
 }
 
+.row[data-measuring="true"] {
+  contain: layout style;
+}
 .row[data-measuring="true"] :global(.btn) {
   flex: 0 0 auto !important;
   width: max-content !important;

@@ -1,4 +1,6 @@
 import { expect, spyOn, test } from 'bun:test';
+import { readFileSync } from 'node:fs';
+import { join } from 'node:path';
 import { eventConstructor } from '@pkgs/bun-test-solid-client-ts/native-event';
 import {
   createFitObserver,
@@ -6,7 +8,10 @@ import {
 } from '@pkgs/ui-root-client-ts/observe-element-resize';
 import { createRoot, flush } from 'solid-js';
 import { createStageRoomFit } from '../src/game-board-stage/room-fit';
-import { createCompositeFit } from '../src/game-board-stage/viewport-fit';
+import {
+  createCompositeFit,
+  createViewportSquareFit,
+} from '../src/game-board-stage/viewport-fit';
 
 test('composite fit defers zoom when room fit has a pending width update in the same frame', () => {
   const fixed = document.createElement('div');
@@ -442,4 +447,69 @@ test('createStageRoomFit leaves unsized stages unsettled until board dimensions 
     dispose();
     fixed.remove();
   }
+});
+
+test('createViewportSquareFit settles in one initial pass on mount without redundant layout reads', async () => {
+  const stage = document.createElement('div');
+  const region = document.createElement('div');
+  const content = document.createElement('div');
+  stage.append(region);
+  region.append(content);
+  document.body.append(stage);
+  const originalWidth = window.innerWidth;
+  const originalHeight = window.innerHeight;
+  let stageReads = 0;
+  Object.defineProperty(window, 'innerWidth', {
+    configurable: true,
+    value: 1024,
+  });
+  Object.defineProperty(window, 'innerHeight', {
+    configurable: true,
+    value: 800,
+  });
+  stage.getBoundingClientRect = () => {
+    stageReads += 1;
+    return new DOMRect(0, 64, 600, 640);
+  };
+  Object.defineProperty(region, 'offsetHeight', { value: 600 });
+  Object.defineProperty(content, 'offsetHeight', { value: 600 });
+  const { limit, dispose } = createRoot((stop) => ({
+    limit: createViewportSquareFit(
+      () => stage,
+      () => true,
+      () => region,
+      () => content
+    ),
+    dispose: stop,
+  }));
+  try {
+    flush();
+    await Promise.resolve();
+    expect(limit()).toBeGreaterThan(0);
+    expect(stageReads).toBe(2);
+  } finally {
+    dispose();
+    stage.remove();
+    Object.defineProperty(window, 'innerWidth', {
+      configurable: true,
+      value: originalWidth,
+    });
+    Object.defineProperty(window, 'innerHeight', {
+      configurable: true,
+      value: originalHeight,
+    });
+  }
+});
+
+test('command-bar measuring isolates layout and style to avoid full-document reflow during overflow reads', () => {
+  const css = readFileSync(
+    join(
+      import.meta.dirname,
+      '../src/game-session-layout/command-bar.module.css'
+    ),
+    'utf8'
+  );
+  expect(css).toMatch(
+    /\.row\[data-measuring="true"\]\s*\{\s*contain:\s*layout style;/
+  );
 });
