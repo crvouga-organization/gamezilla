@@ -64,11 +64,16 @@ export async function runPublishPolicy(deps: PublishPolicyDeps): Promise<void> {
   }, deps.timers);
 }
 
+const POLICY_CONNECT_TIMEOUT_MS = 10_000;
+const POLICY_QUERY_TIMEOUT_MS = 15_000;
+
 function openPostgresPolicySession(url: string): PublishPolicySession {
   const { pool, sqlClient } = createPgPool({
     connectionString: url,
     dbScope: appPostgresDbScope(),
     max: 1,
+    connectionTimeoutMillis: POLICY_CONNECT_TIMEOUT_MS,
+    query_timeout: POLICY_QUERY_TIMEOUT_MS,
   });
   return {
     sqlClient,

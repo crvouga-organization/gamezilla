@@ -406,10 +406,13 @@ export async function claimReleaseData(
       operation: 'api:release:claim',
     },
     async () => {
+      const remainingMs = remainingMigrationMs(wallClock, deadline);
       const { pool, sqlClient } = createPgPool({
         connectionString: url,
         dbScope,
         max: 1,
+        connectionTimeoutMillis: Math.min(10_000, remainingMs),
+        query_timeout: Math.min(30_000, remainingMs),
       });
       let outcome: ClaimOutcome;
       try {

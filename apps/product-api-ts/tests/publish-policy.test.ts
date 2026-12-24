@@ -180,3 +180,38 @@ test('publish-policy stops retrying after the bounded backoff and closes every s
   expect(created.every((entry) => entry.isClosed())).toBe(true);
   expect(delays).toEqual([500, 1000, 2000, 4000]);
 });
+
+test('publish-policy retries on a fresh session after pool connection and query timeouts', async () => {
+  const first = createFakeSession({
+    queryError: new Error('Connection terminated due to connection timeout'),
+  });
+  const second = createFakeSession({
+    queryError: new Error('Query read timeout'),
+  });
+  const third = createFakeSession();
+  const sessions = [first, second, third];
+  let opened = 0;
+  const { delays, timers } = createRecordingTimers();
+
+  await runPublishPolicy({
+    openSession: () => {
+      const next = sessions[opened++];
+      if (next === undefined) throw new Error('unexpected extra session');
+      return next.session;
+    },
+    clock,
+    timers,
+    config: { adminAccountIds: ['admin-1'] },
+  });
+
+  expect(opened).toBe(3);
+  expect(first.isClosed()).toBe(true);
+  expect(second.isClosed()).toBe(true);
+  expect(third.isClosed()).toBe(true);
+  expect(delays).toEqual([500, 1000]);
+  expect(
+    third.writes.some((statement) =>
+      statement.values.includes('permission_policy')
+    )
+  ).toBe(true);
+});

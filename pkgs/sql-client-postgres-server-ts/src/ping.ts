@@ -96,6 +96,8 @@ const TRANSIENT_MESSAGE_SNIPPETS = [
   'econnrefused',
   'etimedout',
   'timeout expired',
+  'timeout exceeded when trying to connect',
+  'query read timeout',
   'server closed the connection',
   'connection refused',
   'too many clients',
