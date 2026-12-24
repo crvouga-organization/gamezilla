@@ -65,12 +65,14 @@ export function registerSpaceWithdrawal(
     if (isMember === (payload.change === 'joined'))
       await apply(tx, payload, revision);
   };
-  registry.register({
-    id: 'spaces-room-founding',
-    delivery: 'unshared',
-    on: spaceRoomFounded,
-    handler: (ctx, founded) => apply(ctx.tx, { ...founded, change: 'joined' }),
-  });
+  registry.register(
+    defineOutboxPassOn({
+      id: 'spaces-room-founding',
+      delivery: 'unshared',
+      on: spaceRoomFounded,
+      passOn: (ctx, founded) => apply(ctx.db, { ...founded, change: 'joined' }),
+    })
+  );
   registry.register(
     defineOutboxPassOn({
       id: 'spaces-room-join',

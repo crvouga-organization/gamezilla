@@ -420,7 +420,7 @@ function measureDeliveryFor(
   registry: OutboxConsumerRegistry
 ): NonNullable<DrainOutboxDeps['measureDelivery']> {
   return (info) =>
-    registry.get(info.consumerId)?.delivery === undefined
+    info.attempt === 1 && registry.get(info.consumerId)?.delivery === undefined
       ? beginSyncMeasurement('delivery', clock.now() - info.eligibleAtMs)
       : () => undefined;
 }
