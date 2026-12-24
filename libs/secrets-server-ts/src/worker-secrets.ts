@@ -67,7 +67,7 @@ export function hyperdriveId(): string {
   const id = (process.env['HYPERDRIVE_ID'] ?? '').trim();
   assert.nonEmptyString(
     id,
-    `Worker deploy: missing HYPERDRIVE_ID in secrets env \`${activeSecretsEnv().env}\` (run @libs/infra#apply:foundation)`
+    `Worker deploy: missing HYPERDRIVE_ID in secrets env \`${activeSecretsEnv().env}\` (run @libs/infra-server-ts#apply:foundation)`
   );
   return id;
 }

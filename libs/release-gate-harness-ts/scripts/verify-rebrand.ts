@@ -7,17 +7,17 @@ import {
   existsSync,
   mkdirSync,
   mkdtempSync,
-  readdirSync,
   readFileSync,
   statSync,
   symlinkSync,
 } from 'node:fs';
 import { tmpdir } from 'node:os';
-import { dirname, join } from 'node:path';
+import { dirname, join, posix } from 'node:path';
 import { syntheticIdentity } from '@libs/product-brand-shared-ts/synthetic-identity';
 import type { ProductIdentity } from '@libs/product-identity-shared-ts/product-identity';
 import { PRODUCT } from '@libs/product-identity-shared-ts/product-identity';
 import { removeTree } from '@pkgs/fs-server-ts/remove-tree';
+import { readWorkspaces } from '@pkgs/fs-server-ts/workspaces';
 import type { ScannedFile } from './brand-policy';
 import { oldBrandTraces } from './rebrand';
 
@@ -45,7 +45,7 @@ const SUITES: readonly (readonly [string, readonly string[]])[] = [
       'bun',
       'test',
       '--tsconfig-override',
-      '../../tsconfig.json',
+      posix.relative('libs/app-root-client-ts', 'tsconfig.json'),
       '--conditions=browser',
       '--conditions=development',
       '--preload',
@@ -104,15 +104,14 @@ function copyRepository(files: readonly string[], copy: string): void {
     cpSync(join(ROOT, path), target, { verbatimSymlinks: true });
   }
   symlinkSync(join(ROOT, 'node_modules'), join(copy, 'node_modules'), 'dir');
-  for (const tier of ['apps', 'libs', 'pkgs'])
-    for (const entry of readdirSync(join(ROOT, tier))) {
-      const modules = join(ROOT, tier, entry, 'node_modules');
-      if (!existsSync(modules)) continue;
-      cpSync(modules, join(copy, tier, entry, 'node_modules'), {
-        recursive: true,
-        verbatimSymlinks: true,
-      });
-    }
+  for (const { directory, path } of readWorkspaces(ROOT)) {
+    const modules = join(directory, 'node_modules');
+    if (!existsSync(modules)) continue;
+    cpSync(modules, join(copy, path, 'node_modules'), {
+      recursive: true,
+      verbatimSymlinks: true,
+    });
+  }
 }
 
 function scan(copy: string, files: readonly string[]): ScannedFile[] {

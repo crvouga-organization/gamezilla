@@ -2,7 +2,8 @@ import { ObservabilitySecretName as Name } from '@libs/observability-shared-ts/s
 import { requireNonEmpty, Secret } from '@libs/secrets-shared-ts/secret';
 import { validateReadonlyDatabaseUrl } from './db-url';
 
-const PROVISIONED = 'Written by `@libs/infra#apply:foundation` (OpenTofu).';
+const PROVISIONED =
+  'Written by `@libs/infra-server-ts#apply:foundation` (OpenTofu).';
 
 export const CLOUDFLARE_ANALYTICS_TOKEN = new Secret({
   name: Name.cloudflareAnalyticsToken,

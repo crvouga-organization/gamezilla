@@ -32,28 +32,28 @@ function task(taskId: string, seconds: number, cacheStatus = 'MISS') {
 describe('taskBudgetSeconds', () => {
   // regression: budget-examples-inherit-nightly-profile
   test('unlisted tasks get the default budget', () => {
-    expect(taskBudgetSeconds('@libs/nope#test', false, {})).toBe(
+    expect(taskBudgetSeconds('@product/nope#test', false, {})).toBe(
       DEFAULT_TASK_BUDGET_SECONDS
     );
   });
 
   test('explicit profiles decide overruns at both runner speeds', () => {
-    const summary = { tasks: [task('@libs/nope#test', 601)] };
+    const summary = { tasks: [task('@product/nope#test', 601)] };
     expect(findBudgetOverruns(summary, false, {})).toEqual([
-      { taskId: '@libs/nope#test', seconds: 601, budgetSeconds: 300 },
+      { taskId: '@product/nope#test', seconds: 601, budgetSeconds: 300 },
     ]);
     expect(findBudgetOverruns(summary, true, {})).toEqual([
-      { taskId: '@libs/nope#test', seconds: 601, budgetSeconds: 600 },
+      { taskId: '@product/nope#test', seconds: 601, budgetSeconds: 600 },
     ]);
     const nightly = { VERIFY_PROFILE: 'nightly' };
-    expect(taskBudgetSeconds('@libs/nope#test', false, nightly)).toBe(1200);
-    expect(taskBudgetSeconds('@libs/nope#test', true, nightly)).toBe(2400);
+    expect(taskBudgetSeconds('@product/nope#test', false, nightly)).toBe(1200);
+    expect(taskBudgetSeconds('@product/nope#test', true, nightly)).toBe(2400);
     expect(findBudgetOverruns(summary, false, nightly)).toEqual([]);
     expect(findBudgetOverruns(summary, true, nightly)).toEqual([]);
   });
 
   test('listed tasks get their own budget', () => {
-    const listed = '@pkgs/sql-client-postgres#test:contract';
+    const listed = '@apps/product-ts#health';
     expect(taskBudgetSeconds(listed, false, {})).toBe(
       TASK_BUDGET_SECONDS[listed] ?? Number.NaN
     );
@@ -97,7 +97,7 @@ describe('listed and regressed task budgets', () => {
   });
 
   test('slow runners scale every budget by the same factor', () => {
-    expect(taskBudgetSeconds('@libs/nope#test', true, {})).toBe(
+    expect(taskBudgetSeconds('@product/nope#test', true, {})).toBe(
       DEFAULT_TASK_BUDGET_SECONDS * SLOW_RUNNER_MULTIPLIER
     );
   });

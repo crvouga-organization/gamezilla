@@ -1,3 +1,4 @@
+import { join } from 'node:path';
 import {
   type Mutant,
   runMutations,
@@ -53,7 +54,7 @@ runMutations({
   mutants: MUTANTS,
   flags: [
     '--tsconfig-override',
-    '../../tsconfig.json',
+    join(import.meta.dirname, '../../../tsconfig.json'),
     '--conditions=browser',
     '--conditions=development',
     '--preload',

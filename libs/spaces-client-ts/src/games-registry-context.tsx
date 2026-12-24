@@ -43,7 +43,7 @@ function liveGamesRegistry(
 /**
  * Provides the set of games available inside a space. Wrap the app shell
  * once at the composition root (`apps/product-client-ts/src/app.tsx`) — the
- * spaces UI then reads the registry without `@libs/spaces` knowing
+ * spaces UI then reads the registry without `@libs/spaces-client-ts` knowing
  * anything about specific games.
  */
 export function GamesRegistryProvider(
