@@ -146,7 +146,7 @@ test('chess.settle-multiplayer-deadline prepares room RPCs outside the transacti
 
     const prepared = await prepareSettleDueGame(
       db,
-      { gameId: GAME_ID, nowMs, createId },
+      { gameId: GAME_ID, nowMs },
       GAMES,
       rooms
     );

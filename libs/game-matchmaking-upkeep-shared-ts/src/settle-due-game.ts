@@ -155,7 +155,7 @@ async function applyPreparedRoomSync(
 
 export async function prepareSettleDueGame(
   db: SqlTx,
-  deadline: DeadlineInput,
+  deadline: Pick<DeadlineInput, 'gameId' | 'nowMs'>,
   rules: TurnGames,
   rooms?: RoomServicePort
 ): Promise<PreparedSettleDueGame> {
