@@ -7,7 +7,7 @@ import sql from '@pkgs/sql-root-shared-ts/sql';
 
 import { mutationStatus } from '@pkgs/sync-engine-client-ts/mutation-status';
 import type { HarnessClient } from './client';
-import { isClosedDatabaseError } from './invariants';
+import { isClosedDatabaseError, readOrElseWhenClosed } from './invariants';
 import type { SyncHarness } from './scenario-system';
 import { checkDomainInSync } from './wait-for-in-sync';
 
@@ -134,12 +134,14 @@ export async function queuedEdits(
 ): Promise<string[] | null> {
   const client = clientFor(s, clientId);
   if (client === null) return null;
-  const found = await client.db.query(sql<{ id: string }>`
-    SELECT id FROM sync_engine_mutations
-    WHERE deleted_at IS NULL
-    ORDER BY seq ASC
-  `);
-  return found.map((row) => row.id);
+  return readOrElseWhenClosed(async () => {
+    const found = await client.db.query(sql<{ id: string }>`
+      SELECT id FROM sync_engine_mutations
+      WHERE deleted_at IS NULL
+      ORDER BY seq ASC
+    `);
+    return found.map((row) => row.id);
+  }, null);
 }
 
 export function lastMutationId(
