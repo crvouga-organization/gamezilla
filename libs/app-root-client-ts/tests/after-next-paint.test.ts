@@ -99,3 +99,59 @@ test('createSerializedPaintYield mounts concurrent deferred callers on separate 
   await drain();
   expect(order).toEqual(['first', 'second']);
 });
+
+test('afterNextPaint invokes beforePostPaint before resolving on painted frames, never on the fallback timer', async () => {
+  const time = createHarnessClock();
+  const order: string[] = [];
+  const frames = {
+    ...heldFrames(),
+    beforePostPaint: () => order.push('beforePostPaint'),
+  };
+  void afterNextPaint(time.timers, frames).then(() => {
+    order.push('resolved');
+  });
+  frames.paint();
+  time.clock.advance(0);
+  await drain();
+  expect(order).toEqual(['beforePostPaint', 'resolved']);
+
+  const fallbackOrder: string[] = [];
+  const hiddenFrames = {
+    ...heldFrames(),
+    beforePostPaint: () => fallbackOrder.push('beforePostPaint'),
+  };
+  void afterNextPaint(time.timers, hiddenFrames).then(() => {
+    fallbackOrder.push('resolved');
+  });
+  time.clock.advance(50);
+  await drain();
+  expect(fallbackOrder).toEqual(['resolved']);
+});
+
+test('afterFirstRender invokes beforePostPaint before resolving on painted frames, never on the fallback timer', async () => {
+  const time = createHarnessClock();
+  const order: string[] = [];
+  const frames = {
+    ...heldFrames(),
+    beforePostPaint: () => order.push('beforePostPaint'),
+  };
+  void afterFirstRender(time.timers, frames).then(() => {
+    order.push('resolved');
+  });
+  frames.paint();
+  time.clock.advance(0);
+  await drain();
+  expect(order).toEqual(['beforePostPaint', 'resolved']);
+
+  const fallbackOrder: string[] = [];
+  const hiddenFrames = {
+    ...heldFrames(),
+    beforePostPaint: () => fallbackOrder.push('beforePostPaint'),
+  };
+  void afterFirstRender(time.timers, hiddenFrames).then(() => {
+    fallbackOrder.push('resolved');
+  });
+  time.clock.advance(50);
+  await drain();
+  expect(fallbackOrder).toEqual(['resolved']);
+});
