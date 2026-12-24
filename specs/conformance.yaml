@@ -32,7 +32,6 @@ product:
     - profile
     - observatory
     - puzzles
-    - synthetic-population
     - room
     - runtime
     - sokoban
@@ -48,11 +47,6 @@ product:
   # Everything a person may or may not be allowed to do. Each is answered by
   # exactly one decision table, named by its decision.
   capabilities:
-    - { id: view the Synthetic Population panel, context: synthetic-population, decided by: synthetic-population-access }
-    - { id: inspect a Synthetic User, context: synthetic-population, decided by: synthetic-population-access }
-    - { id: configure the Synthetic Population, context: synthetic-population, decided by: synthetic-population-access }
-    - { id: control a Synthetic User, context: synthetic-population, decided by: synthetic-population-access }
-    - { id: replay Synthetic User decisions, context: synthetic-population, decided by: synthetic-population-access }
     - { id: open the administration site, context: observatory, decided by: observatory-access }
     - { id: view the User Observatory, context: observatory, decided by: observatory-access }
     - { id: watch someone live, context: observatory, decided by: observatory-access }

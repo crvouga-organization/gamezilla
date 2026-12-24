@@ -24,7 +24,7 @@ The linked glossary owns the local meanings. Its `from` entries identify the voc
 |[Light Cycles](../specs/light-cycles/ubiquitous-language.yml)|Light Cycles, Light Cycles Duel, Light Cycles Trio|games, kernel, matchmaking, profile, runtime, spaces|
 |[Matchmaking](../specs/matchmaking/ubiquitous-language.yml)|matchmaking, wait for a match, request for a match|kernel|
 |[Numberlink](../specs/numberlink/ubiquitous-language.yml)|Numberlink, puzzle, board|Shared kernel only|
-|[Observatory](../specs/observatory/ubiquitous-language.yml)|administration site, User Observatory, online now|auth, chess, connect-four, friends, games, kernel, profile, runtime, synthetic-population|
+|[Observatory](../specs/observatory/ubiquitous-language.yml)|administration site, User Observatory, online now|auth, chess, connect-four, friends, games, kernel, profile, runtime|
 |[Pong](../specs/pong/ubiquitous-language.yml)|Pong, court, paddle|games, kernel, matchmaking, puzzles, spaces|
 |[Identity](../specs/profile/ubiquitous-language.yml)|personal data, account deletion, personal-data export|billing, runtime, spaces|
 |[Puzzles](../specs/puzzles/ubiquitous-language.yml)|puzzle, author, draft|billing, chess, games, profile, runtime, spaces|
@@ -34,7 +34,6 @@ The linked glossary owns the local meanings. Its `from` entries identify the voc
 |[Sokoban](../specs/sokoban/ubiquitous-language.yml)|Sokoban, board, board size|profile, puzzles|
 |[Spaces](../specs/spaces/ubiquitous-language.yml)|space, controlling device, Use this device|billing, chess, friends, games, kernel, profile, runtime|
 |[Sync engine](../specs/sync-engine/ubiquitous-language.yml)|note, title, body|kernel|
-|[Synthetic Population](../specs/synthetic-population/ubiquitous-language.yml)|Synthetic Population, Synthetic User, Synthetic Population panel|auth, battleship, chess, connect-four, games, kernel, observatory, pong, profile, spaces|
 |[Word Tiles](../specs/word-tiles/ubiquitous-language.yml)|Word Tiles, Word Tiles for three, Word Tiles for four|games, puzzles|
 
 ## Product contract inventory

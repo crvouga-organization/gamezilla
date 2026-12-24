@@ -107,8 +107,6 @@ terms:
   - term: Apple
     from: profile
 
-  - term: Synthetic User
-    from: synthetic-population
 
   - term: User Observatory
     from: observatory
