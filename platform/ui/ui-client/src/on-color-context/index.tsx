@@ -1,0 +1,67 @@
+import type { OnColorSet } from '@platform/ui-shared/contrast';
+import { bestOnColor } from '@platform/ui-shared/contrast';
+import type { JSX } from '@solidjs/web';
+import { type Accessor, createContext, createMemo } from 'solid-js';
+
+const OnColorContext = createContext<Accessor<OnColorSet | null> | null>(null);
+
+function onColorCssVars(set: OnColorSet | null): JSX.CSSProperties {
+  if (set === null) {
+    return {
+      display: 'contents',
+      '--ui-on-fg': 'var(--ui-color-text)',
+      '--ui-on-fg-muted': 'var(--ui-color-text-secondary)',
+      '--ui-on-icon': 'var(--ui-color-icon)',
+    };
+  }
+  return {
+    display: 'contents',
+    '--ui-on-fg': set.fg,
+    '--ui-on-fg-muted': set.fgMuted,
+    '--ui-on-icon': set.icon,
+  };
+}
+
+/**
+ * Break out of a parent {@link OnColorProvider} so neutral surfaces (modals,
+ * sheets, menus) pick up the theme's standard foreground.
+ */
+export function OnColorReset(props: { children: JSX.Element }): JSX.Element {
+  return (
+    <OnColorContext value={() => null}>
+      <div style={onColorCssVars(null)}>{props.children}</div>
+    </OnColorContext>
+  );
+}
+
+export type OnColorProviderProps = {
+  /**
+   * Background the children sit on (a concrete CSS color, not a `var()`).
+   * The provider derives the best-contrast foreground set from it. Ignored
+   * when `value` is supplied.
+   */
+  background?: string;
+  /** Composite a translucent `background` over this before contrast math. */
+  backdrop?: string;
+  /** Explicit foreground set, overriding `background`-based derivation. */
+  value?: OnColorSet;
+  children: JSX.Element;
+};
+
+export function OnColorProvider(props: OnColorProviderProps): JSX.Element {
+  const resolved = createMemo<OnColorSet | null>(() => {
+    if (props.value) return props.value;
+    if (props.background !== undefined) {
+      return bestOnColor(
+        props.background,
+        props.backdrop !== undefined ? { backdrop: props.backdrop } : undefined
+      );
+    }
+    return null;
+  });
+  return (
+    <OnColorContext value={resolved}>
+      <div style={onColorCssVars(resolved())}>{props.children}</div>
+    </OnColorContext>
+  );
+}

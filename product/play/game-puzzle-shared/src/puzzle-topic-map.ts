@@ -1,0 +1,35 @@
+import type { TopicMap } from '@platform/sync-engine-shared/topic-map';
+import { CONTENT_TOPIC_MAP } from './content-topic-map';
+import { puzzleCatalogueTopic } from './puzzle-catalogue';
+
+export const PUZZLE_TOPIC_MAP = {
+  ...CONTENT_TOPIC_MAP,
+  chess_puzzle_profiles: {
+    topics(_row, ctx) {
+      return [`user:${ctx.actorId}`];
+    },
+  },
+  chess_puzzle_feed_settings: {
+    topics(_row, ctx) {
+      return [`user:${ctx.actorId}`];
+    },
+  },
+  chess_puzzle_rating_events: {
+    topics(_row, ctx) {
+      return [`user:${ctx.actorId}`];
+    },
+  },
+  chess_puzzle_interactions: {
+    topics(_row, ctx) {
+      return [`user:${ctx.actorId}`];
+    },
+  },
+  chess_puzzles: {
+    topics() {
+      return [puzzleCatalogueTopic()];
+    },
+    fallbackTopics() {
+      return [puzzleCatalogueTopic()];
+    },
+  },
+} satisfies TopicMap;

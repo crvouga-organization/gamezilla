@@ -1,0 +1,4 @@
+{
+  "summary": "Disabling new personal annotations also prevents choosing a piece from clearing completed personal marks.",
+  "regressionTest": "product/games/chess/specs/board-annotations.feature"
+}

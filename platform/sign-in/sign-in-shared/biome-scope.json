@@ -1,0 +1,5 @@
+{
+  "plugin:./libs/tools-harness-ts/biome-plugins/import-auth-vendor.grit": [
+    "**/platform/sign-in/sign-in-shared/src/**/*.{ts,tsx}"
+  ]
+}

@@ -1,0 +1,37 @@
+{
+  "name": "@product/how-to-play-client",
+  "version": "0.0.0",
+  "private": true,
+  "exports": {
+    "./classroom": "./src/classroom.ts",
+    "./lesson": "./src/lesson.tsx",
+    "./tour": "./src/tour.tsx"
+  },
+  "scripts": {
+    "lint": "bun run ../../../platform/build/workspace-cli-harness/scripts/lint-package.ts",
+    "tc": "tsc --noEmit --incremental --tsBuildInfoFile .cache/tc.tsbuildinfo -p ./tsconfig.tc.json",
+    "test": "bun test tests"
+  },
+  "dependencies": {
+    "@platform/lingui-solid-client": "workspace:*",
+    "@platform/turn-game-shared": "workspace:*",
+    "@platform/ui-semantic-client": "workspace:*",
+    "@product/game-companion-client": "workspace:*",
+    "@product/game-companion-shared": "workspace:*",
+    "@product/game-puzzle-client": "workspace:*",
+    "@product/game-ui-client": "workspace:*",
+    "@product/spaces-shared": "workspace:*",
+    "@solidjs/web": "catalog:",
+    "solid-js": "catalog:"
+  },
+  "devDependencies": {
+    "@types/bun": "catalog:",
+    "@typescript/native": "catalog:",
+    "typescript": "catalog:"
+  },
+  "category": "client",
+  "gameApi": [
+    "lesson"
+  ],
+  "language": "typescript"
+}

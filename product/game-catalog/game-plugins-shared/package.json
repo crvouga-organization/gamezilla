@@ -1,0 +1,46 @@
+{
+  "name": "@product/game-plugins-shared",
+  "version": "0.0.0",
+  "private": true,
+  "exports": {
+    "./*": [
+      "./src/*.ts",
+      "./src/*.tsx",
+      "./src/*.d.ts"
+    ]
+  },
+  "scripts": {
+    "lint": "bun run ../../../platform/build/workspace-cli-harness/scripts/lint-package.ts",
+    "tc": "tsc --noEmit --incremental --tsBuildInfoFile .cache/tc.tsbuildinfo -p ./tsconfig.tc.json",
+    "test": "bun test tests"
+  },
+  "dependencies": {
+    "@platform/turn-game-shared": "workspace:*",
+    "@product/battleship-shared": "workspace:*",
+    "@product/chess-game-shared": "workspace:*",
+    "@product/connect-four-shared": "workspace:*",
+    "@product/game-session-shared": "workspace:*",
+    "@product/hearts-shared": "workspace:*",
+    "@product/light-cycles-shared": "workspace:*",
+    "@product/numberlink-shared": "workspace:*",
+    "@product/pong-shared": "workspace:*",
+    "@product/quoridor-shared": "workspace:*",
+    "@product/sokoban-shared": "workspace:*",
+    "@product/spaces-shared": "workspace:*",
+    "@product/word-tiles-shared": "workspace:*"
+  },
+  "devDependencies": {
+    "@platform/clock-shared": "workspace:*",
+    "@platform/fs-server": "workspace:*",
+    "@platform/message-shared": "workspace:*",
+    "@product/game-simulation-shared": "workspace:*",
+    "@types/bun": "catalog:",
+    "@typescript/native": "catalog:",
+    "typescript": "catalog:"
+  },
+  "category": "isomorphic",
+  "gameApi": [],
+  "gamePlugins": true,
+  "gameRegistry": true,
+  "language": "typescript"
+}

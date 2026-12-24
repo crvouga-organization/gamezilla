@@ -1,0 +1,4 @@
+{
+  "summary": "Research evidence links spelled the configured repository name. The fixture gate passed and Health failed before its probes started.",
+  "regressionTest": "product/developer-tools/release-gate-harness/scripts/brand-policy.test.ts"
+}

@@ -1,0 +1,37 @@
+{
+  "$schema": "https://v2-11-3.turborepo.dev/schema.json",
+  "extends": ["//"],
+  "tasks": {
+    "src": {
+      "dependsOn": [
+        "@platform/deterministic-scenario-shared#src",
+        "@platform/fs-server#src",
+        "@platform/regression-testing-harness#src"
+      ]
+    },
+    "test": {
+      "inputs": [
+        "$TURBO_DEFAULT$",
+        "!biome-scope.json",
+        "!**/*.md",
+        "$TURBO_ROOT$/turbo-platform-key.json",
+        "$TURBO_ROOT$/product/*/*-scenarios-harness/catalog.json",
+        "$TURBO_ROOT$/product/games/*/*-scenarios-harness/catalog.json",
+        "$TURBO_ROOT$/platform/*/*-scenarios-harness/catalog.json",
+        "$TURBO_ROOT$/product/*/*-shared/package.json",
+        "$TURBO_ROOT$/product/games/*/*-shared/package.json",
+        "$TURBO_ROOT$/platform/*/*-shared/package.json",
+        "$TURBO_ROOT$/apps/*/{src,tests,scripts,formal}/**",
+        "$TURBO_ROOT$/product/*/*/{src,tests,scripts,formal}/**",
+        "$TURBO_ROOT$/product/games/*/*/{src,tests,scripts,formal}/**",
+        "$TURBO_ROOT$/platform/*/*/{src,tests,scripts,formal}/**",
+        "$TURBO_ROOT$/product/*/specs/**",
+        "$TURBO_ROOT$/product/games/*/specs/**",
+        "$TURBO_ROOT$/platform/*/specs/**",
+        "$TURBO_ROOT$/docs/**",
+        "!$TURBO_ROOT$/**/node_modules/**",
+        "!$TURBO_ROOT$/**/.cache/**"
+      ]
+    }
+  }
+}

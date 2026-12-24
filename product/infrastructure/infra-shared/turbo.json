@@ -1,0 +1,29 @@
+{
+  "$schema": "https://v2-11-3.turborepo.dev/schema.json",
+  "extends": ["//"],
+  "tasks": {
+    "src": {
+      "dependsOn": [
+        "@product/product-identity-shared#src",
+        "@platform/assert-shared#src",
+        "@platform/clock-shared#src",
+        "@platform/http-client-shared#src"
+      ],
+      "inputs": ["$TURBO_EXTENDS$", "!tofu/modules/repository/**"]
+    },
+    "test": {
+      "dependsOn": ["^src"],
+      "inputs": [
+        "$TURBO_DEFAULT$",
+        "!**/*.md",
+        "$TURBO_ROOT$/mise.toml",
+        "$TURBO_ROOT$/.github/workflows/**",
+        "$TURBO_ROOT$/apps/stack/wrangler.toml",
+        "$TURBO_ROOT$/product/infrastructure/infra-server/package.json"
+      ],
+      "env": ["HARNESS_FIDELITY", "PBT_NUM_RUNS", "PBT_RANDOM", "FC_SEED"],
+      "outputLogs": "errors-only",
+      "outputs": []
+    }
+  }
+}

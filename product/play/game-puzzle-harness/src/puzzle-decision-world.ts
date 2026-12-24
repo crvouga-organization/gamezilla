@@ -1,0 +1,99 @@
+import { BILLING_TABLES } from '@product/billing-shared/tables';
+import { CONTENT_TABLES } from '@product/game-puzzle-shared/content-tables';
+import { createPuzzleContentMutation } from '@product/game-puzzle-shared/create-content-mutation';
+import { publishPuzzleContentMutation } from '@product/game-puzzle-shared/publish-content-mutation';
+import { startPuzzlePlaytestMutation } from '@product/game-puzzle-shared/start-playtest-mutation';
+import type { AccessScope } from '@product/permissions-shared/access-scope';
+import type { CaseInput } from '@product/permissions-shared/people';
+import { identityFor, personOf } from '@product/permissions-shared/people';
+import {
+  replayOperation,
+  type ServerCase,
+} from '@product/permissions-shared/server';
+import { uniqueTables } from '@product/permissions-shared/world';
+import { exampleContentCatalog } from './example-app';
+
+export const PUZZLE_DECISION_TABLES = uniqueTables([
+  ...CONTENT_TABLES,
+  ...BILLING_TABLES,
+]);
+export const DECISION_PUZZLE = 'decision-puzzle';
+export const DECISION_DRAFT = 'decision-draft';
+export const DECISION_ATTEMPT = 'decision-attempt';
+export const DECISION_POSITION = 'decision-position';
+export const DECISION_BODY = {
+  title: 'River',
+  description: '',
+  difficulty: '',
+  definition: 'target:2',
+};
+
+function puzzleDecisionOwner(input: CaseInput): string {
+  if (input['is it their work'] === 'yes')
+    return identityFor(personOf(input)).actorId;
+  if (input['is it their work'] === 'no') return 'another-author';
+  throw new Error('Puzzle access case must say whose work it is');
+}
+
+export function puzzleDecisionScope(input: CaseInput): AccessScope {
+  const owner = puzzleDecisionOwner(input);
+  return { puzzleOwnerId: owner, puzzlePlayerId: owner };
+}
+
+export async function seedPuzzleDecision(c: ServerCase): Promise<void> {
+  const owner = {
+    ...c,
+    env: { ...c.env, actorId: puzzleDecisionOwner(c.input) },
+  };
+  await replayOperation(
+    createPuzzleContentMutation(exampleContentCatalog),
+    () => ({
+      documentId: DECISION_PUZZLE,
+      draftId: DECISION_DRAFT,
+      gameId: 'counting',
+      kind: 'puzzle',
+      body: DECISION_BODY,
+    })
+  )(owner);
+  await replayOperation(
+    startPuzzlePlaytestMutation(exampleContentCatalog),
+    () => ({
+      documentId: DECISION_PUZZLE,
+      draftId: DECISION_DRAFT,
+      attemptId: DECISION_ATTEMPT,
+      positionId: DECISION_POSITION,
+    })
+  )(owner);
+  await replayOperation(
+    createPuzzleContentMutation(exampleContentCatalog),
+    () => ({
+      documentId: 'available-puzzle',
+      draftId: 'available-draft',
+      gameId: 'counting',
+      kind: 'puzzle',
+      body: DECISION_BODY,
+    })
+  )(owner);
+  await replayOperation(
+    publishPuzzleContentMutation(exampleContentCatalog),
+    () => ({ documentId: 'available-puzzle', draftId: 'available-draft' })
+  )(owner);
+  await replayOperation(
+    createPuzzleContentMutation(exampleContentCatalog),
+    () => ({
+      documentId: 'decision-pack',
+      draftId: 'decision-pack-draft',
+      gameId: 'counting',
+      kind: 'pack',
+      body: {
+        ...DECISION_BODY,
+        title: 'River pack',
+        definition: JSON.stringify({
+          items: [
+            { puzzleId: 'available-puzzle', revisionId: 'available-draft' },
+          ],
+        }),
+      },
+    })
+  )(owner);
+}

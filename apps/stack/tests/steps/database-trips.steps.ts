@@ -1,0 +1,60 @@
+// @io-wall-ok clock timers random
+
+import { expect } from 'bun:test';
+import {
+  readDatabaseOpenMs,
+  requestDatabaseTrace,
+} from '@product/infra-observability-server/app-trace-probe';
+import { wallClock } from '@platform/clock-shared/wall';
+import { eventually, Then } from './define';
+import { traceArchive } from './trace-archive';
+import { wallWait } from './wall-wait';
+
+const REACH_DATABASE_MS_LIMIT = 60;
+const PROBES = 3;
+const TRACE_WAIT_MS = 3 * 60 * 1000;
+const RETRY_MS = 10_000;
+
+function newProbe() {
+  return {
+    traceId: crypto.randomUUID().replaceAll('-', ''),
+    spanId: crypto.randomUUID().replaceAll('-', '').slice(0, 16),
+  };
+}
+
+Then(
+  'all three checks can read the store of saved records and at least one reaches it within 60 milliseconds',
+  async (w) => {
+    const probes = Array.from({ length: PROBES }, newProbe);
+    for (const probe of probes)
+      expect(
+        await requestDatabaseTrace(w.http, w.origins.api, probe),
+        'the app could not answer the request that needs what people saved'
+      ).toBe(true);
+    const reached = new Map<string, number>();
+    const readable = await eventually(
+      async () => {
+        for (const probe of probes) {
+          if (reached.has(probe.traceId)) continue;
+          const ms = await readDatabaseOpenMs({
+            probe,
+            archive: traceArchive(w.http, w.env.env),
+            nowMs: wallClock.now(),
+          });
+          if (ms !== null) reached.set(probe.traceId, ms);
+        }
+        return reached.size === probes.length;
+      },
+      { maxWaitMs: TRACE_WAIT_MS, retryMs: RETRY_MS, ...wallWait }
+    );
+    expect(
+      readable,
+      'the requests were answered but their trips to what people saved never became readable'
+    ).toBe(true);
+    const times = [...reached.values()];
+    expect(
+      Math.min(...times),
+      `reaching what people saved takes this long at best (ms); the app is not beside it. All: ${JSON.stringify(times.map(Math.round))}`
+    ).toBeLessThanOrEqual(REACH_DATABASE_MS_LIMIT);
+  }
+);

@@ -1,0 +1,79 @@
+{
+  "name": "@product/chess-board-harness",
+  "version": "0.0.0",
+  "private": true,
+  "sideEffects": [
+    "**/*.css"
+  ],
+  "type": "module",
+  "exports": {
+    "./*": [
+      "./src/*.ts",
+      "./src/*.tsx",
+      "./src/*.d.ts"
+    ]
+  },
+  "scripts": {
+    "lint": "bun run ../../../../platform/build/workspace-cli-harness/scripts/lint-package.ts",
+    "tc": "tsc --noEmit --incremental --tsBuildInfoFile .cache/tc.tsbuildinfo -p ./tsconfig.tc.json",
+    "test": "bun test --tsconfig-override ../../../../tsconfig.json --conditions=browser --conditions=development --preload @platform/bun-test-solid-client/preload --preload @product/chess-board-client/testing/styles --parallel=3 --path-ignore-patterns='**/{browser/**,move-emission-cases.contract.test.tsx}' tests",
+    "test:contract": "bun test tests/browser",
+    "test:contract:0": "bun test --tsconfig-override ../../../../tsconfig.json --conditions=browser --conditions=development --preload @platform/bun-test-solid-client/preload --preload @product/chess-board-client/testing/styles tests/move-emission-cases.contract.test.tsx",
+    "test:spec": "bun run ../../../developer-tools/test-world-harness/scripts/test-spec.ts",
+    "test:spec:0": "bun run ../../../developer-tools/test-world-harness/scripts/test-spec.ts --part 0/8",
+    "test:spec:1": "bun run ../../../developer-tools/test-world-harness/scripts/test-spec.ts --part 1/8",
+    "test:spec:2": "bun run ../../../developer-tools/test-world-harness/scripts/test-spec.ts --part 2/8",
+    "test:spec:3": "bun run ../../../developer-tools/test-world-harness/scripts/test-spec.ts --part 3/8",
+    "test:spec:4": "bun run ../../../developer-tools/test-world-harness/scripts/test-spec.ts --part 4/8",
+    "test:spec:5": "bun run ../../../developer-tools/test-world-harness/scripts/test-spec.ts --part 5/8",
+    "test:spec:6": "bun run ../../../developer-tools/test-world-harness/scripts/test-spec.ts --part 6/8",
+    "test:spec:7": "bun run ../../../developer-tools/test-world-harness/scripts/test-spec.ts --part 7/8"
+  },
+  "dependencies": {
+    "@lingui/core": "catalog:",
+    "@platform/a11y-shared": "workspace:*",
+    "@platform/assert-shared": "workspace:*",
+    "@platform/clock-client": "workspace:*",
+    "@platform/clock-shared": "workspace:*",
+    "@platform/deterministic-scenario-shared": "workspace:*",
+    "@platform/lingui-solid-client": "workspace:*",
+    "@platform/sounds-client": "workspace:*",
+    "@platform/sounds-shared": "workspace:*",
+    "@platform/test-runtime-shared": "workspace:*",
+    "@platform/ui-client": "workspace:*",
+    "@platform/ui-semantic-client": "workspace:*",
+    "@product/chess-board-client": "workspace:*",
+    "@product/chess-board-core-shared": "workspace:*",
+    "@product/space-ui-client": "workspace:*",
+    "@solidjs/web": "catalog:",
+    "chess.js": "catalog:",
+    "solid-js": "catalog:"
+  },
+  "devDependencies": {
+    "@lingui/conf": "catalog:",
+    "@platform/bun-test-solid-client": "workspace:*",
+    "@platform/fs-server": "workspace:*",
+    "@platform/gherkin-server": "workspace:*",
+    "@platform/gherkin-shared": "workspace:*",
+    "@platform/property-shared": "workspace:*",
+    "@platform/vite-exports-server": "workspace:*",
+    "@product/app-shell-vite-server": "workspace:*",
+    "@solidjs/vite-plugin": "catalog:",
+    "@types/bun": "catalog:",
+    "@typescript/native": "catalog:",
+    "fast-check": "catalog:",
+    "storybook-solidjs-vite": "catalog:",
+    "typescript": "catalog:",
+    "vite": "catalog:"
+  },
+  "category": "harness",
+  "game": "chess",
+  "language": "typescript",
+  "specDomains": [
+    "chess"
+  ],
+  "specFiles": [
+    "board-*"
+  ],
+  "specParts": 8
+}

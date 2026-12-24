@@ -1,0 +1,25 @@
+import { savedContentCopyTitles } from '@product/game-puzzle-harness/content-observations';
+import {
+  arrangeKeptContentCopies,
+  chooseKeptContentDraft,
+} from '@product/game-puzzle-harness/draft-choice-actions';
+import { Given, When } from './world';
+
+Given(
+  'Alice has kept the draft copies {string} and {string}',
+  async (w, first: string, second: string) => {
+    await w.s.apply(arrangeKeptContentCopies, first, second);
+    await w.s.until((s) => savedContentCopyTitles(s, 'alice:phone'), {
+      pred: (titles) => titles.includes(first) && titles.includes(second),
+      maxMs: 5_000,
+    });
+  }
+);
+
+When('Alice chooses the draft copy {string}', async (w, title: string) => {
+  await w.s.apply(chooseKeptContentDraft, 'alice:phone', title);
+});
+
+When("Bob chooses Alice's draft copy {string}", async (w, title: string) => {
+  await w.s.apply(chooseKeptContentDraft, 'bob:phone', title);
+});

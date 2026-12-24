@@ -1,0 +1,12 @@
+{
+  "$schema": "https://v2-11-3.turborepo.dev/schema.json",
+  "extends": ["//"],
+  "tasks": {
+    "src": {
+      "dependsOn": [
+        "@platform/sign-in-harness#src",
+        "@platform/deterministic-scenario-shared#src"
+      ]
+    }
+  }
+}

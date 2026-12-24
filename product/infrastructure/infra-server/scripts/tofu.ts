@@ -1,0 +1,343 @@
+#!/usr/bin/env bun
+import { mkdirSync } from 'node:fs';
+import { join } from 'node:path';
+import { isPlanJson } from '@product/infra-server/plan-json';
+import { tofuLayout } from '@product/infra-server/tofu-layout';
+import { parseShape } from '@product/infra-server/wire-shape';
+import { envFile } from '@product/infra-shared/envs';
+import type { PlanJson } from '@product/infra-shared/plan-policy';
+import { evaluatePlanPolicy } from '@product/infra-shared/plan-policy';
+import {
+  planReadFailed,
+  providerFailureIsTransient,
+  providerRetryWaitMs,
+} from '@product/infra-shared/plan-retry';
+import { redactInfraOutput } from '@product/infra-shared/redact-output';
+import {
+  repositoryPolicyDenials,
+  repositoryPolicyEnvironment,
+  repositoryPolicyPlanArgs,
+  repositoryPolicyRetirementDenials,
+  validateRepositoryPolicy,
+} from '@product/infra-shared/repository-policy';
+import { movedSources } from '@product/infra-shared/retirement';
+import type { Stack, Target } from '@product/infra-shared/tofu-command';
+import {
+  applyArgs,
+  GLOBAL_STACKS,
+  initArgs,
+  missingSecretsMessage,
+  planArgs,
+  STACKS,
+  showArgs,
+  stateBackendExists,
+  tofuEnvironment,
+} from '@product/infra-shared/tofu-command';
+import { requireConfiguredIdentity } from '@product/product-brand-shared/identity-input';
+import { PRODUCT } from '@product/product-identity-shared/product-identity';
+import { releaseAbandonedLock } from './abandoned-lock';
+import {
+  dropLocalBackend,
+  hasUnmigratedLocalState,
+  migrateToBucket,
+  useLocalBackend,
+} from './bootstrap-backend';
+import { repairRenamedDatabaseState } from './renamed-database-state';
+import {
+  forgetRetiredProviderState,
+  snapshotLockedProviders,
+} from './retired-provider-state';
+import { applyRetirements, stackRetirementSources } from './retirement';
+import { backupState } from './state-backup';
+// @io-wall-ok clock timers filesystem process environment
+import { writeLine } from './stdout-line';
+import { conftest, fail, spawnTool, tofuInit } from './tofu-process';
+import { writeResolvedVarFiles } from './tofu-var-files';
+
+type Command = 'plan' | 'apply' | 'drift';
+
+const COMMANDS: readonly Command[] = ['plan', 'apply', 'drift'];
+
+const PKG_DIR = join(import.meta.dirname, '..');
+const { paths: PATHS, policyDir: POLICY_DIR } = tofuLayout(PKG_DIR);
+
+type Cli = {
+  readonly command: Command;
+  readonly stack: Stack;
+  readonly repositoryPolicy: boolean;
+};
+
+function flag(argv: readonly string[], name: string): string | null {
+  const at = argv.indexOf(name);
+  return at < 0 ? null : (argv[at + 1] ?? null);
+}
+
+function parseCli(argv: readonly string[]): Cli {
+  const command = COMMANDS.find((name) => name === argv[0]);
+  if (command === undefined) {
+    fail(
+      `usage: tofu.ts <${COMMANDS.join('|')}> --stack <${STACKS.join('|')}>`
+    );
+  }
+  const stack = STACKS.find((name) => name === flag(argv, '--stack'));
+  if (stack === undefined) fail(`--stack must be one of ${STACKS.join(', ')}`);
+  const repositoryPolicy = argv.includes('--repository-policy');
+  if (repositoryPolicy) validateRepositoryPolicy(command, stack);
+  return { command, stack, repositoryPolicy };
+}
+
+function targetFor(stack: Stack): Target {
+  if (GLOBAL_STACKS.includes(stack)) return { stack, env: null };
+  const env = (process.env['SECRETS_ENV'] ?? '').trim();
+  if (env.length === 0)
+    fail('SECRETS_ENV is required (run through secrets-run)');
+  envFile(env);
+  return { stack, env };
+}
+
+function toolEnvironment(target: Target, cli: Cli): Record<string, string> {
+  if (cli.repositoryPolicy) {
+    const result = repositoryPolicyEnvironment(process.env, PATHS);
+    if (result.missing.length > 0)
+      fail(missingSecretsMessage(target.stack, result.missing));
+    return result.env;
+  }
+  const { env, missing } = tofuEnvironment(process.env, PATHS, target);
+  if (missing.length > 0) fail(missingSecretsMessage(target.stack, missing));
+  return { ...env };
+}
+
+const PLAN_ATTEMPTS = 3;
+
+function planOptionsFor(cli: Cli) {
+  return {
+    lock: cli.command === 'apply',
+  } as const;
+}
+
+function planArgsFor(target: Target, cli: Cli): readonly string[] {
+  const lock = planOptionsFor(cli);
+  if (cli.repositoryPolicy) return repositoryPolicyPlanArgs(PATHS, lock);
+  return planArgs(PATHS, target, lock);
+}
+
+function printPlanOutput(output: string): void {
+  if (output.length === 0) return;
+  process.stdout.write(output.endsWith('\n') ? output : `${output}\n`);
+}
+
+function shouldRetryPlan(output: string, attempt: number): boolean {
+  return providerFailureIsTransient(output) && attempt < PLAN_ATTEMPTS;
+}
+
+async function planTarget(
+  target: Target,
+  env: Record<string, string>,
+  cli: Cli
+): Promise<number> {
+  if ((await tofuInit(initArgs(PATHS, target), env)) !== 0)
+    fail(`${target.stack}: tofu init failed`);
+  const args = planArgsFor(target, cli);
+  for (let attempt = 1; attempt <= PLAN_ATTEMPTS; attempt += 1) {
+    const result = spawnTool('tofu', args, {
+      env,
+      capture: true,
+    });
+    const output = redactInfraOutput(`${result.stdout}${result.stderr}`, {
+      ...process.env,
+      ...env,
+    });
+    printPlanOutput(output);
+    if (!planReadFailed(result.status)) return result.status;
+    if (!shouldRetryPlan(output, attempt)) break;
+    const waitMs = providerRetryWaitMs(output);
+    console.error(
+      `[infra] ${target.stack}: plan read failed, retrying (${String(attempt)}) after ${String(waitMs)}ms`
+    );
+    await Bun.sleep(waitMs);
+  }
+  fail(`${target.stack}: tofu plan failed`);
+}
+
+function checkPolicy(
+  target: Target,
+  env: Record<string, string>,
+  cli: Cli
+): PlanJson {
+  const shown = spawnTool('tofu', showArgs(PATHS, target), {
+    env,
+    capture: true,
+  });
+  if (shown.status !== 0)
+    fail(`${target.stack}: tofu show failed: ${shown.stderr}`);
+  const plan = parseShape(
+    isPlanJson,
+    JSON.parse(shown.stdout),
+    `${target.stack}: tofu show output`
+  );
+  const marked: PlanJson =
+    target.stack === 'restore-drill' ? { ...plan, restore_drill: true } : plan;
+  const verdict = evaluatePlanPolicy(marked, POLICY_DIR, conftest);
+  const denials = [
+    ...verdict.denials,
+    ...(cli.repositoryPolicy ? repositoryPolicyDenials(plan) : []),
+  ];
+  if (denials.length > 0) {
+    for (const denial of denials) console.error(`  ✗ ${denial}`);
+    fail(
+      `${target.stack}: plan refused by policy/stateful.rego — nothing was applied`
+    );
+  }
+  writeLine(`[infra] ${target.stack}: plan passed policy/stateful.rego`);
+  return plan;
+}
+
+const APPLY_ATTEMPTS = 3;
+const APPLY_RETRY_WAIT_MS = 30_000;
+
+async function retire(
+  cli: Cli,
+  target: Target,
+  env: Record<string, string>,
+  label: string
+): Promise<'done' | 'continue'> {
+  if (cli.repositoryPolicy) {
+    const denials = repositoryPolicyRetirementDenials(
+      movedSources(stackRetirementSources(PATHS, target))
+    );
+    if (denials.length > 0) fail(denials.join('\n'));
+  }
+  const retired = await applyRetirements({
+    paths: PATHS,
+    target,
+    env,
+    policyDir: POLICY_DIR,
+    apply: cli.command === 'apply',
+  });
+  if (retired === 'retired') return 'continue';
+  if (cli.command === 'drift') fail(`${label}: retirements are not applied`);
+  writeLine(`[infra] preview: ${label}: retirements apply first`);
+  return 'done';
+}
+
+function labelOf(target: Target): string {
+  return `${target.stack}/${target.env ?? 'global'}`;
+}
+
+async function applyPlanned(
+  cli: Cli,
+  target: Target,
+  env: Record<string, string>,
+  firstRun: boolean
+): Promise<'done' | 'retry'> {
+  const { command } = cli;
+  const label = labelOf(target);
+  if (command === 'drift')
+    fail(
+      `${label}: live infrastructure drifted from product/infrastructure/infra-shared/tofu`
+    );
+  if (command === 'plan') return 'done';
+
+  if (!firstRun) await backupState({ target, env });
+  const result = spawnTool('tofu', applyArgs(PATHS, target), { env });
+  const applied = result.status === 0;
+  if (firstRun) await migrateToBucket(PATHS, target, env);
+  if (applied) {
+    writeLine(`[infra] ${label}: applied`);
+    return 'done';
+  }
+  if (
+    !firstRun &&
+    providerFailureIsTransient(`${result.stdout}${result.stderr}`)
+  )
+    return 'retry';
+  fail(`${label}: tofu apply failed`);
+}
+
+async function runOnce(
+  cli: Cli,
+  target: Target,
+  firstRun: boolean,
+  locked: ReadonlySet<string>
+): Promise<'done' | 'retry'> {
+  const env = toolEnvironment(target, cli);
+  const label = labelOf(target);
+  if (planOptionsFor(cli).lock && !firstRun)
+    await releaseAbandonedLock({ paths: PATHS, target, env, now: new Date() });
+  await repairRenamedDatabaseState({
+    paths: PATHS,
+    target,
+    env,
+    apply: cli.command === 'apply' && !firstRun,
+  });
+  const forgotten = await forgetRetiredProviderState({
+    paths: PATHS,
+    target,
+    env,
+    apply: cli.command === 'apply',
+    local: firstRun,
+    locked,
+  });
+  if (!forgotten) {
+    const message = `${label}: state of retired providers must be forgotten by apply`;
+    if (cli.command === 'drift') fail(message);
+    writeLine(`[infra] preview: ${message}`);
+    return 'done';
+  }
+  if ((await retire(cli, target, env, label)) === 'done') return 'done';
+  const status = await planTarget(target, env, cli);
+  checkPolicy(target, env, cli);
+  if (status === 0) {
+    writeLine(`[infra] ${label}: no changes`);
+    return 'done';
+  }
+  return applyPlanned(cli, target, env, firstRun);
+}
+
+async function run(cli: Cli, target: Target, firstRun: boolean): Promise<void> {
+  const locked = snapshotLockedProviders(PATHS, target);
+  for (let attempt = 1; attempt <= APPLY_ATTEMPTS; attempt += 1) {
+    if ((await runOnce(cli, target, firstRun, locked)) === 'done') return;
+    if (attempt < APPLY_ATTEMPTS) {
+      console.error(
+        `[infra] ${target.stack}: apply hit a transient provider error, planning again (${String(attempt)})`
+      );
+      await Bun.sleep(APPLY_RETRY_WAIT_MS);
+    }
+  }
+  fail(
+    `${target.stack}: tofu apply failed after ${String(APPLY_ATTEMPTS)} attempts`
+  );
+}
+
+function isFirstRun(stack: Stack): boolean {
+  return (
+    stack === 'bootstrap' &&
+    (hasUnmigratedLocalState(PATHS) || !stateBackendExists(process.env))
+  );
+}
+
+async function main(): Promise<void> {
+  const cli = parseCli(process.argv.slice(2));
+  const { command, stack } = cli;
+  if (command === 'apply')
+    requireConfiguredIdentity(process.env['PRODUCT_IDENTITY_JSON'], PRODUCT);
+  const target = targetFor(stack);
+  mkdirSync(join(PATHS.cacheDir, 'plugins'), { recursive: true });
+  writeResolvedVarFiles(PATHS);
+  const firstRun = isFirstRun(stack);
+  if (cli.repositoryPolicy && firstRun)
+    fail(
+      'Scoped bootstrap operations require the existing encrypted remote state'
+    );
+  if (!firstRun) return run(cli, target, false);
+
+  writeLine(
+    '[infra] bootstrap: first run (or resuming one) — using the local backend'
+  );
+  useLocalBackend(PATHS);
+  process.on('exit', () => dropLocalBackend(PATHS));
+  await run(cli, target, command === 'apply');
+}
+
+await main();

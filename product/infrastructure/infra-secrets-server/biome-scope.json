@@ -1,0 +1,21 @@
+{
+  "plugin:./libs/tools-harness-ts/biome-plugins/no-di-container.grit": [
+    "!**/product/infrastructure/infra-secrets-server/src/**"
+  ],
+  "plugin:./libs/tools-harness-ts/biome-plugins/no-bare-fs.grit": [
+    "!**/product/infrastructure/infra-secrets-server/src/**"
+  ],
+  "plugin:./libs/tools-harness-ts/biome-plugins/no-wall-io-defaults.grit": [
+    "!**/product/infrastructure/infra-secrets-server/src/**"
+  ],
+  "plugin:./libs/tools-harness-ts/biome-plugins/import-shared-no-wall-io.grit": [
+    "!**/product/infrastructure/infra-secrets-server/scripts/**",
+    "!**/product/infrastructure/infra-secrets-server/src/**",
+    "!**/product/infrastructure/infra-secrets-server/tests/**"
+  ],
+  "plugin:./libs/tools-harness-ts/biome-plugins/import-billing-vendor.grit": [
+    "!**/product/infrastructure/infra-secrets-server/scripts/**",
+    "!**/product/infrastructure/infra-secrets-server/src/**",
+    "!**/product/infrastructure/infra-secrets-server/tests/**"
+  ]
+}

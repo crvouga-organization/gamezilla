@@ -1,0 +1,4 @@
+{
+  "summary": "Workspace teardown killed unrelated listeners in a hashed port block.",
+  "regressionTest": "platform/build/workspace-cli-harness/scripts/workspace-run.test.ts"
+}

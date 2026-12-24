@@ -1,0 +1,6 @@
+{
+  "plugin:./libs/tools-harness-ts/biome-plugins/import-no-ui-framework.grit": [
+    "**/platform/system/http-client-shared/src/origin-availability.ts",
+    "**/platform/system/http-client-shared/src/types.ts"
+  ]
+}

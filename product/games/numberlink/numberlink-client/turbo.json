@@ -1,0 +1,20 @@
+{
+  "$schema": "https://v2-11-3.turborepo.dev/schema.json",
+  "extends": ["//"],
+  "tasks": {
+    "src": {
+      "dependsOn": [
+        "@product/game-menu-client#src",
+        "@product/game-puzzle-client#src",
+        "@product/how-to-play-client#src",
+        "@product/numberlink-shared#src",
+        "@platform/assert-shared#src",
+        "@platform/async-client#src",
+        "@product/game-board-ui-client#src",
+        "@platform/lingui-solid-client#src",
+        "@platform/ui-semantic-client#src",
+        "@platform/uuid-client#src"
+      ]
+    }
+  }
+}

@@ -1,0 +1,4 @@
+{
+  "summary": "Reading game-session-board-square-a1 and game-session-board-square-h8 concurrently raised Invalid state: an evaluate() is already pending in the deployed journey's Bun WebView driver.",
+  "regressionTest": "product/app-shell/app-shell-harness/tests/game-session-journey-board-orientation.test.ts"
+}

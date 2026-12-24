@@ -1,0 +1,525 @@
+import { FixedStepSimulation } from '@product/game-simulation-shared/simulation-engine';
+import { SimulationFailure } from '@product/game-simulation-shared/simulation-failure';
+import { present } from '@platform/assert-shared/present';
+import { assert } from '@platform/assert-shared/singleton';
+import type { Message } from '@platform/message-shared/message';
+import type {
+  LiveRoomPorts,
+  LiveRoomRuntime,
+} from '@platform/room-shared/runtime';
+import {
+  ROOM_ERROR_TYPE,
+  type RoomActor,
+  type RoomCommand,
+  type RoomError,
+  type RoomState,
+} from '@platform/room-shared/types';
+import type { GameSide } from '@platform/turn-game-shared/game-rules';
+import type { SimulationExecution } from '@platform/turn-game-shared/simulation-execution';
+import { SimulationAuthority } from './simulation-authority';
+import { rebaseSimulationCommand } from './simulation-command-state';
+import {
+  LatestFramePersistence,
+  type SimulationFrame,
+} from './simulation-frame-persistence';
+import {
+  RecoverSimulation,
+  recoverSimulation,
+  type SimulationRecovery,
+} from './simulation-recovery';
+import { publishRecoverableSimulation } from './simulation-recovery-publish';
+import {
+  continuesWhenAbsent,
+  SimulationRetirement,
+} from './simulation-retirement';
+import {
+  abandonedExecution,
+  authoritySpec,
+  beginningSimulationExecution,
+  checkpointExecution,
+  decodeCheckpoint,
+  missingSimulationSides,
+  simulationWithBots,
+} from './simulation-session-launch';
+import { SIMULATION_DISCONNECT_MS } from './simulation-session-state';
+import type {
+  SelectedSimulation,
+  SimulationSessionBinding,
+  SimulationSessionView,
+} from './simulation-session-view';
+
+export class SessionSimulation
+  implements LiveRoomRuntime<RoomState, Message, string>
+{
+  private view: SimulationSessionView | null = null;
+  private recovery: SimulationRecovery | null = null;
+  private engine: FixedStepSimulation<unknown, unknown> | null = null;
+  private authority: SimulationAuthority<unknown, unknown> | null = null;
+  private retirement: SimulationRetirement | null = null;
+  private execution: SimulationExecution | null = null;
+  private actors: readonly RoomActor[] = [];
+  private pendingEpoch: string | null = null;
+  private savedKey = '';
+  private saving = false;
+  private readonly frames: LatestFramePersistence;
+  private selected: SelectedSimulation | null = null;
+  private saveSequence = 0;
+  private disposed = false;
+
+  constructor(
+    private readonly ports: Omit<LiveRoomPorts<Message>, 'saveLiveState'>,
+    private readonly binding: SimulationSessionBinding
+  ) {
+    assert.defined(ports, 'SessionSimulation requires live room ports');
+    assert.defined(binding, 'SessionSimulation requires a session binding');
+    this.frames = new LatestFramePersistence(
+      (frame) => this.persistFrame(frame),
+      binding.serialPersistence ? 1 : 2
+    );
+  }
+
+  private select(state: RoomState): SimulationSessionView | null {
+    assert.defined(state, 'SessionSimulation.select requires room state');
+    if (this.selected?.state !== state)
+      this.selected = { state, view: this.binding.select(state) };
+    return this.selected.view;
+  }
+
+  recoverCommand(state: RoomState, payload: Message): Message | null {
+    const view = this.select(state);
+    const saved = recoverSimulation(view, payload);
+    return view === null || saved === null
+      ? null
+      : this.binding.checkpoint(view, saved.position, {
+          execution: saved.execution,
+          previousEpoch: saved.previousEpoch,
+        });
+  }
+
+  stateChanged(state: RoomState): void {
+    assert.defined(state, 'SessionSimulation.stateChanged requires room state');
+    if (this.disposed) return;
+    const view = this.select(state);
+    if (view === null || !view.active) {
+      this.stop();
+      this.view = view;
+      return;
+    }
+    const previous = this.view;
+    if (previous?.id !== view.id) this.stop();
+    this.view = view;
+    if (this.authority !== null) {
+      this.rebase(this.authority, previous, view);
+      return;
+    }
+    if (this.pendingEpoch !== null) {
+      this.resumePending(view, this.pendingEpoch);
+      return;
+    }
+    this.begin(view);
+  }
+
+  private rebase(
+    authority: SimulationAuthority<unknown, unknown>,
+    previous: SimulationSessionView | null,
+    view: SimulationSessionView
+  ): void {
+    try {
+      if (
+        previous !== null &&
+        this.engine !== null &&
+        rebaseSimulationCommand(this.engine, previous, view)
+      )
+        authority.publish();
+    } catch (error) {
+      this.fail(error);
+      return;
+    }
+    this.presenceChanged(this.actors);
+  }
+
+  private resumePending(
+    view: SimulationSessionView,
+    pendingEpoch: string
+  ): void {
+    if (view.execution?.epoch === pendingEpoch)
+      this.launch(view, view.execution);
+  }
+
+  private begin(view: SimulationSessionView): void {
+    const execution = this.beginningExecution(view);
+    this.pendingEpoch = execution.epoch;
+    const command = this.binding.checkpoint(view, view.position, {
+      execution,
+      previousEpoch: view.execution?.epoch ?? null,
+    });
+    this.ports
+      .commitCommand(`${execution.epoch}:begin`, command)
+      .catch((error: unknown) => this.fail(error, view.id));
+  }
+
+  private beginningExecution(view: SimulationSessionView): SimulationExecution {
+    const missing = missingSimulationSides(view, this.actors);
+    return beginningSimulationExecution(
+      view,
+      missing,
+      this.deadline(view, missing, view.execution?.expiresAt ?? null)
+    );
+  }
+
+  private launch(
+    view: SimulationSessionView,
+    execution: SimulationExecution
+  ): void {
+    assert.nonEmptyString(view.id, 'launch requires game id');
+    assert.nonEmptyString(execution.epoch, 'launch requires epoch');
+    const definition = view.simulation;
+    const decoded = decodeCheckpoint(view);
+    const initial = definition.resetInputs?.(decoded) ?? decoded;
+    const retirement = continuesWhenAbsent(definition)
+      ? new SimulationRetirement(definition)
+      : null;
+    const withBots = simulationWithBots(view);
+    const step = retirement === null ? withBots : retirement.wrap(withBots);
+    retirement?.absent(execution.missing, execution.tick);
+    this.retirement = retirement;
+    const engine = new FixedStepSimulation(initial, step, {
+      ...definition.timing,
+      seed: view.id,
+    });
+    engine.restore({
+      state: initial,
+      tick: execution.tick,
+      acknowledged: execution.acknowledged,
+    });
+    this.engine = engine;
+    this.execution = execution;
+    this.pendingEpoch = null;
+    this.savedKey = this.key();
+    this.authority = this.createAuthority(view, engine);
+    this.authority.setPaused(execution.phase === 'paused');
+    this.presenceChanged(this.actors);
+    this.authority.publish();
+  }
+
+  private createAuthority(
+    view: SimulationSessionView,
+    engine: FixedStepSimulation<unknown, unknown>
+  ): SimulationAuthority<unknown, unknown> {
+    return new SimulationAuthority(
+      engine,
+      authoritySpec(view, this.inputEpoch()),
+      {
+        clock: this.ports.clock,
+        timers: this.ports.timers,
+        enqueue: this.ports.enqueue,
+        snapshotRate: view.simulation.timing.snapshotRate,
+        publish: (message, audience) => this.publish(message, audience),
+        relay: (message) => {
+          if (!this.disposed) this.ports.broadcast(message);
+        },
+        measure: this.binding.measure,
+        inputProcessed: this.binding.inputProcessed,
+        onError: (error) => this.fail(error),
+      }
+    );
+  }
+
+  receiveSignal(command: RoomCommand, identity: string): RoomError | null {
+    if (this.authority === null)
+      return {
+        type: ROOM_ERROR_TYPE.conflict,
+        reason: 'the game is getting ready; try again shortly',
+      };
+    return this.authority.receive(command, identity);
+  }
+
+  resetInputs(publish = true): void {
+    assert.boolean(publish, 'resetInputs publish must be boolean');
+    if (
+      this.engine === null ||
+      this.execution === null ||
+      this.authority === null ||
+      this.view === null
+    )
+      return;
+    this.execution = {
+      ...this.execution,
+      inputGeneration: this.execution.inputGeneration + 1,
+    };
+    const snapshot = this.engine.snapshot();
+    this.engine.restore({
+      ...snapshot,
+      state:
+        this.view.simulation.resetInputs?.(snapshot.state) ?? snapshot.state,
+    });
+    this.authority.resetInputEpoch(this.inputEpoch());
+    if (publish) this.authority.publish();
+  }
+
+  projectState(state: RoomState): RoomState {
+    if (
+      this.binding.project === undefined ||
+      this.engine === null ||
+      this.execution === null ||
+      this.view === null
+    )
+      return state;
+    const snapshot = this.engine.snapshot();
+    const phase = this.phase();
+    return this.binding.project(
+      state,
+      this.view.simulation.codec.encode(snapshot.state),
+      {
+        ...this.execution,
+        tick: snapshot.tick,
+        acknowledged: snapshot.acknowledged,
+        phase,
+        started: this.execution.started || phase === 'running',
+      }
+    );
+  }
+
+  presenceChanged(actors: readonly RoomActor[]): void {
+    assert.array(actors, 'presenceChanged requires actor list');
+    this.actors = actors;
+    const view = this.view;
+    if (
+      view === null ||
+      this.authority === null ||
+      this.execution === null ||
+      this.engine === null
+    )
+      return;
+    const missing = missingSimulationSides(view, this.actors);
+    if (missing.join(',') === this.execution.missing.join(',')) return;
+    if (this.retirement !== null) {
+      this.continueWithout(view, missing);
+      return;
+    }
+    this.execution = {
+      ...this.execution,
+      missing,
+      phase: missing.length === 0 ? 'running' : 'paused',
+      expiresAt: this.deadline(view, missing, null),
+    };
+    this.resetInputs(false);
+    this.authority.setPaused(missing.length !== 0);
+    this.authority.publish();
+  }
+
+  private continueWithout(
+    view: SimulationSessionView,
+    missing: readonly GameSide[]
+  ): void {
+    const engine = present(this.engine, 'this.engine');
+    for (const side of missing)
+      if (!present(this.execution, 'this.execution').missing.includes(side))
+        engine.discardInputs(side);
+    present(this.retirement, 'this.retirement').absent(
+      missing,
+      engine.committedTick()
+    );
+    this.execution = {
+      ...present(this.execution, 'this.execution'),
+      missing: [...missing],
+      expiresAt: this.deadline(view, missing, null),
+    };
+    present(this.authority, 'this.authority').publish();
+  }
+
+  private deadline(
+    view: SimulationSessionView,
+    missing: readonly GameSide[],
+    previous: number | null
+  ): number | null {
+    const waits = continuesWhenAbsent(view.simulation)
+      ? missing.length > 0 &&
+        [...view.controllers.keys()].every((side) => missing.includes(side))
+      : missing.length > 0;
+    if (!waits) return null;
+    return (
+      previous ?? Math.floor(this.ports.clock.now()) + SIMULATION_DISCONNECT_MS
+    );
+  }
+
+  private phase(): SimulationExecution['phase'] {
+    if (this.execution?.missing.length !== 0 && this.retirement === null)
+      return 'paused';
+    const state = present(this.engine, 'this.engine').current();
+    return (
+      present(this.view, 'this.view').simulation.phase?.(state) ??
+      (present(this.view, 'this.view').simulation.result(state) === null
+        ? 'running'
+        : 'completed')
+    );
+  }
+
+  private key(phase = this.phase()): string {
+    if (this.engine === null || this.execution === null || this.view === null)
+      return '';
+    return `${this.view.simulation.checkpointKey?.(this.engine.current()) ?? ''}:${phase}:${this.execution.inputGeneration}:${this.execution.missing.join(',')}:${this.execution.expiresAt}`;
+  }
+
+  private inputEpoch(): string {
+    return `${present(this.execution, 'this.execution').epoch}:${present(this.execution, 'this.execution').inputGeneration}`;
+  }
+
+  private publish(
+    message: SimulationFrame['message'],
+    audience?: readonly string[]
+  ): void {
+    if (
+      this.disposed ||
+      this.view === null ||
+      this.execution === null ||
+      this.engine === null
+    )
+      return;
+    if (this.saving) return;
+    const phase = this.phase();
+    const key = this.key(phase);
+    const frame = {
+      phase,
+      view: this.view,
+      execution: this.execution,
+      message,
+      audience,
+    };
+    if (key === this.savedKey) this.frames.offer(frame);
+    else this.saveCheckpoint(frame, key);
+  }
+
+  private persistFrame(frame: SimulationFrame): Promise<void> {
+    if (
+      this.disposed ||
+      this.saving ||
+      this.view?.id !== frame.view.id ||
+      this.execution?.epoch !== frame.execution.epoch
+    )
+      return Promise.resolve();
+    return publishRecoverableSimulation({
+      frame,
+      persist: this.binding.persist,
+      publish: (recovery, checkpoint) =>
+        this.publishRecovered(frame, recovery, checkpoint),
+      onError: (error) => {
+        if (
+          this.execution?.epoch === frame.execution.epoch &&
+          !this.frames.superseded(frame)
+        )
+          this.fail(error, frame.view.id);
+      },
+    });
+  }
+
+  private publishRecovered(
+    frame: SimulationFrame,
+    recovery: SimulationRecovery,
+    checkpoint: Message<SimulationRecovery>
+  ): void {
+    assert.defined(frame, 'publishRecovered requires frame');
+    assert.defined(recovery, 'publishRecovered requires recovery');
+    if (
+      this.disposed ||
+      this.view?.id !== frame.view.id ||
+      this.execution?.epoch !== frame.execution.epoch
+    )
+      return;
+    if (
+      (frame.view !== this.view &&
+        recoverSimulation(this.view, checkpoint) === null) ||
+      !this.frames.accept(frame)
+    )
+      return;
+    this.recovery = recovery;
+    this.ports.broadcast(frame.message, frame.audience);
+  }
+
+  private saveCheckpoint(frame: SimulationFrame, key: string): void {
+    const {
+      view,
+      execution: current,
+      phase,
+      message: { payload: snapshot },
+    } = frame;
+    const execution = checkpointExecution(
+      current,
+      phase,
+      snapshot.tick,
+      snapshot.acknowledged
+    );
+    this.execution = execution;
+    const command = this.binding.checkpoint(view, snapshot.state, {
+      execution,
+      previousEpoch: execution.epoch,
+    });
+    this.saving = true;
+    const id = `${execution.epoch}:checkpoint:${++this.saveSequence}`;
+    this.ports.commitCommand(id, command).then(
+      () => {
+        this.saving = false;
+        this.savedKey = key;
+        if (
+          this.view?.id === view.id &&
+          this.view.execution?.epoch === execution.epoch
+        ) {
+          this.authority?.publish();
+        }
+      },
+      (error: unknown) => this.fail(error, view.id)
+    );
+  }
+
+  dispose(): void {
+    assert.defined(this.frames, 'dispose requires frame persistence');
+    this.disposed = true;
+    this.stop();
+  }
+
+  private stop(): void {
+    assert.defined(this.frames, 'stop requires frame persistence');
+    this.authority?.dispose();
+    this.authority = null;
+    this.retirement = null;
+    this.engine = null;
+    this.recovery = null;
+    this.execution = null;
+    this.pendingEpoch = null;
+    this.savedKey = '';
+    this.saving = false;
+    this.frames.clear();
+  }
+
+  private fail(error: unknown, gameId = this.view?.id): void {
+    if (
+      this.disposed ||
+      this.view === null ||
+      this.view.id !== gameId ||
+      !this.view.active
+    )
+      return;
+    const view = this.view;
+    const recovered =
+      this.recovery === null
+        ? null
+        : recoverSimulation(view, RecoverSimulation(this.recovery));
+    const execution = recovered?.execution ?? view.execution;
+    const position = recovered?.position ?? view.position;
+    this.stop();
+    this.ports.onError(
+      error instanceof SimulationFailure
+        ? error.withSession({ position: view.position, bots: view.bots })
+        : error
+    );
+    if (execution === undefined) return;
+    const abandoned = abandonedExecution(execution);
+    const command = this.binding.checkpoint(view, position, {
+      execution: abandoned,
+      previousEpoch: execution.epoch,
+    });
+    this.ports
+      .commitCommand(`${execution.epoch}:failed`, command)
+      .catch((failure: unknown) => this.ports.onError(failure));
+  }
+}

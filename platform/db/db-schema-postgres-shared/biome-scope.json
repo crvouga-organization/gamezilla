@@ -1,0 +1,8 @@
+{
+  "plugin:./libs/tools-harness-ts/biome-plugins/no-raw-create-table.grit": [
+    "!**/platform/db/db-schema-postgres-shared/src/emit.ts"
+  ],
+  "plugin:./libs/tools-harness-ts/biome-plugins/import-no-ui-framework.grit": [
+    "**/platform/db/db-schema-postgres-shared/src/**/*.{ts,tsx}"
+  ]
+}

@@ -1,0 +1,51 @@
+import { expect, test } from 'bun:test';
+import { ChangeGameSession } from '@product/game-session-shared/game-session-commands';
+import { GameSessionsAttr } from '@product/game-session-shared/game-session-state';
+import { GamesRoomAttr } from '@product/spaces-shared/games';
+import { SpaceMembersRoomAttr } from '@product/spaces-shared/space-members-messages';
+import { createSpaceModule } from '@product/spaces-shared/space-module';
+import { assertRoomModuleName } from '@platform/room-shared/types';
+import { forEveryGame } from '../game-suite';
+
+forEveryGame(import.meta.path, (game) => {
+  test('one person opens setup with a bot in each opposing seat', () => {
+    const room = createSpaceModule(
+      assertRoomModuleName('bot-setup'),
+      [game.shared],
+      {
+        now: () => 0,
+        random: () => 0,
+        authority: true,
+      }
+    );
+    const state = {
+      ...room.initial(),
+      ...GamesRoomAttr.selected(game.shared.id),
+      ...SpaceMembersRoomAttr.seats({ alice: { joinedAt: '2026-10-23' } }),
+    };
+    const result = room.decide(
+      state,
+      {
+        id: 'new-bot-game',
+        ts: 0,
+        payload: ChangeGameSession({
+          operation: 'create',
+          mode: 'vs-bot',
+          gameId: null,
+          revision: 0,
+        }),
+      },
+      'alice'
+    );
+    if (!result.ok) throw new Error(JSON.stringify(result.error));
+    const session = GameSessionsAttr.from(
+      result.events.reduce((s, e) => room.reduce(s, e), state)
+    ).current;
+    expect(session?.mode).toBe('vs-bot');
+    expect(session?.status).toBe('configuring');
+    expect(session?.white.person).toBe('alice');
+    expect(session?.sides.slice(1).map((side) => session[side].kind)).toEqual(
+      session?.sides.slice(1).map(() => 'bot')
+    );
+  });
+});

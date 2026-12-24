@@ -1,0 +1,4 @@
+{
+  "summary": "Retrying a solved puzzle, or solving one after failing it, could lengthen or shorten the puzzle streak: every attempt counted instead of each puzzle once.",
+  "regressionTest": "product/play/game-puzzle-shared/tests/streak-counts-each-puzzle-once.test.ts"
+}

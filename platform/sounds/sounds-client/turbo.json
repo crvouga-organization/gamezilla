@@ -1,0 +1,15 @@
+{
+  "$schema": "https://v2-11-3.turborepo.dev/schema.json",
+  "extends": ["//"],
+  "tasks": {
+    "src": {
+      "dependsOn": [
+        "@platform/keyword-shared#src",
+        "@platform/kv-client#src",
+        "@platform/kv-shared#src",
+        "@platform/solid-context-client#src",
+        "@platform/sounds-shared#src"
+      ]
+    }
+  }
+}

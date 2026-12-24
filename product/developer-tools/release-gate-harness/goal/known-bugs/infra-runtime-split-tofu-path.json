@@ -1,0 +1,4 @@
+{
+  "summary": "After infrastructure was split by runtime, the deploy wrapper still resolved the fleet stack and stateful policy below product/infrastructure/infra-server. OpenTofu therefore failed before init because product/infrastructure/infra-server/tofu/stacks/fleet did not exist. Resolve shared declarations from product/infrastructure/infra-shared while keeping execution caches in product/infrastructure/infra-server.",
+  "regressionTest": "product/infrastructure/infra-server/tests/tofu-layout.test.ts"
+}

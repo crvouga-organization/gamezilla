@@ -1,4 +1,0 @@
-{
-  "summary": "Browser room recovery scenarios were refused because their shared connection actions only supported virtual partitions. Reuse the existing app network kill switch on browser devices, leaving virtual network faults intact.",
-  "regressionTest": "specs/play/game-sessions.feature"
-}

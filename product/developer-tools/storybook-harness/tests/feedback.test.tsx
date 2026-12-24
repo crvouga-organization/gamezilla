@@ -1,0 +1,532 @@
+import { describe, expect, mock, test } from 'bun:test';
+import {
+  DismissibleBanner,
+  DismissibleBannerPortalProvider,
+  EdgeBanner,
+} from '@platform/ui-client/dismissible-top-banner';
+import { EmptyState } from '@platform/ui-client/empty-state';
+import { ErrorState } from '@platform/ui-client/error-state';
+import { LoadingState } from '@platform/ui-client/loading-state';
+import { MutationError } from '@platform/ui-client/mutation-modal-parts';
+import { Spinner } from '@platform/ui-client/spinner';
+import {
+  SPIN_DURATION_MS,
+  SpinnerProvider,
+} from '@platform/ui-client/spinner-context';
+import { StateBlock } from '@platform/ui-client/state-block';
+import { SuccessState } from '@platform/ui-client/success-state';
+import { Tooltip } from '@platform/ui-client/tooltip';
+import {
+  ACTIVITY_PETALS,
+  ACTIVITY_REVOLUTION_MS,
+} from '@platform/ui-shared/activity-indicator';
+import { fireEvent, screen, within } from '@solidjs/testing-library';
+import userEvent from '@testing-library/user-event';
+import { createSignal, Show } from 'solid-js';
+import { cssOf, mustQuery, renderUi } from './render';
+
+function wrappingErrorMessage(): string {
+  return 'The write did not land because the room locked the row and the detail keeps wrapping. '.repeat(
+    12
+  );
+}
+
+function mustParent(el: Element): HTMLElement {
+  const parent = el.parentElement;
+  if (parent === null) throw new Error('detached element');
+  return parent;
+}
+
+describe('Spinner', () => {
+  test('renders role=status with a live label and a complete ring of ticks', () => {
+    renderUi(() => <Spinner size="sm" />);
+    const el = screen.getByRole('status', { name: 'Loading…' });
+    expect(el).toHaveAttribute('aria-live', 'polite');
+    expect(el).toHaveAttribute('aria-label', 'Loading…');
+    expect(el).toHaveAttribute('data-size', 'sm');
+    expect(el.classList.contains('size-4')).toBe(true);
+    const petals = [...el.querySelectorAll('rect')];
+    expect(petals).toHaveLength(ACTIVITY_PETALS);
+    const opacities = petals.map((petal) =>
+      Number(petal.getAttribute('opacity'))
+    );
+    expect(opacities[0]).toBe(1);
+    expect(opacities).toEqual([...opacities].sort((a, b) => b - a));
+  });
+
+  test('defaults to md in the brand tone, and labels itself', () => {
+    renderUi(() => <Spinner label="Loading puzzles" />);
+    const el = screen.getByRole('status', { name: 'Loading puzzles' });
+    expect(el.classList.contains('size-6')).toBe(true);
+    expect(el.classList.contains('text-tint')).toBe(true);
+  });
+
+  test('a decorative spinner is hidden from assistive tech', () => {
+    const { container } = renderUi(() => (
+      <Spinner decorative color="current" size="lg" />
+    ));
+    expect(within(container).queryByRole('status')).toBeNull();
+    const el = mustQuery('[data-component="Spinner"]');
+    expect(el).toHaveAttribute('aria-hidden', 'true');
+    expect(el.classList.contains('size-10')).toBe(true);
+  });
+
+  test('a standalone spinner is revealed after the delay; one inside a control is not', () => {
+    const { container } = renderUi(() => (
+      <>
+        <Spinner dataSet={{ testid: 'alone' }} />
+        <Spinner decorative dataSet={{ testid: 'inside' }} />
+      </>
+    ));
+    expect(
+      within(container).getByTestId('alone').classList.contains('loadingReveal')
+    ).toBe(true);
+    expect(
+      within(container)
+        .getByTestId('inside')
+        .classList.contains('loadingReveal')
+    ).toBe(false);
+  });
+});
+
+function readSibling(path: string): Promise<string> {
+  return Bun.file(new URL(path, import.meta.url)).text();
+}
+
+describe('Spinner ring and provider', () => {
+  test('the ring steps once per petal each revolution', async () => {
+    const css = await Bun.file(
+      new URL(
+        '../../../../platform/ui/ui-client/src/spinner/spinner.module.css',
+        import.meta.url
+      )
+    ).text();
+    expect(css).toContain(
+      `${ACTIVITY_REVOLUTION_MS}ms steps(${ACTIVITY_PETALS}, end)`
+    );
+  });
+
+  test('shares rotation phase through SpinnerProvider via animation-delay', () => {
+    const { clock } = renderUi(() => {
+      const [n, setN] = createSignal(0);
+      return (
+        <SpinnerProvider>
+          <button type="button" onClick={() => setN(n() + 1)}>
+            add
+          </button>
+          <Show when={n() > 0}>
+            <Spinner />
+          </Show>
+        </SpinnerProvider>
+      );
+    });
+    clock.advance(300);
+    fireEvent.click(screen.getByText('add'));
+    const svg = screen
+      .getByRole('status', { name: 'Loading…' })
+      .querySelector('svg');
+    if (svg === null) throw new Error('spinner has no svg');
+    expect(svg.getAttribute('data-activity-motion')).toBe('');
+    expect(cssOf(svg)).toContain(
+      `animation-delay:-${300 % SPIN_DURATION_MS}ms`
+    );
+  });
+});
+
+describe('Visible activity marks', () => {
+  // regression: frozen-visible-spinner
+  test('a dial on screen steps before the first tap', () => {
+    renderUi(() => (
+      <SpinnerProvider quietActivity={() => true}>
+        <Spinner
+          dialOnly
+          label="Waiting for the space to sync…"
+          dataSet={{ testid: 'bar' }}
+        />
+      </SpinnerProvider>
+    ));
+    const svg = screen.getByTestId('bar').querySelector('svg');
+    if (svg === null) throw new Error('quiet dial has no svg');
+    expect(svg.getAttribute('data-activity-motion')).toBe('');
+    const classes = svg.getAttribute('class')?.split(/\s+/) ?? [];
+    expect(classes).toContain('size-full');
+    expect(classes.length).toBeGreaterThan(1);
+    expect(screen.getByTestId('bar').textContent).not.toContain(
+      'Waiting for the space to sync'
+    );
+  });
+
+  test('stylesheets do not stop a visible activity mark', async () => {
+    const [spinner, harness, browser, thinking] = await Promise.all(
+      [
+        '../../../../platform/ui/ui-client/src/spinner/spinner.module.css',
+        '../../../app-shell/ui-shell-client/src/harness-opening.css',
+        '../../../app-shell/ui-shell-client/src/browser-opening.css',
+        '../../../play/game-ui-client/src/game-ui.module.css',
+      ].map(readSibling)
+    );
+    for (const css of [spinner, harness, browser, thinking]) {
+      expect(css).not.toContain('animation: none');
+    }
+    const motion = await readSibling('../../../../platform/ui/ui-client/src/motion.css');
+    expect(motion).not.toMatch(
+      /pullRefreshSpinning[\s\S]{0,120}animation:\s*none/
+    );
+    const skin = await readSibling('../../../../platform/ui/ui-client/skin.css');
+    expect(skin).toContain(':not([data-activity-motion])');
+    expect(skin).not.toContain('[data-reduced-motion="true"] *');
+  });
+});
+
+describe('State blocks', () => {
+  test('StateBlock fill vs compact layout', () => {
+    renderUi(() => (
+      <>
+        <StateBlock variant="fill" dataSet={{ testid: 'fill' }}>
+          <span>a</span>
+        </StateBlock>
+        <StateBlock variant="compact" dataSet={{ testid: 'compact' }}>
+          <span>b</span>
+        </StateBlock>
+      </>
+    ));
+    const fill = mustQuery('[data-testid="fill"]');
+    const compact = mustQuery('[data-testid="compact"]');
+    expect(fill).toHaveClass('flex-1');
+    expect(fill).toHaveAttribute('data-variant', 'fill');
+    expect(compact).not.toHaveClass('flex-1');
+    expect(compact).toHaveAttribute('data-variant', 'compact');
+  });
+
+  test('a fill StateBlock in a short parent scrolls, so its action is never cut off', () => {
+    renderUi(() => (
+      <StateBlock variant="fill" dataSet={{ testid: 'fill' }}>
+        <span>a</span>
+      </StateBlock>
+    ));
+    const fill = mustQuery('[data-testid="fill"]');
+    expect(fill).toHaveClass('overflow-y-auto');
+    expect(fill).toHaveClass('min-h-0');
+    expect(fill).not.toHaveClass('min-h-min');
+    expect(fill.firstElementChild).toHaveClass('my-auto');
+  });
+
+  test('a whole-screen LoadingState shows the large spinner, an inline one the default', () => {
+    renderUi(() => (
+      <div data-settles="together">
+        <LoadingState />
+        <LoadingState variant="compact" />
+        <LoadingState variant="compact" size="sm" />
+      </div>
+    ));
+    const sizes = [
+      ...document.querySelectorAll('[data-component="Spinner"]'),
+    ].map((el) => el.getAttribute('data-size'));
+    expect(sizes).toEqual(['lg', 'md', 'sm']);
+  });
+});
+
+describe('State blocks: loading and empty', () => {
+  test('content replacements show progress from the first frame', async () => {
+    const motion = await readSibling('../../../../platform/ui/ui-client/src/motion.css');
+    renderUi(() => <LoadingState />);
+    const content = screen.getByRole('status').closest('.loadingContent');
+    expect(content).not.toBeNull();
+    expect(content?.closest('.loadingReveal')).toBeNull();
+    expect(motion).toMatch(
+      /\.loadingContent \.loadingReveal\s*\{\s*animation: none/
+    );
+  });
+
+  test('LoadingState renders spinner + caption', () => {
+    renderUi(() => <LoadingState caption="Waiting for metrics…" />);
+    expect(
+      screen.getByRole('status', { name: 'Loading…' })
+    ).toBeInTheDocument();
+    expect(screen.getByText('Waiting for metrics…')).toBeInTheDocument();
+  });
+
+  test('EmptyState renders title/body and fires the action', () => {
+    const onClick = mock();
+    renderUi(() => (
+      <EmptyState
+        title="No spaces yet"
+        body="Create one to get started."
+        action={{ label: 'Start space', onClick }}
+      />
+    ));
+    expect(screen.getByText('No spaces yet')).toBeInTheDocument();
+    expect(screen.getByText('Create one to get started.').className).toContain(
+      'textBody'
+    );
+    const action = screen.getByRole('button', { name: 'Start space' });
+    expect(action).toHaveAttribute('data-face', 'primary');
+    fireEvent.click(action);
+    expect(onClick).toHaveBeenCalledTimes(1);
+  });
+
+  test('SuccessState renders as a status region with an action', () => {
+    const onClick = mock();
+    const { container } = renderUi(() => (
+      <SuccessState title="Saved" action={{ label: 'Continue', onClick }} />
+    ));
+    expect(within(container).getByRole('status')).toHaveTextContent('Saved');
+    fireEvent.click(screen.getByRole('button', { name: 'Continue' }));
+    expect(onClick).toHaveBeenCalledTimes(1);
+  });
+});
+
+describe('State blocks: errors', () => {
+  test('ErrorState is an alert, retries, and copies the message', async () => {
+    const retry = mock();
+    const copy = mock(async (_text: string) => {});
+    const { clock } = renderUi(() => (
+      <ErrorState
+        title="Failed to load"
+        body="boom"
+        retry={{ label: 'Retry', onClick: retry }}
+        copy={copy}
+      />
+    ));
+    expect(screen.getByRole('alert')).toBeInTheDocument();
+    fireEvent.click(screen.getByRole('button', { name: 'Retry' }));
+    expect(retry).toHaveBeenCalledTimes(1);
+    fireEvent.click(screen.getByRole('button', { name: 'Copy error' }));
+    await Promise.resolve();
+    expect(copy).toHaveBeenCalledWith('Failed to load\nboom');
+    expect(
+      await screen.findByRole('button', { name: 'Copied' })
+    ).toBeInTheDocument();
+    clock.advance(2000);
+    expect(screen.getByRole('button', { name: 'Copy error' })).toBeVisible();
+  });
+
+  test('retry is the primary face and a second recovery stays outline', () => {
+    renderUi(() => (
+      <ErrorState
+        title="Could not save"
+        body="The write did not land."
+        retry={{ label: 'Try again', onClick: () => undefined }}
+        secondary={{ label: 'Reload', onClick: () => undefined }}
+      />
+    ));
+    const primary = screen.getByRole('button', { name: 'Try again' });
+    const secondary = screen.getByRole('button', { name: 'Reload' });
+    expect(primary).toHaveAttribute('data-face', 'primary');
+    expect(primary).toHaveAttribute('data-intent', 'primary');
+    expect(secondary).toHaveAttribute('data-face', 'neutral-outline');
+    expect(secondary).toHaveAttribute('data-intent', 'neutral');
+    expect(screen.getByRole('heading', { name: 'Could not save' })).toHaveClass(
+      'textHeading'
+    );
+  });
+});
+
+describe('State blocks: mixed states', () => {
+  test('loading, empty, error, and success each render their state', () => {
+    const { container } = renderUi(() => (
+      <div data-settles="together">
+        <LoadingState caption="Loading spaces…" />
+        <EmptyState title="No spaces yet" body="Start one to play." />
+        <ErrorState
+          title="Could not load spaces"
+          body="Check your connection and try again."
+          retry={{ onClick: () => {} }}
+        />
+        <SuccessState title="Space saved" />
+      </div>
+    ));
+    expect(within(container).getAllByRole('status')).toHaveLength(2);
+    expect(screen.getByText('Loading spaces…')).toBeInTheDocument();
+    expect(screen.getByText('No spaces yet')).toBeInTheDocument();
+    expect(screen.getByRole('alert')).toHaveTextContent(
+      'Could not load spaces'
+    );
+    expect(screen.getByText('Space saved')).toBeInTheDocument();
+  });
+});
+
+describe('State blocks: mutation error', () => {
+  test('MutationError lets a wrapping message grow its band and keeps the retry in the footer', () => {
+    const message = wrappingErrorMessage();
+    renderUi(() => (
+      <MutationError
+        ids={{
+          submitDataSet: undefined,
+          cancelDataSet: undefined,
+          successDataSet: undefined,
+          dismissDataSet: undefined,
+        }}
+        labels={{
+          submitLabel: 'Save',
+          cancelLabel: 'Cancel',
+          loadingLabel: 'Working',
+          successTitle: 'Saved',
+          successBody: 'Done',
+          errorTitle: 'Could not save',
+          errorBody: message,
+          dismissLabel: 'Done',
+          retryLabel: 'Try again',
+        }}
+        error={new Error('ECONNRESET')}
+        onRetry={() => undefined}
+        onClose={() => undefined}
+      />
+    ));
+    const retry = screen.getByRole('button', { name: 'Try again' });
+    expect(retry).toHaveAttribute('data-face', 'primary');
+    expect(retry.closest('[data-component="ModalFooter"]')).not.toBeNull();
+    const alert = screen.getByRole('alert');
+    expect(alert.contains(retry)).toBe(false);
+    expect(alert.textContent).toContain(message.trim());
+    expect(alert.textContent).not.toContain('ECONNRESET');
+    const area = mustParent(alert);
+    expect(area.style.minHeight.endsWith('px')).toBe(true);
+    expect(area.style.height).toBe('');
+    expect(area.classList.contains('overflow-hidden')).toBe(false);
+  });
+});
+
+describe('Tooltip', () => {
+  test('shows on hover, hides on leave, and describes the trigger', () => {
+    renderUi(() => (
+      <Tooltip label="Settings">
+        <button type="button">gear</button>
+      </Tooltip>
+    ));
+    const bubble = screen.getByRole('tooltip', { hidden: true });
+    expect(bubble).toHaveAttribute('aria-hidden', 'true');
+    const anchor = mustParent(bubble);
+    fireEvent.pointerEnter(anchor);
+    fireEvent.mouseEnter(anchor);
+    expect(bubble).not.toHaveAttribute('aria-hidden');
+    fireEvent.pointerLeave(anchor);
+    fireEvent.mouseLeave(anchor);
+    expect(bubble).toHaveAttribute('aria-hidden', 'true');
+  });
+
+  test('shows on keyboard focus-visible when enableFocus is on', async () => {
+    const user = userEvent.setup();
+    renderUi(() => (
+      <Tooltip label="Help" enableFocus>
+        <button type="button">?</button>
+      </Tooltip>
+    ));
+    const bubble = screen.getByRole('tooltip', { hidden: true });
+    await user.tab();
+    expect(document.activeElement).toBe(
+      screen.getByRole('button', { name: '?' })
+    );
+    expect(bubble).not.toHaveAttribute('aria-hidden');
+    fireEvent.focusOut(screen.getByRole('button', { name: '?' }));
+    expect(bubble).toHaveAttribute('aria-hidden', 'true');
+  });
+
+  test('pins horizontally via static placement (no JS shift)', () => {
+    renderUi(() => (
+      <Tooltip label="Account menu" placement="bottom-end">
+        <button type="button">me</button>
+      </Tooltip>
+    ));
+    const bubble = screen.getByRole('tooltip', { hidden: true });
+    expect(bubble.className).toMatch(/end/);
+    expect(bubble.className).toMatch(/bottom/);
+    expect(bubble.className).not.toMatch(/center/);
+  });
+});
+
+describe('EdgeBanner', () => {
+  test('portals custom chrome into the in-flow host', () => {
+    renderUi(() => (
+      <DismissibleBannerPortalProvider>
+        <p data-testid="body">{'body'}</p>
+        <EdgeBanner>
+          <div data-testid="custom-banner">{'perf'}</div>
+        </EdgeBanner>
+      </DismissibleBannerPortalProvider>
+    ));
+    const banner = screen.getByTestId('custom-banner');
+    const host = banner.closest(
+      '[data-component="DismissibleBannerPortalHost"]'
+    );
+    if (host === null) throw new Error('banner not in portal host');
+    expect(host.getAttribute('data-position')).toBe('top');
+    expect(host.compareDocumentPosition(screen.getByTestId('body'))).toBe(
+      Node.DOCUMENT_POSITION_FOLLOWING
+    );
+  });
+});
+
+describe('DismissibleBanner', () => {
+  test('renders into the in-flow portal host, dismisses, and fires the action', () => {
+    const onDismiss = mock();
+    const onAction = mock();
+    const { container } = renderUi(() => (
+      <DismissibleBannerPortalProvider>
+        <p data-testid="body">{'body'}</p>
+        <DismissibleBanner
+          visible
+          onDismiss={onDismiss}
+          title="Update available"
+          actionLabel="Reload"
+          onActionClick={onAction}
+        />
+      </DismissibleBannerPortalProvider>
+    ));
+    const banner = within(container).getByRole('status');
+    expect(banner).toHaveTextContent('Update available');
+    expect(banner.innerHTML).toMatch(/bg-surface[\s"]/);
+    expect(banner.innerHTML).toMatch(/max-w-ui-wide/);
+    const host = banner.closest(
+      '[data-component="DismissibleBannerPortalHost"]'
+    );
+    if (host === null) throw new Error('banner not in portal host');
+    expect(host.getAttribute('data-position')).toBe('top');
+    expect(host.compareDocumentPosition(screen.getByTestId('body'))).toBe(
+      Node.DOCUMENT_POSITION_FOLLOWING
+    );
+    expect(banner.className).not.toMatch(/\babsolute\b/);
+    fireEvent.click(screen.getByRole('button', { name: 'Reload' }));
+    expect(onAction).toHaveBeenCalledTimes(1);
+    fireEvent.click(screen.getByRole('button', { name: 'Dismiss' }));
+    expect(onDismiss).toHaveBeenCalledTimes(1);
+  });
+
+  test('is not rendered while hidden', () => {
+    const { container } = renderUi(() => (
+      <DismissibleBannerPortalProvider>
+        <DismissibleBanner visible={false} onDismiss={() => {}} title="x" />
+      </DismissibleBannerPortalProvider>
+    ));
+    expect(within(container).queryByRole('status')).toBeNull();
+  });
+});
+
+describe('banner sheets over the app', () => {
+  test.each(['paper', 'warning', 'info'] as const)(
+    'the %s sheet is opaque, so the screen beneath never reads through',
+    (tone) => {
+      renderUi(() => (
+        <DismissibleBannerPortalProvider>
+          <DismissibleBanner
+            visible
+            tone={tone}
+            onDismiss={() => {}}
+            title="Signed out"
+          />
+          <EdgeBanner sheet={tone} testId="edge-sheet">
+            <p>{'custom'}</p>
+          </EdgeBanner>
+        </DismissibleBannerPortalProvider>
+      ));
+      for (const sheet of [
+        screen.getByRole('status'),
+        screen.getByTestId('edge-sheet'),
+      ]) {
+        const wash = mustParent(sheet).querySelector('.safeTop');
+        if (wash === null) throw new Error('banner has no sheet');
+        expect(wash.closest('.bg-background')).not.toBeNull();
+      }
+    }
+  );
+});

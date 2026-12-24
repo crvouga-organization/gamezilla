@@ -1,0 +1,21 @@
+{
+  "$schema": "https://v2-11-3.turborepo.dev/schema.json",
+  "extends": ["//"],
+  "tasks": {
+    "src": {
+      "dependsOn": [
+        "@platform/sign-in-inhouse-client#src",
+        "@platform/sign-in-inhouse-server#src",
+        "@platform/sign-in-inhouse-shared#src",
+        "@platform/sign-in-client#src",
+        "@platform/sign-in-shared#src",
+        "@platform/test-runtime-shared#src",
+        "@platform/http-client-shared#src",
+        "@platform/sql-client-postgres-server#src",
+        "@platform/sql-client-shared#src",
+        "@platform/sql-client-sqlite-shared#src",
+        "@platform/sql-shared#src"
+      ]
+    }
+  }
+}

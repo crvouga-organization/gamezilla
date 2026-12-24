@@ -1,0 +1,4 @@
+{
+  "summary": "A stationary tap on a connected Numberlink endpoint replaced its saved path with a one-cell stub instead of clearing the whole path.",
+  "regressionTest": "product/games/numberlink/numberlink-harness/tests/numberlink-pointer-boundary.test.tsx"
+}

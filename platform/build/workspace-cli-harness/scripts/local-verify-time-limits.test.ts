@@ -1,0 +1,57 @@
+// @io-wall-ok clock timers random
+import { expect, test } from 'bun:test';
+import { assertProperty } from '@platform/property-shared/assert-property';
+import { verifyDeadlineMs } from '@platform/quint-shared/wall';
+import fc from 'fast-check';
+import { localVerifyEnv } from './local-verify-queue';
+import { findBudgetOverruns, resolveRunDeadlineSeconds } from './verify-budget';
+
+// regression: local-verify-time-limits-stop-complete-proofs
+test('local verification can finish after the observed run and model deadlines', () => {
+  const env = localVerifyEnv({});
+  expect(env['VERIFY_TIME_LIMITS']).toBe('off');
+  expect(resolveRunDeadlineSeconds(env, { slowRunner: false })).toBe(
+    Number.POSITIVE_INFINITY
+  );
+  expect(verifyDeadlineMs(240_000, env)).toBe(Number.POSITIVE_INFINITY);
+  expect(
+    findBudgetOverruns(
+      {
+        tasks: [
+          {
+            taskId: '@product/game-plugins-harness#verify:models:2',
+            execution: { startTime: 0, endTime: 645_400 },
+          },
+        ],
+      },
+      false,
+      env
+    )
+  ).toEqual([]);
+});
+
+test('local run and proof allowances do not cap computation duration', async () => {
+  await assertProperty(
+    'local-verify-unlimited-computation',
+    fc.asyncProperty(fc.integer({ min: 1, max: 86_400 }), async (seconds) => {
+      expect(verifyDeadlineMs(seconds * 1000, localVerifyEnv({}))).toBe(
+        Number.POSITIVE_INFINITY
+      );
+      expect(
+        resolveRunDeadlineSeconds(
+          localVerifyEnv({ VERIFY_DEADLINE_SECONDS: String(seconds) }),
+          { slowRunner: false }
+        )
+      ).toBe(Number.POSITIVE_INFINITY);
+    })
+  );
+});
+
+test('bounded verification remains available explicitly and to ordinary runners', () => {
+  const options = { slowRunner: false };
+  expect(resolveRunDeadlineSeconds({}, options)).toBe(600);
+  expect(verifyDeadlineMs(240_000, {})).toBe(240_000);
+  const bounded = localVerifyEnv({ VERIFY_TIME_LIMITS: 'on' });
+  expect(resolveRunDeadlineSeconds(bounded, options)).toBe(600);
+  expect(verifyDeadlineMs(240_000, bounded)).toBe(240_000);
+});

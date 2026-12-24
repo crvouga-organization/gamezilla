@@ -1,0 +1,4 @@
+{
+  "summary": "Completed seven-drop Connect Four still said Live and hid the result and rematch below the participant and board stack.",
+  "regressionTest": "product/play/game-session-client/tests/game-frame-result-place.test.tsx"
+}

@@ -1,0 +1,110 @@
+import type { HandleResult, RoomState } from '@platform/room-shared/types';
+import { ROOM_ERROR_TYPE } from '@platform/room-shared/types';
+import { puzzleLineLayout } from '@platform/turn-game-shared/game-puzzles';
+import { PUZZLE_PLAY_STATUS, PuzzlePlayAttr } from './play-attr';
+import { PuzzlePlayStepped } from './play-messages';
+import type { PuzzleGameLookup } from './puzzle-game-lookup';
+import { gameInPlay } from './puzzle-game-lookup';
+import { type PuzzleGame, positionAt } from './puzzle-setup';
+import {
+  lineActions,
+  nextForwardSolveIdx,
+  prevSolveIdx,
+  resolveSeekSolveIdx,
+} from './step';
+
+function conflict(reason: string): HandleResult {
+  return { ok: false, error: { type: ROOM_ERROR_TYPE.conflict, reason } };
+}
+
+function internal(reason: string): HandleResult {
+  return { ok: false, error: { type: ROOM_ERROR_TYPE.internal, reason } };
+}
+
+function assertCanSeekLine(state: RoomState): HandleResult | null {
+  const status = PuzzlePlayAttr.status.from(state);
+  if (
+    status !== PUZZLE_PLAY_STATUS.solving &&
+    status !== PUZZLE_PLAY_STATUS.solved &&
+    status !== PUZZLE_PLAY_STATUS.revealed
+  ) {
+    return conflict(`cannot step while status is ${status}`);
+  }
+  return null;
+}
+
+function emitSeekToSolveIdx(
+  state: RoomState,
+  nextIdx: number,
+  game: PuzzleGame
+): HandleResult {
+  const displayFen = positionAt(
+    game,
+    PuzzlePlayAttr.position.from(state),
+    lineActions(PuzzlePlayAttr.line.from(state)),
+    nextIdx
+  );
+  if (displayFen === null) {
+    return internal('could not rebuild the position for stepped solve index');
+  }
+  return {
+    ok: true,
+    events: [
+      PuzzlePlayStepped({
+        displayFen,
+        solveIdx: nextIdx,
+        status: PuzzlePlayAttr.status.from(state),
+        layoutKey: PuzzlePlayAttr.layoutKey.from(state) + 1,
+      }),
+    ],
+  };
+}
+
+export function handleStepSeek(
+  state: RoomState,
+  direction: 'back' | 'forward',
+  lookup: PuzzleGameLookup
+): HandleResult {
+  const denied = assertCanSeekLine(state);
+  if (denied !== null) return denied;
+  const game = gameInPlay(state, lookup);
+  if (game === null) return internal('the puzzle in play names no game');
+  const solveIdx = PuzzlePlayAttr.solveIdx.from(state);
+  const furthest = PuzzlePlayAttr.furthestSolveIdx.from(state);
+  const tokensLength = lineActions(PuzzlePlayAttr.line.from(state)).length;
+  const nextIdx =
+    direction === 'back'
+      ? prevSolveIdx(solveIdx, puzzleLineLayout(game.puzzles).start)
+      : nextForwardSolveIdx({
+          solveIdx,
+          furthestSolveIdx: furthest,
+          tokensLength,
+        });
+  if (nextIdx === null) {
+    return conflict(
+      direction === 'back' ? 'already at puzzle start' : 'already at furthest'
+    );
+  }
+  return emitSeekToSolveIdx(state, nextIdx, game);
+}
+
+export function handleSeek(
+  state: RoomState,
+  targetSolveIdx: number,
+  lookup: PuzzleGameLookup
+): HandleResult {
+  const denied = assertCanSeekLine(state);
+  if (denied !== null) return denied;
+  const game = gameInPlay(state, lookup);
+  if (game === null) return internal('the puzzle in play names no game');
+  const nextIdx = resolveSeekSolveIdx({
+    solveIdx: PuzzlePlayAttr.solveIdx.from(state),
+    furthestSolveIdx: PuzzlePlayAttr.furthestSolveIdx.from(state),
+    targetSolveIdx,
+    firstSolveIdx: puzzleLineLayout(game.puzzles).start,
+  });
+  if (nextIdx === null) {
+    return conflict('seek target is out of range or already current');
+  }
+  return emitSeekToSolveIdx(state, nextIdx, game);
+}

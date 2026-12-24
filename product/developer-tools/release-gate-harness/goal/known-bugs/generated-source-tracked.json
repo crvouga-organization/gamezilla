@@ -1,0 +1,4 @@
+{
+  "summary": "Generated design-token and sound source files were tracked instead of being ignored and rebuilt during installation.",
+  "regressionTest": "platform/build/workspace-cli-harness/scripts/task-runner-policy.test.ts"
+}

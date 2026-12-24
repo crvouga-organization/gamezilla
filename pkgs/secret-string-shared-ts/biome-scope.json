@@ -1,5 +1,0 @@
-{
-  "plugin:./libs/tools-harness-ts/biome-plugins/import-no-ui-framework.grit": [
-    "**/pkgs/secret-string-shared-ts/src/**/*.{ts,tsx}"
-  ]
-}

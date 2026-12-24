@@ -1,0 +1,20 @@
+{
+  "$schema": "https://v2-11-3.turborepo.dev/schema.json",
+  "extends": ["//"],
+  "tasks": {
+    "src": {
+      "dependsOn": [
+        "@product/auth-shared#src",
+        "@product/moderation-shared#src",
+        "@product/app-module-shared#src",
+        "@platform/assert-shared#src",
+        "@platform/attribute-shared#src",
+        "@platform/db-schema-shared#src",
+        "@platform/sql-client-shared#src",
+        "@platform/sql-shared#src",
+        "@platform/sync-engine-shared#src",
+        "@platform/uuid-shared#src"
+      ]
+    }
+  }
+}

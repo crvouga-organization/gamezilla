@@ -1,0 +1,39 @@
+{
+  "name": "@product/infra-shared",
+  "version": "0.0.0",
+  "private": true,
+  "exports": {
+    "./foundation-secret-names": "./tofu/stacks/foundation/secrets.json",
+    "./deployment-worker-state": "./scripts/worker-state.ts",
+    "./*": [
+      "./src/*.ts",
+      "./src/*.tsx",
+      "./src/*.d.ts"
+    ]
+  },
+  "scripts": {
+    "lint": "bun run ../../../platform/build/workspace-cli-harness/scripts/lint-package.ts",
+    "tc": "tsc --noEmit --incremental --tsBuildInfoFile .cache/tc.tsbuildinfo -p ./tsconfig.tc.json",
+    "test": "bun test tests"
+  },
+  "dependencies": {
+    "@platform/assert-shared": "workspace:*",
+    "@platform/clock-shared": "workspace:*",
+    "@platform/http-client-shared": "workspace:*",
+    "@product/product-identity-shared": "workspace:*",
+    "zod": "catalog:"
+  },
+  "devDependencies": {
+    "@huggingface/jinja": "catalog:",
+    "@platform/property-shared": "workspace:*",
+    "@platform/resource-naming-shared": "workspace:*",
+    "@product/product-brand-shared": "workspace:*",
+    "@types/bun": "catalog:",
+    "@typescript/native": "catalog:",
+    "fast-check": "catalog:",
+    "typescript": "catalog:",
+    "wrangler": "catalog:"
+  },
+  "category": "isomorphic",
+  "language": "typescript"
+}

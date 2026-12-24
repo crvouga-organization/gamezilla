@@ -1,0 +1,4 @@
+{
+  "summary": "A snapshot id containing `\\` reached into a subdirectory on Windows; only `/` was refused.",
+  "regressionTest": "product/developer-tools/test-world-harness/tests/snapshot-fixture.test.ts"
+}

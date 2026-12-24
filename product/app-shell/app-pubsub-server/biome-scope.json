@@ -1,0 +1,6 @@
+{
+  "plugin:./libs/tools-harness-ts/biome-plugins/import-shared-no-wall-io.grit": [
+    "!**/product/app-shell/app-pubsub-server/src/**",
+    "!**/product/app-shell/app-pubsub-server/tests/**"
+  ]
+}

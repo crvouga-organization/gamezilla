@@ -1,0 +1,65 @@
+import { describe, expect, test } from 'bun:test';
+import {
+  planReadFailed,
+  providerFailureIsTransient,
+  providerInstallIsTransient,
+  providerRetryWaitMs,
+} from '@product/infra-shared/plan-retry';
+
+describe('plan retry', () => {
+  // regression: plan-retries-before-rate-limit-reset
+  test('a rate-limited provider plan waits for the advertised reset', () => {
+    const output =
+      'Error: Client Error\nreturned error 429 Too Many Requests: Rate\nlimit exceeded, please try again in 751.962 seconds.';
+    expect(providerFailureIsTransient(output)).toBe(true);
+    expect(providerRetryWaitMs(output)).toBe(751_962);
+    expect(providerRetryWaitMs(`${output}\ntry again in 800 seconds.`)).toBe(
+      800_000
+    );
+    expect(providerRetryWaitMs('connection reset')).toBe(1_000);
+    expect(providerRetryWaitMs('429 Too Many Requests')).toBe(1_000);
+  });
+  // regression: infra-plan-read-transient
+  test('a provider client error is a failed read, not a diff', () => {
+    const output = [
+      'Error: Client Error',
+      'with module.database.postgresql_extension.pg_stat_statements',
+      'read tcp: connection reset by peer',
+    ].join('\n');
+    expect(planReadFailed(1)).toBe(true);
+    expect(providerFailureIsTransient(output)).toBe(true);
+  });
+
+  // regression: infra-apply-delete-timeout
+  test('a provider API timeout during apply is transient', () => {
+    const output = [
+      'Error: Client Error',
+      'Unable to delete resource, got error: Post',
+      '"https://api.example.test/v1/resources":',
+      'context deadline exceeded',
+    ].join('\n');
+    expect(providerFailureIsTransient(output)).toBe(true);
+    expect(
+      providerFailureIsTransient('context deadline exceeded while reading')
+    ).toBe(true);
+  });
+
+  test('a clean plan and a real diff are not retried', () => {
+    expect(planReadFailed(0)).toBe(false);
+    expect(planReadFailed(2)).toBe(false);
+    expect(providerFailureIsTransient('Error: Invalid reference')).toBe(false);
+  });
+
+  test('a provider download gateway timeout during init is transient', () => {
+    const output = [
+      'Error while installing integrations/github v6.13.0: could not query',
+      'provider registry for registry.opentofu.org/integrations/github: failed to',
+      'retrieve authentication checksums for provider: request failed after 2',
+      'attempts: 504 Gateway Timeout returned from',
+    ].join('\n');
+    expect(providerInstallIsTransient(output)).toBe(true);
+    expect(
+      providerInstallIsTransient('Error: Unsupported argument in module')
+    ).toBe(false);
+  });
+});

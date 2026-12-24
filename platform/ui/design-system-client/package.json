@@ -1,0 +1,49 @@
+{
+  "name": "@platform/design-system-client",
+  "version": "0.0.0",
+  "private": true,
+  "sideEffects": [
+    "**/*.css"
+  ],
+  "type": "module",
+  "exports": {
+    "./application-host": "./src/application-host.tsx",
+    "./design-system-commands": "./src/design-system-commands/index.tsx",
+    "./feedback-evidence": "./src/feedback-evidence.ts",
+    "./preferences": "./src/preferences.tsx",
+    "./testing": "./src/testing.ts",
+    "./testing/examples": "./tests/example-host.tsx"
+  },
+  "scripts": {
+    "lint": "bun run ../../build/workspace-cli-harness/scripts/lint-package.ts",
+    "tc": "tsc --noEmit --incremental --tsBuildInfoFile .cache/tc.tsbuildinfo -p ./tsconfig.tc.json",
+    "test": "bun test --tsconfig-override ../../../tsconfig.json --conditions=browser --conditions=development --preload @platform/bun-test-solid-client/preload tests"
+  },
+  "dependencies": {
+    "@platform/async-client": "workspace:*",
+    "@platform/clock-client": "workspace:*",
+    "@platform/device-client": "workspace:*",
+    "@platform/device-shared": "workspace:*",
+    "@platform/kv-client": "workspace:*",
+    "@platform/kv-shared": "workspace:*",
+    "@platform/lingui-solid-client": "workspace:*",
+    "@platform/sounds-client": "workspace:*",
+    "@platform/sounds-shared": "workspace:*",
+    "@platform/ui-client": "workspace:*",
+    "@platform/ui-semantic-client": "workspace:*",
+    "@solidjs/web": "catalog:",
+    "solid-js": "catalog:"
+  },
+  "devDependencies": {
+    "@platform/bun-test-solid-client": "workspace:*",
+    "@platform/clock-shared": "workspace:*",
+    "@solidjs/testing-library": "catalog:",
+    "@types/bun": "catalog:",
+    "@typescript/native": "catalog:",
+    "storybook": "catalog:",
+    "storybook-solidjs-vite": "catalog:",
+    "typescript": "catalog:"
+  },
+  "category": "client",
+  "language": "typescript"
+}

@@ -1,0 +1,4 @@
+{
+  "summary": "A watcher reviewing a finished Battleship game tapped the first move behind the result dialog because the underlying history still had visible bounds.",
+  "regressionTest": "product/play/game-matchmaking-harness/tests/multiplayer-result-review.test.ts"
+}

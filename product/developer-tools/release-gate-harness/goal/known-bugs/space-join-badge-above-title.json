@@ -1,0 +1,4 @@
+{
+  "summary": "The live invitation badge aligned to the top of the monogram.",
+  "regressionTest": "product/developer-tools/storybook-harness/tests/storybook/space-regressions/integration.checks.ts"
+}

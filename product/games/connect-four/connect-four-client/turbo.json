@@ -1,0 +1,21 @@
+{
+  "$schema": "https://v2-11-3.turborepo.dev/schema.json",
+  "extends": ["//"],
+  "tasks": {
+    "src": {
+      "dependsOn": [
+        "@product/connect-four-shared#src",
+        "@product/game-menu-client#src",
+        "@product/how-to-play-client#src",
+        "@platform/assert-shared#src",
+        "@platform/async-client#src",
+        "@platform/clock-client#src",
+        "@product/game-board-ui-client#src",
+        "@product/game-ui-client#src",
+        "@product/turn-game-client#src",
+        "@platform/turn-game-shared#src",
+        "@platform/ui-semantic-client#src"
+      ]
+    }
+  }
+}

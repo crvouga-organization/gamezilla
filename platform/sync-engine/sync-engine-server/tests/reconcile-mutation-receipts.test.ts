@@ -1,0 +1,190 @@
+import { expect, test } from 'bun:test';
+import { reconcileSqliteSchema } from '@platform/db-schema-sqlite-shared/reconcile-sqlite-schema';
+import type { SqlClient } from '@platform/sql-client-shared/interface';
+import { SqlClientImplEmulatesSqlite } from '@platform/sql-client-sqlite-shared/impl-emulates-sqlite';
+import sql from '@platform/sql-shared/sql';
+import {
+  RECEIPT_FIRST_LOOKBACK_MS,
+  RECEIPT_SETTLE_MS,
+  type ReceiptVerdict,
+  reconcileMutationReceipts,
+} from '@platform/sync-engine-server/reconcile-mutation-receipts';
+import { syncEngineServerSchema } from '@platform/sync-engine-shared/tables';
+
+const T = Date.parse('2026-10-01T00:00:00.000Z');
+const SETTLED = T + 60_000 + RECEIPT_SETTLE_MS;
+const PERSISTED = 'app.mutation.persisted';
+const REJECTED = 'app.mutation.rejected';
+
+type Receipt = {
+  readonly mutation: string;
+  readonly client: string;
+  readonly seq: number;
+  readonly status: 'applied' | 'rejected';
+  readonly at: number;
+  readonly logged: readonly string[];
+  readonly user: string;
+};
+
+async function openReceipts(receipts: readonly Receipt[]): Promise<SqlClient> {
+  const db = SqlClientImplEmulatesSqlite.open();
+  await db.connect();
+  await reconcileSqliteSchema(db, syncEngineServerSchema);
+  let events = 0;
+  for (const r of receipts) {
+    const at = new Date(T + r.at * 1_000).toISOString();
+    await db.run(sql`
+      INSERT INTO sync_engine_mutations_applied (id, mutation_id, client_id, seq, status, created_at, updated_at, deleted_at)
+      VALUES (${`applied:${r.mutation}`}, ${r.mutation}, ${r.client}, ${r.seq}, ${r.status}, ${at}, ${at}, ${null})
+    `);
+    for (const name of r.logged)
+      await db.run(sql`
+        INSERT INTO sync_engine_observability_events (id, event_name, user_id, mutation_id, created_at, updated_at, deleted_at)
+        VALUES (${`event-${++events}`}, ${name}, ${r.user}, ${r.mutation}, ${at}, ${at}, ${null})
+      `);
+  }
+  return db;
+}
+
+const alice = (
+  mutation: string,
+  seq: number,
+  at: number,
+  outcome: Partial<Pick<Receipt, 'logged' | 'status'>> = {}
+): Receipt => ({
+  mutation,
+  client: 'phone',
+  seq,
+  status: outcome.status ?? 'applied',
+  at,
+  logged: outcome.logged ?? [PERSISTED],
+  user: 'alice',
+});
+
+async function pass(db: SqlClient, nowMs: number, limit?: number) {
+  const reported: ReceiptVerdict[] = [];
+  await reconcileMutationReceipts(db, {
+    now: () => nowMs,
+    report: (verdict) => reported.push(verdict),
+    ...(limit === undefined ? {} : { limit }),
+  });
+  return reported.map(
+    (v) =>
+      `${v.mutationId}:${v.problems.length === 0 ? 'kept' : v.problems.join('+')}`
+  );
+}
+
+test('each confirmed change is checked for loss, duplication and order', async () => {
+  const db = await openReceipts([
+    alice('a1', 1, 1),
+    alice('a2', 2, 2, { logged: [PERSISTED, PERSISTED] }),
+    alice('a3', 3, 3, { logged: [] }),
+    alice('a5', 5, 4),
+    alice('a4', 4, 5),
+    alice('a6', 6, 6, { logged: [REJECTED], status: 'rejected' }),
+    alice('a7', 7, 7, { logged: [PERSISTED], status: 'rejected' }),
+    { ...alice('b1', 1, 8), user: 'bob' },
+    { ...alice('b2', 2, 9), user: 'bob' },
+  ]);
+  try {
+    expect(await pass(db, SETTLED)).toEqual([
+      'a1:kept',
+      'a2:duplicated',
+      'a3:lost',
+      'a5:out_of_order',
+      'a4:kept',
+      'a6:kept',
+      'a7:lost',
+      'b1:kept',
+      'b2:kept',
+    ]);
+    expect(await pass(db, SETTLED + 60_000)).toEqual([]);
+  } finally {
+    await db.disconnect();
+  }
+});
+
+test('a receipt is left until it has settled, then checked once', async () => {
+  const db = await openReceipts([alice('a1', 1, 1), alice('a2', 2, 30)]);
+  try {
+    const firstSettled = T + 1_000 + RECEIPT_SETTLE_MS;
+    expect(await pass(db, firstSettled)).toEqual(['a1:kept']);
+    expect(await pass(db, firstSettled + 1_000)).toEqual([]);
+    expect(await pass(db, T + 30_000 + RECEIPT_SETTLE_MS)).toEqual(['a2:kept']);
+  } finally {
+    await db.disconnect();
+  }
+});
+
+test('a pass checks a bounded batch and the next one continues after it', async () => {
+  const db = await openReceipts([
+    alice('a1', 1, 1),
+    alice('a2', 2, 1),
+    alice('a3', 3, 1),
+  ]);
+  try {
+    expect(await pass(db, SETTLED, 2)).toEqual(['a1:kept', 'a2:kept']);
+    expect(await pass(db, SETTLED, 2)).toEqual(['a3:kept']);
+    expect(await pass(db, SETTLED, 2)).toEqual([]);
+  } finally {
+    await db.disconnect();
+  }
+});
+
+test('the first pass starts a bounded time back, not at the beginning', async () => {
+  const db = await openReceipts([
+    alice('old', 1, 1),
+    alice('recent', 2, 7_200),
+  ]);
+  try {
+    const now = T + 7_200_000 + RECEIPT_SETTLE_MS;
+    expect(now - RECEIPT_SETTLE_MS - RECEIPT_FIRST_LOOKBACK_MS).toBeGreaterThan(
+      T + 1_000
+    );
+    expect(await pass(db, now)).toEqual(['recent:kept']);
+  } finally {
+    await db.disconnect();
+  }
+});
+
+test('prior receipt lookup bounds LAG to the settled seq window plus one prior receipt instead of scanning full client history', async () => {
+  const history = Array.from({ length: 40 }, (_, i) =>
+    alice(`h${String(i + 1)}`, i + 1, i + 1)
+  );
+  const db = await openReceipts([
+    ...history,
+    alice('a41', 41, 41),
+    alice('a42', 42, 42),
+    alice('a43', 43, 44),
+    alice('a44', 44, 43),
+  ]);
+  try {
+    const queries: string[] = [];
+    const tracked: SqlClient = {
+      ...db,
+      query: (query) => {
+        queries.push(query.sql);
+        return db.query(query);
+      },
+    };
+    const allSettled = T + 100_000 + RECEIPT_SETTLE_MS;
+    const verdicts = await pass(tracked, allSettled);
+    expect(verdicts.slice(-4)).toEqual([
+      'a41:kept',
+      'a42:kept',
+      'a44:out_of_order',
+      'a43:kept',
+    ]);
+    const receiptQuery = queries.find((q) => q.includes('WITH settled AS'));
+    expect(receiptQuery).toBeDefined();
+    expect(receiptQuery).toContain('a.created_at >=');
+    expect(receiptQuery).toContain('LAG(b.created_at)');
+    expect(receiptQuery).toContain('b.seq <= q.max_seq');
+    expect(receiptQuery).toContain('p.seq < q.min_seq');
+    expect(receiptQuery).toContain('ORDER BY p.seq DESC, p.id DESC');
+    expect(receiptQuery).toContain('LIMIT 1');
+    expect(receiptQuery).not.toContain('b.seq < a.seq');
+  } finally {
+    await db.disconnect();
+  }
+});

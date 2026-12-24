@@ -1,0 +1,37 @@
+{
+  "name": "@product/game-matchmaking-upkeep-shared",
+  "version": "0.0.0",
+  "private": true,
+  "exports": {
+    "./*": [
+      "./src/*.ts"
+    ]
+  },
+  "scripts": {
+    "lint": "bun run ../../../platform/build/workspace-cli-harness/scripts/lint-package.ts",
+    "tc": "tsc --noEmit --incremental --tsBuildInfoFile .cache/tc.tsbuildinfo -p ./tsconfig.tc.json",
+    "test": "bun test tests"
+  },
+  "dependencies": {
+    "@platform/message-shared": "workspace:*",
+    "@platform/outbox-shared": "workspace:*",
+    "@platform/room-shared": "workspace:*",
+    "@platform/sql-client-shared": "workspace:*",
+    "@platform/sync-engine-shared": "workspace:*",
+    "@platform/turn-game-shared": "workspace:*",
+    "@product/auth-shared": "workspace:*",
+    "@product/game-matchmaking-shared": "workspace:*",
+    "zod": "catalog:"
+  },
+  "devDependencies": {
+    "@platform/assert-shared": "workspace:*",
+    "@platform/matchmaking-sql-shared": "workspace:*",
+    "@platform/sql-shared": "workspace:*",
+    "@product/permissions-shared": "workspace:*",
+    "@types/bun": "catalog:",
+    "@typescript/native": "catalog:",
+    "typescript": "catalog:"
+  },
+  "category": "isomorphic",
+  "language": "typescript"
+}

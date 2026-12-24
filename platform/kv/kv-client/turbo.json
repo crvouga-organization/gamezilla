@@ -1,0 +1,17 @@
+{
+  "$schema": "https://v2-11-3.turborepo.dev/schema.json",
+  "extends": ["//"],
+  "tasks": {
+    "src": {
+      "dependsOn": [
+        "@platform/browser-client#src",
+        "@platform/browser-shared#src",
+        "@platform/clock-client#src",
+        "@platform/keyword-shared#src",
+        "@platform/kv-shared#src",
+        "@platform/logger-shared#src",
+        "@platform/solid-context-client#src"
+      ]
+    }
+  }
+}

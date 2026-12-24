@@ -16,40 +16,40 @@
       "rootCause": "A feature can work in the full API yet lack a session subscription, dependency or action in a cold client. APP_SUBS, BOOT_SUBS and MUTATION_SUBS independently enumerate product structure. Boot even lists SURFACED_MUTATION_NAMES by hand. app-subs-boot.test.ts detects key and list differences, but equality of names cannot establish equivalent functions. composeSubs and the lazy loadAppMutations both memoize rejected promises. loadBootGamePlugins already clears a failed load.",
       "evidence": [
         {
-          "path": "libs/runtime-shared-ts/src/app-subs.ts",
+          "path": "product/app-shell/app-shell-shared/src/app-subs.ts",
           "line": 20,
           "symbol": "APP_SUBS"
         },
         {
-          "path": "libs/runtime-shared-ts/src/app-subs-boot.ts",
+          "path": "product/app-shell/app-shell-shared/src/app-subs-boot.ts",
           "line": 118,
           "symbol": "BOOT_SUBS"
         },
         {
-          "path": "libs/runtime-shared-ts/src/app-subs-mutations.ts",
+          "path": "product/app-shell/app-shell-shared/src/app-subs-mutations.ts",
           "line": 23,
           "symbol": "MUTATION_SUBS"
         },
         {
-          "path": "libs/runtime-shared-ts/src/app-subs-boot.ts",
+          "path": "product/app-shell/app-shell-shared/src/app-subs-boot.ts",
           "line": 88,
           "symbol": "SURFACED_MUTATION_NAMES"
         },
         {
-          "path": "libs/runtime-shared-ts/tests/app-subs-boot.test.ts"
+          "path": "product/app-shell/app-shell-shared/tests/app-subs-boot.test.ts"
         },
         {
-          "path": "libs/sub-shared-ts/src/compose.ts",
+          "path": "product/app-shell/app-module-shared/src/compose.ts",
           "line": 200,
           "symbol": "composeSubs"
         },
         {
-          "path": "libs/runtime-shared-ts/src/app-subs-mutations.ts",
+          "path": "product/app-shell/app-shell-shared/src/app-subs-mutations.ts",
           "line": 49,
           "symbol": "loadAppMutations"
         },
         {
-          "path": "libs/runtime-shared-ts/src/boot-game-plugins.ts",
+          "path": "product/app-shell/app-shell-shared/src/boot-game-plugins.ts",
           "line": 31,
           "symbol": "loadBootGamePlugins"
         }
@@ -72,25 +72,25 @@
         "Harnesses and verification",
         "Spaces and collaboration"
       ],
-      "rootCause": "familyOf searches a hand-maintained prefix list. familyMayDependOn permits unknown families. For example, @libs/account-privacy-shared-ts and @libs/game-session-shared-ts have no matching family, although both contribute subs. The shell rule cannot identify them as subs. Separately, privatePackageImports respects package exports, but 319 manifests offer ./*, including package.json. A new internal file there becomes importable by default. Category, game and platform restrictions still apply.",
+      "rootCause": "familyOf searches a hand-maintained prefix list. familyMayDependOn permits unknown families. For example, @product/account-privacy-shared and @product/game-session-shared have no matching family, although both contribute subs. The shell rule cannot identify them as subs. Separately, privatePackageImports respects package exports, but 319 manifests offer ./*, including package.json. A new internal file there becomes importable by default. Category, game and platform restrictions still apply.",
       "evidence": [
         {
-          "path": "libs/tools-harness-ts/scripts/package-boundaries.ts",
+          "path": "platform/build/workspace-cli-harness/scripts/package-boundaries.ts",
           "line": 72,
           "symbol": "familyOf"
         },
         {
-          "path": "libs/tools-harness-ts/scripts/package-boundaries.ts",
+          "path": "platform/build/workspace-cli-harness/scripts/package-boundaries.ts",
           "line": 105,
           "symbol": "familyMayDependOn"
         },
         {
-          "path": "libs/tools-harness-ts/scripts/private-package-imports.ts",
+          "path": "platform/build/workspace-cli-harness/scripts/private-package-imports.ts",
           "line": 86,
           "symbol": "privatePackageImports"
         },
         {
-          "path": "libs/spaces-shared-ts/package.json"
+          "path": "product/spaces/spaces-shared/package.json"
         }
       ],
       "observations": [
@@ -118,32 +118,32 @@
       "rootCause": "defineEntityQuery starts with no hydrated tables, records keys on the first run and asserts later agreement. resolveQueryHydrates executes with empty data and a fabricated identity. resolvePushQueryHydrates does this across the registry. Cache invalidation, held rows and findChannelExhaustivenessGaps consume the result. A branch depending on real rows or valid identity can fail at push attachment or disagree with the warm process. applyForeignTopics silently skips an absent base, useful in slices but ambiguous in the full app.",
       "evidence": [
         {
-          "path": "pkgs/sync-engine-shared-ts/src/define-query.ts",
+          "path": "platform/sync-engine/sync-engine-shared/src/define-query.ts",
           "line": 73,
           "symbol": "defineEntityQuery"
         },
         {
-          "path": "pkgs/sync-engine-shared-ts/src/define-query.ts",
+          "path": "platform/sync-engine/sync-engine-shared/src/define-query.ts",
           "line": 142,
           "symbol": "resolveQueryHydrates"
         },
         {
-          "path": "pkgs/sync-engine-client-ts/src/attach-configured-push.ts",
+          "path": "platform/sync-engine/sync-engine-client/src/attach-configured-push.ts",
           "line": 61,
           "symbol": "resolvePushQueryHydrates"
         },
         {
-          "path": "pkgs/sync-engine-shared-ts/src/channel-exhaustiveness.ts",
+          "path": "platform/sync-engine/sync-engine-shared/src/channel-exhaustiveness.ts",
           "line": 17,
           "symbol": "findChannelExhaustivenessGaps"
         },
         {
-          "path": "libs/sub-shared-ts/src/compose.ts",
+          "path": "product/app-shell/app-module-shared/src/compose.ts",
           "line": 144,
           "symbol": "applyForeignTopics"
         },
         {
-          "path": "libs/sub-shared-ts/src/boundaries.ts",
+          "path": "product/app-shell/app-module-shared/src/boundaries.ts",
           "line": 53,
           "symbol": "foreignReads"
         }
@@ -165,42 +165,42 @@
       "rootCause": "sharedCacheKey includes database schema, name and canonical parameters. runDefinedQuery correctly authorizes before returning a hit and checks the topic sequence. But QueryDef permits a shared topic alongside a loader that can read actor, device or time. See puzzleContentOwned alongside puzzleContentPublished, and puzzleContentEditions beside draft copies. The other shared declarations are puzzleContentPackItems and puzzleContentPlatformPacks. The API permits a future scope error. No current disclosure was established.",
       "evidence": [
         {
-          "path": "pkgs/sync-engine-server-ts/src/run-query.ts",
+          "path": "platform/sync-engine/sync-engine-server/src/run-query.ts",
           "line": 208,
           "symbol": "sharedCacheKey"
         },
         {
-          "path": "pkgs/sync-engine-server-ts/src/run-query.ts",
+          "path": "platform/sync-engine/sync-engine-server/src/run-query.ts",
           "line": 292,
           "symbol": "runDefinedQuery"
         },
         {
-          "path": "pkgs/sync-engine-shared-ts/src/queries-types.ts",
+          "path": "platform/sync-engine/sync-engine-shared/src/queries-types.ts",
           "line": 46,
           "symbol": "QueryDef"
         },
         {
-          "path": "libs/game-puzzle-shared-ts/src/content-queries.ts",
+          "path": "product/play/game-puzzle-shared/src/content-queries.ts",
           "line": 22,
           "symbol": "puzzleContentOwned"
         },
         {
-          "path": "libs/game-puzzle-shared-ts/src/content-queries.ts",
+          "path": "product/play/game-puzzle-shared/src/content-queries.ts",
           "line": 69,
           "symbol": "puzzleContentPublished"
         },
         {
-          "path": "libs/game-puzzle-shared-ts/src/content-detail-queries.ts",
+          "path": "product/play/game-puzzle-shared/src/content-detail-queries.ts",
           "line": 15,
           "symbol": "puzzleContentEditions"
         },
         {
-          "path": "libs/game-puzzle-shared-ts/src/content-detail-queries.ts",
+          "path": "product/play/game-puzzle-shared/src/content-detail-queries.ts",
           "line": 60,
           "symbol": "puzzleContentPackItems"
         },
         {
-          "path": "libs/game-puzzle-shared-ts/src/content-queries.ts",
+          "path": "product/play/game-puzzle-shared/src/content-queries.ts",
           "line": 101,
           "symbol": "puzzleContentPlatformPacks"
         }
@@ -226,37 +226,37 @@
       "rootCause": "isQueryResponse checks a status set. QueryResponse has two distinct successful shapes. settleResultSnapshot validates the domain result later, whereas entity settlement forwards tables into merge. validMutationResponse validates verdict coverage but omits optional metadata and topic sequences. applyUploadResult commits verdicts before recordPushApplied can reject an empty sequence. For example, an otherwise valid acknowledgment with an empty string in topicPushSeqs passes the verdict check. The local store can commit, then the sequence check can throw before the committed callback runs. The server also defines a second MutationVerdict while emitting optional metadata.",
       "evidence": [
         {
-          "path": "pkgs/sync-engine-client-ts/src/query-wire-validation.ts",
+          "path": "platform/sync-engine/sync-engine-client/src/query-wire-validation.ts",
           "line": 11,
           "symbol": "isQueryResponse"
         },
         {
-          "path": "pkgs/sync-engine-shared-ts/src/v2.ts",
+          "path": "platform/sync-engine/sync-engine-shared/src/v2.ts",
           "line": 60,
           "symbol": "QueryResponse"
         },
         {
-          "path": "pkgs/sync-engine-client-ts/src/subscription-runtime-sweep.ts",
+          "path": "platform/sync-engine/sync-engine-client/src/subscription-runtime-sweep.ts",
           "line": 239,
           "symbol": "settleResultSnapshot"
         },
         {
-          "path": "pkgs/sync-engine-client-ts/src/valid-mutation-response.ts",
+          "path": "platform/sync-engine/sync-engine-client/src/valid-mutation-response.ts",
           "line": 23,
           "symbol": "validMutationResponse"
         },
         {
-          "path": "pkgs/sync-engine-client-ts/src/mutation-upload-queue.ts",
+          "path": "platform/sync-engine/sync-engine-client/src/mutation-upload-queue.ts",
           "line": 210,
           "symbol": "applyUploadResult"
         },
         {
-          "path": "pkgs/sync-engine-shared-ts/src/push-applied.ts",
+          "path": "platform/sync-engine/sync-engine-shared/src/push-applied.ts",
           "line": 117,
           "symbol": "recordPushApplied"
         },
         {
-          "path": "pkgs/sync-engine-server-ts/src/process-mutations-batch.ts",
+          "path": "platform/sync-engine/sync-engine-server/src/process-mutations-batch.ts",
           "line": 21,
           "symbol": "MutationVerdict"
         }
@@ -285,42 +285,42 @@
       "rootCause": "snapshotMutationEnv copies a clock function. writeQueuedMutation samples a creation time but passes that live function to the body. collectRunnablePending and applyReplayMutationInTxn replay from the persisted time. claimUsernameMutation reads time more than once and deliberately uses replay-time moderation. MutationEnv uses optional ports, and 52 lexical references to env.serverNow in 35 production files make clock availability a phase test. runGameCommand and confirmAccountDeletionMutation branch on it.",
       "evidence": [
         {
-          "path": "pkgs/sync-engine-client-ts/src/create-mutation-client.ts",
+          "path": "platform/sync-engine/sync-engine-client/src/create-mutation-client.ts",
           "line": 335,
           "symbol": "snapshotMutationEnv"
         },
         {
-          "path": "pkgs/sync-engine-client-ts/src/create-mutation-client.ts",
+          "path": "platform/sync-engine/sync-engine-client/src/create-mutation-client.ts",
           "line": 215,
           "symbol": "writeQueuedMutation"
         },
         {
-          "path": "pkgs/sync-engine-client-ts/src/merge.ts",
+          "path": "platform/sync-engine/sync-engine-client/src/merge.ts",
           "line": 167,
           "symbol": "collectRunnablePending"
         },
         {
-          "path": "pkgs/sync-engine-server-ts/src/replay-mutation.ts",
+          "path": "platform/sync-engine/sync-engine-server/src/replay-mutation.ts",
           "line": 161,
           "symbol": "applyReplayMutationInTxn"
         },
         {
-          "path": "libs/profile-shared-ts/src/claim-username-mutation.ts",
+          "path": "product/profile/profile-shared/src/claim-username-mutation.ts",
           "line": 74,
           "symbol": "claimUsernameMutation"
         },
         {
-          "path": "pkgs/sync-engine-shared-ts/src/mutations-types.ts",
+          "path": "platform/sync-engine/sync-engine-shared/src/mutations-types.ts",
           "line": 8,
           "symbol": "MutationEnv"
         },
         {
-          "path": "libs/game-matchmaking-shared-ts/src/game-command.ts",
+          "path": "product/play/game-matchmaking-shared/src/game-command.ts",
           "line": 129,
           "symbol": "runGameCommand"
         },
         {
-          "path": "libs/account-privacy-shared-ts/src/confirm-account-deletion-mutation.ts",
+          "path": "product/profile/account-privacy-shared/src/confirm-account-deletion-mutation.ts",
           "line": 14,
           "symbol": "confirmAccountDeletionMutation"
         }
@@ -348,25 +348,25 @@
       "rootCause": "Mutation includes a required bivariant run function and optional execution tag. toServerMutation satisfies it with a successful no-op. The local queue and rebase invoke the common method. Server applyOrAccept instead dispatches by kind. Registry erasure allows payload and handler to be separated. Existing executor matching, mutation-actions-contract.test.ts and authorizeAppMutation already check registration and fail closed on missing actions.",
       "evidence": [
         {
-          "path": "pkgs/sync-engine-shared-ts/src/mutations-types.ts",
+          "path": "platform/sync-engine/sync-engine-shared/src/mutations-types.ts",
           "line": 65,
           "symbol": "Mutation"
         },
         {
-          "path": "pkgs/sync-engine-shared-ts/src/define-mutation.ts",
+          "path": "platform/sync-engine/sync-engine-shared/src/define-mutation.ts",
           "line": 210,
           "symbol": "toServerMutation"
         },
         {
-          "path": "pkgs/sync-engine-server-ts/src/replay-mutation.ts",
+          "path": "platform/sync-engine/sync-engine-server/src/replay-mutation.ts",
           "line": 220,
           "symbol": "applyOrAccept"
         },
         {
-          "path": "apps/product-api-ts/tests/mutation-actions-contract.test.ts"
+          "path": "apps/api/tests/mutation-actions-contract.test.ts"
         },
         {
-          "path": "libs/permissions-shared-ts/src/authorize-app-mutation.ts",
+          "path": "product/permissions/permissions-shared/src/authorize-app-mutation.ts",
           "line": 37,
           "symbol": "authorizeAppMutation"
         }
@@ -396,32 +396,32 @@
       "rootCause": "appAuth decodes attributes independently. localSyncActor chooses actor from account/user and anonymity from token presence. serviceSyncActor also uses the anonymous flag. deviceMutationEnv stringifies storage reads, while localSyncActor assembles values from separate getters. AuthBridgeRefresh already distinguishes stored identity, refresh, anonymous provisioning and sign-out. A remembered offline owner is a real state that must survive the redesign.",
       "evidence": [
         {
-          "path": "libs/auth-shared-ts/src/auth-context.ts",
+          "path": "product/auth/auth-shared/src/auth-context.ts",
           "line": 44,
           "symbol": "appAuth"
         },
         {
-          "path": "libs/auth-shared-ts/src/auth-context.ts",
+          "path": "product/auth/auth-shared/src/auth-context.ts",
           "line": 108,
           "symbol": "localSyncActor"
         },
         {
-          "path": "libs/auth-shared-ts/src/auth-context.ts",
+          "path": "product/auth/auth-shared/src/auth-context.ts",
           "line": 73,
           "symbol": "serviceSyncActor"
         },
         {
-          "path": "libs/auth-shared-ts/src/device-mutation-env.ts",
+          "path": "product/auth/auth-shared/src/device-mutation-env.ts",
           "line": 7,
           "symbol": "deviceMutationEnv"
         },
         {
-          "path": "libs/app-env-client-ts/src/create-local-sync-engine.ts",
+          "path": "product/app-shell/app-env-client/src/create-local-sync-engine.ts",
           "line": 86,
           "symbol": "localSyncActor"
         },
         {
-          "path": "libs/auth-client-ts/src/auth-bridge-refresh.ts",
+          "path": "product/auth/auth-client/src/auth-bridge-refresh.ts",
           "line": 63,
           "symbol": "AuthBridgeRefresh"
         }
@@ -447,42 +447,42 @@
       "rootCause": "SubManifest requires tables but makes privacy optional. composeSubs drops missing contributions. generateExport writes categories under arbitrary names and updateWithdrawalStatus treats absent checks as complete. observatoryLiveSessions contains account and device identifiers and frame data. OBSERVATORY_SUB has no contribution and LiveSessions has its own expiry logic. This demonstrates two lifecycle mechanisms, without deciding whether transient records belong in an export.",
       "evidence": [
         {
-          "path": "libs/sub-shared-ts/src/manifest.ts",
+          "path": "product/app-shell/app-module-shared/src/manifest.ts",
           "line": 28,
           "symbol": "SubManifest"
         },
         {
-          "path": "libs/sub-shared-ts/src/compose.ts",
+          "path": "product/app-shell/app-module-shared/src/compose.ts",
           "line": 200,
           "symbol": "composeSubs"
         },
         {
-          "path": "libs/account-privacy-server-ts/src/privacy-consumers.ts",
+          "path": "product/profile/account-privacy-server/src/privacy-consumers.ts",
           "line": 55,
           "symbol": "generateExport"
         },
         {
-          "path": "libs/account-privacy-server-ts/src/privacy-consumers.ts",
+          "path": "product/profile/account-privacy-server/src/privacy-consumers.ts",
           "line": 34,
           "symbol": "updateWithdrawalStatus"
         },
         {
-          "path": "libs/observatory-shared-ts/src/tables.ts",
+          "path": "product/observatory/observatory-shared/src/tables.ts",
           "line": 3,
           "symbol": "observatoryLiveSessions"
         },
         {
-          "path": "libs/observatory-shared-ts/src/sub.ts",
+          "path": "product/observatory/observatory-shared/src/sub.ts",
           "line": 8,
           "symbol": "OBSERVATORY_SUB"
         },
         {
-          "path": "libs/observatory-server-ts/src/live-sessions.ts",
+          "path": "product/observatory/observatory-server/src/live-sessions.ts",
           "line": 16,
           "symbol": "LiveSessions"
         },
         {
-          "path": "specs/profile/personal-data-export.feature"
+          "path": "product/profile/specs/personal-data-export.feature"
         }
       ],
       "before": "add table → remember export, withdrawal, erase or expiry",
@@ -505,27 +505,27 @@
       "rootCause": "generateExport writes a JSON object, then stores the same detail and a rendered summary in SQL. downloadPersonalDataExport and useExportDownload deliver the SQL fields. The only tracked literal references to the export object prefix are its put and two deletes in that consumer file. expireReadyExport needs the store even to clear the SQL copy. SQL rollback cannot undo an object write.",
       "evidence": [
         {
-          "path": "libs/account-privacy-server-ts/src/privacy-consumers.ts",
+          "path": "product/profile/account-privacy-server/src/privacy-consumers.ts",
           "line": 55,
           "symbol": "generateExport"
         },
         {
-          "path": "libs/account-privacy-shared-ts/src/download-personal-data-export-query.ts",
+          "path": "product/profile/account-privacy-shared/src/download-personal-data-export-query.ts",
           "line": 11,
           "symbol": "downloadPersonalDataExport"
         },
         {
-          "path": "libs/account-privacy-client-ts/src/use-export-download.ts",
+          "path": "product/profile/account-privacy-client/src/use-export-download.ts",
           "line": 13,
           "symbol": "useExportDownload"
         },
         {
-          "path": "libs/account-privacy-server-ts/src/privacy-consumers.ts",
+          "path": "product/profile/account-privacy-server/src/privacy-consumers.ts",
           "line": 134,
           "symbol": "expireReadyExport"
         },
         {
-          "path": "specs/profile/personal-data-export.feature"
+          "path": "product/profile/specs/personal-data-export.feature"
         }
       ],
       "before": "put(account key) → update row → expire both",

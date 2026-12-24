@@ -1,0 +1,4 @@
+{
+  "summary": "Erasing a deleted account's sign-in records read the database from the request store, so every scheduled retry of the outbox delivery failed and a deletion whose in-request drain was interrupted never erased its identity-provider records.",
+  "regressionTest": "platform/sign-in/sign-in-inhouse-server/tests/background-erasure.test.ts"
+}

@@ -1,0 +1,21 @@
+import { SESSION_EXPIRES_AT_KEY } from '@product/auth-shared/auth-storage-keys';
+import { createSecureStorageItem } from '@platform/secure-storage-client/solid';
+import { type Accessor, createMemo } from 'solid-js';
+import { useHasAuthSession } from './access-facts';
+import type { DeviceSessionFacts } from './account-device-view';
+import { useMyDeviceId } from './use-current-user';
+
+export function useDeviceSessionFacts(): Accessor<DeviceSessionFacts> {
+  const currentDeviceId = useMyDeviceId();
+  const hasSession = useHasAuthSession();
+  const expiresItem = createSecureStorageItem(SESSION_EXPIRES_AT_KEY);
+  return createMemo(() => {
+    const value = expiresItem.value();
+    return {
+      currentDeviceId: currentDeviceId(),
+      hasSession: hasSession(),
+      sessionExpiresAt:
+        typeof value === 'string' && value.length > 0 ? value : null,
+    };
+  });
+}

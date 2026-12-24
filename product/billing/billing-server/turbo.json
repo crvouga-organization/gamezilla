@@ -1,0 +1,38 @@
+{
+  "$schema": "https://v2-11-3.turborepo.dev/schema.json",
+  "extends": ["//"],
+  "tasks": {
+    "src": {
+      "dependsOn": [
+        "@product/app-root-server#src",
+        "@product/app-root-shared#src",
+        "@product/auth-shared#src",
+        "@product/billing-shared#src",
+        "@product/infra-observability-shared#src",
+        "@product/permissions-shared#src",
+        "@product/app-module-shared#src",
+        "@platform/assert-shared#src",
+        "@platform/payments-shared#src",
+        "@platform/clock-shared#src",
+        "@platform/logger-shared#src",
+        "@platform/message-shared#src",
+        "@platform/notification-adapter-shared#src",
+        "@platform/observability-shared#src",
+        "@platform/outbox-shared#src",
+        "@platform/sql-client-shared#src",
+        "@platform/sql-shared#src",
+        "@platform/sync-engine-results-shared#src",
+        "@platform/sync-engine-server#src",
+        "@platform/sync-engine-shared#src",
+        "@platform/uuid-shared#src"
+      ]
+    },
+    "billing:feedback": {
+      "cache": false,
+      "env": ["DATABASE_URL"]
+    },
+    "billing:sync": {
+      "cache": false
+    }
+  }
+}

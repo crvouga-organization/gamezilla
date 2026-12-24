@@ -1,0 +1,286 @@
+import { Handles } from '@product/test-ids-shared/handles';
+import { Restriction } from '@platform/ui-semantic-client/semantic-state';
+import type { JSX } from '@solidjs/web';
+import { expect, fn, userEvent, within } from 'storybook/test';
+import type { Meta, StoryObj } from 'storybook-solidjs-vite';
+import { RemoveSpacePersonStep } from './remove-space-person-step';
+import type { SharingExampleProps } from './space-management.example';
+import { SharingExample } from './space-management.example';
+import { withSpaceScreenBehind } from './space-screen-behind.example';
+import type { SpaceAddOutcome } from './space-share-add-people-view';
+import {
+  SpaceShareAddPeopleFeedback,
+  SpaceShareAddPeopleView,
+} from './space-share-add-people-view';
+import { SpaceSharingPanel } from './space-sharing-panel';
+import { AVERY, JORDAN, MORGAN, PLAYBOT } from './spaces-story.example';
+
+const onPickPerson = fn();
+const onRetryAdd = fn();
+
+function addPeopleSlots(
+  denied?: () => JSX.Element,
+  outcome?: SpaceAddOutcome
+): {
+  readonly trigger: JSX.Element;
+  readonly feedback: JSX.Element;
+} {
+  const access = denied
+    ? ({ allowed: false, notice: denied() } as const)
+    : ({ allowed: true } as const);
+  return {
+    trigger: (
+      <SpaceShareAddPeopleView
+        query=""
+        onQueryChange={fn()}
+        candidates={[{ ...MORGAN, searchText: MORGAN.name }]}
+        searching={false}
+        adding={false}
+        access={access}
+        onPick={onPickPerson}
+        outcome={outcome}
+        onRetry={onRetryAdd}
+      />
+    ),
+    feedback: (
+      <SpaceShareAddPeopleFeedback
+        access={access}
+        outcome={outcome}
+        onRetry={onRetryAdd}
+      />
+    ),
+  };
+}
+
+function withSlots(
+  args: SharingExampleProps,
+  slots: {
+    readonly addPeople?: () => {
+      readonly trigger: JSX.Element;
+      readonly feedback: JSX.Element;
+    };
+  }
+): JSX.Element {
+  const add = slots.addPeople?.();
+  return (
+    <SharingExample
+      onShare={args.onShare}
+      shareMode={args.shareMode}
+      canManage={args.canManage}
+      peopleStatus={args.peopleStatus}
+      people={args.people}
+      hostId={args.hostId}
+      viewerId={args.viewerId}
+      onRemovePerson={args.onRemovePerson}
+      onClose={args.onClose}
+      anyoneCanFind={args.anyoneCanFind}
+      addPeople={add?.trigger}
+      addPeopleFeedback={add?.feedback}
+    />
+  );
+}
+
+function RemovingJordan(props: {
+  readonly args: SharingExampleProps;
+}): JSX.Element {
+  const add = addPeopleSlots();
+  return (
+    <>
+      <SharingExample
+        onShare={props.args.onShare}
+        shareMode={props.args.shareMode}
+        canManage={props.args.canManage}
+        peopleStatus={props.args.peopleStatus}
+        people={props.args.people}
+        hostId={props.args.hostId}
+        viewerId={props.args.viewerId}
+        onRemovePerson={props.args.onRemovePerson}
+        onClose={props.args.onClose}
+        addPeople={add.trigger}
+        addPeopleFeedback={add.feedback}
+      />
+      <RemoveSpacePersonStep
+        visible
+        name={JORDAN.name}
+        onClose={fn()}
+        operation={fn(() => Promise.resolve())}
+      />
+    </>
+  );
+}
+
+const meta = {
+  id: 'screens-spaces-share',
+  title: 'Screens/Space/Manage/Share',
+  component: SpaceSharingPanel,
+  tags: ['autodocs'],
+  decorators: [withSpaceScreenBehind],
+  parameters: {
+    appRouter: true,
+    controls: { exclude: ['people', 'addPeople', 'addPeopleFeedback'] },
+  },
+  args: {
+    onClose: fn(),
+    onShare: fn(() => Promise.resolve()),
+    shareMode: 'copy',
+    canManage: true,
+    peopleStatus: 'ready',
+    people: [AVERY, JORDAN, PLAYBOT],
+    hostId: AVERY.id,
+    viewerId: AVERY.id,
+    onRemovePerson: fn(),
+  },
+  render: (args) => withSlots(args, { addPeople: () => addPeopleSlots() }),
+} satisfies Meta<SharingExampleProps>;
+export default meta;
+type Story = StoryObj<typeof meta>;
+
+/** The host: unified people list with Add person and Copy link in the action bar. */
+export const Host: Story = {};
+
+/** The host has let anyone find the space: strangers see it under Discover. */
+export const AnyoneCanFind: Story = { args: { anyoneCanFind: true } };
+
+/** The switch moves without moving anything around it. */
+export const LetAnyoneFind: Story = {
+  play: async ({ canvasElement }) => {
+    const body = within(canvasElement.ownerDocument.body);
+    const choice = await body.findByRole('switch', {
+      name: 'Let anyone find this space',
+    });
+    await expect(choice).not.toBeChecked();
+    await userEvent.click(choice);
+    await expect(choice).toBeChecked();
+  },
+};
+
+/** A guest: the people list and the Copy link button, nothing to manage. */
+export const Guest: Story = {
+  args: { canManage: false, viewerId: JORDAN.id },
+  parameters: { spaceBehind: 'guest' },
+  render: (args) => withSlots(args, {}),
+};
+
+/** J5 as a guest: Copy link copies the space's link when no native share sheet exists. */
+export const GuestCopiesLink: Story = {
+  args: { canManage: false, viewerId: JORDAN.id },
+  parameters: { spaceBehind: 'guest' },
+  render: (args) => withSlots(args, {}),
+  play: async ({ args, canvasElement }) => {
+    const body = within(canvasElement.ownerDocument.body);
+    const sheet = await body.findByRole('dialog', {
+      name: 'People in this space',
+    });
+    await expect(within(sheet).queryByRole('tab')).toBeNull();
+    await userEvent.click(
+      within(sheet).getByRole('button', { name: 'Copy link' })
+    );
+    await expect(args.onShare).toHaveBeenCalledTimes(1);
+    await expect(await body.findByTestId('toast')).toHaveTextContent(
+      'Link copied'
+    );
+  },
+};
+
+/** People with access are still being read. */
+export const Loading: Story = {
+  args: { peopleStatus: 'loading', people: [] },
+};
+
+/** Nobody added yet: the host's own row and the action bar below it. */
+export const Empty: Story = { args: { people: [AVERY] } };
+
+/** An addition went through: a line under the action bar says who was added. */
+export const Added: Story = {
+  args: { people: [AVERY, JORDAN, PLAYBOT, MORGAN] },
+  render: (args) =>
+    withSlots(args, {
+      addPeople: () =>
+        addPeopleSlots(undefined, { kind: 'added', name: MORGAN.name }),
+    }),
+  play: async ({ canvasElement }) => {
+    const body = within(canvasElement.ownerDocument.body);
+    await expect(
+      await body.findByTestId(Handles.spaceAddSuccess)
+    ).toHaveTextContent('morgan added');
+  },
+};
+
+/** An addition was refused: a line under the action bar says why, with a retry. */
+export const AddFailed: Story = {
+  render: (args) =>
+    withSlots(args, {
+      addPeople: () =>
+        addPeopleSlots(undefined, {
+          kind: 'failed',
+          name: MORGAN.name,
+          reason:
+            "Couldn't reach the server. Check your connection and try again.",
+        }),
+    }),
+  play: async ({ canvasElement }) => {
+    const body = within(canvasElement.ownerDocument.body);
+    await userEvent.click(await body.findByTestId(Handles.spaceAddRetry));
+    await expect(onRetryAdd).toHaveBeenCalled();
+  },
+};
+
+/** The host may not search people: the denial stands in below the action bar. */
+export const SearchDenied: Story = {
+  render: (args) =>
+    withSlots(args, {
+      addPeople: () =>
+        addPeopleSlots(() => (
+          <Restriction
+            scope="task"
+            denial={{
+              subject: 'permission',
+              title: 'Sign in to find people',
+              body: 'Searching people needs an account. Copy the link to invite anyone now.',
+              action: { label: 'Sign in', onPress: fn() },
+              dataSet: {
+                testid: 'permission-denial',
+                reason: 'requires_account',
+              },
+            }}
+          />
+        )),
+    }),
+};
+
+/** Remove asks first, in a dialog of its own over People. */
+export const RemoveConfirm: Story = {
+  render: (args) => <RemovingJordan args={args} />,
+  play: async ({ canvasElement }) => {
+    const body = within(canvasElement.ownerDocument.body);
+    const dialog = await body.findByRole('dialog', { name: 'Remove person?' });
+    await expect(
+      within(dialog).getByTestId(Handles.spaceRemoveConfirm)
+    ).toBeVisible();
+  },
+};
+
+/** Remove on a guest's row asks the host to confirm. */
+export const PressRemove: Story = {
+  play: async ({ args, canvasElement }) => {
+    const canvas = within(canvasElement);
+    await userEvent.click(
+      await canvas.findByTestId(`space-remove-person-${JORDAN.id}`)
+    );
+    await expect(args.onRemovePerson).toHaveBeenCalledWith(JORDAN);
+  },
+};
+
+/** J5: the host taps Add person and picks a friend; they are added. */
+export const AddFriend: Story = {
+  render: (args) => withSlots(args, { addPeople: () => addPeopleSlots() }),
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await userEvent.click(await canvas.findByTestId(Handles.spaceAddTrigger));
+    const body = within(canvasElement.ownerDocument.body);
+    await userEvent.click(
+      await body.findByTestId(Handles.spaceAddPerson(MORGAN.id))
+    );
+    await expect(onPickPerson).toHaveBeenCalled();
+  },
+};

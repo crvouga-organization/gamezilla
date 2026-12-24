@@ -1,0 +1,4 @@
+{
+  "summary": "Verify dropped the admin client build prerequisite when the product build reached it through the scriptless harness build.",
+  "regressionTest": "platform/build/workspace-cli-harness/scripts/turbo-preflight.test.ts"
+}

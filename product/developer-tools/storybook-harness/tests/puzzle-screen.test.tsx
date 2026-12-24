@@ -1,0 +1,104 @@
+import { expect, test } from 'bun:test';
+import { readFileSync } from 'node:fs';
+import { join } from 'node:path';
+import { PuzzleScreen } from '@product/game-ui-client/puzzle-screen';
+import { createSignal, Errored, flush } from 'solid-js';
+import { renderUi } from './render';
+
+// regression: ui-puzzle-invalid-board-ratio
+test.each([0, -1, Number.NaN, Number.POSITIVE_INFINITY])(
+  'invalid board ratio %s is refused instead of producing invalid CSS',
+  (ratio) => {
+    let message = '';
+    const view = renderUi(() => (
+      <Errored
+        fallback={(error) => {
+          const refusal: unknown = error();
+          message =
+            refusal instanceof Error ? refusal.message : String(refusal);
+          return null;
+        }}
+      >
+        <PuzzleScreen screenId="invalid" boardAspectRatio={ratio}>
+          <p>Board</p>
+        </PuzzleScreen>
+      </Errored>
+    ));
+    expect(message).toBe('Board aspect ratio must be finite and positive');
+    expect(
+      view.container.querySelector('[data-component="PuzzleScreen"]')
+    ).toBeNull();
+  }
+);
+
+test('rectangular boards update without remounting and own their overlays and controls', () => {
+  const [ratio, setRatio] = createSignal(1);
+  const view = renderUi(() => (
+    <PuzzleScreen
+      screenId="puzzle"
+      boardAspectRatio={ratio()}
+      header={<p>Feed</p>}
+      timeline={<button type="button">Back one move</button>}
+      actions={<button type="button">Next puzzle</button>}
+      overlay={<p role="status">Solved</p>}
+    >
+      <input aria-label="Board" />
+    </PuzzleScreen>
+  ));
+  const board = view.getByRole('textbox');
+  const fitted = () =>
+    view.container.querySelector<HTMLElement>(
+      '[style*="--ui-play-aspect-ratio"]'
+    );
+  expect(fitted()?.style.getPropertyValue('--ui-play-aspect-ratio')).toBe('1');
+  setRatio(7 / 6);
+  flush();
+  expect(fitted()?.style.getPropertyValue('--ui-play-aspect-ratio')).toBe(
+    String(7 / 6)
+  );
+  expect(view.getByRole('textbox')).toBe(board);
+  expect(
+    fitted()?.contains(view.getByRole('button', { name: 'Next puzzle' }))
+  ).toBe(false);
+  expect(
+    view.container
+      .querySelector('[data-screen="puzzle"]')
+      ?.contains(view.getByRole('status'))
+  ).toBe(true);
+});
+
+// regression: puzzle-phone-moves-split-actions
+test('the stage contains the move list and precedes the controls', () => {
+  const view = renderUi(() => (
+    <PuzzleScreen
+      screenId="puzzle"
+      legend={<p>Legend</p>}
+      timeline={<p>Moves</p>}
+      actions={<p>Hint</p>}
+    >
+      <p>Board</p>
+    </PuzzleScreen>
+  ));
+  const root = view.container.querySelector('[data-component="PuzzleScreen"]');
+  const actions = root?.querySelector('[data-component="PuzzleActions"]');
+  const timeline = root?.querySelector('[data-component="PuzzleTimeline"]');
+  expect(actions?.contains(view.getByText('Hint'))).toBe(true);
+  expect(timeline?.contains(view.getByText('Moves'))).toBe(true);
+  expect(
+    actions?.parentElement?.previousElementSibling?.contains(timeline ?? null)
+  ).toBe(true);
+});
+
+// regression: puzzle-panel-short-of-column-edge
+test('wide, the board takes everything the side panel leaves', () => {
+  const css = readFileSync(
+    join(
+      import.meta.dirname,
+      '../../../play/game-ui-client/src/game-session-layout/side-rail.module.css'
+    ),
+    'utf8'
+  );
+  expect(css).toMatch(
+    /grid-template-columns:\s*minmax\(0, 1fr\) clamp\([^;]*\);/
+  );
+});

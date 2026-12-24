@@ -1,0 +1,4 @@
+{
+  "summary": "Privacy conformance tests assumed Alice always owned White, even when matchmaking assigned the opposite seats; send the opening and inspect private rows using the actual roster.",
+  "regressionTest": "product/game-catalog/game-plugins-harness/tests/conformance/matchmaking/private-setup-privacy.test.ts"
+}

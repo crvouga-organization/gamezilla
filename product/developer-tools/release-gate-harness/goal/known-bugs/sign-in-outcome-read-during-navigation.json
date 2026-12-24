@@ -1,0 +1,4 @@
+{
+  "summary": "Connect Four game-session setup hung reading auth-signed-in-done during same-tab Google sign-in before its game assertions ran.",
+  "regressionTest": "product/developer-tools/test-world-harness/tests/provider-document.test.ts"
+}

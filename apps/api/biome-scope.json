@@ -1,0 +1,24 @@
+{
+  "plugin:./libs/tools-harness-ts/biome-plugins/no-wall-io-defaults.grit": [
+    "!**/apps/api/src/product-server.ts",
+    "!**/apps/api/src/pubsub-hub.ts",
+    "!**/apps/api/src/worker-telemetry.ts"
+  ],
+  "plugin:./libs/tools-harness-ts/biome-plugins/import-billing-vendor.grit": [
+    "!**/apps/api/src/product-server.ts",
+    "!**/apps/api/src/pubsub-hub.ts",
+    "!**/apps/api/src/worker-telemetry.ts"
+  ],
+  "plugin:./libs/tools-harness-ts/biome-plugins/observability-boundary-imports.grit": [
+    "!**/apps/api/src/room.ts",
+    "!**/apps/api/src/pubsub-hub.ts",
+    "!**/apps/api/src/product-server.ts",
+    "!**/apps/api/src/worker-telemetry.ts"
+  ],
+  "plugin:./libs/tools-harness-ts/biome-plugins/observability-no-worker-runtime.grit": [
+    "!**/apps/api/src/room.ts",
+    "!**/apps/api/src/pubsub-hub.ts",
+    "!**/apps/api/src/product-server.ts",
+    "!**/apps/api/src/worker-telemetry.ts"
+  ]
+}

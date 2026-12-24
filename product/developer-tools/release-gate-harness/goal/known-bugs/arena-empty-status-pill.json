@@ -1,0 +1,4 @@
+{
+  "summary": "An arena spectator status with an empty description painted an empty pill around a spoken-only lineup.",
+  "regressionTest": "product/play/game-session-client/tests/game-frame-empty-status.test.tsx"
+}

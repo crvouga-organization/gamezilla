@@ -1,0 +1,4 @@
+{
+  "summary": "Snapshot healing rescanned every pending mutation for each table, repeating identical work within a merge transaction.",
+  "regressionTest": "platform/sync-engine/sync-engine-client/tests/peer-healing-performance.test.ts"
+}

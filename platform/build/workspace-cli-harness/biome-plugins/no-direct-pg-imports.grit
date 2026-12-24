@@ -1,0 +1,13 @@
+language js
+
+file($body) where {
+  $body <: includes "pg",
+  $body <: contains bubble or {
+    JsModuleSource() as $src,
+    JsImportCallExpression() as $call where { $call <: `import($src)` },
+    JsCallExpression() as $call where { $call <: `require($src)` }
+  } where {
+    $src <: r"^['\"]pg['\"]$",
+    register_diagnostic(span=$src, message="Do not import pg — only platform/sql/sql-client-postgres-server/src/connect.ts and ping.ts may.", severity="error")
+  }
+}

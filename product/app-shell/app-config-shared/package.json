@@ -1,0 +1,40 @@
+{
+  "name": "@product/app-config-shared",
+  "version": "0.0.0",
+  "private": true,
+  "exports": {
+    "./*": [
+      "./src/*.ts",
+      "./src/*.tsx",
+      "./src/*.d.ts"
+    ]
+  },
+  "scripts": {
+    "lint": "bun run ../../../platform/build/workspace-cli-harness/scripts/lint-package.ts",
+    "tc": "tsc --noEmit --incremental --tsBuildInfoFile .cache/tc.tsbuildinfo -p ./tsconfig.tc.json",
+    "test": "bun test tests"
+  },
+  "dependencies": {
+    "@platform/assert-shared": "workspace:*",
+    "@platform/db-schema-shared": "workspace:*",
+    "@platform/object-store-shared": "workspace:*",
+    "@platform/pubsub-shared": "workspace:*",
+    "@platform/sql-client-shared": "workspace:*",
+    "@platform/sql-shared": "workspace:*",
+    "@platform/sync-engine-shared": "workspace:*",
+    "@product/app-module-shared": "workspace:*",
+    "@product/auth-shared": "workspace:*",
+    "@product/product-identity-shared": "workspace:*"
+  },
+  "devDependencies": {
+    "@typescript/native": "catalog:",
+    "typescript": "catalog:"
+  },
+  "category": "isomorphic",
+  "language": "typescript",
+  "wallModules": {
+    "src/live-client-bundle-guard.ts": "Reads the build environment for the live bundle guard at its call site.",
+    "src/resolve-local-preview-api-origin.ts": "Reads LOCAL_PREVIEW_API_ORIGIN once so callers pass the origin on as a value.",
+    "src/test-hooks.ts": "The one place that reads the build flag enabling test hooks."
+  }
+}

@@ -1,0 +1,4 @@
+{
+  "summary": "Chess square buttons ignored click-only assistive activation, preventing selection and moves without pointer or keyboard events.",
+  "regressionTest": "product/games/chess/chess-board-client/tests/assistive-activation.test.tsx"
+}

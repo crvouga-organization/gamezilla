@@ -1,0 +1,10 @@
+{
+  "name": "@product/pong-client",
+  "version": "0.0.0",
+  "private": true,
+  "dependencies": {
+    "@platform/clock-shared-swift": "workspace:*"
+  },
+  "category": "client",
+  "language": "typescript"
+}

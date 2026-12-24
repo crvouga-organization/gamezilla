@@ -1,0 +1,4 @@
+{
+  "summary": "OAuth launch rejected the dev apex web callback because only the www web host was passed to the auth provider.",
+  "regressionTest": "product/app-shell/app-root-shared/tests/auth-callback-origins.test.ts"
+}

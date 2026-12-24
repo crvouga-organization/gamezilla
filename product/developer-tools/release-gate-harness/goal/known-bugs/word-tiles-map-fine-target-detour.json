@@ -1,0 +1,4 @@
+{
+  "summary": "Moving to a distant board region requires opening a map and selecting a tiny intersection.",
+  "regressionTest": "product/games/word-tiles/word-tiles-client/tests/word-tiles-map.test.tsx"
+}

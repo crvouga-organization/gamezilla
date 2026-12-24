@@ -1,0 +1,29 @@
+{
+  "$schema": "https://v2-11-3.turborepo.dev/schema.json",
+  "extends": ["//"],
+  "tasks": {
+    "src": {
+      "inputs": ["$TURBO_EXTENDS$", "!src/tsconfig.json"],
+      "dependsOn": [
+        "@platform/assert-shared#src",
+        "@platform/async-client#src",
+        "@platform/bun-test-solid-client#src",
+        "@product/chess-board-core-shared#src",
+        "@product/chess-board-shared#src",
+        "@platform/clock-client#src",
+        "@platform/clock-shared#src",
+        "@product/game-board-ui-client#src",
+        "@product/game-ui-client#src",
+        "@platform/lingui-solid-client#src",
+        "@platform/solid-context-client#src",
+        "@platform/sounds-client#src",
+        "@platform/sounds-shared#src",
+        "@platform/tailwind-shared#src",
+        "@product/turn-game-client#src",
+        "@platform/ui-client#src",
+        "@platform/ui-shared#src",
+        "@platform/ui-semantic-client#src"
+      ]
+    }
+  }
+}

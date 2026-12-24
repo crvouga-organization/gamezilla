@@ -1,0 +1,118 @@
+import type { DebuggerViewId } from '@platform/test-console-shared/debugger-views';
+import {
+  coerceDebuggerView,
+  defaultViewForKind,
+} from '@platform/test-console-shared/debugger-views';
+import { harnessPanelKind } from '@platform/test-console-shared/harness-windows';
+
+type ConsoleView = DebuggerViewId;
+
+type PaneNav = {
+  readonly view: ConsoleView;
+};
+
+export type ConsoleNavState = {
+  readonly show: string | null;
+  readonly panes: Readonly<Record<string, PaneNav>>;
+};
+
+type PaneNavPatch = {
+  readonly view?: string;
+};
+
+export type ConsoleNavPatch = {
+  readonly show?: string | null;
+  readonly pane?: { readonly id: string; readonly patch: PaneNavPatch };
+};
+
+export const DEFAULT_CONSOLE_NAV: ConsoleNavState = {
+  show: null,
+  panes: {},
+};
+
+const NAV_KEYS = ['show', 'cv', 'sw'] as const;
+
+function searchParams(search: string): URLSearchParams {
+  return new URLSearchParams(search.startsWith('?') ? search.slice(1) : search);
+}
+
+function defaultView(panel: string): ConsoleView {
+  return defaultViewForKind(harnessPanelKind(panel));
+}
+
+function shownPanel(text: string | null | undefined): string | null {
+  const panel = (text ?? '').trim();
+  return panel.length === 0 ? null : panel;
+}
+
+function withPane(
+  panes: Readonly<Record<string, PaneNav>>,
+  id: string,
+  view: string
+): Readonly<Record<string, PaneNav>> {
+  const { [id]: _dropped, ...rest } = panes;
+  const coerced = coerceDebuggerView(harnessPanelKind(id), view);
+  return coerced === defaultView(id)
+    ? rest
+    : { ...rest, [id]: { view: coerced } };
+}
+
+export function resolvePaneNav(state: ConsoleNavState, panel: string): PaneNav {
+  return state.panes[panel] ?? { view: defaultView(panel) };
+}
+
+export function applyConsoleNavPatch(
+  current: ConsoleNavState,
+  patch: ConsoleNavPatch
+): ConsoleNavState {
+  const view = patch.pane?.patch.view;
+  return {
+    show: patch.show === undefined ? current.show : shownPanel(patch.show),
+    panes:
+      patch.pane === undefined || view === undefined
+        ? current.panes
+        : withPane(current.panes, patch.pane.id, view),
+  };
+}
+
+function parsePanes(raw: string | null): Readonly<Record<string, PaneNav>> {
+  let panes: Readonly<Record<string, PaneNav>> = {};
+  for (const part of (raw ?? '').split(',')) {
+    const cut = part.lastIndexOf(':');
+    if (cut <= 0) continue;
+    const id = decodeURIComponent(part.slice(0, cut)).trim();
+    if (id.length > 0) panes = withPane(panes, id, part.slice(cut + 1).trim());
+  }
+  return panes;
+}
+
+export function parseConsoleNav(search: string): ConsoleNavState {
+  const params = searchParams(search);
+  return {
+    show: shownPanel(params.get('show')),
+    panes: parsePanes(params.get('cv')),
+  };
+}
+
+export function buildConsoleSearch(
+  state: ConsoleNavState,
+  existingSearch = ''
+): string {
+  const params = searchParams(existingSearch);
+  for (const key of NAV_KEYS) params.delete(key);
+  if (state.show !== null) params.set('show', state.show);
+  const cv = Object.keys(state.panes)
+    .sort()
+    .map((id) => `${encodeURIComponent(id)}:${state.panes[id]?.view ?? ''}`)
+    .join(',');
+  if (cv.length > 0) params.set('cv', cv);
+  const qs = params.toString();
+  return qs ? `?${qs}` : '';
+}
+
+export function consoleNavEqual(
+  a: ConsoleNavState,
+  b: ConsoleNavState
+): boolean {
+  return buildConsoleSearch(a) === buildConsoleSearch(b);
+}

@@ -1,0 +1,47 @@
+import { getMainSqliteDbName } from '@product/app-root-shared/main-sqlite-db-name';
+import type { Timers } from '@platform/clock-shared/types';
+import type { Logger } from '@platform/logger-shared/logger';
+import type { SqlClient } from '@platform/sql-client-shared/interface';
+import { createWebSqlClient } from '@platform/sql-client-sqlite-web-client/web-sql-client';
+import {
+  LOCAL_DATABASE,
+  recordLocalDatabaseOpen,
+  traceBrowserStartup,
+} from './browser-boundaries';
+import { OPFS_WIPE_CHANNEL } from './opfs-wipe-channel';
+
+export { OPFS_WIPE_CHANNEL } from './opfs-wipe-channel';
+
+export type CreateWebSqlClient = (
+  dbName: string,
+  options: {
+    readonly timers: Timers;
+    readonly logger: Logger;
+    readonly wipeChannel: string;
+    readonly forceLeaderElection?: boolean;
+  }
+) => SqlClient;
+
+export async function openMainSqlClient(
+  userId: string,
+  timers: Timers,
+  logger: Logger,
+  createClient: CreateWebSqlClient = createWebSqlClient
+): Promise<SqlClient> {
+  let client: SqlClient | undefined;
+  try {
+    const opened = createClient(getMainSqliteDbName(userId), {
+      timers,
+      logger,
+      wipeChannel: OPFS_WIPE_CHANNEL,
+    });
+    client = opened;
+    await traceBrowserStartup('db.connect', () => opened.connect());
+    recordLocalDatabaseOpen(LOCAL_DATABASE.worker);
+    return opened;
+  } catch (error) {
+    void client?.disconnect().catch(() => undefined);
+    recordLocalDatabaseOpen(LOCAL_DATABASE.worker, error);
+    throw error;
+  }
+}

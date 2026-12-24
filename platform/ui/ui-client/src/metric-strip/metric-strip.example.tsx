@@ -1,0 +1,66 @@
+import { formatCompactNumber } from '@platform/intl-format-client/compact-number';
+import { useLingui } from '@platform/lingui-solid-client/macro';
+import { MetricStrip } from '@platform/ui-client/metric-strip';
+import { StackVertical } from '@platform/ui-client/stack';
+import type { JSX } from '@solidjs/web';
+import { ExampleRoot } from '../../storybook/fixtures/example-root';
+import { ExampleSection } from '../../storybook/fixtures/example-section';
+
+function Strips(): JSX.Element {
+  const { i18n } = useLingui();
+  const compact = (value: number): string =>
+    formatCompactNumber(value, i18n().locale);
+  return (
+    <>
+      <ExampleSection title="MetricStrip: small numbers stay exact">
+        <MetricStrip
+          aria-label="Summary"
+          metrics={[
+            { label: 'Items', value: 128 },
+            { label: 'Completed', value: 96 },
+            { label: 'Elapsed', value: '2.4 s', detail: 'Recorded duration' },
+          ]}
+        />
+      </ExampleSection>
+      <ExampleSection title="MetricStrip: counts from 1,000 are compact">
+        <MetricStrip
+          aria-label="Totals"
+          metrics={[
+            { label: 'Played', value: compact(1_000) },
+            { label: 'Watched', value: compact(12_400) },
+            { label: 'Moves', value: compact(1_250_000) },
+          ]}
+        />
+      </ExampleSection>
+    </>
+  );
+}
+
+export function MetricStripOddCountExample(): JSX.Element {
+  return (
+    <ExampleRoot>
+      <ExampleSection title="MetricStrip: five figures fill every row">
+        <MetricStrip
+          aria-label="Puzzle record"
+          metrics={[
+            { label: 'Played', value: 6 },
+            { label: 'Solved', value: 3 },
+            { label: 'Missed', value: 3 },
+            { label: 'Accuracy', value: '50%' },
+            { label: 'Streak', value: 1, detail: 'Best 2' },
+          ]}
+        />
+      </ExampleSection>
+    </ExampleRoot>
+  );
+}
+
+export default function MetricStripExample(): JSX.Element {
+  return (
+    <ExampleRoot>
+      <StackVertical gap="lg">
+        <Strips />
+      </StackVertical>
+    </ExampleRoot>
+  );
+}

@@ -1,0 +1,497 @@
+import type { DesiredClientConfig } from '@product/app-config-server/ensure-client-config-materialized';
+import { DEFAULT_BILLING_GRACE_PERIOD_MS } from '@product/app-config-shared/client-config-defaults';
+import type { FeatureFlagOverrides } from '@product/app-config-shared/feature-flags';
+import {
+  API_PATH_PREFIX,
+  createAuthProvider,
+} from '@product/app-root-shared/auth-provider';
+import {
+  allowedCorsOriginsForServer,
+  createApiCors,
+} from '@product/app-root-shared/cors';
+import { apiRequestAsyncLocalStorage } from '@product/app-root-shared/request-scope';
+import type { ServerEnv } from '@product/app-root-shared/server-env';
+import { registerChangedAuthUserConsumer } from '@product/auth-server/changed-auth-user-consumer';
+import {
+  recordReleasedProviderToken,
+  registerProviderTokenRevocationConsumer,
+} from '@product/auth-server/provider-token-revocation';
+import { registerAccountDeletionConsumers } from '@product/auth-shared/account-deletion-consumers';
+import { registerAuthRevocationPublisher } from '@product/auth-shared/account-privacy';
+import type { ApiHonoEnv } from '@product/auth-shared/api-hono-env';
+import type { AuthContext } from '@product/auth-shared/types';
+import { UnauthorizedError } from '@product/auth-shared/unauthorized-error';
+import {
+  parseUsageLimitsConfig,
+  permissionPolicyForAdmins,
+} from '@product/permissions-shared/permission-policy';
+import { setServerPubSub } from '@product/app-pubsub-server/server-pubsub';
+import type { ComposedSubs } from '@product/app-module-shared/compose';
+import type { ComposedSubServers } from '@product/app-module-shared/compose-server';
+import { SpanStatusCode } from '@opentelemetry/api';
+import { ForbiddenError } from '@platform/assert-shared/forbidden-error';
+import { assert } from '@platform/assert-shared/singleton';
+import { ValidationError } from '@platform/assert-shared/validation-error';
+import type { AuthProvider } from '@platform/sign-in-shared/auth-provider-module';
+import { createLogger } from '@platform/logger-shared/logger';
+import { currentCorrelation } from '@platform/observability-shared/correlation';
+import { activeSpan } from '@platform/observability-shared/span';
+import { createMonotonicCheckpoint } from '@platform/sync-engine-shared/commit-checkpoint';
+import { createCompanionAudioApp } from '@platform/tts-server/tts-routes';
+import { Hono } from 'hono';
+import { HTTPException } from 'hono/http-exception';
+import { buildAuthApiRoutes } from './auth-api-routes';
+import { mountBrowserTelemetryIngress } from './browser-telemetry-ingress';
+import { createBugReporterTrustApp } from './bug-reporter-trust-route';
+import { changedAuthUserOutbox } from './changed-auth-user-outbox';
+import { createExternalEventHost } from './external-event-host';
+import { createHealthApp } from './health-route';
+import { setOutboxConsumerRegistry } from './outbox-drain';
+import { createPubSubApp } from './pubsub-route';
+import { createRequestDbMiddleware } from './request-db-middleware';
+import {
+  createRequestTelemetryMiddleware,
+  takeRequestTraceId,
+} from './request-telemetry';
+import {
+  createSaveAuthHintCache,
+  type SaveAuthHintCache,
+} from './resolve-save-auth';
+import { createRewardApp } from './reward-route';
+import { createRoomApp } from './room-route';
+import type { ServerHosts } from './server-hosts';
+import { createServerHosts } from './server-hosts';
+import { createSyncApp } from './sync-app';
+import { registerTelemetryConsumers } from './telemetry-consumers';
+
+function createAppLogger(env: ServerEnv) {
+  return createLogger({ name: 'server:app', now: env.clock.now });
+}
+
+function isAssertionFailure(err: unknown): err is {
+  message: string;
+  context?: Record<string, unknown>;
+} {
+  return (
+    err !== null &&
+    typeof err === 'object' &&
+    '__assertion_failure' in err &&
+    'message' in err
+  );
+}
+
+type ApiErrorContext = {
+  req: { raw: Request };
+  json: (body: { error: string; traceId?: string }, status: number) => Response;
+};
+
+function expectedApiError(err: unknown, c: ApiErrorContext): Response | null {
+  if (err instanceof ForbiddenError) {
+    return c.json({ error: err.message }, 403);
+  }
+  if (err instanceof UnauthorizedError) {
+    return c.json({ error: err.message }, 401);
+  }
+  if (err instanceof ValidationError) {
+    return c.json({ error: err.message }, 400);
+  }
+  if (err instanceof HTTPException) {
+    return c.json({ error: err.message }, err.status);
+  }
+  return null;
+}
+
+function traceIdField(
+  exposeTraceId: boolean,
+  traceId: string | undefined
+): { traceId?: string } {
+  return exposeTraceId && traceId !== undefined ? { traceId } : {};
+}
+
+function recordAssertionFailure(
+  err: { message: string; context?: Record<string, unknown> },
+  log: ReturnType<typeof createAppLogger>
+): void {
+  activeSpan()?.recordException(new Error(err.message));
+  log.error('assertion failure', {
+    error: err.message,
+    context: err.context,
+  });
+}
+
+function recordHandlerError(
+  err: unknown,
+  log: ReturnType<typeof createAppLogger>
+): string {
+  const message = err instanceof Error ? err.message : 'Internal server error';
+  const span = activeSpan();
+  span?.recordException(err instanceof Error ? err : new Error(String(err)));
+  span?.setStatus({ code: SpanStatusCode.ERROR, message });
+  log.error('handler error', {
+    error: err instanceof Error ? err.message : String(err),
+  });
+  return message;
+}
+
+function createApiErrorHandler(
+  log: ReturnType<typeof createAppLogger>,
+  exposeTraceId: boolean
+) {
+  return (err: unknown, c: ApiErrorContext) => {
+    const requestTraceId = takeRequestTraceId(c.req.raw);
+    const expected = expectedApiError(err, c);
+    if (expected !== null) return expected;
+    if (isAssertionFailure(err)) {
+      recordAssertionFailure(err, log);
+      return c.json(
+        {
+          error: 'Internal server error',
+          ...traceIdField(exposeTraceId, requestTraceId),
+        },
+        500
+      );
+    }
+    const message = recordHandlerError(err, log);
+    const traceId = currentCorrelation().traceId ?? requestTraceId;
+    return c.json(
+      {
+        error: exposeTraceId ? message : 'Internal server error',
+        ...traceIdField(exposeTraceId, traceId),
+      },
+      500
+    );
+  };
+}
+
+function pubsubUrlForClientConfig(hasPublisher: boolean): string | null {
+  return hasPublisher ? `${API_PATH_PREFIX}/pubsub` : null;
+}
+
+function buildDesiredClientConfig(args: {
+  readonly auth: AuthProvider;
+  readonly billingConfigured: boolean;
+  readonly adminAccountIds: readonly string[];
+  readonly usageLimitsJson?: string;
+  readonly featureFlags: FeatureFlagOverrides;
+  readonly hasPublisher: boolean;
+}): DesiredClientConfig {
+  const { auth } = args;
+  const pubsubUrl = pubsubUrlForClientConfig(args.hasPublisher);
+  const usageLimits =
+    args.usageLimitsJson !== undefined && args.usageLimitsJson.trim() !== ''
+      ? parseUsageLimitsConfig(args.usageLimitsJson)
+      : undefined;
+  return {
+    google: auth.signInMethods.includes('google'),
+    apple: auth.signInMethods.includes('apple'),
+    billing: args.billingConfigured,
+    tts: true,
+    googleWebClientId: null,
+    pubsubUrl,
+    kind: 'complete',
+    permissionPolicy: permissionPolicyForAdmins(
+      args.adminAccountIds,
+      usageLimits
+    ),
+    billingGracePeriodMs: DEFAULT_BILLING_GRACE_PERIOD_MS,
+    featureFlags: args.featureFlags,
+  };
+}
+
+function createSyncAppMount(params: {
+  readonly env: ServerEnv;
+  readonly app: ComposedSubs;
+  readonly args: CreateServerArgs;
+  readonly hosts: ServerHosts;
+  readonly nextCheckpoint: () => string;
+  readonly authHintCache: SaveAuthHintCache;
+}) {
+  const { env, app, args, hosts, nextCheckpoint, authHintCache } = params;
+  return createSyncApp({
+    app,
+    outboxConsumers: args.servers.outboxConsumers,
+    authorizeServerMutation: args.servers.authorizeMutation,
+    queryRunners: args.servers.queryRunners,
+    executors: args.servers.mutationExecutors,
+    timers: env.timers,
+    hosts,
+    ...(env.events === null ? {} : { pubsub: env.events }),
+    ...(args.rooms === undefined ? {} : { rooms: args.rooms }),
+    now: () => env.clock.now(),
+    createId: env.createId,
+    nextCheckpoint,
+    moderation: env.moderation,
+    authHintCache,
+    ...(env.protection === 'production' ? {} : { strictQueryLimits: true }),
+  });
+}
+
+function mountAuthHandler(
+  shell: Hono<ApiHonoEnv<AuthContext>>,
+  auth: AuthProvider
+): void {
+  const handler = auth.handler;
+  if (handler === undefined) return;
+  shell.all(`${handler.pathPrefix}/*`, (c) => handler.fetch(c.req.raw));
+}
+
+function mountSubRouters(
+  shell: Hono<ApiHonoEnv<AuthContext>>,
+  args: {
+    readonly env: ServerEnv;
+    readonly auth: AuthProvider;
+    readonly servers: ComposedSubServers;
+  }
+): void {
+  const { env, auth, servers } = args;
+  const subRouters = servers.routers({
+    authServer: auth.server,
+    getSqlClient: () => {
+      const store = apiRequestAsyncLocalStorage.getStore();
+      assert.defined(store, 'sub routes: request store missing');
+      return store.sqlClient;
+    },
+    clock: env.clock,
+    createId: env.createId,
+  });
+  for (const router of subRouters) shell.route('/', router);
+}
+
+function mountFeatureRouters(
+  shell: Hono<ApiHonoEnv<AuthContext>>,
+  args: {
+    readonly env: ServerEnv;
+    readonly auth: AuthProvider;
+    readonly servers: ComposedSubServers;
+    readonly sync: Awaited<ReturnType<typeof createSyncApp>>;
+    readonly nextCheckpoint: () => string;
+    readonly authHintCache: SaveAuthHintCache;
+  }
+): void {
+  const { env, auth, servers, sync, nextCheckpoint, authHintCache } = args;
+  mountBrowserTelemetryIngress(shell, { ...env, now: env.clock.now });
+  mountAuthHandler(shell, auth);
+  shell
+    .route('/', buildAuthApiRoutes(env, nextCheckpoint, authHintCache))
+    .route('/', sync)
+    .route('/', createPubSubApp(servers, env.events ?? undefined))
+    .route('/', createRoomApp(servers.roomGrants, servers.roomAdmitted))
+    .route('/', createRewardApp())
+    .route('/', createBugReporterTrustApp());
+}
+
+function createServerRequestDbMiddleware(args: {
+  readonly env: ServerEnv;
+  readonly auth: AuthProvider;
+  readonly desiredClientConfig: DesiredClientConfig | null;
+  readonly servers: ComposedSubServers;
+}) {
+  const { env, auth, desiredClientConfig, servers } = args;
+  return createRequestDbMiddleware(env.secrets, {
+    objectStore: env.blob,
+    authServer: auth.server,
+    authorizeSession: servers.authorizeSession,
+    apiUrlOverride: env.serverUrl,
+    protection: env.protection,
+    clock: env.clock,
+    timers: env.timers,
+    random: env.random,
+    http: { fetch: env.fetch },
+    createId: env.createId,
+    desiredClientConfig,
+    openSqlClient: env.openSqlClient,
+    ...(env.events === null ? {} : { pubsub: env.events }),
+    ...(env.skipDatabaseUrlPolicy ? { skipDatabaseUrlPolicy: true } : {}),
+  });
+}
+
+function createServerRouter(args: {
+  readonly env: ServerEnv;
+  readonly auth: AuthProvider;
+  readonly desiredClientConfig: DesiredClientConfig | null;
+  readonly servers: ComposedSubServers;
+  readonly sync: Awaited<ReturnType<typeof createSyncApp>>;
+  readonly log: ReturnType<typeof createAppLogger>;
+  readonly nextCheckpoint: () => string;
+  readonly authHintCache: SaveAuthHintCache;
+}) {
+  const { env, auth, desiredClientConfig, servers, sync, log } = args;
+  const { protection } = env;
+
+  const shell = new Hono<ApiHonoEnv<AuthContext>>()
+    .use('*', createRequestTelemetryMiddleware(env.clock.now))
+    .use(
+      '*',
+      createApiCors(
+        allowedCorsOriginsForServer({
+          serverUrl: env.serverUrl,
+          protection,
+        })
+      )
+    )
+    .route('/', createCompanionAudioApp(env.blob, protection !== 'production'))
+    .use(
+      '*',
+      createServerRequestDbMiddleware({
+        env,
+        auth,
+        desiredClientConfig,
+        servers,
+      })
+    )
+    .route(
+      '/',
+      createHealthApp({
+        clock: env.clock,
+        timers: env.timers,
+        pubsub: env.events,
+      })
+    );
+  mountFeatureRouters(shell, {
+    env,
+    auth,
+    servers,
+    sync,
+    nextCheckpoint: args.nextCheckpoint,
+    authHintCache: args.authHintCache,
+  });
+
+  mountSubRouters(shell, { env, auth, servers });
+  return shell.onError(createApiErrorHandler(log, protection !== 'production'));
+}
+
+export type CreateServerArgs = {
+  readonly hosts?: ServerHosts;
+  readonly clientConfigOwner?: 'this-server' | 'external';
+  readonly rooms?: import('@platform/room-shared/room-service').RoomServicePort;
+  readonly app: ComposedSubs;
+  readonly servers: ComposedSubServers;
+};
+
+function registerAuthConsumers(
+  servers: ComposedSubServers,
+  auth: AuthProvider,
+  revocationPublisher?: ServerEnv['events']
+): void {
+  registerAccountDeletionConsumers(servers.outboxConsumers, auth.server);
+  registerChangedAuthUserConsumer(servers.outboxConsumers, auth.server, {
+    revocationPublisher: revocationPublisher ?? null,
+  });
+  registerProviderTokenRevocationConsumer(servers.outboxConsumers, auth);
+}
+
+function installServerHosts(
+  env: ServerEnv,
+  args: CreateServerArgs
+): ServerHosts {
+  setServerPubSub(env.events ?? undefined);
+  registerAuthRevocationPublisher(env.events ?? null);
+  const hosts = args.hosts ?? createServerHosts();
+  hosts.externalEvents.install(
+    createExternalEventHost({
+      declarations: args.servers.externalEventHandlers,
+      now: () => env.clock.now(),
+      createId: env.createId,
+    })
+  );
+  return hosts;
+}
+
+function startServerModules(input: {
+  readonly env: ServerEnv;
+  readonly args: CreateServerArgs;
+  readonly hosts: ServerHosts;
+  readonly nextCheckpoint: () => string;
+  readonly authHintCache: SaveAuthHintCache;
+}) {
+  const { env, args, hosts, nextCheckpoint, authHintCache } = input;
+  return Promise.all([
+    createAuthProvider({
+      module: env.auth,
+      secretStore: env.secrets,
+      apiUrlOverride: env.serverUrl,
+      protection: env.protection,
+      clock: env.clock,
+      createId: env.createId,
+      http: { fetch: env.fetch },
+      onUserChanged: changedAuthUserOutbox({
+        outboxConsumers: args.servers.outboxConsumers,
+        clock: env.clock,
+        createId: env.createId,
+        nextCheckpoint,
+      }),
+      onProviderTokenReleased: recordReleasedProviderToken({
+        clock: env.clock,
+        createId: env.createId,
+      }),
+    }),
+    createSyncAppMount({
+      env,
+      app: args.app,
+      args,
+      hosts,
+      nextCheckpoint,
+      authHintCache,
+    }),
+  ]);
+}
+
+function resolveDesiredClientConfig(
+  env: ServerEnv,
+  args: CreateServerArgs,
+  modules: {
+    readonly auth: AuthProvider;
+  }
+): DesiredClientConfig | null {
+  if (args.clientConfigOwner === 'external') return null;
+  return buildDesiredClientConfig({
+    auth: modules.auth,
+    billingConfigured: env.billing !== null,
+    adminAccountIds: env.adminAccountIds ?? [],
+    ...(env.usageLimitsJson === undefined
+      ? {}
+      : { usageLimitsJson: env.usageLimitsJson }),
+    featureFlags: env.featureFlags ?? {},
+    hasPublisher: env.events !== null,
+  });
+}
+
+export async function createServer(env: ServerEnv, args: CreateServerArgs) {
+  const log = createAppLogger(env);
+  const nextCheckpoint = createMonotonicCheckpoint(() => env.clock.now()).next;
+  registerTelemetryConsumers(args.servers, env);
+  setOutboxConsumerRegistry(
+    args.servers.outboxConsumers,
+    args.app.topicMap,
+    nextCheckpoint
+  );
+
+  const hosts = installServerHosts(env, args);
+  const authHintCache = createSaveAuthHintCache(() => env.clock.now());
+  const [auth, sync] = await startServerModules({
+    env,
+    args,
+    hosts,
+    nextCheckpoint,
+    authHintCache,
+  });
+
+  registerAuthConsumers(args.servers, auth, env.events);
+  const desiredClientConfig = resolveDesiredClientConfig(env, args, {
+    auth,
+  });
+
+  return new Hono().route(
+    API_PATH_PREFIX,
+    createServerRouter({
+      env,
+      auth,
+      desiredClientConfig,
+      servers: args.servers,
+      sync,
+      log,
+      nextCheckpoint,
+      authHintCache,
+    })
+  );
+}

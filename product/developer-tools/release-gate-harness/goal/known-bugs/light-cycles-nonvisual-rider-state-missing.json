@@ -1,0 +1,4 @@
+{
+  "summary": "The arena hid its SVG from assistive technology without describing rider positions, directions, queued turns or crashes on demand.",
+  "regressionTest": "product/games/light-cycles/light-cycles-client/tests/light-cycles-board.test.tsx"
+}
