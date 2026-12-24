@@ -1,24 +1,38 @@
 // @io-wall-ok filesystem
+import { posix } from 'node:path';
 import { parseJunit } from '@pkgs/harness-root-shared-ts/junit-cases';
 import { slashPath } from '@pkgs/os-shared-ts/slash-path';
+import { repositoryWorkspace } from './workspace-model';
 
 export type TestPackage = {
   readonly directory: string;
   readonly command: string;
 };
 
-const SOLID =
-  'bun test --tsconfig-override ../../tsconfig.json --conditions=browser --conditions=development --preload @pkgs/bun-test-solid-client-ts/preload tests';
+const SOLID_PRELOAD = '@pkgs/bun-test-solid-client-ts/preload';
+const SOLID_FLAGS = '--conditions=browser --conditions=development';
 const MAX_PACKAGES = 4;
 
+export function batchWorkspace(directory: string) {
+  const workspace = repositoryWorkspace().byDir.get(directory);
+  if (
+    workspace?.language !== 'typescript' ||
+    workspace.tier === 'apps' ||
+    workspace.layer === 'harness'
+  )
+    return undefined;
+  return workspace;
+}
+
 function profile(item: TestPackage): 'plain' | 'solid' | null {
-  if (!/^(libs|pkgs)\/[a-z0-9-]+-ts$/.test(item.directory)) return null;
-  if (item.directory.endsWith('-harness-ts')) return null;
+  if (!batchWorkspace(item.directory)) return null;
   if (['pkgs/feedback-server-ts', 'pkgs/os-server-ts'].includes(item.directory))
     return null;
   if (item.command === 'bun test tests' || item.command === 'bun test tests/')
     return 'plain';
-  return item.command === SOLID ? 'solid' : null;
+  const config = posix.relative(item.directory, 'tsconfig.json');
+  const solid = `bun test --tsconfig-override ${config} ${SOLID_FLAGS} --preload ${SOLID_PRELOAD} tests`;
+  return item.command === solid ? 'solid' : null;
 }
 
 export function testBatches<T extends TestPackage>(
