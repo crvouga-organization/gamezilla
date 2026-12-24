@@ -1,6 +1,6 @@
 import { describe, expect, test } from 'bun:test';
 import { execFileSync } from 'node:child_process';
-import { existsSync, readdirSync, readFileSync } from 'node:fs';
+import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { present } from '@pkgs/assert-root-shared-ts/present';
 import {
@@ -18,6 +18,7 @@ import {
   taskCachingViolations,
 } from './task-runner-policy';
 import { readTurboTasks } from './turbo-config';
+import { repositoryWorkspace } from './workspace-model';
 
 const REPO_ROOT = join(import.meta.dirname, '../../..');
 
@@ -174,20 +175,12 @@ describe('package scripts', () => {
   });
 });
 
-function packageScriptViolationsIn(tier: string, dir: string): string[] {
-  const manifest = `${tier}/${dir}/package.json`;
-  if (!existsSync(join(REPO_ROOT, manifest))) return [];
-  return packageScriptViolations({
-    pkg: `${tier}/${dir}`,
-    scripts: scriptsOf(manifest) ?? {},
-  }).map((violation) => `${tier}/${dir}: ${violation}`);
-}
-
 function repositoryPackageScriptViolations(): string[] {
-  return ['apps', 'libs', 'pkgs'].flatMap((tier) =>
-    readdirSync(join(REPO_ROOT, tier)).flatMap((dir) =>
-      packageScriptViolationsIn(tier, dir)
-    )
+  return repositoryWorkspace(REPO_ROOT).packages.flatMap(({ dir }) =>
+    packageScriptViolations({
+      pkg: dir,
+      scripts: scriptsOf(`${dir}/package.json`) ?? {},
+    }).map((violation) => `${dir}: ${violation}`)
   );
 }
 
