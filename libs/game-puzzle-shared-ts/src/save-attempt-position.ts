@@ -1,3 +1,4 @@
+import { present } from '@pkgs/assert-root-shared-ts/present';
 import sql from '@pkgs/sql-root-shared-ts/sql';
 import {
   type MutationCtx,
@@ -58,6 +59,9 @@ function buildPositionWrites(
   args: SaveAttemptPositionArgs,
   existing: AttemptPosition | undefined
 ) {
+  const conflicted =
+    args.onConflict === 'keep' &&
+    args.attempt.current_position_id !== args.parentId;
   const activityOrderSql =
     args.activityOrder === undefined
       ? sql`(SELECT COALESCE(MAX(activity_order), 0) + 1 FROM puzzle_content_attempts WHERE owner_id = ${args.attempt.owner_id})`
@@ -67,31 +71,20 @@ function buildPositionWrites(
     writes.push(
       ctx.tx.run(sql`
         INSERT INTO puzzle_content_positions (id, owner_id, attempt_id, parent_id, history, conflicted)
-        VALUES (${args.positionId}, ${args.attempt.owner_id}, ${args.attempt.id}, ${args.parentId}, ${args.history}, ${false})
+        VALUES (${args.positionId}, ${args.attempt.owner_id}, ${args.attempt.id}, ${args.parentId}, ${args.history}, ${conflicted})
       `)
     );
   }
   const activeMsSql =
     args.activeMs === undefined ? sql`active_ms` : sql`${args.activeMs}`;
-  const updateAttempt = ctx.tx.run(sql`
-    UPDATE puzzle_content_attempts SET current_position_id = ${args.positionId},
-      activity_order = ${activityOrderSql}, active_ms = ${activeMsSql}
-    WHERE id = ${args.attempt.id} AND current_position_id = ${args.parentId} AND deleted_at IS NULL
-  `);
-  writes.push(updateAttempt);
-  if (args.onConflict === 'keep' && existing === undefined) {
-    writes.push(
-      ctx.tx.run(sql`
-        UPDATE puzzle_content_positions SET conflicted = ${true}
-        WHERE id = ${args.positionId}
-          AND NOT EXISTS (
-            SELECT 1 FROM puzzle_content_attempts
-            WHERE id = ${args.attempt.id}
-              AND current_position_id = ${args.positionId}
-              AND deleted_at IS NULL
-          )
-      `)
-    );
+  let updateAttempt: ReturnType<MutationCtx['tx']['run']> | undefined;
+  if (!conflicted) {
+    updateAttempt = ctx.tx.run(sql`
+      UPDATE puzzle_content_attempts SET current_position_id = ${args.positionId},
+        activity_order = ${activityOrderSql}, active_ms = ${activeMsSql}
+      WHERE id = ${args.attempt.id} AND current_position_id = ${args.parentId} AND deleted_at IS NULL
+    `);
+    writes.push(updateAttempt);
   }
   if (args.afterWrite !== undefined) writes.push(args.afterWrite());
   return { writes, updateAttempt };
@@ -113,5 +106,6 @@ export async function saveAttemptPosition(
     ? finishWriteWave(ctx.tx, pending)
     : pending);
   if (!refuseStale || ctx.env.serverNow === undefined) return;
-  if ((await updateAttempt).changes === 0) throw continuationChangedError();
+  const updated = present(updateAttempt, 'refuseStale requires updateAttempt');
+  if ((await updated).changes === 0) throw continuationChangedError();
 }
