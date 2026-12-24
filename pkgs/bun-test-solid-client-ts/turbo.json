@@ -5,7 +5,6 @@
     "src": {
       "dependsOn": [
         "@pkgs/clock-shared-ts#src",
-        "@pkgs/fs-server-ts#src",
         "@pkgs/lingui-solid-client-ts#src"
       ]
     }

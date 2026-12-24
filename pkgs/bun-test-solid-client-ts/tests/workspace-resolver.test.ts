@@ -45,6 +45,7 @@ test('native and third-party imports are left to Bun without workspace intercept
     'node:fs',
     'solid-js',
     '@lingui/core',
+    '@apps/example/view',
     './view.tsx',
   ]) {
     expect(

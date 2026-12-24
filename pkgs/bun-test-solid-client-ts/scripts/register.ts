@@ -1,6 +1,7 @@
 // @io-wall-ok filesystem process environment build dynamic
 
 import {
+  existsSync,
   mkdirSync,
   readFileSync,
   renameSync,
@@ -11,11 +12,6 @@ import { dirname, extname, join, resolve } from 'node:path';
 import { threadId } from 'node:worker_threads';
 import { transformSync } from '@babel/core';
 import { GlobalRegistrator } from '@happy-dom/global-registrator';
-import {
-  findWorkspaceRoot,
-  readWorkspaces,
-  workspaceTier,
-} from '@pkgs/fs-server-ts/workspaces';
 import { plugin } from 'bun';
 
 import { publishCacheFile } from '../src/cache-file';
@@ -48,13 +44,11 @@ const TRANSFORM_MANIFESTS = [
   require.resolve('@lingui/babel-plugin-lingui-macro/package.json'),
   require.resolve('@solidjs/babel-plugin/package.json'),
 ] as const;
+const workspaceRoot = findWorkspaceRoot(import.meta.dirname);
 const CACHE_SALT = [
   readFileSync(configFile, 'utf8'),
   readFileSync(import.meta.filename, 'utf8'),
-  readFileSync(
-    join(import.meta.dirname, '../../../lingui.solid.config.ts'),
-    'utf8'
-  ),
+  readFileSync(join(workspaceRoot, 'lingui.solid.config.ts'), 'utf8'),
   ...TRANSFORM_MANIFESTS.map((path) => readFileSync(path, 'utf8')),
   process.env.NODE_ENV ?? '',
   process.env['VITE_TEST_HOOKS'] ?? '',
@@ -102,11 +96,57 @@ function cssModule(path: string): { contents: string; loader: 'js' } {
   return { contents: 'export {};', loader: 'js' };
 }
 
-const scopes = new Set(
-  readWorkspaces(findWorkspaceRoot(import.meta.dirname))
-    .filter((workspace) => workspaceTier(workspace) !== 'apps')
-    .map(({ name }) => name.split('/')[0])
-);
+function manifestField(file: string, key: string): unknown {
+  const manifest: unknown = JSON.parse(readFileSync(file, 'utf8'));
+  if (typeof manifest !== 'object' || manifest === null)
+    throw new Error(`Invalid manifest: ${file}`);
+  return Reflect.get(manifest, key);
+}
+
+function findWorkspaceRoot(start: string): string {
+  let dir = start;
+  for (let level = 0; level <= start.length; level++) {
+    const file = join(dir, 'package.json');
+    if (existsSync(file) && manifestField(file, 'workspaces') !== undefined)
+      return dir;
+    const parent = dirname(dir);
+    if (dir === parent) break;
+    dir = parent;
+  }
+  throw new Error(`No workspace root above ${start}`);
+}
+
+function workspaceManifests(root: string): Set<string> {
+  const patterns = manifestField(join(root, 'package.json'), 'workspaces');
+  if (!Array.isArray(patterns) || !patterns.every((p) => typeof p === 'string'))
+    throw new Error(`Expected workspace globs in ${root}/package.json`);
+  const files = new Set<string>();
+  for (const pattern of patterns) {
+    const glob = new Bun.Glob(`${pattern}/package.json`);
+    for (const file of glob.scanSync({ cwd: root })) files.add(file);
+  }
+  return files;
+}
+
+function workspaceScopes(root: string): Set<string> {
+  const names = new Set<string>();
+  const scopes = new Set<string>();
+  for (const file of workspaceManifests(root)) {
+    const name = manifestField(join(root, file), 'name');
+    if (
+      typeof name !== 'string' ||
+      !/^@(apps|libs|pkgs|product|platform)\//.test(name)
+    )
+      throw new Error(`Expected a scoped workspace name in ${file}`);
+    if (names.has(name)) throw new Error(`Duplicate workspace name: ${name}`);
+    names.add(name);
+    const scope = name.slice(0, name.indexOf('/'));
+    if (scope !== '@apps') scopes.add(scope);
+  }
+  return scopes;
+}
+
+const scopes = workspaceScopes(workspaceRoot);
 const WORKSPACE_IMPORT = /^@[^/]+\//;
 
 export function createWorkspaceResolver(
@@ -114,7 +154,7 @@ export function createWorkspaceResolver(
 ): (args: { path: string; importer: string }) => { path: string } | undefined {
   let resolving = false;
   return (args) => {
-    if (!scopes.has(args.path.split('/')[0]) || resolving) return;
+    if (!scopes.has(args.path.split('/')[0] ?? '') || resolving) return;
     resolving = true;
     try {
       return { path: resolve(args.path, dirname(args.importer)) };
