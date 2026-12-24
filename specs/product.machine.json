@@ -769,7 +769,6 @@
       "Tries to guide the other person's Pong paddle": "user",
       "Aborts Pong after play begins": "user",
       "Resigns Pong": "user",
-      "A Synthetic User opponent plays Pong to its result": "system",
       "A player loses the connection during Pong": "system",
       "A person with no paddle loses the connection": "system",
       "Returns to the Pong court": "user",
@@ -896,16 +895,8 @@
       "Opens the User Observatory": "user",
       "Someone comes online or changes activity": "system",
       "Watches someone live": "user",
-      "Opens the Synthetic Population panel": "user",
       "The watched person moves around the app": "system",
       "Returns to the User Observatory": "user",
-      "A Synthetic User's daily schedule begins or ends": "time",
-      "Opens a Synthetic User": "user",
-      "Opens the desired synthetic population": "user",
-      "Opens the control panel": "user",
-      "Returns to the Synthetic Population panel": "user",
-      "Changes the desired synthetic population": "user",
-      "Pauses, resumes or restarts Synthetic Users": "user",
       "Opens the administration site": "user",
       "Signs in with an administrator account": "user",
       "Signs in with an ordinary account": "user",
@@ -4804,9 +4795,6 @@
                           "specs/journeys/pong-game.feature",
                           "specs/games/finding-an-opponent-without-a-clock.feature",
                           "specs/games/matched-game-without-turns.feature",
-                          "specs/synthetic-population/recognizing-synthetic-users.feature",
-                          "specs/synthetic-population/playing-pong.feature",
-                          "specs/synthetic-population/ubiquitous-language.yml",
                           "specs/games/game-choices.feature",
                           "specs/games/ubiquitous-language.yml"
                         ],
@@ -5051,8 +5039,7 @@
                             "snapshot": "A person with an account seeks an opponent for Pong. Pong offers no clock choice, so the search shows only how long the person has waited; seeking again keeps the same search.",
                             "confidence": "assumed",
                             "source": [
-                              "specs/games/finding-an-opponent-without-a-clock.feature",
-                              "specs/synthetic-population/finding-opponents.feature"
+                              "specs/games/finding-an-opponent-without-a-clock.feature"
                             ],
                             "events": []
                           },
@@ -5094,13 +5081,12 @@
                         "Pong: Paired for Pong": {
                           "id": "Pong: Paired for Pong",
                           "meta": {
-                            "description": "The pair see each other's Pong rating and their sides, with no clock choice. Before play begins either may abort with no result. A Synthetic User opponent is identified as automated, a person never is.",
-                            "snapshot": "The pair see each other's Pong rating and their sides, with no clock choice. Before play begins either may abort with no result. A Synthetic User opponent is identified as automated, a person never is.",
+                            "description": "The pair see each other's Pong rating and their sides, with no clock choice. Before play begins either may abort with no result.",
+                            "snapshot": "The pair see each other's Pong rating and their sides, with no clock choice. Before play begins either may abort with no result.",
                             "confidence": "assumed",
                             "source": [
                               "specs/games/finding-an-opponent-without-a-clock.feature",
-                              "specs/games/matched-game-without-turns.feature",
-                              "specs/synthetic-population/recognizing-synthetic-users.feature"
+                              "specs/games/matched-game-without-turns.feature"
                             ],
                             "events": []
                           },
@@ -5156,15 +5142,13 @@
                         "Pong: Playing Pong from separate devices": {
                           "id": "Pong: Playing Pong from separate devices",
                           "meta": {
-                            "description": "Each person guides their own paddle between the edges of the court, and both see the same court. Aborting is refused once play is under way; resigning gives the opponent the victory. A Synthetic User opponent keeps playing to a multiplayer result and stays identified as automated.",
-                            "snapshot": "Each person guides their own paddle between the edges of the court, and both see the same court. Aborting is refused once play is under way; resigning gives the opponent the victory. A Synthetic User opponent keeps playing to a multiplayer result and stays identified as automated.",
+                            "description": "Each person guides their own paddle between the edges of the court, and both see the same court. Aborting is refused once play is under way; resigning gives the opponent the victory.",
+                            "snapshot": "Each person guides their own paddle between the edges of the court, and both see the same court. Aborting is refused once play is under way; resigning gives the opponent the victory.",
                             "confidence": "assumed",
                             "source": [
                               "specs/pong/pong-shared-control.feature",
                               "specs/pong/pong-scoring.feature",
-                              "specs/games/matched-game-without-turns.feature",
-                              "specs/synthetic-population/playing-pong.feature",
-                              "specs/synthetic-population/recognizing-synthetic-users.feature"
+                              "specs/games/matched-game-without-turns.feature"
                             ],
                             "events": []
                           },
@@ -5182,9 +5166,6 @@
                               "target": "#Pong: Pong won"
                             },
                             "The ball passes a paddle for the final point": {
-                              "target": "#Pong: Pong won"
-                            },
-                            "A Synthetic User opponent plays Pong to its result": {
                               "target": "#Pong: Pong won"
                             },
                             "A player loses the connection during Pong": {
@@ -5237,8 +5218,7 @@
                             "confidence": "assumed",
                             "source": [
                               "specs/pong/pong-shared-control.feature",
-                              "specs/games/matched-game-without-turns.feature",
-                              "specs/synthetic-population/playing-pong.feature"
+                              "specs/games/matched-game-without-turns.feature"
                             ],
                             "events": []
                           },
@@ -5263,7 +5243,6 @@
                             "source": [
                               "specs/pong/pong-scoring.feature",
                               "specs/games/matched-game-without-turns.feature",
-                              "specs/synthetic-population/playing-pong.feature",
                               "specs/journeys/pong-game.feature"
                             ],
                             "events": []
@@ -8236,8 +8215,8 @@
                     "Multiplayer: Finding an opponent": {
                       "id": "Multiplayer: Finding an opponent",
                       "meta": {
-                        "description": "The person sees their wait and may cancel it while keeping the chosen time control. With nobody else looking for the same game, an available Synthetic User becomes the opponent within 30 seconds; with none available, the person keeps looking and is told so.",
-                        "snapshot": "The person sees their wait and may cancel it while keeping the chosen time control. With nobody else looking for the same game, an available Synthetic User becomes the opponent within 30 seconds; with none available, the person keeps looking and is told so.",
+                        "description": "The person sees their wait and may cancel it while keeping the chosen time control.",
+                        "snapshot": "The person sees their wait and may cancel it while keeping the chosen time control.",
                         "confidence": "assumed",
                         "source": [
                           "specs/games/matched-game-blocking.feature#rule-blocking-in-either-direction-stops-two-people-from-being-paired",
@@ -8252,8 +8231,7 @@
                           "specs/games/finding-an-opponent-devices.feature#rule-a-person-s-search-and-matched-game-follow-them-to-every-device",
                           "specs/games/finding-an-opponent.feature#rule-one-pairing-gives-its-two-people-one-matched-game",
                           "specs/games/matched-game-over.feature#rule-a-matched-game-that-is-over-takes-no-more-moves",
-                          "specs/games/matched-game-over.feature#rule-once-a-matched-game-is-over-its-people-cannot-resign-abort-or-offer-a-draw-but-can-find-a-new-opponent",
-                          "specs/synthetic-population/finding-opponents.feature"
+                          "specs/games/matched-game-over.feature#rule-once-a-matched-game-is-over-its-people-cannot-resign-abort-or-offer-a-draw-but-can-find-a-new-opponent"
                         ],
                         "events": []
                       },
@@ -8402,8 +8380,8 @@
                     "Multiplayer: Playing multiplayer": {
                       "id": "Multiplayer: Playing multiplayer",
                       "meta": {
-                        "description": "Both participants see the assigned colours, whose turn it is, and the agreed clocks. A Synthetic User opponent thinks between 2 and 20 seconds over each move, like a person.",
-                        "snapshot": "Both participants see the assigned colours, whose turn it is, and the agreed clocks. A Synthetic User opponent thinks between 2 and 20 seconds over each move, like a person.",
+                        "description": "Both participants see the assigned colours, whose turn it is, and the agreed clocks.",
+                        "snapshot": "Both participants see the assigned colours, whose turn it is, and the agreed clocks.",
                         "confidence": "assumed",
                         "source": [
                           "specs/games/matched-game-ready.openslo.yaml",
@@ -8433,8 +8411,7 @@
                           "specs/chess/play-multiplayer-chess.feature",
                           "specs/games/matched-game-results.feature",
                           "specs/games/matched-game-rules-draw.feature",
-                          "specs/games/matched-game-turns.feature",
-                          "specs/synthetic-population/human-like-play.feature"
+                          "specs/games/matched-game-turns.feature"
                         ],
                         "events": []
                       },
@@ -8871,14 +8848,13 @@
                     "Multiplayer: Rematch offered": {
                       "id": "Multiplayer: Rematch offered",
                       "meta": {
-                        "description": "The other participant can accept the offer, which starts a new game with swapped colours. A Synthetic User answers within 20 seconds and plays at most 3 games in a row against the same opponent.",
-                        "snapshot": "The other participant can accept the offer, which starts a new game with swapped colours. A Synthetic User answers within 20 seconds and plays at most 3 games in a row against the same opponent.",
+                        "description": "The other participant can accept the offer, which starts a new game with swapped colours.",
+                        "snapshot": "The other participant can accept the offer, which starts a new game with swapped colours.",
                         "confidence": "assumed",
                         "source": [
                           "specs/games/matched-game-rematch.feature#rule-after-a-finished-matched-game-either-person-may-offer-a-rematch-while-neither-has-another-unfinished-matched-game",
                           "specs/games/matched-game-rematch.feature#rule-accepting-the-rematch-starts-a-new-matched-game-at-the-same-clock-choice-with-the-sides-swapped",
-                          "specs/games/matched-game-rematch.feature#rule-a-rematch-offer-ends-when-either-person-declines-the-rematch-or-finds-a-new-opponent",
-                          "specs/synthetic-population/human-like-play.feature"
+                          "specs/games/matched-game-rematch.feature#rule-a-rematch-offer-ends-when-either-person-declines-the-rematch-or-finds-a-new-opponent"
                         ],
                         "events": []
                       },
@@ -12648,8 +12624,8 @@
                 "Administration: Dashboard": {
                   "id": "Administration: Dashboard",
                   "meta": {
-                    "description": "The team can open the User Observatory, manage Synthetic Users and load chess puzzles.",
-                    "snapshot": "The team can open the User Observatory, manage Synthetic Users and load chess puzzles.",
+                    "description": "The team can open the User Observatory and load chess puzzles.",
+                    "snapshot": "The team can open the User Observatory and load chess puzzles.",
                     "confidence": "assumed",
                     "source": ["specs/observatory/ubiquitous-language.yml"],
                     "events": []
@@ -12666,14 +12642,12 @@
                 "Tools: User Observatory": {
                   "id": "Tools: User Observatory",
                   "meta": {
-                    "description": "An authorized person sees who is online now, watches someone live and looks after the Synthetic Population from its panel.",
-                    "snapshot": "The team sees how people and Synthetic Users use the app.",
+                    "description": "An authorized person sees who is online now, watches someone live.",
+                    "snapshot": "The team sees how people use the app.",
                     "confidence": "assumed",
                     "source": [
                       "specs/observatory/ubiquitous-language.yml",
                       "specs/observatory/observatory-access.dmn",
-                      "specs/synthetic-population/synthetic-population-access.dmn",
-                      "specs/synthetic-population/ubiquitous-language.yml",
                       "specs/ubiquitous-language.yml"
                     ],
                     "events": []
@@ -12688,13 +12662,12 @@
                     "Observatory: User Observatory": {
                       "id": "Observatory: User Observatory",
                       "meta": {
-                        "description": "An authorized person sees whoever is online now, each with its activity and whether it is a person or a Synthetic User, and may show only people or only Synthetic Users. Only a Synthetic User is offered a control panel.",
-                        "snapshot": "An authorized person sees whoever is online now, each with its activity and whether it is a person or a Synthetic User, and may show only people or only Synthetic Users. Only a Synthetic User is offered a control panel.",
+                        "description": "An authorized person sees whoever is online now, with each person’s activity.",
+                        "snapshot": "An authorized person sees whoever is online now, with each person’s activity.",
                         "confidence": "assumed",
                         "source": [
                           "specs/observatory/online-now.feature",
-                          "specs/observatory/observatory-access.dmn",
-                          "specs/synthetic-population/control-panel.feature"
+                          "specs/observatory/observatory-access.dmn"
                         ],
                         "events": [],
                         "routes": [
@@ -12712,17 +12685,14 @@
                         },
                         "Watches someone live": {
                           "target": "#Observatory: Watching live"
-                        },
-                        "Opens the Synthetic Population panel": {
-                          "target": "#Observatory: Synthetic Population panel"
                         }
                       }
                     },
                     "Observatory: Watching live": {
                       "id": "Observatory: Watching live",
                       "meta": {
-                        "description": "The authorized person sees the watched person's place in the app, or a Synthetic User's ongoing game as it sees it, and follows them around the app, never seeing a person's private details.",
-                        "snapshot": "The authorized person sees the watched person's place in the app, or a Synthetic User's ongoing game as it sees it, and follows them around the app, never seeing a person's private details.",
+                        "description": "The authorized person sees the watched person's place in the app and follows them around the app, never seeing a person's private details.",
+                        "snapshot": "The authorized person sees the watched person's place in the app and follows them around the app, never seeing a person's private details.",
                         "confidence": "assumed",
                         "source": [
                           "specs/observatory/watching-live.feature",
@@ -12746,148 +12716,17 @@
                     "Observatory: Permission required": {
                       "id": "Observatory: Permission required",
                       "meta": {
-                        "description": "A person without permission is told that permission is required and sees nobody online now, no one live and no Synthetic User activity.",
-                        "snapshot": "A person without permission is told that permission is required and sees nobody online now, no one live and no Synthetic User activity.",
+                        "description": "A person without permission is told that permission is required and sees nobody online now and no one live.",
+                        "snapshot": "A person without permission is told that permission is required and sees nobody online now and no one live.",
                         "confidence": "assumed",
                         "source": [
                           "specs/observatory/online-now.feature",
                           "specs/observatory/watching-live.feature",
-                          "specs/observatory/observatory-access.dmn",
-                          "specs/synthetic-population/observatory.feature",
-                          "specs/synthetic-population/synthetic-population-access.dmn"
+                          "specs/observatory/observatory-access.dmn"
                         ],
                         "events": []
                       },
                       "on": {}
-                    },
-                    "Observatory: Synthetic Population panel": {
-                      "id": "Observatory: Synthetic Population panel",
-                      "meta": {
-                        "description": "An authorized person sees the desired synthetic population and each Synthetic User's activity. Synthetic Users keep a daily rhythm within the desired synthetic population, each with a persona of its own, and with no person looking they play each other to a multiplayer result.",
-                        "snapshot": "An authorized person sees the desired synthetic population and each Synthetic User's activity. Synthetic Users keep a daily rhythm within the desired synthetic population, each with a persona of its own, and with no person looking they play each other to a multiplayer result.",
-                        "confidence": "assumed",
-                        "source": [
-                          "specs/synthetic-population/observatory.feature",
-                          "specs/synthetic-population/synthetic-population-access.dmn",
-                          "specs/synthetic-population/synthetic-user-personas.feature",
-                          "specs/synthetic-population/daily-rhythm.feature",
-                          "specs/synthetic-population/synthetic-users-play-each-other.feature",
-                          "specs/synthetic-population/choose-a-game.feature",
-                          "specs/synthetic-population/synthetic-user-continuity.feature",
-                          "specs/synthetic-population/synthetic-user-sign-in.feature",
-                          "specs/synthetic-population/control-panel.feature"
-                        ],
-                        "events": [],
-                        "routes": [
-                          "/admin/observatory/synthetic-users",
-                          "/admin/observatory/synthetic-users/directory",
-                          "/admin/observatory/synthetic-users/workers",
-                          "/admin/observatory/synthetic-users/events"
-                        ],
-                        "hints": [
-                          "Administration address: /admin/observatory/synthetic-users",
-                          "Administration address: /admin/observatory/synthetic-users/directory",
-                          "Administration address: /admin/observatory/synthetic-users/workers",
-                          "Administration address: /admin/observatory/synthetic-users/events"
-                        ]
-                      },
-                      "on": {
-                        "A Synthetic User's daily schedule begins or ends": {
-                          "target": "#Observatory: Synthetic Population panel"
-                        },
-                        "Opens a Synthetic User": {
-                          "target": "#Observatory: Synthetic User"
-                        },
-                        "Opens the desired synthetic population": {
-                          "target": "#Observatory: Desired synthetic population"
-                        },
-                        "Opens the control panel": {
-                          "target": "#Observatory: Control panel"
-                        },
-                        "Returns to the User Observatory": {
-                          "target": "#Observatory: User Observatory"
-                        }
-                      }
-                    },
-                    "Observatory: Synthetic User": {
-                      "id": "Observatory: Synthetic User",
-                      "meta": {
-                        "description": "One Synthetic User's persona, kept for good: its username, skill level and favorite games, with its current activity.",
-                        "snapshot": "One Synthetic User's persona, kept for good: its username, skill level and favorite games, with its current activity.",
-                        "confidence": "assumed",
-                        "source": [
-                          "specs/synthetic-population/synthetic-user-personas.feature",
-                          "specs/synthetic-population/synthetic-user-continuity.feature"
-                        ],
-                        "events": [],
-                        "routes": [
-                          "/admin/observatory/synthetic-users/:id",
-                          "/admin/observatory/synthetic-users/:id/events",
-                          "/admin/observatory/synthetic-users/:id/replay",
-                          "/admin/observatory/synthetic-users/:id/inspector"
-                        ],
-                        "hints": [
-                          "Administration address: /admin/observatory/synthetic-users/:id",
-                          "Administration address: /admin/observatory/synthetic-users/:id/events",
-                          "Administration address: /admin/observatory/synthetic-users/:id/replay",
-                          "Administration address: /admin/observatory/synthetic-users/:id/inspector"
-                        ]
-                      },
-                      "on": {
-                        "Returns to the Synthetic Population panel": {
-                          "target": "#Observatory: Synthetic Population panel"
-                        }
-                      }
-                    },
-                    "Observatory: Desired synthetic population": {
-                      "id": "Observatory: Desired synthetic population",
-                      "meta": {
-                        "description": "An authorized person changes the desired synthetic population; a person with observation permission is told that permission is required and the number stays as it was.",
-                        "snapshot": "An authorized person changes the desired synthetic population; a person with observation permission is told that permission is required and the number stays as it was.",
-                        "confidence": "assumed",
-                        "source": [
-                          "specs/synthetic-population/observatory.feature",
-                          "specs/synthetic-population/synthetic-population-access.dmn",
-                          "specs/synthetic-population/daily-rhythm.feature"
-                        ],
-                        "events": [],
-                        "routes": [
-                          "/admin/observatory/synthetic-users/settings"
-                        ],
-                        "hints": [
-                          "Administration address: /admin/observatory/synthetic-users/settings"
-                        ]
-                      },
-                      "on": {
-                        "Changes the desired synthetic population": {
-                          "target": "#Observatory: Desired synthetic population"
-                        },
-                        "Returns to the Synthetic Population panel": {
-                          "target": "#Observatory: Synthetic Population panel"
-                        }
-                      }
-                    },
-                    "Observatory: Control panel": {
-                      "id": "Observatory: Control panel",
-                      "meta": {
-                        "description": "An authorized person pauses, resumes or restarts one Synthetic User or every one at once. A paused Synthetic User finishes its ongoing game and starts no new activity; a restarted one keeps its account, persona and ongoing game. A person with observation permission is told that permission is required.",
-                        "snapshot": "An authorized person pauses, resumes or restarts one Synthetic User or every one at once. A paused Synthetic User finishes its ongoing game and starts no new activity; a restarted one keeps its account, persona and ongoing game. A person with observation permission is told that permission is required.",
-                        "confidence": "assumed",
-                        "source": [
-                          "specs/synthetic-population/control-panel.feature",
-                          "specs/synthetic-population/observatory.feature",
-                          "specs/synthetic-population/synthetic-population-access.dmn"
-                        ],
-                        "events": []
-                      },
-                      "on": {
-                        "Pauses, resumes or restarts Synthetic Users": {
-                          "target": "#Observatory: Control panel"
-                        },
-                        "Returns to the Synthetic Population panel": {
-                          "target": "#Observatory: Synthetic Population panel"
-                        }
-                      }
                     }
                   }
                 },

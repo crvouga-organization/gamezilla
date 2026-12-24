@@ -1,10 +1,10 @@
 @domain:observatory
 Feature: Watch someone live
   When someone is using the app, an authorized person wants to watch them
-  live to understand activity. The team can see what a Synthetic User sees.
-  For a person, only their place in the app is shared. Private details stay hidden.
+  live to understand activity. Only their place and activity in the app are shared.
+  Private details stay hidden.
 
-  Rule: An authorized person can watch live anyone online now, a person or a Synthetic User
+  Rule: An authorized person can watch live anyone online now
 
     Scenario: An authorized person watches a person live
       Given Alice is authorized to watch someone live
@@ -16,12 +16,6 @@ Feature: Watch someone live
       Given Alice is watching Bob live
       When Bob opens Settings
       Then Alice sees Bob's place in the app is Settings within 5 seconds
-
-    Scenario: Watching a Synthetic User live shows its game as it plays
-      Given Alice is authorized to watch someone live
-      And the Synthetic User "Cedar" has an ongoing "chess" game
-      When Alice watches "Cedar" live
-      Then Alice sees "Cedar"'s ongoing "chess" game as "Cedar" sees it within 5 seconds
 
     Scenario: A person without permission cannot watch someone live
       Given Bob is not authorized to watch someone live
@@ -54,8 +48,3 @@ Feature: Watch someone live
       Given Alice is watching Bob live
       When Bob closes the app
       Then Alice is told Bob is no longer online now within 30 seconds
-
-    Scenario: Watching a Synthetic User live stops once its daily schedule is over
-      Given Alice is watching the Synthetic User "Cedar" live
-      When "Cedar"'s daily schedule is over
-      Then Alice is told "Cedar" is no longer online now within 15 minutes

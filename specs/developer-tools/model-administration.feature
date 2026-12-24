@@ -4,9 +4,9 @@ Feature: Administration with visible results
 
   Rule: A change must have a visible outcome in the selected environment
 
-    Scenario: The User Observatory shows people and Synthetic Users
-      When an administrator watches Bob open his account, visits Cedar, changes the desired population from one to two and pauses Cedar
-      Then the live view followed Bob to his sign-in methods, the desired population is two and Cedar is paused
+    Scenario: The User Observatory shows who is online
+      When an administrator watches Bob open his account
+      Then the live view followed Bob to his sign-in methods
 
     Scenario: The team can recover when adding puzzles fails
       When an administrator retries a saved chess catalogue after an incomplete file interrupts the first addition
