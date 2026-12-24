@@ -1,16 +1,25 @@
 import { expect, test } from 'bun:test';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
+import {
+  findWorkspaceRoot,
+  readWorkspaces,
+  workspaceCategory,
+  workspaceFiles,
+  workspaceTier,
+} from '@pkgs/fs-server-ts/workspaces';
 import ts from 'typescript';
 
-const REPO_DIR = join(import.meta.dirname, '../../..');
-const PRODUCT_SOURCE_GLOBS = [
-  'apps/product*/src/**/*.{ts,tsx}',
-  'libs/*/src/**/*.{ts,tsx}',
-];
+const REPO_DIR = findWorkspaceRoot(import.meta.dirname);
+const PRODUCT_APPS = new Set([
+  '@apps/product-ts',
+  '@apps/product-api-ts',
+  '@apps/product-client-ts',
+  '@apps/product-client-swift',
+]);
 const REGISTRATIONS = ['defineMutation', 'implementMutation'];
 const NON_PRODUCT =
-  /(?:\/(?:tests?|storybook)\/|\.(?:d|test|spec|stories|example)\.tsx?$|-harness-ts\/)/;
+  /(?:\/(?:tests?|storybook)\/|\.(?:d|test|spec|stories|example)\.tsx?$)/;
 const MAX_FILES = 10_000;
 const MAX_NODES_PER_FILE = 100_000;
 
@@ -99,8 +108,13 @@ function inspectSource(path: string, text: string) {
 }
 
 function* productSourcePaths(): Iterable<string> {
-  for (const pattern of PRODUCT_SOURCE_GLOBS)
-    yield* new Bun.Glob(pattern).scanSync({ cwd: REPO_DIR });
+  const workspaces = readWorkspaces(REPO_DIR).filter(
+    (workspace) =>
+      PRODUCT_APPS.has(workspace.name) ||
+      (workspaceTier(workspace) === 'product' &&
+        workspaceCategory(workspace) !== 'harness')
+  );
+  yield* workspaceFiles(workspaces, 'src/**/*.{ts,tsx}');
 }
 
 function recordField(value: unknown, field: string): unknown {

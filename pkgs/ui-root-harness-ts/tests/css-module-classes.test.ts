@@ -1,9 +1,10 @@
 import { expect, test } from 'bun:test';
 import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
-import { DESIGN_SYSTEM_PACKAGES } from './css-resolution';
+import { findWorkspaceRoot } from '@pkgs/fs-server-ts/workspaces';
+import { DESIGN_SYSTEM_PACKAGES, designSystemPackage } from './css-resolution';
 
-const PACKAGES_ROOT = join(import.meta.dir, '..', '..');
+const ROOT = findWorkspaceRoot(import.meta.dir);
 const STYLESHEET_IMPORT = /import\s+(\w+)\s+from\s+'(\.[^']*\.module\.css)'/g;
 
 type MissingClass = {
@@ -13,7 +14,7 @@ type MissingClass = {
 };
 
 function sourceFiles(pkg: string): string[] {
-  const root = join(PACKAGES_ROOT, pkg, 'src');
+  const root = join(designSystemPackage(pkg).directory, 'src');
   return readdirSync(root, { recursive: true, encoding: 'utf8' })
     .filter((file) => file.endsWith('.tsx') || file.endsWith('.ts'))
     .map((file) => join(root, file));
@@ -53,10 +54,7 @@ function missingStylesheetClasses(file: string): MissingClass[] {
 
 // regression: space-shell-lost-its-layout-classes
 test('the space shell reads the layout classes its stylesheet declares', () => {
-  const shell = join(
-    PACKAGES_ROOT,
-    'space-ui-client-ts/src/space-shell/index.tsx'
-  );
+  const shell = join(ROOT, 'pkgs/space-ui-client-ts/src/space-shell/index.tsx');
   const read = readFileSync(shell, 'utf8');
   expect(readClassNames(read, 'styles')).toContain('shell');
   expect(readClassNames(read, 'styles')).toContain('stage');

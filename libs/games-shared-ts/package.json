@@ -32,6 +32,7 @@
   "devDependencies": {
     "@libs/game-simulation-shared-ts": "workspace:*",
     "@pkgs/clock-shared-ts": "workspace:*",
+    "@pkgs/fs-server-ts": "workspace:*",
     "@pkgs/message-shared-ts": "workspace:*",
     "@types/bun": "catalog:",
     "@typescript/native": "catalog:",

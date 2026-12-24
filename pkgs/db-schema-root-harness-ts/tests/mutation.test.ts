@@ -22,7 +22,7 @@ const indexRaces = {
 const MUTANTS: readonly Mutant[] = [
   {
     id: 'trust-unique-index-name',
-    package: 'db-schema-root-shared-ts',
+    package: '@pkgs/db-schema-root-shared-ts',
     file: 'compatibility.ts',
     search: 'ix.fullUniqueKey === true &&',
     replace: '',
@@ -30,7 +30,7 @@ const MUTANTS: readonly Mutant[] = [
   },
   {
     id: 'trust-id-without-primary-key',
-    package: 'db-schema-root-shared-ts',
+    package: '@pkgs/db-schema-root-shared-ts',
     file: 'compatibility.ts',
     search: "if (col.isPrimaryKey !== (col.name === 'id')) {",
     replace: 'if (Boolean(0)) {',
@@ -38,7 +38,7 @@ const MUTANTS: readonly Mutant[] = [
   },
   {
     id: 'allow-unique-on-existing-table',
-    package: 'db-schema-root-shared-ts',
+    package: '@pkgs/db-schema-root-shared-ts',
     file: 'plan-server.ts',
     search: '    ...uniqueIndexDrift(declared, catalog),\n',
     replace: '',
@@ -46,7 +46,7 @@ const MUTANTS: readonly Mutant[] = [
   },
   {
     id: 'drop-valid-indexes',
-    package: 'db-schema-root-shared-ts',
+    package: '@pkgs/db-schema-root-shared-ts',
     file: 'plan-server.ts',
     search: 'if (branded === null || ix.invalid !== true) continue;',
     replace: 'if (branded === null) continue;',
@@ -54,7 +54,7 @@ const MUTANTS: readonly Mutant[] = [
   },
   {
     id: 'tolerate-type-change',
-    package: 'db-schema-root-shared-ts',
+    package: '@pkgs/db-schema-root-shared-ts',
     file: 'compatibility.ts',
     search:
       'if (!logicalTypeMatch(expected.type, col.physical, mode, expected)) {',
@@ -63,7 +63,7 @@ const MUTANTS: readonly Mutant[] = [
   },
   {
     id: 'seal-unique-on-existing-table',
-    package: 'db-schema-root-shared-ts',
+    package: '@pkgs/db-schema-root-shared-ts',
     file: 'simulate-plan.ts',
     search: 'if (unique && !work.createdTables.has(op.table)) {',
     replace: 'if (Boolean(0)) {',
@@ -71,7 +71,7 @@ const MUTANTS: readonly Mutant[] = [
   },
   {
     id: 'seal-widening-any-column',
-    package: 'db-schema-root-shared-ts',
+    package: '@pkgs/db-schema-root-shared-ts',
     file: 'simulate-plan.ts',
     search:
       "if (col.type !== 'integer' || !['int2', 'int4'].includes(physical)) {",
@@ -80,7 +80,7 @@ const MUTANTS: readonly Mutant[] = [
   },
   {
     id: 'sqlite-without-transaction',
-    package: 'db-schema-sqlite-shared-ts',
+    package: '@pkgs/db-schema-sqlite-shared-ts',
     file: 'driver.ts',
     search:
       'const declared = schema._declared;\n      await client.transaction(async (tx) => {',
@@ -90,7 +90,7 @@ const MUTANTS: readonly Mutant[] = [
   },
   {
     id: 'drop-an-index-without-looking-again',
-    package: 'db-schema-postgres-shared-ts',
+    package: '@pkgs/db-schema-postgres-shared-ts',
     file: 'driver.ts',
     search:
       '      await isAbandonedPostgresIndex(\n        { query: (q) => tx.query(q), dbScope: client.dbScope },\n        op.name\n      )',
@@ -99,7 +99,7 @@ const MUTANTS: readonly Mutant[] = [
   },
   {
     id: 'succeed-without-every-declared-index',
-    package: 'db-schema-postgres-shared-ts',
+    package: '@pkgs/db-schema-postgres-shared-ts',
     file: 'driver.ts',
     search: 'if (missing.length > 0) {',
     replace: 'if (Boolean(0)) {',

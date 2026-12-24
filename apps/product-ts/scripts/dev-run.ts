@@ -1,6 +1,6 @@
 // @io-wall-ok clock timers filesystem process environment
 
-import { appendFileSync, existsSync, mkdirSync, readFileSync } from 'node:fs';
+import { appendFileSync, mkdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { enterDevOwner } from '@pkgs/dev-owner-server-ts/dev-owner-entry';
 import { superviseDev } from '@pkgs/dev-owner-server-ts/dev-owner-supervisor';
@@ -123,7 +123,7 @@ function alive(pid: number): boolean {
   }
 }
 
-const repoRoot = resolveDevRepoRoot(import.meta.dir, existsSync);
+const repoRoot = resolveDevRepoRoot(import.meta.dir);
 mkdirSync(stackRootDir(repoRoot), { recursive: true });
 const logPath = devLogPath(stackRootDir(repoRoot));
 

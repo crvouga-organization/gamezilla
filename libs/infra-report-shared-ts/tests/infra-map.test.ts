@@ -11,12 +11,20 @@ import type {
 import { PRODUCT } from '@libs/product-identity-shared-ts/product-identity';
 import { technicalName } from '@libs/product-identity-shared-ts/technical-names';
 import { present } from '@pkgs/assert-root-shared-ts/present';
+import {
+  findWorkspaceRoot,
+  readWorkspaces,
+  workspaceByName,
+} from '@pkgs/fs-server-ts/workspaces';
 import { slashPath } from '@pkgs/os-shared-ts/slash-path';
 import { LOGOS } from '../src/infra-logos';
 import { renderInfraMap } from '../src/infra-render';
 import { systemOf } from './infra-system-sources';
 
-const PKG = join(import.meta.dirname, '..', '..', 'infra-shared-ts');
+const PKG = workspaceByName(
+  readWorkspaces(findWorkspaceRoot(import.meta.dirname)),
+  '@libs/infra-shared-ts'
+).directory;
 const SOURCE = /(\.tf|\.json|\.tftpl|\.hcl|\.rego)$/;
 const SKIP = new Set(['.terraform', 'node_modules', '.cache']);
 

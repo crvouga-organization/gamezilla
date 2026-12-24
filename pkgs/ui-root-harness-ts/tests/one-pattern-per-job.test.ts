@@ -2,10 +2,13 @@ import { expect, test } from 'bun:test';
 import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { join, relative } from 'node:path';
 import { boundedWalk } from '@pkgs/async-root-shared-ts/bounded-iteration';
+import {
+  findWorkspaceRoot,
+  readWorkspaces,
+} from '@pkgs/fs-server-ts/workspaces';
 import { slashPath } from '@pkgs/os-shared-ts/slash-path';
 
-const ROOT = join(import.meta.dirname, '..', '..', '..');
-const OWNERS = ['apps', 'libs', 'pkgs'] as const;
+const ROOT = findWorkspaceRoot(import.meta.dirname);
 const SOURCE = /\.tsx?$/;
 const NOT_SHIPPED = /\.(?:stories|example|test|checks)\.tsx?$/;
 const MAX_DIRECTORIES = 50_000;
@@ -15,6 +18,8 @@ type Job = {
   readonly use: RegExp;
   readonly reasonByOwner: Readonly<Record<string, string>>;
 };
+
+const UI_ROOT = '@pkgs/ui-root-client-ts';
 
 const JOBS: readonly Job[] = [
   {
@@ -34,14 +39,16 @@ const JOBS: readonly Job[] = [
   },
   {
     job: 'put the tab row on a page or sheet',
-    use: /from '@pkgs\/ui-root-client-ts\/tabs'/,
+    use: new RegExp(`from '${UI_ROOT}/tabs'`),
     reasonByOwner: {
       'pkgs/ui-semantic-client-ts/src/semantic-section.tsx': 'Topics',
     },
   },
   {
     job: 'pick one of a few values',
-    use: /from '(?:@pkgs\/ui-root-client-ts|\.\.)\/segmented-control(?:\/index)?'|from '@ui-sdk\/(?:solid|core)\/segmented-control'/,
+    use: new RegExp(
+      String.raw`from '(?:${UI_ROOT}|\.\.)/segmented-control(?:/index)?'|from '@ui-sdk/(?:solid|core)/segmented-control'`
+    ),
     reasonByOwner: {
       'pkgs/ui-root-client-ts/src/segmented-control/index.tsx':
         'the segmented control',
@@ -65,11 +72,9 @@ function subdirectoriesOf(directory: string): string[] {
 }
 
 function shippedSources(): string[] {
-  const roots = OWNERS.flatMap((owner) =>
-    entriesOf(join(ROOT, owner))
-      .filter((entry) => entry.isDirectory())
-      .map((entry) => join(ROOT, owner, entry.name, 'src'))
-  ).filter((src) => existsSync(src));
+  const roots = readWorkspaces(ROOT)
+    .map(({ directory }) => join(directory, 'src'))
+    .filter((src) => existsSync(src));
   const found: string[] = [];
   const outcome = boundedWalk(
     roots,

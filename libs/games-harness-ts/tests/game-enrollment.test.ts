@@ -1,5 +1,4 @@
 import { expect, test } from 'bun:test';
-import { join } from 'node:path';
 import { packageFamilyProblems } from '@libs/games-harness-ts/conformance-enrollment';
 import { enrollmentProblems } from '@libs/games-harness-ts/game-conformance';
 import { HARNESS_GAMES } from '@libs/games-harness-ts/harness-games';
@@ -7,6 +6,10 @@ import {
   GAME_DEFINITIONS,
   PLAYABLE_GAME_DEFINITIONS,
 } from '@libs/games-shared-ts/game-plugins';
+import {
+  findWorkspaceRoot,
+  readWorkspaces,
+} from '@pkgs/fs-server-ts/workspaces';
 import { gameFamily } from '@pkgs/turn-game-shared-ts/game-rules';
 import { CONFORMANCE_GAMES } from './conformance-world';
 import { readPackageManifest } from './package-manifest';
@@ -54,15 +57,12 @@ test('the shared suites run every registered game and only test-only games besid
 
 // regression: puzzle-only-game-packages-look-unregistered
 test('every game a package implements is registered, and every registered game has packages', () => {
-  const root = join(import.meta.dir, '../../..');
+  const root = findWorkspaceRoot(import.meta.dir);
   const declared = new Set<string>();
-  for (const tier of ['apps', 'libs', 'pkgs'])
-    for (const manifest of new Bun.Glob(`${tier}/*/package.json`).scanSync(
-      root
-    )) {
-      const { game } = readPackageManifest(join(root, manifest));
-      if (game !== undefined) declared.add(game);
-    }
+  for (const workspace of readWorkspaces(root)) {
+    const { game } = readPackageManifest(workspace.directory + '/package.json');
+    if (game !== undefined) declared.add(game);
+  }
   expect(
     packageFamilyProblems(
       GAME_DEFINITIONS.map(

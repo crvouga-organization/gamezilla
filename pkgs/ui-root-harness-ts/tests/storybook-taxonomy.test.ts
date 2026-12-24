@@ -1,8 +1,19 @@
 import { expect, test } from 'bun:test';
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
+import {
+  findWorkspaceRoot,
+  readWorkspaces,
+  workspaceFiles,
+  workspaceOwner,
+  workspaceTier,
+} from '@pkgs/fs-server-ts/workspaces';
 
-const ROOT = resolve(import.meta.dirname, '../../..');
+const ROOT = findWorkspaceRoot(import.meta.dirname);
+const WORKSPACES = readWorkspaces(ROOT).filter(
+  (workspace) => workspaceTier(workspace) !== 'apps'
+);
+const ownerOf = workspaceOwner(WORKSPACES, ROOT);
 const LEVELS = [
   'Foundations',
   'Atoms',
@@ -17,21 +28,17 @@ type StoryFile = { path: string; title: string; id: string | undefined };
 
 function storyFiles(): StoryFile[] {
   const files: StoryFile[] = [];
-  for (const pattern of [
-    'pkgs/*/src/**/*.stories.tsx',
-    'libs/*/src/**/*.stories.tsx',
-  ])
-    for (const path of new Bun.Glob(pattern).scanSync({ cwd: ROOT })) {
-      const source = readFileSync(resolve(ROOT, path), 'utf8');
-      const meta = source.slice(Math.max(0, source.indexOf('const meta')));
-      const title = /^ {2}title: '([^']+)'/m.exec(meta)?.[1];
-      if (title === undefined) throw new Error(`${path}: no meta title`);
-      files.push({
-        path: path.replaceAll('\\', '/'),
-        title,
-        id: /^ {2}id: '([^']+)'/m.exec(meta)?.[1],
-      });
-    }
+  for (const path of workspaceFiles(WORKSPACES, 'src/**/*.stories.tsx')) {
+    const source = readFileSync(resolve(ROOT, path), 'utf8');
+    const meta = source.slice(Math.max(0, source.indexOf('const meta')));
+    const title = /^ {2}title: '([^']+)'/m.exec(meta)?.[1];
+    if (title === undefined) throw new Error(`${path}: no meta title`);
+    files.push({
+      path: path.replaceAll('\\', '/'),
+      title,
+      id: /^ {2}id: '([^']+)'/m.exec(meta)?.[1],
+    });
+  }
   return files.sort((a, b) => a.path.localeCompare(b.path));
 }
 
@@ -61,12 +68,27 @@ test('every story file sets an explicit id, and ids and titles are unique', () =
   }
 });
 
-test('screens live in libs as Screens/<Area>/<Screen>; the design system lives in pkgs', () => {
+function isProductScreenPackage(path: string): boolean {
+  const workspace = ownerOf(path);
+  return (
+    workspace !== undefined &&
+    workspaceTier(workspace) === 'product' &&
+    !BOARD_COMPONENT_PACKAGES.has(workspace.name)
+  );
+}
+
+const BOARD_COMPONENT_PACKAGES = new Set([
+  '@pkgs/chess-board-root-client-ts',
+  '@pkgs/battleship-board-client-ts',
+]);
+
+test('product screen stories use Screens/<Area>/<Screen>', () => {
   expect(
     where(
       stories.filter(
         (story) =>
-          story.path.startsWith('libs/') !== story.title.startsWith('Screens/')
+          isProductScreenPackage(story.path) !==
+          story.title.startsWith('Screens/')
       )
     )
   ).toEqual([]);

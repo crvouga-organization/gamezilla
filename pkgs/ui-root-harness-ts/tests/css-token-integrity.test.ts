@@ -2,13 +2,18 @@ import { expect, test } from 'bun:test';
 import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import {
+  findWorkspaceRoot,
+  readWorkspaces,
+  workspaceTier,
+} from '@pkgs/fs-server-ts/workspaces';
+import {
   GAME_SURFACE_NAMES,
   renderThemeCss,
   renderTokensCss,
 } from '@pkgs/ui-root-shared-ts/css-vars';
-import { DESIGN_SYSTEM_PACKAGES } from './css-resolution';
+import { DESIGN_SYSTEM_PACKAGES, designSystemPackage } from './css-resolution';
 
-const PACKAGES_ROOT = join(import.meta.dirname, '..', '..');
+const ROOT = findWorkspaceRoot(import.meta.dirname);
 
 function walkFiles(dir: string, suffix: string): string[] {
   if (!existsSync(dir)) return [];
@@ -20,18 +25,21 @@ function walkFiles(dir: string, suffix: string): string[] {
 
 function sourceCssFiles(): string[] {
   return DESIGN_SYSTEM_PACKAGES.flatMap((pkg) =>
-    walkFiles(join(PACKAGES_ROOT, pkg, 'src'), '.css').filter(
+    walkFiles(join(designSystemPackage(pkg).directory, 'src'), '.css').filter(
       (file) => !file.endsWith('tokens.css') && !file.endsWith('theme.css')
     )
   );
 }
 
 function sourceTsxFiles(): string[] {
-  return readdirSync(PACKAGES_ROOT, { withFileTypes: true })
-    .filter((entry) => entry.isDirectory())
-    .flatMap((entry) =>
-      walkFiles(join(PACKAGES_ROOT, entry.name, 'src'), '.tsx')
-    );
+  const designSystem = new Set<string>(DESIGN_SYSTEM_PACKAGES);
+  return readWorkspaces(ROOT)
+    .filter(
+      (workspace) =>
+        workspaceTier(workspace) === 'platform' ||
+        designSystem.has(workspace.name)
+    )
+    .flatMap(({ directory }) => walkFiles(join(directory, 'src'), '.tsx'));
 }
 
 function declaredTokenVariables(): Set<string> {
@@ -99,10 +107,7 @@ test('every game surface is declared in tokens CSS and wired in board TSX', () =
     }
   }
   const cellGrid = readFileSync(
-    join(
-      PACKAGES_ROOT,
-      'game-board-ui-client-ts/src/cell-grid-board/index.tsx'
-    ),
+    join(ROOT, 'pkgs/game-board-ui-client-ts/src/cell-grid-board/index.tsx'),
     'utf8'
   );
   expect(cellGrid).toContain("'quoridor'");

@@ -1,7 +1,6 @@
 import { describe, expect, test } from 'bun:test';
 import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { fileURLToPath } from 'node:url';
 import { defineGame } from '@libs/game-session-shared-ts/game-definition';
 import {
   assertCompleteCostExceptions,
@@ -14,9 +13,15 @@ import {
   hasHiddenGameState,
 } from '@libs/games-shared-ts/game-cost-contract';
 import { GAME_DEFINITIONS } from '@libs/games-shared-ts/game-plugins';
+import {
+  findWorkspaceRoot,
+  readWorkspaces,
+  workspaceCategory,
+  workspaceTier,
+} from '@pkgs/fs-server-ts/workspaces';
 import ts from 'typescript';
 
-const LIBS_DIR = fileURLToPath(new URL('../../', import.meta.url));
+const ROOT = findWorkspaceRoot(import.meta.dirname);
 const MAX_WALK_ENTRIES = 10_000;
 const MAX_AST_NODES = 100_000;
 const AMBIENT_NETWORK_GLOBALS: ReadonlySet<string> = new Set([
@@ -73,9 +78,14 @@ function discoverGameSharedPackages(): readonly {
   readonly manifest: GamePackageManifest;
 }[] {
   const packages: { dir: string; manifest: GamePackageManifest }[] = [];
-  for (const entry of readdirSync(LIBS_DIR, { withFileTypes: true })) {
-    if (!entry.isDirectory() || !entry.name.endsWith('-shared-ts')) continue;
-    const dir = join(LIBS_DIR, entry.name);
+  for (const workspace of readWorkspaces(ROOT)) {
+    if (
+      workspaceTier(workspace) !== 'product' ||
+      workspaceCategory(workspace) !== 'shared' ||
+      workspace.manifest['language'] !== 'typescript'
+    )
+      continue;
+    const dir = workspace.directory;
     const manifest = readGameManifest(dir);
     if (manifest?.game !== undefined) packages.push({ dir, manifest });
   }

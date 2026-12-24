@@ -1,7 +1,9 @@
 import { expect, test } from 'bun:test';
+import { existsSync } from 'node:fs';
 import { join } from 'node:path';
 import { runInNewContext } from 'node:vm';
 import { CLIENT_STAGES } from '@libs/runtime-client-ts/game-chunks';
+import { findWorkspaceRoot } from '@pkgs/fs-server-ts/workspaces';
 import { EXPERIENCE_TARGETS } from '@pkgs/observability-root-shared-ts/experience-metrics';
 import { startupShellIssues } from '@pkgs/ui-root-shared-ts/testing';
 import { openingDocument } from '@pkgs/vite-workspace-resolver-server-ts/design-system-plugins';
@@ -58,14 +60,10 @@ test('the production browser mounts the app inside the web reward provider', asy
 });
 
 test('every file a returning device preloads at once still exists', () => {
-  const repoRoot = join(import.meta.dir, '../../..');
+  const repoRoot = findWorkspaceRoot(import.meta.dir);
   const entries = CLIENT_STAGES[RETURNING_STAGE];
   expect(entries.length).toBeGreaterThan(0);
-  const missing = entries.filter(
-    (entry) =>
-      [...new Bun.Glob(`{apps,libs,pkgs}${entry}`).scanSync(repoRoot)]
-        .length === 0
-  );
+  const missing = entries.filter((entry) => !existsSync(join(repoRoot, entry)));
   expect(missing).toEqual([]);
 });
 

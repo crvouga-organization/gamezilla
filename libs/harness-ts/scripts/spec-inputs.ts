@@ -1,9 +1,9 @@
 // @io-wall-ok filesystem process
+
 import { createHash } from 'node:crypto';
 import {
   existsSync,
   mkdirSync,
-  readdirSync,
   readFileSync,
   rmSync,
   writeFileSync,
@@ -11,6 +11,7 @@ import {
 import { dirname, join, relative, resolve } from 'node:path';
 import { present } from '@pkgs/assert-root-shared-ts/present';
 import { renameReplacing } from '@pkgs/fs-server-ts/rename-replacing';
+import { readWorkspaces } from '@pkgs/fs-server-ts/workspaces';
 import { slashPath } from '@pkgs/os-shared-ts/slash-path';
 import { quintImportPaths } from '@pkgs/quint-shared-ts/imports';
 import { isJsonRecord } from '../src/json-shapes';
@@ -79,16 +80,8 @@ export function specInputManifest(
 }
 
 export function writeSpecInputs(root: string): void {
-  for (const tier of ['apps', 'libs', 'pkgs']) {
-    for (const entry of readdirSync(join(root, tier), {
-      withFileTypes: true,
-    })) {
-      const dir = join(root, tier, entry.name);
-      if (!entry.isDirectory() || !existsSync(join(dir, 'package.json')))
-        continue;
-      writePackageInputs(dir, root);
-    }
-  }
+  for (const workspace of readWorkspaces(root))
+    writePackageInputs(workspace.directory, root);
 }
 
 function writePackageInputs(dir: string, root: string): void {

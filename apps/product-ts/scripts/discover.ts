@@ -1,5 +1,7 @@
 // @io-wall-ok filesystem
+
 import { join, sep } from 'node:path';
+import { readWorkspaces, workspaceTier } from '@pkgs/fs-server-ts/workspaces';
 
 const TEST_GLOB = new Bun.Glob('**/*.test.{ts,tsx}');
 
@@ -13,7 +15,9 @@ const PBT_MARKERS = [
 
 export async function discoverPbtTests(repoRoot: string): Promise<string[]> {
   const files: string[] = [];
-  for (const base of ['pkgs', 'libs'] as const) {
+  for (const workspace of readWorkspaces(repoRoot)) {
+    if (workspaceTier(workspace) === 'apps') continue;
+    const base = workspace.path;
     for await (const scanned of TEST_GLOB.scan({
       cwd: join(repoRoot, base),
       onlyFiles: true,
@@ -36,11 +40,18 @@ export async function discoverPbtTests(repoRoot: string): Promise<string[]> {
 }
 
 export async function discoverSeededTests(repoRoot: string): Promise<string[]> {
-  const tests = new Bun.Glob('{pkgs,libs}/*/tests/**/*.test.{ts,tsx}');
+  const tests = new Bun.Glob('tests/**/*.test.{ts,tsx}');
   const files: string[] = [];
-  for await (const file of tests.scan({ cwd: repoRoot, onlyFiles: true })) {
-    const source = await Bun.file(join(repoRoot, file)).text();
-    if (source.includes('HARNESS_SEED')) files.push(file.split(sep).join('/'));
+  for (const workspace of readWorkspaces(repoRoot)) {
+    if (workspaceTier(workspace) === 'apps') continue;
+    for await (const file of tests.scan({
+      cwd: workspace.directory,
+      onlyFiles: true,
+    })) {
+      const source = await Bun.file(join(workspace.directory, file)).text();
+      if (source.includes('HARNESS_SEED'))
+        files.push(`${workspace.path}/${file.split(sep).join('/')}`);
+    }
   }
   return files.sort();
 }

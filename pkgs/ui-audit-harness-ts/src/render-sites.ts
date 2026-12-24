@@ -11,15 +11,41 @@ export type RenderSite = SitePosition & {
   readonly translation?: SitePosition;
 };
 
-const DRAWN =
-  /^@pkgs\/(?:[a-z]+-)*(?:ui|board|semantic|companion|sensory|design-system|recovery|records|shell)(?:-[a-z]+)*-client-ts\//;
+const DRAWN_PACKAGES = new Set([
+  '@pkgs/battleship-board-client-ts',
+  '@pkgs/chess-board-root-client-ts',
+  '@pkgs/collab-ui-client-ts',
+  '@pkgs/design-system-client-ts',
+  '@pkgs/game-board-ui-client-ts',
+  '@pkgs/game-companion-client-ts',
+  '@pkgs/game-sensory-client-ts',
+  '@pkgs/game-ui-client-ts',
+  '@pkgs/hearts-board-client-ts',
+  '@pkgs/quoridor-board-client-ts',
+  '@pkgs/sokoban-board-client-ts',
+  '@pkgs/space-ui-client-ts',
+  '@pkgs/ui-catalog-client-ts',
+  '@pkgs/ui-devtools-client-ts',
+  '@pkgs/ui-evidence-client-ts',
+  '@pkgs/ui-records-client-ts',
+  '@pkgs/ui-recovery-client-ts',
+  '@pkgs/ui-root-client-ts',
+  '@pkgs/ui-semantic-client-ts',
+  '@pkgs/ui-shell-client-ts',
+  '@pkgs/ui-testing-solid-dom-client-ts',
+]);
+
+function drawsUi(specifier: string): boolean {
+  const end = specifier.indexOf('/', specifier.indexOf('/') + 1);
+  return end !== -1 && DRAWN_PACKAGES.has(specifier.slice(0, end));
+}
 
 function drawnImports(file: ts.SourceFile): ReadonlySet<string> {
   const names = new Set<string>();
   for (const node of file.statements.filter(ts.isImportDeclaration)) {
     const clause = node.importClause;
     if (!ts.isStringLiteral(node.moduleSpecifier) || !clause) continue;
-    if (clause.isTypeOnly || !DRAWN.test(node.moduleSpecifier.text)) continue;
+    if (clause.isTypeOnly || !drawsUi(node.moduleSpecifier.text)) continue;
     const bindings = clause.namedBindings;
     if (!bindings || !ts.isNamedImports(bindings)) continue;
     for (const item of bindings.elements)

@@ -1,4 +1,5 @@
 import { chosen } from '@libs/game-scenarios-harness-ts/draws';
+import { rulesPackages } from '@libs/game-scenarios-harness-ts/rules-packages';
 import { systemTarget } from '@pkgs/deterministic-scenario-shared-ts/system-target';
 import type { ScenarioTarget } from '@pkgs/deterministic-scenario-shared-ts/target';
 import { defineRuntime } from '@pkgs/harness-root-shared-ts/define-runtime';
@@ -166,7 +167,7 @@ export function attemptTarget(game: PuzzleGame, suffix = ''): ScenarioTarget {
     title: `${id}: one attempt at a puzzle, with undo, redo, hints and reopening`,
     domain: 'gameplay',
     sources: [
-      `libs/${id}-shared-ts`,
+      ...rulesPackages({ id }),
       'libs/game-puzzle-shared-ts',
       'libs/puzzle-models-harness-ts',
     ],

@@ -1,14 +1,18 @@
 #!/usr/bin/env bun
-// @io-wall-ok filesystem process
 import { existsSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
+// @io-wall-ok filesystem process
+import {
+  findWorkspaceRoot,
+  readWorkspaces,
+} from '@pkgs/fs-server-ts/workspaces';
 import {
   measurePackageSrpFindings,
   tallyFindingsByRule,
 } from '../src/evaluate';
 import type { SrpManifest, SrpRatchet, SrpSourceFile } from '../src/rules';
 
-const REPO_ROOT = join(import.meta.dirname, '../../..');
+const REPO_ROOT = findWorkspaceRoot(import.meta.dirname);
 const RATCHET_PATH = join(
   REPO_ROOT,
   'libs/srp-lint-harness-ts/srp-ratchet.json'
@@ -73,14 +77,9 @@ function measurePackageEntry(
 
 function measureWorkspaceRatchet(): SrpRatchet {
   const ratchet: Record<string, Record<string, number>> = {};
-  for (const tier of ['apps', 'libs', 'pkgs']) {
-    const tierDir = join(REPO_ROOT, tier);
-    if (!existsSync(tierDir)) continue;
-    for (const name of readdirSync(tierDir).sort()) {
-      const pkg = `${tier}/${name}`;
-      const entry = measurePackageEntry(pkg, join(tierDir, name));
-      if (entry !== undefined) ratchet[pkg] = entry;
-    }
+  for (const { path, directory } of readWorkspaces(REPO_ROOT)) {
+    const entry = measurePackageEntry(path, directory);
+    if (entry !== undefined) ratchet[path] = entry;
   }
   return ratchet;
 }

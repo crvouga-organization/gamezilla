@@ -4,6 +4,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { sensitiveKinds } from '@libs/competitive-intelligence-shared-ts/sensitive-text';
 import { removeTree } from '@pkgs/fs-server-ts/remove-tree';
+import { findWorkspaceRoot } from '@pkgs/fs-server-ts/workspaces';
 import { allPages, integrityProblems } from '../scripts/publication';
 import { KNOWLEDGE } from '../scripts/workspace';
 import { canonicalJson } from '../src/canonical-json';
@@ -72,7 +73,7 @@ test('fingerprints recorded for our images can be computed again', async () => {
   const image = entry?.image;
   if (image === null || image === undefined)
     throw new Error('an image of ours');
-  const bytes = readFileSync(join(KNOWLEDGE, '../../..', image.path));
+  const bytes = readFileSync(join(findWorkspaceRoot(KNOWLEDGE), image.path));
   expect(sha256Of(bytes)).toBe(image.sha256);
   expect(await differenceHash(bytes)).toBe(image.dhash ?? '');
 });

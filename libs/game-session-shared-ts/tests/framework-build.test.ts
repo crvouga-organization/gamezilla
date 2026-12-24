@@ -9,12 +9,19 @@ import {
 import { join, relative } from 'node:path';
 import { present } from '@pkgs/assert-root-shared-ts/present';
 import { removeTree } from '@pkgs/fs-server-ts/remove-tree';
+import {
+  findWorkspaceRoot,
+  readWorkspaces,
+  workspaceOwner,
+} from '@pkgs/fs-server-ts/workspaces';
 import { slashPath } from '@pkgs/os-shared-ts/slash-path';
 import type { BunPlugin } from 'bun';
 import * as z from 'zod';
 import { isolatedFrameworkProof } from './isolated-framework';
 
-const ROOT = realpathSync(join(import.meta.dir, '../../..'));
+const ROOT = realpathSync(findWorkspaceRoot(import.meta.dir));
+const WORKSPACES = readWorkspaces(ROOT);
+const ownerOf = workspaceOwner(WORKSPACES, ROOT);
 
 const packageSchema = z.object({
   name: z.string(),
@@ -36,7 +43,7 @@ function withoutProductionGames(): BunPlugin {
     setup(build) {
       build.onLoad({ filter: /.*/ }, (args) => {
         const path = slashPath(relative(ROOT, realpathSync(args.path)));
-        const directory = /^(libs|pkgs|apps)\/[^/]+\//.exec(path)?.[0];
+        const directory = ownerOf(path)?.path;
         if (directory === undefined) return undefined;
         let manifest = manifests.get(directory);
         if (manifest === undefined) {

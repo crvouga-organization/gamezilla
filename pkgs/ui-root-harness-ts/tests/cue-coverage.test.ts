@@ -2,32 +2,38 @@ import { describe, expect, test } from 'bun:test';
 import { readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { boundedWalk } from '@pkgs/async-root-shared-ts/bounded-iteration';
+import {
+  findWorkspaceRoot,
+  readWorkspaces,
+  workspaceByName,
+} from '@pkgs/fs-server-ts/workspaces';
 import { slashPath } from '@pkgs/os-shared-ts/slash-path';
 import ts from 'typescript';
 
-const PACKAGES_ROOT = join(import.meta.dir, '..', '..');
+const ROOT = findWorkspaceRoot(import.meta.dir);
+const WORKSPACES = readWorkspaces(ROOT);
 
 const COVERED_PACKAGES = [
-  'ui-root-client-ts',
-  'game-companion-client-ts',
-  'game-ui-client-ts',
-  'space-ui-client-ts',
-  'game-board-ui-client-ts',
-  'battleship-board-client-ts',
-  'quoridor-board-client-ts',
-  'sokoban-board-client-ts',
-  'hearts-board-client-ts',
+  '@pkgs/ui-root-client-ts',
+  '@pkgs/game-companion-client-ts',
+  '@pkgs/game-ui-client-ts',
+  '@pkgs/space-ui-client-ts',
+  '@pkgs/game-board-ui-client-ts',
+  '@pkgs/battleship-board-client-ts',
+  '@pkgs/quoridor-board-client-ts',
+  '@pkgs/sokoban-board-client-ts',
+  '@pkgs/hearts-board-client-ts',
 ] as const;
 
 const GESTURE_PACKAGES: ReadonlySet<string> = new Set([
-  'game-board-ui-client-ts',
-  'battleship-board-client-ts',
-  'quoridor-board-client-ts',
-  'sokoban-board-client-ts',
-  'hearts-board-client-ts',
+  '@pkgs/game-board-ui-client-ts',
+  '@pkgs/battleship-board-client-ts',
+  '@pkgs/quoridor-board-client-ts',
+  '@pkgs/sokoban-board-client-ts',
+  '@pkgs/hearts-board-client-ts',
 ]);
 
-const auditedImports = COVERED_PACKAGES.map((name) => '@pkgs/' + name + '/');
+const auditedImports = COVERED_PACKAGES.map((name) => name + '/');
 
 const INTERACTION_HANDLERS: ReadonlySet<string> = new Set([
   'onClick',
@@ -86,64 +92,66 @@ const GESTURE_EVENTS: ReadonlySet<string> = new Set([
 ]);
 
 const SILENT: Readonly<Record<string, string>> = {
-  'ui-root-client-ts/combobox-list/index.tsx':
+  'pkgs/ui-root-client-ts/src/combobox-list/index.tsx':
     'an option press is cued by the Combobox controller (picker-select) that owns the pick',
-  'ui-root-client-ts/select-options/index.tsx':
+  'pkgs/ui-root-client-ts/src/select-options/index.tsx':
     'an option press is cued by Select (picker-select) that owns the pick',
-  'ui-root-client-ts/command-palette-row/index.tsx':
+  'pkgs/ui-root-client-ts/src/command-palette-row/index.tsx':
     'a row press is cued by CommandPalette (pick) where the command is invoked',
-  'ui-root-client-ts/floating-menu-parts/index.tsx':
+  'pkgs/ui-root-client-ts/src/floating-menu-parts/index.tsx':
     'an item press is cued by FloatingMenu (pick) where the row is run',
-  'ui-root-client-ts/overflow-menu-button/index.tsx':
+  'pkgs/ui-root-client-ts/src/overflow-menu-button/index.tsx':
     'the trigger only opens the FloatingMenu, which plays menu-open as it appears',
-  'ui-root-client-ts/popover/index.tsx':
+  'pkgs/ui-root-client-ts/src/popover/index.tsx':
     'opening is cued by the presence it mounts with (menu-open); dismissing is silent',
-  'game-board-ui-client-ts/word-tile-workbench/word-tile-moves.tsx':
+  'pkgs/game-board-ui-client-ts/src/word-tile-workbench/word-tile-moves.tsx':
     'a press outside the open More list only closes it; dismissing is silent, as in Popover',
-  'ui-root-client-ts/modal-backdrop/index.tsx':
+  'pkgs/ui-root-client-ts/src/modal-backdrop/index.tsx':
     'a scrim press closes the modal, which plays modal-close as it leaves',
-  'ui-root-client-ts/speaking-avatar/index.tsx':
+  'pkgs/ui-root-client-ts/src/speaking-avatar/index.tsx':
     'pressing the companion opens the settings dialog, whose ModalRoot plays modal-open',
-  'ui-root-client-ts/text-input/index.tsx': 'typing is silent by policy',
-  'ui-root-client-ts/textarea/index.tsx': 'typing is silent by policy',
-  'ui-root-client-ts/code-editor/index.tsx': 'typing is silent by policy',
-  'ui-root-client-ts/form/index.tsx':
+  'pkgs/ui-root-client-ts/src/text-input/index.tsx':
+    'typing is silent by policy',
+  'pkgs/ui-root-client-ts/src/textarea/index.tsx': 'typing is silent by policy',
+  'pkgs/ui-root-client-ts/src/code-editor/index.tsx':
+    'typing is silent by policy',
+  'pkgs/ui-root-client-ts/src/form/index.tsx':
     'the submit button is a Button, which cues the press that submits',
-  'ui-root-client-ts/form-screen/index.tsx':
+  'pkgs/ui-root-client-ts/src/form-screen/index.tsx':
     'the submit button is a Button, which cues the press that submits',
-  'ui-root-client-ts/test-command-probe/index.tsx':
+  'pkgs/ui-root-client-ts/src/test-command-probe/index.tsx':
     'a test-only probe that is never mounted in the product',
-  'game-companion-client-ts/evaluation-graph/index.tsx':
+  'pkgs/game-companion-client-ts/src/evaluation-graph/index.tsx':
     'a drag through the game would sound every move it passes, so scrubbing is silent',
-  'game-board-ui-client-ts/direction-pad/index.tsx':
+  'pkgs/game-board-ui-client-ts/src/direction-pad/index.tsx':
     'a press steers the game, which plays the cue of the move it makes',
-  'game-board-ui-client-ts/trail-arena/index.tsx':
+  'pkgs/game-board-ui-client-ts/src/trail-arena/index.tsx':
     'Light Cycles plays steer when the requested direction changes the rider’s heading',
-  'game-board-ui-client-ts/trail-arena/parts.tsx':
+  'pkgs/game-board-ui-client-ts/src/trail-arena/parts.tsx':
     'rider activation delegates to the trail arena input toggle, which plays choose',
-  'game-board-ui-client-ts/tile-board/index.tsx':
+  'pkgs/game-board-ui-client-ts/src/tile-board/index.tsx':
     'a step or a swipe is a committed move that the game cues from its position',
-  'game-board-ui-client-ts/disc-drop-board/index.tsx':
+  'pkgs/game-board-ui-client-ts/src/disc-drop-board/index.tsx':
     'the game cues the accepted column drop once for keyboard and assistive activation',
-  'game-board-ui-client-ts/disc-drop-board/rack-gestures.tsx':
+  'pkgs/game-board-ui-client-ts/src/disc-drop-board/rack-gestures.tsx':
     'the game cues each drop when the player releases the column',
-  'game-board-ui-client-ts/paddle-court-input.ts':
+  'pkgs/game-board-ui-client-ts/src/paddle-court-input.ts':
     'steering is continuous input to the game, which cues each hit and point',
-  'game-board-ui-client-ts/paddle-court/index.tsx':
+  'pkgs/game-board-ui-client-ts/src/paddle-court/index.tsx':
     'the click filter discards duplicate pointer clicks. The game cues a serve once when the ball launches',
-  'game-board-ui-client-ts/path-grid-board/index.tsx':
+  'pkgs/game-board-ui-client-ts/src/path-grid-board/index.tsx':
     'a stroke is the game move that its own cue answers when it lands, so the trace itself stays silent',
-  'game-board-ui-client-ts/path-grid-pointer.ts':
+  'pkgs/game-board-ui-client-ts/src/path-grid-pointer.ts':
     'the trace hands each cell to the game, which cues the stroke it commits; Escape only abandons it',
-  'game-board-ui-client-ts/word-tile-board/word-tile-navigation.tsx':
+  'pkgs/game-board-ui-client-ts/src/word-tile-board/word-tile-navigation.tsx':
     'the rack and the board cue their own accepted tile drops',
-  'sokoban-board-client-ts/gestures.ts':
+  'pkgs/sokoban-board-client-ts/src/gestures.ts':
     'the game cues committed moves and the board owner cues view or seat changes. Cancelled contacts stay silent',
-  'sokoban-board-client-ts/view-tools.tsx':
+  'pkgs/sokoban-board-client-ts/src/view-tools.tsx':
     'keyboard and assistive clicks dispatch the same square action as a tap, so only the action owner plays its cue',
-  'battleship-board-client-ts/navigable-grid/bind.ts':
+  'pkgs/battleship-board-client-ts/src/navigable-grid/bind.ts':
     'setup cues ship selection, drops and refusals, while the targeting grid cues a lock and cancellation discards the gesture',
-  'hearts-board-client-ts/input.ts':
+  'pkgs/hearts-board-client-ts/src/input.ts':
     'a dragged card is dropped by clicking it, which the card table voices; pan, pinch, wheel and zoom keys only move the view',
 };
 
@@ -152,17 +160,13 @@ function productionSources(): string[] {
 }
 
 function packageSources(pkg: string): string[] {
-  const root = join(PACKAGES_ROOT, pkg, 'src');
+  const workspace = workspaceByName(WORKSPACES, pkg);
+  const root = join(workspace.directory, 'src');
   return readdirSync(root, { recursive: true, encoding: 'utf8' })
-    .map((file) => `${pkg}/${slashPath(file)}`)
+    .map((file) => `${workspace.path}/src/${slashPath(file)}`)
     .filter((file) => /\.tsx?$/.test(file))
     .filter((file) => !/\.(stories|example|test)\.tsx?$/.test(file))
     .filter((file) => !file.endsWith('.d.ts'));
-}
-
-function splitPackage(file: string): string {
-  const [pkg = '', ...rest] = file.split('/');
-  return join(pkg, 'src', ...rest);
 }
 
 function parseText(file: string, text: string): ts.SourceFile {
@@ -176,10 +180,7 @@ function parseText(file: string, text: string): ts.SourceFile {
 }
 
 function parse(file: string): ts.SourceFile {
-  return parseText(
-    file,
-    readFileSync(join(PACKAGES_ROOT, splitPackage(file)), 'utf8')
-  );
+  return parseText(file, readFileSync(join(ROOT, file), 'utf8'));
 }
 
 function rootIdentifier(tag: ts.JsxTagNameExpression): string {
@@ -332,7 +333,10 @@ function audit(file: string): Audit {
 }
 
 function auditSource(file: string, source: ts.SourceFile): Audit {
-  const gesture = GESTURE_PACKAGES.has(file.split('/')[0] ?? '');
+  const gesture = WORKSPACES.some(
+    ({ name, path }) =>
+      GESTURE_PACKAGES.has(name) && file.startsWith(path + '/src/')
+  );
   return {
     file,
     handlers: handlersConsumedHere(source, gesture),
@@ -373,7 +377,7 @@ describe('the design system and the boards play a cue for every interaction they
     const consumed = AUDITS.filter((entry) => entry.handlers.length > 0);
     expect(consumed.length).toBeGreaterThan(30);
     const switchEntry = AUDITS.find(
-      (entry) => entry.file === 'ui-root-client-ts/switch/index.tsx'
+      (entry) => entry.file === 'pkgs/ui-root-client-ts/src/switch/index.tsx'
     );
     expect(switchEntry?.handlers).toEqual(['onCheckedChange on <SdkSwitch>']);
     expect(switchEntry?.cued).toBe(true);
@@ -383,13 +387,15 @@ describe('the design system and the boards play a cue for every interaction they
     const handlersOf = (file: string) =>
       AUDITS.find((entry) => entry.file === file)?.handlers ?? [];
     expect(
-      handlersOf('game-board-ui-client-ts/direction-pad/index.tsx')
+      handlersOf('pkgs/game-board-ui-client-ts/src/direction-pad/index.tsx')
     ).toContain('onPointerDown on <SdkButton>');
     expect(
-      handlersOf('game-board-ui-client-ts/tile-board/index.tsx')
+      handlersOf('pkgs/game-board-ui-client-ts/src/tile-board/index.tsx')
     ).toContain('onKeyDown on <div>');
     expect(
-      handlersOf('game-board-ui-client-ts/disc-drop-board/rack-gestures.tsx')
+      handlersOf(
+        'pkgs/game-board-ui-client-ts/src/disc-drop-board/rack-gestures.tsx'
+      )
     ).toContain("addEventListener('pointerdown')");
   });
 });
@@ -399,25 +405,25 @@ describe('the boards of single games are scanned like the shared ones', () => {
     const handlersOf = (file: string) =>
       AUDITS.find((entry) => entry.file === file)?.handlers ?? [];
     expect(
-      handlersOf('battleship-board-client-ts/navigable-grid/bind.ts')
+      handlersOf('pkgs/battleship-board-client-ts/src/navigable-grid/bind.ts')
     ).toContain("addEventListener('pointerdown')");
-    expect(handlersOf('quoridor-board-client-ts/surface.tsx')).toContain(
-      "addEventListener('click')"
-    );
-    expect(handlersOf('sokoban-board-client-ts/gestures.ts')).toContain(
-      "addEventListener('pointerup')"
-    );
-    expect(handlersOf('sokoban-board-client-ts/view-tools.tsx')).toContain(
-      'onClick on <button>'
-    );
-    expect(handlersOf('hearts-board-client-ts/input.ts')).toContain(
+    expect(
+      handlersOf('pkgs/quoridor-board-client-ts/src/surface.tsx')
+    ).toContain("addEventListener('click')");
+    expect(
+      handlersOf('pkgs/sokoban-board-client-ts/src/gestures.ts')
+    ).toContain("addEventListener('pointerup')");
+    expect(
+      handlersOf('pkgs/sokoban-board-client-ts/src/view-tools.tsx')
+    ).toContain('onClick on <button>');
+    expect(handlersOf('pkgs/hearts-board-client-ts/src/input.ts')).toContain(
       "addEventListener('pointerup')"
     );
   });
 
   test('a fresh pointer handler in one of those boards is flagged until it cues', () => {
     const unvoiced = auditSource(
-      'sokoban-board-client-ts/fresh.tsx',
+      'pkgs/sokoban-board-client-ts/src/fresh.tsx',
       parseText(
         'fresh.tsx',
         "export const bind = (board: HTMLElement) => board.addEventListener('pointerdown', () => {});"
@@ -426,7 +432,7 @@ describe('the boards of single games are scanned like the shared ones', () => {
     expect(unvoiced.handlers).toEqual(["addEventListener('pointerdown')"]);
     expect(unvoiced.cued).toBe(false);
     const voiced = auditSource(
-      'sokoban-board-client-ts/fresh.tsx',
+      'pkgs/sokoban-board-client-ts/src/fresh.tsx',
       parseText(
         'fresh.tsx',
         "const cue = useUiCue(); export const bind = (board: HTMLElement) => board.addEventListener('pointerdown', () => cue('tick'));"
@@ -437,7 +443,7 @@ describe('the boards of single games are scanned like the shared ones', () => {
 });
 test('nested board callbacks belong to the audited component that consumes input', () => {
   const component = auditSource(
-    'sokoban-board-client-ts/editor.tsx',
+    'pkgs/sokoban-board-client-ts/src/editor.tsx',
     parseText(
       'editor.tsx',
       [
@@ -451,10 +457,11 @@ test('nested board callbacks belong to the audited component that consumes input
     'onPress on <Button>',
     'onClick on <button>',
   ]);
-  for (const name of ['cell-grid-palette', 'cell-grid-board']) {
-    const owner = AUDITS.find(
-      (a) => a.file === 'game-board-ui-client-ts/' + name + '/index.tsx'
-    );
+  for (const file of [
+    'pkgs/game-board-ui-client-ts/src/cell-grid-palette/index.tsx',
+    'pkgs/game-board-ui-client-ts/src/cell-grid-board/index.tsx',
+  ]) {
+    const owner = AUDITS.find((a) => a.file === file);
     expect(owner?.cued).toBe(true);
     expect(owner?.handlers.length).toBeGreaterThan(0);
   }

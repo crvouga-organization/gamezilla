@@ -2,12 +2,21 @@
 
 import { cpSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
+import {
+  findWorkspaceRoot,
+  readWorkspaces,
+  workspaceByName,
+} from '@pkgs/fs-server-ts/workspaces';
 import { PACKAGE_DIR } from './paths';
 import { runTool } from './tool-run';
 
-const REPO_ROOT = join(PACKAGE_DIR, '..', '..');
-const TARGET_PACKAGE = 'outbox-shared-ts';
-const TEST_PACKAGE = join(REPO_ROOT, 'pkgs', 'outbox-harness-ts');
+const REPO_ROOT = findWorkspaceRoot(PACKAGE_DIR);
+const WORKSPACES = readWorkspaces(REPO_ROOT);
+const TARGET_PACKAGE = '@pkgs/outbox-shared-ts';
+const TEST_PACKAGE = workspaceByName(
+  WORKSPACES,
+  '@pkgs/outbox-harness-ts'
+).directory;
 
 export type Mutant = {
   readonly id: string;
@@ -24,7 +33,7 @@ export type Mutant = {
 export type MutantRun = { readonly killed: boolean; readonly output: string };
 
 function applyMutant(mutant: Mutant): string {
-  const packageDir = join(REPO_ROOT, 'pkgs', TARGET_PACKAGE);
+  const packageDir = workspaceByName(WORKSPACES, TARGET_PACKAGE).directory;
   const root = join(packageDir, '.cache', 'mutants', mutant.id);
   mkdirSync(root, { recursive: true });
   cpSync(join(packageDir, 'src'), join(root, 'src'), { recursive: true });
@@ -42,7 +51,7 @@ function applyMutant(mutant: Mutant): string {
     JSON.stringify({
       extends: join(REPO_ROOT, 'tsconfig.json'),
       compilerOptions: {
-        paths: { [`@pkgs/${TARGET_PACKAGE}/*`]: [join(root, 'src', '*')] },
+        paths: { [`${TARGET_PACKAGE}/*`]: [join(root, 'src', '*')] },
       },
     })
   );

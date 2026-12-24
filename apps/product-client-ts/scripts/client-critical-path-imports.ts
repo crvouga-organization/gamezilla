@@ -1,6 +1,8 @@
 // @io-wall-ok filesystem
+
 import { existsSync, readFileSync } from 'node:fs';
 import { dirname, join, relative, resolve } from 'node:path';
+import { readWorkspaces, type Workspace } from '@pkgs/fs-server-ts/workspaces';
 import { slashPath } from '@pkgs/os-shared-ts/slash-path';
 
 const REPO_ROOT = join(import.meta.dirname, '../../..');
@@ -305,22 +307,17 @@ function resolveExactAlias(
   );
 }
 
-function exportedSource(root: string, specifier: string) {
-  const match =
-    /^@(pkgs|libs|apps)\/([a-z0-9-]+)\/([a-z0-9-][a-z0-9-./]*)$/.exec(
-      specifier
-    );
-  if (!match) return undefined;
-  const dir = join(root, match[1] ?? '', match[2] ?? '');
-  const manifest = join(dir, 'package.json');
-  if (!existsSync(manifest)) return undefined;
-  const pkg: unknown = JSON.parse(readFileSync(manifest, 'utf8'));
-  const entries = isRecord(pkg) ? pkg['exports'] : undefined;
-  const name = './' + match[3];
+function exportedSource(workspaces: readonly Workspace[], specifier: string) {
+  const workspace = workspaces.find(({ name }) =>
+    specifier.startsWith(name + '/')
+  );
+  if (workspace === undefined) return undefined;
+  const entries = workspace.manifest['exports'];
+  const name = '.' + specifier.slice(workspace.name.length);
   const target = isRecord(entries) ? entries[name] : undefined;
   if (typeof target !== 'string' || !/\.[cm]?[jt]sx?$/.test(target))
     return undefined;
-  return resolveExactTarget(join(dir, target));
+  return resolveExactTarget(join(workspace.directory, target));
 }
 
 export function resolveImport(args: {
@@ -328,6 +325,7 @@ export function resolveImport(args: {
   readonly fromFile: string;
   readonly repoRoot: string;
   readonly aliases: readonly PathAlias[];
+  readonly workspaces?: readonly Workspace[];
 }): string | undefined {
   const { specifier, fromFile, repoRoot, aliases } = args;
   if (specifier.startsWith('.')) {
@@ -338,7 +336,7 @@ export function resolveImport(args: {
       alias.pattern.endsWith('/*')
         ? resolveWildcardAlias(alias, specifier, repoRoot)
         : resolveExactAlias(alias, specifier, repoRoot)
-    ) ?? exportedSource(repoRoot, specifier)
+    ) ?? exportedSource(args.workspaces ?? readWorkspaces(repoRoot), specifier)
   );
 }
 
@@ -350,14 +348,9 @@ type CriticalPathViolation = {
 
 const CRITICAL_PATH_WALK_LIMIT = 100_000;
 
-const CRAWLED_SPECIFIER_PREFIXES: readonly string[] = [
-  '.',
-  '@libs/',
-  '@pkgs/',
-  '@apps/',
-];
-
 type WalkOptions = {
+  readonly workspaces: readonly Workspace[];
+  readonly scopes: ReadonlySet<string | undefined>;
   readonly repoRoot: string;
   readonly aliases: readonly PathAlias[];
 };
@@ -400,7 +393,10 @@ function crawlSpecifier(args: {
     );
     return undefined;
   }
-  if (!CRAWLED_SPECIFIER_PREFIXES.some((p) => specifier.startsWith(p))) {
+  if (
+    !specifier.startsWith('.') &&
+    !options.scopes.has(specifier.split('/')[0])
+  ) {
     return undefined;
   }
   const resolved = resolveImport({
@@ -408,6 +404,7 @@ function crawlSpecifier(args: {
     fromFile: file,
     repoRoot: options.repoRoot,
     aliases: options.aliases,
+    workspaces: options.workspaces,
   });
   if (resolved === undefined) return undefined;
   if (isDeniedResolvedPath(resolved)) {
@@ -449,6 +446,12 @@ export function walkCriticalPath(args: {
   readonly repoRoot: string;
   readonly aliases: readonly PathAlias[];
 }): { readonly files: string[]; readonly violations: CriticalPathViolation[] } {
+  const workspaces = readWorkspaces(args.repoRoot);
+  const options = {
+    ...args,
+    workspaces,
+    scopes: new Set(workspaces.map(({ name }) => name.split('/')[0])),
+  };
   const walk: ModuleWalk = {
     queue: [args.entryAbs],
     seen: new Set<string>(),
@@ -456,7 +459,7 @@ export function walkCriticalPath(args: {
     violations: [],
   };
   for (let step = 0; step < CRITICAL_PATH_WALK_LIMIT; step++) {
-    if (visitNextModule(walk, args)) {
+    if (visitNextModule(walk, options)) {
       return { files: walk.files, violations: walk.violations };
     }
   }

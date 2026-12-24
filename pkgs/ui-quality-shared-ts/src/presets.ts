@@ -173,18 +173,6 @@ function normalizePath(path: string): string {
   return path.replace(/\\/g, '/').replace(/^\.\//, '');
 }
 
-function repositoryPathFromStorybookHarness(path: string): string {
-  const normalized = normalizePath(path);
-  if (normalized.startsWith('../../')) return normalized.slice(6);
-  if (normalized.startsWith('../')) return 'pkgs/' + normalized.slice(3);
-  return normalized;
-}
-
-function packageRootOf(path: string): string | null {
-  const match = /^((?:apps|libs|pkgs)\/[^/]+)\//.exec(path);
-  return match?.[1] ?? null;
-}
-
 function dirOf(path: string): string {
   const idx = path.lastIndexOf('/');
   return idx >= 0 ? path.slice(0, idx) : '';
@@ -192,7 +180,11 @@ function dirOf(path: string): string {
 
 export function matchChangedStoryIds(
   changedFiles: readonly string[],
-  stories: readonly { readonly id: string; readonly importPath: string }[]
+  stories: readonly { readonly id: string; readonly importPath: string }[],
+  paths: {
+    readonly story: (path: string) => string;
+    readonly owner: (path: string) => string | undefined;
+  }
 ): Set<string> {
   const normalizedChanged = changedFiles.map(normalizePath);
   const directFiles = new Set(normalizedChanged);
@@ -204,19 +196,19 @@ export function matchChangedStoryIds(
   );
   const changedPackages = new Set(
     normalizedChanged
-      .map(packageRootOf)
-      .filter((pkg): pkg is string => pkg !== null)
+      .map(paths.owner)
+      .filter((pkg): pkg is string => pkg !== undefined)
   );
   const matched = new Set<string>();
   for (const story of stories) {
-    const storyPath = repositoryPathFromStorybookHarness(story.importPath);
+    const storyPath = paths.story(normalizePath(story.importPath));
     if (onlyStories && !directFiles.has(storyPath)) continue;
     const storyDir = dirOf(storyPath);
-    const storyPkg = packageRootOf(storyPath);
+    const storyPkg = paths.owner(storyPath);
     if (
       directFiles.has(storyPath) ||
       changedDirs.has(storyDir) ||
-      (storyPkg !== null && changedPackages.has(storyPkg))
+      (storyPkg !== undefined && changedPackages.has(storyPkg))
     ) {
       matched.add(story.id);
     }

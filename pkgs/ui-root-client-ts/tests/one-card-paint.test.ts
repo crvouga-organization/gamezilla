@@ -1,16 +1,23 @@
 import { expect, test } from 'bun:test';
 import { readFileSync } from 'node:fs';
-import { fileURLToPath } from 'node:url';
+import { join } from 'node:path';
+import {
+  findWorkspaceRoot,
+  readWorkspaces,
+  workspaceFiles,
+  workspaceTier,
+} from '@pkgs/fs-server-ts/workspaces';
 
-const ROOT = fileURLToPath(new URL('../../../', import.meta.url));
+const ROOT = findWorkspaceRoot(import.meta.dirname);
+const WORKSPACES = readWorkspaces(ROOT).filter(
+  (workspace) => workspaceTier(workspace) !== 'apps'
+);
 
 const FLOATING_OR_PRESSED =
   /shadow-float|bg-surface-overlay|bg-surface-elevated|--ui-color-surface-elevated|--ui-elev-(float|button|inset)|--ui-finish-slot/;
 
 function files(pattern: string): string[] {
-  return [
-    ...new Bun.Glob(pattern).scanSync({ cwd: ROOT, onlyFiles: true }),
-  ].filter(
+  return workspaceFiles(WORKSPACES, pattern).filter(
     (file) =>
       !/\.(stories|example|test|checks)\.|\/tests\/|\/storybook\//.test(file)
   );
@@ -18,8 +25,8 @@ function files(pattern: string): string[] {
 
 function hairlineCardClasses(): string[] {
   const found: string[] = [];
-  for (const file of files('{pkgs,libs}/*/src/**/*.tsx')) {
-    const source = readFileSync(`${ROOT}${file}`, 'utf8');
+  for (const file of files('src/**/*.tsx')) {
+    const source = readFileSync(join(ROOT, file), 'utf8');
     for (const match of source.matchAll(/["'`]([^"'`\n]*)["'`]/g)) {
       const classes = match[1] ?? '';
       if (
@@ -36,8 +43,8 @@ function hairlineCardClasses(): string[] {
 
 function hairlineCardRules(): string[] {
   const found: string[] = [];
-  for (const file of files('{pkgs,libs}/*/src/**/*.css')) {
-    const source = readFileSync(`${ROOT}${file}`, 'utf8');
+  for (const file of files('src/**/*.css')) {
+    const source = readFileSync(join(ROOT, file), 'utf8');
     for (const match of source.matchAll(/([^{}]+)\{([^{}]*)\}/g)) {
       const body = match[2] ?? '';
       if (

@@ -4,6 +4,12 @@ import type {
   OutgoingHttpHeaders,
   ServerResponse,
 } from 'node:http';
+import {
+  findWorkspaceRoot,
+  readWorkspaces,
+  workspaceOwner,
+  workspaceTier,
+} from '@pkgs/fs-server-ts/workspaces';
 import type { HtmlTagDescriptor, Plugin } from 'vite';
 
 const INLINE_SOURCEMAP_MARKER = '//# sourceMappingURL=data:';
@@ -57,8 +63,13 @@ export function isImmutableNodeModulesUrl(url: string): boolean {
   );
 }
 
-export function shouldStripDevSourceMap(url: string): boolean {
-  return url.includes('/node_modules/') || url.includes('/pkgs/');
+export function shouldStripDevSourceMap(
+  url: string,
+  isFrameworkFile: (file: string) => boolean = () => false
+): boolean {
+  const path = url.split(/[?#]/, 1)[0] ?? '';
+  const file = path.startsWith('/@fs/') ? path.slice('/@fs'.length) : path;
+  return url.includes('/node_modules/') || isFrameworkFile(file);
 }
 
 export function devPreloadTags(
@@ -258,11 +269,12 @@ function wrapEnd<TRes>(
 
 export function patchDevResponse<TRes extends DevResponseTarget<TRes>>(
   req: Pick<IncomingMessage, 'url'>,
-  res: TRes
+  res: TRes,
+  isFrameworkFile?: (file: string) => boolean
 ): void {
   const url = req.url ?? '';
   const immutable = isImmutableNodeModulesUrl(url);
-  const stripMap = shouldStripDevSourceMap(url);
+  const stripMap = shouldStripDevSourceMap(url, isFrameworkFile);
   if (immutable) {
     res.writeHead = wrapWriteHead(res, immutable);
     res.write = wrapWrite(res, immutable);
@@ -282,13 +294,22 @@ export function devFastReload(options?: DevFastReloadOptions): Plugin {
       return devPreloadTags(options?.preloadEntry);
     },
     configureServer(server) {
+      const root = findWorkspaceRoot(server.config.root);
+      const ownerOf = workspaceOwner(readWorkspaces(root), root);
+      const isFrameworkFile = (file: string) => {
+        const owner = ownerOf(file.replace(/^\/(?=[A-Za-z]:\/)/, ''));
+        return owner !== undefined && workspaceTier(owner) === 'platform';
+      };
       server.middlewares.use((req, res, next) => {
         if (shouldClearStaleDevCache(req)) {
           applyStaleDevCacheRecovery(res);
         }
         const url = req.url ?? '';
-        if (isImmutableNodeModulesUrl(url) || shouldStripDevSourceMap(url)) {
-          patchDevResponse(req, res);
+        if (
+          isImmutableNodeModulesUrl(url) ||
+          shouldStripDevSourceMap(url, isFrameworkFile)
+        ) {
+          patchDevResponse(req, res, isFrameworkFile);
         }
         next();
       });

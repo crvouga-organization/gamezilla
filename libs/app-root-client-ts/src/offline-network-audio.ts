@@ -8,7 +8,7 @@ import { offlineNetworkError } from './offline-network-http';
 
 const BUNDLED_LOCAL_SCHEME_RE = /^(blob:|data:|file:|capacitor:|ionic:)/i;
 const BUNDLED_ASSET_PATH_RE =
-  /(?:^|\/)(?:assets\/[^?#]+\.(?:mp3|ogg|wav)|pkgs\/sounds-shared-ts\/assets\/[^?#]+\.(?:mp3|ogg|wav))(?:\?.*)?$/i;
+  /(?:^|\/)assets\/[^?#]+\.(?:mp3|ogg|wav)(?:\?.*)?$/i;
 
 function isBundledOriginUrl(uri: string): boolean {
   if (!BUNDLED_ASSET_PATH_RE.test(uri)) return false;

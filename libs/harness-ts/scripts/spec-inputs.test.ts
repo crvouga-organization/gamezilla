@@ -10,11 +10,16 @@ import { removeTree } from '@pkgs/fs-server-ts/remove-tree';
 
 function fixture(): string {
   const root = mkdtempSync(join(tmpdir(), 'spec-inputs-'));
-  for (const dir of ['apps', 'pkgs', 'libs/example', 'specs/example'])
+  for (const dir of ['libs/example', 'specs/example'])
     mkdirSync(join(root, dir), { recursive: true });
+  writeFileSync(
+    join(root, 'package.json'),
+    JSON.stringify({ workspaces: ['libs/*'] })
+  );
   writeFileSync(
     join(root, 'libs/example/package.json'),
     JSON.stringify({
+      name: '@libs/example',
       specDomains: ['example'],
       specParts: 8,
     })
@@ -119,7 +124,11 @@ test('model changes invalidate the partitions that exercise the product route', 
     mkdirSync(join(root, 'specs/runtime'));
     writeFileSync(
       join(root, 'libs/example/package.json'),
-      JSON.stringify({ specDomains: ['example', 'runtime'], specParts: 8 })
+      JSON.stringify({
+        name: '@libs/example',
+        specDomains: ['example', 'runtime'],
+        specParts: 8,
+      })
     );
     writeFileSync(
       join(root, 'specs/runtime/app-shell.feature'),

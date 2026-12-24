@@ -1,7 +1,13 @@
 // @io-wall-ok filesystem dynamic
+
 import { existsSync, readFileSync } from 'node:fs';
-import { join } from 'node:path';
+import { basename, join } from 'node:path';
 import { REPOSITORY } from '@libs/scenario-catalog-harness-ts/catalog-files';
+import {
+  readWorkspaces,
+  workspaceFiles,
+  workspaceTier,
+} from '@pkgs/fs-server-ts/workspaces';
 import { SOURCE_MUTANTS } from '@pkgs/outbox-formal-harness-ts/source-mutants';
 import * as z from 'zod';
 import type { DefectKind, Mutant } from './mutant';
@@ -13,8 +19,9 @@ export type MutantPool = {
   readonly problems: readonly string[];
 };
 
-const SCRIPTED = '{libs,pkgs}/*/tests/scripted-mutants.ts';
+const SCRIPTED = 'tests/scripted-mutants.ts';
 const OUTBOX = 'pkgs/outbox-shared-ts/src';
+const OUTBOX_TESTS = 'pkgs/outbox-harness-ts/tests';
 const OUTBOX_POOL = 'outbox-formal-harness-ts';
 
 const OTHER_KINDS: Readonly<Record<string, DefectKind>> = {
@@ -44,7 +51,8 @@ function listed(value: unknown): readonly unknown[] {
 }
 
 export function scriptedMutants(path: string, module: object): MutantPool {
-  const [root = '', name = ''] = path.split('/');
+  const workspace = path.slice(0, -('/' + SCRIPTED).length);
+  const name = basename(workspace);
   const entries = Object.values(module).flatMap(listed);
   if (entries.length === 0)
     return { mutants: [], problems: [`${path} exports no mutants`] };
@@ -57,7 +65,7 @@ export function scriptedMutants(path: string, module: object): MutantPool {
       mutants.push(
         curated(name, {
           ...edit,
-          breaks: `${root}/${name}/${test}: ${evidence.source}`,
+          breaks: `${workspace}/${test}: ${evidence.source}`,
         })
       );
     } else
@@ -75,7 +83,7 @@ function outboxMutants(): readonly Mutant[] {
       file: `${OUTBOX}/${file}`,
       find: search,
       replace,
-      breaks: `pkgs/outbox-harness-ts/tests/${killedBy.file}: ${killedBy.pattern}`,
+      breaks: `${OUTBOX_TESTS}/${killedBy.file}: ${killedBy.pattern}`,
     })
   );
 }
@@ -105,7 +113,12 @@ export function usablePool(
 
 export async function mutantPool(): Promise<MutantPool> {
   const scripted: MutantPool[] = [];
-  const files = [...new Bun.Glob(SCRIPTED).scanSync(REPOSITORY)].sort();
+  const files = workspaceFiles(
+    readWorkspaces(REPOSITORY).filter(
+      (workspace) => workspaceTier(workspace) !== 'apps'
+    ),
+    SCRIPTED
+  ).sort();
   for (const path of files) {
     const module: object = await import(join(REPOSITORY, path));
     scripted.push(scriptedMutants(path, module));

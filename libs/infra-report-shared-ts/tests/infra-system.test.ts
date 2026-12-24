@@ -10,6 +10,11 @@ import {
 import { buildInfraModel } from '@libs/infra-shared-ts/infra-model';
 import { workerAppOf } from '@libs/infra-shared-ts/infra-worker-app';
 import { present } from '@pkgs/assert-root-shared-ts/present';
+import {
+  findWorkspaceRoot,
+  readWorkspaces,
+  workspaceByName,
+} from '@pkgs/fs-server-ts/workspaces';
 import { slashPath } from '@pkgs/os-shared-ts/slash-path';
 import * as z from 'zod';
 import { renderInfraMap } from '../src/infra-render';
@@ -22,7 +27,10 @@ import {
   WRANGLER_DOC,
 } from './infra-system-sources';
 
-const PKG = join(import.meta.dirname, '..', '..', 'infra-shared-ts');
+const PKG = workspaceByName(
+  readWorkspaces(findWorkspaceRoot(import.meta.dirname)),
+  '@libs/infra-shared-ts'
+).directory;
 const SOURCE = /(\.tf|\.json|\.tftpl|\.hcl|\.rego)$/;
 
 type Listed = {
@@ -117,7 +125,7 @@ describe('delivery workflows', () => {
   test('every infra task a workflow runs resolves to a stack', () => {
     for (const [file, text] of WORKFLOW_TEXTS) {
       for (const m of text.matchAll(
-        /@libs\/infra-server-ts#((?:apply|drift):[\w-]+)/g
+        new RegExp('@libs/infra-server-ts' + '#((?:apply|drift):[\\w-]+)', 'g')
       )) {
         const task = present(m[1], 'infra task name');
         expect(

@@ -37,6 +37,7 @@
     "fast-check": "catalog:",
     "typescript": "catalog:"
   },
+  "scenarioBoundary": true,
   "category": "isomorphic",
   "game": "chess",
   "language": "typescript",

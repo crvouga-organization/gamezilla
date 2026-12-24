@@ -4,6 +4,7 @@ import {
   nextPick,
   pickBelow,
 } from '@libs/game-scenarios-harness-ts/draws';
+import { rulesPackages } from '@libs/game-scenarios-harness-ts/rules-packages';
 import type { SimulationHarnessGame } from '@libs/game-session-harness-ts/harness-game';
 import { BrokenContract } from '@pkgs/deterministic-scenario-shared-ts/broken-contract';
 import type { SystemInvariant } from '@pkgs/deterministic-scenario-shared-ts/system-definition';
@@ -244,7 +245,7 @@ export function onlineTarget(
     sources: [
       'libs/game-simulation-shared-ts',
       'libs/game-session-shared-ts',
-      `libs/${registration.rules.family ?? id}-shared-ts`,
+      ...rulesPackages(registration.rules),
     ],
     mechanisms: ['invariant', 'differential', 'fault-injection'],
     simulation:

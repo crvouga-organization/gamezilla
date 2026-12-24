@@ -1,12 +1,19 @@
 import { describe, expect, test } from 'bun:test';
 import { mkdtemp, readFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
-import { dirname, join, resolve } from 'node:path';
+import { dirname, join, relative, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { removeTree } from '@pkgs/fs-server-ts/remove-tree';
+import {
+  findWorkspaceRoot,
+  readWorkspaces,
+  workspaceCategory,
+  workspaceOwner,
+  workspaceTier,
+} from '@pkgs/fs-server-ts/workspaces';
+import { slashPath } from '@pkgs/os-shared-ts/slash-path';
 
-const PKG_ROOT = resolve(import.meta.dir, '..');
-const REPO_ROOT = resolve(PKG_ROOT, '../..');
+const REPO_ROOT = findWorkspaceRoot(import.meta.dir);
 const ENTRY = fileURLToPath(
   import.meta.resolve('@pkgs/tailwind-shared-ts/tailwind.css')
 );
@@ -47,8 +54,30 @@ test('application code cannot contribute utilities to the renderer', async () =>
     .split('\n')
     .filter((line) => line.startsWith('@source "'));
   expect(sources.length).toBeGreaterThan(0);
-  for (const line of sources)
-    expect(line).toMatch(
-      /^@source "\.\.\/\.\.\/[a-z-]+-client-ts\/(src\/|tests\/example-host\.tsx)/
+  const ownerOf = workspaceOwner(readWorkspaces(REPO_ROOT), REPO_ROOT);
+  const gameBoards = new Set([
+    '@pkgs/battleship-board-client-ts',
+    '@pkgs/chess-board-root-client-ts',
+    '@pkgs/hearts-board-client-ts',
+    '@pkgs/quoridor-board-client-ts',
+    '@pkgs/sokoban-board-client-ts',
+  ]);
+  for (const line of sources) {
+    const pattern = /^@source "([^"]+)";$/.exec(line)?.[1];
+    if (pattern === undefined)
+      throw new Error(`Invalid Tailwind source: ${line}`);
+    const absolute = resolve(dirname(ENTRY), pattern);
+    const owner = ownerOf(absolute);
+    expect(owner, line).toBeDefined();
+    if (owner === undefined) continue;
+    expect(workspaceCategory(owner), line).toBe('client');
+    expect(owner.manifest['language'], line).toBe('typescript');
+    expect(
+      workspaceTier(owner) === 'platform' || gameBoards.has(owner.name),
+      line
+    ).toBe(true);
+    expect(slashPath(relative(owner.directory, absolute)), line).toMatch(
+      /^(?:src[\\/]|tests[\\/]example-host\.tsx$)/
     );
+  }
 });

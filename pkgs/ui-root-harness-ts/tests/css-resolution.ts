@@ -1,5 +1,10 @@
 import { readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
+import {
+  findWorkspaceRoot,
+  readWorkspaces,
+  workspaceByName,
+} from '@pkgs/fs-server-ts/workspaces';
 import { renderTokensCss } from '@pkgs/ui-root-shared-ts/css-vars';
 
 export type Declaration = {
@@ -9,39 +14,44 @@ export type Declaration = {
   readonly value: string;
 };
 
-const PACKAGES_ROOT = join(import.meta.dir, '..', '..');
+const ROOT = findWorkspaceRoot(import.meta.dir);
+const WORKSPACES = readWorkspaces(ROOT);
 
 export const DESIGN_SYSTEM_PACKAGES = [
-  'ui-root-client-ts',
-  'ui-records-client-ts',
-  'ui-semantic-client-ts',
-  'ui-shell-client-ts',
-  'ui-recovery-client-ts',
-  'ui-devtools-client-ts',
-  'ui-catalog-client-ts',
-  'collab-ui-client-ts',
-  'design-system-client-ts',
-  'game-sensory-client-ts',
-  'game-companion-client-ts',
-  'game-ui-client-ts',
-  'game-board-ui-client-ts',
-  'space-ui-client-ts',
-  'chess-board-root-client-ts',
-  'hearts-board-client-ts',
-  'quoridor-board-client-ts',
-  'sokoban-board-client-ts',
-  'battleship-board-client-ts',
+  '@pkgs/ui-root-client-ts',
+  '@pkgs/ui-records-client-ts',
+  '@pkgs/ui-semantic-client-ts',
+  '@pkgs/ui-shell-client-ts',
+  '@pkgs/ui-recovery-client-ts',
+  '@pkgs/ui-devtools-client-ts',
+  '@pkgs/ui-catalog-client-ts',
+  '@pkgs/collab-ui-client-ts',
+  '@pkgs/design-system-client-ts',
+  '@pkgs/game-sensory-client-ts',
+  '@pkgs/game-companion-client-ts',
+  '@pkgs/game-ui-client-ts',
+  '@pkgs/game-board-ui-client-ts',
+  '@pkgs/space-ui-client-ts',
+  '@pkgs/chess-board-root-client-ts',
+  '@pkgs/hearts-board-client-ts',
+  '@pkgs/quoridor-board-client-ts',
+  '@pkgs/sokoban-board-client-ts',
+  '@pkgs/battleship-board-client-ts',
 ] as const;
 
+export function designSystemPackage(name: string) {
+  return workspaceByName(WORKSPACES, name);
+}
+
 function stylesheets(pkg: string): string[] {
-  const root = join(PACKAGES_ROOT, pkg);
+  const { directory: root, path } = designSystemPackage(pkg);
   const sources = readdirSync(join(root, 'src'), {
     recursive: true,
     encoding: 'utf8',
   }).map((file) => join('src', file));
   return [...readdirSync(root), ...sources]
     .filter((file) => file.endsWith('.css') && !file.endsWith('tokens.css'))
-    .map((file) => join(pkg, file));
+    .map((file) => join(path, file));
 }
 
 function ruleDeclarations(
@@ -66,7 +76,7 @@ function ruleDeclarations(
 }
 
 function fileDeclarations(file: string): Declaration[] {
-  const css = readFileSync(join(PACKAGES_ROOT, file), 'utf8').replace(
+  const css = readFileSync(join(ROOT, file), 'utf8').replace(
     /\/\*[\s\S]*?\*\//g,
     ''
   );

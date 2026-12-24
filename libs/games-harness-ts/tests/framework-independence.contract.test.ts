@@ -3,12 +3,17 @@ import { mkdirSync, mkdtempSync, readdirSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { HARNESS_GAMES } from '@libs/games-harness-ts/harness-games';
 import { removeTree } from '@pkgs/fs-server-ts/remove-tree';
+import {
+  findWorkspaceRoot,
+  readWorkspaces,
+  workspaceTier,
+} from '@pkgs/fs-server-ts/workspaces';
 import { stubSource } from '@pkgs/gherkin-shared-ts/stubs';
 import { readPackageManifest } from './package-manifest';
 import { present } from './present-value';
 
 const PACKAGE = join(import.meta.dir, '..');
-const ROOT = join(PACKAGE, '../..');
+const ROOT = findWorkspaceRoot(PACKAGE);
 const PRELOAD = join(import.meta.dir, 'independence/test-only-composition.ts');
 // regression: isolated-consumer-package-tsconfig-paths
 const PRELOADS = [
@@ -169,9 +174,10 @@ test.each(ISOLATED_RUNS)(
 );
 
 test('isolation rejects a hidden concrete-game source before loading it', async () => {
-  const manifests = [
-    ...new Bun.Glob('libs/*/package.json').scanSync(ROOT),
-  ].sort();
+  const manifests = readWorkspaces(ROOT)
+    .filter((workspace) => workspaceTier(workspace) === 'product')
+    .map(({ path }) => join(path, 'package.json'))
+    .sort();
   const file = manifests.find(
     (path) => readPackageManifest(join(ROOT, path)).game !== undefined
   );

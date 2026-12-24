@@ -70,10 +70,10 @@ test('a defect whose text is missing, repeated, unchanged or listed twice is a p
 });
 
 test('a list of scripted defects that cannot be read is a problem', () => {
-  const path = 'libs/purse-shared-ts/tests/scripted-mutants.ts';
+  const path = 'libs/pong-shared-ts/tests/scripted-mutants.ts';
   const readable = {
     id: 'spends-nothing',
-    file: FILE,
+    file: 'libs/pong-shared-ts/src/pong-state.ts',
     find: 'have - cost',
     replace: 'have',
     test: 'tests/purse.test.ts',
@@ -87,8 +87,8 @@ test('a list of scripted defects that cannot be read is a problem', () => {
   });
   expect(mutants).toMatchObject([
     {
-      id: 'purse-shared-ts/spends-nothing',
-      breaks: 'libs/purse-shared-ts/tests/purse.test.ts: spending takes money',
+      id: 'pong-shared-ts/spends-nothing',
+      breaks: 'libs/pong-shared-ts/tests/purse.test.ts: spending takes money',
     },
   ]);
   expect(problems).toHaveLength(1);

@@ -1,3 +1,4 @@
+import { rulesPackages } from '@libs/game-scenarios-harness-ts/rules-packages';
 import type { SimulationHarnessGame } from '@libs/game-session-harness-ts/harness-game';
 import {
   type SystemTarget,
@@ -33,7 +34,7 @@ export function arcadeTarget(
     sources: [
       'libs/game-simulation-shared-ts',
       'pkgs/turn-game-shared-ts',
-      `libs/${game.shared.registration.rules.family ?? game.shared.id}-shared-ts`,
+      ...rulesPackages(game.shared.registration.rules),
     ],
     mechanisms: ['invariant', 'model-based', 'metamorphic', 'differential'],
     simulation:

@@ -1,13 +1,17 @@
 // @io-wall-ok filesystem process
 
 import { spawn } from 'node:child_process';
-import { existsSync, readdirSync, readFileSync } from 'node:fs';
+import { readFileSync } from 'node:fs';
 import { join, relative, resolve } from 'node:path';
+import {
+  findWorkspaceRoot,
+  readWorkspaces,
+} from '@pkgs/fs-server-ts/workspaces';
 import { slashPath } from '@pkgs/os-shared-ts/slash-path';
 import { isJsonRecord, stringsOf } from './json-shape';
 import { specProcessExit } from './spec-process';
 
-export const REPO_ROOT = join(import.meta.dirname, '../../..');
+export const REPO_ROOT = findWorkspaceRoot(import.meta.dirname);
 
 function readManifest(dir: string): unknown {
   return JSON.parse(readFileSync(join(REPO_ROOT, dir, 'package.json'), 'utf8'));
@@ -20,16 +24,10 @@ function declaresSpecSuite(manifest: unknown): boolean {
 }
 
 export function specPackageDirs(): string[] {
-  const dirs: string[] = [];
-  for (const tier of ['apps', 'libs', 'pkgs']) {
-    for (const name of readdirSync(join(REPO_ROOT, tier))) {
-      const manifest = join(REPO_ROOT, tier, name, 'package.json');
-      if (!existsSync(manifest)) continue;
-      if (declaresSpecSuite(readManifest(`${tier}/${name}`)))
-        dirs.push(`${tier}/${name}`);
-    }
-  }
-  return dirs.sort();
+  return readWorkspaces(REPO_ROOT)
+    .filter(({ manifest }) => declaresSpecSuite(manifest))
+    .map(({ path }) => path)
+    .sort();
 }
 
 export async function runSpecSuites(

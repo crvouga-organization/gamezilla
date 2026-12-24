@@ -1,6 +1,8 @@
 // @io-wall-ok filesystem process environment
+
 import { mkdirSync, readFileSync, rmSync } from 'node:fs';
 import { join, resolve } from 'node:path';
+import { findWorkspaceRoot } from '@pkgs/fs-server-ts/workspaces';
 import { isJsonRecord, parseShape } from '../src/wire-shape';
 import type { WranglerResult } from '../src/worker-release';
 
@@ -38,7 +40,11 @@ export async function runWrangler(
   args: readonly string[],
   env: NodeJS.ProcessEnv = process.env
 ): Promise<WranglerResult> {
-  const cacheDir = resolve(import.meta.dir, '../../..', '.cache', 'wrangler');
+  const cacheDir = resolve(
+    findWorkspaceRoot(import.meta.dir),
+    '.cache',
+    'wrangler'
+  );
   mkdirSync(cacheDir, { recursive: true });
   const outputFile = join(cacheDir, `wrangler-output.${process.pid}.ndjson`);
   rmSync(outputFile, { force: true });

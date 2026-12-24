@@ -1,9 +1,30 @@
 import { expect, test } from 'bun:test';
+import { posix } from 'node:path';
 import {
   expandVisualScenarios,
   formFactorForWidth,
-  matchChangedStoryIds,
+  matchChangedStoryIds as matchStoryChanges,
 } from '../src/presets';
+
+const fixtures = [
+  'libs/auth-client-ts',
+  'libs/chess-client-ts',
+  'libs/game-client-ts',
+  'libs/other-client-ts',
+  'libs/pong-client-ts',
+  'pkgs/ui-root-client-ts',
+];
+const matchChangedStoryIds = (
+  changed: Parameters<typeof matchStoryChanges>[0],
+  stories: Parameters<typeof matchStoryChanges>[1]
+) =>
+  matchStoryChanges(changed, stories, {
+    story: (path) =>
+      path.startsWith('../')
+        ? posix.join('pkgs/ui-root-harness-ts', path)
+        : path,
+    owner: (path) => fixtures.find((fixture) => path.startsWith(fixture + '/')),
+  });
 
 test('desktop-only components always have a usable viewport', () => {
   const id = 'components-button--wide';

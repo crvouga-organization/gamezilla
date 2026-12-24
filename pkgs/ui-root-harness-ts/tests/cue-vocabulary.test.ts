@@ -1,11 +1,18 @@
 import { describe, expect, test } from 'bun:test';
-import { readdirSync, readFileSync } from 'node:fs';
+import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { slashPath } from '@pkgs/os-shared-ts/slash-path';
+import {
+  findWorkspaceRoot,
+  readWorkspaces,
+  workspaceFiles,
+  workspaceTier,
+} from '@pkgs/fs-server-ts/workspaces';
 import { UI_CUES } from '@pkgs/ui-root-client-ts/theme-context';
 
-const REPOSITORY_ROOT = join(import.meta.dir, '..', '..', '..');
-const TIERS = ['pkgs', 'libs'] as const;
+const REPOSITORY_ROOT = findWorkspaceRoot(import.meta.dir);
+const WORKSPACES = readWorkspaces(REPOSITORY_ROOT).filter(
+  (workspace) => workspaceTier(workspace) !== 'apps'
+);
 
 const SOUND_CONFIGURATION = new Set([
   'pkgs/design-system-client-ts/src/ui-sound-theme.ts',
@@ -15,25 +22,17 @@ const VOCABULARY = /export const UI_CUES = \[[\s\S]*?\] as const;/;
 
 const NAMES = /['"]([a-z]+(?:-[a-z]+)*)['"]/g;
 
-function sourcesOf(tier: string): string[] {
-  const packages = readdirSync(join(REPOSITORY_ROOT, tier));
-  return packages.flatMap((pkg) => {
-    const src = join(REPOSITORY_ROOT, tier, pkg, 'src');
-    try {
-      return readdirSync(src, { recursive: true, encoding: 'utf8' })
-        .map((file) => `${tier}/${pkg}/src/${slashPath(file)}`)
-        .filter((file) => /\.tsx?$/.test(file) && !file.endsWith('.d.ts'))
-        .filter((file) => !/\.(stories|example|test)\.tsx?$/.test(file));
-    } catch {
-      return [];
-    }
-  });
+function sources(): string[] {
+  return workspaceFiles(WORKSPACES, 'src/**/*.{ts,tsx}').filter(
+    (file) =>
+      !file.endsWith('.d.ts') && !/\.(stories|example|test)\.tsx?$/.test(file)
+  );
 }
 
 function namedBySources(): ReadonlySet<string> {
   const cues: ReadonlySet<string> = new Set(UI_CUES);
   const named = new Set<string>();
-  for (const file of TIERS.flatMap(sourcesOf)) {
+  for (const file of sources()) {
     if (SOUND_CONFIGURATION.has(file)) continue;
     const text = readFileSync(join(REPOSITORY_ROOT, file), 'utf8').replace(
       VOCABULARY,

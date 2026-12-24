@@ -1,7 +1,14 @@
 // @io-wall-ok filesystem
+
 import { readdirSync, readFileSync } from 'node:fs';
 import { join, posix } from 'node:path';
 import { boundedWalk } from '@pkgs/async-root-shared-ts/bounded-iteration';
+import {
+  findWorkspaceRoot,
+  readWorkspaces,
+  workspaceCategory,
+  workspaceOwner,
+} from '@pkgs/fs-server-ts/workspaces';
 import { slashPath } from '@pkgs/os-shared-ts/slash-path';
 import ts from 'typescript';
 
@@ -191,21 +198,34 @@ export function components(file: ts.SourceFile): string[] {
         : functionDeclarationComponent(node, file)
     );
 }
+const root = findWorkspaceRoot(import.meta.dirname);
+export const storyWorkspaceOf = workspaceOwner(readWorkspaces(root), root);
+
 export function componentModule(path: string): string | null {
   if (/\.(stories|example)\.tsx$/.test(path) || path.includes('/storybook/'))
     return null;
-  const match =
-    /^(pkgs|libs)\/([^/]+-client-ts)\/src\/(.+?)(?:\.[cm]?tsx?)?$/.exec(path);
-  if (!match || match[2] === 'harness-console-client-ts') return null;
-  const modulePath = match[3];
-  if (modulePath === undefined) throw new Error(`No module path in ${path}`);
+  const workspace = storyWorkspaceOf(path);
+  if (
+    workspace === undefined ||
+    workspaceCategory(workspace) !== 'client' ||
+    workspace.manifest['language'] !== 'typescript' ||
+    workspace.name === '@pkgs/harness-console-client-ts'
+  )
+    return null;
+  const prefix = `${workspace.path}/src/`;
+  if (!path.startsWith(prefix)) return null;
+  const modulePath = path.slice(prefix.length).replace(/\.[cm]?tsx?$/, '');
+  return `${workspace.name}/${componentExportName(modulePath)}`;
+}
+
+function componentExportName(modulePath: string): string {
   const segments = modulePath.split('/');
-  const module =
+  if (
     segments.length === 2 &&
     (segments[0] === segments[1] || segments[1] === 'index')
-      ? segments[0]
-      : modulePath;
-  return `@${match[1]}/${match[2]}/${module}`;
+  )
+    return segments[0] ?? modulePath;
+  return modulePath;
 }
 
 export function resolveComponentImport(

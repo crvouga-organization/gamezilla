@@ -1,22 +1,27 @@
 // @io-wall-ok environment
+
 import { resolve } from 'node:path';
 import { brandHtmlPlugin } from '@libs/product-brand-shared-ts/brand-html';
 import {
   CLIENT_BOOT_ENTRIES,
-  CLIENT_OPENING_GROUPS,
   CLIENT_STAGES,
+  clientOpeningGroups,
   DEFERRED_SCREEN_ENTRIES,
 } from '@libs/runtime-client-ts/game-chunks';
 import { getConfig } from '@lingui/conf';
 import { feedbackDevPlugin } from '@pkgs/feedback-server-ts/vite';
 import {
+  findWorkspaceRoot,
+  readWorkspaces,
+  workspaceCategory,
+  workspaceOwner,
+  workspaceTier,
+} from '@pkgs/fs-server-ts/workspaces';
+import {
   hashedSqliteWorker,
   sqliteWebAssets,
 } from '@pkgs/sql-client-sqlite-web-server-ts/sqlite-web-assets';
-import {
-  DEFAULT_WORKSPACE_SCOPES,
-  workspaceExportsResolver,
-} from '@pkgs/vite-exports-server-ts/workspace';
+import { workspaceExportsResolver } from '@pkgs/vite-exports-server-ts/workspace';
 import { artifactProtection } from '@pkgs/vite-workspace-resolver-server-ts/artifact-protection';
 import { compactDesignTokens } from '@pkgs/vite-workspace-resolver-server-ts/compact-design-tokens';
 import {
@@ -36,7 +41,20 @@ import { defineConfig, type Plugin, type PluginOption } from 'vite';
 import { cachedLinguiMacro } from './scripts/cached-lingui-macro.ts';
 
 const consoleDir = import.meta.dirname;
-const repoRoot = resolve(consoleDir, '../..');
+const repoRoot = findWorkspaceRoot(consoleDir);
+const ownerOf = workspaceOwner(readWorkspaces(repoRoot), repoRoot);
+function isPlatform(id: string): boolean {
+  const owner = ownerOf(id.split('?')[0] ?? id);
+  return owner !== undefined && workspaceTier(owner) === 'platform';
+}
+const openingGroups = clientOpeningGroups(isPlatform, (id) => {
+  const owner = ownerOf(id.split('?')[0] ?? id);
+  return (
+    owner !== undefined &&
+    workspaceTier(owner) === 'platform' &&
+    workspaceCategory(owner) === 'shared'
+  );
+});
 const publicDir = resolve(
   consoleDir,
   process.env['PRODUCT_PUBLIC_DIR'] ?? 'public'
@@ -110,7 +128,7 @@ function devPlugins(): PluginOption[] {
     offlinePlay(publicDir),
     feedbackDevPlugin({ repoRoot }),
     devFastReload({ preloadEntry: '/src/main.tsx' }),
-    workspaceExportsResolver({ repoRoot, scopes: DEFAULT_WORKSPACE_SCOPES }),
+    workspaceExportsResolver({ repoRoot }),
     stageDynamicEntry('/src/main.tsx', [], CLIENT_STAGES),
     openingChunks({
       bootEntries: [
@@ -126,7 +144,7 @@ function devPlugins(): PluginOption[] {
       ),
       startup: '/src/root.ts',
       opening: '/src/main.tsx',
-      openingGroups: CLIENT_OPENING_GROUPS,
+      openingGroups,
     }),
     sqliteWebAssets({
       repoRoot,
