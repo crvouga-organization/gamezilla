@@ -21,6 +21,55 @@ export type PuzzleCatalogPorts = {
   readonly connectionRetryTimers?: Pick<Timers, 'setTimeout'>;
 };
 
+export type PuzzleCatalogSession = {
+  readonly sqlClient: SqlClient;
+  readonly close: () => Promise<void>;
+};
+
+export type RunInitializePuzzleCatalogDeps = Omit<
+  PuzzleCatalogPorts,
+  'connectionRetryTimers'
+> & {
+  readonly openSession: () => PuzzleCatalogSession;
+  readonly timers: Pick<Timers, 'setTimeout'>;
+};
+
+async function closeCatalogSessionAfterFailure(
+  session: PuzzleCatalogSession,
+  error: unknown
+): Promise<never> {
+  try {
+    await session.close();
+  } catch (closeError: unknown) {
+    throw new AggregateError(
+      [error, closeError],
+      'initialize-puzzle-catalog failed and closing its pool also failed'
+    );
+  }
+  throw error;
+}
+
+export async function runInitializePuzzleCatalog(
+  deps: RunInitializePuzzleCatalogDeps
+): Promise<PuzzleIngestSummary | null> {
+  return connectPostgresProbe(async () => {
+    const session = deps.openSession();
+    let summary: PuzzleIngestSummary | null;
+    try {
+      summary = await new InitializePuzzleCatalog(session.sqlClient, {
+        loadFileStore: deps.loadFileStore,
+        clock: deps.clock,
+        logger: deps.logger,
+        pubsub: deps.pubsub,
+      }).run();
+    } catch (error: unknown) {
+      return await closeCatalogSessionAfterFailure(session, error);
+    }
+    await session.close();
+    return summary;
+  }, deps.timers);
+}
+
 export class InitializePuzzleCatalog {
   constructor(
     private readonly db: SqlClient,

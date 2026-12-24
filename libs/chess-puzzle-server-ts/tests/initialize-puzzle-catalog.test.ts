@@ -1,6 +1,10 @@
 import { expect, spyOn, test } from 'bun:test';
 import { join } from 'node:path';
-import { InitializePuzzleCatalog } from '@libs/chess-puzzle-server-ts/initialize-puzzle-catalog';
+import {
+  InitializePuzzleCatalog,
+  type PuzzleCatalogSession,
+  runInitializePuzzleCatalog,
+} from '@libs/chess-puzzle-server-ts/initialize-puzzle-catalog';
 import { chessPackageRootFromLoadFileModule } from '@libs/chess-puzzle-server-ts/load-file';
 import { CHESS_PUZZLES_LOAD_FILE_RELATIVE } from '@libs/chess-puzzle-server-ts/load-file-constants';
 import { chessDaily } from '@libs/chess-puzzle-shared-ts/chess-daily-puzzles';
@@ -238,6 +242,87 @@ test('a catalog filled before the daily puzzles were planned gains only those it
     expect(catalog.pushes).toHaveLength(1);
     expect(await catalog.initialize.run()).toBeNull();
     expect(catalog.pushes).toHaveLength(1);
+  } finally {
+    await catalog.close();
+  }
+});
+
+function failingCatalogSession(
+  label: string,
+  error: Error,
+  closed: string[]
+): PuzzleCatalogSession {
+  return {
+    sqlClient: {
+      connect: () => Promise.resolve(),
+      disconnect: () => Promise.resolve(),
+      query: () => Promise.reject(error),
+      run: () => Promise.reject(error),
+      transaction: () => Promise.reject(error),
+      prepare: () => ({
+        query: () => Promise.reject(error),
+        run: () => Promise.reject(error),
+      }),
+    },
+    close: async () => {
+      closed.push(label);
+    },
+  };
+}
+
+test('runInitializePuzzleCatalog retries connection and query timeouts on a fresh session', async () => {
+  const catalog = await openCatalog('');
+  try {
+    await catalog.db.run(sql`
+      INSERT INTO chess_puzzles (id, created_at, updated_at)
+      VALUES ('existing', '2026-10-05T07:25:00Z', '2026-10-05T07:25:00Z')
+    `);
+    const closed: string[] = [];
+    const delays: number[] = [];
+    const sessions: PuzzleCatalogSession[] = [
+      failingCatalogSession(
+        'connect-timeout',
+        new Error('Connection terminated due to connection timeout'),
+        closed
+      ),
+      failingCatalogSession(
+        'query-timeout',
+        new Error('Query read timeout'),
+        closed
+      ),
+      {
+        sqlClient: catalog.db,
+        close: async () => {
+          closed.push('healthy');
+        },
+      },
+    ];
+    let opened = 0;
+    const summary = await runInitializePuzzleCatalog({
+      openSession: () => {
+        const next = sessions[opened++];
+        if (next === undefined) throw new Error('unexpected extra session');
+        return next;
+      },
+      loadFileStore: catalog.store,
+      clock: { now: () => 1_700_000_000_000 },
+      timers: {
+        setTimeout(fn, ms) {
+          delays.push(ms);
+          fn();
+        },
+      },
+      logger: createLogger({
+        name: 'test',
+        level: 'silent',
+        now: () => 1_700_000_000_000,
+      }),
+      pubsub: null,
+    });
+    expect(summary).toBeNull();
+    expect(opened).toBe(3);
+    expect(closed).toEqual(['connect-timeout', 'query-timeout', 'healthy']);
+    expect(delays).toEqual([500, 1000]);
   } finally {
     await catalog.close();
   }

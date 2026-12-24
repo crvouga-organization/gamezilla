@@ -306,10 +306,14 @@ async function endPgClient(client: Client): Promise<void> {
   }
 }
 
+const DEFAULT_POOL_CONNECTION_TIMEOUT_MS = 10_000;
+
 export type CreatePgPoolArgs = {
   readonly connectionString: string;
   readonly dbScope: PostgresDbScope;
   readonly max?: number;
+  readonly connectionTimeoutMillis?: number;
+  readonly query_timeout?: number;
 };
 
 export type CreatePgPoolResult = {
@@ -318,6 +322,18 @@ export type CreatePgPoolResult = {
 };
 
 export function createPgPool(args: CreatePgPoolArgs): CreatePgPoolResult {
+  if (args.connectionTimeoutMillis !== undefined) {
+    assert.positiveInteger(
+      args.connectionTimeoutMillis,
+      'Postgres pool connectionTimeoutMillis must be a positive integer'
+    );
+  }
+  if (args.query_timeout !== undefined) {
+    assert.positiveInteger(
+      args.query_timeout,
+      'Postgres pool query_timeout must be a positive integer'
+    );
+  }
   const pinSearchPathEachQuery = postgresRejectsStartupSearchPathOption(
     args.connectionString
   );
@@ -331,6 +347,11 @@ export function createPgPool(args: CreatePgPoolArgs): CreatePgPoolResult {
   const pool = new PgPool({
     connectionString,
     max: args.max ?? 1,
+    connectionTimeoutMillis:
+      args.connectionTimeoutMillis ?? DEFAULT_POOL_CONNECTION_TIMEOUT_MS,
+    ...(args.query_timeout === undefined
+      ? {}
+      : { query_timeout: args.query_timeout }),
     onConnect: (client) => {
       void setPgSessionSchema(client, args.dbScope);
     },

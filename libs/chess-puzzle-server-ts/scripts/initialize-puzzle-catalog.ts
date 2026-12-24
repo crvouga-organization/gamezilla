@@ -1,5 +1,5 @@
 import { fileURLToPath } from 'node:url';
-import { InitializePuzzleCatalog } from '@libs/chess-puzzle-server-ts/initialize-puzzle-catalog';
+import { runInitializePuzzleCatalog } from '@libs/chess-puzzle-server-ts/initialize-puzzle-catalog';
 import { chessPackageRootFromLoadFileModule } from '@libs/chess-puzzle-server-ts/load-file';
 import { resolveToolingDatabaseUrl } from '@libs/chess-puzzle-server-ts/tooling-database-url';
 import { appPostgresDbScope } from '@libs/db-shared-ts/scope';
@@ -12,6 +12,9 @@ import { createRepoTreeObjectStore } from '@pkgs/object-store-node-fs-server-ts/
 import { wallNodeFs } from '@pkgs/object-store-node-fs-server-ts/wall-node-fs';
 import { createPgPool } from '@pkgs/sql-client-postgres-server-ts/connect';
 
+const CATALOG_CONNECT_TIMEOUT_MS = 10_000;
+const CATALOG_QUERY_TIMEOUT_MS = 30_000;
+
 const repoRoot = fileURLToPath(new URL('../../..', import.meta.url));
 const logger = createLogger({ name: 'puzzle-catalog', now: wallClock.now });
 await refreshSecretsIntoEnv();
@@ -21,27 +24,31 @@ const { databaseUrl } = await resolveToolingDatabaseUrl({
   repoRoot,
   surface: 'chess:initialize-catalog',
 });
-const { pool, sqlClient } = createPgPool({
-  connectionString: databaseUrl,
-  dbScope: appPostgresDbScope(),
-  max: 1,
+const summary = await runInitializePuzzleCatalog({
+  openSession: () => {
+    const { pool, sqlClient } = createPgPool({
+      connectionString: databaseUrl,
+      dbScope: appPostgresDbScope(),
+      max: 1,
+      connectionTimeoutMillis: CATALOG_CONNECT_TIMEOUT_MS,
+      query_timeout: CATALOG_QUERY_TIMEOUT_MS,
+    });
+    return {
+      sqlClient,
+      close: () => pool.end(),
+    };
+  },
+  loadFileStore: createNodeFsObjectStore({
+    rootDir: chessPackageRootFromLoadFileModule(),
+    fs: wallNodeFs(),
+    layout: 'tree',
+  }),
+  clock: wallClock,
+  timers: wallTimers,
+  logger,
+  pubsub: null,
 });
-try {
-  const summary = await new InitializePuzzleCatalog(sqlClient, {
-    loadFileStore: createNodeFsObjectStore({
-      rootDir: chessPackageRootFromLoadFileModule(),
-      fs: wallNodeFs(),
-      layout: 'tree',
-    }),
-    clock: wallClock,
-    connectionRetryTimers: wallTimers,
-    logger,
-    pubsub: null,
-  }).run();
-  logger.info(
-    summary === null ? 'existing catalog preserved' : 'puzzles loaded',
-    summary ?? {}
-  );
-} finally {
-  await pool.end();
-}
+logger.info(
+  summary === null ? 'existing catalog preserved' : 'puzzles loaded',
+  summary ?? {}
+);
