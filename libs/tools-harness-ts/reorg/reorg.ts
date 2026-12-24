@@ -16,6 +16,7 @@ import { parseArgs } from 'node:util';
 import { assert } from '@pkgs/assert-root-shared-ts/singleton';
 import { renameReplacing } from '@pkgs/fs-server-ts/rename-replacing';
 import { slashPath } from '@pkgs/os-shared-ts/slash-path';
+import { formatChanged } from './format';
 import { purgeDestinations, purgeSources } from './leftovers';
 import { allowanceMatcher, readAllowances } from './manual-allow';
 import { type Plan, planMoves } from './plan';
@@ -171,27 +172,14 @@ function bun(...args: readonly string[]): void {
   execFileSync(process.execPath, [...args], { stdio: 'inherit' });
 }
 
-function formatChanged(changed: ReadonlySet<string>): void {
-  const files = [...changed].filter(
-    (path) =>
-      /\.(?:[cm]?[jt]sx?|jsonc?|css)$/.test(path) &&
-      lstatSync(path, { throwIfNoEntry: false })?.isFile()
-  );
-  const manifests = files.filter((path) => /(^|\/)package\.json$/.test(path));
-  for (let i = 0; i < manifests.length; i += 250)
-    bun('run', 'sort-package-json', ...manifests.slice(i, i + 250));
-  const format = ['format', '--write', '--no-errors-on-unmatched'];
-  for (let i = 0; i < files.length; i += 500)
-    bun('run', 'biome', ...format, ...files.slice(i, i + 500));
-}
-
-function regenerate(flags: Flags, changed: ReadonlySet<string>): void {
+async function regenerate(flags: Flags): Promise<void> {
   if (!flags['no-install']) bun('install');
   if (!flags['no-generate']) {
     bun('run', 'cache:sync');
     bun('run', 'agents:sync');
   }
-  if (!flags['no-format']) formatChanged(changed);
+  if (!flags['no-format'] && !(await formatChanged(process.cwd())))
+    process.exitCode = 1;
 }
 
 function writeReports(
@@ -240,12 +228,12 @@ function load(flags: Flags) {
   };
 }
 
-function write(
+async function write(
   plan: Plan,
   prepared: Prepared,
   flags: Flags,
   summary: object
-): void {
+): Promise<void> {
   const pending = plan.moves.files.size + plan.remove.length > 0;
   const purge = flags['purge-ignored'] === true;
   if (purge) purgeDestinations(plan.states, plan.leftovers);
@@ -253,17 +241,14 @@ function write(
   if (purge) purgeSources(plan.states, plan.leftovers);
   if (!pending) return;
   writeReports(plan, summary, prepared, purge ? purgedPaths(plan) : []);
-  const moved = [...plan.moves.files]
-    .filter(([from]) => plan.tracked.has(from))
-    .map(([, to]) => to);
-  regenerate(flags, new Set([...prepared.texts.keys(), ...moved]));
+  await regenerate(flags);
 }
 
 function purgedPaths({ leftovers }: Plan): readonly string[] {
   return [...leftovers.atSources, ...leftovers.atDestinations];
 }
 
-function main(): void {
+async function main(): Promise<void> {
   const flags = options();
   if (Boolean(flags.check) === Boolean(flags.write))
     throw new Error('Choose --check or --write');
@@ -289,7 +274,7 @@ function main(): void {
     process.exitCode = 1;
     return;
   }
-  if (flags.write) write(plan, prepared, flags, summary);
+  if (flags.write) await write(plan, prepared, flags, summary);
 }
 
-main();
+await main();

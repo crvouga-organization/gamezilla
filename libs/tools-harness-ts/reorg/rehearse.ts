@@ -80,6 +80,10 @@ const STEPS: readonly Step[] = [
     command: () => ['run', 'cache:sync'],
   },
   {
+    name: 'format',
+    command: (run) => workspaceTool(run, 'reorg/format.ts'),
+  },
+  {
     name: 'completeness',
     command: (run) =>
       workspaceTool(
