@@ -171,35 +171,35 @@ specs/battleship/battleship-start.feature	24	25	libs/battleship-harness-ts/tests
 specs/billing/billing-access-per-person.feature	16	20	libs/billing-harness-ts/src/access.steps.ts:64	1	actor	Bob	Carol	Carol has free access on Alice's device	FAIL	X01
 specs/billing/billing-plans.feature	69	72	libs/billing-harness-ts/tests/steps/checkout-return.steps.ts:26	1	actor	Alice	Carol	the payment provider confirms Carol's payment	FAIL	X01
 specs/billing/cancellation-feedback.feature	88	92	libs/billing-harness-ts/tests/steps/cancellation-feedback.steps.ts:62	2	actor	Alice	Carol	Bob cannot see Carol's cancellation feedback	FAIL	X01
-specs/chess-board/board-accessibility.feature	131	125	pkgs/chess-board-root-harness-ts/tests/steps/options.steps.ts:223	1	word	select	d5	Alice cannot d5 a piece while interactivity is disabled	FAIL	X01
-specs/chess-board/board-accessibility.feature	132	125	pkgs/chess-board-root-harness-ts/tests/steps/options.steps.ts:223	1	word	select	d5	Alice cannot d5 a piece while interactivity is disabled	FAIL	X01
-specs/chess-board/board-authority.feature	22	25	pkgs/chess-board-root-harness-ts/tests/steps/options.steps.ts:223	1	word	move	d5	Alice cannot d5 a piece while interactivity is disabled	FAIL	X01
-specs/chess-board/board-interaction.feature	103	106	pkgs/chess-board-root-harness-ts/tests/steps/interaction.steps.ts:105	1	word	White	d5	Alice cannot move d5's pawn while Black is to move	FAIL	X01
-specs/chess-board/board-interaction.feature	194	197	pkgs/chess-board-root-harness-ts/tests/steps/interaction.steps.ts:105	1	word	Black	d5	Alice cannot move d5's pawn while White is to move	FAIL	X01
-specs/chess-board/board-options.feature	60	63	pkgs/chess-board-root-harness-ts/tests/steps/options.steps.ts:129	1	word	move	d5	Alice cannot d5 a piece while the chessboard is a preview	FAIL	X01
-specs/chess-board/board-options.feature	68	71	pkgs/chess-board-root-harness-ts/tests/steps/options.steps.ts:129	1	word	move	d5	Alice cannot d5 a piece while the chessboard is a preview	FAIL	X01
-specs/chess-board/board-options.feature	75	78	pkgs/chess-board-root-harness-ts/tests/steps/options.steps.ts:129	1	word	select	d5	Alice cannot d5 a piece while the chessboard is a preview	FAIL	X01
-specs/chess-board/board-options.feature	82	85	pkgs/chess-board-root-harness-ts/tests/steps/options.steps.ts:129	1	word	hold	d5	Alice cannot d5 a piece while the chessboard is a preview	FAIL	X01
-specs/chess-board/board-options.feature	89	92	pkgs/chess-board-root-harness-ts/tests/steps/options.steps.ts:223	1	word	move	d5	Alice cannot d5 a piece while interactivity is disabled	FAIL	X01
-specs/chess-board/board-options.feature	96	99	pkgs/chess-board-root-harness-ts/tests/steps/options.steps.ts:223	1	word	select	d5	Alice cannot d5 a piece while interactivity is disabled	FAIL	X01
-specs/chess-board/board-options.feature	103	106	pkgs/chess-board-root-harness-ts/tests/steps/options.steps.ts:223	1	word	hold	d5	Alice cannot d5 a piece while interactivity is disabled	FAIL	X01
-specs/chess-board/board-options.feature	111	115	pkgs/chess-board-root-harness-ts/tests/steps/options.steps.ts:129	1	word	move	d5	Alice cannot d5 a piece while the chessboard is a preview	FAIL	X01
-specs/chess-board/board-options.feature	121	124	pkgs/chess-board-root-harness-ts/tests/steps/options.steps.ts:129	1	word	move	d5	Alice cannot d5 a piece while the chessboard is a preview	FAIL	X01
-specs/chess-board/board-options.feature	128	131	pkgs/chess-board-root-harness-ts/tests/steps/options.steps.ts:129	1	word	move	d5	Alice cannot d5 a piece while the chessboard is a preview	FAIL	X01
-specs/chess-board/board-special-moves.feature	18	9	pkgs/chess-board-root-harness-ts/tests/steps/special-moves.steps.ts:33	2	word	kingside	d5	Alice has a chessboard ready for White d5 castling	FAIL	X01
-specs/chess-board/board-special-moves.feature	18	12	pkgs/chess-board-root-harness-ts/tests/steps/special-moves.steps.ts:101	1	word	White	d5	Alice is told d5 castled kingside	FAIL	X01
-specs/chess-board/board-special-moves.feature	19	9	pkgs/chess-board-root-harness-ts/tests/steps/special-moves.steps.ts:33	2	word	queenside	d5	Alice has a chessboard ready for White d5 castling	FAIL	X01
-specs/chess-board/board-special-moves.feature	19	12	pkgs/chess-board-root-harness-ts/tests/steps/special-moves.steps.ts:101	1	word	White	d5	Alice is told d5 castled queenside	FAIL	X01
-specs/chess-board/board-special-moves.feature	20	9	pkgs/chess-board-root-harness-ts/tests/steps/special-moves.steps.ts:33	2	word	kingside	d5	Alice has a chessboard ready for Black d5 castling	FAIL	X01
-specs/chess-board/board-special-moves.feature	20	12	pkgs/chess-board-root-harness-ts/tests/steps/special-moves.steps.ts:101	1	word	Black	d5	Alice is told d5 castled kingside	FAIL	X01
-specs/chess-board/board-special-moves.feature	21	9	pkgs/chess-board-root-harness-ts/tests/steps/special-moves.steps.ts:33	2	word	queenside	d5	Alice has a chessboard ready for Black d5 castling	FAIL	X01
-specs/chess-board/board-special-moves.feature	21	12	pkgs/chess-board-root-harness-ts/tests/steps/special-moves.steps.ts:101	1	word	Black	d5	Alice is told d5 castled queenside	FAIL	X01
-specs/chess-board/board-special-moves.feature	31	24	pkgs/chess-board-root-harness-ts/tests/steps/special-moves.steps.ts:33	2	word	kingside	d5	Alice has a chessboard ready for White d5 castling	FAIL	X01
-specs/chess-board/board-special-moves.feature	32	24	pkgs/chess-board-root-harness-ts/tests/steps/special-moves.steps.ts:33	2	word	queenside	d5	Alice has a chessboard ready for Black d5 castling	FAIL	X01
-specs/chess-board/board-special-moves.feature	53	44	pkgs/chess-board-root-harness-ts/tests/steps/special-moves.steps.ts:33	2	word	kingside	d5	Alice has a chessboard ready for White d5 castling	FAIL	X01
-specs/chess-board/board-special-moves.feature	53	47	pkgs/chess-board-root-harness-ts/tests/steps/special-moves.steps.ts:101	1	word	White	d5	Alice is told d5 castled kingside	FAIL	X01
-specs/chess-board/board-special-moves.feature	54	44	pkgs/chess-board-root-harness-ts/tests/steps/special-moves.steps.ts:33	2	word	queenside	d5	Alice has a chessboard ready for White d5 castling	FAIL	X01
-specs/chess-board/board-special-moves.feature	54	47	pkgs/chess-board-root-harness-ts/tests/steps/special-moves.steps.ts:101	1	word	White	d5	Alice is told d5 castled queenside	FAIL	X01
+specs/chess/board-accessibility.feature	131	125	pkgs/chess-board-root-harness-ts/tests/steps/options.steps.ts:223	1	word	select	d5	Alice cannot d5 a piece while interactivity is disabled	FAIL	X01
+specs/chess/board-accessibility.feature	132	125	pkgs/chess-board-root-harness-ts/tests/steps/options.steps.ts:223	1	word	select	d5	Alice cannot d5 a piece while interactivity is disabled	FAIL	X01
+specs/chess/board-authority.feature	22	25	pkgs/chess-board-root-harness-ts/tests/steps/options.steps.ts:223	1	word	move	d5	Alice cannot d5 a piece while interactivity is disabled	FAIL	X01
+specs/chess/board-interaction.feature	103	106	pkgs/chess-board-root-harness-ts/tests/steps/interaction.steps.ts:105	1	word	White	d5	Alice cannot move d5's pawn while Black is to move	FAIL	X01
+specs/chess/board-interaction.feature	194	197	pkgs/chess-board-root-harness-ts/tests/steps/interaction.steps.ts:105	1	word	Black	d5	Alice cannot move d5's pawn while White is to move	FAIL	X01
+specs/chess/board-options.feature	60	63	pkgs/chess-board-root-harness-ts/tests/steps/options.steps.ts:129	1	word	move	d5	Alice cannot d5 a piece while the chessboard is a preview	FAIL	X01
+specs/chess/board-options.feature	68	71	pkgs/chess-board-root-harness-ts/tests/steps/options.steps.ts:129	1	word	move	d5	Alice cannot d5 a piece while the chessboard is a preview	FAIL	X01
+specs/chess/board-options.feature	75	78	pkgs/chess-board-root-harness-ts/tests/steps/options.steps.ts:129	1	word	select	d5	Alice cannot d5 a piece while the chessboard is a preview	FAIL	X01
+specs/chess/board-options.feature	82	85	pkgs/chess-board-root-harness-ts/tests/steps/options.steps.ts:129	1	word	hold	d5	Alice cannot d5 a piece while the chessboard is a preview	FAIL	X01
+specs/chess/board-options.feature	89	92	pkgs/chess-board-root-harness-ts/tests/steps/options.steps.ts:223	1	word	move	d5	Alice cannot d5 a piece while interactivity is disabled	FAIL	X01
+specs/chess/board-options.feature	96	99	pkgs/chess-board-root-harness-ts/tests/steps/options.steps.ts:223	1	word	select	d5	Alice cannot d5 a piece while interactivity is disabled	FAIL	X01
+specs/chess/board-options.feature	103	106	pkgs/chess-board-root-harness-ts/tests/steps/options.steps.ts:223	1	word	hold	d5	Alice cannot d5 a piece while interactivity is disabled	FAIL	X01
+specs/chess/board-options.feature	111	115	pkgs/chess-board-root-harness-ts/tests/steps/options.steps.ts:129	1	word	move	d5	Alice cannot d5 a piece while the chessboard is a preview	FAIL	X01
+specs/chess/board-options.feature	121	124	pkgs/chess-board-root-harness-ts/tests/steps/options.steps.ts:129	1	word	move	d5	Alice cannot d5 a piece while the chessboard is a preview	FAIL	X01
+specs/chess/board-options.feature	128	131	pkgs/chess-board-root-harness-ts/tests/steps/options.steps.ts:129	1	word	move	d5	Alice cannot d5 a piece while the chessboard is a preview	FAIL	X01
+specs/chess/board-special-moves.feature	18	9	pkgs/chess-board-root-harness-ts/tests/steps/special-moves.steps.ts:33	2	word	kingside	d5	Alice has a chessboard ready for White d5 castling	FAIL	X01
+specs/chess/board-special-moves.feature	18	12	pkgs/chess-board-root-harness-ts/tests/steps/special-moves.steps.ts:101	1	word	White	d5	Alice is told d5 castled kingside	FAIL	X01
+specs/chess/board-special-moves.feature	19	9	pkgs/chess-board-root-harness-ts/tests/steps/special-moves.steps.ts:33	2	word	queenside	d5	Alice has a chessboard ready for White d5 castling	FAIL	X01
+specs/chess/board-special-moves.feature	19	12	pkgs/chess-board-root-harness-ts/tests/steps/special-moves.steps.ts:101	1	word	White	d5	Alice is told d5 castled queenside	FAIL	X01
+specs/chess/board-special-moves.feature	20	9	pkgs/chess-board-root-harness-ts/tests/steps/special-moves.steps.ts:33	2	word	kingside	d5	Alice has a chessboard ready for Black d5 castling	FAIL	X01
+specs/chess/board-special-moves.feature	20	12	pkgs/chess-board-root-harness-ts/tests/steps/special-moves.steps.ts:101	1	word	Black	d5	Alice is told d5 castled kingside	FAIL	X01
+specs/chess/board-special-moves.feature	21	9	pkgs/chess-board-root-harness-ts/tests/steps/special-moves.steps.ts:33	2	word	queenside	d5	Alice has a chessboard ready for Black d5 castling	FAIL	X01
+specs/chess/board-special-moves.feature	21	12	pkgs/chess-board-root-harness-ts/tests/steps/special-moves.steps.ts:101	1	word	Black	d5	Alice is told d5 castled queenside	FAIL	X01
+specs/chess/board-special-moves.feature	31	24	pkgs/chess-board-root-harness-ts/tests/steps/special-moves.steps.ts:33	2	word	kingside	d5	Alice has a chessboard ready for White d5 castling	FAIL	X01
+specs/chess/board-special-moves.feature	32	24	pkgs/chess-board-root-harness-ts/tests/steps/special-moves.steps.ts:33	2	word	queenside	d5	Alice has a chessboard ready for Black d5 castling	FAIL	X01
+specs/chess/board-special-moves.feature	53	44	pkgs/chess-board-root-harness-ts/tests/steps/special-moves.steps.ts:33	2	word	kingside	d5	Alice has a chessboard ready for White d5 castling	FAIL	X01
+specs/chess/board-special-moves.feature	53	47	pkgs/chess-board-root-harness-ts/tests/steps/special-moves.steps.ts:101	1	word	White	d5	Alice is told d5 castled kingside	FAIL	X01
+specs/chess/board-special-moves.feature	54	44	pkgs/chess-board-root-harness-ts/tests/steps/special-moves.steps.ts:33	2	word	queenside	d5	Alice has a chessboard ready for White d5 castling	FAIL	X01
+specs/chess/board-special-moves.feature	54	47	pkgs/chess-board-root-harness-ts/tests/steps/special-moves.steps.ts:101	1	word	White	d5	Alice is told d5 castled queenside	FAIL	X01
 specs/chess/multiplayer-flip-board.feature	53	56	libs/chess-root-harness-ts/tests/steps/multiplayer-rematch.steps.ts:16	2	actor	Alice	Carol	Bob has offered Carol a multiplayer rematch	FAIL	X01
 specs/chess/multiplayer-flip-board.feature	60	62	libs/chess-root-harness-ts/tests/steps/multiplayer-rematch.steps.ts:16	2	actor	Alice	Carol	Bob has offered Carol a multiplayer rematch	FAIL	X01
 specs/chess/multiplayer-flip-board.feature	66	71	libs/chess-root-harness-ts/tests/steps/multiplayer-rematch.steps.ts:16	2	actor	Alice	Carol	Bob has offered Carol a multiplayer rematch	FAIL	X01
@@ -232,297 +232,297 @@ specs/friends/friend-live-sounds.feature	12	16	libs/friends-harness-ts/tests/ste
 specs/friends/friend-live-sounds.feature	18	23	libs/friends-harness-ts/tests/steps/friend-live-sounds.steps.ts:36	2	actor	Bob	Carol	Alice does not hear Carol go live	FAIL	X01
 specs/friends/friend-live-sounds.feature	28	33	libs/friends-harness-ts/tests/steps/friend-live-sounds.steps.ts:32	2	actor	Bob	Carol	Alice hears Carol stop being live	FAIL	X01
 specs/friends/friends-profile-changes.feature	41	44	libs/friends-harness-ts/tests/steps/search.steps.ts:39	2	actor	Bob	Carol	Alice cannot find Carol by @chess_cheater	FAIL	X01
-specs/games/deleted-account-progress.feature	18	20	libs/games-harness-ts/tests/steps/deleted-account-progress.steps.ts:87	1	actor	Alice	Carol	Carol's deleted account had saved a custom feed target	FAIL	X01
-specs/games/deleted-account-progress.feature	28	30	libs/games-harness-ts/tests/steps/deleted-account-progress.steps.ts:72	1	actor	Alice	Carol	Carol had a settled puzzle rating on the deleted account	FAIL	X01
-specs/games/deleted-account-progress.feature	34	36	libs/games-harness-ts/tests/steps/deleted-account-progress.steps.ts:80	1	actor	Alice	Carol	Carol's deleted account had solved puzzles in its game log	FAIL	X01
-specs/games/finding-an-opponent-after-a-game-session.feature	10	11	libs/games-harness-ts/tests/steps/game-sessions.steps.ts:100	1	actor	Alice	Carol	Carol has a finished game session	FAIL	X01
-specs/games/finding-an-opponent-after-a-game-session.feature	15	16	libs/games-harness-ts/tests/steps/game-sessions.steps.ts:72	1	actor	Alice	Carol	Carol and Bob have a game session under way	FAIL	X01
-specs/games/finding-an-opponent-after-a-game-session.feature	15	16	libs/games-harness-ts/tests/steps/game-sessions.steps.ts:72	2	actor	Bob	Carol	Alice and Carol have a game session under way	FAIL	X01
-specs/games/finding-an-opponent-clock-choices.feature	12	15	libs/games-harness-ts/tests/steps/finding-an-opponent.steps.ts:276	2	word	4+0	d5	Alice is told d5 is not an offered clock choice	FAIL	X01
-specs/games/game-history.feature	7	8	libs/games-harness-ts/tests/steps/game-sessions.steps.ts:100	1	actor	Alice	Carol	Carol has a finished game session	FAIL	X01
-specs/games/game-history.feature	13	14	libs/games-harness-ts/tests/steps/game-sessions.steps.ts:100	1	actor	Alice	Carol	Carol has a finished game session	FAIL	X01
-specs/games/game-history.feature	24	25	libs/games-harness-ts/tests/steps/game-sessions.steps.ts:100	1	actor	Alice	Carol	Carol has a finished game session	FAIL	X01
-specs/games/game-history.feature	31	32	libs/games-harness-ts/tests/steps/game-history.steps.ts:24	1	actor	Alice	Carol	Carol has won a game session	FAIL	X01
-specs/games/game-session-access.feature	7	8	libs/games-harness-ts/tests/steps/game-sessions.steps.ts:72	1	actor	Alice	Carol	Carol and Bob have a game session under way	FAIL	X01
-specs/games/game-session-access.feature	7	8	libs/games-harness-ts/tests/steps/game-sessions.steps.ts:72	2	actor	Bob	Carol	Alice and Carol have a game session under way	FAIL	X01
-specs/games/game-session-access.feature	7	9	libs/games-harness-ts/tests/steps/game-session-access.steps.ts:48	2	actor	Alice	Carol	Carol is a guest in Carol's space	FAIL	X01
-specs/games/game-session-access.feature	14	15	libs/games-harness-ts/tests/steps/game-sessions.steps.ts:72	1	actor	Alice	Carol	Carol and Bob have a game session under way	FAIL	X01
-specs/games/game-session-access.feature	14	15	libs/games-harness-ts/tests/steps/game-sessions.steps.ts:72	2	actor	Bob	Carol	Alice and Carol have a game session under way	FAIL	X01
-specs/games/game-session-access.feature	14	16	libs/games-harness-ts/tests/steps/game-session-set-up.steps.ts:67	2	actor	Alice	Carol	Carol is outside Carol's space	FAIL	X01
-specs/games/game-session-access.feature	20	21	libs/games-harness-ts/tests/steps/game-sessions.steps.ts:100	1	actor	Alice	Carol	Carol has a finished game session	FAIL	X01
-specs/games/game-session-access.feature	20	22	libs/games-harness-ts/tests/steps/game-session-set-up.steps.ts:67	2	actor	Alice	Carol	Carol is outside Carol's space	FAIL	X01
-specs/games/game-session-access.feature	28	30	libs/games-harness-ts/tests/steps/game-session-access.steps.ts:48	2	actor	Alice	Carol	Carol is a guest in Carol's space	FAIL	X01
-specs/games/game-session-access.feature	34	36	libs/games-harness-ts/tests/steps/game-session-set-up.steps.ts:67	2	actor	Alice	Carol	Carol is outside Carol's space	FAIL	X01
-specs/games/game-session-access.feature	49	50	libs/games-harness-ts/tests/steps/game-sessions.steps.ts:72	1	actor	Alice	Carol	Carol and Bob have a game session under way	FAIL	X01
-specs/games/game-session-access.feature	49	50	libs/games-harness-ts/tests/steps/game-sessions.steps.ts:72	2	actor	Bob	Carol	Alice and Carol have a game session under way	FAIL	X01
-specs/games/game-session-access.feature	49	51	libs/games-harness-ts/tests/steps/game-session-access.steps.ts:56	2	actor	Alice	Carol	Carol is a Plus member in Carol's space	FAIL	X01
-specs/games/game-session-accessibility.feature	28	29	libs/games-harness-ts/tests/steps/game-sessions.steps.ts:100	1	actor	Alice	Carol	Carol has a finished game session	FAIL	X01
-specs/games/game-session-away.feature	8	9	libs/games-harness-ts/tests/steps/game-sessions.steps.ts:72	1	actor	Alice	Carol	Carol and Bob have a game session under way	FAIL	X01
-specs/games/game-session-away.feature	8	9	libs/games-harness-ts/tests/steps/game-sessions.steps.ts:72	2	actor	Bob	Carol	Alice and Carol have a game session under way	FAIL	X01
-specs/games/game-session-away.feature	15	16	libs/games-harness-ts/tests/steps/game-session-clock.steps.ts:34	1	actor	Alice	Carol	Carol and Bob have a game session under way played at 1+0	FAIL	X01
-specs/games/game-session-away.feature	15	16	libs/games-harness-ts/tests/steps/game-session-clock.steps.ts:34	2	actor	Bob	Carol	Alice and Carol have a game session under way played at 1+0	FAIL	X01
-specs/games/game-session-away.feature	24	25	libs/games-harness-ts/tests/steps/game-sessions.steps.ts:72	1	actor	Alice	Carol	Carol and Bob have a game session under way	FAIL	X01
-specs/games/game-session-away.feature	24	25	libs/games-harness-ts/tests/steps/game-sessions.steps.ts:72	2	actor	Bob	Carol	Alice and Carol have a game session under way	FAIL	X01
-specs/games/game-session-away.feature	30	31	libs/games-harness-ts/tests/steps/game-sessions.steps.ts:72	1	actor	Alice	Carol	Carol and Bob have a game session under way	FAIL	X01
-specs/games/game-session-away.feature	30	31	libs/games-harness-ts/tests/steps/game-sessions.steps.ts:72	2	actor	Bob	Carol	Alice and Carol have a game session under way	FAIL	X01
-specs/games/game-session-away.feature	30	34	libs/games-harness-ts/tests/steps/game-session-away.steps.ts:89	2	actor	Bob	Carol	Alice is told Carol may still return	FAIL	X01
-specs/games/game-session-away.feature	37	38	libs/games-harness-ts/tests/steps/game-sessions.steps.ts:78	1	actor	Alice	Carol	Carol and Bob have a game session under way watched by Carol	FAIL	X01
-specs/games/game-session-away.feature	37	38	libs/games-harness-ts/tests/steps/game-sessions.steps.ts:78	2	actor	Bob	Carol	Alice and Carol have a game session under way watched by Carol	FAIL	X01
-specs/games/game-session-away.feature	44	45	libs/games-harness-ts/tests/steps/game-sessions.steps.ts:100	1	actor	Alice	Carol	Carol has a finished game session	FAIL	X01
-specs/games/game-session-blocking.feature	16	19	libs/games-harness-ts/tests/steps/game-session-blocking.steps.ts:9	2	actor	Bob	Carol	Alice is told Carol cannot be invited	FAIL	X01
-specs/games/game-session-blocking.feature	22	25	libs/games-harness-ts/tests/steps/game-session-blocking.steps.ts:9	2	actor	Bob	Carol	Alice is told Carol cannot be invited	FAIL	X01
-specs/games/game-session-blocking.feature	48	51	libs/games-harness-ts/tests/steps/game-sessions.steps.ts:72	1	actor	Alice	Carol	Carol and Bob have a game session under way	FAIL	X01
-specs/games/game-session-blocking.feature	48	51	libs/games-harness-ts/tests/steps/game-sessions.steps.ts:72	2	actor	Bob	Carol	Alice and Carol have a game session under way	FAIL	X01
-specs/games/game-session-cannot-win.feature	8	9	libs/games-harness-ts/tests/steps/game-session-cannot-win.steps.ts:27	1	actor	Alice	Carol	Carol and Bob have a game session played at 1+0 where the second side cannot win	FAIL	X01
-specs/games/game-session-cannot-win.feature	8	9	libs/games-harness-ts/tests/steps/game-session-cannot-win.steps.ts:27	2	actor	Bob	Carol	Alice and Carol have a game session played at 1+0 where the second side cannot win	FAIL	X01
-specs/games/game-session-cannot-win.feature	14	15	libs/games-harness-ts/tests/steps/game-session-cannot-win.steps.ts:27	1	actor	Alice	Carol	Carol and Bob have a game session played at 1+0 where the second side cannot win	FAIL	X01
-specs/games/game-session-cannot-win.feature	14	15	libs/games-harness-ts/tests/steps/game-session-cannot-win.steps.ts:27	2	actor	Bob	Carol	Alice and Carol have a game session played at 1+0 where the second side cannot win	FAIL	X01
-specs/games/game-session-cannot-win.feature	23	24	libs/games-harness-ts/tests/steps/game-session-cannot-win.steps.ts:32	1	actor	Alice	Carol	Carol and Bob have a game session under way where the second side cannot win	FAIL	X01
-specs/games/game-session-cannot-win.feature	23	24	libs/games-harness-ts/tests/steps/game-session-cannot-win.steps.ts:32	2	actor	Bob	Carol	Alice and Carol have a game session under way where the second side cannot win	FAIL	X01
-specs/games/game-session-cannot-win.feature	28	29	libs/games-harness-ts/tests/steps/game-session-cannot-win.steps.ts:32	1	actor	Alice	Carol	Carol and Bob have a game session under way where the second side cannot win	FAIL	X01
-specs/games/game-session-cannot-win.feature	28	29	libs/games-harness-ts/tests/steps/game-session-cannot-win.steps.ts:32	2	actor	Bob	Carol	Alice and Carol have a game session under way where the second side cannot win	FAIL	X01
-specs/games/game-session-cannot-win.feature	42	43	libs/games-harness-ts/tests/steps/game-session-cannot-win.steps.ts:32	1	actor	Alice	Carol	Carol and Bob have a game session under way where the second side cannot win	FAIL	X01
-specs/games/game-session-cannot-win.feature	42	43	libs/games-harness-ts/tests/steps/game-session-cannot-win.steps.ts:32	2	actor	Bob	Carol	Alice and Carol have a game session under way where the second side cannot win	FAIL	X01
-specs/games/game-session-clock.feature	26	27	libs/games-harness-ts/tests/steps/game-session-clock.steps.ts:34	1	actor	Alice	Carol	Carol and Bob have a game session under way played at 1+2	FAIL	X01
-specs/games/game-session-clock.feature	26	27	libs/games-harness-ts/tests/steps/game-session-clock.steps.ts:34	2	actor	Bob	Carol	Alice and Carol have a game session under way played at 1+2	FAIL	X01
-specs/games/game-session-clock.feature	32	33	libs/games-harness-ts/tests/steps/game-session-clock.steps.ts:34	1	actor	Alice	Carol	Carol and Bob have a game session under way played at 1+2	FAIL	X01
-specs/games/game-session-clock.feature	32	33	libs/games-harness-ts/tests/steps/game-session-clock.steps.ts:34	2	actor	Bob	Carol	Alice and Carol have a game session under way played at 1+2	FAIL	X01
-specs/games/game-session-clock.feature	41	42	libs/games-harness-ts/tests/steps/game-session-clock.steps.ts:34	1	actor	Alice	Carol	Carol and Bob have a game session under way played at 1+0	FAIL	X01
-specs/games/game-session-clock.feature	41	42	libs/games-harness-ts/tests/steps/game-session-clock.steps.ts:34	2	actor	Bob	Carol	Alice and Carol have a game session under way played at 1+0	FAIL	X01
-specs/games/game-session-clock.feature	46	47	libs/games-harness-ts/tests/steps/game-session-clock.steps.ts:34	1	actor	Alice	Carol	Carol and Bob have a game session under way played at 1+0	FAIL	X01
-specs/games/game-session-clock.feature	46	47	libs/games-harness-ts/tests/steps/game-session-clock.steps.ts:34	2	actor	Bob	Carol	Alice and Carol have a game session under way played at 1+0	FAIL	X01
-specs/games/game-session-clock.feature	61	62	libs/games-harness-ts/tests/steps/game-sessions.steps.ts:72	1	actor	Alice	Carol	Carol and Bob have a game session under way	FAIL	X01
-specs/games/game-session-clock.feature	61	62	libs/games-harness-ts/tests/steps/game-sessions.steps.ts:72	2	actor	Bob	Carol	Alice and Carol have a game session under way	FAIL	X01
-specs/games/game-session-completion.feature	19	20	libs/games-harness-ts/tests/steps/game-sessions.steps.ts:78	1	actor	Alice	Carol	Carol and Bob have a game session under way watched by Carol	FAIL	X01
-specs/games/game-session-completion.feature	19	20	libs/games-harness-ts/tests/steps/game-sessions.steps.ts:78	2	actor	Bob	Carol	Alice and Carol have a game session under way watched by Carol	FAIL	X01
-specs/games/game-session-completion.feature	29	30	libs/games-harness-ts/tests/steps/game-sessions.steps.ts:100	1	actor	Alice	Carol	Carol has a finished game session	FAIL	X01
-specs/games/game-session-completion.feature	36	37	libs/games-harness-ts/tests/steps/game-turns.steps.ts:25	1	actor	Alice	Carol	Carol and Bob have a game session after Alice's first move	FAIL	X01
-specs/games/game-session-completion.feature	36	37	libs/games-harness-ts/tests/steps/game-turns.steps.ts:25	2	actor	Bob	Carol	Alice and Carol have a game session after Alice's first move	FAIL	X01
-specs/games/game-session-completion.feature	36	37	libs/games-harness-ts/tests/steps/game-turns.steps.ts:25	3	actor	Alice	Carol	Alice and Bob have a game session after Carol's first move	FAIL	X01
-specs/games/game-session-completion.feature	41	42	libs/games-harness-ts/tests/steps/game-session-completion.steps.ts:21	1	actor	Alice	Carol	Carol and Bob have a game session after their first moves	FAIL	X01
-specs/games/game-session-completion.feature	41	42	libs/games-harness-ts/tests/steps/game-session-completion.steps.ts:21	2	actor	Bob	Carol	Alice and Carol have a game session after their first moves	FAIL	X01
-specs/games/game-session-completion.feature	56	57	libs/games-harness-ts/tests/steps/game-sessions.steps.ts:72	1	actor	Alice	Carol	Carol and Bob have a game session under way	FAIL	X01
-specs/games/game-session-completion.feature	56	57	libs/games-harness-ts/tests/steps/game-sessions.steps.ts:72	2	actor	Bob	Carol	Alice and Carol have a game session under way	FAIL	X01
-specs/games/game-session-completion.feature	72	73	libs/games-harness-ts/tests/steps/game-sessions.steps.ts:72	1	actor	Alice	Carol	Carol and Bob have a game session under way	FAIL	X01
-specs/games/game-session-completion.feature	72	73	libs/games-harness-ts/tests/steps/game-sessions.steps.ts:72	2	actor	Bob	Carol	Alice and Carol have a game session under way	FAIL	X01
-specs/games/game-session-completion.feature	78	79	libs/games-harness-ts/tests/steps/game-sessions.steps.ts:100	1	actor	Alice	Carol	Carol has a finished game session	FAIL	X01
-specs/games/game-session-completion.feature	86	87	libs/games-harness-ts/tests/steps/game-sessions.steps.ts:100	1	actor	Alice	Carol	Carol has a finished game session	FAIL	X01
-specs/games/game-session-completion.feature	93	94	libs/games-harness-ts/tests/steps/game-sessions.steps.ts:72	1	actor	Alice	Carol	Carol and Bob have a game session under way	FAIL	X01
-specs/games/game-session-completion.feature	93	94	libs/games-harness-ts/tests/steps/game-sessions.steps.ts:72	2	actor	Bob	Carol	Alice and Carol have a game session under way	FAIL	X01
-specs/games/game-session-connection.feature	43	44	libs/games-harness-ts/tests/steps/game-sessions.steps.ts:72	1	actor	Alice	Carol	Carol and Bob have a game session under way	FAIL	X01
-specs/games/game-session-connection.feature	43	44	libs/games-harness-ts/tests/steps/game-sessions.steps.ts:72	2	actor	Bob	Carol	Alice and Carol have a game session under way	FAIL	X01
-specs/games/game-session-creation.feature	36	37	libs/games-harness-ts/tests/steps/game-sessions.steps.ts:72	1	actor	Alice	Carol	Carol and Bob have a game session under way	FAIL	X01
-specs/games/game-session-creation.feature	36	37	libs/games-harness-ts/tests/steps/game-sessions.steps.ts:72	2	actor	Bob	Carol	Alice and Carol have a game session under way	FAIL	X01
-specs/games/game-session-devices.feature	7	9	libs/games-harness-ts/tests/steps/game-turns.steps.ts:25	1	actor	Alice	Carol	Carol and Bob have a game session after Alice's first move	FAIL	X01
-specs/games/game-session-devices.feature	7	9	libs/games-harness-ts/tests/steps/game-turns.steps.ts:25	2	actor	Bob	Carol	Alice and Carol have a game session after Alice's first move	FAIL	X01
-specs/games/game-session-devices.feature	7	9	libs/games-harness-ts/tests/steps/game-turns.steps.ts:25	3	actor	Alice	Carol	Alice and Bob have a game session after Carol's first move	FAIL	X01
-specs/games/game-session-devices.feature	15	17	libs/games-harness-ts/tests/steps/game-turns.steps.ts:33	1	actor	Alice	Carol	Carol and Bob have a new game session	FAIL	X01
-specs/games/game-session-devices.feature	15	17	libs/games-harness-ts/tests/steps/game-turns.steps.ts:33	2	actor	Bob	Carol	Alice and Carol have a new game session	FAIL	X01
-specs/games/game-session-devices.feature	27	29	libs/games-harness-ts/tests/steps/game-sessions.steps.ts:72	1	actor	Alice	Carol	Carol and Bob have a game session under way	FAIL	X01
-specs/games/game-session-devices.feature	27	29	libs/games-harness-ts/tests/steps/game-sessions.steps.ts:72	2	actor	Bob	Carol	Alice and Carol have a game session under way	FAIL	X01
-specs/games/game-session-devices.feature	35	37	libs/games-harness-ts/tests/steps/game-sessions.steps.ts:72	1	actor	Alice	Carol	Carol and Bob have a game session under way	FAIL	X01
-specs/games/game-session-devices.feature	35	37	libs/games-harness-ts/tests/steps/game-sessions.steps.ts:72	2	actor	Bob	Carol	Alice and Carol have a game session under way	FAIL	X01
-specs/games/game-session-devices.feature	47	49	libs/games-harness-ts/tests/steps/game-turns.steps.ts:25	1	actor	Alice	Carol	Carol and Bob have a game session after Alice's first move	FAIL	X01
-specs/games/game-session-devices.feature	47	49	libs/games-harness-ts/tests/steps/game-turns.steps.ts:25	2	actor	Bob	Carol	Alice and Carol have a game session after Alice's first move	FAIL	X01
-specs/games/game-session-devices.feature	47	49	libs/games-harness-ts/tests/steps/game-turns.steps.ts:25	3	actor	Alice	Carol	Alice and Bob have a game session after Carol's first move	FAIL	X01
-specs/games/game-session-draw-offers.feature	7	8	libs/games-harness-ts/tests/steps/game-sessions.steps.ts:72	1	actor	Alice	Carol	Carol and Bob have a game session under way	FAIL	X01
-specs/games/game-session-draw-offers.feature	7	8	libs/games-harness-ts/tests/steps/game-sessions.steps.ts:72	2	actor	Bob	Carol	Alice and Carol have a game session under way	FAIL	X01
-specs/games/game-session-draw-offers.feature	19	20	libs/games-harness-ts/tests/steps/game-sessions.steps.ts:72	1	actor	Alice	Carol	Carol and Bob have a game session under way	FAIL	X01
-specs/games/game-session-draw-offers.feature	19	20	libs/games-harness-ts/tests/steps/game-sessions.steps.ts:72	2	actor	Bob	Carol	Alice and Carol have a game session under way	FAIL	X01
-specs/games/game-session-draw-offers.feature	19	21	libs/games-harness-ts/tests/steps/game-session-draw-offers.steps.ts:12	2	actor	Bob	Carol	Alice has offered Carol a draw in their game session	FAIL	X01
-specs/games/game-session-draw-offers.feature	25	26	libs/games-harness-ts/tests/steps/game-sessions.steps.ts:78	1	actor	Alice	Carol	Carol and Bob have a game session under way watched by Carol	FAIL	X01
-specs/games/game-session-draw-offers.feature	25	26	libs/games-harness-ts/tests/steps/game-sessions.steps.ts:78	2	actor	Bob	Carol	Alice and Carol have a game session under way watched by Carol	FAIL	X01
-specs/games/game-session-draw-offers.feature	25	27	libs/games-harness-ts/tests/steps/game-session-draw-offers.steps.ts:12	2	actor	Bob	Carol	Alice has offered Carol a draw in their game session	FAIL	X01
-specs/games/game-session-draw-offers.feature	33	34	libs/games-harness-ts/tests/steps/game-sessions.steps.ts:72	1	actor	Alice	Carol	Carol and Bob have a game session under way	FAIL	X01
-specs/games/game-session-draw-offers.feature	33	34	libs/games-harness-ts/tests/steps/game-sessions.steps.ts:72	2	actor	Bob	Carol	Alice and Carol have a game session under way	FAIL	X01
-specs/games/game-session-draw-offers.feature	33	35	libs/games-harness-ts/tests/steps/game-session-draw-offers.steps.ts:12	2	actor	Bob	Carol	Alice has offered Carol a draw in their game session	FAIL	X01
-specs/games/game-session-draw-offers.feature	40	41	libs/games-harness-ts/tests/steps/game-sessions.steps.ts:72	1	actor	Alice	Carol	Carol and Bob have a game session under way	FAIL	X01
-specs/games/game-session-draw-offers.feature	40	41	libs/games-harness-ts/tests/steps/game-sessions.steps.ts:72	2	actor	Bob	Carol	Alice and Carol have a game session under way	FAIL	X01
-specs/games/game-session-draw-offers.feature	40	42	libs/games-harness-ts/tests/steps/game-session-draw-offers.steps.ts:12	2	actor	Bob	Carol	Alice has offered Carol a draw in their game session	FAIL	X01
-specs/games/game-session-draw-offers.feature	40	44	libs/games-harness-ts/tests/steps/matched-game-draw-offers.steps.ts:82	2	actor	Bob	Carol	Alice is told only Carol may accept or decline her draw offer	FAIL	X01
-specs/games/game-session-draw-offers.feature	48	49	libs/games-harness-ts/tests/steps/game-sessions.steps.ts:72	1	actor	Alice	Carol	Carol and Bob have a game session under way	FAIL	X01
-specs/games/game-session-draw-offers.feature	48	49	libs/games-harness-ts/tests/steps/game-sessions.steps.ts:72	2	actor	Bob	Carol	Alice and Carol have a game session under way	FAIL	X01
-specs/games/game-session-draw-offers.feature	55	56	libs/games-harness-ts/tests/steps/game-sessions.steps.ts:72	1	actor	Alice	Carol	Carol and Bob have a game session under way	FAIL	X01
-specs/games/game-session-draw-offers.feature	55	56	libs/games-harness-ts/tests/steps/game-sessions.steps.ts:72	2	actor	Bob	Carol	Alice and Carol have a game session under way	FAIL	X01
-specs/games/game-session-draw-offers.feature	64	65	libs/games-harness-ts/tests/steps/game-turns.steps.ts:25	1	actor	Alice	Carol	Carol and Bob have a game session after Alice's first move	FAIL	X01
-specs/games/game-session-draw-offers.feature	64	65	libs/games-harness-ts/tests/steps/game-turns.steps.ts:25	2	actor	Bob	Carol	Alice and Carol have a game session after Alice's first move	FAIL	X01
-specs/games/game-session-draw-offers.feature	64	65	libs/games-harness-ts/tests/steps/game-turns.steps.ts:25	3	actor	Alice	Carol	Alice and Bob have a game session after Carol's first move	FAIL	X01
-specs/games/game-session-draw-offers.feature	64	66	libs/games-harness-ts/tests/steps/game-session-draw-offers.steps.ts:12	2	actor	Bob	Carol	Alice has offered Carol a draw in their game session	FAIL	X01
-specs/games/game-session-draw-offers.feature	70	71	libs/games-harness-ts/tests/steps/game-sessions.steps.ts:72	1	actor	Alice	Carol	Carol and Bob have a game session under way	FAIL	X01
-specs/games/game-session-draw-offers.feature	70	71	libs/games-harness-ts/tests/steps/game-sessions.steps.ts:72	2	actor	Bob	Carol	Alice and Carol have a game session under way	FAIL	X01
-specs/games/game-session-draw-offers.feature	70	72	libs/games-harness-ts/tests/steps/game-session-draw-offers.steps.ts:12	2	actor	Bob	Carol	Alice has offered Carol a draw in their game session	FAIL	X01
-specs/games/game-session-identity.feature	7	9	libs/games-harness-ts/tests/steps/game-sessions.steps.ts:72	1	actor	Alice	Carol	Carol and Bob have a game session under way	FAIL	X01
-specs/games/game-session-identity.feature	7	9	libs/games-harness-ts/tests/steps/game-sessions.steps.ts:72	2	actor	Bob	Carol	Alice and Carol have a game session under way	FAIL	X01
-specs/games/game-session-identity.feature	15	17	libs/games-harness-ts/tests/steps/game-sessions.steps.ts:72	1	actor	Alice	Carol	Carol and Bob have a game session under way	FAIL	X01
-specs/games/game-session-identity.feature	15	17	libs/games-harness-ts/tests/steps/game-sessions.steps.ts:72	2	actor	Bob	Carol	Alice and Carol have a game session under way	FAIL	X01
-specs/games/game-session-identity.feature	25	26	libs/games-harness-ts/tests/steps/game-sessions.steps.ts:72	1	actor	Alice	Carol	Carol and Bob have a game session under way	FAIL	X01
-specs/games/game-session-identity.feature	25	26	libs/games-harness-ts/tests/steps/game-sessions.steps.ts:72	2	actor	Bob	Carol	Alice and Carol have a game session under way	FAIL	X01
-specs/games/game-session-interruption.feature	7	8	libs/games-harness-ts/tests/steps/game-session-clock.steps.ts:34	1	actor	Alice	Carol	Carol and Bob have a game session under way played at 1+0	FAIL	X01
-specs/games/game-session-interruption.feature	7	8	libs/games-harness-ts/tests/steps/game-session-clock.steps.ts:34	2	actor	Bob	Carol	Alice and Carol have a game session under way played at 1+0	FAIL	X01
-specs/games/game-session-interruption.feature	17	18	libs/games-harness-ts/tests/steps/game-sessions.steps.ts:72	1	actor	Alice	Carol	Carol and Bob have a game session under way	FAIL	X01
-specs/games/game-session-interruption.feature	17	18	libs/games-harness-ts/tests/steps/game-sessions.steps.ts:72	2	actor	Bob	Carol	Alice and Carol have a game session under way	FAIL	X01
-specs/games/game-session-interruption.feature	26	27	libs/games-harness-ts/tests/steps/game-sessions.steps.ts:72	1	actor	Alice	Carol	Carol and Bob have a game session under way	FAIL	X01
-specs/games/game-session-interruption.feature	26	27	libs/games-harness-ts/tests/steps/game-sessions.steps.ts:72	2	actor	Bob	Carol	Alice and Carol have a game session under way	FAIL	X01
-specs/games/game-session-invitations.feature	26	30	libs/games-harness-ts/tests/steps/game-session-invitations.steps.ts:75	2	actor	Alice	Carol	Bob does not see Carol's invitation to play the second side	FAIL	X01
-specs/games/game-session-invitations.feature	32	35	libs/games-harness-ts/tests/steps/game-session-set-up.steps.ts:67	2	actor	Alice	Carol	Carol is outside Carol's space	FAIL	X01
-specs/games/game-session-open-places.feature	39	40	libs/games-harness-ts/tests/steps/game-sessions.steps.ts:72	1	actor	Alice	Carol	Carol and Bob have a game session under way	FAIL	X01
-specs/games/game-session-open-places.feature	39	40	libs/games-harness-ts/tests/steps/game-sessions.steps.ts:72	2	actor	Bob	Carol	Alice and Carol have a game session under way	FAIL	X01
-specs/games/game-session-open-places.feature	44	45	libs/games-harness-ts/tests/steps/game-sessions.steps.ts:100	1	actor	Alice	Carol	Carol has a finished game session	FAIL	X01
-specs/games/game-session-privacy.feature	15	17	libs/games-harness-ts/tests/steps/game-session-privacy.steps.ts:38	1	actor	Alice	Carol	Carol's deleted account had a game session	FAIL	X01
-specs/games/game-session-privacy.feature	31	33	libs/games-harness-ts/tests/steps/game-sessions.steps.ts:72	1	actor	Alice	Carol	Carol and Bob have a game session under way	FAIL	X01
-specs/games/game-session-privacy.feature	31	33	libs/games-harness-ts/tests/steps/game-sessions.steps.ts:72	2	actor	Bob	Carol	Alice and Carol have a game session under way	FAIL	X01
-specs/games/game-session-privacy.feature	38	40	libs/games-harness-ts/tests/steps/game-sessions.steps.ts:78	1	actor	Alice	Carol	Carol and Bob have a game session under way watched by Carol	FAIL	X01
-specs/games/game-session-privacy.feature	38	40	libs/games-harness-ts/tests/steps/game-sessions.steps.ts:78	2	actor	Bob	Carol	Alice and Carol have a game session under way watched by Carol	FAIL	X01
-specs/games/game-session-privacy.feature	55	57	libs/games-harness-ts/tests/steps/game-sessions.steps.ts:100	1	actor	Alice	Carol	Carol has a finished game session	FAIL	X01
-specs/games/game-session-privacy.feature	55	58	libs/games-harness-ts/tests/steps/game-session-set-up.steps.ts:67	2	actor	Alice	Carol	Carol is outside Carol's space	FAIL	X01
-specs/games/game-session-privacy.feature	55	61	libs/games-harness-ts/tests/steps/game-session-privacy.steps.ts:78	2	actor	Alice	Carol	Carol's personal-data export cannot include Carol's game session	FAIL	X01
-specs/games/game-session-private-setup.feature	36	37	libs/games-harness-ts/tests/steps/game-sessions.steps.ts:72	1	actor	Alice	Carol	Carol and Bob have a game session under way	FAIL	X01
-specs/games/game-session-private-setup.feature	36	37	libs/games-harness-ts/tests/steps/game-sessions.steps.ts:72	2	actor	Bob	Carol	Alice and Carol have a game session under way	FAIL	X01
-specs/games/game-session-private-setup.feature	83	80	libs/games-harness-ts/tests/steps/game-turns.steps.ts:25	1	actor	Alice	Carol	Carol and Bob have a game session after Alice's first move	FAIL	X01
-specs/games/game-session-private-setup.feature	83	80	libs/games-harness-ts/tests/steps/game-turns.steps.ts:25	2	actor	Bob	Carol	Alice and Carol have a game session after Alice's first move	FAIL	X01
-specs/games/game-session-private-setup.feature	83	80	libs/games-harness-ts/tests/steps/game-turns.steps.ts:25	3	actor	Alice	Carol	Alice and Bob have a game session after Carol's first move	FAIL	X01
-specs/games/game-session-private-setup.feature	88	80	libs/games-harness-ts/tests/steps/game-turns.steps.ts:25	1	actor	Alice	Carol	Carol and Bob have a game session after Alice's first move	FAIL	X01
-specs/games/game-session-private-setup.feature	88	80	libs/games-harness-ts/tests/steps/game-turns.steps.ts:25	2	actor	Bob	Carol	Alice and Carol have a game session after Alice's first move	FAIL	X01
-specs/games/game-session-private-setup.feature	88	80	libs/games-harness-ts/tests/steps/game-turns.steps.ts:25	3	actor	Alice	Carol	Alice and Bob have a game session after Carol's first move	FAIL	X01
-specs/games/game-session-private-setup.feature	95	96	libs/games-harness-ts/tests/steps/game-sessions.steps.ts:72	1	actor	Alice	Carol	Carol and Bob have a game session under way	FAIL	X01
-specs/games/game-session-private-setup.feature	95	96	libs/games-harness-ts/tests/steps/game-sessions.steps.ts:72	2	actor	Bob	Carol	Alice and Carol have a game session under way	FAIL	X01
-specs/games/game-session-readiness.feature	58	59	libs/games-harness-ts/tests/steps/game-sessions.steps.ts:72	1	actor	Alice	Carol	Carol and Bob have a game session under way	FAIL	X01
-specs/games/game-session-readiness.feature	58	59	libs/games-harness-ts/tests/steps/game-sessions.steps.ts:72	2	actor	Bob	Carol	Alice and Carol have a game session under way	FAIL	X01
-specs/games/game-session-readiness.feature	63	64	libs/games-harness-ts/tests/steps/game-sessions.steps.ts:100	1	actor	Alice	Carol	Carol has a finished game session	FAIL	X01
-specs/games/game-session-readiness.feature	81	84	libs/games-harness-ts/tests/steps/game-session-readiness.steps.ts:20	1	actor	Alice	Carol	the game session's set-up changed before Carol's start	FAIL	X01
-specs/games/game-session-readiness.feature	97	98	libs/games-harness-ts/tests/steps/game-sessions.steps.ts:72	1	actor	Alice	Carol	Carol and Bob have a game session under way	FAIL	X01
-specs/games/game-session-readiness.feature	97	98	libs/games-harness-ts/tests/steps/game-sessions.steps.ts:72	2	actor	Bob	Carol	Alice and Carol have a game session under way	FAIL	X01
-specs/games/game-session-rematch.feature	13	14	libs/games-harness-ts/tests/steps/game-turns.steps.ts:25	1	actor	Alice	Carol	Carol and Bob have a game session after Alice's first move	FAIL	X01
-specs/games/game-session-rematch.feature	13	14	libs/games-harness-ts/tests/steps/game-turns.steps.ts:25	2	actor	Bob	Carol	Alice and Carol have a game session after Alice's first move	FAIL	X01
-specs/games/game-session-rematch.feature	13	14	libs/games-harness-ts/tests/steps/game-turns.steps.ts:25	3	actor	Alice	Carol	Alice and Bob have a game session after Carol's first move	FAIL	X01
-specs/games/game-session-rematch.feature	21	22	libs/games-harness-ts/tests/steps/game-sessions.steps.ts:100	1	actor	Alice	Carol	Carol has a finished game session	FAIL	X01
-specs/games/game-session-sides.feature	12	13	libs/games-harness-ts/tests/steps/game-sessions.steps.ts:72	1	actor	Alice	Carol	Carol and Bob have a game session under way	FAIL	X01
-specs/games/game-session-sides.feature	12	13	libs/games-harness-ts/tests/steps/game-sessions.steps.ts:72	2	actor	Bob	Carol	Alice and Carol have a game session under way	FAIL	X01
-specs/games/game-session-sides.feature	24	25	libs/games-harness-ts/tests/steps/game-sessions.steps.ts:72	1	actor	Alice	Carol	Carol and Bob have a game session under way	FAIL	X01
-specs/games/game-session-sides.feature	24	25	libs/games-harness-ts/tests/steps/game-sessions.steps.ts:72	2	actor	Bob	Carol	Alice and Carol have a game session under way	FAIL	X01
-specs/games/game-session-sides.feature	37	40	libs/games-harness-ts/tests/steps/game-session-sides.steps.ts:74	2	gameSide	second side	first side	Alice cannot assign a bot to the first side	FAIL	X01
-specs/games/game-session-sides.feature	65	66	libs/games-harness-ts/tests/steps/game-sessions.steps.ts:72	1	actor	Alice	Carol	Carol and Bob have a game session under way	FAIL	X01
-specs/games/game-session-sides.feature	65	66	libs/games-harness-ts/tests/steps/game-sessions.steps.ts:72	2	actor	Bob	Carol	Alice and Carol have a game session under way	FAIL	X01
-specs/games/game-sessions.feature	14	8	libs/games-harness-ts/tests/steps/game-sessions.steps.ts:48	1	actor	Alice	Carol	Carol has a game session with two ready people	FAIL	X01
-specs/games/game-sessions.feature	15	8	libs/games-harness-ts/tests/steps/game-sessions.steps.ts:48	1	actor	Alice	Carol	Carol has a game session with a ready person on the first side and a bot on the second side	FAIL	X01
-specs/games/game-sessions.feature	16	8	libs/games-harness-ts/tests/steps/game-sessions.steps.ts:48	1	actor	Alice	Carol	Carol has a game session with a bot on the first side and a ready person on the second side	FAIL	X01
-specs/games/game-sessions.feature	18	19	libs/games-harness-ts/tests/steps/game-sessions.steps.ts:56	1	actor	Alice	Carol	Carol has a game session with an open second side	FAIL	X01
-specs/games/game-sessions.feature	25	26	libs/games-harness-ts/tests/steps/game-sessions.steps.ts:72	1	actor	Alice	Carol	Carol and Bob have a game session under way	FAIL	X01
-specs/games/game-sessions.feature	25	26	libs/games-harness-ts/tests/steps/game-sessions.steps.ts:72	2	actor	Bob	Carol	Alice and Carol have a game session under way	FAIL	X01
-specs/games/game-sessions.feature	30	31	libs/games-harness-ts/tests/steps/game-sessions.steps.ts:78	1	actor	Alice	Carol	Carol and Bob have a game session under way watched by Carol	FAIL	X01
-specs/games/game-sessions.feature	30	31	libs/games-harness-ts/tests/steps/game-sessions.steps.ts:78	2	actor	Bob	Carol	Alice and Carol have a game session under way watched by Carol	FAIL	X01
-specs/games/game-sessions.feature	35	36	libs/games-harness-ts/tests/steps/game-sessions.steps.ts:100	1	actor	Alice	Carol	Carol has a finished game session	FAIL	X01
-specs/games/game-sessions.feature	41	42	libs/games-harness-ts/tests/steps/game-sessions.steps.ts:100	1	actor	Alice	Carol	Carol has a finished game session	FAIL	X01
-specs/games/game-sound.feature	13	17	libs/games-harness-ts/tests/steps/game-sound.steps.ts:73	2	actor	Bob	Carol	Alice hears the sounds the game gives Carol's first move	FAIL	X01
-specs/games/game-turns.feature	7	8	libs/games-harness-ts/tests/steps/game-turns.steps.ts:25	1	actor	Alice	Carol	Carol and Bob have a game session after Alice's first move	FAIL	X01
-specs/games/game-turns.feature	7	8	libs/games-harness-ts/tests/steps/game-turns.steps.ts:25	2	actor	Bob	Carol	Alice and Carol have a game session after Alice's first move	FAIL	X01
-specs/games/game-turns.feature	7	8	libs/games-harness-ts/tests/steps/game-turns.steps.ts:25	3	actor	Alice	Carol	Alice and Bob have a game session after Carol's first move	FAIL	X01
-specs/games/game-turns.feature	12	13	libs/games-harness-ts/tests/steps/game-turns.steps.ts:33	1	actor	Alice	Carol	Carol and Bob have a new game session	FAIL	X01
-specs/games/game-turns.feature	12	13	libs/games-harness-ts/tests/steps/game-turns.steps.ts:33	2	actor	Bob	Carol	Alice and Carol have a new game session	FAIL	X01
-specs/games/game-turns.feature	18	19	libs/games-harness-ts/tests/steps/game-turns.steps.ts:33	1	actor	Alice	Carol	Carol and Bob have a new game session	FAIL	X01
-specs/games/game-turns.feature	18	19	libs/games-harness-ts/tests/steps/game-turns.steps.ts:33	2	actor	Bob	Carol	Alice and Carol have a new game session	FAIL	X01
-specs/games/game-turns.feature	26	27	libs/games-harness-ts/tests/steps/game-turns.steps.ts:33	1	actor	Alice	Carol	Carol and Bob have a new game session	FAIL	X01
-specs/games/game-turns.feature	26	27	libs/games-harness-ts/tests/steps/game-turns.steps.ts:33	2	actor	Bob	Carol	Alice and Carol have a new game session	FAIL	X01
-specs/games/game-turns.feature	26	30	libs/games-harness-ts/tests/steps/game-session-play.steps.ts:27	1	actor	Alice	Carol	the move list shows Carol's move	FAIL	X01
-specs/games/game-turns.feature	44	45	libs/games-harness-ts/tests/steps/game-turns.steps.ts:33	1	actor	Alice	Carol	Carol and Bob have a new game session	FAIL	X01
-specs/games/game-turns.feature	44	45	libs/games-harness-ts/tests/steps/game-turns.steps.ts:33	2	actor	Bob	Carol	Alice and Carol have a new game session	FAIL	X01
-specs/games/game-turns.feature	44	47	libs/games-harness-ts/tests/steps/game-turns.steps.ts:107	2	actor	Alice	Carol	Bob sees Carol's move within 15 seconds	FAIL	X01
-specs/games/game-turns.feature	57	58	libs/games-harness-ts/tests/steps/game-turns.steps.ts:44	1	actor	Alice	Carol	Carol has a game session one move from her victory	FAIL	X01
-specs/games/game-turns.feature	62	63	libs/games-harness-ts/tests/steps/game-sessions.steps.ts:100	1	actor	Alice	Carol	Carol has a finished game session	FAIL	X01
-specs/games/matched-game-daily.feature	18	20	libs/games-harness-ts/tests/steps/finding-an-opponent.steps.ts:280	2	int	8	2	Alice is told 2 days per move is not an offered clock choice	FAIL	X01
-specs/games/matched-game-draw-offers.feature	37	40	libs/games-harness-ts/tests/steps/matched-game-draw-offers.steps.ts:82	2	actor	Bob	Carol	Alice is told only Carol may accept or decline her draw offer	FAIL	X01
-specs/games/matched-game-draw-offers.feature	57	60	libs/games-harness-ts/tests/steps/matched-game-draw-offers.steps.ts:82	2	actor	Bob	Carol	Alice is told only Carol may accept or decline her draw offer	FAIL	X01
-specs/games/matched-game-private-setup.feature	112	115	libs/games-harness-ts/tests/steps/matched-game-private-setup.steps.ts:80	3	actor	Alice	Carol	Bob and Carol see what Carol's first move revealed	FAIL	X01
-specs/games/matched-game-ratings.feature	34	35	libs/games-harness-ts/tests/steps/matched-game-ratings.steps.ts:139	2	actor	Alice	Carol	Bob resigned the matched game and Carol won	FAIL	X01
-specs/games/matched-game-record.feature	108	112	libs/games-harness-ts/tests/steps/matched-game-shown.steps.ts:159	2	actor	Alice	Carol	Dave sees both first moves and Carol's next move in the move list	FAIL	X01
-specs/games/matched-game-rematch.feature	24	28	libs/games-harness-ts/tests/steps/matched-game-rematch.steps.ts:143	2	actor	Alice	Carol	Bob is told Carol already has another unfinished matched game	FAIL	X01
-specs/games/matched-game-rematch.feature	36	40	libs/games-harness-ts/tests/steps/matched-game-rematch.steps.ts:147	2	actor	Alice	Carol	Bob is told Carol is already seeking an opponent	FAIL	X01
-specs/games/matched-game-rematch.feature	57	61	libs/games-harness-ts/tests/steps/matched-game-rematch.steps.ts:151	2	actor	Alice	Carol	Bob is told only Carol may accept or decline his rematch offer	FAIL	X01
-specs/games/matched-game-rematch.feature	73	76	libs/games-harness-ts/tests/steps/matched-game-rematch.steps.ts:151	2	actor	Alice	Carol	Bob is told only Carol may accept or decline his rematch offer	FAIL	X01
-specs/games/matched-game-rematch.feature	99	103	libs/games-harness-ts/tests/steps/matched-game-rematch.steps.ts:158	2	actor	Alice	Carol	Bob is told Carol cannot start another matched game today	FAIL	X01
-specs/games/matched-game-result-notices.feature	73	75	libs/games-harness-ts/tests/steps/matched-game-result-notices.steps.ts:94	2	actor	Bob	Carol	Alice's inbox stops showing the result notice of their daily game against Carol within 15 seconds	FAIL	X01
-specs/games/matched-game-review.feature	57	61	libs/games-harness-ts/tests/steps/matched-game-shown.steps.ts:163	1	actor	Alice	Carol	both people see both first moves and Carol's next move in the move list	FAIL	X01
-specs/games/matched-game-review.feature	63	64	libs/games-harness-ts/tests/steps/matched-game-review.steps.ts:99	2	actor	Alice	Carol	Bob was reviewing the earlier position after the first move when Carol's next move was accepted	FAIL	X01
-specs/games/matched-game-review.feature	63	66	libs/games-harness-ts/tests/steps/matched-game-review.steps.ts:152	2	actor	Alice	Carol	Bob's board shows the current position with Carol's next move	FAIL	X01
-specs/games/matched-game-turn-notices.feature	54	57	libs/games-harness-ts/tests/steps/matched-game-turn-notices.steps.ts:66	2	actor	Bob	Carol	Alice's inbox stops showing the turn notice for their daily game with Carol within 15 seconds	FAIL	X01
-specs/games/matched-game-turn-notices.feature	59	62	libs/games-harness-ts/tests/steps/matched-game-turn-notices.steps.ts:66	2	actor	Bob	Carol	Alice's inbox stops showing the turn notice for their daily game with Carol within 15 seconds	FAIL	X01
-specs/games/matched-game-turn-notices.feature	64	67	libs/games-harness-ts/tests/steps/matched-game-turn-notices.steps.ts:66	2	actor	Bob	Carol	Alice's inbox stops showing the turn notice for their daily game with Carol within 15 seconds	FAIL	X01
-specs/games/matched-game-turn-reminders.feature	63	67	libs/games-harness-ts/tests/steps/matched-game-turn-notices.steps.ts:66	2	actor	Bob	Carol	Alice's inbox stops showing the turn notice for their daily game with Carol within 15 seconds	FAIL	X01
-specs/games/matched-game-turn-reminders.feature	69	73	libs/games-harness-ts/tests/steps/matched-game-turn-notices.steps.ts:66	2	actor	Bob	Carol	Alice's inbox stops showing the turn notice for their daily game with Carol within 15 seconds	FAIL	X01
-specs/games/matched-game-turn-reminders.feature	75	79	libs/games-harness-ts/tests/steps/matched-game-turn-notices.steps.ts:66	2	actor	Bob	Carol	Alice's inbox stops showing the turn notice for their daily game with Carol within 15 seconds	FAIL	X01
-specs/games/matched-game-turns.feature	12	14	libs/games-harness-ts/tests/steps/matched-game-turns.steps.ts:85	1	actor	Alice	Carol	both people see Carol's first move on the board	FAIL	X01
-specs/games/matched-game-watchers.feature	25	30	libs/games-harness-ts/tests/steps/matched-game-watchers.steps.ts:104	3	actor	Alice	Carol	Carol and Dave see Carol's first move on the board	FAIL	X01
-specs/games/matched-game-watchers.feature	33	37	libs/games-harness-ts/tests/steps/matched-game-watchers.steps.ts:101	2	actor	Alice	Carol	Carol sees Carol's first move on the board	FAIL	X01
-specs/games/matched-game-watchers.feature	42	45	libs/games-harness-ts/tests/steps/matched-game-turns.steps.ts:85	1	actor	Alice	Carol	both people see Carol's first move on the board	FAIL	X01
-specs/games/matched-game-watchers.feature	94	98	libs/games-harness-ts/tests/steps/matched-game-shown.steps.ts:149	2	actor	Alice	Carol	Bob sees Carol's first move in the move list	FAIL	X01
-specs/games/matched-game-without-turns.feature	91	84	libs/games-harness-ts/tests/steps/matched-game-without-turns.steps.ts:35	3	actor	Alice	Carol	Alice's matched game with Bob was won by Carol after Bob resigned	FAIL	X01
-specs/games/matched-game-without-turns.feature	92	84	libs/games-harness-ts/tests/steps/matched-game-without-turns.steps.ts:35	3	actor	Alice	Carol	Alice's matched game with Bob was won by Carol after Bob resigned	FAIL	X01
-specs/games/matched-game-without-turns.feature	93	84	libs/games-harness-ts/tests/steps/matched-game-without-turns.steps.ts:35	3	actor	Bob	Carol	Alice's matched game with Bob was won by Carol after Alice resigned	FAIL	X01
-specs/games/matched-game-without-turns.feature	94	84	libs/games-harness-ts/tests/steps/matched-game-without-turns.steps.ts:35	3	actor	Bob	Carol	Alice's matched game with Bob was won by Carol after Alice resigned	FAIL	X01
-specs/games/matched-game-without-turns.feature	103	97	libs/games-harness-ts/tests/steps/matched-game-without-turns.steps.ts:35	3	actor	Alice	Carol	Alice's matched game with Bob was won by Carol after Bob resigned	FAIL	X01
-specs/games/matched-game-without-turns.feature	104	97	libs/games-harness-ts/tests/steps/matched-game-without-turns.steps.ts:35	3	actor	Alice	Carol	Alice's matched game with Bob was won by Carol after Bob resigned	FAIL	X01
-specs/games/matched-game-without-turns.feature	105	97	libs/games-harness-ts/tests/steps/matched-game-without-turns.steps.ts:35	3	actor	Bob	Carol	Alice's matched game with Bob was won by Carol after Alice resigned	FAIL	X01
-specs/games/matched-game-without-turns.feature	106	97	libs/games-harness-ts/tests/steps/matched-game-without-turns.steps.ts:35	3	actor	Bob	Carol	Alice's matched game with Bob was won by Carol after Alice resigned	FAIL	X01
-specs/games/matched-game-without-turns.feature	117	109	libs/games-harness-ts/tests/steps/matched-game-without-turns.steps.ts:35	3	actor	Alice	Carol	Alice's matched game with Bob was won by Carol after Bob resigned	FAIL	X01
-specs/games/matched-game-without-turns.feature	118	109	libs/games-harness-ts/tests/steps/matched-game-without-turns.steps.ts:35	3	actor	Alice	Carol	Alice's matched game with Bob was won by Carol after Bob resigned	FAIL	X01
-specs/games/matched-game-without-turns.feature	119	109	libs/games-harness-ts/tests/steps/matched-game-without-turns.steps.ts:35	3	actor	Bob	Carol	Alice's matched game with Bob was won by Carol after Alice resigned	FAIL	X01
-specs/games/matched-game-without-turns.feature	120	109	libs/games-harness-ts/tests/steps/matched-game-without-turns.steps.ts:35	3	actor	Bob	Carol	Alice's matched game with Bob was won by Carol after Alice resigned	FAIL	X01
-specs/games/multi-seat-stand-ins.feature	7	12	libs/games-harness-ts/tests/steps/multi-seat-stand-ins.steps.ts:167	1	actor	Bob	Carol	Carol's stand-in makes a move for Bob's side	FAIL	X01
-specs/games/puzzle-custom-play.feature	11	12	libs/games-harness-ts/tests/steps/game-sessions.steps.ts:72	1	actor	Alice	Carol	Carol and Bob have a game session under way	FAIL	X01
-specs/games/puzzle-custom-play.feature	11	12	libs/games-harness-ts/tests/steps/game-sessions.steps.ts:72	2	actor	Bob	Carol	Alice and Carol have a game session under way	FAIL	X01
-specs/games/puzzle-file-checking.feature	9	12	libs/games-harness-ts/tests/steps/puzzle-file-preparation.steps.ts:33	1	actor	Alice	Carol	Carol is checking for the saved puzzle file	FAIL	X01
-specs/games/puzzle-file-checking.feature	17	20	libs/games-harness-ts/tests/steps/puzzle-file-preparation.steps.ts:33	1	actor	Alice	Carol	Carol is checking for the saved puzzle file	FAIL	X01
-specs/games/puzzle-load-controls.feature	160	162	libs/games-harness-ts/tests/steps/puzzle-load-choices.steps.ts:140	1	actor	Alice	Carol	Carol could not stop an ongoing addition	FAIL	X01
-specs/games/puzzle-refusals.feature	23	17	libs/games-harness-ts/tests/steps/puzzle-refusals.steps.ts:53	1	actor	Alice	Carol	Carol's choice is refused because the puzzle is over	FAIL	X01
-specs/games/puzzle-refusals.feature	24	17	libs/games-harness-ts/tests/steps/puzzle-refusals.steps.ts:53	1	actor	Alice	Carol	Carol's choice is refused because the puzzle is over	FAIL	X01
-specs/games/puzzle-refusals.feature	25	17	libs/games-harness-ts/tests/steps/puzzle-refusals.steps.ts:53	1	actor	Alice	Carol	Carol's choice is refused because the puzzle is over	FAIL	X01
-specs/games/puzzle-refusals.feature	35	30	libs/games-harness-ts/tests/steps/puzzle-refusals.steps.ts:53	1	actor	Alice	Carol	Carol's choice is refused because the puzzle is over	FAIL	X01
-specs/games/puzzle-refusals.feature	36	30	libs/games-harness-ts/tests/steps/puzzle-refusals.steps.ts:53	1	actor	Alice	Carol	Carol's choice is refused because the puzzle is over	FAIL	X01
-specs/games/puzzle-refusals.feature	37	30	libs/games-harness-ts/tests/steps/puzzle-refusals.steps.ts:53	1	actor	Alice	Carol	Carol's choice is refused because the puzzle is over	FAIL	X01
-specs/games/puzzle-refusals.feature	47	42	libs/games-harness-ts/tests/steps/puzzle-refusals.steps.ts:53	1	actor	Alice	Carol	Carol's choice is refused because the puzzle is over	FAIL	X01
-specs/games/puzzle-refusals.feature	48	42	libs/games-harness-ts/tests/steps/puzzle-refusals.steps.ts:53	1	actor	Alice	Carol	Carol's choice is refused because the puzzle is over	FAIL	X01
-specs/games/puzzle-refusals.feature	49	42	libs/games-harness-ts/tests/steps/puzzle-refusals.steps.ts:53	1	actor	Alice	Carol	Carol's choice is refused because the puzzle is over	FAIL	X01
-specs/games/puzzle-refusals.feature	59	54	libs/games-harness-ts/tests/steps/puzzle-refusals.steps.ts:53	1	actor	Alice	Carol	Carol's choice is refused because the puzzle is over	FAIL	X01
-specs/games/puzzle-refusals.feature	60	54	libs/games-harness-ts/tests/steps/puzzle-refusals.steps.ts:53	1	actor	Alice	Carol	Carol's choice is refused because the puzzle is over	FAIL	X01
-specs/games/puzzle-refusals.feature	61	54	libs/games-harness-ts/tests/steps/puzzle-refusals.steps.ts:53	1	actor	Alice	Carol	Carol's choice is refused because the puzzle is over	FAIL	X01
-specs/games/puzzle-refusals.feature	71	75	libs/games-harness-ts/tests/steps/puzzle-refusals.steps.ts:53	1	actor	Alice	Carol	Carol's choice is refused because they are reviewing an earlier position	FAIL	X01
-specs/games/puzzle-refusals.feature	79	83	libs/games-harness-ts/tests/steps/puzzle-refusals.steps.ts:53	1	actor	Alice	Carol	Carol's choice is refused because they are reviewing an earlier position	FAIL	X01
-specs/games/puzzle-refusals.feature	86	90	libs/games-harness-ts/tests/steps/puzzle-refusals.steps.ts:53	1	actor	Alice	Carol	Carol's choice is refused because they are reviewing an earlier position	FAIL	X01
-specs/games/puzzle-refusals.feature	100	103	libs/games-harness-ts/tests/steps/puzzle-refusals.steps.ts:53	1	actor	Alice	Carol	Carol's choice is refused because a retry is needed	FAIL	X01
-specs/games/puzzle-refusals.feature	106	109	libs/games-harness-ts/tests/steps/puzzle-refusals.steps.ts:53	1	actor	Alice	Carol	Carol's choice is refused because a retry is needed	FAIL	X01
-specs/games/puzzle-refusals.feature	120	122	libs/games-harness-ts/tests/steps/puzzle-refusals.steps.ts:53	1	actor	Alice	Carol	Carol's choice is refused because the first hint is needed	FAIL	X01
-specs/games/puzzle-refusals.feature	132	135	libs/games-harness-ts/tests/steps/puzzle-refusals.steps.ts:53	1	actor	Alice	Carol	Carol's choice is refused because the first hint is already taken	FAIL	X01
-specs/games/puzzle-refusals.feature	139	142	libs/games-harness-ts/tests/steps/puzzle-refusals.steps.ts:53	1	actor	Alice	Carol	Carol's choice is refused because the first hint is already taken	FAIL	X01
-specs/games/puzzle-refusals.feature	153	157	libs/games-harness-ts/tests/steps/puzzle-refusals.steps.ts:53	1	actor	Alice	Carol	Carol's choice is refused because a retry is needed	FAIL	X01
-specs/games/puzzle-refusals.feature	160	164	libs/games-harness-ts/tests/steps/puzzle-refusals.steps.ts:53	1	actor	Alice	Carol	Carol's choice is refused because the puzzle was skipped	FAIL	X01
-specs/games/unfinished-game-return.feature	8	9	libs/games-harness-ts/tests/steps/game-sessions.steps.ts:78	1	actor	Alice	Carol	Carol and Bob have a game session under way watched by Carol	FAIL	X01
-specs/games/unfinished-game-return.feature	8	9	libs/games-harness-ts/tests/steps/game-sessions.steps.ts:78	2	actor	Bob	Carol	Alice and Carol have a game session under way watched by Carol	FAIL	X01
-specs/games/unfinished-game-return.feature	14	15	libs/games-harness-ts/tests/steps/game-sessions.steps.ts:72	1	actor	Alice	Carol	Carol and Bob have a game session under way	FAIL	X01
-specs/games/unfinished-game-return.feature	14	15	libs/games-harness-ts/tests/steps/game-sessions.steps.ts:72	2	actor	Bob	Carol	Alice and Carol have a game session under way	FAIL	X01
-specs/games/unfinished-game-return.feature	20	21	libs/games-harness-ts/tests/steps/game-sessions.steps.ts:72	1	actor	Alice	Carol	Carol and Bob have a game session under way	FAIL	X01
-specs/games/unfinished-game-return.feature	20	21	libs/games-harness-ts/tests/steps/game-sessions.steps.ts:72	2	actor	Bob	Carol	Alice and Carol have a game session under way	FAIL	X01
-specs/games/unfinished-game-return.feature	27	28	libs/games-harness-ts/tests/steps/game-sessions.steps.ts:72	1	actor	Alice	Carol	Carol and Bob have a game session under way	FAIL	X01
-specs/games/unfinished-game-return.feature	27	28	libs/games-harness-ts/tests/steps/game-sessions.steps.ts:72	2	actor	Bob	Carol	Alice and Carol have a game session under way	FAIL	X01
-specs/games/unfinished-game-return.feature	33	34	libs/games-harness-ts/tests/steps/game-sessions.steps.ts:100	1	actor	Alice	Carol	Carol has a finished game session	FAIL	X01
-specs/games/unfinished-game-return.feature	40	41	libs/games-harness-ts/tests/steps/game-sessions.steps.ts:72	1	actor	Alice	Carol	Carol and Bob have a game session under way	FAIL	X01
-specs/games/unfinished-game-return.feature	40	41	libs/games-harness-ts/tests/steps/game-sessions.steps.ts:72	2	actor	Bob	Carol	Alice and Carol have a game session under way	FAIL	X01
-specs/games/unfinished-game-return.feature	45	46	libs/games-harness-ts/tests/steps/game-sessions.steps.ts:72	1	actor	Alice	Carol	Carol and Bob have a game session under way	FAIL	X01
-specs/games/unfinished-game-return.feature	45	46	libs/games-harness-ts/tests/steps/game-sessions.steps.ts:72	2	actor	Bob	Carol	Alice and Carol have a game session under way	FAIL	X01
-specs/games/unfinished-game-return.feature	51	52	libs/games-harness-ts/tests/steps/game-sessions.steps.ts:72	1	actor	Alice	Carol	Carol and Bob have a game session under way	FAIL	X01
-specs/games/unfinished-game-return.feature	51	52	libs/games-harness-ts/tests/steps/game-sessions.steps.ts:72	2	actor	Bob	Carol	Alice and Carol have a game session under way	FAIL	X01
-specs/games/unfinished-game-return.feature	57	58	libs/games-harness-ts/tests/steps/game-sessions.steps.ts:72	1	actor	Alice	Carol	Carol and Bob have a game session under way	FAIL	X01
-specs/games/unfinished-game-return.feature	57	58	libs/games-harness-ts/tests/steps/game-sessions.steps.ts:72	2	actor	Bob	Carol	Alice and Carol have a game session under way	FAIL	X01
-specs/games/unfinished-game-return.feature	63	64	libs/games-harness-ts/tests/steps/game-sessions.steps.ts:78	1	actor	Alice	Carol	Carol and Bob have a game session under way watched by Carol	FAIL	X01
-specs/games/unfinished-game-return.feature	63	64	libs/games-harness-ts/tests/steps/game-sessions.steps.ts:78	2	actor	Bob	Carol	Alice and Carol have a game session under way watched by Carol	FAIL	X01
-specs/games/unfinished-game-return.feature	68	69	libs/games-harness-ts/tests/steps/game-sessions.steps.ts:100	1	actor	Alice	Carol	Carol has a finished game session	FAIL	X01
-specs/games/unfinished-game-return.feature	112	113	libs/games-harness-ts/tests/steps/game-sessions.steps.ts:72	1	actor	Alice	Carol	Carol and Bob have a game session under way	FAIL	X01
-specs/games/unfinished-game-return.feature	112	113	libs/games-harness-ts/tests/steps/game-sessions.steps.ts:72	2	actor	Bob	Carol	Alice and Carol have a game session under way	FAIL	X01
-specs/games/unfinished-game-return.feature	128	129	libs/games-harness-ts/tests/steps/game-sessions.steps.ts:72	1	actor	Alice	Carol	Carol and Bob have a game session under way	FAIL	X01
-specs/games/unfinished-game-return.feature	128	129	libs/games-harness-ts/tests/steps/game-sessions.steps.ts:72	2	actor	Bob	Carol	Alice and Carol have a game session under way	FAIL	X01
-specs/games/unfinished-game-return.feature	134	135	libs/games-harness-ts/tests/steps/game-sessions.steps.ts:72	1	actor	Alice	Carol	Carol and Bob have a game session under way	FAIL	X01
-specs/games/unfinished-game-return.feature	134	135	libs/games-harness-ts/tests/steps/game-sessions.steps.ts:72	2	actor	Bob	Carol	Alice and Carol have a game session under way	FAIL	X01
-specs/games/unfinished-game-return.feature	140	141	libs/games-harness-ts/tests/steps/game-sessions.steps.ts:78	1	actor	Alice	Carol	Carol and Bob have a game session under way watched by Carol	FAIL	X01
-specs/games/unfinished-game-return.feature	140	141	libs/games-harness-ts/tests/steps/game-sessions.steps.ts:78	2	actor	Bob	Carol	Alice and Carol have a game session under way watched by Carol	FAIL	X01
+specs/play/deleted-account-progress.feature	18	20	libs/games-harness-ts/tests/steps/deleted-account-progress.steps.ts:87	1	actor	Alice	Carol	Carol's deleted account had saved a custom feed target	FAIL	X01
+specs/play/deleted-account-progress.feature	28	30	libs/games-harness-ts/tests/steps/deleted-account-progress.steps.ts:72	1	actor	Alice	Carol	Carol had a settled puzzle rating on the deleted account	FAIL	X01
+specs/play/deleted-account-progress.feature	34	36	libs/games-harness-ts/tests/steps/deleted-account-progress.steps.ts:80	1	actor	Alice	Carol	Carol's deleted account had solved puzzles in its game log	FAIL	X01
+specs/play/finding-an-opponent-after-a-game-session.feature	10	11	libs/games-harness-ts/tests/steps/game-sessions.steps.ts:100	1	actor	Alice	Carol	Carol has a finished game session	FAIL	X01
+specs/play/finding-an-opponent-after-a-game-session.feature	15	16	libs/games-harness-ts/tests/steps/game-sessions.steps.ts:72	1	actor	Alice	Carol	Carol and Bob have a game session under way	FAIL	X01
+specs/play/finding-an-opponent-after-a-game-session.feature	15	16	libs/games-harness-ts/tests/steps/game-sessions.steps.ts:72	2	actor	Bob	Carol	Alice and Carol have a game session under way	FAIL	X01
+specs/play/finding-an-opponent-clock-choices.feature	12	15	libs/games-harness-ts/tests/steps/finding-an-opponent.steps.ts:276	2	word	4+0	d5	Alice is told d5 is not an offered clock choice	FAIL	X01
+specs/play/game-history.feature	7	8	libs/games-harness-ts/tests/steps/game-sessions.steps.ts:100	1	actor	Alice	Carol	Carol has a finished game session	FAIL	X01
+specs/play/game-history.feature	13	14	libs/games-harness-ts/tests/steps/game-sessions.steps.ts:100	1	actor	Alice	Carol	Carol has a finished game session	FAIL	X01
+specs/play/game-history.feature	24	25	libs/games-harness-ts/tests/steps/game-sessions.steps.ts:100	1	actor	Alice	Carol	Carol has a finished game session	FAIL	X01
+specs/play/game-history.feature	31	32	libs/games-harness-ts/tests/steps/game-history.steps.ts:24	1	actor	Alice	Carol	Carol has won a game session	FAIL	X01
+specs/play/game-session-access.feature	7	8	libs/games-harness-ts/tests/steps/game-sessions.steps.ts:72	1	actor	Alice	Carol	Carol and Bob have a game session under way	FAIL	X01
+specs/play/game-session-access.feature	7	8	libs/games-harness-ts/tests/steps/game-sessions.steps.ts:72	2	actor	Bob	Carol	Alice and Carol have a game session under way	FAIL	X01
+specs/play/game-session-access.feature	7	9	libs/games-harness-ts/tests/steps/game-session-access.steps.ts:48	2	actor	Alice	Carol	Carol is a guest in Carol's space	FAIL	X01
+specs/play/game-session-access.feature	14	15	libs/games-harness-ts/tests/steps/game-sessions.steps.ts:72	1	actor	Alice	Carol	Carol and Bob have a game session under way	FAIL	X01
+specs/play/game-session-access.feature	14	15	libs/games-harness-ts/tests/steps/game-sessions.steps.ts:72	2	actor	Bob	Carol	Alice and Carol have a game session under way	FAIL	X01
+specs/play/game-session-access.feature	14	16	libs/games-harness-ts/tests/steps/game-session-set-up.steps.ts:67	2	actor	Alice	Carol	Carol is outside Carol's space	FAIL	X01
+specs/play/game-session-access.feature	20	21	libs/games-harness-ts/tests/steps/game-sessions.steps.ts:100	1	actor	Alice	Carol	Carol has a finished game session	FAIL	X01
+specs/play/game-session-access.feature	20	22	libs/games-harness-ts/tests/steps/game-session-set-up.steps.ts:67	2	actor	Alice	Carol	Carol is outside Carol's space	FAIL	X01
+specs/play/game-session-access.feature	28	30	libs/games-harness-ts/tests/steps/game-session-access.steps.ts:48	2	actor	Alice	Carol	Carol is a guest in Carol's space	FAIL	X01
+specs/play/game-session-access.feature	34	36	libs/games-harness-ts/tests/steps/game-session-set-up.steps.ts:67	2	actor	Alice	Carol	Carol is outside Carol's space	FAIL	X01
+specs/play/game-session-access.feature	49	50	libs/games-harness-ts/tests/steps/game-sessions.steps.ts:72	1	actor	Alice	Carol	Carol and Bob have a game session under way	FAIL	X01
+specs/play/game-session-access.feature	49	50	libs/games-harness-ts/tests/steps/game-sessions.steps.ts:72	2	actor	Bob	Carol	Alice and Carol have a game session under way	FAIL	X01
+specs/play/game-session-access.feature	49	51	libs/games-harness-ts/tests/steps/game-session-access.steps.ts:56	2	actor	Alice	Carol	Carol is a Plus member in Carol's space	FAIL	X01
+specs/play/game-session-accessibility.feature	28	29	libs/games-harness-ts/tests/steps/game-sessions.steps.ts:100	1	actor	Alice	Carol	Carol has a finished game session	FAIL	X01
+specs/play/game-session-away.feature	8	9	libs/games-harness-ts/tests/steps/game-sessions.steps.ts:72	1	actor	Alice	Carol	Carol and Bob have a game session under way	FAIL	X01
+specs/play/game-session-away.feature	8	9	libs/games-harness-ts/tests/steps/game-sessions.steps.ts:72	2	actor	Bob	Carol	Alice and Carol have a game session under way	FAIL	X01
+specs/play/game-session-away.feature	15	16	libs/games-harness-ts/tests/steps/game-session-clock.steps.ts:34	1	actor	Alice	Carol	Carol and Bob have a game session under way played at 1+0	FAIL	X01
+specs/play/game-session-away.feature	15	16	libs/games-harness-ts/tests/steps/game-session-clock.steps.ts:34	2	actor	Bob	Carol	Alice and Carol have a game session under way played at 1+0	FAIL	X01
+specs/play/game-session-away.feature	24	25	libs/games-harness-ts/tests/steps/game-sessions.steps.ts:72	1	actor	Alice	Carol	Carol and Bob have a game session under way	FAIL	X01
+specs/play/game-session-away.feature	24	25	libs/games-harness-ts/tests/steps/game-sessions.steps.ts:72	2	actor	Bob	Carol	Alice and Carol have a game session under way	FAIL	X01
+specs/play/game-session-away.feature	30	31	libs/games-harness-ts/tests/steps/game-sessions.steps.ts:72	1	actor	Alice	Carol	Carol and Bob have a game session under way	FAIL	X01
+specs/play/game-session-away.feature	30	31	libs/games-harness-ts/tests/steps/game-sessions.steps.ts:72	2	actor	Bob	Carol	Alice and Carol have a game session under way	FAIL	X01
+specs/play/game-session-away.feature	30	34	libs/games-harness-ts/tests/steps/game-session-away.steps.ts:89	2	actor	Bob	Carol	Alice is told Carol may still return	FAIL	X01
+specs/play/game-session-away.feature	37	38	libs/games-harness-ts/tests/steps/game-sessions.steps.ts:78	1	actor	Alice	Carol	Carol and Bob have a game session under way watched by Carol	FAIL	X01
+specs/play/game-session-away.feature	37	38	libs/games-harness-ts/tests/steps/game-sessions.steps.ts:78	2	actor	Bob	Carol	Alice and Carol have a game session under way watched by Carol	FAIL	X01
+specs/play/game-session-away.feature	44	45	libs/games-harness-ts/tests/steps/game-sessions.steps.ts:100	1	actor	Alice	Carol	Carol has a finished game session	FAIL	X01
+specs/play/game-session-blocking.feature	16	19	libs/games-harness-ts/tests/steps/game-session-blocking.steps.ts:9	2	actor	Bob	Carol	Alice is told Carol cannot be invited	FAIL	X01
+specs/play/game-session-blocking.feature	22	25	libs/games-harness-ts/tests/steps/game-session-blocking.steps.ts:9	2	actor	Bob	Carol	Alice is told Carol cannot be invited	FAIL	X01
+specs/play/game-session-blocking.feature	48	51	libs/games-harness-ts/tests/steps/game-sessions.steps.ts:72	1	actor	Alice	Carol	Carol and Bob have a game session under way	FAIL	X01
+specs/play/game-session-blocking.feature	48	51	libs/games-harness-ts/tests/steps/game-sessions.steps.ts:72	2	actor	Bob	Carol	Alice and Carol have a game session under way	FAIL	X01
+specs/play/game-session-cannot-win.feature	8	9	libs/games-harness-ts/tests/steps/game-session-cannot-win.steps.ts:27	1	actor	Alice	Carol	Carol and Bob have a game session played at 1+0 where the second side cannot win	FAIL	X01
+specs/play/game-session-cannot-win.feature	8	9	libs/games-harness-ts/tests/steps/game-session-cannot-win.steps.ts:27	2	actor	Bob	Carol	Alice and Carol have a game session played at 1+0 where the second side cannot win	FAIL	X01
+specs/play/game-session-cannot-win.feature	14	15	libs/games-harness-ts/tests/steps/game-session-cannot-win.steps.ts:27	1	actor	Alice	Carol	Carol and Bob have a game session played at 1+0 where the second side cannot win	FAIL	X01
+specs/play/game-session-cannot-win.feature	14	15	libs/games-harness-ts/tests/steps/game-session-cannot-win.steps.ts:27	2	actor	Bob	Carol	Alice and Carol have a game session played at 1+0 where the second side cannot win	FAIL	X01
+specs/play/game-session-cannot-win.feature	23	24	libs/games-harness-ts/tests/steps/game-session-cannot-win.steps.ts:32	1	actor	Alice	Carol	Carol and Bob have a game session under way where the second side cannot win	FAIL	X01
+specs/play/game-session-cannot-win.feature	23	24	libs/games-harness-ts/tests/steps/game-session-cannot-win.steps.ts:32	2	actor	Bob	Carol	Alice and Carol have a game session under way where the second side cannot win	FAIL	X01
+specs/play/game-session-cannot-win.feature	28	29	libs/games-harness-ts/tests/steps/game-session-cannot-win.steps.ts:32	1	actor	Alice	Carol	Carol and Bob have a game session under way where the second side cannot win	FAIL	X01
+specs/play/game-session-cannot-win.feature	28	29	libs/games-harness-ts/tests/steps/game-session-cannot-win.steps.ts:32	2	actor	Bob	Carol	Alice and Carol have a game session under way where the second side cannot win	FAIL	X01
+specs/play/game-session-cannot-win.feature	42	43	libs/games-harness-ts/tests/steps/game-session-cannot-win.steps.ts:32	1	actor	Alice	Carol	Carol and Bob have a game session under way where the second side cannot win	FAIL	X01
+specs/play/game-session-cannot-win.feature	42	43	libs/games-harness-ts/tests/steps/game-session-cannot-win.steps.ts:32	2	actor	Bob	Carol	Alice and Carol have a game session under way where the second side cannot win	FAIL	X01
+specs/play/game-session-clock.feature	26	27	libs/games-harness-ts/tests/steps/game-session-clock.steps.ts:34	1	actor	Alice	Carol	Carol and Bob have a game session under way played at 1+2	FAIL	X01
+specs/play/game-session-clock.feature	26	27	libs/games-harness-ts/tests/steps/game-session-clock.steps.ts:34	2	actor	Bob	Carol	Alice and Carol have a game session under way played at 1+2	FAIL	X01
+specs/play/game-session-clock.feature	32	33	libs/games-harness-ts/tests/steps/game-session-clock.steps.ts:34	1	actor	Alice	Carol	Carol and Bob have a game session under way played at 1+2	FAIL	X01
+specs/play/game-session-clock.feature	32	33	libs/games-harness-ts/tests/steps/game-session-clock.steps.ts:34	2	actor	Bob	Carol	Alice and Carol have a game session under way played at 1+2	FAIL	X01
+specs/play/game-session-clock.feature	41	42	libs/games-harness-ts/tests/steps/game-session-clock.steps.ts:34	1	actor	Alice	Carol	Carol and Bob have a game session under way played at 1+0	FAIL	X01
+specs/play/game-session-clock.feature	41	42	libs/games-harness-ts/tests/steps/game-session-clock.steps.ts:34	2	actor	Bob	Carol	Alice and Carol have a game session under way played at 1+0	FAIL	X01
+specs/play/game-session-clock.feature	46	47	libs/games-harness-ts/tests/steps/game-session-clock.steps.ts:34	1	actor	Alice	Carol	Carol and Bob have a game session under way played at 1+0	FAIL	X01
+specs/play/game-session-clock.feature	46	47	libs/games-harness-ts/tests/steps/game-session-clock.steps.ts:34	2	actor	Bob	Carol	Alice and Carol have a game session under way played at 1+0	FAIL	X01
+specs/play/game-session-clock.feature	61	62	libs/games-harness-ts/tests/steps/game-sessions.steps.ts:72	1	actor	Alice	Carol	Carol and Bob have a game session under way	FAIL	X01
+specs/play/game-session-clock.feature	61	62	libs/games-harness-ts/tests/steps/game-sessions.steps.ts:72	2	actor	Bob	Carol	Alice and Carol have a game session under way	FAIL	X01
+specs/play/game-session-completion.feature	19	20	libs/games-harness-ts/tests/steps/game-sessions.steps.ts:78	1	actor	Alice	Carol	Carol and Bob have a game session under way watched by Carol	FAIL	X01
+specs/play/game-session-completion.feature	19	20	libs/games-harness-ts/tests/steps/game-sessions.steps.ts:78	2	actor	Bob	Carol	Alice and Carol have a game session under way watched by Carol	FAIL	X01
+specs/play/game-session-completion.feature	29	30	libs/games-harness-ts/tests/steps/game-sessions.steps.ts:100	1	actor	Alice	Carol	Carol has a finished game session	FAIL	X01
+specs/play/game-session-completion.feature	36	37	libs/games-harness-ts/tests/steps/game-turns.steps.ts:25	1	actor	Alice	Carol	Carol and Bob have a game session after Alice's first move	FAIL	X01
+specs/play/game-session-completion.feature	36	37	libs/games-harness-ts/tests/steps/game-turns.steps.ts:25	2	actor	Bob	Carol	Alice and Carol have a game session after Alice's first move	FAIL	X01
+specs/play/game-session-completion.feature	36	37	libs/games-harness-ts/tests/steps/game-turns.steps.ts:25	3	actor	Alice	Carol	Alice and Bob have a game session after Carol's first move	FAIL	X01
+specs/play/game-session-completion.feature	41	42	libs/games-harness-ts/tests/steps/game-session-completion.steps.ts:21	1	actor	Alice	Carol	Carol and Bob have a game session after their first moves	FAIL	X01
+specs/play/game-session-completion.feature	41	42	libs/games-harness-ts/tests/steps/game-session-completion.steps.ts:21	2	actor	Bob	Carol	Alice and Carol have a game session after their first moves	FAIL	X01
+specs/play/game-session-completion.feature	56	57	libs/games-harness-ts/tests/steps/game-sessions.steps.ts:72	1	actor	Alice	Carol	Carol and Bob have a game session under way	FAIL	X01
+specs/play/game-session-completion.feature	56	57	libs/games-harness-ts/tests/steps/game-sessions.steps.ts:72	2	actor	Bob	Carol	Alice and Carol have a game session under way	FAIL	X01
+specs/play/game-session-completion.feature	72	73	libs/games-harness-ts/tests/steps/game-sessions.steps.ts:72	1	actor	Alice	Carol	Carol and Bob have a game session under way	FAIL	X01
+specs/play/game-session-completion.feature	72	73	libs/games-harness-ts/tests/steps/game-sessions.steps.ts:72	2	actor	Bob	Carol	Alice and Carol have a game session under way	FAIL	X01
+specs/play/game-session-completion.feature	78	79	libs/games-harness-ts/tests/steps/game-sessions.steps.ts:100	1	actor	Alice	Carol	Carol has a finished game session	FAIL	X01
+specs/play/game-session-completion.feature	86	87	libs/games-harness-ts/tests/steps/game-sessions.steps.ts:100	1	actor	Alice	Carol	Carol has a finished game session	FAIL	X01
+specs/play/game-session-completion.feature	93	94	libs/games-harness-ts/tests/steps/game-sessions.steps.ts:72	1	actor	Alice	Carol	Carol and Bob have a game session under way	FAIL	X01
+specs/play/game-session-completion.feature	93	94	libs/games-harness-ts/tests/steps/game-sessions.steps.ts:72	2	actor	Bob	Carol	Alice and Carol have a game session under way	FAIL	X01
+specs/play/game-session-connection.feature	43	44	libs/games-harness-ts/tests/steps/game-sessions.steps.ts:72	1	actor	Alice	Carol	Carol and Bob have a game session under way	FAIL	X01
+specs/play/game-session-connection.feature	43	44	libs/games-harness-ts/tests/steps/game-sessions.steps.ts:72	2	actor	Bob	Carol	Alice and Carol have a game session under way	FAIL	X01
+specs/play/game-session-creation.feature	36	37	libs/games-harness-ts/tests/steps/game-sessions.steps.ts:72	1	actor	Alice	Carol	Carol and Bob have a game session under way	FAIL	X01
+specs/play/game-session-creation.feature	36	37	libs/games-harness-ts/tests/steps/game-sessions.steps.ts:72	2	actor	Bob	Carol	Alice and Carol have a game session under way	FAIL	X01
+specs/play/game-session-devices.feature	7	9	libs/games-harness-ts/tests/steps/game-turns.steps.ts:25	1	actor	Alice	Carol	Carol and Bob have a game session after Alice's first move	FAIL	X01
+specs/play/game-session-devices.feature	7	9	libs/games-harness-ts/tests/steps/game-turns.steps.ts:25	2	actor	Bob	Carol	Alice and Carol have a game session after Alice's first move	FAIL	X01
+specs/play/game-session-devices.feature	7	9	libs/games-harness-ts/tests/steps/game-turns.steps.ts:25	3	actor	Alice	Carol	Alice and Bob have a game session after Carol's first move	FAIL	X01
+specs/play/game-session-devices.feature	15	17	libs/games-harness-ts/tests/steps/game-turns.steps.ts:33	1	actor	Alice	Carol	Carol and Bob have a new game session	FAIL	X01
+specs/play/game-session-devices.feature	15	17	libs/games-harness-ts/tests/steps/game-turns.steps.ts:33	2	actor	Bob	Carol	Alice and Carol have a new game session	FAIL	X01
+specs/play/game-session-devices.feature	27	29	libs/games-harness-ts/tests/steps/game-sessions.steps.ts:72	1	actor	Alice	Carol	Carol and Bob have a game session under way	FAIL	X01
+specs/play/game-session-devices.feature	27	29	libs/games-harness-ts/tests/steps/game-sessions.steps.ts:72	2	actor	Bob	Carol	Alice and Carol have a game session under way	FAIL	X01
+specs/play/game-session-devices.feature	35	37	libs/games-harness-ts/tests/steps/game-sessions.steps.ts:72	1	actor	Alice	Carol	Carol and Bob have a game session under way	FAIL	X01
+specs/play/game-session-devices.feature	35	37	libs/games-harness-ts/tests/steps/game-sessions.steps.ts:72	2	actor	Bob	Carol	Alice and Carol have a game session under way	FAIL	X01
+specs/play/game-session-devices.feature	47	49	libs/games-harness-ts/tests/steps/game-turns.steps.ts:25	1	actor	Alice	Carol	Carol and Bob have a game session after Alice's first move	FAIL	X01
+specs/play/game-session-devices.feature	47	49	libs/games-harness-ts/tests/steps/game-turns.steps.ts:25	2	actor	Bob	Carol	Alice and Carol have a game session after Alice's first move	FAIL	X01
+specs/play/game-session-devices.feature	47	49	libs/games-harness-ts/tests/steps/game-turns.steps.ts:25	3	actor	Alice	Carol	Alice and Bob have a game session after Carol's first move	FAIL	X01
+specs/play/game-session-draw-offers.feature	7	8	libs/games-harness-ts/tests/steps/game-sessions.steps.ts:72	1	actor	Alice	Carol	Carol and Bob have a game session under way	FAIL	X01
+specs/play/game-session-draw-offers.feature	7	8	libs/games-harness-ts/tests/steps/game-sessions.steps.ts:72	2	actor	Bob	Carol	Alice and Carol have a game session under way	FAIL	X01
+specs/play/game-session-draw-offers.feature	19	20	libs/games-harness-ts/tests/steps/game-sessions.steps.ts:72	1	actor	Alice	Carol	Carol and Bob have a game session under way	FAIL	X01
+specs/play/game-session-draw-offers.feature	19	20	libs/games-harness-ts/tests/steps/game-sessions.steps.ts:72	2	actor	Bob	Carol	Alice and Carol have a game session under way	FAIL	X01
+specs/play/game-session-draw-offers.feature	19	21	libs/games-harness-ts/tests/steps/game-session-draw-offers.steps.ts:12	2	actor	Bob	Carol	Alice has offered Carol a draw in their game session	FAIL	X01
+specs/play/game-session-draw-offers.feature	25	26	libs/games-harness-ts/tests/steps/game-sessions.steps.ts:78	1	actor	Alice	Carol	Carol and Bob have a game session under way watched by Carol	FAIL	X01
+specs/play/game-session-draw-offers.feature	25	26	libs/games-harness-ts/tests/steps/game-sessions.steps.ts:78	2	actor	Bob	Carol	Alice and Carol have a game session under way watched by Carol	FAIL	X01
+specs/play/game-session-draw-offers.feature	25	27	libs/games-harness-ts/tests/steps/game-session-draw-offers.steps.ts:12	2	actor	Bob	Carol	Alice has offered Carol a draw in their game session	FAIL	X01
+specs/play/game-session-draw-offers.feature	33	34	libs/games-harness-ts/tests/steps/game-sessions.steps.ts:72	1	actor	Alice	Carol	Carol and Bob have a game session under way	FAIL	X01
+specs/play/game-session-draw-offers.feature	33	34	libs/games-harness-ts/tests/steps/game-sessions.steps.ts:72	2	actor	Bob	Carol	Alice and Carol have a game session under way	FAIL	X01
+specs/play/game-session-draw-offers.feature	33	35	libs/games-harness-ts/tests/steps/game-session-draw-offers.steps.ts:12	2	actor	Bob	Carol	Alice has offered Carol a draw in their game session	FAIL	X01
+specs/play/game-session-draw-offers.feature	40	41	libs/games-harness-ts/tests/steps/game-sessions.steps.ts:72	1	actor	Alice	Carol	Carol and Bob have a game session under way	FAIL	X01
+specs/play/game-session-draw-offers.feature	40	41	libs/games-harness-ts/tests/steps/game-sessions.steps.ts:72	2	actor	Bob	Carol	Alice and Carol have a game session under way	FAIL	X01
+specs/play/game-session-draw-offers.feature	40	42	libs/games-harness-ts/tests/steps/game-session-draw-offers.steps.ts:12	2	actor	Bob	Carol	Alice has offered Carol a draw in their game session	FAIL	X01
+specs/play/game-session-draw-offers.feature	40	44	libs/games-harness-ts/tests/steps/matched-game-draw-offers.steps.ts:82	2	actor	Bob	Carol	Alice is told only Carol may accept or decline her draw offer	FAIL	X01
+specs/play/game-session-draw-offers.feature	48	49	libs/games-harness-ts/tests/steps/game-sessions.steps.ts:72	1	actor	Alice	Carol	Carol and Bob have a game session under way	FAIL	X01
+specs/play/game-session-draw-offers.feature	48	49	libs/games-harness-ts/tests/steps/game-sessions.steps.ts:72	2	actor	Bob	Carol	Alice and Carol have a game session under way	FAIL	X01
+specs/play/game-session-draw-offers.feature	55	56	libs/games-harness-ts/tests/steps/game-sessions.steps.ts:72	1	actor	Alice	Carol	Carol and Bob have a game session under way	FAIL	X01
+specs/play/game-session-draw-offers.feature	55	56	libs/games-harness-ts/tests/steps/game-sessions.steps.ts:72	2	actor	Bob	Carol	Alice and Carol have a game session under way	FAIL	X01
+specs/play/game-session-draw-offers.feature	64	65	libs/games-harness-ts/tests/steps/game-turns.steps.ts:25	1	actor	Alice	Carol	Carol and Bob have a game session after Alice's first move	FAIL	X01
+specs/play/game-session-draw-offers.feature	64	65	libs/games-harness-ts/tests/steps/game-turns.steps.ts:25	2	actor	Bob	Carol	Alice and Carol have a game session after Alice's first move	FAIL	X01
+specs/play/game-session-draw-offers.feature	64	65	libs/games-harness-ts/tests/steps/game-turns.steps.ts:25	3	actor	Alice	Carol	Alice and Bob have a game session after Carol's first move	FAIL	X01
+specs/play/game-session-draw-offers.feature	64	66	libs/games-harness-ts/tests/steps/game-session-draw-offers.steps.ts:12	2	actor	Bob	Carol	Alice has offered Carol a draw in their game session	FAIL	X01
+specs/play/game-session-draw-offers.feature	70	71	libs/games-harness-ts/tests/steps/game-sessions.steps.ts:72	1	actor	Alice	Carol	Carol and Bob have a game session under way	FAIL	X01
+specs/play/game-session-draw-offers.feature	70	71	libs/games-harness-ts/tests/steps/game-sessions.steps.ts:72	2	actor	Bob	Carol	Alice and Carol have a game session under way	FAIL	X01
+specs/play/game-session-draw-offers.feature	70	72	libs/games-harness-ts/tests/steps/game-session-draw-offers.steps.ts:12	2	actor	Bob	Carol	Alice has offered Carol a draw in their game session	FAIL	X01
+specs/play/game-session-identity.feature	7	9	libs/games-harness-ts/tests/steps/game-sessions.steps.ts:72	1	actor	Alice	Carol	Carol and Bob have a game session under way	FAIL	X01
+specs/play/game-session-identity.feature	7	9	libs/games-harness-ts/tests/steps/game-sessions.steps.ts:72	2	actor	Bob	Carol	Alice and Carol have a game session under way	FAIL	X01
+specs/play/game-session-identity.feature	15	17	libs/games-harness-ts/tests/steps/game-sessions.steps.ts:72	1	actor	Alice	Carol	Carol and Bob have a game session under way	FAIL	X01
+specs/play/game-session-identity.feature	15	17	libs/games-harness-ts/tests/steps/game-sessions.steps.ts:72	2	actor	Bob	Carol	Alice and Carol have a game session under way	FAIL	X01
+specs/play/game-session-identity.feature	25	26	libs/games-harness-ts/tests/steps/game-sessions.steps.ts:72	1	actor	Alice	Carol	Carol and Bob have a game session under way	FAIL	X01
+specs/play/game-session-identity.feature	25	26	libs/games-harness-ts/tests/steps/game-sessions.steps.ts:72	2	actor	Bob	Carol	Alice and Carol have a game session under way	FAIL	X01
+specs/play/game-session-interruption.feature	7	8	libs/games-harness-ts/tests/steps/game-session-clock.steps.ts:34	1	actor	Alice	Carol	Carol and Bob have a game session under way played at 1+0	FAIL	X01
+specs/play/game-session-interruption.feature	7	8	libs/games-harness-ts/tests/steps/game-session-clock.steps.ts:34	2	actor	Bob	Carol	Alice and Carol have a game session under way played at 1+0	FAIL	X01
+specs/play/game-session-interruption.feature	17	18	libs/games-harness-ts/tests/steps/game-sessions.steps.ts:72	1	actor	Alice	Carol	Carol and Bob have a game session under way	FAIL	X01
+specs/play/game-session-interruption.feature	17	18	libs/games-harness-ts/tests/steps/game-sessions.steps.ts:72	2	actor	Bob	Carol	Alice and Carol have a game session under way	FAIL	X01
+specs/play/game-session-interruption.feature	26	27	libs/games-harness-ts/tests/steps/game-sessions.steps.ts:72	1	actor	Alice	Carol	Carol and Bob have a game session under way	FAIL	X01
+specs/play/game-session-interruption.feature	26	27	libs/games-harness-ts/tests/steps/game-sessions.steps.ts:72	2	actor	Bob	Carol	Alice and Carol have a game session under way	FAIL	X01
+specs/play/game-session-invitations.feature	26	30	libs/games-harness-ts/tests/steps/game-session-invitations.steps.ts:75	2	actor	Alice	Carol	Bob does not see Carol's invitation to play the second side	FAIL	X01
+specs/play/game-session-invitations.feature	32	35	libs/games-harness-ts/tests/steps/game-session-set-up.steps.ts:67	2	actor	Alice	Carol	Carol is outside Carol's space	FAIL	X01
+specs/play/game-session-open-places.feature	39	40	libs/games-harness-ts/tests/steps/game-sessions.steps.ts:72	1	actor	Alice	Carol	Carol and Bob have a game session under way	FAIL	X01
+specs/play/game-session-open-places.feature	39	40	libs/games-harness-ts/tests/steps/game-sessions.steps.ts:72	2	actor	Bob	Carol	Alice and Carol have a game session under way	FAIL	X01
+specs/play/game-session-open-places.feature	44	45	libs/games-harness-ts/tests/steps/game-sessions.steps.ts:100	1	actor	Alice	Carol	Carol has a finished game session	FAIL	X01
+specs/play/game-session-privacy.feature	15	17	libs/games-harness-ts/tests/steps/game-session-privacy.steps.ts:38	1	actor	Alice	Carol	Carol's deleted account had a game session	FAIL	X01
+specs/play/game-session-privacy.feature	31	33	libs/games-harness-ts/tests/steps/game-sessions.steps.ts:72	1	actor	Alice	Carol	Carol and Bob have a game session under way	FAIL	X01
+specs/play/game-session-privacy.feature	31	33	libs/games-harness-ts/tests/steps/game-sessions.steps.ts:72	2	actor	Bob	Carol	Alice and Carol have a game session under way	FAIL	X01
+specs/play/game-session-privacy.feature	38	40	libs/games-harness-ts/tests/steps/game-sessions.steps.ts:78	1	actor	Alice	Carol	Carol and Bob have a game session under way watched by Carol	FAIL	X01
+specs/play/game-session-privacy.feature	38	40	libs/games-harness-ts/tests/steps/game-sessions.steps.ts:78	2	actor	Bob	Carol	Alice and Carol have a game session under way watched by Carol	FAIL	X01
+specs/play/game-session-privacy.feature	55	57	libs/games-harness-ts/tests/steps/game-sessions.steps.ts:100	1	actor	Alice	Carol	Carol has a finished game session	FAIL	X01
+specs/play/game-session-privacy.feature	55	58	libs/games-harness-ts/tests/steps/game-session-set-up.steps.ts:67	2	actor	Alice	Carol	Carol is outside Carol's space	FAIL	X01
+specs/play/game-session-privacy.feature	55	61	libs/games-harness-ts/tests/steps/game-session-privacy.steps.ts:78	2	actor	Alice	Carol	Carol's personal-data export cannot include Carol's game session	FAIL	X01
+specs/play/game-session-private-setup.feature	36	37	libs/games-harness-ts/tests/steps/game-sessions.steps.ts:72	1	actor	Alice	Carol	Carol and Bob have a game session under way	FAIL	X01
+specs/play/game-session-private-setup.feature	36	37	libs/games-harness-ts/tests/steps/game-sessions.steps.ts:72	2	actor	Bob	Carol	Alice and Carol have a game session under way	FAIL	X01
+specs/play/game-session-private-setup.feature	83	80	libs/games-harness-ts/tests/steps/game-turns.steps.ts:25	1	actor	Alice	Carol	Carol and Bob have a game session after Alice's first move	FAIL	X01
+specs/play/game-session-private-setup.feature	83	80	libs/games-harness-ts/tests/steps/game-turns.steps.ts:25	2	actor	Bob	Carol	Alice and Carol have a game session after Alice's first move	FAIL	X01
+specs/play/game-session-private-setup.feature	83	80	libs/games-harness-ts/tests/steps/game-turns.steps.ts:25	3	actor	Alice	Carol	Alice and Bob have a game session after Carol's first move	FAIL	X01
+specs/play/game-session-private-setup.feature	88	80	libs/games-harness-ts/tests/steps/game-turns.steps.ts:25	1	actor	Alice	Carol	Carol and Bob have a game session after Alice's first move	FAIL	X01
+specs/play/game-session-private-setup.feature	88	80	libs/games-harness-ts/tests/steps/game-turns.steps.ts:25	2	actor	Bob	Carol	Alice and Carol have a game session after Alice's first move	FAIL	X01
+specs/play/game-session-private-setup.feature	88	80	libs/games-harness-ts/tests/steps/game-turns.steps.ts:25	3	actor	Alice	Carol	Alice and Bob have a game session after Carol's first move	FAIL	X01
+specs/play/game-session-private-setup.feature	95	96	libs/games-harness-ts/tests/steps/game-sessions.steps.ts:72	1	actor	Alice	Carol	Carol and Bob have a game session under way	FAIL	X01
+specs/play/game-session-private-setup.feature	95	96	libs/games-harness-ts/tests/steps/game-sessions.steps.ts:72	2	actor	Bob	Carol	Alice and Carol have a game session under way	FAIL	X01
+specs/play/game-session-readiness.feature	58	59	libs/games-harness-ts/tests/steps/game-sessions.steps.ts:72	1	actor	Alice	Carol	Carol and Bob have a game session under way	FAIL	X01
+specs/play/game-session-readiness.feature	58	59	libs/games-harness-ts/tests/steps/game-sessions.steps.ts:72	2	actor	Bob	Carol	Alice and Carol have a game session under way	FAIL	X01
+specs/play/game-session-readiness.feature	63	64	libs/games-harness-ts/tests/steps/game-sessions.steps.ts:100	1	actor	Alice	Carol	Carol has a finished game session	FAIL	X01
+specs/play/game-session-readiness.feature	81	84	libs/games-harness-ts/tests/steps/game-session-readiness.steps.ts:20	1	actor	Alice	Carol	the game session's set-up changed before Carol's start	FAIL	X01
+specs/play/game-session-readiness.feature	97	98	libs/games-harness-ts/tests/steps/game-sessions.steps.ts:72	1	actor	Alice	Carol	Carol and Bob have a game session under way	FAIL	X01
+specs/play/game-session-readiness.feature	97	98	libs/games-harness-ts/tests/steps/game-sessions.steps.ts:72	2	actor	Bob	Carol	Alice and Carol have a game session under way	FAIL	X01
+specs/play/game-session-rematch.feature	13	14	libs/games-harness-ts/tests/steps/game-turns.steps.ts:25	1	actor	Alice	Carol	Carol and Bob have a game session after Alice's first move	FAIL	X01
+specs/play/game-session-rematch.feature	13	14	libs/games-harness-ts/tests/steps/game-turns.steps.ts:25	2	actor	Bob	Carol	Alice and Carol have a game session after Alice's first move	FAIL	X01
+specs/play/game-session-rematch.feature	13	14	libs/games-harness-ts/tests/steps/game-turns.steps.ts:25	3	actor	Alice	Carol	Alice and Bob have a game session after Carol's first move	FAIL	X01
+specs/play/game-session-rematch.feature	21	22	libs/games-harness-ts/tests/steps/game-sessions.steps.ts:100	1	actor	Alice	Carol	Carol has a finished game session	FAIL	X01
+specs/play/game-session-sides.feature	12	13	libs/games-harness-ts/tests/steps/game-sessions.steps.ts:72	1	actor	Alice	Carol	Carol and Bob have a game session under way	FAIL	X01
+specs/play/game-session-sides.feature	12	13	libs/games-harness-ts/tests/steps/game-sessions.steps.ts:72	2	actor	Bob	Carol	Alice and Carol have a game session under way	FAIL	X01
+specs/play/game-session-sides.feature	24	25	libs/games-harness-ts/tests/steps/game-sessions.steps.ts:72	1	actor	Alice	Carol	Carol and Bob have a game session under way	FAIL	X01
+specs/play/game-session-sides.feature	24	25	libs/games-harness-ts/tests/steps/game-sessions.steps.ts:72	2	actor	Bob	Carol	Alice and Carol have a game session under way	FAIL	X01
+specs/play/game-session-sides.feature	37	40	libs/games-harness-ts/tests/steps/game-session-sides.steps.ts:74	2	gameSide	second side	first side	Alice cannot assign a bot to the first side	FAIL	X01
+specs/play/game-session-sides.feature	65	66	libs/games-harness-ts/tests/steps/game-sessions.steps.ts:72	1	actor	Alice	Carol	Carol and Bob have a game session under way	FAIL	X01
+specs/play/game-session-sides.feature	65	66	libs/games-harness-ts/tests/steps/game-sessions.steps.ts:72	2	actor	Bob	Carol	Alice and Carol have a game session under way	FAIL	X01
+specs/play/game-sessions.feature	14	8	libs/games-harness-ts/tests/steps/game-sessions.steps.ts:48	1	actor	Alice	Carol	Carol has a game session with two ready people	FAIL	X01
+specs/play/game-sessions.feature	15	8	libs/games-harness-ts/tests/steps/game-sessions.steps.ts:48	1	actor	Alice	Carol	Carol has a game session with a ready person on the first side and a bot on the second side	FAIL	X01
+specs/play/game-sessions.feature	16	8	libs/games-harness-ts/tests/steps/game-sessions.steps.ts:48	1	actor	Alice	Carol	Carol has a game session with a bot on the first side and a ready person on the second side	FAIL	X01
+specs/play/game-sessions.feature	18	19	libs/games-harness-ts/tests/steps/game-sessions.steps.ts:56	1	actor	Alice	Carol	Carol has a game session with an open second side	FAIL	X01
+specs/play/game-sessions.feature	25	26	libs/games-harness-ts/tests/steps/game-sessions.steps.ts:72	1	actor	Alice	Carol	Carol and Bob have a game session under way	FAIL	X01
+specs/play/game-sessions.feature	25	26	libs/games-harness-ts/tests/steps/game-sessions.steps.ts:72	2	actor	Bob	Carol	Alice and Carol have a game session under way	FAIL	X01
+specs/play/game-sessions.feature	30	31	libs/games-harness-ts/tests/steps/game-sessions.steps.ts:78	1	actor	Alice	Carol	Carol and Bob have a game session under way watched by Carol	FAIL	X01
+specs/play/game-sessions.feature	30	31	libs/games-harness-ts/tests/steps/game-sessions.steps.ts:78	2	actor	Bob	Carol	Alice and Carol have a game session under way watched by Carol	FAIL	X01
+specs/play/game-sessions.feature	35	36	libs/games-harness-ts/tests/steps/game-sessions.steps.ts:100	1	actor	Alice	Carol	Carol has a finished game session	FAIL	X01
+specs/play/game-sessions.feature	41	42	libs/games-harness-ts/tests/steps/game-sessions.steps.ts:100	1	actor	Alice	Carol	Carol has a finished game session	FAIL	X01
+specs/play/game-sound.feature	13	17	libs/games-harness-ts/tests/steps/game-sound.steps.ts:73	2	actor	Bob	Carol	Alice hears the sounds the game gives Carol's first move	FAIL	X01
+specs/play/game-turns.feature	7	8	libs/games-harness-ts/tests/steps/game-turns.steps.ts:25	1	actor	Alice	Carol	Carol and Bob have a game session after Alice's first move	FAIL	X01
+specs/play/game-turns.feature	7	8	libs/games-harness-ts/tests/steps/game-turns.steps.ts:25	2	actor	Bob	Carol	Alice and Carol have a game session after Alice's first move	FAIL	X01
+specs/play/game-turns.feature	7	8	libs/games-harness-ts/tests/steps/game-turns.steps.ts:25	3	actor	Alice	Carol	Alice and Bob have a game session after Carol's first move	FAIL	X01
+specs/play/game-turns.feature	12	13	libs/games-harness-ts/tests/steps/game-turns.steps.ts:33	1	actor	Alice	Carol	Carol and Bob have a new game session	FAIL	X01
+specs/play/game-turns.feature	12	13	libs/games-harness-ts/tests/steps/game-turns.steps.ts:33	2	actor	Bob	Carol	Alice and Carol have a new game session	FAIL	X01
+specs/play/game-turns.feature	18	19	libs/games-harness-ts/tests/steps/game-turns.steps.ts:33	1	actor	Alice	Carol	Carol and Bob have a new game session	FAIL	X01
+specs/play/game-turns.feature	18	19	libs/games-harness-ts/tests/steps/game-turns.steps.ts:33	2	actor	Bob	Carol	Alice and Carol have a new game session	FAIL	X01
+specs/play/game-turns.feature	26	27	libs/games-harness-ts/tests/steps/game-turns.steps.ts:33	1	actor	Alice	Carol	Carol and Bob have a new game session	FAIL	X01
+specs/play/game-turns.feature	26	27	libs/games-harness-ts/tests/steps/game-turns.steps.ts:33	2	actor	Bob	Carol	Alice and Carol have a new game session	FAIL	X01
+specs/play/game-turns.feature	26	30	libs/games-harness-ts/tests/steps/game-session-play.steps.ts:27	1	actor	Alice	Carol	the move list shows Carol's move	FAIL	X01
+specs/play/game-turns.feature	44	45	libs/games-harness-ts/tests/steps/game-turns.steps.ts:33	1	actor	Alice	Carol	Carol and Bob have a new game session	FAIL	X01
+specs/play/game-turns.feature	44	45	libs/games-harness-ts/tests/steps/game-turns.steps.ts:33	2	actor	Bob	Carol	Alice and Carol have a new game session	FAIL	X01
+specs/play/game-turns.feature	44	47	libs/games-harness-ts/tests/steps/game-turns.steps.ts:107	2	actor	Alice	Carol	Bob sees Carol's move within 15 seconds	FAIL	X01
+specs/play/game-turns.feature	57	58	libs/games-harness-ts/tests/steps/game-turns.steps.ts:44	1	actor	Alice	Carol	Carol has a game session one move from her victory	FAIL	X01
+specs/play/game-turns.feature	62	63	libs/games-harness-ts/tests/steps/game-sessions.steps.ts:100	1	actor	Alice	Carol	Carol has a finished game session	FAIL	X01
+specs/play/matched-game-daily.feature	18	20	libs/games-harness-ts/tests/steps/finding-an-opponent.steps.ts:280	2	int	8	2	Alice is told 2 days per move is not an offered clock choice	FAIL	X01
+specs/play/matched-game-draw-offers.feature	37	40	libs/games-harness-ts/tests/steps/matched-game-draw-offers.steps.ts:82	2	actor	Bob	Carol	Alice is told only Carol may accept or decline her draw offer	FAIL	X01
+specs/play/matched-game-draw-offers.feature	57	60	libs/games-harness-ts/tests/steps/matched-game-draw-offers.steps.ts:82	2	actor	Bob	Carol	Alice is told only Carol may accept or decline her draw offer	FAIL	X01
+specs/play/matched-game-private-setup.feature	112	115	libs/games-harness-ts/tests/steps/matched-game-private-setup.steps.ts:80	3	actor	Alice	Carol	Bob and Carol see what Carol's first move revealed	FAIL	X01
+specs/play/matched-game-ratings.feature	34	35	libs/games-harness-ts/tests/steps/matched-game-ratings.steps.ts:139	2	actor	Alice	Carol	Bob resigned the matched game and Carol won	FAIL	X01
+specs/play/matched-game-record.feature	108	112	libs/games-harness-ts/tests/steps/matched-game-shown.steps.ts:159	2	actor	Alice	Carol	Dave sees both first moves and Carol's next move in the move list	FAIL	X01
+specs/play/matched-game-rematch.feature	24	28	libs/games-harness-ts/tests/steps/matched-game-rematch.steps.ts:143	2	actor	Alice	Carol	Bob is told Carol already has another unfinished matched game	FAIL	X01
+specs/play/matched-game-rematch.feature	36	40	libs/games-harness-ts/tests/steps/matched-game-rematch.steps.ts:147	2	actor	Alice	Carol	Bob is told Carol is already seeking an opponent	FAIL	X01
+specs/play/matched-game-rematch.feature	57	61	libs/games-harness-ts/tests/steps/matched-game-rematch.steps.ts:151	2	actor	Alice	Carol	Bob is told only Carol may accept or decline his rematch offer	FAIL	X01
+specs/play/matched-game-rematch.feature	73	76	libs/games-harness-ts/tests/steps/matched-game-rematch.steps.ts:151	2	actor	Alice	Carol	Bob is told only Carol may accept or decline his rematch offer	FAIL	X01
+specs/play/matched-game-rematch.feature	99	103	libs/games-harness-ts/tests/steps/matched-game-rematch.steps.ts:158	2	actor	Alice	Carol	Bob is told Carol cannot start another matched game today	FAIL	X01
+specs/play/matched-game-result-notices.feature	73	75	libs/games-harness-ts/tests/steps/matched-game-result-notices.steps.ts:94	2	actor	Bob	Carol	Alice's inbox stops showing the result notice of their daily game against Carol within 15 seconds	FAIL	X01
+specs/play/matched-game-review.feature	57	61	libs/games-harness-ts/tests/steps/matched-game-shown.steps.ts:163	1	actor	Alice	Carol	both people see both first moves and Carol's next move in the move list	FAIL	X01
+specs/play/matched-game-review.feature	63	64	libs/games-harness-ts/tests/steps/matched-game-review.steps.ts:99	2	actor	Alice	Carol	Bob was reviewing the earlier position after the first move when Carol's next move was accepted	FAIL	X01
+specs/play/matched-game-review.feature	63	66	libs/games-harness-ts/tests/steps/matched-game-review.steps.ts:152	2	actor	Alice	Carol	Bob's board shows the current position with Carol's next move	FAIL	X01
+specs/play/matched-game-turn-notices.feature	54	57	libs/games-harness-ts/tests/steps/matched-game-turn-notices.steps.ts:66	2	actor	Bob	Carol	Alice's inbox stops showing the turn notice for their daily game with Carol within 15 seconds	FAIL	X01
+specs/play/matched-game-turn-notices.feature	59	62	libs/games-harness-ts/tests/steps/matched-game-turn-notices.steps.ts:66	2	actor	Bob	Carol	Alice's inbox stops showing the turn notice for their daily game with Carol within 15 seconds	FAIL	X01
+specs/play/matched-game-turn-notices.feature	64	67	libs/games-harness-ts/tests/steps/matched-game-turn-notices.steps.ts:66	2	actor	Bob	Carol	Alice's inbox stops showing the turn notice for their daily game with Carol within 15 seconds	FAIL	X01
+specs/play/matched-game-turn-reminders.feature	63	67	libs/games-harness-ts/tests/steps/matched-game-turn-notices.steps.ts:66	2	actor	Bob	Carol	Alice's inbox stops showing the turn notice for their daily game with Carol within 15 seconds	FAIL	X01
+specs/play/matched-game-turn-reminders.feature	69	73	libs/games-harness-ts/tests/steps/matched-game-turn-notices.steps.ts:66	2	actor	Bob	Carol	Alice's inbox stops showing the turn notice for their daily game with Carol within 15 seconds	FAIL	X01
+specs/play/matched-game-turn-reminders.feature	75	79	libs/games-harness-ts/tests/steps/matched-game-turn-notices.steps.ts:66	2	actor	Bob	Carol	Alice's inbox stops showing the turn notice for their daily game with Carol within 15 seconds	FAIL	X01
+specs/play/matched-game-turns.feature	12	14	libs/games-harness-ts/tests/steps/matched-game-turns.steps.ts:85	1	actor	Alice	Carol	both people see Carol's first move on the board	FAIL	X01
+specs/play/matched-game-watchers.feature	25	30	libs/games-harness-ts/tests/steps/matched-game-watchers.steps.ts:104	3	actor	Alice	Carol	Carol and Dave see Carol's first move on the board	FAIL	X01
+specs/play/matched-game-watchers.feature	33	37	libs/games-harness-ts/tests/steps/matched-game-watchers.steps.ts:101	2	actor	Alice	Carol	Carol sees Carol's first move on the board	FAIL	X01
+specs/play/matched-game-watchers.feature	42	45	libs/games-harness-ts/tests/steps/matched-game-turns.steps.ts:85	1	actor	Alice	Carol	both people see Carol's first move on the board	FAIL	X01
+specs/play/matched-game-watchers.feature	94	98	libs/games-harness-ts/tests/steps/matched-game-shown.steps.ts:149	2	actor	Alice	Carol	Bob sees Carol's first move in the move list	FAIL	X01
+specs/play/matched-game-without-turns.feature	91	84	libs/games-harness-ts/tests/steps/matched-game-without-turns.steps.ts:35	3	actor	Alice	Carol	Alice's matched game with Bob was won by Carol after Bob resigned	FAIL	X01
+specs/play/matched-game-without-turns.feature	92	84	libs/games-harness-ts/tests/steps/matched-game-without-turns.steps.ts:35	3	actor	Alice	Carol	Alice's matched game with Bob was won by Carol after Bob resigned	FAIL	X01
+specs/play/matched-game-without-turns.feature	93	84	libs/games-harness-ts/tests/steps/matched-game-without-turns.steps.ts:35	3	actor	Bob	Carol	Alice's matched game with Bob was won by Carol after Alice resigned	FAIL	X01
+specs/play/matched-game-without-turns.feature	94	84	libs/games-harness-ts/tests/steps/matched-game-without-turns.steps.ts:35	3	actor	Bob	Carol	Alice's matched game with Bob was won by Carol after Alice resigned	FAIL	X01
+specs/play/matched-game-without-turns.feature	103	97	libs/games-harness-ts/tests/steps/matched-game-without-turns.steps.ts:35	3	actor	Alice	Carol	Alice's matched game with Bob was won by Carol after Bob resigned	FAIL	X01
+specs/play/matched-game-without-turns.feature	104	97	libs/games-harness-ts/tests/steps/matched-game-without-turns.steps.ts:35	3	actor	Alice	Carol	Alice's matched game with Bob was won by Carol after Bob resigned	FAIL	X01
+specs/play/matched-game-without-turns.feature	105	97	libs/games-harness-ts/tests/steps/matched-game-without-turns.steps.ts:35	3	actor	Bob	Carol	Alice's matched game with Bob was won by Carol after Alice resigned	FAIL	X01
+specs/play/matched-game-without-turns.feature	106	97	libs/games-harness-ts/tests/steps/matched-game-without-turns.steps.ts:35	3	actor	Bob	Carol	Alice's matched game with Bob was won by Carol after Alice resigned	FAIL	X01
+specs/play/matched-game-without-turns.feature	117	109	libs/games-harness-ts/tests/steps/matched-game-without-turns.steps.ts:35	3	actor	Alice	Carol	Alice's matched game with Bob was won by Carol after Bob resigned	FAIL	X01
+specs/play/matched-game-without-turns.feature	118	109	libs/games-harness-ts/tests/steps/matched-game-without-turns.steps.ts:35	3	actor	Alice	Carol	Alice's matched game with Bob was won by Carol after Bob resigned	FAIL	X01
+specs/play/matched-game-without-turns.feature	119	109	libs/games-harness-ts/tests/steps/matched-game-without-turns.steps.ts:35	3	actor	Bob	Carol	Alice's matched game with Bob was won by Carol after Alice resigned	FAIL	X01
+specs/play/matched-game-without-turns.feature	120	109	libs/games-harness-ts/tests/steps/matched-game-without-turns.steps.ts:35	3	actor	Bob	Carol	Alice's matched game with Bob was won by Carol after Alice resigned	FAIL	X01
+specs/play/multi-seat-stand-ins.feature	7	12	libs/games-harness-ts/tests/steps/multi-seat-stand-ins.steps.ts:167	1	actor	Bob	Carol	Carol's stand-in makes a move for Bob's side	FAIL	X01
+specs/play/puzzle-custom-play.feature	11	12	libs/games-harness-ts/tests/steps/game-sessions.steps.ts:72	1	actor	Alice	Carol	Carol and Bob have a game session under way	FAIL	X01
+specs/play/puzzle-custom-play.feature	11	12	libs/games-harness-ts/tests/steps/game-sessions.steps.ts:72	2	actor	Bob	Carol	Alice and Carol have a game session under way	FAIL	X01
+specs/play/puzzle-file-checking.feature	9	12	libs/games-harness-ts/tests/steps/puzzle-file-preparation.steps.ts:33	1	actor	Alice	Carol	Carol is checking for the saved puzzle file	FAIL	X01
+specs/play/puzzle-file-checking.feature	17	20	libs/games-harness-ts/tests/steps/puzzle-file-preparation.steps.ts:33	1	actor	Alice	Carol	Carol is checking for the saved puzzle file	FAIL	X01
+specs/play/puzzle-load-controls.feature	160	162	libs/games-harness-ts/tests/steps/puzzle-load-choices.steps.ts:140	1	actor	Alice	Carol	Carol could not stop an ongoing addition	FAIL	X01
+specs/play/puzzle-refusals.feature	23	17	libs/games-harness-ts/tests/steps/puzzle-refusals.steps.ts:53	1	actor	Alice	Carol	Carol's choice is refused because the puzzle is over	FAIL	X01
+specs/play/puzzle-refusals.feature	24	17	libs/games-harness-ts/tests/steps/puzzle-refusals.steps.ts:53	1	actor	Alice	Carol	Carol's choice is refused because the puzzle is over	FAIL	X01
+specs/play/puzzle-refusals.feature	25	17	libs/games-harness-ts/tests/steps/puzzle-refusals.steps.ts:53	1	actor	Alice	Carol	Carol's choice is refused because the puzzle is over	FAIL	X01
+specs/play/puzzle-refusals.feature	35	30	libs/games-harness-ts/tests/steps/puzzle-refusals.steps.ts:53	1	actor	Alice	Carol	Carol's choice is refused because the puzzle is over	FAIL	X01
+specs/play/puzzle-refusals.feature	36	30	libs/games-harness-ts/tests/steps/puzzle-refusals.steps.ts:53	1	actor	Alice	Carol	Carol's choice is refused because the puzzle is over	FAIL	X01
+specs/play/puzzle-refusals.feature	37	30	libs/games-harness-ts/tests/steps/puzzle-refusals.steps.ts:53	1	actor	Alice	Carol	Carol's choice is refused because the puzzle is over	FAIL	X01
+specs/play/puzzle-refusals.feature	47	42	libs/games-harness-ts/tests/steps/puzzle-refusals.steps.ts:53	1	actor	Alice	Carol	Carol's choice is refused because the puzzle is over	FAIL	X01
+specs/play/puzzle-refusals.feature	48	42	libs/games-harness-ts/tests/steps/puzzle-refusals.steps.ts:53	1	actor	Alice	Carol	Carol's choice is refused because the puzzle is over	FAIL	X01
+specs/play/puzzle-refusals.feature	49	42	libs/games-harness-ts/tests/steps/puzzle-refusals.steps.ts:53	1	actor	Alice	Carol	Carol's choice is refused because the puzzle is over	FAIL	X01
+specs/play/puzzle-refusals.feature	59	54	libs/games-harness-ts/tests/steps/puzzle-refusals.steps.ts:53	1	actor	Alice	Carol	Carol's choice is refused because the puzzle is over	FAIL	X01
+specs/play/puzzle-refusals.feature	60	54	libs/games-harness-ts/tests/steps/puzzle-refusals.steps.ts:53	1	actor	Alice	Carol	Carol's choice is refused because the puzzle is over	FAIL	X01
+specs/play/puzzle-refusals.feature	61	54	libs/games-harness-ts/tests/steps/puzzle-refusals.steps.ts:53	1	actor	Alice	Carol	Carol's choice is refused because the puzzle is over	FAIL	X01
+specs/play/puzzle-refusals.feature	71	75	libs/games-harness-ts/tests/steps/puzzle-refusals.steps.ts:53	1	actor	Alice	Carol	Carol's choice is refused because they are reviewing an earlier position	FAIL	X01
+specs/play/puzzle-refusals.feature	79	83	libs/games-harness-ts/tests/steps/puzzle-refusals.steps.ts:53	1	actor	Alice	Carol	Carol's choice is refused because they are reviewing an earlier position	FAIL	X01
+specs/play/puzzle-refusals.feature	86	90	libs/games-harness-ts/tests/steps/puzzle-refusals.steps.ts:53	1	actor	Alice	Carol	Carol's choice is refused because they are reviewing an earlier position	FAIL	X01
+specs/play/puzzle-refusals.feature	100	103	libs/games-harness-ts/tests/steps/puzzle-refusals.steps.ts:53	1	actor	Alice	Carol	Carol's choice is refused because a retry is needed	FAIL	X01
+specs/play/puzzle-refusals.feature	106	109	libs/games-harness-ts/tests/steps/puzzle-refusals.steps.ts:53	1	actor	Alice	Carol	Carol's choice is refused because a retry is needed	FAIL	X01
+specs/play/puzzle-refusals.feature	120	122	libs/games-harness-ts/tests/steps/puzzle-refusals.steps.ts:53	1	actor	Alice	Carol	Carol's choice is refused because the first hint is needed	FAIL	X01
+specs/play/puzzle-refusals.feature	132	135	libs/games-harness-ts/tests/steps/puzzle-refusals.steps.ts:53	1	actor	Alice	Carol	Carol's choice is refused because the first hint is already taken	FAIL	X01
+specs/play/puzzle-refusals.feature	139	142	libs/games-harness-ts/tests/steps/puzzle-refusals.steps.ts:53	1	actor	Alice	Carol	Carol's choice is refused because the first hint is already taken	FAIL	X01
+specs/play/puzzle-refusals.feature	153	157	libs/games-harness-ts/tests/steps/puzzle-refusals.steps.ts:53	1	actor	Alice	Carol	Carol's choice is refused because a retry is needed	FAIL	X01
+specs/play/puzzle-refusals.feature	160	164	libs/games-harness-ts/tests/steps/puzzle-refusals.steps.ts:53	1	actor	Alice	Carol	Carol's choice is refused because the puzzle was skipped	FAIL	X01
+specs/play/unfinished-game-return.feature	8	9	libs/games-harness-ts/tests/steps/game-sessions.steps.ts:78	1	actor	Alice	Carol	Carol and Bob have a game session under way watched by Carol	FAIL	X01
+specs/play/unfinished-game-return.feature	8	9	libs/games-harness-ts/tests/steps/game-sessions.steps.ts:78	2	actor	Bob	Carol	Alice and Carol have a game session under way watched by Carol	FAIL	X01
+specs/play/unfinished-game-return.feature	14	15	libs/games-harness-ts/tests/steps/game-sessions.steps.ts:72	1	actor	Alice	Carol	Carol and Bob have a game session under way	FAIL	X01
+specs/play/unfinished-game-return.feature	14	15	libs/games-harness-ts/tests/steps/game-sessions.steps.ts:72	2	actor	Bob	Carol	Alice and Carol have a game session under way	FAIL	X01
+specs/play/unfinished-game-return.feature	20	21	libs/games-harness-ts/tests/steps/game-sessions.steps.ts:72	1	actor	Alice	Carol	Carol and Bob have a game session under way	FAIL	X01
+specs/play/unfinished-game-return.feature	20	21	libs/games-harness-ts/tests/steps/game-sessions.steps.ts:72	2	actor	Bob	Carol	Alice and Carol have a game session under way	FAIL	X01
+specs/play/unfinished-game-return.feature	27	28	libs/games-harness-ts/tests/steps/game-sessions.steps.ts:72	1	actor	Alice	Carol	Carol and Bob have a game session under way	FAIL	X01
+specs/play/unfinished-game-return.feature	27	28	libs/games-harness-ts/tests/steps/game-sessions.steps.ts:72	2	actor	Bob	Carol	Alice and Carol have a game session under way	FAIL	X01
+specs/play/unfinished-game-return.feature	33	34	libs/games-harness-ts/tests/steps/game-sessions.steps.ts:100	1	actor	Alice	Carol	Carol has a finished game session	FAIL	X01
+specs/play/unfinished-game-return.feature	40	41	libs/games-harness-ts/tests/steps/game-sessions.steps.ts:72	1	actor	Alice	Carol	Carol and Bob have a game session under way	FAIL	X01
+specs/play/unfinished-game-return.feature	40	41	libs/games-harness-ts/tests/steps/game-sessions.steps.ts:72	2	actor	Bob	Carol	Alice and Carol have a game session under way	FAIL	X01
+specs/play/unfinished-game-return.feature	45	46	libs/games-harness-ts/tests/steps/game-sessions.steps.ts:72	1	actor	Alice	Carol	Carol and Bob have a game session under way	FAIL	X01
+specs/play/unfinished-game-return.feature	45	46	libs/games-harness-ts/tests/steps/game-sessions.steps.ts:72	2	actor	Bob	Carol	Alice and Carol have a game session under way	FAIL	X01
+specs/play/unfinished-game-return.feature	51	52	libs/games-harness-ts/tests/steps/game-sessions.steps.ts:72	1	actor	Alice	Carol	Carol and Bob have a game session under way	FAIL	X01
+specs/play/unfinished-game-return.feature	51	52	libs/games-harness-ts/tests/steps/game-sessions.steps.ts:72	2	actor	Bob	Carol	Alice and Carol have a game session under way	FAIL	X01
+specs/play/unfinished-game-return.feature	57	58	libs/games-harness-ts/tests/steps/game-sessions.steps.ts:72	1	actor	Alice	Carol	Carol and Bob have a game session under way	FAIL	X01
+specs/play/unfinished-game-return.feature	57	58	libs/games-harness-ts/tests/steps/game-sessions.steps.ts:72	2	actor	Bob	Carol	Alice and Carol have a game session under way	FAIL	X01
+specs/play/unfinished-game-return.feature	63	64	libs/games-harness-ts/tests/steps/game-sessions.steps.ts:78	1	actor	Alice	Carol	Carol and Bob have a game session under way watched by Carol	FAIL	X01
+specs/play/unfinished-game-return.feature	63	64	libs/games-harness-ts/tests/steps/game-sessions.steps.ts:78	2	actor	Bob	Carol	Alice and Carol have a game session under way watched by Carol	FAIL	X01
+specs/play/unfinished-game-return.feature	68	69	libs/games-harness-ts/tests/steps/game-sessions.steps.ts:100	1	actor	Alice	Carol	Carol has a finished game session	FAIL	X01
+specs/play/unfinished-game-return.feature	112	113	libs/games-harness-ts/tests/steps/game-sessions.steps.ts:72	1	actor	Alice	Carol	Carol and Bob have a game session under way	FAIL	X01
+specs/play/unfinished-game-return.feature	112	113	libs/games-harness-ts/tests/steps/game-sessions.steps.ts:72	2	actor	Bob	Carol	Alice and Carol have a game session under way	FAIL	X01
+specs/play/unfinished-game-return.feature	128	129	libs/games-harness-ts/tests/steps/game-sessions.steps.ts:72	1	actor	Alice	Carol	Carol and Bob have a game session under way	FAIL	X01
+specs/play/unfinished-game-return.feature	128	129	libs/games-harness-ts/tests/steps/game-sessions.steps.ts:72	2	actor	Bob	Carol	Alice and Carol have a game session under way	FAIL	X01
+specs/play/unfinished-game-return.feature	134	135	libs/games-harness-ts/tests/steps/game-sessions.steps.ts:72	1	actor	Alice	Carol	Carol and Bob have a game session under way	FAIL	X01
+specs/play/unfinished-game-return.feature	134	135	libs/games-harness-ts/tests/steps/game-sessions.steps.ts:72	2	actor	Bob	Carol	Alice and Carol have a game session under way	FAIL	X01
+specs/play/unfinished-game-return.feature	140	141	libs/games-harness-ts/tests/steps/game-sessions.steps.ts:78	1	actor	Alice	Carol	Carol and Bob have a game session under way watched by Carol	FAIL	X01
+specs/play/unfinished-game-return.feature	140	141	libs/games-harness-ts/tests/steps/game-sessions.steps.ts:78	2	actor	Bob	Carol	Alice and Carol have a game session under way watched by Carol	FAIL	X01
 specs/hearts/hearts-away.feature	11	14	libs/hearts-harness-ts/tests/steps/hearts-away.steps.ts:60	1	actor	Bob	Carol	Carol's stand-in passes for West	FAIL	X01
 specs/hearts/hearts-away.feature	18	21	libs/hearts-harness-ts/tests/steps/hearts-away.steps.ts:36	2	actor	Bob	Carol	a stand-in is playing West for Carol	FAIL	X01
 specs/hearts/hearts-away.feature	18	22	libs/hearts-harness-ts/tests/steps/hearts-away.steps.ts:67	1	actor	Bob	Carol	Carol's stand-in plays for West	FAIL	X01
@@ -748,12 +748,12 @@ specs/quoridor/quoridor-walls.feature	64	65	libs/quoridor-harness-ts/tests/steps
 specs/quoridor/quoridor-walls.feature	70	71	libs/quoridor-harness-ts/tests/steps/quoridor-walls.steps.ts:23	1	actor	Alice	Carol	Carol has a hill mode Quoridor position where a vertical wall at e4 would close East's last path to the hill	FAIL	X01
 specs/quoridor/quoridor-walls.feature	78	79	libs/quoridor-harness-ts/tests/steps/quoridor-walls.steps.ts:27	1	actor	Alice	Carol	Carol has a Classic Quoridor game with one remaining wall	FAIL	X01
 specs/quoridor/quoridor-walls.feature	83	84	libs/quoridor-harness-ts/tests/steps/quoridor-walls.steps.ts:30	1	actor	Alice	Carol	Carol has a Classic Quoridor game with no remaining walls	FAIL	X01
-specs/runtime/app-updates.feature	9	10	libs/runtime-harness-ts/tests/steps/app-lifecycle.steps.ts:63	2	actor	Alice	Carol	Alice's app became outdated while Carol was offline	FAIL	X01
-specs/runtime/privacy-retention.feature	13	16	libs/runtime-harness-ts/tests/steps/privacy-retention.steps.ts:38	1	actor	Alice	Carol	Carol's deleted account cannot become usable again	FAIL	X01
-specs/runtime/privacy-retention.feature	13	17	libs/runtime-harness-ts/tests/steps/privacy-retention.steps.ts:44	1	actor	Alice	Carol	Carol's ordinary personal data cannot return to use	FAIL	X01
-specs/runtime/privacy-retention.feature	32	33	libs/runtime-harness-ts/tests/steps/privacy-retention.steps.ts:75	1	actor	Alice	Carol	Carol has no trail	FAIL	X01
-specs/runtime/privacy-retention.feature	40	43	libs/runtime-harness-ts/tests/steps/privacy-retention.steps.ts:89	1	actor	Alice	Carol	Carol cannot read that trail because people never see a trail	FAIL	X01
-specs/runtime/privacy-retention.feature	45	48	libs/runtime-harness-ts/tests/steps/privacy-retention.steps.ts:89	1	actor	Alice	Carol	Carol cannot read that trail because people never see a trail	FAIL	X01
+specs/app-shell/app-updates.feature	9	10	libs/runtime-harness-ts/tests/steps/app-lifecycle.steps.ts:63	2	actor	Alice	Carol	Alice's app became outdated while Carol was offline	FAIL	X01
+specs/app-shell/privacy-retention.feature	13	16	libs/runtime-harness-ts/tests/steps/privacy-retention.steps.ts:38	1	actor	Alice	Carol	Carol's deleted account cannot become usable again	FAIL	X01
+specs/app-shell/privacy-retention.feature	13	17	libs/runtime-harness-ts/tests/steps/privacy-retention.steps.ts:44	1	actor	Alice	Carol	Carol's ordinary personal data cannot return to use	FAIL	X01
+specs/app-shell/privacy-retention.feature	32	33	libs/runtime-harness-ts/tests/steps/privacy-retention.steps.ts:75	1	actor	Alice	Carol	Carol has no trail	FAIL	X01
+specs/app-shell/privacy-retention.feature	40	43	libs/runtime-harness-ts/tests/steps/privacy-retention.steps.ts:89	1	actor	Alice	Carol	Carol cannot read that trail because people never see a trail	FAIL	X01
+specs/app-shell/privacy-retention.feature	45	48	libs/runtime-harness-ts/tests/steps/privacy-retention.steps.ts:89	1	actor	Alice	Carol	Carol cannot read that trail because people never see a trail	FAIL	X01
 specs/sokoban/check-boards.feature	62	67	libs/sokoban-harness-ts/tests/steps/proof.steps.ts:127	1	string	"Corner"	"Meadow"	Alice can play the private draft "Meadow"	FAIL	X01
 specs/sokoban/check-boards.feature	69	75	libs/sokoban-harness-ts/tests/steps/proof.steps.ts:130	1	string	"Corner"	"Meadow"	Alice cannot play the private draft "Meadow"	FAIL	X01
 specs/sokoban/publish-sokoban-puzzles.feature	33	35	libs/sokoban-harness-ts/tests/steps/proof.steps.ts:127	1	string	"First Steps"	"Meadow"	Alice can play the private draft "Meadow"	FAIL	X01

@@ -23,71 +23,71 @@ specs/friends/friend-request-roles.dmn	f959a9a9e7a65b8ce09ded9fd214a506b4a82b692
 specs/friends/friend-request-roles.dmn	f959a9a9e7a65b8ce09ded9fd214a506b4a82b692fde44a83ed6e8d4127a37ca	specification	consistent:friend-request-roles		0	0	PASS	
 specs/friends/friend-request-roles.dmn	f959a9a9e7a65b8ce09ded9fd214a506b4a82b692fde44a83ed6e8d4127a37ca	implementation	agree:friend-request-roles:application decision	answer, reason	18	18	PASS	
 specs/friends/friend-request-roles.dmn	f959a9a9e7a65b8ce09ded9fd214a506b4a82b692fde44a83ed6e8d4127a37ca	implementation	agree:friend-request-roles:server enforcement	answer	18	18	PASS	
-specs/games/daily-matched-game-limit.dmn	974253399fe8c0251f61b94e6b548285f6992e27b459883b3d30b39d2411934f	specification	valid		0	0	PASS	
-specs/games/daily-matched-game-limit.dmn	974253399fe8c0251f61b94e6b548285f6992e27b459883b3d30b39d2411934f	implementation	bound		0	0	PASS	
-specs/games/daily-matched-game-limit.dmn	974253399fe8c0251f61b94e6b548285f6992e27b459883b3d30b39d2411934f	specification	complete:daily-matched-game-limit		0	0	PASS	
-specs/games/daily-matched-game-limit.dmn	974253399fe8c0251f61b94e6b548285f6992e27b459883b3d30b39d2411934f	specification	consistent:daily-matched-game-limit		0	0	PASS	
-specs/games/daily-matched-game-limit.dmn	974253399fe8c0251f61b94e6b548285f6992e27b459883b3d30b39d2411934f	implementation	agree:daily-matched-game-limit:application decision	answer, reason	54	54	PASS	
-specs/games/daily-matched-game-limit.dmn	974253399fe8c0251f61b94e6b548285f6992e27b459883b3d30b39d2411934f	implementation	agree:daily-matched-game-limit:server enforcement in chess	answer, reason	54	54	PASS	
-specs/games/daily-matched-game-limit.dmn	974253399fe8c0251f61b94e6b548285f6992e27b459883b3d30b39d2411934f	implementation	agree:daily-matched-game-limit:server enforcement in Connect Four	answer, reason	54	54	PASS	
-specs/games/daily-matched-game-limit.dmn	974253399fe8c0251f61b94e6b548285f6992e27b459883b3d30b39d2411934f	implementation	agree:daily-matched-game-limit:server enforcement in Battleship	answer, reason	54	54	PASS	
-specs/games/daily-matched-game-limit.dmn	974253399fe8c0251f61b94e6b548285f6992e27b459883b3d30b39d2411934f	implementation	agree:daily-matched-game-limit:server enforcement in Classic Quoridor	answer, reason	54	54	PASS	
-specs/games/daily-matched-game-limit.dmn	974253399fe8c0251f61b94e6b548285f6992e27b459883b3d30b39d2411934f	implementation	agree:daily-matched-game-limit:server enforcement in Word Tiles	answer, reason	54	54	PASS	
-specs/games/daily-matched-game-limit.dmn	974253399fe8c0251f61b94e6b548285f6992e27b459883b3d30b39d2411934f	implementation	agree:daily-matched-game-limit:server enforcement in Pong	answer, reason	54	54	PASS	
-specs/games/daily-matched-game-limit.dmn	974253399fe8c0251f61b94e6b548285f6992e27b459883b3d30b39d2411934f	implementation	agree:daily-matched-game-limit:server enforcement in Light Cycles Duel	answer, reason	54	54	PASS	
-specs/games/daily-matched-game-limit.dmn	974253399fe8c0251f61b94e6b548285f6992e27b459883b3d30b39d2411934f	implementation	agree:daily-matched-game-limit:server enforcement in secret pick	answer, reason	54	54	PASS	
-specs/games/daily-puzzle-limit.dmn	3967ebae3f47756f4147d58c4b7d586f21379fa5bbab6875efc6e1086937de9c	specification	valid		0	0	PASS	
-specs/games/daily-puzzle-limit.dmn	3967ebae3f47756f4147d58c4b7d586f21379fa5bbab6875efc6e1086937de9c	implementation	bound		0	0	PASS	
-specs/games/daily-puzzle-limit.dmn	3967ebae3f47756f4147d58c4b7d586f21379fa5bbab6875efc6e1086937de9c	specification	complete:daily-puzzle-limit		0	0	PASS	
-specs/games/daily-puzzle-limit.dmn	3967ebae3f47756f4147d58c4b7d586f21379fa5bbab6875efc6e1086937de9c	specification	consistent:daily-puzzle-limit		0	0	PASS	
-specs/games/daily-puzzle-limit.dmn	3967ebae3f47756f4147d58c4b7d586f21379fa5bbab6875efc6e1086937de9c	implementation	agree:daily-puzzle-limit:application decision	answer, reason	54	54	PASS	
-specs/games/daily-puzzle-limit.dmn	3967ebae3f47756f4147d58c4b7d586f21379fa5bbab6875efc6e1086937de9c	implementation	agree:daily-puzzle-limit:client gating	answer, reason	54	54	PASS	
-specs/games/daily-puzzle-limit.dmn	3967ebae3f47756f4147d58c4b7d586f21379fa5bbab6875efc6e1086937de9c	implementation	agree:daily-puzzle-limit:server enforcement	answer, reason	54	54	PASS	
-specs/games/daily-puzzle-limit.dmn	3967ebae3f47756f4147d58c4b7d586f21379fa5bbab6875efc6e1086937de9c	implementation	agree:daily-puzzle-limit:server enforcement of the rated result in chess	answer, reason	54	54	PASS	
-specs/games/daily-puzzle-limit.dmn	3967ebae3f47756f4147d58c4b7d586f21379fa5bbab6875efc6e1086937de9c	implementation	agree:daily-puzzle-limit:server enforcement of the rated result in counting race	answer, reason	54	54	PASS	
-specs/games/daily-puzzle-limit.dmn	3967ebae3f47756f4147d58c4b7d586f21379fa5bbab6875efc6e1086937de9c	implementation	agree:daily-puzzle-limit:server enforcement of the rated result in solo count	answer, reason	54	54	PASS	
-specs/games/game-session-access.dmn	e5df88a2ee5f802dd113bbdd02b09b202fd0de1ef0fe16a19d71ca2ea3694456	specification	valid		0	0	PASS	
-specs/games/game-session-access.dmn	e5df88a2ee5f802dd113bbdd02b09b202fd0de1ef0fe16a19d71ca2ea3694456	implementation	bound		0	0	PASS	
-specs/games/game-session-access.dmn	e5df88a2ee5f802dd113bbdd02b09b202fd0de1ef0fe16a19d71ca2ea3694456	specification	complete:game-session-access		0	0	PASS	
-specs/games/game-session-access.dmn	e5df88a2ee5f802dd113bbdd02b09b202fd0de1ef0fe16a19d71ca2ea3694456	specification	consistent:game-session-access		0	0	PASS	
-specs/games/game-session-access.dmn	e5df88a2ee5f802dd113bbdd02b09b202fd0de1ef0fe16a19d71ca2ea3694456	implementation	agree:game-session-access:application decision	answer	90	90	PASS	
-specs/games/game-session-access.dmn	e5df88a2ee5f802dd113bbdd02b09b202fd0de1ef0fe16a19d71ca2ea3694456	implementation	agree:game-session-access:client gating	answer	90	90	PASS	
-specs/games/game-session-access.dmn	e5df88a2ee5f802dd113bbdd02b09b202fd0de1ef0fe16a19d71ca2ea3694456	implementation	agree:game-session-access:server enforcement	answer	90	90	PASS	
-specs/games/matched-game-watch-access.dmn	7872e06d2413508b47ee50b0d1d551ebb4cebe0e355afd40f2add5bbbaf3d9fb	specification	valid		0	0	PASS	
-specs/games/matched-game-watch-access.dmn	7872e06d2413508b47ee50b0d1d551ebb4cebe0e355afd40f2add5bbbaf3d9fb	implementation	bound		0	0	PASS	
-specs/games/matched-game-watch-access.dmn	7872e06d2413508b47ee50b0d1d551ebb4cebe0e355afd40f2add5bbbaf3d9fb	specification	complete:matched-game-watch-access		0	0	PASS	
-specs/games/matched-game-watch-access.dmn	7872e06d2413508b47ee50b0d1d551ebb4cebe0e355afd40f2add5bbbaf3d9fb	specification	consistent:matched-game-watch-access		0	0	PASS	
-specs/games/matched-game-watch-access.dmn	7872e06d2413508b47ee50b0d1d551ebb4cebe0e355afd40f2add5bbbaf3d9fb	implementation	agree:matched-game-watch-access:application decision	answer	9	9	PASS	
-specs/games/matched-game-watch-access.dmn	7872e06d2413508b47ee50b0d1d551ebb4cebe0e355afd40f2add5bbbaf3d9fb	implementation	agree:matched-game-watch-access:client gating	answer	9	9	PASS	
-specs/games/matched-game-watch-access.dmn	7872e06d2413508b47ee50b0d1d551ebb4cebe0e355afd40f2add5bbbaf3d9fb	implementation	agree:matched-game-watch-access:server enforcement in chess	answer	9	9	PASS	
-specs/games/matched-game-watch-access.dmn	7872e06d2413508b47ee50b0d1d551ebb4cebe0e355afd40f2add5bbbaf3d9fb	implementation	agree:matched-game-watch-access:server enforcement in Connect Four	answer	9	9	PASS	
-specs/games/matched-game-watch-access.dmn	7872e06d2413508b47ee50b0d1d551ebb4cebe0e355afd40f2add5bbbaf3d9fb	implementation	agree:matched-game-watch-access:server enforcement in Battleship	answer	9	9	PASS	
-specs/games/matched-game-watch-access.dmn	7872e06d2413508b47ee50b0d1d551ebb4cebe0e355afd40f2add5bbbaf3d9fb	implementation	agree:matched-game-watch-access:server enforcement in Classic Quoridor	answer	9	9	PASS	
-specs/games/matched-game-watch-access.dmn	7872e06d2413508b47ee50b0d1d551ebb4cebe0e355afd40f2add5bbbaf3d9fb	implementation	agree:matched-game-watch-access:server enforcement in Word Tiles	answer	9	9	PASS	
-specs/games/matched-game-watch-access.dmn	7872e06d2413508b47ee50b0d1d551ebb4cebe0e355afd40f2add5bbbaf3d9fb	implementation	agree:matched-game-watch-access:server enforcement in Pong	answer	9	9	PASS	
-specs/games/matched-game-watch-access.dmn	7872e06d2413508b47ee50b0d1d551ebb4cebe0e355afd40f2add5bbbaf3d9fb	implementation	agree:matched-game-watch-access:server enforcement in Light Cycles Duel	answer	9	9	PASS	
-specs/games/matched-game-watch-access.dmn	7872e06d2413508b47ee50b0d1d551ebb4cebe0e355afd40f2add5bbbaf3d9fb	implementation	agree:matched-game-watch-access:server enforcement in secret pick	answer	9	9	PASS	
-specs/games/puzzle-management-access.dmn	2d62a26a1412452ee5afcf65836501dbef25dc48adbf8dc8e301a1da584e7f42	specification	valid		0	0	PASS	
-specs/games/puzzle-management-access.dmn	2d62a26a1412452ee5afcf65836501dbef25dc48adbf8dc8e301a1da584e7f42	implementation	bound		0	0	PASS	
-specs/games/puzzle-management-access.dmn	2d62a26a1412452ee5afcf65836501dbef25dc48adbf8dc8e301a1da584e7f42	specification	complete:puzzle-management-access		0	0	PASS	
-specs/games/puzzle-management-access.dmn	2d62a26a1412452ee5afcf65836501dbef25dc48adbf8dc8e301a1da584e7f42	specification	consistent:puzzle-management-access		0	0	PASS	
-specs/games/puzzle-management-access.dmn	2d62a26a1412452ee5afcf65836501dbef25dc48adbf8dc8e301a1da584e7f42	implementation	agree:puzzle-management-access:application decision	answer, reason	4	4	PASS	
-specs/games/puzzle-management-access.dmn	2d62a26a1412452ee5afcf65836501dbef25dc48adbf8dc8e301a1da584e7f42	implementation	agree:puzzle-management-access:client gating	answer, reason	4	4	PASS	
-specs/games/puzzle-management-access.dmn	2d62a26a1412452ee5afcf65836501dbef25dc48adbf8dc8e301a1da584e7f42	implementation	agree:puzzle-management-access:server enforcement	answer, reason	4	4	PASS	
-specs/games/unfinished-game-limit.dmn	56ff5cded840ac571e0133536662a5129905031ab39d7deb3531f6de78cef377	specification	valid		0	0	PASS	
-specs/games/unfinished-game-limit.dmn	56ff5cded840ac571e0133536662a5129905031ab39d7deb3531f6de78cef377	implementation	bound		0	0	PASS	
-specs/games/unfinished-game-limit.dmn	56ff5cded840ac571e0133536662a5129905031ab39d7deb3531f6de78cef377	specification	complete:unfinished-game-limit		0	0	PASS	
-specs/games/unfinished-game-limit.dmn	56ff5cded840ac571e0133536662a5129905031ab39d7deb3531f6de78cef377	specification	consistent:unfinished-game-limit		0	0	PASS	
-specs/games/unfinished-game-limit.dmn	56ff5cded840ac571e0133536662a5129905031ab39d7deb3531f6de78cef377	implementation	agree:unfinished-game-limit:application decision	answer, reason, offer	18	18	PASS	
-specs/games/unfinished-game-limit.dmn	56ff5cded840ac571e0133536662a5129905031ab39d7deb3531f6de78cef377	implementation	agree:unfinished-game-limit:client gating	answer, reason, offer	18	18	PASS	
-specs/games/unfinished-game-limit.dmn	56ff5cded840ac571e0133536662a5129905031ab39d7deb3531f6de78cef377	implementation	agree:unfinished-game-limit:server enforcement in chess	answer, reason	18	18	PASS	
-specs/games/unfinished-game-limit.dmn	56ff5cded840ac571e0133536662a5129905031ab39d7deb3531f6de78cef377	implementation	agree:unfinished-game-limit:server enforcement in Connect Four	answer, reason	18	18	PASS	
-specs/games/unfinished-game-limit.dmn	56ff5cded840ac571e0133536662a5129905031ab39d7deb3531f6de78cef377	implementation	agree:unfinished-game-limit:server enforcement in Battleship	answer, reason	18	18	PASS	
-specs/games/unfinished-game-limit.dmn	56ff5cded840ac571e0133536662a5129905031ab39d7deb3531f6de78cef377	implementation	agree:unfinished-game-limit:server enforcement in Classic Quoridor	answer, reason	18	18	PASS	
-specs/games/unfinished-game-limit.dmn	56ff5cded840ac571e0133536662a5129905031ab39d7deb3531f6de78cef377	implementation	agree:unfinished-game-limit:server enforcement in Word Tiles	answer, reason	18	18	PASS	
-specs/games/unfinished-game-limit.dmn	56ff5cded840ac571e0133536662a5129905031ab39d7deb3531f6de78cef377	implementation	agree:unfinished-game-limit:server enforcement in Pong	answer, reason	18	18	PASS	
-specs/games/unfinished-game-limit.dmn	56ff5cded840ac571e0133536662a5129905031ab39d7deb3531f6de78cef377	implementation	agree:unfinished-game-limit:server enforcement in Light Cycles Duel	answer, reason	18	18	PASS	
-specs/games/unfinished-game-limit.dmn	56ff5cded840ac571e0133536662a5129905031ab39d7deb3531f6de78cef377	implementation	agree:unfinished-game-limit:server enforcement in secret pick	answer, reason	18	18	PASS	
+specs/play/daily-matched-game-limit.dmn	974253399fe8c0251f61b94e6b548285f6992e27b459883b3d30b39d2411934f	specification	valid		0	0	PASS	
+specs/play/daily-matched-game-limit.dmn	974253399fe8c0251f61b94e6b548285f6992e27b459883b3d30b39d2411934f	implementation	bound		0	0	PASS	
+specs/play/daily-matched-game-limit.dmn	974253399fe8c0251f61b94e6b548285f6992e27b459883b3d30b39d2411934f	specification	complete:daily-matched-game-limit		0	0	PASS	
+specs/play/daily-matched-game-limit.dmn	974253399fe8c0251f61b94e6b548285f6992e27b459883b3d30b39d2411934f	specification	consistent:daily-matched-game-limit		0	0	PASS	
+specs/play/daily-matched-game-limit.dmn	974253399fe8c0251f61b94e6b548285f6992e27b459883b3d30b39d2411934f	implementation	agree:daily-matched-game-limit:application decision	answer, reason	54	54	PASS	
+specs/play/daily-matched-game-limit.dmn	974253399fe8c0251f61b94e6b548285f6992e27b459883b3d30b39d2411934f	implementation	agree:daily-matched-game-limit:server enforcement in chess	answer, reason	54	54	PASS	
+specs/play/daily-matched-game-limit.dmn	974253399fe8c0251f61b94e6b548285f6992e27b459883b3d30b39d2411934f	implementation	agree:daily-matched-game-limit:server enforcement in Connect Four	answer, reason	54	54	PASS	
+specs/play/daily-matched-game-limit.dmn	974253399fe8c0251f61b94e6b548285f6992e27b459883b3d30b39d2411934f	implementation	agree:daily-matched-game-limit:server enforcement in Battleship	answer, reason	54	54	PASS	
+specs/play/daily-matched-game-limit.dmn	974253399fe8c0251f61b94e6b548285f6992e27b459883b3d30b39d2411934f	implementation	agree:daily-matched-game-limit:server enforcement in Classic Quoridor	answer, reason	54	54	PASS	
+specs/play/daily-matched-game-limit.dmn	974253399fe8c0251f61b94e6b548285f6992e27b459883b3d30b39d2411934f	implementation	agree:daily-matched-game-limit:server enforcement in Word Tiles	answer, reason	54	54	PASS	
+specs/play/daily-matched-game-limit.dmn	974253399fe8c0251f61b94e6b548285f6992e27b459883b3d30b39d2411934f	implementation	agree:daily-matched-game-limit:server enforcement in Pong	answer, reason	54	54	PASS	
+specs/play/daily-matched-game-limit.dmn	974253399fe8c0251f61b94e6b548285f6992e27b459883b3d30b39d2411934f	implementation	agree:daily-matched-game-limit:server enforcement in Light Cycles Duel	answer, reason	54	54	PASS	
+specs/play/daily-matched-game-limit.dmn	974253399fe8c0251f61b94e6b548285f6992e27b459883b3d30b39d2411934f	implementation	agree:daily-matched-game-limit:server enforcement in secret pick	answer, reason	54	54	PASS	
+specs/play/daily-puzzle-limit.dmn	3967ebae3f47756f4147d58c4b7d586f21379fa5bbab6875efc6e1086937de9c	specification	valid		0	0	PASS	
+specs/play/daily-puzzle-limit.dmn	3967ebae3f47756f4147d58c4b7d586f21379fa5bbab6875efc6e1086937de9c	implementation	bound		0	0	PASS	
+specs/play/daily-puzzle-limit.dmn	3967ebae3f47756f4147d58c4b7d586f21379fa5bbab6875efc6e1086937de9c	specification	complete:daily-puzzle-limit		0	0	PASS	
+specs/play/daily-puzzle-limit.dmn	3967ebae3f47756f4147d58c4b7d586f21379fa5bbab6875efc6e1086937de9c	specification	consistent:daily-puzzle-limit		0	0	PASS	
+specs/play/daily-puzzle-limit.dmn	3967ebae3f47756f4147d58c4b7d586f21379fa5bbab6875efc6e1086937de9c	implementation	agree:daily-puzzle-limit:application decision	answer, reason	54	54	PASS	
+specs/play/daily-puzzle-limit.dmn	3967ebae3f47756f4147d58c4b7d586f21379fa5bbab6875efc6e1086937de9c	implementation	agree:daily-puzzle-limit:client gating	answer, reason	54	54	PASS	
+specs/play/daily-puzzle-limit.dmn	3967ebae3f47756f4147d58c4b7d586f21379fa5bbab6875efc6e1086937de9c	implementation	agree:daily-puzzle-limit:server enforcement	answer, reason	54	54	PASS	
+specs/play/daily-puzzle-limit.dmn	3967ebae3f47756f4147d58c4b7d586f21379fa5bbab6875efc6e1086937de9c	implementation	agree:daily-puzzle-limit:server enforcement of the rated result in chess	answer, reason	54	54	PASS	
+specs/play/daily-puzzle-limit.dmn	3967ebae3f47756f4147d58c4b7d586f21379fa5bbab6875efc6e1086937de9c	implementation	agree:daily-puzzle-limit:server enforcement of the rated result in counting race	answer, reason	54	54	PASS	
+specs/play/daily-puzzle-limit.dmn	3967ebae3f47756f4147d58c4b7d586f21379fa5bbab6875efc6e1086937de9c	implementation	agree:daily-puzzle-limit:server enforcement of the rated result in solo count	answer, reason	54	54	PASS	
+specs/play/game-session-access.dmn	e5df88a2ee5f802dd113bbdd02b09b202fd0de1ef0fe16a19d71ca2ea3694456	specification	valid		0	0	PASS	
+specs/play/game-session-access.dmn	e5df88a2ee5f802dd113bbdd02b09b202fd0de1ef0fe16a19d71ca2ea3694456	implementation	bound		0	0	PASS	
+specs/play/game-session-access.dmn	e5df88a2ee5f802dd113bbdd02b09b202fd0de1ef0fe16a19d71ca2ea3694456	specification	complete:game-session-access		0	0	PASS	
+specs/play/game-session-access.dmn	e5df88a2ee5f802dd113bbdd02b09b202fd0de1ef0fe16a19d71ca2ea3694456	specification	consistent:game-session-access		0	0	PASS	
+specs/play/game-session-access.dmn	e5df88a2ee5f802dd113bbdd02b09b202fd0de1ef0fe16a19d71ca2ea3694456	implementation	agree:game-session-access:application decision	answer	90	90	PASS	
+specs/play/game-session-access.dmn	e5df88a2ee5f802dd113bbdd02b09b202fd0de1ef0fe16a19d71ca2ea3694456	implementation	agree:game-session-access:client gating	answer	90	90	PASS	
+specs/play/game-session-access.dmn	e5df88a2ee5f802dd113bbdd02b09b202fd0de1ef0fe16a19d71ca2ea3694456	implementation	agree:game-session-access:server enforcement	answer	90	90	PASS	
+specs/play/matched-game-watch-access.dmn	7872e06d2413508b47ee50b0d1d551ebb4cebe0e355afd40f2add5bbbaf3d9fb	specification	valid		0	0	PASS	
+specs/play/matched-game-watch-access.dmn	7872e06d2413508b47ee50b0d1d551ebb4cebe0e355afd40f2add5bbbaf3d9fb	implementation	bound		0	0	PASS	
+specs/play/matched-game-watch-access.dmn	7872e06d2413508b47ee50b0d1d551ebb4cebe0e355afd40f2add5bbbaf3d9fb	specification	complete:matched-game-watch-access		0	0	PASS	
+specs/play/matched-game-watch-access.dmn	7872e06d2413508b47ee50b0d1d551ebb4cebe0e355afd40f2add5bbbaf3d9fb	specification	consistent:matched-game-watch-access		0	0	PASS	
+specs/play/matched-game-watch-access.dmn	7872e06d2413508b47ee50b0d1d551ebb4cebe0e355afd40f2add5bbbaf3d9fb	implementation	agree:matched-game-watch-access:application decision	answer	9	9	PASS	
+specs/play/matched-game-watch-access.dmn	7872e06d2413508b47ee50b0d1d551ebb4cebe0e355afd40f2add5bbbaf3d9fb	implementation	agree:matched-game-watch-access:client gating	answer	9	9	PASS	
+specs/play/matched-game-watch-access.dmn	7872e06d2413508b47ee50b0d1d551ebb4cebe0e355afd40f2add5bbbaf3d9fb	implementation	agree:matched-game-watch-access:server enforcement in chess	answer	9	9	PASS	
+specs/play/matched-game-watch-access.dmn	7872e06d2413508b47ee50b0d1d551ebb4cebe0e355afd40f2add5bbbaf3d9fb	implementation	agree:matched-game-watch-access:server enforcement in Connect Four	answer	9	9	PASS	
+specs/play/matched-game-watch-access.dmn	7872e06d2413508b47ee50b0d1d551ebb4cebe0e355afd40f2add5bbbaf3d9fb	implementation	agree:matched-game-watch-access:server enforcement in Battleship	answer	9	9	PASS	
+specs/play/matched-game-watch-access.dmn	7872e06d2413508b47ee50b0d1d551ebb4cebe0e355afd40f2add5bbbaf3d9fb	implementation	agree:matched-game-watch-access:server enforcement in Classic Quoridor	answer	9	9	PASS	
+specs/play/matched-game-watch-access.dmn	7872e06d2413508b47ee50b0d1d551ebb4cebe0e355afd40f2add5bbbaf3d9fb	implementation	agree:matched-game-watch-access:server enforcement in Word Tiles	answer	9	9	PASS	
+specs/play/matched-game-watch-access.dmn	7872e06d2413508b47ee50b0d1d551ebb4cebe0e355afd40f2add5bbbaf3d9fb	implementation	agree:matched-game-watch-access:server enforcement in Pong	answer	9	9	PASS	
+specs/play/matched-game-watch-access.dmn	7872e06d2413508b47ee50b0d1d551ebb4cebe0e355afd40f2add5bbbaf3d9fb	implementation	agree:matched-game-watch-access:server enforcement in Light Cycles Duel	answer	9	9	PASS	
+specs/play/matched-game-watch-access.dmn	7872e06d2413508b47ee50b0d1d551ebb4cebe0e355afd40f2add5bbbaf3d9fb	implementation	agree:matched-game-watch-access:server enforcement in secret pick	answer	9	9	PASS	
+specs/play/puzzle-management-access.dmn	2d62a26a1412452ee5afcf65836501dbef25dc48adbf8dc8e301a1da584e7f42	specification	valid		0	0	PASS	
+specs/play/puzzle-management-access.dmn	2d62a26a1412452ee5afcf65836501dbef25dc48adbf8dc8e301a1da584e7f42	implementation	bound		0	0	PASS	
+specs/play/puzzle-management-access.dmn	2d62a26a1412452ee5afcf65836501dbef25dc48adbf8dc8e301a1da584e7f42	specification	complete:puzzle-management-access		0	0	PASS	
+specs/play/puzzle-management-access.dmn	2d62a26a1412452ee5afcf65836501dbef25dc48adbf8dc8e301a1da584e7f42	specification	consistent:puzzle-management-access		0	0	PASS	
+specs/play/puzzle-management-access.dmn	2d62a26a1412452ee5afcf65836501dbef25dc48adbf8dc8e301a1da584e7f42	implementation	agree:puzzle-management-access:application decision	answer, reason	4	4	PASS	
+specs/play/puzzle-management-access.dmn	2d62a26a1412452ee5afcf65836501dbef25dc48adbf8dc8e301a1da584e7f42	implementation	agree:puzzle-management-access:client gating	answer, reason	4	4	PASS	
+specs/play/puzzle-management-access.dmn	2d62a26a1412452ee5afcf65836501dbef25dc48adbf8dc8e301a1da584e7f42	implementation	agree:puzzle-management-access:server enforcement	answer, reason	4	4	PASS	
+specs/play/unfinished-game-limit.dmn	56ff5cded840ac571e0133536662a5129905031ab39d7deb3531f6de78cef377	specification	valid		0	0	PASS	
+specs/play/unfinished-game-limit.dmn	56ff5cded840ac571e0133536662a5129905031ab39d7deb3531f6de78cef377	implementation	bound		0	0	PASS	
+specs/play/unfinished-game-limit.dmn	56ff5cded840ac571e0133536662a5129905031ab39d7deb3531f6de78cef377	specification	complete:unfinished-game-limit		0	0	PASS	
+specs/play/unfinished-game-limit.dmn	56ff5cded840ac571e0133536662a5129905031ab39d7deb3531f6de78cef377	specification	consistent:unfinished-game-limit		0	0	PASS	
+specs/play/unfinished-game-limit.dmn	56ff5cded840ac571e0133536662a5129905031ab39d7deb3531f6de78cef377	implementation	agree:unfinished-game-limit:application decision	answer, reason, offer	18	18	PASS	
+specs/play/unfinished-game-limit.dmn	56ff5cded840ac571e0133536662a5129905031ab39d7deb3531f6de78cef377	implementation	agree:unfinished-game-limit:client gating	answer, reason, offer	18	18	PASS	
+specs/play/unfinished-game-limit.dmn	56ff5cded840ac571e0133536662a5129905031ab39d7deb3531f6de78cef377	implementation	agree:unfinished-game-limit:server enforcement in chess	answer, reason	18	18	PASS	
+specs/play/unfinished-game-limit.dmn	56ff5cded840ac571e0133536662a5129905031ab39d7deb3531f6de78cef377	implementation	agree:unfinished-game-limit:server enforcement in Connect Four	answer, reason	18	18	PASS	
+specs/play/unfinished-game-limit.dmn	56ff5cded840ac571e0133536662a5129905031ab39d7deb3531f6de78cef377	implementation	agree:unfinished-game-limit:server enforcement in Battleship	answer, reason	18	18	PASS	
+specs/play/unfinished-game-limit.dmn	56ff5cded840ac571e0133536662a5129905031ab39d7deb3531f6de78cef377	implementation	agree:unfinished-game-limit:server enforcement in Classic Quoridor	answer, reason	18	18	PASS	
+specs/play/unfinished-game-limit.dmn	56ff5cded840ac571e0133536662a5129905031ab39d7deb3531f6de78cef377	implementation	agree:unfinished-game-limit:server enforcement in Word Tiles	answer, reason	18	18	PASS	
+specs/play/unfinished-game-limit.dmn	56ff5cded840ac571e0133536662a5129905031ab39d7deb3531f6de78cef377	implementation	agree:unfinished-game-limit:server enforcement in Pong	answer, reason	18	18	PASS	
+specs/play/unfinished-game-limit.dmn	56ff5cded840ac571e0133536662a5129905031ab39d7deb3531f6de78cef377	implementation	agree:unfinished-game-limit:server enforcement in Light Cycles Duel	answer, reason	18	18	PASS	
+specs/play/unfinished-game-limit.dmn	56ff5cded840ac571e0133536662a5129905031ab39d7deb3531f6de78cef377	implementation	agree:unfinished-game-limit:server enforcement in secret pick	answer, reason	18	18	PASS	
 specs/observatory/observatory-access.dmn	cd5c16382d2ed666f84770f1a3db34e61d47e0d4cbe20eb5dc836028f72b0b93	specification	valid		0	0	PASS	
 specs/observatory/observatory-access.dmn	cd5c16382d2ed666f84770f1a3db34e61d47e0d4cbe20eb5dc836028f72b0b93	implementation	bound		0	0	PASS	
 specs/observatory/observatory-access.dmn	cd5c16382d2ed666f84770f1a3db34e61d47e0d4cbe20eb5dc836028f72b0b93	specification	complete:observatory-access		0	0	PASS	
