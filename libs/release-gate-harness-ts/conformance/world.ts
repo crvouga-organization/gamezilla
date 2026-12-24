@@ -110,6 +110,16 @@ function unbound(pkg: SpecPackage, path: string, noun: string): boolean {
   );
 }
 
+const LIVE_KINDS: readonly SpecFileKind[] = ['behavior', 'objectives'];
+
+function liveFlags(path: string, kindName: SpecFileKind) {
+  const text = LIVE_KINDS.includes(kindName) ? read(path) : '';
+  return {
+    synthetic: kindName === 'behavior' && isSyntheticFeatureSource(text),
+    liveObjective: kindName === 'objectives' && isLiveObjectiveSource(text),
+  };
+}
+
 function specFile(input: {
   readonly context: string;
   readonly path: string;
@@ -121,11 +131,7 @@ function specFile(input: {
   const kind = kindOf(name);
   if (kind === null) return null;
   const [kindName, , noun] = kind;
-  const text =
-    kindName === 'behavior' || kindName === 'objectives' ? read(path) : '';
-  const synthetic = kindName === 'behavior' && isSyntheticFeatureSource(text);
-  const liveObjective =
-    kindName === 'objectives' && isLiveObjectiveSource(text);
+  const { synthetic, liveObjective } = liveFlags(path, kindName);
   const harness =
     synthetic || liveObjective
       ? []
@@ -134,8 +140,7 @@ function specFile(input: {
             pkg.specDomains.includes(input.context) &&
             claimsSpecFile(pkg.specFiles, name)
         );
-  const liveKinds: readonly SpecFileKind[] = ['behavior', 'objectives'];
-  const live = liveKinds.includes(kindName)
+  const live = LIVE_KINDS.includes(kindName)
     ? input.packages.filter((pkg) =>
         runsLive(pkg, {
           context: input.context,
