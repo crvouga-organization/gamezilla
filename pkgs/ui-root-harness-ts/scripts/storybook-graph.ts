@@ -150,6 +150,9 @@ function namedForward(node: ts.Node): node is ts.ExportDeclaration & {
   );
 }
 
+// The Storybook harness plays stories, whichever tier the layout files it under.
+const STORY_PLAYER = '@pkgs/ui-root-harness-ts';
+
 const TESTING_WORKSPACES = new Set([
   '@pkgs/ui-testing-root-shared-ts',
   '@pkgs/ui-testing-solid-dom-client-ts',
@@ -163,9 +166,10 @@ export function testingEntrypoint(
   const owner = storyWorkspaceOf(path);
   return (
     owner !== undefined &&
-    workspaceTier(owner) === 'platform' &&
-    (workspaceCategory(owner) === 'harness' ||
-      TESTING_WORKSPACES.has(owner.name)) &&
+    (owner.name === STORY_PLAYER ||
+      (workspaceTier(owner) === 'platform' &&
+        (workspaceCategory(owner) === 'harness' ||
+          TESTING_WORKSPACES.has(owner.name)))) &&
     name.includes('/testing/') &&
     targets.get(name)?.includes('/tests/') === true
   );
