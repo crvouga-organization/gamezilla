@@ -96,10 +96,8 @@ describe('environment files: physical names', () => {
   });
 
   test('every production resource name ends in the environment suffix', () => {
-    const pinned = new Set(['traces_management_policy']);
     for (const env of Object.values(ENV_FILES).filter(isProductionEnv)) {
       for (const [kind, name] of Object.entries(envResourceNames(env))) {
-        if (pinned.has(kind)) continue;
         expect({ kind, name }).toEqual({
           kind,
           name: name.endsWith(`-${env.suffix}`) ? name : `…-${env.suffix}`,

@@ -62,18 +62,9 @@ function read(file: string): { source: string; workflow: Workflow } {
   return { source, workflow: workflowOf(source) };
 }
 
-function taskInputs(turbo: unknown, task: string): readonly string[] {
-  const tasks: unknown = Reflect.get(Object(turbo), 'tasks');
-  const entry: unknown = Reflect.get(Object(tasks), task);
-  const inputs: unknown = Reflect.get(Object(entry), 'inputs');
-  return Array.isArray(inputs)
-    ? inputs.filter((input): input is string => typeof input === 'string')
-    : [];
-}
-
 const TOFU_TASK = /#(apply|plan|drift|unlock):|scripts\/tofu\.ts/;
 
-test('OpenTofu applies when the stacks, the plan policy or the sources of the generated alert rules change, or on dispatch', () => {
+test('OpenTofu applies when the stacks, the plan policy, the retired provider step or the product identity change, or on dispatch', () => {
   const { workflow } = read('infra.yml');
   expect(workflow.on.push?.paths).toEqual([
     'libs/infra-shared-ts/tofu/**',
@@ -81,41 +72,10 @@ test('OpenTofu applies when the stacks, the plan policy or the sources of the ge
     'libs/infra-shared-ts/src/retired-provider-state.ts',
     'libs/infra-server-ts/scripts/retired-provider-state.ts',
     'libs/infra-server-ts/scripts/tofu.ts',
-    'libs/observability-server-ts/src/**',
-    'libs/observability-server-ts/scripts/**',
-    'libs/observability-server-ts/package.json',
     'libs/product-identity/product-identity.json',
-    'pkgs/openslo-shared-ts/src/**',
-    'specs/**/*.openslo.yaml',
     '.github/workflows/infra.yml',
   ]);
   expect(workflow.on.workflow_dispatch).toBeDefined();
-});
-
-// regression: infra-not-applied-after-alert-source-change
-test('OpenTofu applies when any input of the generated alert rules changes', () => {
-  const { workflow } = read('infra.yml');
-  const turbo: unknown = JSON.parse(
-    readFileSync(
-      join(import.meta.dirname, '../../observability-server-ts/turbo.json'),
-      'utf8'
-    )
-  );
-  const generatorInputs = taskInputs(turbo, 'generate:slo').map((input) =>
-    input.startsWith('$TURBO_ROOT$/')
-      ? input.slice('$TURBO_ROOT$/'.length)
-      : `libs/observability-server-ts/${input}`
-  );
-  expect(generatorInputs.length).toBeGreaterThan(0);
-  const paths = workflow.on.push?.paths ?? [];
-  for (const input of generatorInputs) {
-    const covered = paths.some(
-      (path) =>
-        path === input ||
-        (path.endsWith('/**') && input.startsWith(path.slice(0, -2)))
-    );
-    expect(covered, input).toBe(true);
-  }
 });
 
 test('production applies its foundation, then its edge', () => {

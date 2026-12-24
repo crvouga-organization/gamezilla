@@ -29,14 +29,6 @@ export const PROVIDER_RULES = {
     lowercase: true,
     globallyUnique: true,
   },
-  'grafana-uid': {
-    minLength: 1,
-    maxLength: 40,
-    allowed: /^[A-Za-z0-9_-]+$/,
-    edge: /^[A-Za-z0-9]$/,
-    lowercase: false,
-    globallyUnique: false,
-  },
 } as const satisfies Record<string, ProviderRule>;
 
 export type ResourceKind = keyof typeof PROVIDER_RULES;

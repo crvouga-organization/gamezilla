@@ -14,12 +14,7 @@ on:
       - 'libs/infra-shared-ts/src/retired-provider-state.ts'
       - 'libs/infra-server-ts/scripts/retired-provider-state.ts'
       - 'libs/infra-server-ts/scripts/tofu.ts'
-      - 'libs/observability-server-ts/src/**'
-      - 'libs/observability-server-ts/scripts/**'
-      - 'libs/observability-server-ts/package.json'
       - 'libs/product-identity/product-identity.json'
-      - 'pkgs/openslo-shared-ts/src/**'
-      - 'specs/**/*.openslo.yaml'
       - '.github/workflows/infra.yml'
   schedule:
     - cron: '47 9 * * *'
