@@ -1,4 +1,3 @@
-import { readLastInsertRowid } from '@pkgs/sql-client-postgres-shared-ts/impl-pg-shared';
 import {
   attachPipelinedCommit,
   hasPipelinedCommit,
@@ -342,6 +341,20 @@ function createQueuedWriteQuery<T extends Record<string, unknown>>(
       inner.query(query).then(resolve, reject);
     },
   };
+}
+
+function readLastInsertRowid(rows: readonly Record<string, unknown>[]): number {
+  const id = rows[0]?.['id'];
+  if (typeof id === 'string' && !/^-?\d+$/.test(id)) return 0;
+  if (
+    typeof id === 'number' ||
+    typeof id === 'string' ||
+    typeof id === 'bigint'
+  ) {
+    const n = Number(id);
+    return Number.isSafeInteger(n) ? n : 0;
+  }
+  return 0;
 }
 
 function createQueuedWriteRun(
