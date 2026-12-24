@@ -1,0 +1,59 @@
+{
+  "schema": "regression-case",
+  "version": 1,
+  "id": "break-after-answer-in-four-seat-game",
+  "summary": "matches/groups breaks matched-command.is-always-answered: takeMultiplayerSeatBack is never answered: {\"waits\":{\"id\":\"command-10\",\"request\":…",
+  "invariant": "matched-command.is-always-answered",
+  "issue": 3744,
+  "failedAt": "16167359349b5c64882b82bd978baacf8919efd4",
+  "minimumSteps": 4,
+  "supersededBy": null,
+  "replay": {
+    "schema": "scenario-replay",
+    "version": 1,
+    "fingerprint": "81e49b5fb4234021",
+    "scenario": {
+      "target": "matches/groups",
+      "fidelity": "in-process",
+      "seed": 2147483633,
+      "input": {
+        "begins": "under way",
+        "choices": ["quoridor-four/3d"],
+        "opening": {
+          "from": null,
+          "line": 0,
+          "played": 0
+        }
+      },
+      "network": null,
+      "steps": [
+        {
+          "action": "nextRoomCallIsLate",
+          "args": [1]
+        },
+        {
+          "action": "connectionBreaksAfterNextAnswer",
+          "args": ["dan-phone"]
+        },
+        {
+          "action": "offerMultiplayerDraw",
+          "args": ["dan-phone"]
+        },
+        {
+          "action": "takeMultiplayerSeatBack",
+          "args": ["dan-phone"]
+        }
+      ],
+      "decisions": {
+        "schedule": {
+          "rest": "first",
+          "picks": []
+        },
+        "network": {
+          "rest": "reliable",
+          "picks": []
+        }
+      }
+    }
+  }
+}
