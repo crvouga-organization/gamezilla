@@ -1833,6 +1833,10 @@
       "cache": false,
       "passThroughEnv": ["*"]
     },
+    "//#task:reorg": {
+      "cache": false,
+      "passThroughEnv": ["*"]
+    },
     "//#task:spec": {
       "cache": false,
       "passThroughEnv": ["*"]

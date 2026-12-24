@@ -148,8 +148,10 @@ export function buildImportGraph(
   return { importersOf, owner };
 }
 
-export function readImportGraph(root: string): ImportGraph {
-  const model = readWorkspaceModel(root);
+export function readImportGraph(
+  root: string,
+  model = readWorkspaceModel(root)
+): ImportGraph {
   return buildImportGraph(
     sourceFiles(root, model.byDir.keys()),
     (file) => readFileSync(join(root, file), 'utf8'),

@@ -56,6 +56,10 @@ test('Verify planning uses the pinned Chrome key and still generates spec inputs
       '[tools."http:chrome-for-testing"]\nversion = "154.0.8037.92"\n'
     );
     writeFileSync(
+      join(root, 'package.json'),
+      JSON.stringify({ workspaces: ['apps/*', 'libs/*', 'pkgs/*'] })
+    );
+    writeFileSync(
       join(root, 'apps/product-ts/scripts/browser-version.ts'),
       'console.log(JSON.stringify({ chrome: "Google Chrome 154.0.8037.40" }));'
     );

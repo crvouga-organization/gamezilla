@@ -22,6 +22,7 @@
         "@pkgs/dev-owner-server-ts#src",
         "@pkgs/device-capacitor-client-ts#src",
         "@pkgs/feedback-client-ts#src",
+        "@pkgs/fs-server-ts#src",
         "@pkgs/http-client-shared-ts#src",
         "@pkgs/object-store-node-fs-server-ts#src",
         "@pkgs/os-server-ts#src",

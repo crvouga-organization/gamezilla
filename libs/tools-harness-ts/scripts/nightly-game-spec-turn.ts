@@ -1,8 +1,6 @@
-// @io-wall-ok filesystem
-import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { requireRecord } from './checked-json';
-import { workspaceDirectories } from './workspace-globs';
+import { readWorkspaceModel } from './workspace-model';
 
 const GAME_SPEC_PACKAGE = '@libs/games-harness-ts';
 export const GAME_SPEC_NIGHTS = 4;
@@ -30,16 +28,10 @@ export function gameSpecPlanArgs(
   if (!createdAt) return args;
   const turn = nightlyGameSpecTurn(createdAt);
   const shared = new Set<string>();
-  for (const dir of workspaceDirectories(root)) {
+  for (const { name, dir, raw } of readWorkspaceModel(root).packages) {
+    if (name === GAME_SPEC_PACKAGE) continue;
     const file = join(root, dir, 'package.json');
-    const manifest = requireRecord(
-      JSON.parse(readFileSync(file, 'utf8')),
-      file
-    );
-    if (manifest['name'] === GAME_SPEC_PACKAGE) continue;
-    for (const script of Object.keys(
-      requireRecord(manifest['scripts'] ?? {}, file)
-    ))
+    for (const script of Object.keys(requireRecord(raw['scripts'] ?? {}, file)))
       shared.add(script);
   }
   return args.filter(

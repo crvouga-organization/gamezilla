@@ -4,7 +4,7 @@ import { dirname, join } from 'node:path';
 import { repositoryWorkspace } from './workspace-model';
 
 export function isWorkspaceDirectory(path: string): boolean {
-  return repositoryWorkspace().matchesDirectory(path);
+  return repositoryWorkspace().byDir.has(path);
 }
 
 function* ancestors(start: string) {

@@ -2,8 +2,14 @@
 
 import { readdirSync, statSync } from 'node:fs';
 import { join } from 'node:path';
-import { jsonRecordField, jsonString } from '@libs/tools-harness-ts/json-fields';
-import { readWorkspaceModel, type WorkspacePackage } from '@libs/tools-harness-ts/workspace-model';
+import {
+  jsonRecordField,
+  jsonString,
+} from '@libs/tools-harness-ts/json-fields';
+import {
+  readWorkspaceModel,
+  type WorkspacePackage,
+} from '@libs/tools-harness-ts/workspace-model';
 
 export type Tier = NonNullable<WorkspacePackage['tier']>;
 

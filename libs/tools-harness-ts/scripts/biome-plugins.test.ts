@@ -79,6 +79,18 @@ type PluginCase = {
 
 const PLUGIN_CASES: readonly PluginCase[] = [
   {
+    name: 'import-billing-vendor.grit',
+    filename: 'payments.ts',
+    source: [
+      "import '@pkgs/billing-stripe-server-ts/stripe-client';",
+      "const paddle = import('@platform/payments-paddle-shared/paddle-subscription');",
+      "require('@platform/payments-providers-server');",
+      "import type { SubscriptionProviders } from '@pkgs/billing-root-shared-ts/subscription';",
+      "import '@platform/payments-shared/subscription';",
+    ].join('\n'),
+    expectedLines: [1, 2, 3],
+  },
+  {
     name: 'import-pkgs-tier.grit',
     filename: 'tier.ts',
     source: [

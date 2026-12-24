@@ -7,6 +7,7 @@ import { removeTree } from '@pkgs/fs-server-ts/remove-tree';
 import { generateCommitMessage } from './git-sync-commit-message';
 import { packageBoundaryViolations } from './package-boundaries';
 import { packageNameViolations } from './package-names';
+import { impactReport } from './pr-impact-report';
 import { readWorkspace } from './src-task-edges';
 import { workspaceImportViolations } from './workspace-edges';
 import { workspaceLayoutViolations } from './workspace-layout';
@@ -180,6 +181,31 @@ test('nested discovery resolves arbitrary game package stems, references and lay
       .find((pkg) => pkg.dir === dir)
       ?.imported.has('@product/track-shared')
   ).toBe(true);
+});
+
+test('PR impact reports nested owners and consumers by declared name', async () => {
+  const { root, write } = nested();
+  const source = 'product/games/race/track-shared/src/path.ts';
+  const testFile = 'product/games/race/track-shared/tests/path.test.ts';
+  write(source, 'export const path = 1;');
+  write(testFile, "import '../src/path';");
+  write(
+    'product/games/race/display-client/src/view.ts',
+    "import '@product/track-shared/path';"
+  );
+  const report = await impactReport(
+    [source, 'apps/native-swift/main.swift'],
+    root
+  );
+  expect(report.packages).toEqual([
+    {
+      owner: '@product/track-shared',
+      check: 'mise run check -- @product/track-shared',
+      testCount: 1,
+      tests: [testFile],
+    },
+  ]);
+  expect(report.consumers).toEqual(['@product/display-client']);
 });
 
 test.each([

@@ -3,7 +3,7 @@ import { readWorkspaceModel } from './workspace-model';
 export async function impactReport(paths: readonly string[], root: string) {
   const { readImportGraph } = await import('./cache-file-reach');
   const model = readWorkspaceModel(root);
-  const graph = readImportGraph(root);
+  const graph = readImportGraph(root, model);
   const affected = new Set(paths);
   for (const file of affected) {
     for (const parent of graph.importersOf.get(file) ?? [])
@@ -13,7 +13,7 @@ export async function impactReport(paths: readonly string[], root: string) {
   const owners = new Set(paths.map((file) => model.owner(file)?.name));
   for (const file of affected) {
     const pkg = model.owner(file);
-    if (pkg?.language !== 'typescript') continue;
+    if (pkg?.language !== 'typescript' || !pkg.name) continue;
     const tests = groups.get(pkg.name) ?? [];
     if (/\.(test|spec)\.[cm]?[jt]sx?$/.test(file)) tests.push(file);
     groups.set(pkg.name, tests);

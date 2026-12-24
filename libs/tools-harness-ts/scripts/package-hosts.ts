@@ -1,8 +1,8 @@
 // @io-wall-ok filesystem platform
 
-import { readFileSync, writeFileSync } from 'node:fs';
+import { writeFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { workspaceDirectories, workspaceGlobs } from './workspace-globs';
+import { repositoryWorkspace } from './workspace-model';
 
 export const PLATFORMS = {
   linux: { host: 'linux' },
@@ -42,32 +42,20 @@ export function currentHost(
   return undefined;
 }
 
-function manifestOf(value: unknown, file: string): Manifest {
-  if (typeof value !== 'object' || value === null || Array.isArray(value))
-    throw new TypeError(`${file} must be a JSON object`);
-  const record: Readonly<Record<string, unknown>> = Object.fromEntries(
-    Object.entries(value)
-  );
-  return {
-    name: optionalName(record['name'], `${file} name`),
-    platforms: record['platforms'],
-  };
-}
-
 function optionalName(value: unknown, what: string): string | undefined {
   if (value === undefined || typeof value === 'string') return value;
   throw new TypeError(`${what} must be a string`);
 }
 
 export function workspaceManifests(root: string): readonly Manifest[] {
-  return workspaceDirectories(root).map((dir) => {
-    const file = join(root, dir, 'package.json');
-    return manifestOf(JSON.parse(readFileSync(file, 'utf8')), file);
-  });
+  return repositoryWorkspace(root).packages.map(({ dir, raw, platforms }) => ({
+    name: optionalName(raw['name'], `${dir}/package.json name`),
+    platforms,
+  }));
 }
 
-function workspaceFilters() {
-  return workspaceGlobs(join(import.meta.dirname, '../../..')).map(
+function workspaceFilters(globs: readonly string[]) {
+  return globs.map(
     (glob) =>
       '--filter=' + (glob.startsWith('!') ? '!./' + glob.slice(1) : './' + glob)
   );
@@ -75,14 +63,15 @@ function workspaceFilters() {
 
 export function hostFilters(
   manifests: readonly Manifest[],
-  host: Host
+  host: Host,
+  globs: readonly string[] = repositoryWorkspace().globs
 ): readonly string[] {
   const named = (manifest: Manifest) => manifest.name !== undefined;
   const on = manifests.filter((m) => named(m) && hostsOf(m).includes(host));
   const off = manifests.filter((m) => named(m) && !hostsOf(m).includes(host));
   if (DEFAULT_HOSTS.includes(host))
     return [
-      ...workspaceFilters(),
+      ...workspaceFilters(globs),
       ...off.map((manifest) => `--filter=!${manifest.name}`),
     ];
   return on.map((manifest) => `--filter=${manifest.name}`);
@@ -92,9 +81,12 @@ function hasDeclaredPlatforms(manifest: Manifest): boolean {
   return Array.isArray(manifest.platforms);
 }
 
-export function ciFilters(manifests: readonly Manifest[]): readonly string[] {
+export function ciFilters(
+  manifests: readonly Manifest[],
+  globs: readonly string[] = repositoryWorkspace().globs
+): readonly string[] {
   return [
-    ...workspaceFilters(),
+    ...workspaceFilters(globs),
     ...manifests
       .filter(
         (manifest) =>
