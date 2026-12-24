@@ -1,6 +1,6 @@
 import type { Manifest, Version } from './contracts';
-import type { WalkthroughRepository } from './repository';
 import { affects } from './impact';
+import type { WalkthroughRepository } from './repository';
 import { git, productPath } from './version';
 export function changedFiles(
   repository: WalkthroughRepository,

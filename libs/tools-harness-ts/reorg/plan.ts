@@ -46,7 +46,7 @@ export interface Plan {
 
 type Row = Move | (Move & { oldName: string; name: string });
 
-function rows(registry: Registry): Row[] {
+export function workspaceMoves(registry: Registry) {
   const packages = registry.packages.map(
     ({ oldPath, oldName, tier, game, context, newName }) => ({
       from: oldPath,
@@ -63,6 +63,10 @@ function rows(registry: Registry): Row[] {
     oldName,
     name: `@apps/${newName}`,
   }));
+  return [...packages, ...apps];
+}
+
+function rows(registry: Registry): Row[] {
   const specs = registry.contexts.flatMap(({ specsFrom, game, id, tier }) =>
     specsFrom === null
       ? []
@@ -73,7 +77,7 @@ function rows(registry: Registry): Row[] {
           },
         ]
   );
-  return [...packages, ...apps, ...specs, ...registry.specFiles];
+  return [...workspaceMoves(registry), ...specs, ...registry.specFiles];
 }
 
 function unique(values: string[]) {

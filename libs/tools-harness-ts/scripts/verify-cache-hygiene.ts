@@ -4,6 +4,7 @@ import { spawnSync } from 'node:child_process';
 import { existsSync, readFileSync, writeFileSync } from 'node:fs';
 import { join, relative } from 'node:path';
 import { findWorkspaceRoot } from '@pkgs/fs-server-ts/workspaces';
+import { slashPath } from '@pkgs/os-shared-ts/slash-path';
 import { sliceDrift, syncBiomeSlices } from './biome-scope-slices';
 import { fileReachWithin, readImportGraph } from './cache-file-reach';
 import {
@@ -116,7 +117,7 @@ export function cacheHygieneViolations(policy = readPolicy()): Violation[] {
       srcEdges: [
         ...srcEdgeDrift().map((drift) => `${drift.dir}/turbo.json`),
         ...[...derivedTurboChanges(ROOT).keys()].map((file) =>
-          relative(ROOT, file)
+          slashPath(relative(ROOT, file))
         ),
       ],
       biomeSlices: sliceDrift(),

@@ -53,8 +53,19 @@ export const LINGUI_CATALOG_SOURCES = [
   'pkgs/ui-semantic-client-ts/src',
 ] as const;
 
-export const LINGUI_MACRO_IMPORT =
-  /^import\s+(?!type\b)[^;]*?from\s+['"](?:@lingui\/core|@pkgs\/lingui-solid-client-ts)\/macro['"]/m;
+export const LINGUI_SOLID_MACRO = '@pkgs/lingui-solid-client-ts/macro';
+const LINGUI_MACRO_MODULES = new Set([
+  '@lingui/core/macro',
+  LINGUI_SOLID_MACRO,
+]);
+const MACRO_IMPORT =
+  /^import\s+(?!type\b)[^;]*?from\s+['"]([^'"]+\/macro)['"]/gm;
+
+export function hasLinguiMacroImport(source: string): boolean {
+  return [...source.matchAll(MACRO_IMPORT)].some(
+    ([, module]) => module !== undefined && LINGUI_MACRO_MODULES.has(module)
+  );
+}
 
 const TEST_FILE = /(^|\/)(?:tests|stories)\/|\.test\.tsx?$/;
 
@@ -74,7 +85,7 @@ export function macrosOutsideCatalog(
       (file) =>
         /\.tsx?$/.test(file.path) &&
         !TEST_FILE.test(file.path) &&
-        LINGUI_MACRO_IMPORT.test(file.text) &&
+        hasLinguiMacroImport(file.text) &&
         !underCatalogSource(file.path, sources)
     )
     .map((file) => file.path);
@@ -88,7 +99,7 @@ export function macrosNeverCompiled(
       (file) =>
         file.path.endsWith('.ts') &&
         underCatalogSource(file.path) &&
-        LINGUI_MACRO_IMPORT.test(file.text)
+        hasLinguiMacroImport(file.text)
     )
     .map((file) => file.path);
 }

@@ -2,14 +2,14 @@
 import { lstatSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import {
-  LINGUI_MACRO_IMPORT,
+  hasLinguiMacroImport,
   underCatalogSource,
 } from '@libs/tools-harness-ts/lingui-scope';
 
 function importsMacro(file: string): boolean {
   return (
     lstatSync(file, { throwIfNoEntry: false })?.isFile() === true &&
-    LINGUI_MACRO_IMPORT.test(readFileSync(file, 'utf8'))
+    hasLinguiMacroImport(readFileSync(file, 'utf8'))
   );
 }
 

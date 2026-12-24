@@ -121,6 +121,7 @@ function applyRule(
   if (!isRecord(tasks))
     throw new Error(`${rule.name} needs a Turbo task table`);
   const generated = rule.inputs(workspaces).toSorted();
+  const updated = { ...tasks };
   for (const [name, task] of Object.entries(tasks)) {
     if (!rule.task.test(name) || !isRecord(task)) continue;
     const previous = task['inputs'];
@@ -130,8 +131,9 @@ function applyRule(
     )
       throw new Error(`${rule.name}#${name} needs explicit Turbo inputs`);
     const retained = previous.filter((input) => !ownsInput(rule, input));
-    task['inputs'] = [...retained, ...generated];
+    updated[name] = { ...task, inputs: [...retained, ...generated] };
   }
+  config['tasks'] = updated;
 }
 
 export function derivedTurboChanges(root: string): ReadonlyMap<string, string> {
