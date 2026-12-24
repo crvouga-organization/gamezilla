@@ -83,7 +83,10 @@ import { ATTR } from '@pkgs/observability-root-shared-ts/attributes';
 import { withSpan } from '@pkgs/observability-root-shared-ts/span';
 import { createHubPublisher } from '@pkgs/pubsub-websocket-server-ts/hub-publisher';
 import { isSecretStoreError } from '@pkgs/secret-store-shared-ts/is-secret-store-error';
-import { timerBackoff } from '@pkgs/sql-client-root-shared-ts/conflict-retry';
+import {
+  type ConflictBackoff,
+  timerBackoff,
+} from '@pkgs/sql-client-root-shared-ts/conflict-retry';
 
 assert.registerCrashHandler(new ThrowingCrashHandler());
 
@@ -424,6 +427,13 @@ function handleFetchError(
   });
 }
 
+function tracedWaits(backoff: ConflictBackoff): ConflictBackoff {
+  return {
+    random: backoff.random,
+    wait: (ms) => withSpan('outbox.wait', () => backoff.wait(ms)),
+  };
+}
+
 const workerImplementation = {
   async fetch(
     request: Request,
@@ -481,10 +491,12 @@ const workerImplementation = {
               http: workerHttp,
               clock: wallClock,
               createId: () => crypto.randomUUID(),
-              backoff: timerBackoff({
-                setTimeout: (fn, ms) => wallTimers.setTimeout(fn, ms),
-                random: () => Math.random(),
-              }),
+              backoff: tracedWaits(
+                timerBackoff({
+                  setTimeout: (fn, ms) => wallTimers.setTimeout(fn, ms),
+                  random: () => Math.random(),
+                })
+              ),
             });
           }, scheduledMetrics?.recordDrain);
           if (processed > 0) log.info('outbox cron drained', { processed });
