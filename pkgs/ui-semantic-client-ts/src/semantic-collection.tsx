@@ -197,7 +197,7 @@ const topics = {
   draftCopy: [CopyIcon, 'general', undefined],
   currentDraft: [CopyIcon, 'current', undefined],
   recentSearch: [HistoryIcon, 'general', undefined],
-  syntheticUsers: [BotIcon, 'general', undefined],
+  practiceBot: [BotIcon, 'general', undefined],
   workers: [ServerIcon, 'general', undefined],
   eventLog: [HistoryIcon, 'general', undefined],
   populationSettings: [SlidersHorizontalIcon, 'general', undefined],

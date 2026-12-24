@@ -271,12 +271,11 @@ describe('turbo-ci-plan sharded planOrNull', () => {
 
 test('large app and harness type checks occupy separate runners before sharing one', () => {
   const names = ['games', 'battleship', 'connect-four', 'numberlink'];
-  const total = names.length + 2;
+  const total = names.length + 1;
   const tasks: DryRunTask[] = [
     '@libs/tools-harness-ts#test',
     '@apps/product-ts#verify:worker-bundle',
     '@apps/product-ts#tc',
-    '@apps/synthetic-population-worker-ts#tc',
     ...names.map((name) => '@libs/' + name + '-harness-ts#tc'),
   ].map((taskId) => ({
     taskId,

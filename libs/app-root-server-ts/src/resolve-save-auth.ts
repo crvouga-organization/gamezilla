@@ -15,14 +15,6 @@ import {
   skipLinkedSubscriptionPrefetch,
   takeLinkedSubscriptionRead,
 } from '@pkgs/auth-root-shared-ts/linked-subscription-prefetch';
-import {
-  deferredPopulationOwnershipLock,
-  enableLinkedPopulationOwnershipPrefetch,
-  rememberPrefetchedPopulationOwnership,
-  shareLockedPopulationOwnership,
-  skipLinkedPopulationOwnershipPrefetch,
-  takeLinkedPopulationOwnershipLock,
-} from '@pkgs/auth-root-shared-ts/population-ownership-prefetch';
 import type { SqlClient } from '@pkgs/sql-client-root-shared-ts/interface';
 import { requestReadSharing } from '@pkgs/sql-client-root-shared-ts/statement-cache';
 import sql from '@pkgs/sql-root-shared-ts/sql';
@@ -33,10 +25,8 @@ import { isUuid } from '@pkgs/uuid-shared-ts/uuid';
 
 export type ResolveSaveAuthOptions = {
   readonly prefetchAccountPrivacy?: boolean;
-  readonly prefetchPopulationOwnership?: boolean;
   readonly authHintCache?: SaveAuthHintCache;
   readonly mutationNames?: readonly string[];
-  readonly readOnly?: boolean;
 };
 
 const NO_ACCESS_CONFIG_MUTATIONS: ReadonlySet<string> = new Set([
@@ -246,87 +236,6 @@ function prepareSubscriptionPrefetch(
   return undefined;
 }
 
-function populationOwnershipPrefetchKind(
-  request: Request,
-  readOnly?: boolean
-): 'mutation' | 'query' | null {
-  if (isMutationsSaveRequest(request))
-    return readOnly === true ? 'query' : 'mutation';
-  return isQueryRequest(request) ? 'query' : null;
-}
-
-function startHintedPopulationOwnershipPrefetch(
-  db: SqlClient,
-  accountId: string,
-  kind: 'mutation' | 'query'
-): DirectPrefetch {
-  skipLinkedPopulationOwnershipPrefetch(db);
-  const read =
-    kind === 'mutation'
-      ? deferredPopulationOwnershipLock.stage(db, () =>
-          db.query(sql<Record<string, unknown>>`
-          UPDATE population_users
-          SET updated_at = updated_at
-          WHERE account_id = ${accountId}
-            AND deleted_at IS NULL
-          RETURNING id, device_id, worker_id, lease_until
-        `)
-        )
-      : db.query(sql<Record<string, unknown>>`
-          SELECT id, account_id, device_id, worker_id, lease_until
-          FROM population_users
-          WHERE account_id = ${accountId}
-            AND deleted_at IS NULL
-          LIMIT 1
-        `);
-  void read.catch(() => undefined);
-  void shareLockedPopulationOwnership(db, accountId, () => read);
-  return { id: accountId, read };
-}
-
-function preparePopulationOwnershipPrefetch(
-  request: Request,
-  db: SqlClient | undefined,
-  options: ResolveSaveAuthOptions | undefined,
-  authHint: SyncAppAuth | undefined
-): {
-  readonly hinted?: DirectPrefetch;
-  readonly deferredMutationLock?: () => DirectPrefetch;
-} {
-  if (
-    options?.prefetchPopulationOwnership !== true ||
-    db === undefined ||
-    !hasBearerToken(request)
-  ) {
-    return {};
-  }
-  const kind = populationOwnershipPrefetchKind(request, options?.readOnly);
-  if (kind === null) return {};
-  if (authHint?.synthetic === false) {
-    skipLinkedPopulationOwnershipPrefetch(db);
-    return {};
-  }
-  if (authHint?.synthetic === true && authHint.accountId !== null) {
-    if (kind === 'mutation') {
-      skipLinkedPopulationOwnershipPrefetch(db);
-      const accountId = authHint.accountId;
-      return {
-        deferredMutationLock: () =>
-          startHintedPopulationOwnershipPrefetch(db, accountId, kind),
-      };
-    }
-    return {
-      hinted: startHintedPopulationOwnershipPrefetch(
-        db,
-        authHint.accountId,
-        kind
-      ),
-    };
-  }
-  if (kind === 'mutation') enableLinkedPopulationOwnershipPrefetch(db);
-  return {};
-}
-
 function matchingPrefetch(
   prefetch: DirectPrefetch | undefined,
   actualId: string | null
@@ -339,7 +248,6 @@ function matchingPrefetch(
 type SaveAuthPrefetches = {
   readonly privacy: ReturnType<typeof prepareAccountPrivacyPrefetch>;
   readonly hintedSubscriptions: DirectPrefetch | undefined;
-  readonly hintedPopulationLock: DirectPrefetch | undefined;
 };
 
 function rememberResolvedPrefetches(
@@ -349,13 +257,8 @@ function rememberResolvedPrefetches(
 ): void {
   if (db === undefined) return;
   const linkedPrivacy = takeLinkedAccountPrivacyRead(db);
-  const unclaimedPopulationLock = takeLinkedPopulationOwnershipLock(db);
   const linkedSubscriptions = takeLinkedSubscriptionRead(db);
-  if (isAuthErrorBody(auth)) {
-    deferredPopulationOwnershipLock.discard(db);
-    return;
-  }
-  deferredPopulationOwnershipLock.flush(db);
+  if (isAuthErrorBody(auth)) return;
   const subscriptions =
     matchingPrefetch(prefetches.hintedSubscriptions, auth.accountId) ??
     linkedSubscriptions;
@@ -370,12 +273,6 @@ function rememberResolvedPrefetches(
     linked: matchedPrivacy ?? linkedPrivacy,
     guest: matchedPrivacy ?? prefetches.privacy.guest,
   });
-  rememberPrefetchedPopulationOwnership(
-    db,
-    auth,
-    matchingPrefetch(prefetches.hintedPopulationLock, auth.accountId) ??
-      unclaimedPopulationLock
-  );
 }
 
 function prepareBillingExternalAccountsPrefetch(
@@ -424,18 +321,10 @@ export async function resolveSaveAuth(
     needsConfig,
     authHint
   );
-  const populationPrefetch = preparePopulationOwnershipPrefetch(
-    request,
-    db,
-    options,
-    authHint
-  );
   const authP = resolveSessionReplayAuth(request, db);
   const prefetches: SaveAuthPrefetches = {
     privacy,
     hintedSubscriptions,
-    hintedPopulationLock:
-      populationPrefetch.hinted ?? populationPrefetch.deferredMutationLock?.(),
   };
   const auth = await authP;
   if (config !== undefined) await config;

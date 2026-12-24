@@ -4,7 +4,6 @@ import { reviewReport } from '@libs/friends-shared-ts/report-review';
 import {
   OBSERVATORY_PATH,
   PUZZLE_CATALOGUE_PATH,
-  SYNTHETIC_USERS_PATH,
 } from '@libs/observatory-shared-ts/observatory-routes';
 import { DecisionGate } from '@libs/permissions-client-ts/decision-gate';
 import { useCan, useDecision } from '@libs/permissions-client-ts/use-can';
@@ -27,7 +26,7 @@ import { useOnlineNowGlance } from './use-online-now';
 
 type DashboardTools = Pick<
   AdminDashboardScreenViewProps,
-  'onObservatory' | 'onPopulation' | 'onPuzzles' | 'onSignOut'
+  'onObservatory' | 'onPuzzles' | 'onSignOut'
 >;
 
 function ObservedDashboard(props: {
@@ -39,7 +38,6 @@ function ObservedDashboard(props: {
       reports={<ReportQueue />}
       online={online()}
       onObservatory={props.tools.onObservatory}
-      onPopulation={props.tools.onPopulation}
       onPuzzles={props.tools.onPuzzles}
       onSignOut={props.tools.onSignOut}
     />
@@ -50,13 +48,11 @@ function AdminDashboardContent(): JSX.Element {
   const router = useRouter();
   const signOut = useSignOutModal();
   const observatory = useCan(PERMISSION.observatoryView);
-  const population = useCan(PERMISSION.syntheticPopulationView);
   const puzzles = useCan(PERMISSION.puzzlesManage);
   const opener = (allowed: () => boolean, path: string) =>
     allowed() ? () => router.push(path) : undefined;
   const tools = (): DashboardTools => ({
     onObservatory: opener(observatory, OBSERVATORY_PATH),
-    onPopulation: opener(population, SYNTHETIC_USERS_PATH),
     onPuzzles: opener(puzzles, PUZZLE_CATALOGUE_PATH),
     onSignOut: signOut.open,
   });
@@ -67,7 +63,6 @@ function AdminDashboardContent(): JSX.Element {
         <AdminDashboardScreenView
           reports={<ReportQueue />}
           onObservatory={tools().onObservatory}
-          onPopulation={tools().onPopulation}
           onPuzzles={tools().onPuzzles}
           onSignOut={tools().onSignOut}
         />

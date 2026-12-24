@@ -127,11 +127,6 @@ export const HOST_LIMITS: readonly HostLimit[] = [
     needs: 'deployment',
     why: 'it signs in with the deployed synthetic monitor secret',
   },
-  {
-    feature: 'specs/synthetic-population/synthetic-population-health.feature',
-    needs: 'deployment',
-    why: 'it signs in with the deployed synthetic monitor secret',
-  },
 ];
 
 export const BROWSER_FREE_FEATURES: readonly string[] = [
@@ -147,7 +142,6 @@ export const BROWSER_FREE_FEATURES: readonly string[] = [
   'specs/runtime/request-records.feature',
   'specs/runtime/serving-people.feature',
   'specs/runtime/stored-files.feature',
-  'specs/synthetic-population/synthetic-population-health.feature',
 ];
 
 export type HealthLanes = {

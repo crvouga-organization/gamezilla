@@ -24,11 +24,6 @@
     "SRP-PKG-FILES": 1,
     "SRP-PKG-PREFIX-CLUSTER": 1
   },
-  "apps/synthetic-population-worker-ts": {
-    "SRP-PKG-DEPS": 1,
-    "SRP-PKG-FILES": 1,
-    "SRP-PKG-PREFIX-CLUSTER": 1
-  },
   "libs/account-privacy-client-ts": {
     "SRP-PKG-DEPS": 1,
     "SRP-PKG-PREFIX-CLUSTER": 1
@@ -334,9 +329,6 @@
     "SRP-PKG-DEPS": 1,
     "SRP-PKG-PREFIX-CLUSTER": 1
   },
-  "libs/observatory-shared-ts": {
-    "SRP-MOD-EXPORTS": 2
-  },
   "libs/permissions-client-ts": {
     "SRP-PKG-DEPS": 1
   },
@@ -451,28 +443,6 @@
     "SRP-PKG-PREFIX-CLUSTER": 1
   },
   "libs/sub-shared-ts": {
-    "SRP-MOD-EXPORTS": 1,
-    "SRP-PKG-COHESION": 1
-  },
-  "libs/synthetic-population-client-ts": {
-    "SRP-MOD-EXPORTS": 1,
-    "SRP-PKG-DEPS": 1,
-    "SRP-PKG-FILES": 1,
-    "SRP-PKG-PREFIX-CLUSTER": 1
-  },
-  "libs/synthetic-population-harness-ts": {
-    "SRP-FN-BOOL-FLAG": 2,
-    "SRP-MOD-EXPORTS": 1,
-    "SRP-PKG-DEPS": 1,
-    "SRP-PKG-FILES": 1,
-    "SRP-PKG-PREFIX-CLUSTER": 1
-  },
-  "libs/synthetic-population-server-ts": {
-    "SRP-PKG-DEPS": 1,
-    "SRP-PKG-FILES": 1,
-    "SRP-PKG-PREFIX-CLUSTER": 1
-  },
-  "libs/synthetic-population-shared-ts": {
     "SRP-MOD-EXPORTS": 1,
     "SRP-PKG-COHESION": 1
   },

@@ -96,9 +96,7 @@ test('production inventory requires variant-specific games and route views even 
   expect(result.gaps).toContain(
     'libs/profile-client-ts/src/sub-client.tsx: no registered screen for /profile'
   );
-  expect(result.routes).toContain(
-    '/admin/observatory/synthetic-users/:id/replay'
-  );
+  expect(result.routes).toContain('/admin/observatory/live/:sessionId');
   expect(result.routes).toContain('/admin/puzzles/:gameId');
   expect(result.routes).toContain('/:gameId/multiplayer');
   expect(result.routes).not.toContain('/client/sql');

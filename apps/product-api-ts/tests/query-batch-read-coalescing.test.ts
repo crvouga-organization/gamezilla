@@ -29,7 +29,6 @@ import {
   createMetrics,
   DEVICE_ID,
   NOW_ISO,
-  OTHER_DEVICE_ID,
   OTHER_USER_ID,
   parseQueryResponseBody,
   type QueryMetrics,
@@ -339,52 +338,6 @@ test('cold boot POST /api/query shares materialized client_config without reread
   expect(clientConfigReads).toHaveLength(1);
 });
 
-test('signed-in synthetic sessions coalesce population ownership in Wave 1 and still fence stale devices', async () => {
-  const metrics = createMetrics();
-  const server = await bootServer(metrics);
-  await postQuery(server, [{ name: 'ownUser', params: {} }], {
-    bearerToken: SESSION_TOKEN,
-  });
-
-  resetMetrics(metrics);
-  const syntheticRes = await postQuery(
-    server,
-    [{ name: 'ownProfile', params: {} }],
-    { bearerToken: SYNTHETIC_SESSION_TOKEN, deviceId: DEVICE_ID }
-  );
-  expect(syntheticRes.responses.map((r) => r['status'])).toEqual(['ok']);
-  expect(metrics.waves).toBe(2);
-  expect(metrics.statements).toHaveLength(2);
-  expect(metrics.statements[0]).toContain('population_users');
-
-  resetMetrics(metrics);
-  const syntheticWarmRes = await postQuery(
-    server,
-    [{ name: 'ownProfile', params: {} }],
-    { bearerToken: SYNTHETIC_SESSION_TOKEN, deviceId: DEVICE_ID }
-  );
-  expect(syntheticWarmRes.responses.map((r) => r['status'])).toEqual(['ok']);
-  expect(metrics.waves).toBe(1);
-  expect(metrics.statements).toHaveLength(1);
-  expect(metrics.statements[0]).toContain('FROM population_users');
-  expect(metrics.statements[0]).not.toContain('FROM population_users pu');
-
-  const wrongDeviceRes = await server.request(
-    'https://api.example.test/api/query',
-    {
-      method: 'POST',
-      headers: {
-        'content-type': 'application/json',
-        'x-anon-id': OTHER_DEVICE_ID,
-        authorization: `Bearer ${SYNTHETIC_SESSION_TOKEN}`,
-        [SYNC_PROTOCOL_HEADER]: String(SYNC_PROTOCOL_VERSION),
-      },
-      body: JSON.stringify({ queries: [{ name: 'ownProfile', params: {} }] }),
-    }
-  );
-  expect(wrongDeviceRes.status).toBe(401);
-});
-
 function expectPopulatedSpaceAndPuzzles(
   responses: readonly Record<string, unknown>[]
 ): void {
@@ -476,7 +429,7 @@ test('non-self match profiles, space snapshots, and populated puzzle loads stay 
   expect(deniedSpace.responses.map((r) => r['status'])).toEqual(['denied']);
 });
 
-test('POST /api/identity/refresh warms authHint with authenticatedAtMs so first signed-in startup query finishes in 1 wave without population_users join', async () => {
+test('POST /api/identity/refresh warms authHint with authenticatedAtMs so first signed-in startup query finishes in 1 wave', async () => {
   const metrics = createMetrics();
   const server = await bootServer(metrics);
   await postQuery(server, [{ name: 'ownUser', params: {} }]);

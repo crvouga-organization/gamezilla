@@ -1,4 +1,3 @@
-import type { OnlineNowFilter } from '@libs/observatory-shared-ts/live-session';
 import {
   type OnlineNowEntry,
   onlineNow,
@@ -17,9 +16,9 @@ export type OnlineNowRead = {
   readonly retry: () => void;
 };
 
-export function useOnlineNow(filter: Accessor<OnlineNowFilter>): OnlineNowRead {
+export function useOnlineNow(): OnlineNowRead {
   const engine = useSyncEngine();
-  const state = createQuery(onlineNow, () => ({ filter: filter() }));
+  const state = createQuery(onlineNow, () => ({}));
   const read = createMemo(() => observedRead(state()));
   return {
     entries: () => read().value?.entries,
@@ -31,7 +30,7 @@ export function useOnlineNow(filter: Accessor<OnlineNowFilter>): OnlineNowRead {
 }
 
 export function useOnlineNowGlance(): Accessor<OnlineNowGlance> {
-  const list = useOnlineNow(() => 'everyone');
+  const list = useOnlineNow();
   return createMemo<OnlineNowGlance>(() => {
     if (list.failed()) return { state: 'failed' };
     const entries = list.entries();

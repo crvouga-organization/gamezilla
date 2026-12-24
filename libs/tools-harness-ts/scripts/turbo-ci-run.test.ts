@@ -107,7 +107,6 @@ describe('turbo-ci-run aggregator flatten', () => {
   test('verification expands to its leaves', () => {
     const leaves = flattenVerifyAggregators(['verify']);
     expect(leaves).toContain('@libs/tools-harness-ts#verify:root-lint');
-    expect(leaves).not.toContain('verify:synthetic-population');
     expect(leaves).not.toContain('//#verify');
   });
 

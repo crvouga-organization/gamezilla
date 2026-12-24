@@ -42,7 +42,6 @@ const REPO_ROOT = join(PACKAGE_DIR, '../..');
 const part = parseReleasePart(process.argv.slice(2));
 const artifacts = releaseArtifacts(PACKAGE_DIR, part);
 const options = parseStackOptions([
-  '--synthetic-population-workers=0',
   '--production-database',
   '--edge-latency-ms=50',
 ]);

@@ -222,10 +222,6 @@ export async function seedCoalesceUsers(db: SqlClient): Promise<void> {
            (${'ea-synth'}, ${NOW_ISO}, ${NOW_ISO}, ${SYNTHETIC_ACCOUNT_ID}, ${'idp'}, ${SYNTHETIC_IDP_USER_ID}, ${JSON.stringify({ verified: true })}, ${null})
   `);
   await db.run(sql`
-    INSERT INTO population_users (id, created_at, updated_at, account_id, username, email, region, paused, worker_id, device_id, generation, lease_until, deleted_at)
-    VALUES (${'pop-1'}, ${NOW_ISO}, ${NOW_ISO}, ${SYNTHETIC_ACCOUNT_ID}, ${'SynthBot'}, ${'synthetic-bot@example.test'}, ${'us'}, ${false}, ${'worker-1'}, ${DEVICE_ID}, ${1}, ${EXPIRES_ISO}, ${null})
-  `);
-  await db.run(sql`
     INSERT INTO profile (id, created_at, updated_at, username, username_norm, deleted_at)
     VALUES (${ACTOR_ID}, ${NOW_ISO}, ${NOW_ISO}, ${'CoalescePlayer'}, ${'coalesceplayer'}, ${null}),
            (${SIGNED_IN_ID}, ${NOW_ISO}, ${NOW_ISO}, ${'SignedPlayer'}, ${'signedplayer'}, ${null}),

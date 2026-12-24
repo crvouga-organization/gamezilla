@@ -60,7 +60,6 @@
     "@libs/spaces-shared-ts": 99,
     "@libs/sub-client-ts": 83,
     "@libs/sub-shared-ts": 147,
-    "@libs/synthetic-population-shared-ts": 142,
     "@libs/test-ids-shared-ts": 87,
     "@libs/user-search-client-ts": 62,
     "@libs/user-search-shared-ts": 73,

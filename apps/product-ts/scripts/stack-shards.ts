@@ -53,7 +53,6 @@ const STACK_SECONDS_PER_WEIGHT: Readonly<Record<string, number>> = {
   'libs/quoridor-harness-ts': 110,
   'libs/runtime-harness-ts': 22,
   'libs/sokoban-harness-ts': 0.5,
-  'libs/synthetic-population-harness-ts': 7,
   'libs/word-tiles-harness-ts': 0.5,
   'pkgs/auth-root-harness-ts': 0.5,
   'pkgs/chess-board-root-harness-ts': 1,

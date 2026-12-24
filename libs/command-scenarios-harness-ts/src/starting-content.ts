@@ -364,21 +364,6 @@ async function subscribe(desk: Desk): Promise<void> {
 
 async function operate(desk: Desk): Promise<void> {
   const { send, id, write, upload, memberOf, deviceOf, isoIn } = desk;
-  await send('moderator', 'configureSyntheticPopulation', {
-    desired: 1,
-    capacityPerWorker: 5,
-    leaseMs: 30_000,
-    actionIntervalMs: 1_000,
-    sessionMs: 60_000,
-    preferredVersion: '',
-    revision: 0,
-  });
-  await write(sql`
-    INSERT INTO population_users
-      (id, created_at, updated_at, username, email, region, personality,
-        paused, generation, activity)
-    VALUES (${'synthetic-user'}, ${isoIn(0)}, ${isoIn(0)}, ${'synthetic'},
-      ${'synthetic@example.test'}, ${'europe'}, ${'{}'}, ${false}, ${0}, ${'offline'})`);
   await write(sql`
     INSERT INTO population_live_sessions
       (id, created_at, updated_at, account_id, device_id, place, activity, heartbeat_at)

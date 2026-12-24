@@ -36,19 +36,16 @@ const NO_ROOMS: RoomsArg = {
 
 function readPrivacySnapshot(raw: unknown): {
   readonly sessions: readonly unknown[];
-  readonly watches: readonly unknown[];
 } {
   if (
     typeof raw !== 'object' ||
     raw === null ||
     !('sessions' in raw) ||
-    !('watches' in raw) ||
-    !Array.isArray(raw.sessions) ||
-    !Array.isArray(raw.watches)
+    !Array.isArray(raw.sessions)
   ) {
     throw new Error('Expected observatory privacy snapshot arrays');
   }
-  return { sessions: raw.sessions, watches: raw.watches };
+  return { sessions: raw.sessions };
 }
 
 async function setupObservatoryPrivacy() {
@@ -69,12 +66,6 @@ async function setupObservatoryPrivacy() {
     activity: 'browsing',
     game: null,
   });
-  const nowIso = new Date(f.ports.clock.now()).toISOString();
-  const untilIso = new Date(f.ports.clock.now() + 60_000).toISOString();
-  await realDb.run(sql`
-    INSERT INTO population_live_watches (id, created_at, updated_at, account_id, device_id, watched_until)
-    VALUES (${'watch-alice'}, ${nowIso}, ${nowIso}, ${alice.accountId}, ${alice.deviceId}, ${untilIso})
-  `);
   const ctx = {
     tx: realDb,
     env: {
@@ -89,21 +80,19 @@ async function setupObservatoryPrivacy() {
   return { f, realDb, alice, bob, ctx };
 }
 
-test('OBSERVATORY_PRIVACY snapshots, withdraws, and erases live sessions and watches for the account', async () => {
+test('OBSERVATORY_PRIVACY snapshots, withdraws, and erases live sessions for the account', async () => {
   const { f, realDb, alice, bob, ctx } = await setupObservatoryPrivacy();
   try {
     const snap = readPrivacySnapshot(
       await OBSERVATORY_PRIVACY.snapshot(ctx, NO_ROOMS)
     );
     expect(snap.sessions).toHaveLength(1);
-    expect(snap.watches).toHaveLength(1);
 
     await OBSERVATORY_PRIVACY.withdraw(ctx);
     const afterWithdraw = readPrivacySnapshot(
       await OBSERVATORY_PRIVACY.snapshot(ctx, NO_ROOMS)
     );
     expect(afterWithdraw.sessions).toHaveLength(0);
-    expect(afterWithdraw.watches).toHaveLength(0);
 
     await OBSERVATORY_PRIVACY.erase(ctx, NO_ROOMS);
     expect(
@@ -111,13 +100,6 @@ test('OBSERVATORY_PRIVACY snapshots, withdraws, and erases live sessions and wat
         sql<{
           id: string;
         }>`SELECT id FROM population_live_sessions WHERE account_id = ${alice.accountId}`
-      )
-    ).toEqual([]);
-    expect(
-      await realDb.query(
-        sql<{
-          id: string;
-        }>`SELECT id FROM population_live_watches WHERE account_id = ${alice.accountId}`
       )
     ).toEqual([]);
     expect(

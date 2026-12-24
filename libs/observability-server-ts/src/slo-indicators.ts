@@ -411,11 +411,6 @@ export const INDICATORS: readonly Indicator[] = [
     checks: ['observatory.observatory-health'],
   }),
   healthChecks({
-    sli: 'synthetic-population-checks-passing',
-    owner: 'synthetic-population',
-    checks: ['synthetic-population.synthetic-population-health'],
-  }),
-  healthChecks({
     sli: 'database-hygiene-passing',
     owner: 'runtime',
     checks: [DATABASE_HYGIENE_CHECK],

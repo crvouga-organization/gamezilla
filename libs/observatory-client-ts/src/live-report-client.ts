@@ -10,16 +10,7 @@ export type LiveReportOptions = {
   readonly baseUrl: string;
   readonly fetch: HttpFetch;
   readonly headers: () => Record<string, string>;
-  readonly screen: () => string | null;
 };
-
-function captureScreen(
-  options: LiveReportOptions,
-  capturedAtMs: number
-): { html: string; capturedAtMs: number } | null {
-  const html = options.screen();
-  return html === null ? null : { html, capturedAtMs };
-}
 
 export function createLiveReport(options: LiveReportOptions) {
   const rpc = hc<LiveReportRPC>(
@@ -31,16 +22,6 @@ export function createLiveReport(options: LiveReportOptions) {
       try {
         const response = await rpc.heartbeat.$post({ json: value });
         return response.status === 200 ? await response.json() : null;
-      } catch {
-        return null;
-      }
-    },
-    async frame(capturedAtMs: number): Promise<boolean | null> {
-      const frame = captureScreen(options, capturedAtMs);
-      if (frame === null) return null;
-      try {
-        const response = await rpc.frame.$post({ json: frame });
-        return response.status === 200 ? (await response.json()).kept : null;
       } catch {
         return null;
       }

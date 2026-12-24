@@ -1,7 +1,5 @@
-import { LIVE_WATCH_LEASE_MS } from '@libs/observatory-shared-ts/live-session';
 import { liveSession } from '@libs/observatory-shared-ts/live-session-query';
 import { watchLiveSession } from '@libs/observatory-shared-ts/observatory-operations';
-import { useTimers } from '@pkgs/clock-client-ts/solid';
 import {
   createQuery,
   useMutationOutcome,
@@ -18,8 +16,6 @@ import {
 import type { LiveWatchState } from './live-watch-screen-view';
 import { liveWatchState, type WatchAttempt } from './live-watch-state';
 import { observedRead } from './observed-read';
-
-export const KEEP_WATCHING_MS = LIVE_WATCH_LEASE_MS / 3;
 
 export type LiveWatch = {
   readonly state: Accessor<LiveWatchState>;
@@ -42,15 +38,14 @@ function useWatchRequests(sessionId: Accessor<string>) {
       ? 'refused'
       : 'working';
   });
-  const renew = async (): Promise<void> => {
+  const request = async (): Promise<void> => {
     setLast(await mutate(watchLiveSession, { sessionId: sessionId() }));
   };
-  return { attempt, renew };
+  return { attempt, request };
 }
 
 export function useLiveWatch(sessionId: Accessor<string>): LiveWatch {
   const engine = useSyncEngine();
-  const timers = useTimers();
   const session = createQuery(liveSession, () => ({ sessionId: sessionId() }));
   const requests = useWatchRequests(sessionId);
   let lastUsername: string | null = null;
@@ -63,22 +58,11 @@ export function useLiveWatch(sessionId: Accessor<string>): LiveWatch {
     if (next.kind === 'watching') lastUsername = next.entry.username;
     return next;
   });
-  createEffect(sessionId, () => void requests.renew());
-  createEffect(
-    () => state().kind === 'watching',
-    (watching) => {
-      if (!watching) return;
-      const id = timers.setInterval(
-        () => void requests.renew(),
-        KEEP_WATCHING_MS
-      );
-      return () => timers.clearInterval(id);
-    }
-  );
+  createEffect(sessionId, () => void requests.request());
   return {
     state,
     retry: () => {
-      void requests.renew();
+      void requests.request();
       void engine.refreshQueries();
     },
   };

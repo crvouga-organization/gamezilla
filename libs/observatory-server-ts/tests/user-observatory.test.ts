@@ -9,73 +9,26 @@ async function liveFixture() {
   const f = await observatoryFixture();
   const live = new UserObservatory(f.db, f.ports);
   const person = { accountId: f.createId(), deviceId: f.createId() };
-  const bot = { accountId: f.createId(), deviceId: f.createId() };
-  const botUserId = f.createId();
-  f.syntheticUsers.set(bot.accountId, { id: botUserId, paused: false });
-  return { f, live, person, bot, botUserId };
+  const opponent = { accountId: f.createId(), deviceId: f.createId() };
+  return { f, live, person, opponent };
 }
 
-test('the Synthetic Population, never the app, decides who is a Synthetic User', async () => {
-  const { f, live, person, bot, botUserId } = await liveFixture();
-  try {
-    await live.heartbeat(person, BROWSING);
-    await live.heartbeat(bot, {
-      place: 'space',
-      activity: 'playing',
-      game: 'Connect Four',
-    });
-    const everyone = await f.onlineNow('everyone');
-    expect(
-      everyone.map((entry) => [entry.accountId, entry.kind]).sort()
-    ).toEqual(
-      [
-        [person.accountId, 'person'],
-        [bot.accountId, 'synthetic'],
-      ].sort()
-    );
-    expect(
-      everyone.find((entry) => entry.kind === 'synthetic')?.syntheticUserId
-    ).toBe(botUserId);
-    expect(
-      (await f.onlineNow('people')).map((entry) => entry.accountId)
-    ).toEqual([person.accountId]);
-    expect(
-      (await f.onlineNow('synthetic')).map((entry) => entry.accountId)
-    ).toEqual([bot.accountId]);
-  } finally {
-    await f.db.disconnect();
-  }
-});
-
 test('closing the app or going quiet ends being online now', async () => {
-  const { f, live, person, bot } = await liveFixture();
+  const { f, live, person, opponent } = await liveFixture();
   try {
     await live.heartbeat(person, BROWSING);
-    await live.heartbeat(bot, BROWSING);
+    await live.heartbeat(opponent, BROWSING);
     await live.end(person);
-    expect(
-      (await f.onlineNow('everyone')).map((entry) => entry.accountId)
-    ).toEqual([bot.accountId]);
+    expect((await f.onlineNow()).map((entry) => entry.accountId)).toEqual([
+      opponent.accountId,
+    ]);
     f.clock.advance(LIVE_ONLINE_WINDOW_MS + 1);
-    expect(await f.onlineNow('everyone')).toEqual([]);
+    expect(await f.onlineNow()).toEqual([]);
     expect(f.notices().filter((n) => n === 'presence').length).toBe(3);
     await live.heartbeat(person, BROWSING);
-    expect(
-      (await f.onlineNow('everyone')).map((entry) => entry.accountId)
-    ).toEqual([person.accountId]);
-  } finally {
-    await f.db.disconnect();
-  }
-});
-
-test('an app keeps its screen to itself until someone watches', async () => {
-  const { f, live, person } = await liveFixture();
-  try {
-    await live.heartbeat(person, BROWSING);
-    const frame = { html: '<body><p>Spaces</p></body>', capturedAtMs: 1 };
-    expect(await live.frame(person, frame)).toBe(false);
-    expect(await live.heartbeat(person, BROWSING)).toEqual({ watched: false });
-    expect(f.notices()).toEqual(['presence']);
+    expect((await f.onlineNow()).map((entry) => entry.accountId)).toEqual([
+      person.accountId,
+    ]);
   } finally {
     await f.db.disconnect();
   }

@@ -2,7 +2,6 @@ import { CLIENT_CONFIG_TABLES } from '@libs/app-config-shared-ts/tables';
 import { BILLING_TABLES } from '@libs/billing-shared-ts/tables';
 import { liveSessionRunner } from '@libs/observatory-server-ts/live-session-runner';
 import { onlineNowRunner } from '@libs/observatory-server-ts/online-now-runner';
-import type { SyntheticPopulationPort } from '@libs/observatory-server-ts/ports';
 import { UserObservatory } from '@libs/observatory-server-ts/user-observatory';
 import { watchLiveSessionExecutor } from '@libs/observatory-server-ts/watch-live-executor';
 import { liveSession } from '@libs/observatory-shared-ts/live-session-query';
@@ -156,11 +155,11 @@ function queryDepsOf(parts: EngineParts) {
   };
 }
 
-function askerOf(parts: EngineParts, factory: () => SyntheticPopulationPort) {
+function askerOf(parts: EngineParts) {
   const registry = queryRegistry([onlineNow, liveSession]);
   const runners = resultRunnerRegistry([
-    onlineNowRunner(factory),
-    liveSessionRunner(factory),
+    onlineNowRunner(),
+    liveSessionRunner(),
   ]);
   return (name: string, params: unknown) =>
     runQuery({ ...queryDepsOf(parts), registry, runners }, { name, params });
@@ -224,16 +223,12 @@ export function engineSlot() {
 
 export async function openObservatoryEngine(options: {
   readonly caller: Caller;
-  readonly population: SyntheticPopulationPort;
   readonly permissions?: readonly AppPermission[];
 }) {
   const time = createHarnessClock({ startMs: NOW_MS });
   const ports = createHarnessAdapters({ seed: 31 });
   const db = await openDb(policyFor(options.permissions, options.caller));
-  const factory = () => options.population;
-  const executors = mutationExecutorRegistry([
-    watchLiveSessionExecutor(factory),
-  ]);
+  const executors = mutationExecutorRegistry([watchLiveSessionExecutor()]);
   const parts: EngineParts = {
     db,
     time,
@@ -255,16 +250,14 @@ export async function openObservatoryEngine(options: {
   const live = new UserObservatory(db, {
     clock: time.clock,
     createId: ports.createId,
-    population: options.population,
     presenceChanged: async () => undefined,
-    frameChanged: async () => undefined,
   });
   return {
     db,
     live,
     clock: time.clock,
     submit: submitterOf(parts),
-    ask: askerOf(parts, factory),
+    ask: askerOf(parts),
     outcomeOf: outcomeReaderOf(parts),
     settle: async () => {
       for (let round = 0; round < 20; round += 1)

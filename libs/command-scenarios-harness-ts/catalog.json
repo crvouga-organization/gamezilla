@@ -20,7 +20,6 @@
         "libs/permissions-shared-ts",
         "libs/profile-shared-ts",
         "libs/spaces-shared-ts",
-        "libs/synthetic-population-shared-ts",
         "libs/app-root-server-ts",
         "libs/moderation-shared-ts",
         "libs/runtime-server-ts",
@@ -64,10 +63,7 @@
         "closeEndedOpenSessions",
         "closeStoppedOpenSessions",
         "comesBack",
-        "commandAllSyntheticUsers",
-        "commandSyntheticUser",
         "completeGameLesson",
-        "configureSyntheticPopulation",
         "confirmAccountDeletion",
         "confirmCheckoutReturn",
         "consumeQuota",
@@ -86,7 +82,6 @@
         "findChessOpponent",
         "findNewChessOpponent",
         "goesOffline",
-        "inspectSyntheticUser",
         "joinSpace",
         "leaveSpace",
         "markAllNotificationsRead",
@@ -113,7 +108,6 @@
         "removeFriend",
         "removeSpaceUser",
         "renameSpace",
-        "replaySyntheticUser",
         "requestPersonalDataExport",
         "resetGameLessonProgress",
         "resignMultiplayer",
@@ -192,8 +186,7 @@
         "libs/observatory-shared-ts",
         "libs/permissions-shared-ts",
         "libs/profile-shared-ts",
-        "libs/spaces-shared-ts",
-        "libs/synthetic-population-shared-ts"
+        "libs/spaces-shared-ts"
       ],
       "mechanisms": ["property-based", "model-based"],
       "fidelities": ["in-process"],
@@ -221,10 +214,7 @@
         "claimUsername",
         "closeEndedOpenSessions",
         "closeStoppedOpenSessions",
-        "commandAllSyntheticUsers",
-        "commandSyntheticUser",
         "completeGameLesson",
-        "configureSyntheticPopulation",
         "confirmAccountDeletion",
         "confirmCheckoutReturn",
         "consumeQuota",
@@ -242,7 +232,6 @@
         "ensureProfile",
         "findChessOpponent",
         "findNewChessOpponent",
-        "inspectSyntheticUser",
         "joinSpace",
         "leaveSpace",
         "markAllNotificationsRead",
@@ -262,7 +251,6 @@
         "removeFriend",
         "removeSpaceUser",
         "renameSpace",
-        "replaySyntheticUser",
         "requestPersonalDataExport",
         "resetGameLessonProgress",
         "resignMultiplayer",
@@ -623,7 +611,7 @@
     "a-stored-draw-agreement-was-answered-with-game-over": {
       "target": "commands/everybody",
       "invariant": "commands.overlapping-saves-act-in-turn",
-      "replays": "84a5080138c625af",
+      "replays": "cab891b0dcffa0f2",
       "minimumSteps": 1
     },
     "batched-accept-after-decline-refused-as-not-pending": {
@@ -641,20 +629,8 @@
     "checkout-retry-across-hour-keeps-one-pending-row": {
       "target": "commands/everybody",
       "invariant": "commands.trouble-changes-no-outcome",
-      "replays": "9586ab7a237c8fd8",
+      "replays": "761a728c76927edb",
       "minimumSteps": 22
-    },
-    "configure-synthetic-population-with-lone-surrogate": {
-      "target": "commands/everybody",
-      "invariant": "commands.accepted-work-finishes",
-      "replays": "71bcc54e8e6b218e",
-      "minimumSteps": 2
-    },
-    "configure-synthetic-population-with-nul-refused-before-rights": {
-      "target": "commands/everybody",
-      "invariant": "commands.the-refused-hear-why",
-      "replays": "c447cb7a659c00e1",
-      "minimumSteps": 1
     },
     "notification-action-echo": {
       "target": "commands/everybody",

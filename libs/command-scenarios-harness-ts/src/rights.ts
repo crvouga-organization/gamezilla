@@ -24,7 +24,6 @@ const PRIVACY = 'specs/profile/privacy-access.dmn';
 const PUZZLE_CONTENT = 'specs/puzzles/puzzle-content-access.dmn';
 const SPACE_ROLES = 'specs/spaces/space-roles.dmn';
 const REQUEST_ROLES = 'specs/friends/friend-request-roles.dmn';
-const POPULATION = 'specs/synthetic-population/synthetic-population-access.dmn';
 
 export const LEAVING = 'confirmAccountDeletion';
 
@@ -160,30 +159,6 @@ export const RIGHTS: Readonly<Record<string, Right>> = {
     strangersHear: 'not_granted',
     basis: 'specs/observatory/observatory-access.dmn',
     commands: ['observatory.watchLiveSession'],
-  },
-  'synthetic-population:configure': {
-    crowd: 'the team',
-    strangersHear: 'not_granted',
-    basis: POPULATION,
-    commands: ['configureSyntheticPopulation'],
-  },
-  'synthetic-population:control': {
-    crowd: 'the team',
-    strangersHear: 'not_granted',
-    basis: POPULATION,
-    commands: ['commandAllSyntheticUsers', 'commandSyntheticUser'],
-  },
-  'synthetic-population:inspect': {
-    crowd: 'the team',
-    strangersHear: 'not_granted',
-    basis: POPULATION,
-    commands: ['inspectSyntheticUser'],
-  },
-  'synthetic-population:replay': {
-    crowd: 'the team',
-    strangersHear: 'not_granted',
-    basis: POPULATION,
-    commands: ['replaySyntheticUser'],
   },
   'admin:access': {
     crowd: 'the team',

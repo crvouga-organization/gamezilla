@@ -39,23 +39,6 @@ import type {
   Transition,
 } from '@libs/runtime-harness-ts/journey-route';
 import { via } from '@libs/runtime-harness-ts/journey-route';
-import {
-  openControlPanel,
-  pauseOneSyntheticUser,
-  syntheticUserPausedShown,
-} from '@libs/synthetic-population-harness-ts/control-panel-actions';
-import {
-  changeDesiredSyntheticPopulation,
-  desiredSyntheticPopulation,
-  desiredSyntheticPopulationShown,
-  givenDesiredSyntheticPopulation,
-  openSyntheticPopulationPanel,
-  openSyntheticUserDirectory,
-} from '@libs/synthetic-population-harness-ts/observatory-actions';
-import {
-  givenSyntheticUser,
-  syntheticUserNamed,
-} from '@libs/synthetic-population-harness-ts/synthetic-user-fixtures';
 import { Handles as H } from '@libs/test-ids-shared-ts/handles';
 
 async function site(d: Device) {
@@ -91,7 +74,6 @@ function admin(d: Device): Transition[] {
     ),
   ];
 }
-const cedar = 'Cedar';
 async function observatoryControls(w: AppWorld, id: string) {
   const d = await device(w, id);
   const open = async () => {
@@ -101,16 +83,8 @@ async function observatoryControls(w: AppWorld, id: string) {
       maxMs: 15000,
     });
   };
-  const panel = async () => {
-    await w.s.apply(openSyntheticPopulationPanel, id);
-    await d.see('synthetic-population-open-directory');
-  };
-  const control = async () => {
-    expect(await openControlPanel(d.s, id, cedar)).toBe(true);
-    await d.see('synthetic-population-pause');
-  };
   const status = { watched: false };
-  return { d, w, id, open, control, panel, status };
+  return { d, w, id, open, status };
 }
 
 function followVisitor({
@@ -157,113 +131,18 @@ function followVisitor({
   ];
 }
 
-function browsePopulation({
-  panel,
-  w,
-  d,
-  control,
-}: Awaited<ReturnType<typeof observatoryControls>>): Transition[] {
-  return [
-    via(
-      'Opens the Synthetic Population panel',
-      'Observatory: Synthetic Population panel',
-      async () => {
-        await w.s.apply(givenDesiredSyntheticPopulation, 1);
-        await w.s.apply(givenSyntheticUser, cedar, false);
-        await panel();
-      }
-    ),
-    via('Opens a Synthetic User', 'Observatory: Synthetic User', async () => {
-      await control();
-      expect((await syntheticUserNamed(d.s, cedar)).username).toBe(cedar);
-    }),
-    via(
-      'Returns to the Synthetic Population panel',
-      'Observatory: Synthetic Population panel',
-      async () => {
-        await panel();
-      }
-    ),
-  ];
-}
-
-function managePopulation({
-  panel,
-  control,
-  w,
-  id,
-  d,
-}: Awaited<ReturnType<typeof observatoryControls>>): Transition[] {
-  return [
-    via(
-      'Opens the desired synthetic population',
-      'Observatory: Desired synthetic population',
-      async () => {
-        await w.s.apply(openSyntheticUserDirectory, id);
-        await w.s.until((s) => desiredSyntheticPopulationShown(s, id), {
-          maxMs: 10000,
-          pred: (n) => n === 1,
-        });
-      }
-    ),
-    via(
-      'Changes the desired synthetic population',
-      'Observatory: Desired synthetic population',
-      async () => {
-        await w.s.apply(changeDesiredSyntheticPopulation, id, 2);
-        await w.s.until(desiredSyntheticPopulation, {
-          pred: (n) => n === 2,
-          maxMs: 10000,
-        });
-      }
-    ),
-    via(
-      'Returns to the Synthetic Population panel',
-      'Observatory: Synthetic Population panel',
-      async () => {
-        await panel();
-      }
-    ),
-    via('Opens the control panel', 'Observatory: Control panel', async () => {
-      await control();
-    }),
-    via(
-      'Pauses, resumes or restarts Synthetic Users',
-      'Observatory: Control panel',
-      async () => {
-        await w.s.apply(pauseOneSyntheticUser, id, cedar);
-        await d.text('synthetic-population-availability', 'Paused');
-      }
-    ),
-  ];
-}
-
 export async function observatory(w: AppWorld, id = 'alice'): Promise<Path> {
   const ctx = await observatoryControls(w, id);
-  const { d, status } = ctx;
   return {
-    steps: [
-      ...admin(d),
-      ...followVisitor(ctx),
-      ...browsePopulation(ctx),
-      ...managePopulation(ctx),
-    ],
+    steps: [...admin(ctx.d), ...followVisitor(ctx)],
     ends: {
-      'Observatory: Control panel': async () => {
-        expect(status.watched).toBe(true);
-        await w.s.apply(openSyntheticUserDirectory, id);
-        await w.s.until((s) => syntheticUserPausedShown(s, id, cedar), {
-          pred: Boolean,
-          maxMs: 10000,
-        });
-        expect(await w.s.read(desiredSyntheticPopulationShown, id)).toBe(2);
-        expect(await w.s.read(desiredSyntheticPopulation)).toBe(2);
-        expect(await openControlPanel(d.s, id, cedar)).toBe(true);
-        await d.see('synthetic-population-resume');
+      'Observatory: User Observatory': async () => {
+        expect(ctx.status.watched).toBe(true);
       },
     },
   };
 }
+
 async function puzzleImportControls(w: AppWorld, id: string) {
   const d = await device(w, id);
   const read = () => w.s.read(readPuzzleImport, id);

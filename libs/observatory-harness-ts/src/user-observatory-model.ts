@@ -10,14 +10,8 @@ import {
 import {
   LIVE_HEARTBEAT_MS,
   LIVE_ONLINE_WINDOW_MS,
-  placeOfRoute,
 } from '@libs/observatory-shared-ts/live-session';
 import { PERMISSION } from '@libs/permissions-shared-ts/permission-catalog';
-import {
-  givenSyntheticGameChoice,
-  startSyntheticActivity,
-} from '@libs/synthetic-population-harness-ts/game-choice-actions';
-import { present } from '@pkgs/assert-root-shared-ts/present';
 
 const ALICE_LIST = 'alice';
 const ALICE_WATCH = 'alice:tablet';
@@ -30,9 +24,7 @@ function deviceOf(who: string): string {
 
 export const givenUserObservatory = scenarioAction({
   name: 'givenUserObservatory',
-  act: async (s, game: string) => {
-    await Promise.resolve(givenSyntheticGameChoice.act(s, 'Cedar'));
-    await Promise.resolve(startSyntheticActivity.act(s, game));
+  act: async (s) => {
     await Promise.resolve(openPersonApp.act(s, 'bob'));
     await Promise.resolve(openPersonApp.act(s, ALICE_LIST));
     await Promise.resolve(
@@ -93,17 +85,5 @@ export const closeLiveApp = scenarioAction({
   name: 'closeLiveApp',
   act: async (s, who: string) => {
     await Promise.resolve(closePersonApp.act(s, deviceOf(who)));
-  },
-});
-
-export const continueSyntheticActivity = scenarioAction({
-  name: 'continueSyntheticActivity',
-  act: async (s, game: string) => {
-    const path = await present(
-      s.actors.get('cedar'),
-      "s.actors.get('cedar')"
-    ).currentPath();
-    if (placeOfRoute(path) !== 'space')
-      await Promise.resolve(startSyntheticActivity.act(s, game));
   },
 });

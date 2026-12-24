@@ -10,12 +10,6 @@ export function face(style: string, seed: string): string {
   return JSON.stringify({ style, seed, options: {} });
 }
 
-const SYNTHETIC_USER_IDS = {
-  Tobi_plays: '18294352-39a5-4cc7-a138-7de8e33c125a',
-  quietpawn: 'b12c7e2b-2478-451a-a693-8d4ed2423dcb',
-  sam_ortega: 'b0e43213-4803-4048-9f10-0968fa39f10d',
-} as const;
-
 const SESSIONS: Readonly<Record<number, readonly [string, string]>> = {
   1: [
     '0e7fedd8-5356-45d7-bee9-54bcdc1eec0f',
@@ -62,9 +56,6 @@ export function onlineEntry(
   ];
   return {
     sessionId,
-    kind: 'person',
-    syntheticUserId: null,
-    paused: false,
     username,
     avatarConfig: null,
     accountId,
@@ -75,8 +66,6 @@ export function onlineEntry(
     ...overrides,
   };
 }
-
-const LENA_ID = 'e45f2336-af33-4a70-a713-b2138f9ac70a';
 
 export const ONLINE_NOW: readonly OnlineNowEntry[] = [
   onlineEntry(1, 'maria_k', {
@@ -90,31 +79,22 @@ export const ONLINE_NOW: readonly OnlineNowEntry[] = [
     place: 'settings',
   }),
   onlineEntry(3, 'LenaPlays', {
-    kind: 'synthetic',
-    syntheticUserId: LENA_ID,
     avatarConfig: face('personas', 'c6783a6df92e'),
   }),
   onlineEntry(4, 'Tobi_plays', {
-    kind: 'synthetic',
-    syntheticUserId: SYNTHETIC_USER_IDS.Tobi_plays,
     avatarConfig: face('adventurer', 'd930d20b4f83'),
     place: 'space',
     activity: 'playing',
     game: 'Connect Four',
   }),
   onlineEntry(5, 'quietpawn', {
-    kind: 'synthetic',
-    syntheticUserId: SYNTHETIC_USER_IDS.quietpawn,
     avatarConfig: face('notionists', '5f4e2124a33a'),
     place: 'space',
     activity: 'looking',
     game: 'Quoridor',
   }),
   onlineEntry(6, 'sam_ortega', {
-    kind: 'synthetic',
-    syntheticUserId: SYNTHETIC_USER_IDS.sam_ortega,
     avatarConfig: face('micah', 'e69767d43cd4'),
-    paused: true,
     place: 'people-search',
   }),
   onlineEntry(7, 'KofiGG', {
@@ -129,14 +109,12 @@ export const ONLINE_NOW: readonly OnlineNowEntry[] = [
 ];
 
 export const ONLINE_NOW_SCREEN: OnlineNowScreenViewProps = {
-  filter: 'everyone',
   search: '',
   entries: ONLINE_NOW,
   loading: false,
   failed: false,
   asOfMs: OBSERVED_AT_MS,
   canWatch: true,
-  onFilterChange: fn().mockName('onFilterChange'),
   onSearchChange: fn().mockName('onSearchChange'),
   onWatch: fn().mockName('onWatch'),
   onRetry: fn().mockName('onRetry'),

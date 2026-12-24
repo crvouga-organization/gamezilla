@@ -6,7 +6,6 @@ import {
   OPPONENT_SEARCH_SCHEMA,
   OPPONENT_TIME_CONTROL_KEY,
   opponentPool,
-  opponentPoolSignature,
 } from '@libs/game-matchmaking-search-shared-ts/search-config';
 import { requireMatchedGameLimitsInMutation } from '@libs/permissions-shared-ts/matched-game-allowance';
 import {
@@ -50,7 +49,7 @@ import {
   projectOpponentSearch,
   writeStartedOpponentSearchProjection,
 } from './search-projection';
-import { searchRating } from './synthetic-search-rating';
+import { searchRating } from './search-rating';
 
 type SearchInput = MultiplayerControlArgs & {
   readonly requestId: string;
@@ -96,13 +95,11 @@ async function endRematchOffer(ctx: MutationCtx, iso: string): Promise<void> {
 
 async function searchedRatingFor(
   ctx: MutationCtx,
-  control: MatchChoice,
-  rules: TurnGames
+  control: MatchChoice
 ): Promise<number> {
   return searchRating(ctx.tx, {
     ownerId: ctx.env.actorId,
     ratingPool: control.ratingPool,
-    poolSignature: opponentPoolSignature(control.id, rules),
   });
 }
 
@@ -147,7 +144,7 @@ async function queueSearch(
   const searchedRating =
     prefetchedRating !== undefined
       ? await prefetchedRating
-      : await searchedRatingFor(ctx, control, rules);
+      : await searchedRatingFor(ctx, control);
   const result = await new SearchCommands(ctx.tx, {
     now,
     schema: OPPONENT_SEARCH_SCHEMA,
@@ -220,7 +217,7 @@ export function readSearchGates(
       prefetch?.control !== undefined &&
       prefetch.control !== null &&
       prefetch.rules !== undefined
-        ? searchedRatingFor(ctx, prefetch.control, prefetch.rules)
+        ? searchedRatingFor(ctx, prefetch.control)
         : undefined,
   };
   return Promise.allSettled(Object.values(gates)).then(() => gates);

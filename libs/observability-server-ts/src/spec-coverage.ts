@@ -92,9 +92,6 @@ const SPEC_COVERAGE: Readonly<Record<string, ContextCoverage>> = {
     'journeys.join-and-offline',
     'journeys.multiplayer-game'
   ),
-  'synthetic-population': watched(
-    'synthetic-population.synthetic-population-health'
-  ),
 };
 
 function derivedChecks(context: string): readonly SyntheticCheck[] {

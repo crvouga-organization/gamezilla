@@ -7,19 +7,11 @@ import { stepsFor } from '@pkgs/gherkin-shared-ts/registry';
 import { loading, observatory } from './model-administration';
 
 const { When, Then } = stepsFor<AppWorld>();
-When(
-  'an administrator watches Bob open his account, visits Cedar, changes the desired population from one to two and pauses Cedar',
-  async (w) =>
-    start(
-      w,
-      'The User Observatory shows people and Synthetic Users',
-      observatory
-    )
+When('an administrator watches Bob open his account', async (w) =>
+  start(w, 'The User Observatory shows who is online', observatory)
 );
-Then(
-  'the live view followed Bob to his sign-in methods, the desired population is two and Cedar is paused',
-  async (w) =>
-    finish(w, 'The User Observatory shows people and Synthetic Users')
+Then('the live view followed Bob to his sign-in methods', async (w) =>
+  finish(w, 'The User Observatory shows who is online')
 );
 When(
   'an administrator retries a saved chess catalogue after an incomplete file interrupts the first addition',

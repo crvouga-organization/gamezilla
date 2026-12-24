@@ -1,9 +1,6 @@
-import {
-  ONLINE_NOW_PATH,
-  SYNTHETIC_USERS_PATH,
-} from '@libs/observatory-shared-ts/observatory-routes';
+import { ONLINE_NOW_PATH } from '@libs/observatory-shared-ts/observatory-routes';
 import { DecisionGate } from '@libs/permissions-client-ts/decision-gate';
-import { useCan, useDecision } from '@libs/permissions-client-ts/use-can';
+import { useDecision } from '@libs/permissions-client-ts/use-can';
 import { PERMISSION } from '@libs/permissions-shared-ts/permission-catalog';
 import { useRouter } from '@pkgs/ui-semantic-client-ts/semantic-navigation';
 import type { JSX } from '@solidjs/web';
@@ -12,14 +9,11 @@ import { UserObservatoryScreenView } from './user-observatory-screen-view';
 
 function UserObservatoryContent(): JSX.Element {
   const router = useRouter();
-  const syntheticUsers = useCan(PERMISSION.syntheticPopulationView);
   const online = useOnlineNowGlance();
   return (
     <UserObservatoryScreenView
       online={online()}
       onOpenOnlineNow={() => router.push(ONLINE_NOW_PATH)}
-      canOpenSyntheticUsers={syntheticUsers()}
-      onOpenSyntheticUsers={() => router.push(SYNTHETIC_USERS_PATH)}
     />
   );
 }
@@ -36,8 +30,6 @@ export function UserObservatoryScreen(): JSX.Element {
           denial={denial}
           online={{ state: 'loading' }}
           onOpenOnlineNow={() => undefined}
-          canOpenSyntheticUsers={false}
-          onOpenSyntheticUsers={() => undefined}
         />
       )}
     >

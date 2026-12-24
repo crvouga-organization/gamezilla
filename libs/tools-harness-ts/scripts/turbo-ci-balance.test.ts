@@ -115,7 +115,6 @@ test('a heavy two-shard PR balances load evenly across both shards now that cont
     '@libs/turn-game-scenarios-harness-ts#test': 44,
     '@libs/puzzle-scenarios-harness-ts#test:unit:1': 32,
     '@libs/puzzle-scenarios-harness-ts#test:unit:2': 44,
-    '@libs/synthetic-population-harness-ts#test': 40,
     '@libs/tools-harness-ts#test': 45,
     '@apps/product-ts#tc': 65,
     '@libs/light-cycles-harness-ts#tc': 45,
@@ -156,7 +155,6 @@ test('slow harness lints and tools tests are spread across shards', () => {
     '@libs/games-harness-ts#lint',
     '@libs/light-cycles-harness-ts#lint',
     '@libs/game-scenarios-harness-ts#lint',
-    '@libs/synthetic-population-harness-ts#lint',
     '@apps/product-ts#lint',
   ].map((taskId) => ({
     taskId,

@@ -147,7 +147,7 @@ test('a person waiting for sign-in methods keeps the Not now footer in place', (
   expect(screen.getByTestId(Handles.authMethodGoogle)).toBeTruthy();
 });
 
-describe("a Synthetic User's application host", () => {
+describe('a client with email sign-in enabled', () => {
   const SYNTHETIC: SignInCapabilities = { ...PERSON, email: true };
 
   test('offers email beside the providers', () => {

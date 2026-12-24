@@ -63,7 +63,6 @@ test('useLiveHeartbeatLoop pauses heartbeats while hidden, resumes on visible, a
         },
       },
       activity: () => BROWSING,
-      onWatched: () => undefined,
     });
     return null;
   }

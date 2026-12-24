@@ -85,8 +85,6 @@
     "parts": 1
   },
   {
-    "package": "@libs/synthetic-population-harness-ts",
-    "directory": "libs/synthetic-population-harness-ts",
     "parts": 1
   },
   {

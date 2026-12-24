@@ -3938,44 +3938,19 @@
       "feature": "low-population-fallback",
       "game": null,
       "status": "partial",
-      "statement": "Labelled synthetic players can answer a person after 2 seconds of waiting, and avoid the opponent met last. How many are running is an operator setting whose default is 0. Without them the search waits without end and never offers a practice bot, a nearby clock or another game.",
+      "statement": "While a multiplayer search stays open, supported games can offer solo practice or another clock where someone is waiting.",
       "quality": {
         "rating": 3,
-        "reason": "With the operator setting on, waits nearly vanish and the Bot label is honest; with it off, nothing helps a player in an empty queue."
+        "reason": "A useful alternative can fill the wait without ending the search, but it depends on the game and who is available."
       },
       "proof": [
         {
           "kind": "source",
-          "path": "libs/synthetic-population-server-ts/src/opponent-demand.ts"
-        },
-        {
-          "kind": "source",
-          "path": "libs/synthetic-population-behavior-shared-ts/src/rematch-policy.ts"
-        },
-        {
-          "kind": "source",
-          "path": "libs/profile-client-ts/src/account-automation-badge.tsx"
-        },
-        {
-          "kind": "source",
-          "path": "libs/game-matchmaking-client-ts/src/multiplayer-searching-view.tsx"
-        },
-        {
-          "kind": "test",
-          "path": "libs/synthetic-population-harness-ts/tests/long-wait-answers-person.test.ts"
-        },
-        {
-          "kind": "test",
-          "path": "libs/game-matchmaking-shared-ts/tests/synthetic-search-rating.test.ts"
-        },
-        {
-          "kind": "observed",
-          "path": "ours.find-opponent-desktop.searching"
+          "path": "libs/game-matchmaking-client-ts/src/waiting-help-view.tsx"
         }
       ],
       "limitations": [
-        "Games against synthetic players change the rating of the person, who cannot opt out.",
-        "The number running in production cannot be read from source."
+        "The search still waits for another player to form a live multiplayer match."
       ]
     },
     {

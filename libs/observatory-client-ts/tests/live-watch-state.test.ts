@@ -4,9 +4,6 @@ import type { OnlineNowEntry } from '@libs/observatory-shared-ts/online-now-quer
 
 const ENTRY: OnlineNowEntry = {
   sessionId: '5b0e7c2a-0000-4000-8000-0000000000a1',
-  kind: 'person',
-  syntheticUserId: null,
-  paused: false,
   username: 'bob',
   avatarConfig: null,
   accountId: 'acc-bob',
@@ -37,26 +34,25 @@ describe('watching live, what the screen shows', () => {
     }
   );
 
-  test('their screen is shown beside who they are', () => {
-    const frame = { html: '<p>Spaces</p>', capturedAtMs: 5 };
+  test('their public activity is shown', () => {
     expect(
       liveWatchState({
         read: {
-          value: { online: true, entry: ENTRY, frame },
+          value: { online: true, entry: ENTRY },
           loading: false,
           failed: false,
         },
         attempt: 'working',
         lastUsername: null,
       })
-    ).toEqual({ kind: 'watching', entry: ENTRY, frame });
+    ).toEqual({ kind: 'watching', entry: ENTRY });
   });
 
-  test('a failure never hides a picture already shown', () => {
+  test('a refresh failure keeps the last known activity', () => {
     expect(
       liveWatchState({
         read: {
-          value: { online: true, entry: ENTRY, frame: null },
+          value: { online: true, entry: ENTRY },
           loading: false,
           failed: true,
         },

@@ -298,7 +298,6 @@ const COVERAGE_SECONDS: Readonly<Record<string, number>> = {
   '@libs/game-session-formal-harness-ts': 303,
   '@libs/billing-harness-ts': 291,
   '@libs/light-cycles-harness-ts': 239,
-  '@apps/synthetic-population-worker-ts': 236,
   '@pkgs/sync-engine-harness-ts': 236,
   '@pkgs/matchmaking-formal-harness-ts': 203,
   '@pkgs/db-schema-root-harness-ts': 163,

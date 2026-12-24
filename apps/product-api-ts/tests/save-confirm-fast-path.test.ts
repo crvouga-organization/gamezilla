@@ -216,7 +216,7 @@ test('refresh identity route seeds the save auth hint cache so the first signed-
   ).toHaveLength(1);
 });
 
-test('warm real-human signed-in startSpace and sealed lesson/seat saves use direct hinted prefetches and skip synthetic population locks', async () => {
+test('warm real-human signed-in startSpace and sealed lesson/seat saves use direct hinted prefetches', async () => {
   const meter = createMeter();
   const server = await bootSaveFastPathServer(pg.url, meter);
 

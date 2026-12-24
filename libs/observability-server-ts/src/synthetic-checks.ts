@@ -43,7 +43,6 @@ export const SYNTHETIC_CHECKS = [
   'runtime.stored-files',
   'spaces.live-updates',
   'spaces.spaces',
-  'synthetic-population.synthetic-population-health',
 ] as const;
 
 export const RESTORE_DRILL_CHECK = 'runtime.restoring-a-copy';

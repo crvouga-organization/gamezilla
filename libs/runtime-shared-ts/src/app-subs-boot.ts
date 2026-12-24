@@ -59,10 +59,6 @@ import { NOTIFICATIONS_QUERIES } from '@libs/notifications-shared-ts/notificatio
 import { NOTIFICATIONS_TABLES } from '@libs/notifications-shared-ts/tables';
 import { NOTIFICATIONS_TOPIC_MAP } from '@libs/notifications-shared-ts/topic-map';
 import { liveSession } from '@libs/observatory-shared-ts/live-session-query';
-import {
-  myLiveWatches,
-  OBSERVATORY_TOPIC_MAP,
-} from '@libs/observatory-shared-ts/live-watch-query';
 import { onlineNow } from '@libs/observatory-shared-ts/online-now-query';
 import { OBSERVATORY_TABLES } from '@libs/observatory-shared-ts/tables';
 import { PERMISSIONS_QUERIES } from '@libs/permissions-shared-ts/queries';
@@ -79,8 +75,6 @@ import {
 } from '@libs/spaces-shared-ts/topic-map';
 import { type ComposedSubs, composeSubs } from '@libs/sub-shared-ts/compose';
 import { defineSub, type SubManifest } from '@libs/sub-shared-ts/manifest';
-import { SYNTHETIC_POPULATION_QUERIES } from '@libs/synthetic-population-shared-ts/population-queries';
-import { SYNTHETIC_POPULATION_TABLES } from '@libs/synthetic-population-shared-ts/tables';
 import type { APP as FullApp } from './app-subs';
 import { BOOT_PUZZLE_CONTENTS, BOOT_TURN_GAMES } from './boot-game-plugins';
 
@@ -268,18 +262,10 @@ const BOOT_SUBS: readonly SubManifest[] = [
     mutations: NO_BOOT_MUTATIONS,
   }),
   defineSub({
-    name: 'synthetic-population',
-    tables: SYNTHETIC_POPULATION_TABLES,
-    topicMap: {},
-    queries: SYNTHETIC_POPULATION_QUERIES,
-    mutations: NO_BOOT_MUTATIONS,
-  }),
-  defineSub({
     name: 'observatory',
     tables: OBSERVATORY_TABLES,
-    topicMap: OBSERVATORY_TOPIC_MAP,
-    queries: [myLiveWatches, onlineNow, liveSession],
-    sessionQueries: ['myLiveWatches'],
+    topicMap: {},
+    queries: [onlineNow, liveSession],
     mutations: NO_BOOT_MUTATIONS,
   }),
 ];

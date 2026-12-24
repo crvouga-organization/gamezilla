@@ -15,15 +15,8 @@ export function stackSuiteArgs(argv: readonly string[]) {
     } else controls.push(value);
   }
   controls.push('--no-local-seed');
-  const populationSpecified = controls.some(
-    (value) =>
-      value === '--synthetic-population-workers' ||
-      value.startsWith('--synthetic-population-workers=')
-  );
   return {
-    stack: populationSpecified
-      ? controls
-      : [...controls, '--synthetic-population-workers=0'],
+    stack: controls,
     suite: [...suite, ...(separator < 0 ? [] : argv.slice(separator + 1))],
   };
 }

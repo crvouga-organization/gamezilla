@@ -118,10 +118,7 @@ test('observation subscriptions preserve injected credentials and the offline li
     logger: createNoopLogger(),
   };
   const push = createOfflineClientEnv(source, offline).env.createPubSub(args);
-  const detach = push?.subscribe(
-    'synthetic-population:administration',
-    () => undefined
-  );
+  const detach = push?.subscribe('user:account', () => undefined);
   expect(calls).toEqual([]);
   offline.setOffline(false);
   expect(calls).toEqual([args]);

@@ -32,11 +32,6 @@ const ADMIN_PERMISSIONS = [
   PERMISSION.puzzlesManage,
   PERMISSION.observatoryView,
   PERMISSION.observatoryWatch,
-  PERMISSION.syntheticPopulationView,
-  PERMISSION.syntheticPopulationInspect,
-  PERMISSION.syntheticPopulationConfigure,
-  PERMISSION.syntheticPopulationControl,
-  PERMISSION.syntheticPopulationReplay,
 ] as const;
 
 const UNLIMITED: QuotaGrant = { limit: null, window: 'day' };

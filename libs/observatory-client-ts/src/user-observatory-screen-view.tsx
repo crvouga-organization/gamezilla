@@ -20,9 +20,6 @@ export type UserObservatoryScreenViewProps = {
   readonly online: OnlineNowGlance;
   /** Opens Online now: everyone using the app, as a table. */
   readonly onOpenOnlineNow: () => void;
-  /** Offers the Synthetic Population panel, the Synthetic Users' own part. */
-  readonly canOpenSyntheticUsers: boolean;
-  readonly onOpenSyntheticUsers: () => void;
 };
 
 function UserObservatoryLinks(props: {
@@ -48,16 +45,6 @@ function UserObservatoryLinks(props: {
           run={() => props.administration.onOpenOnlineNow()}
           dataSet={{ testid: 'observatory-online-now' }}
         />
-        <Show when={props.administration.canOpenSyntheticUsers}>
-          <Entry
-            behavior="open"
-            identity={<Subject subject="automation" />}
-            title={t`Synthetic Population`}
-            description={t`Synthetic Users, workers, events and the desired population`}
-            run={() => props.administration.onOpenSyntheticUsers()}
-            dataSet={{ testid: 'observatory-synthetic-users' }}
-          />
-        </Show>
       </Collection>
     </Page>
   );
@@ -66,11 +53,10 @@ function UserObservatoryLinks(props: {
 /**
  * `/admin/observatory`, presentational: the User Observatory's hub. Its
  * Online now row answers before it is opened: how many are online now, how
- * many of each kind and how many playing or looking for an opponent (or
+ * many are playing or looking for an opponent (or
  * that the count is on its way, or could not be read). It links onward to
  * Online now (whoever is using the app, as a table, each opening a live
- * view) and, for those who may, to the Synthetic Population panel. Its
- * denied state replaces it. `UserObservatoryScreen` wires it.
+ * view). The denied state replaces it. `UserObservatoryScreen` wires it.
  */
 export function UserObservatoryScreenView(
   props: UserObservatoryScreenViewProps

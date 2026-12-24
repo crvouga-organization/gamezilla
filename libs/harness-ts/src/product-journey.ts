@@ -28,7 +28,7 @@ export const productRouteFeatures = {
     'specs/runtime/membership-return.feature',
   'Cancellation keeps access through the period and grace':
     'specs/runtime/membership-return.feature',
-  'The User Observatory shows people and Synthetic Users':
+  'The User Observatory shows who is online':
     'specs/developer-tools/model-administration.feature',
   'Puzzle import refuses a silent failure':
     'specs/developer-tools/model-administration.feature',

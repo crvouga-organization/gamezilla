@@ -1713,8 +1713,6 @@
         "!**/libs/app-root-client-ts/src/start-browser-observability.ts",
         "!**/apps/product-api-ts/src/room.ts",
         "!**/apps/product-api-ts/src/pubsub-hub.ts",
-        "!**/apps/synthetic-population-worker-ts/src/wall-telemetry.ts",
-        "!**/apps/synthetic-population-worker-ts/src/wall-metrics.ts",
         "!**/apps/product-api-ts/src/product-server.ts",
         "!**/apps/product-api-ts/src/worker-telemetry.ts",
         "!**/libs/app-env-client-ts/src/browser-boundaries.ts",
@@ -1792,8 +1790,6 @@
         "!**/pkgs/observability-cli-server-ts/tests/**",
         "!**/pkgs/observability-mcp-shared-ts/src/**",
         "!**/libs/harness-ts/src/preload.ts",
-        "!**/apps/synthetic-population-worker-ts/src/wall-telemetry.ts",
-        "!**/apps/synthetic-population-worker-ts/src/wall-metrics.ts",
         "!**/tests/**",
         "!**/*.test.{ts,tsx}"
       ]
@@ -1857,8 +1853,6 @@
         "**/libs/game-menu-client-ts/src/**/*.{ts,tsx}",
         "**/libs/how-to-play-client-ts/src/**/*.{ts,tsx}",
         "**/libs/spaces-*/src/**/*.{ts,tsx}",
-        "**/libs/synthetic-population-shared-ts/src/**/*.{ts,tsx}",
-        "**/libs/synthetic-population-behavior-shared-ts/src/**/*.{ts,tsx}",
         "**/pkgs/turn-game-*/src/**/*.{ts,tsx}"
       ]
     },

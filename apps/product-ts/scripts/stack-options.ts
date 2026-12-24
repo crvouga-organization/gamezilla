@@ -6,7 +6,6 @@ type ObservabilityBackend = 'native' | 'off';
 export type StackOptions = {
   readonly instanceId: string;
   readonly apiNodes: number;
-  readonly syntheticPopulationWorkers: number;
   readonly skipLocalSeed: boolean;
   readonly withS3: boolean;
   readonly observabilityBackend: ObservabilityBackend;
@@ -96,15 +95,6 @@ function parseApiNodes(argv: readonly string[]): number {
   return Number.isFinite(nodes) && nodes > 0 ? Math.floor(nodes) : 2;
 }
 
-function parseSyntheticPopulationWorkers(argv: readonly string[]): number {
-  const workers = Number(value(argv, 'synthetic-population-workers') ?? '1');
-  if (!Number.isInteger(workers) || workers < 0 || workers > 8)
-    throw new Error(
-      '--synthetic-population-workers must be an integer between 0 and 8'
-    );
-  return workers;
-}
-
 function assertWebPortNeedsWeb(webPort: number | null, withWeb: boolean): void {
   if (webPort !== null && !withWeb) {
     throw new Error('--web-port requires the web app (omit --no-web)');
@@ -116,12 +106,10 @@ export function parseStackOptions(argv: readonly string[]): StackOptions {
   const idpState = parseIdpState(argv);
   const withWeb = !flag(argv, 'no-web');
   const webPort = parseWebPort(argv);
-  const syntheticPopulationWorkers = parseSyntheticPopulationWorkers(argv);
   assertWebPortNeedsWeb(webPort, withWeb);
   return {
     instanceId: value(argv, 'instance') ?? defaultInstanceId(),
     apiNodes,
-    syntheticPopulationWorkers,
     skipLocalSeed: flag(argv, 'no-local-seed'),
     withS3: !flag(argv, 'no-s3'),
     observabilityBackend: parseObservabilityBackend(argv),

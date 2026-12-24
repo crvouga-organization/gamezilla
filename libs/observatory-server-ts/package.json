@@ -16,7 +16,6 @@
   },
   "dependencies": {
     "@hono/zod-validator": "catalog:",
-    "@libs/app-root-server-ts": "workspace:*",
     "@libs/app-root-shared-ts": "workspace:*",
     "@libs/auth-shared-ts": "workspace:*",
     "@libs/observatory-shared-ts": "workspace:*",

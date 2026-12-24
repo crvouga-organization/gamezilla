@@ -53,7 +53,7 @@ describe('resourceName', () => {
   test('a long name is cut to the provider limit with a hash of the whole', () => {
     const long = [
       'acme',
-      'synthetic-population-worker',
+      'background-worker',
       'development',
       'replica-storage-for-the-region',
       'eu',
