@@ -92,5 +92,6 @@
     "web-vitals": "catalog:"
   },
   "category": "harness",
+  "gameNames": true,
   "language": "typescript"
 }

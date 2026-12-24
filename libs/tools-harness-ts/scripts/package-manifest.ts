@@ -8,6 +8,7 @@ export type Manifest = WorkspaceExports & {
   readonly platforms?: unknown;
   readonly game?: string | undefined;
   readonly gameRegistry?: boolean | undefined;
+  readonly gameNames?: boolean | undefined;
   readonly gamePlugins?: boolean | undefined;
   readonly gameApi?: readonly string[] | undefined;
   readonly dependencies?: Record<string, string> | undefined;
@@ -64,6 +65,7 @@ export function manifestOf(value: Record<string, unknown>): Manifest {
     platforms: value['platforms'],
     game: optionalString(value['game']),
     gameRegistry: optionalBoolean(value['gameRegistry']),
+    gameNames: optionalBoolean(value['gameNames']),
     gamePlugins: optionalBoolean(value['gamePlugins']),
     gameApi: stringListOf(value['gameApi']),
     dependencies: stringMapOf(value['dependencies']),

@@ -8,7 +8,10 @@ import {
 } from './workspace-model';
 
 function violation(from: WorkspacePackage, target: WorkspacePackage) {
-  if (target.tier === 'apps') return 'nothing depends on an app';
+  if (target.tier === 'apps')
+    return from.tier === 'apps'
+      ? undefined
+      : 'nothing outside apps/ depends on an app';
   if (from.tier === 'platform' && target.tier !== 'platform')
     return 'platform depends only on platform';
   if (!from.game) return undefined;

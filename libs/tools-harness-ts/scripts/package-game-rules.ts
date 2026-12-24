@@ -103,6 +103,7 @@ export function gameIdentityViolations(
   }
 ): readonly string[] {
   if (manifest.game !== undefined || manifest.gameRegistry === true) return [];
+  if (manifest.gameNames === true) return [];
   const out: string[] = [];
   for (const file of options.sources) {
     const lines = file.text.split('\n');
@@ -110,7 +111,7 @@ export function gameIdentityViolations(
       if (!options.gameIds.has(literal.text)) continue;
       if (lines[literal.line]?.includes(DURABLE_NAME)) continue;
       out.push(
-        `${file.path}:${String(literal.line + 1)} spells the game '${literal.text}': platform code receives games through the registry's ports and never names one`
+        `${file.path}:${String(literal.line + 1)} spells the game '${literal.text}': platform code receives games through the registry's ports and never names one; a package that presents or covers named games declares "gameNames": true`
       );
     }
   }

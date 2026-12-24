@@ -305,11 +305,8 @@ test('tier and game constraints cover imports, dynamic loads and undeclared edge
   expect(
     issues('@platform/time-shared', '@platform/time-shared-swift')
   ).toEqual([]);
-  for (const from of [
-    '@apps/editor',
-    '@product/track-shared',
-    '@platform/time-shared',
-  ])
+  expect(issues('@apps/editor', '@apps/viewer')).toEqual([]);
+  for (const from of ['@product/track-shared', '@platform/time-shared'])
     expect(issues(from, '@apps/viewer')).toHaveLength(1);
   expect(issues('@platform/time-shared', '@product/track-shared')).toHaveLength(
     1

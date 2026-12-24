@@ -11,6 +11,7 @@ type NamedManifest = {
   readonly name: string;
   readonly game?: string;
   readonly gameRegistry?: boolean;
+  readonly gameNames?: boolean;
 };
 
 const isolationWorkspace = new Map([
@@ -210,7 +211,7 @@ describe('game identity', () => {
     });
   test('platform code never spells a game id', () => {
     expect(scan("if (game.id === 'race') return null;")).toEqual([
-      "src/a.ts:1 spells the game 'race': platform code receives games through the registry's ports and never names one",
+      "src/a.ts:1 spells the game 'race': platform code receives games through the registry's ports and never names one; a package that presents or covers named games declares \"gameNames\": true",
     ]);
     expect(scan('const name = `chess`;')).toHaveLength(1);
   });
@@ -223,6 +224,14 @@ describe('game identity', () => {
           "export const NAMESPACE = 'chess'; // @durable-name",
         ].join('\n')
       )
+    ).toEqual([]);
+  });
+  test('a package that declares game names may name games', () => {
+    expect(
+      scan("const id = 'chess';", {
+        name: '@libs/game-board-ui-client-ts',
+        gameNames: true,
+      })
     ).toEqual([]);
   });
   test('a game and a registry may name games', () => {

@@ -27,5 +27,6 @@
     "typescript": "catalog:"
   },
   "category": "harness",
+  "gameNames": true,
   "language": "typescript"
 }
