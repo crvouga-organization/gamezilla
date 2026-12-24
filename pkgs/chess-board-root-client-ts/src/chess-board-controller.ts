@@ -24,7 +24,6 @@ import { createPointerSession } from '@pkgs/chess-board-root-shared-ts/pointer-s
 import { afterPaint, type FramePort } from '@pkgs/clock-client-ts/solid';
 import type { Timers } from '@pkgs/clock-shared-ts/types';
 import type { GameCuePort } from '@pkgs/turn-game-client-ts/game-cue-port';
-import { observeElementResize } from '@pkgs/ui-root-client-ts/observe-element-resize';
 import { useOptionalColorScheme } from '@pkgs/ui-root-client-ts/theme-context';
 import {
   type Accessor,
@@ -67,53 +66,9 @@ export type BoardController = {
   readonly focusSquare: (square: Square) => void;
 };
 
-const ELEMENT_LAYOUT_EVENT = 'ui-testing:element-layout';
+import { normalizeBoardSize, useBoardPx } from './use-board-px';
 
-export function normalizeBoardSize(width: number): number {
-  return Number.isFinite(width) && width > 0 ? width : 0;
-}
-
-export function useBoardPx(
-  el: Accessor<HTMLElement | undefined>,
-  sizeProp: Accessor<number | undefined>
-): Accessor<number> {
-  const [measured, setMeasured] = createSignal(0);
-  createEffect(
-    () => ({ fixed: sizeProp(), node: el() }),
-    ({ fixed, node }) => {
-      if (fixed !== undefined) {
-        setMeasured(normalizeBoardSize(fixed));
-        return;
-      }
-      if (node === undefined) return;
-      const apply = (width: number): void => {
-        setMeasured(normalizeBoardSize(width));
-      };
-      const onLayout = (): void => {
-        apply(node.offsetWidth || node.getBoundingClientRect().width);
-      };
-      const stopResize = observeElementResize(node, (entry) => {
-        const raw =
-          entry?.borderBoxSize[0]?.inlineSize ??
-          (entry?.contentRect.width ?? 0) + 2 * node.clientLeft;
-        apply(
-          raw > 0 ? raw : node.offsetWidth || node.getBoundingClientRect().width
-        );
-      });
-      onLayout();
-      node.addEventListener(ELEMENT_LAYOUT_EVENT, onLayout);
-      return () => {
-        stopResize();
-        node.removeEventListener(ELEMENT_LAYOUT_EVENT, onLayout);
-      };
-    }
-  );
-  return () => {
-    const fixed = sizeProp();
-    if (fixed !== undefined) return normalizeBoardSize(fixed);
-    return measured();
-  };
-}
+export { normalizeBoardSize, useBoardPx };
 
 function createUserShapesFor(props: ChessBoardProps): UserShapes {
   return createUserShapes({

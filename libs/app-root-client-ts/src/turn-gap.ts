@@ -4,6 +4,7 @@ import type { Timers } from '@pkgs/clock-shared-ts/types';
 
 type FrameRequester = {
   readonly request: (callback: (timestampMs: number) => void) => number;
+  readonly beforePostPaint?: (() => void) | undefined;
 };
 
 const PAINT_FALLBACK_MS = 50;
@@ -15,14 +16,17 @@ export function afterNextPaint(
   return new Promise((resolve) => {
     let done = false;
     let fallback: unknown;
-    const finish = (): void => {
+    const finish = (painted: boolean): void => {
       if (done) return;
       done = true;
       timers.clearTimeout(fallback);
-      timers.setTimeout(resolve, 0);
+      timers.setTimeout(() => {
+        if (painted) frame.beforePostPaint?.();
+        resolve();
+      }, 0);
     };
-    fallback = timers.setTimeout(finish, PAINT_FALLBACK_MS);
-    frame.request(finish);
+    fallback = timers.setTimeout(() => finish(false), PAINT_FALLBACK_MS);
+    frame.request(() => finish(true));
   });
 }
 
