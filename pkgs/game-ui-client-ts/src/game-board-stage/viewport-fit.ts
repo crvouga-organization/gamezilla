@@ -1,6 +1,8 @@
 import {
+  cancelFrameBatch,
   createFitObserver,
   scheduleFitSettle,
+  scheduleFrameBatch,
   settleBeforePaint,
 } from '@pkgs/ui-root-client-ts/observe-element-resize';
 import { BREAKPOINT_MIN_TABLET } from '@pkgs/ui-root-shared-ts/breakpoints';
@@ -226,15 +228,13 @@ function observeCompositeChanges(
   observer: ReturnType<typeof createFitObserver>,
   read: ReadFit
 ): () => void {
-  let frame: number | null = null;
   let collapsed = false;
+  const run = (): void => {
+    settleFit(read, collapsed);
+    collapsed = false;
+  };
   const schedule = (): void => {
-    if (frame !== null) return;
-    frame = view.requestAnimationFrame(() => {
-      frame = null;
-      settleFit(read, collapsed);
-      collapsed = false;
-    });
+    scheduleFrameBatch(view, run, 'write');
   };
   if (typeof MutationObserver === 'undefined') return () => undefined;
   const childObserver = new MutationObserver((records) => {
@@ -258,8 +258,7 @@ function observeCompositeChanges(
   return () => {
     childObserver.disconnect();
     stateObserver.disconnect();
-    if (frame !== null) view.cancelAnimationFrame(frame);
-    frame = null;
+    cancelFrameBatch(view, run);
   };
 }
 

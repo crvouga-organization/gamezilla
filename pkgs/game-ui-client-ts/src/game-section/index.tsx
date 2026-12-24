@@ -1,5 +1,8 @@
 import { OutlineHeading } from '@pkgs/ui-root-client-ts/heading';
-import { createFrameResizeObserver } from '@pkgs/ui-root-client-ts/observe-element-resize';
+import {
+  cancelFrameBatch,
+  scheduleFrameBatch,
+} from '@pkgs/ui-root-client-ts/observe-element-resize';
 import { createScreenSlot } from '@pkgs/ui-root-client-ts/screen-slot';
 import type { ComponentDataSet } from '@pkgs/ui-root-shared-ts/component-id';
 import { dataAttrs } from '@pkgs/ui-root-shared-ts/component-id';
@@ -192,9 +195,10 @@ function commandList(row: HTMLElement): readonly HTMLElement[] {
 
 type CommandWidthsCache = {
   readonly commands: readonly HTMLElement[];
-  readonly key: string;
   readonly widths: ReadonlyMap<HTMLElement, number>;
 };
+
+const MAX_WIDTH_CACHE_KEYS = 8;
 
 function sameCommands(
   a: readonly HTMLElement[],
@@ -216,45 +220,121 @@ function widthCacheKey(
   return `${style.fontSize}|${style.columnGap}|${shortViewport ? '1' : '0'}`;
 }
 
-function overflowingCommands(
+function rememberWidths(
+  cache: Map<string, CommandWidthsCache>,
+  key: string,
+  entry: CommandWidthsCache
+): void {
+  if (!cache.has(key) && cache.size >= MAX_WIDTH_CACHE_KEYS) {
+    const oldest = cache.keys().next().value;
+    if (oldest !== undefined) cache.delete(oldest);
+  }
+  cache.set(key, entry);
+}
+
+function computeOverflow(
+  commands: readonly HTMLElement[],
+  width: number,
+  gap: number,
+  widths: ReadonlyMap<HTMLElement, number>
+): readonly HTMLElement[] {
+  const cost = (command: HTMLElement) => (widths.get(command) ?? 0) + gap;
+  if (commands.reduce((sum, command) => sum + cost(command), -gap) <= width)
+    return [];
+  const ranks = new Map(
+    commands.map((each, at) => [each, commandRank(each, at)])
+  );
+  return fitWithMore(
+    commands,
+    width - COMMAND_MIN_WIDTH,
+    (each) => ranks.get(each) ?? 0,
+    cost
+  ).more;
+}
+
+type RowMetrics = {
+  readonly width: number;
+  readonly gap: number;
+  readonly key: string;
+};
+
+function readRowMetrics(
   row: HTMLElement,
   commands: readonly HTMLElement[],
-  cache: CommandWidthsCache | undefined,
   view: Window | null
-): {
-  readonly more: readonly HTMLElement[];
-  readonly cache: CommandWidthsCache | undefined;
-} {
-  if (commands.length < 2) return { more: [], cache };
+): RowMetrics | undefined {
+  if (commands.length < 2) return undefined;
   const style = getComputedStyle(row);
   const width = row.clientWidth;
   if (
     width === 0 ||
     (style.flexWrap !== 'nowrap' && style.flexWrap !== 'wrap-reverse')
   )
-    return { more: [], cache };
-  const gap = Number.parseFloat(style.columnGap) || 0;
-  const key = widthCacheKey(style, view);
-  const nextCache =
-    cache?.key === key && sameCommands(cache.commands, commands)
-      ? cache
-      : { commands, key, widths: naturalWidths(row, commands) };
-  const widths = nextCache.widths;
-  const cost = (command: HTMLElement) => (widths.get(command) ?? 0) + gap;
-  if (commands.reduce((sum, command) => sum + cost(command), -gap) <= width)
-    return { more: [], cache: nextCache };
-  const ranks = new Map(
-    commands.map((each, at) => [each, commandRank(each, at)])
-  );
+    return undefined;
   return {
-    more: fitWithMore(
-      commands,
-      width - COMMAND_MIN_WIDTH,
-      (each) => ranks.get(each) ?? 0,
-      cost
-    ).more,
-    cache: nextCache,
+    width,
+    gap: Number.parseFloat(style.columnGap) || 0,
+    key: widthCacheKey(style, view),
   };
+}
+
+type RowOverflowPlan =
+  | {
+      readonly kind: 'apply';
+      readonly commands: readonly HTMLElement[];
+      readonly more: readonly HTMLElement[];
+    }
+  | {
+      readonly kind: 'measure';
+      readonly commands: readonly HTMLElement[];
+      readonly metrics: RowMetrics;
+    };
+
+function planRowOverflow(
+  row: HTMLElement,
+  cache: Map<string, CommandWidthsCache>,
+  view: Window | null
+): RowOverflowPlan {
+  const commands = commandList(row);
+  const metrics = readRowMetrics(row, commands, view);
+  if (metrics === undefined) return { kind: 'apply', commands, more: [] };
+  const existing = cache.get(metrics.key);
+  if (existing !== undefined && sameCommands(existing.commands, commands)) {
+    const more = computeOverflow(
+      commands,
+      metrics.width,
+      metrics.gap,
+      existing.widths
+    );
+    return { kind: 'apply', commands, more };
+  }
+  return { kind: 'measure', commands, metrics };
+}
+
+function commitRowOverflow(
+  row: HTMLElement,
+  plan: RowOverflowPlan,
+  cache: Map<string, CommandWidthsCache>,
+  onMore: (hasMore: boolean) => void
+): void {
+  if (plan.kind === 'measure') {
+    const widths = naturalWidths(row, plan.commands);
+    rememberWidths(cache, plan.metrics.key, {
+      commands: plan.commands,
+      widths,
+    });
+    const more = computeOverflow(
+      plan.commands,
+      plan.metrics.width,
+      plan.metrics.gap,
+      widths
+    );
+    applyOverflowMarks(plan.commands, more);
+    onMore(more.length > 0);
+    return;
+  }
+  applyOverflowMarks(plan.commands, plan.more);
+  onMore(plan.more.length > 0);
 }
 
 function applyOverflowMarks(
@@ -273,7 +353,11 @@ function applyOverflowMarks(
 
 function isMoreCommandNode(node: Node): boolean {
   if (node.nodeType === 8) return true;
-  if (node instanceof HTMLElement && node.dataset['testid'] === MORE_COMMANDS)
+  if (
+    node instanceof HTMLElement &&
+    (node.dataset['testid'] === MORE_COMMANDS ||
+      node.hasAttribute('data-more-commands'))
+  )
     return true;
   const parent = node instanceof Element ? node : node.parentElement;
   return parent?.closest(`[data-testid="${MORE_COMMANDS}"]`) !== null;
@@ -298,40 +382,39 @@ export function observeRowOverflow(
   onMore: (hasMore: boolean) => void
 ): () => void {
   const view = element.ownerDocument.defaultView;
-  let frame: number | null = null;
-  let cachedWidths: CommandWidthsCache | undefined;
-  const cancelFrame = (): void => {
-    if (frame === null) return;
-    view?.cancelAnimationFrame(frame);
-    frame = null;
+  const widthCache = new Map<string, CommandWidthsCache>();
+  let pendingWrite: RowOverflowPlan | undefined;
+  const runWrite = (): void => {
+    const work = pendingWrite;
+    pendingWrite = undefined;
+    if (work === undefined || !element.isConnected) return;
+    commitRowOverflow(element, work, widthCache, onMore);
   };
-  const fit = (): void => {
-    cancelFrame();
-    if (!element.isConnected) return;
-    const commands = commandList(element);
-    const result = overflowingCommands(element, commands, cachedWidths, view);
-    cachedWidths = result.cache;
-    applyOverflowMarks(commands, result.more);
-    onMore(result.more.length > 0);
+  const runRead = (): void => {
+    if (!element.isConnected || view === null) return;
+    pendingWrite = planRowOverflow(element, widthCache, view);
+    scheduleFrameBatch(view, runWrite, 'write');
   };
   const scheduleFit = (): void => {
     if (view === null || typeof view.requestAnimationFrame !== 'function') {
-      fit();
+      if (!element.isConnected) return;
+      commitRowOverflow(
+        element,
+        planRowOverflow(element, widthCache, view),
+        widthCache,
+        onMore
+      );
       return;
     }
-    if (frame !== null) return;
-    frame = view.requestAnimationFrame(() => {
-      frame = null;
-      fit();
-    });
+    scheduleFrameBatch(view, runRead, 'read');
   };
   const resized =
-    view !== null
-      ? createFrameResizeObserver(view, fit)
-      : new ResizeObserver(fit);
+    typeof ResizeObserver === 'undefined'
+      ? undefined
+      : new ResizeObserver(scheduleFit);
   const changed = new MutationObserver((records) => {
     if (!onlyMoreButtonMutations(records)) {
-      cachedWidths = undefined;
+      widthCache.clear();
       scheduleFit();
     }
   });
@@ -343,7 +426,11 @@ export function observeRowOverflow(
   });
   scheduleFit();
   return () => {
-    cancelFrame();
+    pendingWrite = undefined;
+    if (view !== null) {
+      cancelFrameBatch(view, runRead);
+      cancelFrameBatch(view, runWrite);
+    }
     resized?.disconnect();
     changed.disconnect();
   };

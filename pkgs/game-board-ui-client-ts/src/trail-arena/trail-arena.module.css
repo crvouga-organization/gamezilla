@@ -48,6 +48,7 @@
   max-width: none;
   height: auto;
   overflow: visible;
+  contain: layout style;
 }
 .ground {
   stroke: none;
