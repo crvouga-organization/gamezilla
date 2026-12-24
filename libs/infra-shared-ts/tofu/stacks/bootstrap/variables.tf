@@ -2,11 +2,6 @@ variable "project" {
   type = string
 }
 
-variable "brand_name" {
-  type        = string
-  description = "The name people see (global.tfvars.json `{brand}`): alert routing and the app-shell check."
-}
-
 variable "envs" {
   type        = any
   description = "Every env file by name, resolved (envs.tfvars.json, written by libs/infra-server-ts/scripts/tofu.ts)."
@@ -16,13 +11,6 @@ variable "state" {
   type = object({
     account_id = string
     bucket     = string
-  })
-}
-
-variable "grafana" {
-  type = object({
-    stack_slug = string
-    region     = string
   })
 }
 
@@ -54,8 +42,6 @@ variable "global_imports" {
   type = object({
     github_repository = optional(string)
     github_variables  = optional(list(string), [])
-    grafana_stack     = optional(string)
-    grafana_objects   = optional(bool, false)
   })
   default = {}
 }
@@ -67,12 +53,4 @@ variable "state_passphrase" {
 
 variable "shared_data" {
   type = object({ account_id = string, bucket = string })
-}
-
-variable "alerting" {
-  description = "Stack-wide alerting (stacks/bootstrap/alerting.tf). Routing stays off until the responder is configured."
-  type = object({
-    probes        = list(string)
-    irm_responder = optional(string)
-  })
 }

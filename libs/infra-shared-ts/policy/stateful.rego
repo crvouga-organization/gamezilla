@@ -14,18 +14,6 @@ deletable := {
 	"github_actions_secret",
 	"github_actions_variable",
 	"github_repository_webhook",
-	"grafana_cloud_access_policy",
-	"grafana_cloud_access_policy_token",
-	"grafana_cloud_stack_service_account",
-	"grafana_cloud_stack_service_account_token",
-	"grafana_contact_point",
-	"grafana_notification_policy",
-	"grafana_oncall_escalation",
-	"grafana_oncall_escalation_chain",
-	"grafana_oncall_route",
-	"grafana_oncall_user_notification_rule",
-	"grafana_slo",
-	"grafana_synthetic_monitoring_check",
 	"terraform_data",
 }
 
@@ -38,9 +26,32 @@ retired := {
 	"module.database.planetscale_neki_role.migrate",
 	"module.database.planetscale_neki_role.app",
 	"module.database.planetscale_neki_role.obs_read",
-	"module.synthetic_monitoring.grafana_synthetic_monitoring_check.http[\"dev-api-ready\"]",
-	"module.synthetic_monitoring.grafana_synthetic_monitoring_check.http[\"dev-app-shell\"]",
-	"module.synthetic_monitoring.grafana_synthetic_monitoring_check.http[\"dev-broker\"]",
+}
+
+retired_observability_variables := {
+	"OBSERVABILITY_COLLECTOR_URL",
+	"OBSERVABILITY_COLLECTOR_USER",
+	"OBSERVABILITY_LOGS_URL",
+	"OBSERVABILITY_METRICS_URL",
+	"OBS_LOKI_URL",
+	"OBS_LOKI_USER",
+	"OBS_PROMETHEUS_URL",
+	"OBS_PROMETHEUS_USER",
+	"OBS_TEMPO_URL",
+	"OBS_TEMPO_USER",
+}
+
+retired_observability_secrets := {
+	"OBSERVABILITY_COLLECTOR_TOKEN",
+	"OBS_TEMPO_TOKEN",
+}
+
+retired_address(rc) if rc.address in {sprintf("module.secrets.github_actions_environment_variable.managed[%q]", [name]) |
+	some name in retired_observability_variables
+}
+
+retired_address(rc) if rc.address in {sprintf("module.secrets.github_actions_environment_secret.managed[%q]", [name]) |
+	some name in retired_observability_secrets
 }
 
 retired_address(rc) if rc.address in retired

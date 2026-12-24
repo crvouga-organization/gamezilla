@@ -304,7 +304,6 @@ describe('infrastructure map page', () => {
     expect(HTML).toContain(
       `https://github.com/${PRODUCT.external.sourceRepository}/settings/rules`
     );
-    expect(HTML).toContain('https://shortawning2091.grafana.net');
     expect(HTML).toContain(
       `app.planetscale.com/${PRODUCT.external.planetscaleOrganization}/${production}`
     );
@@ -315,7 +314,7 @@ describe('infrastructure map page', () => {
   });
 
   test('draws a logo for every provider it uses', () => {
-    for (const id of ['cloudflare', 'grafana', 'planetscale', 'github']) {
+    for (const id of ['cloudflare', 'planetscale', 'github']) {
       expect(HTML).toContain(`<symbol id="logo-${id}"`);
       expect(HTML).toContain(`href="#logo-${id}"`);
     }

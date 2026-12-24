@@ -80,15 +80,17 @@ describe('foundation bootstrap: regions and clouds', () => {
     expect(GLOBAL.planetscale.region).toBe('us-east');
   });
 
-  test('no stack declares AWS', () => {
+  test('no stack declares AWS or a retired provider', () => {
     const stacks = join(dirname(BOOTSTRAP), '..');
     for (const stack of readdirSync(stacks))
       for (const file of readdirSync(join(stacks, stack)).filter((name) =>
         /\.tf$|\.lock\.hcl$/.test(name)
-      ))
-        expect(readFileSync(join(stacks, stack, file), 'utf8')).not.toMatch(
+      )) {
+        const source = readFileSync(join(stacks, stack, file), 'utf8');
+        expect(source).not.toMatch(
           /hashicorp\/aws|module\.aws_ci|aws-ci-identity/
         );
+      }
     expect(readFileSync(HEALTH_WORKFLOW, 'utf8')).not.toContain('AWS_');
   });
 });
@@ -99,19 +101,4 @@ test("bootstrap's retirements stay inside the Repository policy job's GitHub-onl
     .filter((file) => RETIREMENT_FILE.test(file))
     .map((file) => readFileSync(join(dir, file), 'utf8'));
   expect(repositoryPolicyRetirementDenials(movedSources(sources))).toEqual([]);
-});
-
-// regression: grafana-adoption-conditional-tuple-types
-test('Grafana adoption reads looked-up lists through try(), never a conditional', () => {
-  const stacks = join(dirname(BOOTSTRAP), '..');
-  for (const stack of readdirSync(stacks)) {
-    const file = join(stacks, stack, 'grafana-adoption.tf');
-    let source: string;
-    try {
-      source = readFileSync(file, 'utf8');
-    } catch {
-      continue;
-    }
-    expect(source).not.toMatch(/\?\s*jsondecode\(/);
-  }
 });

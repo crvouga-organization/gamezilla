@@ -8,25 +8,12 @@ const slug = z.string().regex(/^[a-z0-9][a-z0-9-]*$/);
 export const globalFileSchema = z
   .object({
     project: z.string().regex(/^[a-z0-9][a-z0-9-]*$/),
-    brand_name: z.string().min(1),
     state: z.object({ account_id: id, bucket: id }).strict(),
     shared_data: z.object({ account_id: id, bucket: slug }).strict(),
     planetscale: z
       .object({
         organization: slug,
         region: id,
-      })
-      .strict(),
-    grafana: z
-      .object({
-        stack_slug: z.string().regex(/^[a-z][a-z0-9]*$/),
-        region: id,
-      })
-      .strict(),
-    alerting: z
-      .object({
-        probes: z.array(id).min(1),
-        irm_responder: id.nullable(),
       })
       .strict(),
     github: z
@@ -55,8 +42,6 @@ export const globalFileSchema = z
         shared_data: z.boolean().optional(),
         github_repository: id.optional(),
         github_variables: z.array(id).optional(),
-        grafana_stack: id.optional(),
-        grafana_objects: z.boolean().optional(),
       })
       .strict()
       .optional(),
