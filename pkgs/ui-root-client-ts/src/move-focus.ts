@@ -4,7 +4,14 @@ export function moveFocus(
   element: HTMLElement | null | undefined,
   options?: FocusOptions
 ): void {
-  if (element === null || element === undefined || !element.isConnected) return;
+  if (
+    element === null ||
+    element === undefined ||
+    !element.isConnected ||
+    element.ownerDocument.activeElement === element ||
+    element.closest('[hidden], [inert]') !== null
+  )
+    return;
   untrack(() => element.focus(options));
 }
 

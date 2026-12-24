@@ -36,6 +36,7 @@ import {
 
 type AnimationFramePort = {
   readonly request: (callback: (timestampMs: number) => void) => number;
+  readonly beforePostPaint?: (() => void) | undefined;
 };
 const PAINT_FALLBACK_MS = 50;
 
@@ -45,13 +46,18 @@ export function afterFirstRender(
 ): Promise<void> {
   return new Promise((resolve) => {
     let done = false;
-    const finish = (): void => {
+    let fallback: unknown;
+    const finish = (painted: boolean): void => {
       if (done) return;
       done = true;
-      timers.setTimeout(resolve, 0);
+      timers.clearTimeout(fallback);
+      timers.setTimeout(() => {
+        if (painted) frames.beforePostPaint?.();
+        resolve();
+      }, 0);
     };
-    frames.request(finish);
-    timers.setTimeout(finish, PAINT_FALLBACK_MS);
+    fallback = timers.setTimeout(() => finish(false), PAINT_FALLBACK_MS);
+    frames.request(() => finish(true));
   });
 }
 

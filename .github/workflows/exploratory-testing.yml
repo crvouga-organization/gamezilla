@@ -184,7 +184,7 @@ jobs:
           pattern: exploration-comparison*
           path: .cache/exploratory/comparisons
       - name: Merge what the runners found
-        run: bun run --silent exploratory merge --input .cache/exploratory/plan/input.json --state .cache/exploratory/plan/state.json --shards .cache/exploratory/shards --comparison .cache/exploratory/comparisons/exploration-comparison/comparison.json --out .cache/exploratory/out
+        run: bun run --silent exploratory merge --input .cache/exploratory/plan/input.json --state .cache/exploratory/plan/state.json --shards .cache/exploratory/shards --comparison .cache/exploratory/comparisons --out .cache/exploratory/out
       - name: Save the exploration for the next generation
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:

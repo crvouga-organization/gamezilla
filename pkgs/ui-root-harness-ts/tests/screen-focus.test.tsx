@@ -2,6 +2,7 @@ import { describe, expect, spyOn, test } from 'bun:test';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { AppFrame } from '@pkgs/ui-root-client-ts/app-frame';
+import { moveFocus } from '@pkgs/ui-root-client-ts/move-focus';
 import { ScreenBase } from '@pkgs/ui-root-client-ts/screen-base';
 import { screen } from '@solidjs/testing-library';
 import type { JSX } from '@solidjs/web';
@@ -65,7 +66,7 @@ function keyboardOn(): string {
   return `${active.tagName.toLowerCase()} ${active.textContent}`;
 }
 
-test('moving to a title skips the focus walk and returning needs only one', async () => {
+test('moving to a title and returning to a remounted screen both skip the universal focus walk', async () => {
   const go = mount();
   focus('A2');
   const query = spyOn(Element.prototype, 'querySelectorAll');
@@ -77,11 +78,11 @@ test('moving to a title skips the focus walk and returning needs only one', asyn
     expect(walks()).toBe(0);
     await go('a');
     expect(keyboardOn()).toBe('button A2');
-    expect(walks()).toBe(1);
+    expect(walks()).toBe(0);
     await go('b');
     await go('a');
     expect(keyboardOn()).toBe('button A2');
-    expect(walks()).toBe(2);
+    expect(walks()).toBe(0);
   } finally {
     query.mockRestore();
   }
@@ -133,4 +134,44 @@ describe('screen focus', () => {
     await go('b');
     expect(keyboardOn()).toBe('nothing');
   });
+});
+
+test('moveFocus skips redundant focus calls on already-focused and hidden or inert elements', () => {
+  renderUi(() => (
+    <div>
+      <button type="button" data-testid="visible-btn">
+        Visible
+      </button>
+      <div hidden>
+        <button type="button" data-testid="hidden-btn">
+          Hidden
+        </button>
+      </div>
+      <div inert>
+        <button type="button" data-testid="inert-btn">
+          Inert
+        </button>
+      </div>
+    </div>
+  ));
+  const visible = screen.getByTestId('visible-btn');
+  const hidden = screen.getByTestId('hidden-btn');
+  const inert = screen.getByTestId('inert-btn');
+
+  visible.focus();
+  const visibleSpy = spyOn(visible, 'focus');
+  const hiddenSpy = spyOn(hidden, 'focus');
+  const inertSpy = spyOn(inert, 'focus');
+  try {
+    moveFocus(visible, { preventScroll: true });
+    moveFocus(hidden, { preventScroll: true });
+    moveFocus(inert, { preventScroll: true });
+    expect(visibleSpy).not.toHaveBeenCalled();
+    expect(hiddenSpy).not.toHaveBeenCalled();
+    expect(inertSpy).not.toHaveBeenCalled();
+  } finally {
+    visibleSpy.mockRestore();
+    hiddenSpy.mockRestore();
+    inertSpy.mockRestore();
+  }
 });

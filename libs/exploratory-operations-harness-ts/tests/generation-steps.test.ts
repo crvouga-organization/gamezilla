@@ -164,6 +164,32 @@ test('what a comparison with a real stack showed reaches the state and the publi
   });
 });
 
+test.each([
+  ['straight in the folder', 'comparison.json'],
+  ['in a folder of its own', 'exploration-comparison/comparison.json'],
+])('a comparison downloaded %s still reaches the state', async (_, where) => {
+  const folder = scratch();
+  const { surroundings } = recordedSurroundings(quietGitHub().access);
+  await planCommand(['--out', folder, '--shards', '1'], surroundings);
+  const input = join(folder, 'input.json');
+  const lane = await leakyPurseLane(readJsonFile(input));
+  const downloaded = join(folder, 'comparisons');
+  writeJsonFile(join(downloaded, where), comparisonReport(lane));
+  const out = join(folder, 'merged');
+  await mergeCommand(
+    [
+      ...['--input', input, '--shards', join(folder, 'none'), '--out', out],
+      ...['--comparison', downloaded],
+    ],
+    recordedSurroundings(null).surroundings
+  );
+  const state = readExplorationState(readJsonFile(join(out, 'state.json')));
+  expect(state.history.recent[0]?.comparisons).toEqual({
+    reproduced: 1,
+    differs: 1,
+  });
+});
+
 test('what the runners found becomes a state and findings that the publisher accepts', async () => {
   const folder = scratch();
   const { surroundings } = recordedSurroundings(quietGitHub().access);
