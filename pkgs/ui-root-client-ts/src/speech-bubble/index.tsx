@@ -3,7 +3,11 @@ import type { JSX } from '@solidjs/web';
 import { Button as SdkButton } from '@ui-sdk/solid/button';
 import { type Accessor, createEffect, createSignal, Show } from 'solid-js';
 import { ChevronDownIcon, ChevronUpIcon } from '../icons';
-import { ELEMENT_LAYOUT_EVENT } from '../measure';
+import {
+  cancelFrameBatch,
+  ELEMENT_LAYOUT_EVENT,
+  scheduleFrameBatch,
+} from '../measure';
 import { observeElementResize } from '../observe-element-resize';
 import { createScreenSlot } from '../screen-slot';
 import { useUiCue } from '../theme-context/index';
@@ -57,21 +61,19 @@ function createWordsCut(args: {
       }
       const area = words.closest<HTMLElement>('[data-speech-room]');
       const view = words.ownerDocument.defaultView;
-      let frame: number | null = null;
       const read = (): void => {
         const measured = area?.clientHeight ?? 0;
         setCut(words.scrollHeight > (measured > 0 ? measured : room) + 1);
+      };
+      const runRead = (): void => {
+        if (words.isConnected) read();
       };
       const schedule = (): void => {
         if (view === null) {
           read();
           return;
         }
-        if (frame !== null) return;
-        frame = view.requestAnimationFrame(() => {
-          frame = null;
-          if (words.isConnected) read();
-        });
+        scheduleFrameBatch(view, runRead, 'read');
       };
       scheduleRead = schedule;
       if (typeof ResizeObserver === 'undefined') read();
@@ -79,7 +81,7 @@ function createWordsCut(args: {
       const stop = observeElementResize(words, read);
       return () => {
         if (scheduleRead === schedule) scheduleRead = undefined;
-        if (frame !== null && view !== null) view.cancelAnimationFrame(frame);
+        if (view !== null) cancelFrameBatch(view, runRead);
         words.removeEventListener(ELEMENT_LAYOUT_EVENT, read);
         stop();
       };
