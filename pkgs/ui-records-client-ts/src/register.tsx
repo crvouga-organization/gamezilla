@@ -18,11 +18,11 @@ import type { Fact } from './summary';
 export { retrieval } from './register-policy';
 
 export type Query = DataTableSearch;
-export type Scope<K extends string> = DataTableFilter<K>;
-export type Pages = DataTablePaging;
+type Scope<K extends string> = DataTableFilter<K>;
+type Pages = DataTablePaging;
 
 export type NoResults = DataTableEmpty;
-export type BatchTask = {
+type BatchTask = {
   readonly task: 'pause' | 'resume';
   readonly label: string;
   readonly run: () => void;

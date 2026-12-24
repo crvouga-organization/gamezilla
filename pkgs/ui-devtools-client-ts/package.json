@@ -8,8 +8,7 @@
   "type": "module",
   "exports": {
     "./inspector": "./src/inspector.tsx",
-    "./notebook": "./src/notebook.tsx",
-    "./testing/examples": "./tests/recorded-sessions.ts"
+    "./notebook": "./src/notebook.tsx"
   },
   "scripts": {
     "lint": "bun run ../../libs/tools-harness-ts/scripts/lint-package.ts",
