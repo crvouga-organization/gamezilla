@@ -185,15 +185,21 @@ function inspectReference(node: ts.Node, report: Report): void {
   const access = inspectExampleAccess(node, name, ref.text);
   if (access === 'invalid') return report(ref, 'indirect-contract', name);
   if (access === 'fixture') return;
-  if (
-    moduleOwner(name)?.tier === 'platform' &&
-    moduleOwner(name)?.layer !== 'harness' &&
-    /^@[^/]+\/[^/]+\/testing(?:\/|$)/.test(name)
-  )
+  if (rendererTestInfrastructure(name))
     return report(ref, 'test-infrastructure', name);
   if (toolScript(node.getSourceFile().fileName) && toolContract(node, ref.text))
     return;
   inspectModule(node, ref, name, report);
+}
+
+function rendererTestInfrastructure(name: string): boolean {
+  const owner = moduleOwner(name);
+  return (
+    owner !== undefined &&
+    (owner.tier === 'platform' || DESIGN_SYSTEM_PACKAGES.has(owner.dir)) &&
+    owner.layer !== 'harness' &&
+    /^@[^/]+\/[^/]+\/testing(?:\/|$)/.test(name)
+  );
 }
 
 function inspectModule(
