@@ -1,10 +1,10 @@
 import { cliHttp } from '@libs/secrets-shared-ts/cli-io';
 import type { SecretInput } from '@libs/secrets-shared-ts/secret';
 import { requireNonEmpty, Secret } from '@libs/secrets-shared-ts/secret';
-import { MEMBERSHIP_PROVIDER_MODULES } from '@pkgs/billing-providers-server-ts/billing-providers';
-import type { MembershipProviderSecretDef } from '@pkgs/billing-root-shared-ts/provider-module';
+import { SUBSCRIPTION_PROVIDER_MODULES } from '@pkgs/billing-providers-server-ts/billing-providers';
+import type { SubscriptionProviderSecretDef } from '@pkgs/billing-root-shared-ts/provider-module';
 
-function wrap(def: MembershipProviderSecretDef): Secret {
+function wrap(def: SubscriptionProviderSecretDef): Secret {
   return new Secret({
     name: def.name,
     hint: def.hint,
@@ -21,4 +21,4 @@ function wrap(def: MembershipProviderSecretDef): Secret {
 }
 
 export const BILLING_VENDOR_SECRETS: readonly Secret[] =
-  MEMBERSHIP_PROVIDER_MODULES.flatMap((module) => module.secrets).map(wrap);
+  SUBSCRIPTION_PROVIDER_MODULES.flatMap((module) => module.secrets).map(wrap);

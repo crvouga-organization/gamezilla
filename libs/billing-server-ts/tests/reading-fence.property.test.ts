@@ -3,9 +3,9 @@ import { AUTH_TABLES } from '@libs/auth-shared-ts/tables';
 import { projectMembershipChange } from '@libs/billing-server-ts/apply-membership-change';
 import { BILLING_TABLES } from '@libs/billing-shared-ts/tables';
 import type {
-  MembershipChange,
-  MembershipStatus,
-} from '@pkgs/billing-root-shared-ts/membership';
+  SubscriptionChange,
+  SubscriptionStatus,
+} from '@pkgs/billing-root-shared-ts/subscription';
 import { registerTables } from '@pkgs/db-schema-root-shared-ts/register-tables';
 import { reconcileSqliteSchema } from '@pkgs/db-schema-sqlite-shared-ts/reconcile-sqlite-schema';
 import { OUTBOX_TABLES } from '@pkgs/outbox-shared-ts/tables';
@@ -31,13 +31,13 @@ function readingsAt<T extends { readAtMs: number }>(
 }
 
 type Reading = {
-  readonly status: MembershipStatus;
+  readonly status: SubscriptionStatus;
   readonly periodEndMs: number;
   readonly readAtMs: number;
 };
 
 function changeOf(reading: Pick<Reading, 'status' | 'periodEndMs'>) {
-  const change: MembershipChange = {
+  const change: SubscriptionChange = {
     provider: 'stub',
     customerId: 'cus_fence',
     subscriptionId: 'sub_fence',
@@ -97,7 +97,11 @@ function project(store: Store, reading: Reading): Promise<boolean> {
 const providerHistory = fc
   .array(
     fc.record({
-      status: fc.constantFrom<MembershipStatus>('active', 'trialing', 'ended'),
+      status: fc.constantFrom<SubscriptionStatus>(
+        'active',
+        'trialing',
+        'ended'
+      ),
       periodEndMs: fc
         .integer({ min: 1, max: 400 })
         .map((d) => NOW + d * DAY_MS),

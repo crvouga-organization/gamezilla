@@ -1,8 +1,8 @@
 import { expect, test } from 'bun:test';
 import { CONTRACT_OFFER } from '@pkgs/billing-root-shared-ts/contract-fixtures';
-import { STRIPE_MEMBERSHIP_CALLBACK_EVENT_TYPES } from '@pkgs/billing-stripe-shared-ts/callback-events';
-import { membershipStatusOf } from '@pkgs/billing-stripe-shared-ts/membership-status';
+import { STRIPE_SUBSCRIPTION_CALLBACK_EVENT_TYPES } from '@pkgs/billing-stripe-shared-ts/callback-events';
 import { reconcileStripeOffer } from '@pkgs/billing-stripe-shared-ts/offer-reconcile';
+import { subscriptionStatusOf } from '@pkgs/billing-stripe-shared-ts/subscription-status';
 import { createNoopLogger } from '@pkgs/logger-shared-ts/logger';
 import Stripe from 'stripe';
 
@@ -71,7 +71,7 @@ const webhook = {
   description: offer.callbackDescription,
   status: 'enabled',
   url: ctx.callbackUrl,
-  enabled_events: [...STRIPE_MEMBERSHIP_CALLBACK_EVENT_TYPES].reverse(),
+  enabled_events: [...STRIPE_SUBSCRIPTION_CALLBACK_EVENT_TYPES].reverse(),
 };
 
 type State = {
@@ -268,7 +268,7 @@ test('Stripe subscription transitions distinguish failed renewal from terminal s
     incomplete_expired: 'ended',
     unknown: 'ended',
   } as const)) {
-    expect(membershipStatusOf(state)).toBe(status);
+    expect(subscriptionStatusOf(state)).toBe(status);
   }
 });
 

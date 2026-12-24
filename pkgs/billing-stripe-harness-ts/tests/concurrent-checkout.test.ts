@@ -1,7 +1,7 @@
 import { expect, test } from 'bun:test';
 import { CONTRACT_OFFER } from '@pkgs/billing-root-shared-ts/contract-fixtures';
 import { StripeTestMode } from '@pkgs/billing-stripe-harness-ts/stripe-test-mode';
-import { createStripeMembershipBilling } from '@pkgs/billing-stripe-server-ts/stripe-membership';
+import { createStripeSubscriptionBilling } from '@pkgs/billing-stripe-server-ts/stripe-subscription';
 
 // regression: billing-concurrent-checkout-double-payment
 test.each([false, true])(
@@ -34,7 +34,7 @@ test.each([false, true])(
       },
     };
     const open = () =>
-      createStripeMembershipBilling({
+      createStripeSubscriptionBilling({
         secretKey: stripe.secretKey,
         webhookSecret: stripe.webhookSecret,
         offer: CONTRACT_OFFER,

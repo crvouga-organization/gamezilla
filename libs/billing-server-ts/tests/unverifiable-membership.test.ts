@@ -4,11 +4,11 @@ import { applyMembershipChange } from '@libs/billing-server-ts/apply-membership-
 import { registerMembershipRecheck } from '@libs/billing-server-ts/membership-recheck-consumer';
 import { BILLING_TABLES } from '@libs/billing-shared-ts/tables';
 import { readAccess } from '@libs/permissions-shared-ts/read-access';
+import { createSubscriptionProviders } from '@pkgs/billing-root-shared-ts/providers';
 import type {
-  MembershipBilling,
-  MembershipChange,
-} from '@pkgs/billing-root-shared-ts/membership';
-import { createMembershipProviders } from '@pkgs/billing-root-shared-ts/providers';
+  SubscriptionBilling,
+  SubscriptionChange,
+} from '@pkgs/billing-root-shared-ts/subscription';
 import { registerTables } from '@pkgs/db-schema-root-shared-ts/register-tables';
 import { reconcileSqliteSchema } from '@pkgs/db-schema-sqlite-shared-ts/reconcile-sqlite-schema';
 import { OutboxConsumerRegistry } from '@pkgs/outbox-shared-ts/define-consumer';
@@ -29,7 +29,7 @@ const HOUR_MS = 60 * 60 * 1000;
 const DAY_MS = 24 * HOUR_MS;
 const GRACE_MS = 7 * DAY_MS;
 
-const membership = (periodEndMs: number): MembershipChange => ({
+const membership = (periodEndMs: number): SubscriptionChange => ({
   provider: 'stub',
   customerId: 'cus_ada',
   subscriptionId: 'sub_ada',
@@ -41,18 +41,18 @@ type ProviderAnswer = 'renewed' | 'unreachable' | 'unverifiable';
 
 type ProviderState = { answer: ProviderAnswer; renewedEnd: number };
 
-function unverifiableBilling(provider: ProviderState): MembershipBilling {
+function unverifiableBilling(provider: ProviderState): SubscriptionBilling {
   return {
     provider: 'stub',
     startCheckout: () => Promise.reject(new Error('unused')),
     openPortal: () => Promise.reject(new Error('unused')),
-    cancelMembership: async () => {},
+    cancelSubscription: async () => {},
     refundPayment: async () => {},
     readCallback: async () => ({ kind: 'ignored' }),
     closeCheckouts: async () => null,
-    readLiveMembership: async () => null,
+    readLiveSubscription: async () => null,
     readPayments: async () => [],
-    readMembership: async () => {
+    readSubscription: async () => {
       if (provider.answer === 'unreachable') {
         throw new Error('the provider cannot be reached');
       }
@@ -61,7 +61,7 @@ function unverifiableBilling(provider: ProviderState): MembershipBilling {
         : null;
     },
     readPaidCheckout: async () => null,
-    listMemberships: async () => ({ memberships: [], cursor: null }),
+    listSubscriptions: async () => ({ subscriptions: [], cursor: null }),
   };
 }
 
@@ -87,7 +87,7 @@ async function openWorld(seed: number) {
   const registry = new OutboxConsumerRegistry();
   registerMembershipRecheck(
     registry,
-    createMembershipProviders({ all: [billing], checkout: 'stub' })
+    createSubscriptionProviders({ all: [billing], checkout: 'stub' })
   );
   await syncOutboxSubscriptions(db, { clock, registry });
   const ports = createHarnessAdapters({ seed });

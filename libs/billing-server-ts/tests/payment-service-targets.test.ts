@@ -10,11 +10,11 @@ import {
   InMemoryMetricExporter,
 } from '@opentelemetry/sdk-metrics';
 import { InMemorySpanExporter } from '@opentelemetry/sdk-trace-base';
+import { createSubscriptionProviders } from '@pkgs/billing-root-shared-ts/providers';
 import type {
   CallbackResult,
-  MembershipBilling,
-} from '@pkgs/billing-root-shared-ts/membership';
-import { createMembershipProviders } from '@pkgs/billing-root-shared-ts/providers';
+  SubscriptionBilling,
+} from '@pkgs/billing-root-shared-ts/subscription';
 import { registerTables } from '@pkgs/db-schema-root-shared-ts/register-tables';
 import { reconcileSqliteSchema } from '@pkgs/db-schema-sqlite-shared-ts/reconcile-sqlite-schema';
 import { createNoopLogger } from '@pkgs/logger-shared-ts/logger';
@@ -38,19 +38,21 @@ afterEach(() => {
   context.disable();
 });
 
-function stubProvider(read: () => Promise<CallbackResult>): MembershipBilling {
+function stubProvider(
+  read: () => Promise<CallbackResult>
+): SubscriptionBilling {
   const outside = () => Promise.reject(new Error('outside this fixture'));
   return {
     provider: 'stub',
     startCheckout: outside,
     openPortal: outside,
-    cancelMembership: outside,
+    cancelSubscription: outside,
     refundPayment: outside,
-    readMembership: async () => null,
-    listMemberships: async () => ({ memberships: [], cursor: null }),
+    readSubscription: async () => null,
+    listSubscriptions: async () => ({ subscriptions: [], cursor: null }),
     readPaidCheckout: async () => null,
     closeCheckouts: async () => null,
-    readLiveMembership: async () => null,
+    readLiveSubscription: async () => null,
     readPayments: async () => [],
     readCallback: read,
   };
@@ -93,7 +95,7 @@ async function openBilling() {
 
 function appFor(
   db: SqlClient,
-  provider: MembershipBilling,
+  provider: SubscriptionBilling,
   nowMs: number,
   createId: () => string
 ) {
@@ -102,7 +104,7 @@ function appFor(
     clock: { now: () => nowMs },
     createId,
     log: createNoopLogger(),
-    billing: createMembershipProviders({ all: [provider], checkout: 'stub' }),
+    billing: createSubscriptionProviders({ all: [provider], checkout: 'stub' }),
     notifyUser: async () => {},
   })
     .build()

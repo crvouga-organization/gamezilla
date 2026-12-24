@@ -1,14 +1,14 @@
 import { describe, expect, test } from 'bun:test';
 import { FakePaddle } from '@pkgs/billing-paddle-harness-ts/fake-paddle';
-import { membershipStatusOf } from '@pkgs/billing-paddle-shared-ts/membership-status';
 import { paddleOriginForApiKey } from '@pkgs/billing-paddle-shared-ts/paddle-api';
-import { PaddleMembershipBilling } from '@pkgs/billing-paddle-shared-ts/paddle-membership';
+import { PaddleSubscriptionBilling } from '@pkgs/billing-paddle-shared-ts/paddle-subscription';
 import {
   signPaddlePayload,
   verifyPaddleSignature,
 } from '@pkgs/billing-paddle-shared-ts/signature';
+import { subscriptionStatusOf } from '@pkgs/billing-paddle-shared-ts/subscription-status';
 import { CONTRACT_OFFER } from '@pkgs/billing-root-shared-ts/contract-fixtures';
-import type { MembershipStatus } from '@pkgs/billing-root-shared-ts/membership';
+import type { SubscriptionStatus } from '@pkgs/billing-root-shared-ts/subscription';
 import { assertProperty } from '@pkgs/property-shared-ts/assert-property';
 import fc from 'fast-check';
 
@@ -20,7 +20,7 @@ function open(checkoutUrl: string | null = null) {
   for (const spec of Object.values(CONTRACT_OFFER.prices)) {
     paddle.seedPrice(spec.catalogPriceId);
   }
-  const billing = new PaddleMembershipBilling({
+  const billing = new PaddleSubscriptionBilling({
     apiKey: paddle.apiKey,
     webhookSecret: paddle.webhookSecret,
     offer: CONTRACT_OFFER,
@@ -32,9 +32,9 @@ function open(checkoutUrl: string | null = null) {
   return { paddle, billing };
 }
 
-describe('membershipStatusOf', () => {
+describe('subscriptionStatusOf', () => {
   test('maps every Paddle subscription status onto ours', () => {
-    const cases: ReadonlyArray<readonly [string, MembershipStatus]> = [
+    const cases: ReadonlyArray<readonly [string, SubscriptionStatus]> = [
       ['trialing', 'trialing'],
       ['active', 'active'],
       ['past_due', 'delinquent'],
@@ -43,7 +43,7 @@ describe('membershipStatusOf', () => {
       ['some_future_status', 'ended'],
     ];
     for (const [paddleStatus, expected] of cases) {
-      expect(membershipStatusOf(paddleStatus)).toBe(expected);
+      expect(subscriptionStatusOf(paddleStatus)).toBe(expected);
     }
   });
 });
@@ -125,7 +125,7 @@ describe('Paddle signature headers', () => {
   });
 });
 
-describe('PaddleMembershipBilling origins', () => {
+describe('PaddleSubscriptionBilling origins', () => {
   test('keys pick their origin', () => {
     expect(paddleOriginForApiKey('pdl_sdbx_apikey_x')).toBe(
       'https://sandbox-api.paddle.com'
@@ -136,7 +136,7 @@ describe('PaddleMembershipBilling origins', () => {
   });
 });
 
-describe('PaddleMembershipBilling checkout', () => {
+describe('PaddleSubscriptionBilling checkout', () => {
   test('checkout mints a customer with the email and stamps the account', async () => {
     const { paddle, billing } = open();
     const result = await billing.startCheckout({
@@ -215,7 +215,7 @@ test('picking another plan after leaving checkout opens that plan and closes the
   expect(urls.at(-1)).toBe(urls.at(-2));
 });
 
-describe('PaddleMembershipBilling checkout links', () => {
+describe('PaddleSubscriptionBilling checkout links', () => {
   test('a hosted checkout link carries the transaction', async () => {
     const { paddle, billing } = open(
       'https://pay.paddle.test/hsc_01abc?locale=en'
@@ -306,20 +306,20 @@ test('customer recovery chooses the governing subscription across every page bef
     periodEndMs: NOW + 2_000,
   });
   expect(
-    (await billing.readLiveMembership(first.customerId))?.subscriptionId
+    (await billing.readLiveSubscription(first.customerId))?.subscriptionId
   ).toBe('sub_longer');
   expect(paddle.transactions).toHaveLength(1);
   expect(paddle.customers.size).toBe(1);
 });
 
-describe('PaddleMembershipBilling prices and errors', () => {
+describe('PaddleSubscriptionBilling prices and errors', () => {
   test('prices are found across pages', async () => {
     const paddle = new FakePaddle();
     for (let i = 0; i < 450; i += 1) paddle.seedPrice(`filler_${String(i)}`);
     for (const spec of Object.values(CONTRACT_OFFER.prices)) {
       paddle.seedPrice(spec.catalogPriceId);
     }
-    const billing = new PaddleMembershipBilling({
+    const billing = new PaddleSubscriptionBilling({
       apiKey: paddle.apiKey,
       webhookSecret: null,
       offer: CONTRACT_OFFER,
@@ -339,7 +339,7 @@ describe('PaddleMembershipBilling prices and errors', () => {
 
   test('a wrong API key is an error, not a missing object', async () => {
     const paddle = new FakePaddle();
-    const billing = new PaddleMembershipBilling({
+    const billing = new PaddleSubscriptionBilling({
       apiKey: 'pdl_sdbx_apikey_wrong',
       webhookSecret: null,
       offer: CONTRACT_OFFER,
@@ -358,7 +358,7 @@ describe('PaddleMembershipBilling prices and errors', () => {
 
   test('callbacks fail closed without a webhook secret', async () => {
     const paddle = new FakePaddle();
-    const billing = new PaddleMembershipBilling({
+    const billing = new PaddleSubscriptionBilling({
       apiKey: paddle.apiKey,
       webhookSecret: null,
       offer: CONTRACT_OFFER,

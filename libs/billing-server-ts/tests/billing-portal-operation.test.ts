@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, test } from 'bun:test';
 import { openBillingPortal } from '@libs/billing-shared-ts/billing-operations';
-import type { MembershipBilling } from '@pkgs/billing-root-shared-ts/membership';
+import type { SubscriptionBilling } from '@pkgs/billing-root-shared-ts/subscription';
 import { engineScope } from './billing-engine';
 import { linkCustomer, stubProvider } from './stub-provider';
 
@@ -12,7 +12,7 @@ afterEach(engines.closeAll);
 
 async function portalFor(args: {
   readonly linked: boolean;
-  readonly provider?: Partial<MembershipBilling>;
+  readonly provider?: Partial<SubscriptionBilling>;
   readonly accountId?: string | null;
   readonly configured?: boolean;
 }) {

@@ -1,12 +1,12 @@
+import { isSubscriptionListed } from '@pkgs/billing-root-shared-ts/precedence';
 import type {
-  MembershipListing,
-  MembershipListPage,
-  MembershipListRequest,
-} from '@pkgs/billing-root-shared-ts/membership';
-import { isMembershipListed } from '@pkgs/billing-root-shared-ts/precedence';
+  SubscriptionListing,
+  SubscriptionListPage,
+  SubscriptionListRequest,
+} from '@pkgs/billing-root-shared-ts/subscription';
 import type { PaddleApi } from './paddle-api';
 import { arrayOf, isPaddleSubscription } from './paddle-guards';
-import { toMembership } from './paddle-subscription-fields';
+import { toSubscription } from './paddle-subscription-fields';
 import type { PaddleSubscription } from './wire';
 import { PADDLE_CUSTOM_DATA } from './wire';
 
@@ -15,23 +15,23 @@ const PADDLE_LIVE_STATUSES = 'active,trialing,past_due';
 const PADDLE_LIVE_AND_ENDED_STATUSES = `${PADDLE_LIVE_STATUSES},canceled,paused`;
 
 function listingOf(
-  subscription: PaddleSubscription,
+  paddleSubscription: PaddleSubscription,
   endedSinceMs: number | null
-): MembershipListing | null {
-  const membership = toMembership(subscription, false);
+): SubscriptionListing | null {
+  const subscription = toSubscription(paddleSubscription, false);
   if (
-    subscription.customer_id.length === 0 ||
-    !isMembershipListed(membership, endedSinceMs)
+    paddleSubscription.customer_id.length === 0 ||
+    !isSubscriptionListed(subscription, endedSinceMs)
   )
     return null;
   const accountId =
-    subscription.custom_data?.[PADDLE_CUSTOM_DATA.accountId] ?? null;
+    paddleSubscription.custom_data?.[PADDLE_CUSTOM_DATA.accountId] ?? null;
   return {
-    subscriptionId: subscription.id,
-    customerId: subscription.customer_id,
+    subscriptionId: paddleSubscription.id,
+    customerId: paddleSubscription.customer_id,
     accountId:
       typeof accountId === 'string' && accountId.length > 0 ? accountId : null,
-    membership,
+    subscription,
   };
 }
 
@@ -43,18 +43,18 @@ function nextCursor(
   let previous = cursor;
   for (const row of rows) {
     if (!row.id || (previous !== null && row.id <= previous))
-      throw new Error('paddle: membership cursor did not advance');
+      throw new Error('paddle: subscription cursor did not advance');
     previous = row.id;
   }
   if (more && rows.length === 0)
-    throw new Error('paddle: empty membership page with more results');
+    throw new Error('paddle: empty subscription page with more results');
   return more ? previous : null;
 }
 
-export async function listPaddleMemberships(
+export async function listPaddleSubscriptions(
   api: PaddleApi,
-  request: MembershipListRequest
-): Promise<MembershipListPage> {
+  request: SubscriptionListRequest
+): Promise<SubscriptionListPage> {
   const query = new URLSearchParams({
     status:
       request.endedSinceMs === null
@@ -74,9 +74,11 @@ export async function listPaddleMemberships(
     request.customerId !== null &&
     page.data.some((row) => row.customer_id !== request.customerId)
   )
-    throw new Error('paddle: membership listing returned a different customer');
+    throw new Error(
+      'paddle: subscription listing returned a different customer'
+    );
   return {
-    memberships: page.data.flatMap((subscription) => {
+    subscriptions: page.data.flatMap((subscription) => {
       const listing = listingOf(subscription, request.endedSinceMs);
       return listing === null ? [] : [listing];
     }),

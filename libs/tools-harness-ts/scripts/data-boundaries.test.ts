@@ -128,7 +128,7 @@ describe('provider SDKs and vendor packages', () => {
   test('the billing port and the auth port are not vendors', () => {
     expect(
       rulesOf(
-        "import { useMembership } from '@pkgs/billing-root-shared-ts/membership';"
+        "import { useSubscription } from '@pkgs/billing-root-shared-ts/subscription';"
       )
     ).toEqual([]);
     expect(

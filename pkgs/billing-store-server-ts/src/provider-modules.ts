@@ -1,13 +1,13 @@
 import type {
-  MembershipProviderModule,
-  MembershipProviderSecretDef,
+  SubscriptionProviderModule,
+  SubscriptionProviderSecretDef,
 } from '@pkgs/billing-root-shared-ts/provider-module';
-import { APPLE_PROVIDER, AppleMembershipBilling } from './apple-membership';
+import { APPLE_PROVIDER, AppleSubscriptionBilling } from './apple-subscription';
 import {
   GOOGLE_PROVIDER,
-  GoogleMembershipBilling,
+  GoogleSubscriptionBilling,
   parseGoogleServiceAccount,
-} from './google-membership';
+} from './google-subscription';
 
 export const AppleSecretKeys = {
   keyId: 'APPLE_IAP_KEY_ID',
@@ -29,7 +29,7 @@ function nonEmpty(name: string, value: string): void {
   }
 }
 
-const appleSecretDefs: readonly MembershipProviderSecretDef[] = [
+const appleSecretDefs: readonly SubscriptionProviderSecretDef[] = [
   {
     name: AppleSecretKeys.keyId,
     hint: 'App Store Connect In-App Purchase API Key ID',
@@ -82,7 +82,7 @@ const appleSecretDefs: readonly MembershipProviderSecretDef[] = [
   },
 ];
 
-const googleSecretDefs: readonly MembershipProviderSecretDef[] = [
+const googleSecretDefs: readonly SubscriptionProviderSecretDef[] = [
   {
     name: GoogleSecretKeys.serviceAccountJson,
     hint: 'Google Play Developer API service account JSON credentials',
@@ -110,7 +110,7 @@ const googleSecretDefs: readonly MembershipProviderSecretDef[] = [
   },
 ];
 
-export const APPLE_MEMBERSHIP_PROVIDER: MembershipProviderModule = {
+export const APPLE_SUBSCRIPTION_PROVIDER: SubscriptionProviderModule = {
   provider: APPLE_PROVIDER,
   secrets: appleSecretDefs,
   async create(env) {
@@ -136,7 +136,7 @@ export const APPLE_MEMBERSHIP_PROVIDER: MembershipProviderModule = {
         'Apple IAP requires APPLE_IAP_KEY_ID, APPLE_IAP_ISSUER_ID, APPLE_IAP_PRIVATE_KEY, and APPLE_IAP_BUNDLE_ID'
       );
     }
-    return new AppleMembershipBilling({
+    return new AppleSubscriptionBilling({
       keyId,
       issuerId,
       privateKeyPem,
@@ -151,7 +151,7 @@ export const APPLE_MEMBERSHIP_PROVIDER: MembershipProviderModule = {
   },
 };
 
-export const GOOGLE_MEMBERSHIP_PROVIDER: MembershipProviderModule = {
+export const GOOGLE_SUBSCRIPTION_PROVIDER: SubscriptionProviderModule = {
   provider: GOOGLE_PROVIDER,
   secrets: googleSecretDefs,
   async create(env) {
@@ -167,7 +167,7 @@ export const GOOGLE_MEMBERSHIP_PROVIDER: MembershipProviderModule = {
         'Google Play billing requires GOOGLE_PLAY_SERVICE_ACCOUNT_JSON and GOOGLE_PLAY_PACKAGE_NAME'
       );
     }
-    return new GoogleMembershipBilling({
+    return new GoogleSubscriptionBilling({
       packageName,
       serviceAccount: parseGoogleServiceAccount(serviceAccountRaw),
       pubsubVerificationToken,

@@ -1,9 +1,9 @@
+import type { SubscriptionProviders } from './providers';
 import type {
-  MembershipBilling,
-  MembershipChange,
   PaidCheckout,
-} from './membership';
-import type { MembershipProviders } from './providers';
+  SubscriptionBilling,
+  SubscriptionChange,
+} from './subscription';
 
 type ProviderDiscoveryPage<Key> = {
   readonly keys: readonly Key[];
@@ -18,14 +18,14 @@ export type ProviderRead<Key, Fact> = {
   ) => Promise<ProviderDiscoveryPage<Key>>;
 };
 
-const MEMBERSHIP_DISCOVERY_SOURCE_PAGE = 100;
+const SUBSCRIPTION_DISCOVERY_SOURCE_PAGE = 100;
 
-type MembershipCursor = {
+type SubscriptionCursor = {
   readonly provider: string;
   readonly cursor: string | null;
 };
 
-function isMembershipCursor(value: unknown): value is MembershipCursor {
+function isSubscriptionCursor(value: unknown): value is SubscriptionCursor {
   return (
     typeof value === 'object' &&
     value !== null &&
@@ -36,16 +36,16 @@ function isMembershipCursor(value: unknown): value is MembershipCursor {
   );
 }
 
-function readMembershipCursor(
+function readSubscriptionCursor(
   providers: readonly string[],
   cursor: string | null
-): MembershipCursor | null {
+): SubscriptionCursor | null {
   if (cursor === null) {
     const first = providers[0];
     return first === undefined ? null : { provider: first, cursor: null };
   }
   const parsed: unknown = JSON.parse(cursor);
-  if (!isMembershipCursor(parsed)) {
+  if (!isSubscriptionCursor(parsed)) {
     throw new Error('billing: discovery cursor is malformed');
   }
   if (!providers.includes(parsed.provider)) {
@@ -54,28 +54,28 @@ function readMembershipCursor(
   return parsed;
 }
 
-async function discoverMemberships(
-  providers: MembershipProviders | null,
+async function discoverSubscriptions(
+  providers: SubscriptionProviders | null,
   cursor: string | null
-): Promise<ProviderDiscoveryPage<MembershipKey>> {
+): Promise<ProviderDiscoveryPage<SubscriptionKey>> {
   const ids = [...(providers?.byId.keys() ?? [])];
-  const at = readMembershipCursor(ids, cursor);
+  const at = readSubscriptionCursor(ids, cursor);
   if (at === null) return { keys: [], next: null };
-  const page = await configured(providers, at.provider).listMemberships({
+  const page = await configured(providers, at.provider).listSubscriptions({
     cursor: at.cursor,
-    limit: MEMBERSHIP_DISCOVERY_SOURCE_PAGE,
+    limit: SUBSCRIPTION_DISCOVERY_SOURCE_PAGE,
     endedSinceMs: null,
     customerId: null,
   });
   const following = ids[ids.indexOf(at.provider) + 1];
-  const next: MembershipCursor | null =
+  const next: SubscriptionCursor | null =
     page.cursor !== null
       ? { provider: at.provider, cursor: page.cursor }
       : following === undefined
         ? null
         : { provider: following, cursor: null };
   return {
-    keys: page.memberships.map((listing) => ({
+    keys: page.subscriptions.map((listing) => ({
       provider: at.provider,
       customerId: listing.customerId,
     })),
@@ -83,15 +83,15 @@ async function discoverMemberships(
   };
 }
 
-export type MembershipKey = {
+export type SubscriptionKey = {
   readonly provider: string;
   readonly customerId: string;
 };
 
 function configured(
-  providers: MembershipProviders | null,
+  providers: SubscriptionProviders | null,
   provider: string
-): MembershipBilling {
+): SubscriptionBilling {
   const billing = providers?.byId.get(provider);
   if (billing === undefined) {
     throw new Error(`billing: provider '${provider}' is not configured`);
@@ -99,21 +99,21 @@ function configured(
   return billing;
 }
 
-export function membershipSource(
-  providers: MembershipProviders | null
-): ProviderRead<MembershipKey, MembershipChange> {
+export function subscriptionSource(
+  providers: SubscriptionProviders | null
+): ProviderRead<SubscriptionKey, SubscriptionChange> {
   return {
-    authority: 'the billing provider’s live membership',
+    authority: 'the billing provider’s live subscription',
     readAuthoritative: async (key) =>
-      await configured(providers, key.provider).readLiveMembership(
+      await configured(providers, key.provider).readLiveSubscription(
         key.customerId
       ),
-    discover: (cursor) => discoverMemberships(providers, cursor),
+    discover: (cursor) => discoverSubscriptions(providers, cursor),
   };
 }
 
 export function paidCheckoutSource(
-  providers: MembershipProviders | null
+  providers: SubscriptionProviders | null
 ): ProviderRead<string, PaidCheckout> {
   return {
     authority: 'the checkout provider’s paid checkout session',

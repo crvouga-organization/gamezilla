@@ -5,8 +5,8 @@ import type { RoomGrantsCtx, SubServer } from '@libs/sub-shared-ts/server';
 import type { EnvTime } from '@libs/sub-shared-ts/sync';
 import type { InhouseAuthProviderOptions } from '@pkgs/auth-inhouse-server-ts/inhouse-auth-provider';
 import type { AuthProviderModule } from '@pkgs/auth-root-shared-ts/auth-provider-module';
-import type { PlusMembershipOffer } from '@pkgs/billing-root-shared-ts/offer';
-import type { MembershipProviders } from '@pkgs/billing-root-shared-ts/providers';
+import type { SubscriptionOffer } from '@pkgs/billing-root-shared-ts/offer';
+import type { SubscriptionProviders } from '@pkgs/billing-root-shared-ts/providers';
 import type {
   CatalogAction,
   CatalogProperty,
@@ -87,7 +87,7 @@ export type HarnessComposition = {
   readonly app: ComposedSubs;
   readonly clients: readonly SubClient[];
   readonly servers: (deps: {
-    readonly billing: MembershipProviders | null;
+    readonly billing: SubscriptionProviders | null;
     readonly rooms: RoomServicePort;
     readonly externalReads?: () => ExternalReads | null;
   }) => readonly SubServer[];
@@ -99,7 +99,7 @@ export type HarnessComposition = {
   ) => HarnessRoomNode;
   readonly seedServer?: (sqlClient: SqlClient) => Promise<void>;
   readonly beforeScenario?: (s: ProductHarness) => Promise<void>;
-  readonly billingOffer?: PlusMembershipOffer;
+  readonly billingOffer?: SubscriptionOffer;
   readonly properties?: readonly CatalogProperty<ProductHarness>[];
   readonly actions?: readonly CatalogAction<ProductHarness>[];
 };

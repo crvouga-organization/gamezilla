@@ -1,20 +1,20 @@
-import type { MembershipStatus } from '@pkgs/billing-root-shared-ts/membership';
 import type {
   AccessMoment,
-  MembershipReading,
+  SubscriptionReading,
 } from '@pkgs/billing-root-shared-ts/precedence';
 import {
-  governingMembership,
-  isMembershipLive,
-  membershipAccessLapsesAtMs,
-  membershipGrantsAccess,
-  readMembershipStatus,
+  governingSubscription as selectGoverningSubscription,
+  isSubscriptionLive,
+  readSubscriptionStatus,
+  subscriptionAccessLapsesAtMs,
+  subscriptionGrantsAccess,
 } from '@pkgs/billing-root-shared-ts/precedence';
+import type { SubscriptionStatus } from '@pkgs/billing-root-shared-ts/subscription';
 
 import type { Facts } from '@pkgs/permissions-shared-ts/facts';
 
 export type SubscriptionSnapshot = {
-  readonly status: MembershipStatus;
+  readonly status: SubscriptionStatus;
   readonly currentPeriodEndMs: number | null;
   readonly cancelAtPeriodEnd: boolean;
   readonly verifiedAtMs: number | null;
@@ -37,7 +37,7 @@ export function readSubscriptionSnapshot(
   row: SubscriptionRow | undefined
 ): SubscriptionSnapshot | null {
   if (row === undefined) return null;
-  const status = readMembershipStatus(row.status);
+  const status = readSubscriptionStatus(row.status);
   if (status === null) return null;
   return {
     status,
@@ -55,7 +55,7 @@ export function governingSubscription(
     const snapshot = readSubscriptionSnapshot(row);
     return snapshot === null ? [] : [snapshot];
   });
-  return governingMembership(snapshots, readingOf);
+  return selectGoverningSubscription(snapshots, readingOf);
 }
 
 export type AccessInputs = {
@@ -68,7 +68,7 @@ export type AccessInputs = {
   readonly billingEnabled: boolean;
 };
 
-function readingOf(subscription: SubscriptionSnapshot): MembershipReading {
+function readingOf(subscription: SubscriptionSnapshot): SubscriptionReading {
   return {
     status: subscription.status,
     periodEndMs: subscription.currentPeriodEndMs,
@@ -88,8 +88,8 @@ export function resolveAccessFacts(inputs: AccessInputs): Facts {
   const subscription = inputs.signedIn ? inputs.subscription : null;
   const member =
     subscription !== null &&
-    membershipGrantsAccess(readingOf(subscription), momentOf(inputs));
-  const live = subscription !== null && isMembershipLive(subscription.status);
+    subscriptionGrantsAccess(readingOf(subscription), momentOf(inputs));
+  const live = subscription !== null && isSubscriptionLive(subscription.status);
   return {
     auth: inputs.signedIn ? 'verified' : 'anonymous',
     ...(inputs.accountId === undefined
@@ -104,5 +104,8 @@ export function resolveAccessFacts(inputs: AccessInputs): Facts {
 export function accessFactsChangeAtMs(inputs: AccessInputs): number | null {
   const subscription = inputs.subscription;
   if (!inputs.signedIn || subscription === null) return null;
-  return membershipAccessLapsesAtMs(readingOf(subscription), momentOf(inputs));
+  return subscriptionAccessLapsesAtMs(
+    readingOf(subscription),
+    momentOf(inputs)
+  );
 }

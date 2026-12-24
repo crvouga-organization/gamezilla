@@ -1,5 +1,5 @@
 import type { BillingRouteDeps } from '@libs/billing-shared-ts/billing-route-deps';
-import type { CallbackResult } from '@pkgs/billing-root-shared-ts/membership';
+import type { CallbackResult } from '@pkgs/billing-root-shared-ts/subscription';
 import type {
   ExternalEvent,
   ExternalEventOutcome,
@@ -53,7 +53,7 @@ export function billingEventHandler(
       readAtMs,
       readMembership:
         change.kind === 'membership'
-          ? () => provider.readMembership(change.subscriptionId)
+          ? () => provider.readSubscription(change.subscriptionId)
           : async () => null,
     });
     return outcome === 'unlinked'

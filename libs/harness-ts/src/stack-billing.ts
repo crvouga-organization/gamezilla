@@ -1,5 +1,5 @@
 import { STACK_BILLING_TEST_KEY } from '@libs/sub-shared-ts/harness-constants';
-import { createStripeClient } from '@pkgs/billing-stripe-server-ts/stripe-membership';
+import { createStripeClient } from '@pkgs/billing-stripe-server-ts/stripe-subscription';
 import { globalHttpFetch } from '@pkgs/http-client-shared-ts/global';
 
 function requireLocalProvider(origin: string) {

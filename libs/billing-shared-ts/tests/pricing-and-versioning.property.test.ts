@@ -6,8 +6,8 @@ import { ACCOUNT_SUBSCRIPTIONS_CACHE_LIMIT } from '@libs/permissions-shared-ts/r
 import { present } from '@pkgs/assert-root-shared-ts/present';
 import type {
   CancellationReason,
-  PlusMembershipOffer,
   PriceMigrationPolicy,
+  SubscriptionOffer,
   TaxBehavior,
 } from '@pkgs/billing-root-shared-ts/offer';
 import {
@@ -48,9 +48,7 @@ type MutableOffer = {
   callbackDescription: string;
 };
 
-function cloneOffer(
-  patch?: (draft: MutableOffer) => void
-): PlusMembershipOffer {
+function cloneOffer(patch?: (draft: MutableOffer) => void): SubscriptionOffer {
   const draft: MutableOffer = structuredClone(PLUS_MEMBERSHIP_OFFER);
   if (patch) patch(draft);
   return draft;
@@ -63,7 +61,7 @@ const REGIONAL_CURRENCIES = Object.keys(
 function withBasePrices(
   newMonthly: number,
   yearlyMultiplier: number
-): PlusMembershipOffer {
+): SubscriptionOffer {
   return cloneOffer((d) => {
     const m = present(d.prices['subscription_monthly'], 'monthly');
     const y = present(d.prices['subscription_yearly'], 'yearly');
@@ -78,7 +76,7 @@ function withSingleRegionPrice(
   currency: string,
   nextMonthly: number,
   multiplier: number
-): PlusMembershipOffer {
+): SubscriptionOffer {
   return cloneOffer((d) => {
     const m = present(d.prices['subscription_monthly'], 'monthly');
     const y = present(d.prices['subscription_yearly'], 'yearly');
@@ -91,7 +89,7 @@ function withIndependentUpdate(
   updateMonthlyOnly: boolean,
   nextMonthly: number,
   nextYearly: number
-): PlusMembershipOffer {
+): SubscriptionOffer {
   return cloneOffer((d) => {
     if (updateMonthlyOnly) {
       const m = present(d.prices['subscription_monthly'], 'monthly');
@@ -105,7 +103,7 @@ function withIndependentUpdate(
   });
 }
 
-function withEffectiveFrom(iso: string): PlusMembershipOffer {
+function withEffectiveFrom(iso: string): SubscriptionOffer {
   return cloneOffer((d) => {
     present(d.prices['subscription_monthly'], 'monthly').effectiveFrom = iso;
   });
@@ -115,7 +113,7 @@ function withRegionScaleError(
   currency: string,
   target: 'subscription_monthly' | 'subscription_yearly',
   factor: number
-): PlusMembershipOffer {
+): SubscriptionOffer {
   return cloneOffer((d) => {
     const spec = present(d.prices[target], target);
     const opt = present(spec.currencyOptions[currency], currency);

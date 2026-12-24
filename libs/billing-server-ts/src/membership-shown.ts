@@ -1,4 +1,4 @@
-import type { MembershipChange } from '@pkgs/billing-root-shared-ts/membership';
+import type { SubscriptionChange } from '@pkgs/billing-root-shared-ts/subscription';
 import {
   createMessageNamespace,
   isPlainRecord,
@@ -25,7 +25,7 @@ const membershipShown = createMessageNamespace('billing', 'membership')(
 
 export async function scheduleMembershipShown(
   tx: SqlTx,
-  change: MembershipChange,
+  change: SubscriptionChange,
   nowMs: number
 ): Promise<void> {
   const id = [

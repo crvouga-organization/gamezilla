@@ -65,11 +65,11 @@ import { ThrowingCrashHandler } from '@pkgs/assert-root-shared-ts/crash-handler-
 import { assert } from '@pkgs/assert-root-shared-ts/singleton';
 import { AuthProviderConfigError } from '@pkgs/auth-root-shared-ts/auth-provider-module';
 import {
-  createConfiguredMembershipProviders,
-  MembershipProviderConfigError,
-  membershipSecretReader,
+  createConfiguredSubscriptionProviders,
+  SubscriptionProviderConfigError,
+  subscriptionSecretReader,
 } from '@pkgs/billing-providers-server-ts/billing-providers';
-import type { MembershipProviders } from '@pkgs/billing-root-shared-ts/providers';
+import type { SubscriptionProviders } from '@pkgs/billing-root-shared-ts/providers';
 import { wallClock, wallTimers } from '@pkgs/clock-shared-ts/wall';
 import { createGlobalHttpClient } from '@pkgs/http-client-shared-ts/global';
 import { createScopedHttpClient } from '@pkgs/http-client-shared-ts/scoped-http-client';
@@ -121,11 +121,11 @@ export async function createMembershipBilling(args: {
     init?: RequestInit
   ) => Promise<Response>;
   readonly log: Logger;
-}): Promise<MembershipProviders | null> {
+}): Promise<SubscriptionProviders | null> {
   try {
-    return await createConfiguredMembershipProviders({
+    return await createConfiguredSubscriptionProviders({
       env: {
-        readSecret: membershipSecretReader(args.secretStore),
+        readSecret: subscriptionSecretReader(args.secretStore),
         offer: PLUS_MEMBERSHIP_OFFER,
         now: args.now,
         fetch: args.fetch,
@@ -139,7 +139,7 @@ export async function createMembershipBilling(args: {
     });
   } catch (error) {
     if (
-      error instanceof MembershipProviderConfigError ||
+      error instanceof SubscriptionProviderConfigError ||
       error instanceof ConfigurationError
     ) {
       args.log.error('Invalid billing configuration. Purchases are disabled.', {
@@ -179,7 +179,7 @@ function buildServerEnv(args: {
   readonly env: ApiWorkerEnv;
   readonly secretStore: ReturnType<typeof createApiSecretStore>;
   readonly objectStore: Awaited<ReturnType<typeof createApiObjectStore>>;
-  readonly billing: MembershipProviders | null;
+  readonly billing: SubscriptionProviders | null;
   readonly dbScope: ReturnType<typeof appPostgresDbScope>;
   readonly serverUrl: ReturnType<typeof readOptionalApiUrlOverride>;
   readonly databaseUrlOverride: ReturnType<

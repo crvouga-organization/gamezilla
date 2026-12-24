@@ -1,6 +1,6 @@
 import type {
   OfferPriceSpec,
-  PlusMembershipOffer,
+  SubscriptionOffer,
 } from '@pkgs/billing-root-shared-ts/offer';
 import { currencyMinorUnitExponent } from '@pkgs/billing-root-shared-ts/regional-pricing';
 
@@ -43,7 +43,7 @@ function checkVersionFields(
   }
 }
 
-function checkIntervalSanity(offer: PlusMembershipOffer, out: string[]): void {
+function checkIntervalSanity(offer: SubscriptionOffer, out: string[]): void {
   const monthly = Object.values(offer.prices).find(
     (spec) => spec.interval === 'month'
   );
@@ -79,7 +79,7 @@ function checkIntervalSanity(offer: PlusMembershipOffer, out: string[]): void {
   }
 }
 
-function checkPrices(offer: PlusMembershipOffer, out: string[]): void {
+function checkPrices(offer: SubscriptionOffer, out: string[]): void {
   const catalogPriceIds = new Map<string, string>();
   for (const [key, price] of Object.entries(offer.prices)) {
     const at = `prices.${key}`;
@@ -117,7 +117,7 @@ function checkPrices(offer: PlusMembershipOffer, out: string[]): void {
 
 function checkCurrencyOptions(
   base: string,
-  options: PlusMembershipOffer['prices'][string]['currencyOptions'],
+  options: SubscriptionOffer['prices'][string]['currencyOptions'],
   at: string,
   out: string[]
 ): void {
@@ -138,7 +138,7 @@ function checkCurrencyOptions(
   }
 }
 
-function checkPaths(offer: PlusMembershipOffer, out: string[]): void {
+function checkPaths(offer: SubscriptionOffer, out: string[]): void {
   for (const [label, value] of [
     ['callbackPath', offer.callbackPath],
     ['portal.defaultReturnUrlPath', offer.portal.defaultReturnUrlPath],
@@ -153,7 +153,7 @@ function checkPaths(offer: PlusMembershipOffer, out: string[]): void {
 }
 
 export function validatePlusMembershipOffer(
-  offer: PlusMembershipOffer
+  offer: SubscriptionOffer
 ): readonly string[] {
   const out: string[] = [];
   const keys = Object.keys(offer.prices);

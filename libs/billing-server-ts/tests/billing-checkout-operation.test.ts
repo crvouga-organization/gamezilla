@@ -1,11 +1,11 @@
 import { afterEach, describe, expect, test } from 'bun:test';
 import { startCheckout } from '@libs/billing-shared-ts/billing-operations';
 import type {
-  MembershipBilling,
-  MembershipChange,
   StartCheckoutInput,
   StartCheckoutResult,
-} from '@pkgs/billing-root-shared-ts/membership';
+  SubscriptionBilling,
+  SubscriptionChange,
+} from '@pkgs/billing-root-shared-ts/subscription';
 import sql from '@pkgs/sql-root-shared-ts/sql';
 import { engineScope } from './billing-engine';
 import {
@@ -195,7 +195,7 @@ describe('two first checkouts at once', () => {
 
 describe('a payment the provider has not confirmed to the app yet', () => {
   test('opens no second checkout and says the membership is pending', async () => {
-    const live: MembershipChange = {
+    const live: SubscriptionChange = {
       provider: 'stub',
       customerId: 'cus_paid',
       subscriptionId: 'sub_paid',
@@ -214,7 +214,7 @@ describe('a payment the provider has not confirmed to the app yet', () => {
             customerId: 'cus_paid',
             change: live,
           }),
-          readMembership: async () => live,
+          readSubscription: async () => live,
         }),
       ],
     });
@@ -255,8 +255,8 @@ describe('a payment the provider has not confirmed to the app yet', () => {
 function movingProvider(
   id: string,
   calls: string[],
-  over: Partial<MembershipBilling> = {}
-): MembershipBilling {
+  over: Partial<SubscriptionBilling> = {}
+): SubscriptionBilling {
   return stubProvider({
     provider: id,
     startCheckout: async (input) => {
@@ -277,7 +277,7 @@ function movingProvider(
 
 async function checkoutAfterMovingFromOld(
   calls: string[],
-  oldOverrides: Partial<MembershipBilling> = {}
+  oldOverrides: Partial<SubscriptionBilling> = {}
 ) {
   const engine = await engines.open({
     adapters: [
@@ -301,7 +301,7 @@ describe('moving between providers', () => {
 
   test('a payment taken at the old provider opens no checkout at the new one', async () => {
     const calls: string[] = [];
-    const paid: MembershipChange = {
+    const paid: SubscriptionChange = {
       provider: 'old',
       customerId: 'cus_old',
       subscriptionId: 'sub_old',
@@ -314,7 +314,7 @@ describe('moving between providers', () => {
     };
     const { engine, result } = await checkoutAfterMovingFromOld(calls, {
       closeCheckouts: async () => paid,
-      readMembership: async () => paid,
+      readSubscription: async () => paid,
     });
     expect(result.outcome).toMatchObject({
       phase: 'rejected',

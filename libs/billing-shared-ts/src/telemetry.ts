@@ -2,7 +2,7 @@ import {
   createDomainEvent,
   telemetrySubjectId,
 } from '@libs/observability-shared-ts/domain-event';
-import type { MembershipPayment } from '@pkgs/billing-root-shared-ts/membership';
+import type { SubscriptionPayment } from '@pkgs/billing-root-shared-ts/subscription';
 import { defineEvent } from '@pkgs/observability-root-shared-ts/event-contract';
 import type { SqlTx } from '@pkgs/sql-client-root-shared-ts/interface';
 
@@ -44,7 +44,7 @@ export const BILLING_TELEMETRY = [
 export async function recordPaymentTelemetry(
   tx: SqlTx,
   provider: string,
-  payment: MembershipPayment,
+  payment: SubscriptionPayment,
   nowMs: number
 ): Promise<void> {
   const id = telemetrySubjectId(`${provider}:${payment.id}`);

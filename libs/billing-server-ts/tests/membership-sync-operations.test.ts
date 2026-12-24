@@ -4,10 +4,10 @@ import {
   refreshMembership,
 } from '@libs/billing-shared-ts/billing-operations';
 import type {
-  MembershipBilling,
-  MembershipChange,
   PaidCheckout,
-} from '@pkgs/billing-root-shared-ts/membership';
+  SubscriptionBilling,
+  SubscriptionChange,
+} from '@pkgs/billing-root-shared-ts/subscription';
 import { engineScope } from './billing-engine';
 import {
   linkCustomer,
@@ -15,7 +15,7 @@ import {
   stubProvider,
 } from './stub-provider';
 
-const TRIALING: MembershipChange = {
+const TRIALING: SubscriptionChange = {
   provider: 'stub',
   customerId: 'cus_paid',
   subscriptionId: 'sub_paid',
@@ -33,7 +33,7 @@ afterEach(engines.closeAll);
 
 function returning(paid: PaidCheckout | null, throws = false) {
   return stubProvider({
-    readMembership: async () => (paid === null ? null : paid.change),
+    readSubscription: async () => (paid === null ? null : paid.change),
     readPaidCheckout: async () => {
       if (throws) throw new Error('provider down');
       return paid;
@@ -41,7 +41,7 @@ function returning(paid: PaidCheckout | null, throws = false) {
   });
 }
 
-async function confirm(provider: MembershipBilling) {
+async function confirm(provider: SubscriptionBilling) {
   const engine = await engines.open({ adapters: [provider] });
   const result = await engine.run(confirmCheckoutReturn, {
     sessionId: 'cs_paid',
@@ -92,15 +92,15 @@ describe('confirmCheckoutReturn', () => {
   });
 });
 
-type Reading = MembershipChange | null | 'down';
+type Reading = SubscriptionChange | null | 'down';
 
 async function refreshWith(reading: Reading, linked: boolean) {
   const asked: string[] = [];
   const engine = await engines.open({
     adapters: [
       stubProvider({
-        readMembership: async () => (reading === 'down' ? null : reading),
-        readLiveMembership: async (customerId) => {
+        readSubscription: async () => (reading === 'down' ? null : reading),
+        readLiveSubscription: async (customerId) => {
           asked.push(customerId);
           if (reading === 'down') throw new Error('provider down');
           return reading;
@@ -153,14 +153,14 @@ describe('refreshMembership', () => {
 
 test('Google Play confirms post-commit acknowledgement and allows resubscribing with a new purchase token', async () => {
   const acked: string[] = [];
-  const google = (customerId: string, liveOld = false): MembershipBilling =>
+  const google = (customerId: string, liveOld = false): SubscriptionBilling =>
     stubProvider({
       provider: 'google',
-      readLiveMembership: async (held) =>
+      readLiveSubscription: async (held) =>
         liveOld && held === 'tok_old'
           ? { ...TRIALING, provider: 'google', customerId: held }
           : null,
-      readMembership: async (sub) => ({
+      readSubscription: async (sub) => ({
         ...TRIALING,
         provider: 'google',
         customerId: sub,
@@ -246,14 +246,14 @@ describe('refreshMembership, when the provider has nothing to confirm', () => {
 
 test('Google Play confirms post-commit acknowledgement and allows resubscribing with a new purchase token', async () => {
   const acked: string[] = [];
-  const google = (customerId: string, liveOld = false): MembershipBilling =>
+  const google = (customerId: string, liveOld = false): SubscriptionBilling =>
     stubProvider({
       provider: 'google',
-      readLiveMembership: async (held) =>
+      readLiveSubscription: async (held) =>
         liveOld && held === 'tok_old'
           ? { ...TRIALING, provider: 'google', customerId: held }
           : null,
-      readMembership: async (sub) => ({
+      readSubscription: async (sub) => ({
         ...TRIALING,
         provider: 'google',
         customerId: sub,

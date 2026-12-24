@@ -1,11 +1,11 @@
-import type { MembershipStatus } from './membership';
+import type { SubscriptionStatus } from './subscription';
 
-export type MembershipStanding = {
-  readonly status: MembershipStatus | null;
+export type SubscriptionStanding = {
+  readonly status: SubscriptionStatus | null;
   readonly periodEndMs: number | null;
 };
 
-const RANK: Readonly<Record<MembershipStatus, number>> = {
+const RANK: Readonly<Record<SubscriptionStatus, number>> = {
   active: 4,
   trialing: 3,
   delinquent: 2,
@@ -13,13 +13,13 @@ const RANK: Readonly<Record<MembershipStatus, number>> = {
   ended: 0,
 };
 
-function rank(standing: MembershipStanding): number {
+function rank(standing: SubscriptionStanding): number {
   return standing.status === null ? -1 : RANK[standing.status];
 }
 
-export function outranksMembership(
-  a: MembershipStanding,
-  b: MembershipStanding
+export function outranksSubscription(
+  a: SubscriptionStanding,
+  b: SubscriptionStanding
 ): boolean {
   const byRank = rank(a) - rank(b);
   if (byRank !== 0) return byRank > 0;
@@ -29,15 +29,15 @@ export function outranksMembership(
   );
 }
 
-export function governingMembership<T>(
+export function governingSubscription<T>(
   items: readonly T[],
-  standingOf: (item: T) => MembershipStanding
+  standingOf: (item: T) => SubscriptionStanding
 ): T | null {
   let best: T | null = null;
-  let bestStanding: MembershipStanding | null = null;
+  let bestStanding: SubscriptionStanding | null = null;
   for (const item of items) {
     const standing = standingOf(item);
-    if (bestStanding === null || outranksMembership(standing, bestStanding)) {
+    if (bestStanding === null || outranksSubscription(standing, bestStanding)) {
       best = item;
       bestStanding = standing;
     }
@@ -45,17 +45,17 @@ export function governingMembership<T>(
   return best;
 }
 
-export function isMembershipLive(status: MembershipStatus | null): boolean {
+export function isSubscriptionLive(status: SubscriptionStatus | null): boolean {
   return (
     status === 'active' || status === 'trialing' || status === 'delinquent'
   );
 }
 
-export function isMembershipListed(
-  standing: MembershipStanding,
+export function isSubscriptionListed(
+  standing: SubscriptionStanding,
   endedSinceMs: number | null
 ): boolean {
-  if (isMembershipLive(standing.status)) return true;
+  if (isSubscriptionLive(standing.status)) return true;
   return (
     endedSinceMs !== null &&
     standing.status === 'ended' &&
@@ -64,7 +64,7 @@ export function isMembershipListed(
   );
 }
 
-export type MembershipReading = MembershipStanding & {
+export type SubscriptionReading = SubscriptionStanding & {
   readonly verifiedAtMs: number | null;
 };
 
@@ -74,7 +74,7 @@ export type AccessMoment = {
   readonly confirmedAtMs: number | null;
 };
 
-export type MembershipConfirmation =
+export type SubscriptionConfirmation =
   | 'unknown'
   | 'confirmed'
   | 'stale'
@@ -82,7 +82,7 @@ export type MembershipConfirmation =
 
 const DAY_MS = 24 * 60 * 60 * 1000;
 
-const MEMBERSHIP_CONFIRMATION_FRESH_MS = 2 * DAY_MS;
+const SUBSCRIPTION_CONFIRMATION_FRESH_MS = 2 * DAY_MS;
 
 export function paidAccessEndsAtMs(
   periodEndMs: number,
@@ -91,11 +91,11 @@ export function paidAccessEndsAtMs(
   return periodEndMs + graceMs;
 }
 
-function isRenewing(status: MembershipStatus | null): boolean {
+function isRenewing(status: SubscriptionStatus | null): boolean {
   return status === 'active' || status === 'trialing';
 }
 
-function verifiedThroughMs(reading: MembershipReading): number | null {
+function verifiedThroughMs(reading: SubscriptionReading): number | null {
   if (!isRenewing(reading.status) || reading.verifiedAtMs === null) return null;
   return Math.max(
     reading.verifiedAtMs,
@@ -103,27 +103,27 @@ function verifiedThroughMs(reading: MembershipReading): number | null {
   );
 }
 
-export function membershipConfirmation(
-  reading: MembershipReading,
+export function subscriptionConfirmation(
+  reading: SubscriptionReading,
   at: AccessMoment
-): MembershipConfirmation {
+): SubscriptionConfirmation {
   if (reading.status === null) return 'unknown';
   const through = verifiedThroughMs(reading);
   if (through === null) return 'confirmed';
   if (at.nowMs > through + at.graceMs) return 'unverified';
-  return at.nowMs > through + MEMBERSHIP_CONFIRMATION_FRESH_MS
+  return at.nowMs > through + SUBSCRIPTION_CONFIRMATION_FRESH_MS
     ? 'stale'
     : 'confirmed';
 }
 
-export function membershipConfirmationChangesAtMs(
-  reading: MembershipReading,
+export function subscriptionConfirmationChangesAtMs(
+  reading: SubscriptionReading,
   at: AccessMoment
 ): number | null {
   const through = verifiedThroughMs(reading);
   if (through === null) return null;
   const changes = [
-    through + MEMBERSHIP_CONFIRMATION_FRESH_MS + 1,
+    through + SUBSCRIPTION_CONFIRMATION_FRESH_MS + 1,
     through + at.graceMs + 1,
   ].filter((changeMs) => changeMs > at.nowMs);
   return changes.length === 0 ? null : Math.min(...changes);
@@ -135,7 +135,7 @@ function earliest(times: readonly (number | null)[]): number | null {
 }
 
 function accessRunsOutAtMs(
-  reading: MembershipReading,
+  reading: SubscriptionReading,
   at: AccessMoment
 ): number | null {
   const unsyncedAfter =
@@ -149,8 +149,8 @@ function accessRunsOutAtMs(
   return earliest([unsyncedAfter, unverifiedAfter, periodAfter]);
 }
 
-export function membershipGrantsAccess(
-  reading: MembershipReading,
+export function subscriptionGrantsAccess(
+  reading: SubscriptionReading,
   at: AccessMoment
 ): boolean {
   if (reading.status === null || reading.status === 'incomplete') {
@@ -161,21 +161,23 @@ export function membershipGrantsAccess(
   return runsOut === null || at.nowMs <= runsOut;
 }
 
-export function membershipAccessLapsesAtMs(
-  reading: MembershipReading,
+export function subscriptionAccessLapsesAtMs(
+  reading: SubscriptionReading,
   at: AccessMoment
 ): number | null {
-  if (!membershipGrantsAccess(reading, at)) return null;
+  if (!subscriptionGrantsAccess(reading, at)) return null;
   const runsOut = accessRunsOutAtMs(reading, at);
   return runsOut === null ? null : runsOut + 1;
 }
 
-function isMembershipStatus(value: string): value is MembershipStatus {
+function isSubscriptionStatus(value: string): value is SubscriptionStatus {
   return Object.hasOwn(RANK, value);
 }
 
-export function readMembershipStatus(
+export function readSubscriptionStatus(
   value: string | null | undefined
-): MembershipStatus | null {
-  return typeof value === 'string' && isMembershipStatus(value) ? value : null;
+): SubscriptionStatus | null {
+  return typeof value === 'string' && isSubscriptionStatus(value)
+    ? value
+    : null;
 }

@@ -1,6 +1,6 @@
-import type { MembershipStatus } from '@pkgs/billing-root-shared-ts/membership';
+import type { SubscriptionStatus } from '@pkgs/billing-root-shared-ts/subscription';
 
-export function membershipStatusOf(paddleStatus: string): MembershipStatus {
+export function subscriptionStatusOf(paddleStatus: string): SubscriptionStatus {
   switch (paddleStatus) {
     case 'trialing':
       return 'trialing';

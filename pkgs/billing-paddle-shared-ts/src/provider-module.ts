@@ -1,25 +1,28 @@
 import type {
-  MembershipProviderEnv,
-  MembershipProviderModule,
+  SubscriptionProviderEnv,
+  SubscriptionProviderModule,
 } from '@pkgs/billing-root-shared-ts/provider-module';
 
 import { PaddleApi, paddleOriginForApiKey } from './paddle-api';
-import { PADDLE_PROVIDER, PaddleMembershipBilling } from './paddle-membership';
+import {
+  PADDLE_PROVIDER,
+  PaddleSubscriptionBilling,
+} from './paddle-subscription';
 import { billingPaddleSecretDefs } from './secret-defs';
 import { PaddleSecretKeys } from './secret-keys';
 
-async function apiKeyOf(env: MembershipProviderEnv): Promise<string | null> {
+async function apiKeyOf(env: SubscriptionProviderEnv): Promise<string | null> {
   return await env.readSecret(PaddleSecretKeys.apiKey);
 }
 
-export const PADDLE_MEMBERSHIP_PROVIDER: MembershipProviderModule = {
+export const PADDLE_SUBSCRIPTION_PROVIDER: SubscriptionProviderModule = {
   provider: PADDLE_PROVIDER,
   secrets: billingPaddleSecretDefs,
 
   async create(env) {
     const apiKey = await apiKeyOf(env);
     if (apiKey === null) return null;
-    return new PaddleMembershipBilling({
+    return new PaddleSubscriptionBilling({
       apiKey,
       webhookSecret: await env.readSecret(PaddleSecretKeys.webhookSecret),
       checkoutUrl: await env.readSecret(PaddleSecretKeys.checkoutUrl),

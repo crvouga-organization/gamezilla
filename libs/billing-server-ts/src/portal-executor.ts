@@ -4,7 +4,7 @@ import {
 } from '@libs/billing-shared-ts/billing-operations';
 import { CustomerLinks } from '@libs/billing-shared-ts/customer-links';
 import { MembershipRepository } from '@libs/billing-shared-ts/membership-repository';
-import type { MembershipProviders } from '@pkgs/billing-root-shared-ts/providers';
+import type { SubscriptionProviders } from '@pkgs/billing-root-shared-ts/providers';
 import type { SqlClient } from '@pkgs/sql-client-root-shared-ts/interface';
 import { requireAction } from '@pkgs/sync-engine-results-shared-ts/mutation-executor';
 import { implementMutation } from '@pkgs/sync-engine-server-ts/implement-mutation';
@@ -15,7 +15,7 @@ import { portalSchema } from './membership-change-schema';
 const REFUSALS = BILLING_OPERATION_REJECTIONS;
 
 function portalOrder(
-  providers: MembershipProviders,
+  providers: SubscriptionProviders,
   governingProvider: string | null
 ): readonly string[] {
   const order = [
@@ -28,7 +28,7 @@ function portalOrder(
 
 async function findCustomer(
   sql: SqlClient,
-  providers: MembershipProviders,
+  providers: SubscriptionProviders,
   accountId: string
 ): Promise<{ readonly provider: string; readonly customerId: string } | null> {
   const governing = await new MembershipRepository(sql).governing(accountId);

@@ -1,11 +1,11 @@
 import { recordPaymentEvidence } from '@libs/billing-shared-ts/payment-evidence';
-import type { MembershipBilling } from '@pkgs/billing-root-shared-ts/membership';
+import type { SubscriptionBilling } from '@pkgs/billing-root-shared-ts/subscription';
 import type { SqlTx } from '@pkgs/sql-client-root-shared-ts/interface';
 import sql from '@pkgs/sql-root-shared-ts/sql';
 
 export async function settleDeletedAccountPayments(args: {
   tx: SqlTx;
-  provider: MembershipBilling;
+  provider: SubscriptionBilling;
   customerId: string;
   accountId: string;
   confirmedAtMs: number;
@@ -38,7 +38,7 @@ export async function settleDeletedAccountPayments(args: {
 export async function settleClosedCustomer(
   tx: SqlTx,
   args: {
-    readonly provider: MembershipBilling;
+    readonly provider: SubscriptionBilling;
     readonly customerId: string;
     readonly nowMs: number;
   }

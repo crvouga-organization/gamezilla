@@ -2,8 +2,8 @@ import { expect, test } from 'bun:test';
 import { AUTH_TABLES } from '@libs/auth-shared-ts/tables';
 import { BillingApp } from '@libs/billing-server-ts/billing-app';
 import { BILLING_TABLES } from '@libs/billing-shared-ts/tables';
-import type { MembershipBilling } from '@pkgs/billing-root-shared-ts/membership';
-import { createMembershipProviders } from '@pkgs/billing-root-shared-ts/providers';
+import { createSubscriptionProviders } from '@pkgs/billing-root-shared-ts/providers';
+import type { SubscriptionBilling } from '@pkgs/billing-root-shared-ts/subscription';
 import { registerTables } from '@pkgs/db-schema-root-shared-ts/register-tables';
 import { reconcileSqliteSchema } from '@pkgs/db-schema-sqlite-shared-ts/reconcile-sqlite-schema';
 import { createNoopLogger } from '@pkgs/logger-shared-ts/logger';
@@ -16,7 +16,7 @@ import { interleaveFirstTransaction } from './interleave-first-transaction';
 const ACCOUNT = '11111111-1111-4111-8111-111111111106';
 const CONFIRMED = '2026-10-01T00:00:00.000Z';
 
-function lateSubscriptionProvider(): MembershipBilling {
+function lateSubscriptionProvider(): SubscriptionBilling {
   return {
     provider: 'stub',
     startCheckout: async () => ({
@@ -25,10 +25,10 @@ function lateSubscriptionProvider(): MembershipBilling {
       url: 'https://pay.test',
     }),
     openPortal: async () => ({ url: 'https://pay.test' }),
-    cancelMembership: async () => {},
+    cancelSubscription: async () => {},
     refundPayment: async () => {},
-    readMembership: async () => null,
-    listMemberships: async () => ({ memberships: [], cursor: null }),
+    readSubscription: async () => null,
+    listSubscriptions: async () => ({ subscriptions: [], cursor: null }),
     readPaidCheckout: async () => null,
     readCallback: async () => ({
       kind: 'membership',
@@ -43,7 +43,7 @@ function lateSubscriptionProvider(): MembershipBilling {
       },
     }),
     closeCheckouts: async () => null,
-    readLiveMembership: async () => null,
+    readLiveSubscription: async () => null,
     readPayments: async () => [],
   };
 }
@@ -76,7 +76,7 @@ test('deletion committed after a callback reads the account prevents revival', a
       clock: ports.clock,
       createId: ports.createId,
       log: createNoopLogger(),
-      billing: createMembershipProviders({
+      billing: createSubscriptionProviders({
         all: [lateSubscriptionProvider()],
         checkout: 'stub',
       }),

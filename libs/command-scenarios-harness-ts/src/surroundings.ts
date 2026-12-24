@@ -162,7 +162,7 @@ export function roomServiceOver(current: () => Rooms): RoomService {
 export type Payments = NonNullable<ServerEnv['billing']>;
 type Provider = Payments['checkout'];
 type Membership = NonNullable<
-  Awaited<ReturnType<Provider['readLiveMembership']>>
+  Awaited<ReturnType<Provider['readLiveSubscription']>>
 >;
 
 export const PROVIDER = 'stripe';
@@ -187,7 +187,7 @@ export function paymentsWithOneMembership(periodEndMs: number): Payments {
   const { customerId, subscriptionId, membership } = ending;
   const provider: Provider = {
     provider: PROVIDER,
-    cancelMembership: () => Promise.resolve(),
+    cancelSubscription: () => Promise.resolve(),
     readPayments: () => Promise.resolve([]),
     refundPayment: () => Promise.resolve(),
     startCheckout: (asked) =>
@@ -197,16 +197,21 @@ export function paymentsWithOneMembership(periodEndMs: number): Payments {
         url: CHECKOUT_PAGE,
       }),
     closeCheckouts: () => Promise.resolve(null),
-    readLiveMembership: (customer) =>
+    readLiveSubscription: (customer) =>
       Promise.resolve(customer === customerId ? ending : null),
     openPortal: () => Promise.resolve({ url: PORTAL_PAGE }),
     readCallback: () => Promise.resolve({ kind: 'unverified' }),
-    readMembership: (subscription) =>
+    readSubscription: (subscription) =>
       Promise.resolve(subscription === subscriptionId ? ending : null),
-    listMemberships: () =>
+    listSubscriptions: () =>
       Promise.resolve({
-        memberships: [
-          { subscriptionId, customerId, accountId: null, membership },
+        subscriptions: [
+          {
+            subscriptionId,
+            customerId,
+            accountId: null,
+            subscription: membership,
+          },
         ],
         cursor: null,
       }),

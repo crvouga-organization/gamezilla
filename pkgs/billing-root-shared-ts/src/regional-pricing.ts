@@ -1,4 +1,4 @@
-import type { OfferPriceSpec, PlusMembershipOffer, TaxBehavior } from './offer';
+import type { OfferPriceSpec, SubscriptionOffer, TaxBehavior } from './offer';
 
 export const CURRENCY_MINOR_UNIT_EXPONENTS: Readonly<Record<string, number>> = {
   bif: 0,
@@ -120,7 +120,7 @@ export function extractRegionFromLocale(
 }
 
 export function offerSupportsCurrency(
-  offer: PlusMembershipOffer,
+  offer: SubscriptionOffer,
   currency: string
 ): boolean {
   const normalized = currency.trim().toLowerCase();
@@ -132,7 +132,7 @@ export function offerSupportsCurrency(
 
 export function currencyForCountry(
   countryCode: string | null | undefined,
-  offer: PlusMembershipOffer
+  offer: SubscriptionOffer
 ): string {
   const baseCurrency = offer.prices[offer.defaultPriceKey]?.currency ?? 'usd';
   if (!countryCode) return baseCurrency;
@@ -143,7 +143,7 @@ export function currencyForCountry(
 
 export function currencyForLocale(
   locale: string | null | undefined,
-  offer: PlusMembershipOffer
+  offer: SubscriptionOffer
 ): string {
   const region = extractRegionFromLocale(locale);
   return currencyForCountry(region, offer);

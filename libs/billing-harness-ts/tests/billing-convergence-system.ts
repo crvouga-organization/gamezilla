@@ -14,9 +14,9 @@ import {
 } from '@libs/harness-ts/billing';
 import { createHarnessNet } from '@libs/harness-ts/net';
 import { HARNESS_NOTIFICATION_CHANNELS } from '@libs/harness-ts/notification-channels';
-import type { MembershipBilling } from '@pkgs/billing-root-shared-ts/membership';
-import type { MembershipProviders } from '@pkgs/billing-root-shared-ts/providers';
-import { createStripeMembershipBilling } from '@pkgs/billing-stripe-server-ts/stripe-membership';
+import type { SubscriptionProviders } from '@pkgs/billing-root-shared-ts/providers';
+import type { SubscriptionBilling } from '@pkgs/billing-root-shared-ts/subscription';
+import { createStripeSubscriptionBilling } from '@pkgs/billing-stripe-server-ts/stripe-subscription';
 import { registerTables } from '@pkgs/db-schema-root-shared-ts/register-tables';
 import { reconcileSqliteSchema } from '@pkgs/db-schema-sqlite-shared-ts/reconcile-sqlite-schema';
 import { defineRuntime } from '@pkgs/harness-root-shared-ts/define-runtime';
@@ -106,7 +106,7 @@ async function openDatabase(): Promise<SqlClient> {
 function worldBilling(world: {
   readonly session: Session;
   readonly providers: HarnessBillingProviders;
-}): MembershipProviders {
+}): SubscriptionProviders {
   const billing = harnessMembershipBilling({
     billing: world.providers,
     net: createHarnessNet(),
@@ -167,8 +167,8 @@ function operationsOf(world: {
   });
 }
 
-function observerOf(provider: HarnessBillingProvider): MembershipBilling {
-  return createStripeMembershipBilling({
+function observerOf(provider: HarnessBillingProvider): SubscriptionBilling {
+  return createStripeSubscriptionBilling({
     provider: provider.id,
     secretKey: provider.secretKey,
     webhookSecret: provider.webhookSecret,

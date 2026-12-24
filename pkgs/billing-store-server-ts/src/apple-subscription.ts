@@ -1,21 +1,21 @@
 import { assert } from '@pkgs/assert-root-shared-ts/singleton';
 import { changedAt } from '@pkgs/billing-root-shared-ts/changed-at';
+import type { SubscriptionOffer } from '@pkgs/billing-root-shared-ts/offer';
+import type { SubscriptionProviderFetch } from '@pkgs/billing-root-shared-ts/provider-module';
 import type {
   CallbackResult,
-  MembershipBilling,
-  MembershipChange,
-  MembershipListPage,
-  MembershipListRequest,
-  MembershipPayment,
-  MembershipStatus,
   OpenPortalInput,
   PaidCheckout,
   ReadCallbackInput,
   StartCheckoutInput,
   StartCheckoutResult,
-} from '@pkgs/billing-root-shared-ts/membership';
-import type { PlusMembershipOffer } from '@pkgs/billing-root-shared-ts/offer';
-import type { MembershipProviderFetch } from '@pkgs/billing-root-shared-ts/provider-module';
+  SubscriptionBilling,
+  SubscriptionChange,
+  SubscriptionListPage,
+  SubscriptionListRequest,
+  SubscriptionPayment,
+  SubscriptionStatus,
+} from '@pkgs/billing-root-shared-ts/subscription';
 import {
   type AppleJwsVerifier,
   createAppleJwsVerifier,
@@ -35,15 +35,15 @@ const APPLE_MANAGE_URL = 'https://apps.apple.com/account/subscriptions';
 const APPLE_TRANSACTION_NOT_FOUND = 4040010;
 const APPLE_SUBSCRIPTION_NOT_FOUND = 4040010;
 
-export type AppleMembershipConfig = {
+export type AppleSubscriptionConfig = {
   readonly keyId: string;
   readonly issuerId: string;
   readonly privateKeyPem: string;
   readonly bundleId: string;
   readonly environment?: 'production' | 'sandbox';
-  readonly offer: PlusMembershipOffer;
+  readonly offer: SubscriptionOffer;
   readonly now: () => number;
-  readonly fetch: MembershipProviderFetch;
+  readonly fetch: SubscriptionProviderFetch;
   readonly verifyJws?: AppleJwsVerifier;
 };
 
@@ -85,7 +85,7 @@ function parseAppleTransaction(
   };
 }
 
-function liveAppleStatus(tx: DecodedAppleTx): MembershipStatus {
+function liveAppleStatus(tx: DecodedAppleTx): SubscriptionStatus {
   return tx.offerType === 1 ? 'trialing' : 'active';
 }
 
@@ -93,7 +93,7 @@ function mapAppleStatus(args: {
   readonly statusCode: number | null;
   readonly tx: DecodedAppleTx;
   readonly nowMs: number;
-}): MembershipStatus {
+}): SubscriptionStatus {
   if (args.tx.revocationDate !== null) return 'ended';
   if (args.statusCode === 1 || args.statusCode === 4) {
     return liveAppleStatus(args.tx);
@@ -105,13 +105,13 @@ function mapAppleStatus(args: {
     : 'ended';
 }
 
-function toAppleMembershipChange(args: {
-  readonly offer: PlusMembershipOffer;
+function toAppleSubscriptionChange(args: {
+  readonly offer: SubscriptionOffer;
   readonly tx: DecodedAppleTx;
   readonly statusCode: number | null;
   readonly autoRenewStatus: number | null;
   readonly nowMs: number;
-}): MembershipChange {
+}): SubscriptionChange {
   const status = mapAppleStatus({
     statusCode: args.statusCode,
     tx: args.tx,
@@ -221,14 +221,14 @@ async function isAppleNotFoundFallback(response: Response): Promise<boolean> {
   );
 }
 
-export class AppleMembershipBilling implements MembershipBilling {
+export class AppleSubscriptionBilling implements SubscriptionBilling {
   readonly provider = APPLE_PROVIDER;
   private readonly verifyJws: AppleJwsVerifier;
 
-  constructor(private readonly config: AppleMembershipConfig) {
+  constructor(private readonly config: AppleSubscriptionConfig) {
     assert.nonEmptyString(
       config.bundleId,
-      'AppleMembershipBilling: bundleId must be non-empty'
+      'AppleSubscriptionBilling: bundleId must be non-empty'
     );
     this.verifyJws =
       config.verifyJws ?? createAppleJwsVerifier({ now: config.now });
@@ -292,7 +292,7 @@ export class AppleMembershipBilling implements MembershipBilling {
 
   private async readSubscriptionStatus(originalTransactionId: string): Promise<{
     readonly tx: DecodedAppleTx;
-    readonly change: MembershipChange;
+    readonly change: SubscriptionChange;
   } | null> {
     const body = await this.fetchAppleJson(
       `/inApps/v1/subscriptions/${encodeURIComponent(originalTransactionId)}`
@@ -307,7 +307,7 @@ export class AppleMembershipBilling implements MembershipBilling {
         : await this.verifyJws(entry.signedRenewalInfo);
     return {
       tx,
-      change: toAppleMembershipChange({
+      change: toAppleSubscriptionChange({
         offer: this.config.offer,
         tx,
         statusCode: entry.status,
@@ -338,7 +338,7 @@ export class AppleMembershipBilling implements MembershipBilling {
     }
     return {
       accountId: tx.appAccountToken,
-      change: toAppleMembershipChange({
+      change: toAppleSubscriptionChange({
         offer: this.config.offer,
         tx,
         statusCode: null,
@@ -348,17 +348,17 @@ export class AppleMembershipBilling implements MembershipBilling {
     };
   }
 
-  async readMembership(
+  async readSubscription(
     subscriptionId: string
-  ): Promise<MembershipChange | null> {
+  ): Promise<SubscriptionChange | null> {
     const authoritative = await this.readSubscriptionStatus(subscriptionId);
     return authoritative?.change ?? null;
   }
 
-  async readLiveMembership(
+  async readLiveSubscription(
     customerId: string
-  ): Promise<MembershipChange | null> {
-    const change = await this.readMembership(customerId);
+  ): Promise<SubscriptionChange | null> {
+    const change = await this.readSubscription(customerId);
     if (change === null || change.membership.status === 'ended') return null;
     return change;
   }
@@ -404,7 +404,7 @@ export class AppleMembershipBilling implements MembershipBilling {
       signedRenewal === null ? null : await this.verifyJws(signedRenewal);
     return {
       kind: 'membership',
-      ...toAppleMembershipChange({
+      ...toAppleSubscriptionChange({
         offer: this.config.offer,
         tx,
         statusCode: notificationStatusCode(
@@ -422,8 +422,8 @@ export class AppleMembershipBilling implements MembershipBilling {
     return { url: APPLE_MANAGE_URL };
   }
 
-  async closeCheckouts(customerId: string): Promise<MembershipChange | null> {
-    return await this.readLiveMembership(customerId);
+  async closeCheckouts(customerId: string): Promise<SubscriptionChange | null> {
+    return await this.readLiveSubscription(customerId);
   }
 
   async startCheckout(
@@ -434,19 +434,19 @@ export class AppleMembershipBilling implements MembershipBilling {
     );
   }
 
-  async cancelMembership(_subscriptionId: string): Promise<void> {}
+  async cancelSubscription(_subscriptionId: string): Promise<void> {}
 
   async readPayments(
     _customerId: string
-  ): Promise<readonly MembershipPayment[]> {
+  ): Promise<readonly SubscriptionPayment[]> {
     return [];
   }
 
   async refundPayment(_paymentId: string): Promise<void> {}
 
-  async listMemberships(
-    _request: MembershipListRequest
-  ): Promise<MembershipListPage> {
-    return { memberships: [], cursor: null };
+  async listSubscriptions(
+    _request: SubscriptionListRequest
+  ): Promise<SubscriptionListPage> {
+    return { subscriptions: [], cursor: null };
   }
 }

@@ -1,6 +1,6 @@
 import { afterEach, expect, test } from 'bun:test';
-import type { MembershipChange } from '@pkgs/billing-root-shared-ts/membership';
-import { createMembershipProviders } from '@pkgs/billing-root-shared-ts/providers';
+import { createSubscriptionProviders } from '@pkgs/billing-root-shared-ts/providers';
+import type { SubscriptionChange } from '@pkgs/billing-root-shared-ts/subscription';
 import { createNoopLogger } from '@pkgs/logger-shared-ts/logger';
 import sql from '@pkgs/sql-root-shared-ts/sql';
 import {
@@ -17,7 +17,7 @@ import {
 
 const NOW = 1_800_000_000_000;
 
-const CHANGE: MembershipChange = {
+const CHANGE: SubscriptionChange = {
   provider: 'stub',
   customerId: 'cus_1',
   subscriptionId: 'sub_1',
@@ -40,14 +40,14 @@ async function world() {
   let reachable = true;
   const notified: string[] = [];
   const provider = stubProvider({
-    readMembership: async () => {
+    readSubscription: async () => {
       if (!reachable) throw new Error('the payment provider is unreachable');
       return { ...CHANGE, membership: CHANGE.membership };
     },
   });
   const deps = {
     getSqlClient: () => db,
-    billing: createMembershipProviders({ all: [provider], checkout: 'stub' }),
+    billing: createSubscriptionProviders({ all: [provider], checkout: 'stub' }),
     createId: () => `id-${String(++ids)}`,
     clock: { now: () => now },
     log: createNoopLogger(),

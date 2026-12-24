@@ -1,7 +1,7 @@
 import type { FakePaddleSubscription } from '@pkgs/billing-paddle-harness-ts/fake-paddle';
 import { FakePaddle } from '@pkgs/billing-paddle-harness-ts/fake-paddle';
-import { PaddleMembershipBilling } from '@pkgs/billing-paddle-shared-ts/paddle-membership';
-import { describeMembershipSourceContract } from '@pkgs/billing-root-harness-ts/membership-source-contract';
+import { PaddleSubscriptionBilling } from '@pkgs/billing-paddle-shared-ts/paddle-subscription';
+import { describeSubscriptionSourceContract } from '@pkgs/billing-root-harness-ts/subscription-source-contract';
 import type { ContractSituation } from '@pkgs/billing-root-shared-ts/contract-fixtures';
 import {
   CONTRACT_ENDED_AT_MS,
@@ -9,12 +9,12 @@ import {
   CONTRACT_OFFER,
   CONTRACT_PERIOD_END_MS,
 } from '@pkgs/billing-root-shared-ts/contract-fixtures';
-import { describeMembershipBillingContract } from '@pkgs/billing-root-shared-ts/membership-billing-contract';
+import { describeSubscriptionBillingContract } from '@pkgs/billing-root-shared-ts/subscription-billing-contract';
 import type {
   ContractCallbackKind,
   ContractSubscription,
-  MembershipBillingContractHarness,
-} from '@pkgs/billing-root-shared-ts/membership-contract-harness';
+  SubscriptionBillingContractHarness,
+} from '@pkgs/billing-root-shared-ts/subscription-contract-harness';
 
 type Shape = Omit<
   FakePaddleSubscription,
@@ -103,13 +103,13 @@ const EVENT_TYPE: Readonly<Record<ContractCallbackKind, string>> = {
   unrelated: 'customer.updated',
 };
 
-function openPaddleHarness(): Promise<MembershipBillingContractHarness> {
+function openPaddleHarness(): Promise<SubscriptionBillingContractHarness> {
   const paddle = new FakePaddle();
   for (const spec of Object.values(CONTRACT_OFFER.prices)) {
     paddle.seedPrice(spec.catalogPriceId);
   }
   return Promise.resolve({
-    billing: new PaddleMembershipBilling({
+    billing: new PaddleSubscriptionBilling({
       apiKey: paddle.apiKey,
       webhookSecret: paddle.webhookSecret,
       offer: CONTRACT_OFFER,
@@ -146,8 +146,8 @@ function openPaddleHarness(): Promise<MembershipBillingContractHarness> {
 }
 
 // regression: billing-listing-contract-asks-paddle-for-an-unreachable-first-payment
-describeMembershipBillingContract(
-  'PaddleMembershipBilling',
+describeSubscriptionBillingContract(
+  'PaddleSubscriptionBilling',
   openPaddleHarness,
   {
     unreachable: {
@@ -156,4 +156,7 @@ describeMembershipBillingContract(
     },
   }
 );
-describeMembershipSourceContract('PaddleMembershipBilling', openPaddleHarness);
+describeSubscriptionSourceContract(
+  'PaddleSubscriptionBilling',
+  openPaddleHarness
+);

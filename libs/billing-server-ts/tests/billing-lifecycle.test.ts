@@ -6,11 +6,11 @@ import {
   InMemoryMetricExporter,
 } from '@opentelemetry/sdk-metrics';
 import { InMemorySpanExporter } from '@opentelemetry/sdk-trace-base';
+import { createSubscriptionProviders } from '@pkgs/billing-root-shared-ts/providers';
 import type {
-  MembershipChange,
   StartCheckoutInput,
-} from '@pkgs/billing-root-shared-ts/membership';
-import { createMembershipProviders } from '@pkgs/billing-root-shared-ts/providers';
+  SubscriptionChange,
+} from '@pkgs/billing-root-shared-ts/subscription';
 import { createHarnessClock } from '@pkgs/clock-shared-ts/harness-clock';
 import { createNoopLogger, type Logger } from '@pkgs/logger-shared-ts/logger';
 import { createWorkerTelemetry } from '@pkgs/observability-root-server-ts/worker-worker';
@@ -153,7 +153,7 @@ test('applyMembershipChange persists and preserves price and dispute columns', a
   await offerBilling(db, true);
   const time = createHarnessClock({ startMs: NOW });
   const disputedAtMs = NOW - 60_000;
-  const fullChange: MembershipChange = {
+  const fullChange: SubscriptionChange = {
     provider: 'stub',
     customerId: 'cus_1',
     subscriptionId: 'sub_1',
@@ -213,7 +213,7 @@ test('a dispute settled for the shop clears the open dispute', async () => {
   const db = await dbs.open();
   await offerBilling(db, true);
   const time = createHarnessClock({ startMs: NOW });
-  const change: MembershipChange = {
+  const change: SubscriptionChange = {
     provider: 'stub',
     customerId: 'cus_1',
     subscriptionId: 'sub_1',
@@ -225,7 +225,7 @@ test('a dispute settled for the shop clears the open dispute', async () => {
     },
   };
   const disputedAfter = async (
-    patch: Pick<MembershipChange, 'disputedAtMs'>,
+    patch: Pick<SubscriptionChange, 'disputedAtMs'>,
     readAtMs: number
   ) => {
     await applyMembershipChange({
@@ -274,7 +274,7 @@ test('applyMembershipChange defaults new columns to null when omitted', async ()
 });
 
 async function runLifecycleMetricScenario() {
-  const live: MembershipChange = {
+  const live: SubscriptionChange = {
     provider: 'stub',
     customerId: 'cus_m',
     subscriptionId: 'sub_m',
@@ -292,7 +292,7 @@ async function runLifecycleMetricScenario() {
       url: 'https://pay.test/cs_m',
     }),
     readPaidCheckout: async () => ({ accountId: 'acc_1', change: live }),
-    readMembership: async () => live,
+    readSubscription: async () => live,
   });
   const engine = await engines.open({ adapters: [provider] });
   const ports = createHarnessAdapters({ seed: 21 });
@@ -303,7 +303,10 @@ async function runLifecycleMetricScenario() {
       clock: ports.clock,
       createId: ports.createId,
       log: createNoopLogger(),
-      billing: createMembershipProviders({ all: [provider], checkout: 'stub' }),
+      billing: createSubscriptionProviders({
+        all: [provider],
+        checkout: 'stub',
+      }),
       notifyUser: async () => {},
     },
     provider,
@@ -311,7 +314,7 @@ async function runLifecycleMetricScenario() {
     sessionId: 'cs_m',
   });
   expect(confirmed).toEqual({ kind: 'confirmed' });
-  const disputed: MembershipChange = {
+  const disputed: SubscriptionChange = {
     ...live,
     disputedAtMs: NOW + 5000,
     membership: { ...live.membership, status: 'delinquent' },
@@ -387,7 +390,7 @@ test('account deletion logs structured warning for apple and google while comple
   const registry = new OutboxConsumerRegistry();
   registerBillingPrivacyConsumers(
     registry,
-    createMembershipProviders({
+    createSubscriptionProviders({
       all: [
         stubProvider({ provider: 'apple' }),
         stubProvider({ provider: 'google' }),

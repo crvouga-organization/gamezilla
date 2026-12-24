@@ -2,9 +2,9 @@ import { isGuestUser } from '@libs/auth-shared-ts/anon-user-service';
 import type { BillingNotify } from '@libs/billing-shared-ts/billing-route-deps';
 import { CustomerLinks } from '@libs/billing-shared-ts/customer-links';
 import type {
-  MembershipBilling,
-  MembershipChange,
-} from '@pkgs/billing-root-shared-ts/membership';
+  SubscriptionBilling,
+  SubscriptionChange,
+} from '@pkgs/billing-root-shared-ts/subscription';
 import type { Clock } from '@pkgs/clock-shared-ts/types';
 import type { SqlTx } from '@pkgs/sql-client-root-shared-ts/interface';
 import type { CreateId } from '@pkgs/uuid-shared-ts/create-id';
@@ -26,10 +26,10 @@ export type ReconcileMembershipChangeArgs = {
   readonly transact: Transact;
   readonly clock: Clock;
   readonly createId: CreateId;
-  readonly provider: MembershipBilling;
-  readonly change: MembershipChange;
+  readonly provider: SubscriptionBilling;
+  readonly change: SubscriptionChange;
   readonly readAtMs: number;
-  readonly read: () => Promise<MembershipChange | null>;
+  readonly read: () => Promise<SubscriptionChange | null>;
   readonly accountHint: string | null;
 };
 

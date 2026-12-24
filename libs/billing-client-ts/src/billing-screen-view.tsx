@@ -1,5 +1,5 @@
 import { Handles } from '@libs/test-ids-shared-ts/handles';
-import type { PlusMembershipOffer } from '@pkgs/billing-root-shared-ts/offer';
+import type { SubscriptionOffer } from '@pkgs/billing-root-shared-ts/offer';
 import { currencyForLocale } from '@pkgs/billing-root-shared-ts/regional-pricing';
 import { Trans } from '@pkgs/lingui-solid-client-ts/macro';
 import { Narrative } from '@pkgs/ui-semantic-client-ts/semantic-content';
@@ -35,7 +35,7 @@ import {
 export type BillingScreenViewProps = {
   /** What to show, from `buildBillingView`. */
   readonly view: BillingView;
-  readonly offer: PlusMembershipOffer;
+  readonly offer: SubscriptionOffer;
   /** Locale for prices and credit. */
   readonly locale: string;
   /** Formats a membership date for the status line. */

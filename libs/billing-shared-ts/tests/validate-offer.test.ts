@@ -4,7 +4,7 @@ import { validatePlusMembershipOffer } from '@libs/billing-shared-ts/validate-of
 import { present } from '@pkgs/assert-root-shared-ts/present';
 import type {
   CancellationReason,
-  PlusMembershipOffer,
+  SubscriptionOffer,
 } from '@pkgs/billing-root-shared-ts/offer';
 
 type Draft = {
@@ -32,7 +32,7 @@ type Draft = {
   callbackDescription: string;
 };
 
-function offer(patch: (draft: Draft) => void): PlusMembershipOffer {
+function offer(patch: (draft: Draft) => void): SubscriptionOffer {
   const draft: Draft = structuredClone(PLUS_MEMBERSHIP_OFFER);
   patch(draft);
   return draft;

@@ -7,7 +7,7 @@ import {
   paymentRetentionEnded,
 } from '@libs/billing-shared-ts/payment-evidence';
 import { accountWithdrawalChanged } from '@libs/sub-shared-ts/account-privacy';
-import type { MembershipProviders } from '@pkgs/billing-root-shared-ts/providers';
+import type { SubscriptionProviders } from '@pkgs/billing-root-shared-ts/providers';
 import { createLogger, type Logger } from '@pkgs/logger-shared-ts/logger';
 import type { OutboxConsumerRegistry } from '@pkgs/outbox-shared-ts/define-consumer';
 import { Outbox } from '@pkgs/outbox-shared-ts/outbox';
@@ -76,7 +76,7 @@ async function endMembershipPaidBeforeClosing(
 
 function registerCheckoutClosing(
   registry: OutboxConsumerRegistry,
-  providers: MembershipProviders | null
+  providers: SubscriptionProviders | null
 ): void {
   registry.register({
     id: 'billing-close-deleted-checkouts',
@@ -99,7 +99,7 @@ function registerCheckoutClosing(
 
 export function registerBillingPrivacyConsumers(
   registry: OutboxConsumerRegistry,
-  providers: MembershipProviders | null,
+  providers: SubscriptionProviders | null,
   log?: Logger
 ): void {
   registry.register({
@@ -128,7 +128,7 @@ export function registerBillingPrivacyConsumers(
       if (rows[0] === undefined)
         throw new Error('Confirmed account withdrawal missing');
       warnIfStoreManaged(payload, () => ctx.clock.now(), log);
-      await provider.cancelMembership(payload.subscriptionId);
+      await provider.cancelSubscription(payload.subscriptionId);
       if (payload.customerId === null)
         throw new Error(
           'Membership customer link missing; payments cannot be checked, so cancellation is still pending.'

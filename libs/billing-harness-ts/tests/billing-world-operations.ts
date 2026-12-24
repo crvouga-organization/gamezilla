@@ -4,7 +4,7 @@ import {
   refreshExecutor,
 } from '@libs/billing-server-ts/membership-sync-executors';
 import { BILLING_OPERATION_REJECTIONS } from '@libs/billing-shared-ts/billing-operations';
-import type { MembershipProviders } from '@pkgs/billing-root-shared-ts/providers';
+import type { SubscriptionProviders } from '@pkgs/billing-root-shared-ts/providers';
 import type { Clock } from '@pkgs/clock-shared-ts/types';
 import type { SqlClient } from '@pkgs/sql-client-root-shared-ts/interface';
 import type {
@@ -20,7 +20,7 @@ export type BillingOperationName =
   | 'membership/refresh';
 
 type Services = {
-  readonly billing: MembershipProviders;
+  readonly billing: SubscriptionProviders;
   readonly notifier: (
     sql: SqlClient,
     now: () => number

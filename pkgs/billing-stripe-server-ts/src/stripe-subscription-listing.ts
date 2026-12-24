@@ -1,45 +1,45 @@
+import { isSubscriptionListed } from '@pkgs/billing-root-shared-ts/precedence';
 import type {
-  MembershipListing,
-  MembershipListPage,
-  MembershipListRequest,
-} from '@pkgs/billing-root-shared-ts/membership';
-import { isMembershipListed } from '@pkgs/billing-root-shared-ts/precedence';
+  SubscriptionListing,
+  SubscriptionListPage,
+  SubscriptionListRequest,
+} from '@pkgs/billing-root-shared-ts/subscription';
 import type Stripe from 'stripe';
 import {
   asRecord,
   readId,
   readString,
-  toMembership,
+  toSubscription,
 } from './stripe-subscription-fields';
 
 export const STRIPE_ACCOUNT_METADATA_KEY = 'accountId';
 
 function listingOf(
-  subscription: Stripe.Subscription,
+  stripeSubscription: Stripe.Subscription,
   endedSinceMs: number | null
-): MembershipListing | null {
-  const record = asRecord(subscription);
+): SubscriptionListing | null {
+  const record = asRecord(stripeSubscription);
   if (record === null) return null;
-  const membership = toMembership(record, false);
+  const subscription = toSubscription(record, false);
   const customerId = readId(record, 'customer');
-  if (customerId === null || !isMembershipListed(membership, endedSinceMs))
+  if (customerId === null || !isSubscriptionListed(subscription, endedSinceMs))
     return null;
   const metadata = asRecord(record['metadata']);
   return {
-    subscriptionId: subscription.id,
+    subscriptionId: stripeSubscription.id,
     customerId,
     accountId:
       metadata === null
         ? null
         : readString(metadata, STRIPE_ACCOUNT_METADATA_KEY),
-    membership,
+    subscription,
   };
 }
 
-export async function listStripeMemberships(
+export async function listStripeSubscriptions(
   stripe: Stripe,
-  request: MembershipListRequest
-): Promise<MembershipListPage> {
+  request: SubscriptionListRequest
+): Promise<SubscriptionListPage> {
   const page = await stripe.subscriptions.list({
     limit: request.limit,
     ...(request.customerId === null ? {} : { customer: request.customerId }),
@@ -48,7 +48,7 @@ export async function listStripeMemberships(
   });
   const last = page.data.at(-1);
   return {
-    memberships: page.data.flatMap((subscription) => {
+    subscriptions: page.data.flatMap((subscription) => {
       const listing = listingOf(subscription, request.endedSinceMs);
       return listing === null ? [] : [listing];
     }),

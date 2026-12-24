@@ -1,4 +1,4 @@
-import { describeMembershipSourceContract } from '@pkgs/billing-root-harness-ts/membership-source-contract';
+import { describeSubscriptionSourceContract } from '@pkgs/billing-root-harness-ts/subscription-source-contract';
 import type { ContractSituation } from '@pkgs/billing-root-shared-ts/contract-fixtures';
 import {
   CONTRACT_ENDED_AT_MS,
@@ -6,16 +6,16 @@ import {
   CONTRACT_OFFER,
   CONTRACT_PERIOD_END_MS,
 } from '@pkgs/billing-root-shared-ts/contract-fixtures';
-import { describeMembershipBillingContract } from '@pkgs/billing-root-shared-ts/membership-billing-contract';
+import { describeSubscriptionBillingContract } from '@pkgs/billing-root-shared-ts/subscription-billing-contract';
 import type {
   ContractCallbackKind,
   ContractSubscription,
-  MembershipBillingContractHarness,
-} from '@pkgs/billing-root-shared-ts/membership-contract-harness';
+  SubscriptionBillingContractHarness,
+} from '@pkgs/billing-root-shared-ts/subscription-contract-harness';
 
 import type { PinnedSubscription } from '@pkgs/billing-stripe-harness-ts/stripe-test-mode';
 import { StripeTestMode } from '@pkgs/billing-stripe-harness-ts/stripe-test-mode';
-import { createStripeMembershipBilling } from '@pkgs/billing-stripe-server-ts/stripe-membership';
+import { createStripeSubscriptionBilling } from '@pkgs/billing-stripe-server-ts/stripe-subscription';
 
 const STRIPE_STATUS: Readonly<Record<ContractSituation, string>> = {
   trialing: 'trialing',
@@ -65,14 +65,14 @@ const EVENT_TYPE: Readonly<Record<ContractCallbackKind, string>> = {
   unrelated: 'invoice.paid',
 };
 
-async function openStripeHarness(): Promise<MembershipBillingContractHarness> {
+async function openStripeHarness(): Promise<SubscriptionBillingContractHarness> {
   const stripe = new StripeTestMode({ nowMs: CONTRACT_NOW_MS });
   await stripe.seedPrices(
     Object.values(CONTRACT_OFFER.prices).map((spec) => spec.catalogPriceId)
   );
   let pinned: Promise<void> = Promise.resolve();
   return {
-    billing: createStripeMembershipBilling({
+    billing: createStripeSubscriptionBilling({
       secretKey: stripe.secretKey,
       webhookSecret: stripe.webhookSecret,
       offer: CONTRACT_OFFER,
@@ -114,5 +114,11 @@ async function openStripeHarness(): Promise<MembershipBillingContractHarness> {
   };
 }
 
-describeMembershipBillingContract('StripeMembershipBilling', openStripeHarness);
-describeMembershipSourceContract('StripeMembershipBilling', openStripeHarness);
+describeSubscriptionBillingContract(
+  'StripeSubscriptionBilling',
+  openStripeHarness
+);
+describeSubscriptionSourceContract(
+  'StripeSubscriptionBilling',
+  openStripeHarness
+);

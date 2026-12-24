@@ -2,11 +2,11 @@ import { afterEach, describe, expect, test } from 'bun:test';
 import { ownExternalAccounts } from '@libs/auth-shared-ts/own-external-accounts-query';
 import { billingSummary } from '@libs/billing-shared-ts/billing-summary-query';
 import { mySubscription } from '@libs/billing-shared-ts/my-subscription-query';
-import type { MembershipChange } from '@pkgs/billing-root-shared-ts/membership';
 import {
-  createMembershipProviders,
-  type MembershipProviders,
+  createSubscriptionProviders,
+  type SubscriptionProviders,
 } from '@pkgs/billing-root-shared-ts/providers';
+import type { SubscriptionChange } from '@pkgs/billing-root-shared-ts/subscription';
 import { createHarnessClock } from '@pkgs/clock-shared-ts/harness-clock';
 import type { SqlClient } from '@pkgs/sql-client-root-shared-ts/interface';
 import { withScopedRequestCache } from '@pkgs/sql-client-root-shared-ts/statement-cache';
@@ -21,7 +21,7 @@ import { linkCustomer, stubProvider } from './stub-provider';
 
 const NOW = 1_800_000_000_000;
 
-const LIVE: MembershipChange = {
+const LIVE: SubscriptionChange = {
   provider: 'stub',
   customerId: 'cus_paid',
   subscriptionId: 'sub_paid',
@@ -41,7 +41,7 @@ const ACCOUNT = { actorId: 'acc_1', accountId: 'acc_1', isAnon: false };
 const GUEST = { actorId: 'acc_1', accountId: null, isAnon: true };
 
 type SummaryArgs = {
-  readonly reading: MembershipChange | null | 'down';
+  readonly reading: SubscriptionChange | null | 'down';
   readonly linked: boolean;
   readonly stored?: string;
   readonly db?: SqlClient;
@@ -56,13 +56,13 @@ async function seeded(args: SummaryArgs) {
   const time = args.time ?? createHarnessClock({ startMs: NOW });
   const asked = args.asked ?? [];
   const provider = stubProvider({
-    readLiveMembership: async (customerId) => {
+    readLiveSubscription: async (customerId) => {
       asked.push(customerId);
       if (args.reading === 'down') throw new Error('provider down');
       return args.reading;
     },
   });
-  const providers = createMembershipProviders({
+  const providers = createSubscriptionProviders({
     all: [provider],
     checkout: 'stub',
   });
@@ -85,7 +85,7 @@ async function answer(args: SummaryArgs, auth: typeof ACCOUNT | typeof GUEST) {
 
 function ask(args: {
   readonly db: SqlClient;
-  readonly providers: MembershipProviders;
+  readonly providers: SubscriptionProviders;
   readonly time: ReturnType<typeof createHarnessClock>;
   readonly external: ReturnType<typeof createExternalReads>;
   readonly auth: typeof ACCOUNT | typeof GUEST;
@@ -258,11 +258,11 @@ describe('billingSummary, round trips', () => {
     await linkCustomer(db, 'third', 'cus_third');
     const time = createHarnessClock({ startMs: NOW });
     const asked: string[] = [];
-    const providers = createMembershipProviders({
+    const providers = createSubscriptionProviders({
       all: ['first', 'second', 'third'].map((name) =>
         stubProvider({
           provider: name,
-          readLiveMembership: async (customerId) => {
+          readLiveSubscription: async (customerId) => {
             asked.push(`${name}:${customerId}`);
             return null;
           },
@@ -323,8 +323,8 @@ async function seedSharedStartupBilling() {
       VALUES (${'stub:sub_shared'}, ${'acc_1'}, ${'stub'}, ${'sub_shared'}, ${'monthly'}, ${'active'}, ${'2999-01-01T00:00:00.000Z'}, ${0}, ${500}, ${'2026-12-01T00:00:00.000Z'})`
   );
   const time = createHarnessClock({ startMs: NOW });
-  const providers = createMembershipProviders({
-    all: [stubProvider({ readLiveMembership: async () => null })],
+  const providers = createSubscriptionProviders({
+    all: [stubProvider({ readLiveSubscription: async () => null })],
     checkout: 'stub',
   });
   const counted = byRound(db);

@@ -3,8 +3,8 @@ import { billingExecutors } from '@libs/billing-server-ts/billing-executors';
 import { BILLING_OPERATIONS } from '@libs/billing-shared-ts/billing-operations';
 import { authorizeAppMutation } from '@libs/permissions-shared-ts/authorize-app-mutation';
 import { assert } from '@pkgs/assert-root-shared-ts/singleton';
-import type { MembershipBilling } from '@pkgs/billing-root-shared-ts/membership';
-import { createMembershipProviders } from '@pkgs/billing-root-shared-ts/providers';
+import { createSubscriptionProviders } from '@pkgs/billing-root-shared-ts/providers';
+import type { SubscriptionBilling } from '@pkgs/billing-root-shared-ts/subscription';
 import { createHarnessClock } from '@pkgs/clock-shared-ts/harness-clock';
 import type { SqlClient } from '@pkgs/sql-client-root-shared-ts/interface';
 import { mutationExecutorRegistry } from '@pkgs/sync-engine-results-shared-ts/mutation-executor';
@@ -53,7 +53,7 @@ type BillingEngine = {
 };
 
 type BillingEngineOptions = {
-  readonly adapters: readonly MembershipBilling[] | null;
+  readonly adapters: readonly SubscriptionBilling[] | null;
   readonly checkout?: string;
   readonly accountId?: string | null;
   readonly db?: SqlClient;
@@ -84,7 +84,7 @@ function billingServicesOf(
   const first = adapters[0];
   assert.defined(first, 'a billing engine with adapters needs at least one');
   return {
-    billing: createMembershipProviders({
+    billing: createSubscriptionProviders({
       all: adapters,
       checkout: options.checkout ?? first.provider,
     }),

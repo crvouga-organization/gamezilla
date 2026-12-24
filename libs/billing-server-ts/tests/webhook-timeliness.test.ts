@@ -10,11 +10,11 @@ import {
   InMemoryMetricExporter,
 } from '@opentelemetry/sdk-metrics';
 import { InMemorySpanExporter } from '@opentelemetry/sdk-trace-base';
+import { createSubscriptionProviders } from '@pkgs/billing-root-shared-ts/providers';
 import type {
   CallbackResult,
-  MembershipBilling,
-} from '@pkgs/billing-root-shared-ts/membership';
-import { createMembershipProviders } from '@pkgs/billing-root-shared-ts/providers';
+  SubscriptionBilling,
+} from '@pkgs/billing-root-shared-ts/subscription';
 import { registerTables } from '@pkgs/db-schema-root-shared-ts/register-tables';
 import { reconcileSqliteSchema } from '@pkgs/db-schema-sqlite-shared-ts/reconcile-sqlite-schema';
 import { createNoopLogger } from '@pkgs/logger-shared-ts/logger';
@@ -45,19 +45,19 @@ const RENEWED: CallbackResult = {
   },
 };
 
-function stubProvider(): MembershipBilling {
+function stubProvider(): SubscriptionBilling {
   const outside = () => Promise.reject(new Error('outside this fixture'));
   return {
     provider: 'stub',
     startCheckout: outside,
     openPortal: outside,
-    cancelMembership: outside,
+    cancelSubscription: outside,
     refundPayment: outside,
-    readMembership: async () => null,
-    listMemberships: async () => ({ memberships: [], cursor: null }),
+    readSubscription: async () => null,
+    listSubscriptions: async () => ({ subscriptions: [], cursor: null }),
     readPaidCheckout: async () => null,
     closeCheckouts: async () => null,
-    readLiveMembership: async () => null,
+    readLiveSubscription: async () => null,
     readPayments: async () => [],
     readCallback: async () => RENEWED,
   };
@@ -117,7 +117,7 @@ test('a webhook that changes the membership is first; repeating it after the cha
       clock: { now: () => NOW },
       createId,
       log: createNoopLogger(),
-      billing: createMembershipProviders({
+      billing: createSubscriptionProviders({
         all: [stubProvider()],
         checkout: 'stub',
       }),

@@ -5,25 +5,25 @@ import {
   CONTRACT_OFFER,
   CONTRACT_PERIOD_END_MS,
 } from '@pkgs/billing-root-shared-ts/contract-fixtures';
+import { isSubscriptionListed } from '@pkgs/billing-root-shared-ts/precedence';
 import type {
   CallbackResult,
-  MembershipBilling,
-  MembershipChange,
-  MembershipListPage,
-  MembershipListRequest,
-  MembershipStatus,
   OpenPortalInput,
   ReadCallbackInput,
   StartCheckoutInput,
   StartCheckoutResult,
-} from '@pkgs/billing-root-shared-ts/membership';
-import { describeMembershipBillingContract } from '@pkgs/billing-root-shared-ts/membership-billing-contract';
+  SubscriptionBilling,
+  SubscriptionChange,
+  SubscriptionListPage,
+  SubscriptionListRequest,
+  SubscriptionStatus,
+} from '@pkgs/billing-root-shared-ts/subscription';
+import { describeSubscriptionBillingContract } from '@pkgs/billing-root-shared-ts/subscription-billing-contract';
 import type {
   ContractSignature,
   ContractSubscription,
-  MembershipBillingContractHarness,
-} from '@pkgs/billing-root-shared-ts/membership-contract-harness';
-import { isMembershipListed } from '@pkgs/billing-root-shared-ts/precedence';
+  SubscriptionBillingContractHarness,
+} from '@pkgs/billing-root-shared-ts/subscription-contract-harness';
 
 type Phase =
   | 'trial'
@@ -50,7 +50,7 @@ const PHASE_OF: Readonly<Record<ContractSituation, Phase>> = {
   paused: 'frozen',
 };
 
-const STATUS_OF: Readonly<Record<Phase, MembershipStatus>> = {
+const STATUS_OF: Readonly<Record<Phase, SubscriptionStatus>> = {
   trial: 'trialing',
   paid: 'active',
   stopping: 'active',
@@ -101,21 +101,23 @@ function openOtherProvider(): OtherProvider {
   };
 }
 
-class OtherProviderBilling implements MembershipBilling {
+class OtherProviderBilling implements SubscriptionBilling {
   readonly provider = 'other';
-  async cancelMembership(id: string): Promise<void> {
+  async cancelSubscription(id: string): Promise<void> {
     const plan = this.world.plans.get(id);
     if (plan !== undefined)
       this.world.plans.set(id, { ...plan, phase: 'over' });
   }
-  async closeCheckouts(holder: string): Promise<MembershipChange | null> {
+  async closeCheckouts(holder: string): Promise<SubscriptionChange | null> {
     if (this.world.down) throw new Error('other provider: 503');
     this.world.closed.set(holder, (this.world.closed.get(holder) ?? 0) + 1);
     const live = this.livePlan(holder);
     return live === undefined ? null : this.changeOf(live, false);
   }
 
-  async readLiveMembership(holder: string): Promise<MembershipChange | null> {
+  async readLiveSubscription(
+    holder: string
+  ): Promise<SubscriptionChange | null> {
     if (this.world.down) throw new Error('other provider: 503');
     const live = this.livePlan(holder);
     return live === undefined ? null : this.changeOf(live, false);
@@ -193,7 +195,7 @@ class OtherProviderBilling implements MembershipBilling {
     return Promise.resolve(null);
   }
 
-  readMembership(ref: string): Promise<MembershipChange | null> {
+  readSubscription(ref: string): Promise<SubscriptionChange | null> {
     if (this.world.down) {
       return Promise.reject(new Error('other provider: 503'));
     }
@@ -203,7 +205,9 @@ class OtherProviderBilling implements MembershipBilling {
     );
   }
 
-  listMemberships(request: MembershipListRequest): Promise<MembershipListPage> {
+  listSubscriptions(
+    request: SubscriptionListRequest
+  ): Promise<SubscriptionListPage> {
     if (this.world.down) {
       return Promise.reject(new Error('other provider: 503'));
     }
@@ -214,7 +218,7 @@ class OtherProviderBilling implements MembershipBilling {
           request.customerId === null || plan.holder === request.customerId
       )
       .filter((plan) =>
-        isMembershipListed(
+        isSubscriptionListed(
           this.changeOf(plan, false).membership,
           request.endedSinceMs
         )
@@ -222,17 +226,17 @@ class OtherProviderBilling implements MembershipBilling {
       .sort((a, b) => (a.ref < b.ref ? -1 : 1));
     const page = live.slice(0, request.limit);
     return Promise.resolve({
-      memberships: page.map((plan) => ({
+      subscriptions: page.map((plan) => ({
         subscriptionId: plan.ref,
         customerId: plan.holder,
         accountId: plan.buyer,
-        membership: this.changeOf(plan, false).membership,
+        subscription: this.changeOf(plan, false).membership,
       })),
       cursor: live.length > page.length ? (page.at(-1)?.ref ?? null) : null,
     });
   }
 
-  private changeOf(plan: Plan, ended: boolean): MembershipChange {
+  private changeOf(plan: Plan, ended: boolean): SubscriptionChange {
     const offerKey = Object.values(CONTRACT_OFFER.prices).find(
       (price) => price.catalogPriceId === plan.sku
     )?.key;
@@ -298,7 +302,7 @@ function planOf(subscription: ContractSubscription): Plan {
   };
 }
 
-function openOtherHarness(): Promise<MembershipBillingContractHarness> {
+function openOtherHarness(): Promise<SubscriptionBillingContractHarness> {
   const provider = openOtherProvider();
   return Promise.resolve({
     billing: new OtherProviderBilling(provider),
@@ -319,9 +323,9 @@ function openOtherHarness(): Promise<MembershipBillingContractHarness> {
   });
 }
 
-describeMembershipBillingContract('a made-up provider', openOtherHarness);
+describeSubscriptionBillingContract('a made-up provider', openOtherHarness);
 
-describeMembershipBillingContract(
+describeSubscriptionBillingContract(
   'a provider that issues subscriptions only after initial payment or trial activation',
   async () => {
     const harness = await openOtherHarness();

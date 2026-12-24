@@ -29,7 +29,7 @@ import type { SubServer } from '@libs/sub-shared-ts/server';
 import { SYNTHETIC_POPULATION_ADMIN_SERVER } from '@libs/synthetic-population-server-ts/admin-server';
 import { syntheticPopulationForObservatory } from '@libs/synthetic-population-server-ts/observatory-port';
 import { SYNTHETIC_POPULATION_SERVER } from '@libs/synthetic-population-server-ts/sub-server';
-import type { MembershipProviders } from '@pkgs/billing-root-shared-ts/providers';
+import type { SubscriptionProviders } from '@pkgs/billing-root-shared-ts/providers';
 import type { RoomServicePort } from '@pkgs/room-root-shared-ts/room-service';
 import type {
   QueryContract,
@@ -43,7 +43,7 @@ import {
 
 export type AppSubServerDeps = {
   readonly rooms: RoomServicePort;
-  readonly billing: MembershipProviders | null;
+  readonly billing: SubscriptionProviders | null;
   readonly externalReads?: Parameters<typeof createBillingServer>[1];
 };
 

@@ -1,21 +1,21 @@
 import { assert } from '@pkgs/assert-root-shared-ts/singleton';
 import { changedAt } from '@pkgs/billing-root-shared-ts/changed-at';
+import type { SubscriptionOffer } from '@pkgs/billing-root-shared-ts/offer';
+import type { SubscriptionProviderFetch } from '@pkgs/billing-root-shared-ts/provider-module';
 import type {
   CallbackResult,
-  MembershipBilling,
-  MembershipChange,
-  MembershipListPage,
-  MembershipListRequest,
-  MembershipPayment,
-  MembershipStatus,
   OpenPortalInput,
   PaidCheckout,
   ReadCallbackInput,
   StartCheckoutInput,
   StartCheckoutResult,
-} from '@pkgs/billing-root-shared-ts/membership';
-import type { PlusMembershipOffer } from '@pkgs/billing-root-shared-ts/offer';
-import type { MembershipProviderFetch } from '@pkgs/billing-root-shared-ts/provider-module';
+  SubscriptionBilling,
+  SubscriptionChange,
+  SubscriptionListPage,
+  SubscriptionListRequest,
+  SubscriptionPayment,
+  SubscriptionStatus,
+} from '@pkgs/billing-root-shared-ts/subscription';
 import { signRs256Jwt, timingSafeEqualStrings } from './store-jwt';
 import {
   isRecord,
@@ -36,13 +36,13 @@ export type GoogleServiceAccount = {
   readonly tokenUri?: string;
 };
 
-export type GoogleMembershipConfig = {
+export type GoogleSubscriptionConfig = {
   readonly packageName: string;
   readonly serviceAccount: GoogleServiceAccount;
   readonly pubsubVerificationToken: string | null;
-  readonly offer: PlusMembershipOffer;
+  readonly offer: SubscriptionOffer;
   readonly now: () => number;
-  readonly fetch: MembershipProviderFetch;
+  readonly fetch: SubscriptionProviderFetch;
 };
 
 export function parseGoogleServiceAccount(raw: string): GoogleServiceAccount {
@@ -105,7 +105,7 @@ function readLineItem(
 
 function activeGoogleStatus(
   lineItem: GoogleSubscriptionLineItem
-): MembershipStatus {
+): SubscriptionStatus {
   return lineItem.inTrial ? 'trialing' : 'active';
 }
 
@@ -113,7 +113,7 @@ function mapGoogleState(args: {
   readonly state: string | null;
   readonly lineItem: GoogleSubscriptionLineItem;
   readonly nowMs: number;
-}): { readonly status: MembershipStatus; readonly endsAtPeriodEnd: boolean } {
+}): { readonly status: SubscriptionStatus; readonly endsAtPeriodEnd: boolean } {
   if (
     args.state === 'SUBSCRIPTION_STATE_ACTIVE' ||
     args.state === 'SUBSCRIPTION_STATE_IN_GRACE_PERIOD'
@@ -224,20 +224,20 @@ function extractRtdnToken(
   return token === null ? { kind: 'ignored' } : { kind: 'ok', token };
 }
 
-export class GoogleMembershipBilling implements MembershipBilling {
+export class GoogleSubscriptionBilling implements SubscriptionBilling {
   readonly provider = GOOGLE_PROVIDER;
   private cachedToken: {
     readonly value: string;
     readonly expiresAtMs: number;
   } | null = null;
 
-  constructor(private readonly config: GoogleMembershipConfig) {}
+  constructor(private readonly config: GoogleSubscriptionConfig) {}
 
   private async accessToken(): Promise<string> {
     const nowMs = this.config.now();
     assert.number(
       nowMs,
-      'GoogleMembershipBilling: clock timestamp must be a finite number'
+      'GoogleSubscriptionBilling: clock timestamp must be a finite number'
     );
     if (
       this.cachedToken !== null &&
@@ -332,10 +332,10 @@ export class GoogleMembershipBilling implements MembershipBilling {
     }
   }
 
-  private toMembershipChange(
+  private toSubscriptionChange(
     purchaseToken: string,
     body: Record<string, unknown>
-  ): MembershipChange {
+  ): SubscriptionChange {
     const lineItem = readLineItem(body);
     const mapped = mapGoogleState({
       state: readString(body, 'subscriptionState'),
@@ -364,7 +364,7 @@ export class GoogleMembershipBilling implements MembershipBilling {
     if (body === null) return null;
     return {
       accountId: readExternalAccountId(body),
-      change: this.toMembershipChange(sessionId, body),
+      change: this.toSubscriptionChange(sessionId, body),
     };
   }
 
@@ -375,17 +375,19 @@ export class GoogleMembershipBilling implements MembershipBilling {
     await this.acknowledgeIfPending(body, lineItem.productId, sessionId);
   }
 
-  async readMembership(
+  async readSubscription(
     subscriptionId: string
-  ): Promise<MembershipChange | null> {
+  ): Promise<SubscriptionChange | null> {
     const body = await this.fetchSubscriptionV2(subscriptionId);
-    return body === null ? null : this.toMembershipChange(subscriptionId, body);
+    return body === null
+      ? null
+      : this.toSubscriptionChange(subscriptionId, body);
   }
 
-  async readLiveMembership(
+  async readLiveSubscription(
     customerId: string
-  ): Promise<MembershipChange | null> {
-    const change = await this.readMembership(customerId);
+  ): Promise<SubscriptionChange | null> {
+    const change = await this.readSubscription(customerId);
     if (change === null || change.membership.status === 'ended') return null;
     return change;
   }
@@ -403,7 +405,7 @@ export class GoogleMembershipBilling implements MembershipBilling {
       this.config.packageName
     );
     if (extracted.kind !== 'ok') return extracted;
-    const change = await this.readMembership(extracted.token);
+    const change = await this.readSubscription(extracted.token);
     return change === null
       ? { kind: 'ignored' }
       : {
@@ -421,8 +423,8 @@ export class GoogleMembershipBilling implements MembershipBilling {
     };
   }
 
-  async closeCheckouts(customerId: string): Promise<MembershipChange | null> {
-    return await this.readLiveMembership(customerId);
+  async closeCheckouts(customerId: string): Promise<SubscriptionChange | null> {
+    return await this.readLiveSubscription(customerId);
   }
 
   async startCheckout(
@@ -433,19 +435,19 @@ export class GoogleMembershipBilling implements MembershipBilling {
     );
   }
 
-  async cancelMembership(_subscriptionId: string): Promise<void> {}
+  async cancelSubscription(_subscriptionId: string): Promise<void> {}
 
   async readPayments(
     _customerId: string
-  ): Promise<readonly MembershipPayment[]> {
+  ): Promise<readonly SubscriptionPayment[]> {
     return [];
   }
 
   async refundPayment(_paymentId: string): Promise<void> {}
 
-  async listMemberships(
-    _request: MembershipListRequest
-  ): Promise<MembershipListPage> {
-    return { memberships: [], cursor: null };
+  async listSubscriptions(
+    _request: SubscriptionListRequest
+  ): Promise<SubscriptionListPage> {
+    return { subscriptions: [], cursor: null };
   }
 }

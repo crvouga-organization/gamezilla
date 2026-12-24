@@ -17,7 +17,7 @@ export const POLICY_PROBES: readonly Probe[] = [
   {
     path: 'libs/zz-server-ts/src/port-route.ts',
     source:
-      "import type { MembershipProviders } from '@pkgs/billing-root-shared-ts/membership';",
+      "import type { SubscriptionProviders } from '@pkgs/billing-root-shared-ts/subscription';",
     message: null,
   },
   {
@@ -29,7 +29,7 @@ export const POLICY_PROBES: readonly Probe[] = [
   {
     path: 'apps/product-api-ts/src/product-server.ts',
     source:
-      "import { createPaddleMembershipBillingFromSecretStore } from '@pkgs/billing-paddle-shared-ts/paddle-membership';",
+      "import { createPaddleSubscriptionBillingFromSecretStore } from '@pkgs/billing-paddle-shared-ts/paddle-subscription';",
     message: null,
   },
   {

@@ -2,7 +2,7 @@ import { expect, test } from 'bun:test';
 import { stripePaidCheckoutReturnUrl } from '@pkgs/billing-root-shared-ts/checkout-return';
 import { CONTRACT_OFFER } from '@pkgs/billing-root-shared-ts/contract-fixtures';
 import { STRIPE_CHECKOUT_SELECTION_KEY } from '@pkgs/billing-stripe-server-ts/stripe-checkout-reuse';
-import { createStripeMembershipBilling } from '@pkgs/billing-stripe-server-ts/stripe-membership';
+import { createStripeSubscriptionBilling } from '@pkgs/billing-stripe-server-ts/stripe-subscription';
 
 const NOW_MS = 1_800_000_000_000;
 const NOW_S = NOW_MS / 1000;
@@ -77,7 +77,7 @@ async function subscribesAgain(paysBeforeRequest: number) {
   const requests: string[] = [];
   const written: string[] = [];
   const opened: { selection: string | null } = { selection: null };
-  const billing = createStripeMembershipBilling({
+  const billing = createStripeSubscriptionBilling({
     secretKey: 'sk_test_again',
     webhookSecret: null,
     offer: CONTRACT_OFFER,
@@ -119,9 +119,9 @@ const MEMBER = {
 
 test.each([
   ['before anything was asked', 0],
-  ['after the memberships were read', 1],
+  ['after the subscriptions were read', 1],
 ])(
-  'subscribing again shows the membership that was paid %s',
+  'subscribing again shows the subscription that was paid %s',
   async (_when, at) => {
     const { answer, written } = await subscribesAgain(at);
     expect(answer).toMatchObject(MEMBER);

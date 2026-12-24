@@ -1,5 +1,5 @@
-import type { Membership, MembershipStatus } from './membership';
-import type { PlusMembershipOffer } from './offer';
+import type { SubscriptionOffer } from './offer';
+import type { Subscription, SubscriptionStatus } from './subscription';
 
 export const CONTRACT_NOW_MS = 1_800_000_000_000;
 
@@ -34,30 +34,30 @@ export const CONTRACT_SITUATIONS: readonly ContractSituation[] = [
   'paused',
 ];
 
-function membership(
-  status: MembershipStatus,
+function subscription(
+  status: SubscriptionStatus,
   periodEndMs: number,
   endsAtPeriodEnd = false
-): Membership {
+): Subscription {
   return { status, periodEndMs, endsAtPeriodEnd };
 }
 
 export const CONTRACT_EXPECTED: Readonly<
-  Record<ContractSituation, Membership>
+  Record<ContractSituation, Subscription>
 > = {
-  trialing: membership('trialing', CONTRACT_PERIOD_END_MS),
-  active: membership('active', CONTRACT_PERIOD_END_MS),
-  canceling: membership('active', CONTRACT_PERIOD_END_MS, true),
-  renewal_failed: membership('delinquent', CONTRACT_PERIOD_END_MS),
-  retries_exhausted: membership('ended', CONTRACT_PERIOD_END_MS),
-  ended_at_period_end: membership('ended', CONTRACT_PERIOD_END_MS),
-  canceled_immediately: membership('ended', CONTRACT_ENDED_AT_MS),
-  first_payment_incomplete: membership('incomplete', CONTRACT_PERIOD_END_MS),
-  first_payment_expired: membership('ended', CONTRACT_PERIOD_END_MS),
-  paused: membership('ended', CONTRACT_PERIOD_END_MS),
+  trialing: subscription('trialing', CONTRACT_PERIOD_END_MS),
+  active: subscription('active', CONTRACT_PERIOD_END_MS),
+  canceling: subscription('active', CONTRACT_PERIOD_END_MS, true),
+  renewal_failed: subscription('delinquent', CONTRACT_PERIOD_END_MS),
+  retries_exhausted: subscription('ended', CONTRACT_PERIOD_END_MS),
+  ended_at_period_end: subscription('ended', CONTRACT_PERIOD_END_MS),
+  canceled_immediately: subscription('ended', CONTRACT_ENDED_AT_MS),
+  first_payment_incomplete: subscription('incomplete', CONTRACT_PERIOD_END_MS),
+  first_payment_expired: subscription('ended', CONTRACT_PERIOD_END_MS),
+  paused: subscription('ended', CONTRACT_PERIOD_END_MS),
 };
 
-export const CONTRACT_OFFER: PlusMembershipOffer = {
+export const CONTRACT_OFFER: SubscriptionOffer = {
   product: {
     catalogProductId: 'subscription',
     name: 'Unlimited',
@@ -91,5 +91,5 @@ export const CONTRACT_OFFER: PlusMembershipOffer = {
     cancellationReasons: ['too_expensive', 'other'],
   },
   callbackPath: '/api/billing/callback',
-  callbackDescription: 'Contract membership callbacks',
+  callbackDescription: 'Contract subscription callbacks',
 };

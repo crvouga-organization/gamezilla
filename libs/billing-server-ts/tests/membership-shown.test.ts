@@ -6,8 +6,8 @@ import { registerMembershipShown } from '@libs/billing-server-ts/membership-show
 import { createBillingServer } from '@libs/billing-server-ts/sub-server';
 import { MEMBERSHIP_RECHECK_AFTER_PERIOD_END_MS } from '@libs/billing-shared-ts/membership-recheck';
 import { BILLING_TABLES } from '@libs/billing-shared-ts/tables';
-import type { MembershipChange } from '@pkgs/billing-root-shared-ts/membership';
-import { createMembershipProviders } from '@pkgs/billing-root-shared-ts/providers';
+import { createSubscriptionProviders } from '@pkgs/billing-root-shared-ts/providers';
+import type { SubscriptionChange } from '@pkgs/billing-root-shared-ts/subscription';
 import { registerTables } from '@pkgs/db-schema-root-shared-ts/register-tables';
 import { reconcileSqliteSchema } from '@pkgs/db-schema-sqlite-shared-ts/reconcile-sqlite-schema';
 import { createServiceRecorder } from '@pkgs/observability-root-shared-ts/experience-metrics';
@@ -23,7 +23,9 @@ const NOW = 1_800_000_000_000;
 const MINUTE_MS = 60_000;
 const MONTH_MS = 30 * 24 * 60 * MINUTE_MS;
 
-function change(overrides: Partial<MembershipChange> = {}): MembershipChange {
+function change(
+  overrides: Partial<SubscriptionChange> = {}
+): SubscriptionChange {
   return {
     provider: 'stub',
     customerId: 'cus_ada',
@@ -39,7 +41,7 @@ function change(overrides: Partial<MembershipChange> = {}): MembershipChange {
   };
 }
 
-async function openWorld(current: () => MembershipChange | null) {
+async function openWorld(current: () => SubscriptionChange | null) {
   const db: SqlClient = SqlClientImplBunSqlite.open(':memory:');
   await db.connect();
   await reconcileSqliteSchema(
@@ -59,16 +61,16 @@ async function openWorld(current: () => MembershipChange | null) {
       return true;
     })
   );
-  const provider = stubProvider({ readMembership: async () => current() });
+  const provider = stubProvider({ readSubscription: async () => current() });
   registerMembershipRecheck(
     registry,
-    createMembershipProviders({ all: [provider], checkout: 'stub' })
+    createSubscriptionProviders({ all: [provider], checkout: 'stub' })
   );
   await syncOutboxSubscriptions(db, { clock, registry });
   let ids = 0;
   const drain = () =>
     drainOutbox({ db, clock, createId: () => `id-${++ids}`, registry });
-  const show = (shown: MembershipChange) =>
+  const show = (shown: SubscriptionChange) =>
     applyMembershipChange({
       sql: db,
       clock,

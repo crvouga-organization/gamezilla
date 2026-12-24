@@ -6,7 +6,7 @@ import {
 } from '@pkgs/billing-paddle-shared-ts/offer-reconcile';
 import { PaddleApi } from '@pkgs/billing-paddle-shared-ts/paddle-api';
 import { isRecord } from '@pkgs/billing-paddle-shared-ts/paddle-guards';
-import { PaddleMembershipBilling } from '@pkgs/billing-paddle-shared-ts/paddle-membership';
+import { PaddleSubscriptionBilling } from '@pkgs/billing-paddle-shared-ts/paddle-subscription';
 import {
   CONTRACT_NOW_MS,
   CONTRACT_OFFER,
@@ -255,7 +255,7 @@ function checkout(options: Partial<Checkout> = {}) {
     'GET /transactions': options.ready ?? [],
   };
   const writes: { route: string; body: unknown }[] = [];
-  const billing = new PaddleMembershipBilling({
+  const billing = new PaddleSubscriptionBilling({
     origin,
     apiKey: 'fixture',
     webhookSecret: null,
@@ -316,7 +316,7 @@ test('a first checkout binds customer and transaction to the account and preserv
   ]);
 });
 
-test('a recovered customer with live membership must never receive another checkout', async () => {
+test('a recovered customer with live subscription must never receive another checkout', async () => {
   const f = checkout({ existing: [customer], subscriptions: [live] });
   expect(
     await f.billing.startCheckout({ ...input, customerId: null })
@@ -328,7 +328,7 @@ test('a recovered customer with live membership must never receive another check
   expect(f.writes.map((x) => x.route)).toEqual(['POST /customers']);
 });
 
-test('live membership selection is independent of response order and refuses duplicate records', async () => {
+test('live subscription selection is independent of response order and refuses duplicate records', async () => {
   const past = { ...live, id: 'sub_past', status: 'past_due' };
   const trial = { ...live, id: 'sub_trial', status: 'trialing' };
   const ended = { ...live, id: 'sub_ended', status: 'canceled' };
@@ -455,7 +455,7 @@ test('a listing cursor advances across filtered rows and rejects stale or incomp
     endedSinceMs: null,
   };
   function listing(data: unknown[], has_more: unknown) {
-    const provider = new PaddleMembershipBilling({
+    const provider = new PaddleSubscriptionBilling({
       origin,
       apiKey: 'fixture',
       webhookSecret: null,
@@ -464,14 +464,14 @@ test('a listing cursor advances across filtered rows and rejects stale or incomp
       fetch: async () =>
         Response.json({ data, meta: { pagination: { has_more } } }),
     });
-    return provider.listMemberships(request);
+    return provider.listSubscriptions(request);
   }
   const ended = { ...live, id: 'sub_2', status: 'canceled' };
   expect(await listing([live, ended], true)).toMatchObject({
-    memberships: [{ subscriptionId: 'sub_1' }],
+    subscriptions: [{ subscriptionId: 'sub_1' }],
     cursor: 'sub_2',
   });
-  expect(await listing([], false)).toEqual({ memberships: [], cursor: null });
+  expect(await listing([], false)).toEqual({ subscriptions: [], cursor: null });
   await expect(listing([], true)).rejects.toThrow('paddle:');
   await expect(listing([live], 'true')).rejects.toThrow('paddle:');
   await expect(listing([{ ...live, id: 'sub_0' }], true)).rejects.toThrow(

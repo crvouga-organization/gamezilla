@@ -1,4 +1,4 @@
-import { PaddleMembershipBilling } from '@pkgs/billing-paddle-shared-ts/paddle-membership';
+import { PaddleSubscriptionBilling } from '@pkgs/billing-paddle-shared-ts/paddle-subscription';
 import {
   CONTRACT_NOW_MS,
   CONTRACT_OFFER,
@@ -88,7 +88,7 @@ function read(
 export function fixture(input: FixtureInput = {}) {
   const writes: unknown[] = [];
   const reads: URL[] = [];
-  const billing = new PaddleMembershipBilling({
+  const billing = new PaddleSubscriptionBilling({
     apiKey: 'fixture',
     webhookSecret: 'fixture',
     offer: CONTRACT_OFFER,

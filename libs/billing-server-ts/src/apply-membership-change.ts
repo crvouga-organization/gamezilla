@@ -1,5 +1,5 @@
 import { scheduleMembershipRecheck } from '@libs/billing-shared-ts/membership-recheck';
-import type { MembershipChange } from '@pkgs/billing-root-shared-ts/membership';
+import type { SubscriptionChange } from '@pkgs/billing-root-shared-ts/subscription';
 import type { Clock } from '@pkgs/clock-shared-ts/types';
 import { BILLING_LIFECYCLE_METRICS } from '@pkgs/observability-root-shared-ts/billing-metrics';
 import { createMetric } from '@pkgs/observability-root-shared-ts/metric-contract';
@@ -20,7 +20,7 @@ type PreviousSubscriptionState = {
 
 async function readPreviousSubscriptionState(
   tx: SqlTx,
-  change: MembershipChange
+  change: SubscriptionChange
 ): Promise<PreviousSubscriptionState | undefined> {
   const [row] = await tx.query(sql<PreviousSubscriptionState>`
     SELECT status, disputed_at
@@ -34,7 +34,7 @@ async function readPreviousSubscriptionState(
 
 function recordLifecycleMetrics(
   previous: PreviousSubscriptionState | undefined,
-  change: MembershipChange
+  change: SubscriptionChange
 ): void {
   const previousDisputedMs =
     previous?.disputed_at == null
@@ -58,7 +58,7 @@ export async function projectMembershipChange(args: {
   readonly tx: SqlTx;
   readonly clock: Clock;
   readonly accountId: string;
-  readonly change: MembershipChange;
+  readonly change: SubscriptionChange;
   readonly readAtMs: number;
 }): Promise<boolean> {
   const { change } = args;
@@ -108,7 +108,7 @@ export async function applyMembershipChange(args: {
   readonly sql: SqlClient;
   readonly clock: Clock;
   readonly accountId: string;
-  readonly change: MembershipChange;
+  readonly change: SubscriptionChange;
   readonly readAtMs: number;
 }): Promise<boolean> {
   return args.sql.transaction((tx) => projectMembershipChange({ ...args, tx }));
@@ -121,7 +121,10 @@ function sameNullable<T>(
   return (a ?? null) === (b ?? null);
 }
 
-function samePriceFields(a: MembershipChange, b: MembershipChange): boolean {
+function samePriceFields(
+  a: SubscriptionChange,
+  b: SubscriptionChange
+): boolean {
   return (
     a.offerPriceKey === b.offerPriceKey &&
     sameNullable(a.currency, b.currency) &&
@@ -131,7 +134,7 @@ function samePriceFields(a: MembershipChange, b: MembershipChange): boolean {
   );
 }
 
-function sameReading(a: MembershipChange, b: MembershipChange): boolean {
+function sameReading(a: SubscriptionChange, b: SubscriptionChange): boolean {
   return (
     a.subscriptionId === b.subscriptionId &&
     samePriceFields(a, b) &&
@@ -149,9 +152,9 @@ export async function applyCurrentMembership(args: {
   readonly transact: Transact;
   readonly clock: Clock;
   readonly accountId: string;
-  readonly change: MembershipChange;
+  readonly change: SubscriptionChange;
   readonly readAtMs: number;
-  readonly read: () => Promise<MembershipChange | null>;
+  readonly read: () => Promise<SubscriptionChange | null>;
 }): Promise<boolean> {
   let change = args.change;
   let readAtMs = args.readAtMs;

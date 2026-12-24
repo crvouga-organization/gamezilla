@@ -8,8 +8,8 @@ import type { SubServer } from '@libs/sub-shared-ts/server';
 import type { EnvTime } from '@libs/sub-shared-ts/sync';
 import { SYNTHETIC_POPULATION_ADMIN_SERVER } from '@libs/synthetic-population-server-ts/admin-server';
 import { SYNTHETIC_POPULATION_SUB } from '@libs/synthetic-population-shared-ts/sub';
-import type { PlusMembershipOffer } from '@pkgs/billing-root-shared-ts/offer';
-import type { MembershipProviders } from '@pkgs/billing-root-shared-ts/providers';
+import type { SubscriptionOffer } from '@pkgs/billing-root-shared-ts/offer';
+import type { SubscriptionProviders } from '@pkgs/billing-root-shared-ts/providers';
 import type {
   CatalogAction,
   CatalogProperty,
@@ -31,7 +31,7 @@ export type HarnessSlice = {
   readonly sub?: SubManifest;
   readonly client?: SubClient;
   readonly server?: (deps: {
-    readonly billing: MembershipProviders | null;
+    readonly billing: SubscriptionProviders | null;
     readonly rooms: RoomServicePort;
     readonly externalReads?: () => ExternalReads | null;
     readonly app: ReturnType<typeof composeSubs>;
@@ -42,7 +42,7 @@ export type HarnessSlice = {
   ) => HarnessRoomNode;
   readonly seedServer?: (sqlClient: SqlClient) => Promise<void>;
   readonly beforeScenario?: (s: ProductHarness) => Promise<void>;
-  readonly billingOffer?: PlusMembershipOffer;
+  readonly billingOffer?: SubscriptionOffer;
   readonly emailLinks?: HarnessEmailLinks;
   readonly properties?: readonly CatalogProperty<ProductHarness>[];
   readonly actions?: readonly CatalogAction<ProductHarness>[];

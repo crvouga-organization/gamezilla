@@ -6,8 +6,8 @@ import {
   closeAccountMembership,
 } from '@libs/billing-shared-ts/account-privacy';
 import { BILLING_TABLES } from '@libs/billing-shared-ts/tables';
-import type { MembershipBilling } from '@pkgs/billing-root-shared-ts/membership';
-import { createMembershipProviders } from '@pkgs/billing-root-shared-ts/providers';
+import { createSubscriptionProviders } from '@pkgs/billing-root-shared-ts/providers';
+import type { SubscriptionBilling } from '@pkgs/billing-root-shared-ts/subscription';
 import { registerTables } from '@pkgs/db-schema-root-shared-ts/register-tables';
 import { reconcileSqliteSchema } from '@pkgs/db-schema-sqlite-shared-ts/reconcile-sqlite-schema';
 import { OutboxConsumerRegistry } from '@pkgs/outbox-shared-ts/define-consumer';
@@ -17,7 +17,7 @@ import { SqlClientImplBunSqlite } from '@pkgs/sql-client-sqlite-root-server-ts/i
 import sql from '@pkgs/sql-root-shared-ts/sql';
 import { createHarnessAdapters } from '@pkgs/uuid-shared-ts/harness-adapters';
 
-function provider(canceled: string[]): MembershipBilling {
+function provider(canceled: string[]): SubscriptionBilling {
   return {
     provider: 'stub',
     startCheckout: async () => ({
@@ -26,16 +26,16 @@ function provider(canceled: string[]): MembershipBilling {
       url: 'https://pay.test',
     }),
     openPortal: async () => ({ url: 'https://pay.test' }),
-    cancelMembership: async (id) => {
+    cancelSubscription: async (id) => {
       canceled.push(id);
     },
     refundPayment: async () => {},
     readCallback: async () => ({ kind: 'ignored' }),
-    readMembership: async () => null,
-    listMemberships: async () => ({ memberships: [], cursor: null }),
+    readSubscription: async () => null,
+    listSubscriptions: async () => ({ subscriptions: [], cursor: null }),
     readPaidCheckout: async () => null,
     closeCheckouts: async () => null,
-    readLiveMembership: async () => null,
+    readLiveSubscription: async () => null,
     readPayments: async () => [],
   };
 }
@@ -98,7 +98,10 @@ test('a membership without its customer link never blocks account deletion', asy
     const registry = new OutboxConsumerRegistry();
     registerBillingPrivacyConsumers(
       registry,
-      createMembershipProviders({ all: [provider(canceled)], checkout: 'stub' })
+      createSubscriptionProviders({
+        all: [provider(canceled)],
+        checkout: 'stub',
+      })
     );
     const close = registry.get('billing-close-deleted-membership');
     const payload = await closeEventPayload(db);

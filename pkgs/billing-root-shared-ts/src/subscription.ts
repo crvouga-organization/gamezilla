@@ -1,22 +1,22 @@
-export type MembershipStatus =
+export type SubscriptionStatus =
   | 'incomplete'
   | 'trialing'
   | 'active'
   | 'delinquent'
   | 'ended';
 
-export type Membership = {
+export type Subscription = {
   readonly periodEndMs: number | null;
   readonly endsAtPeriodEnd: boolean;
-  readonly status: MembershipStatus;
+  readonly status: SubscriptionStatus;
 };
 
-export type MembershipChange = {
+export type SubscriptionChange = {
   readonly provider: string;
   readonly customerId: string;
   readonly subscriptionId: string;
   readonly offerPriceKey: string | null;
-  readonly membership: Membership;
+  readonly membership: Subscription;
   readonly creditCents?: number;
   readonly currency?: string | null;
   readonly unitAmountMinor?: number | null;
@@ -39,7 +39,7 @@ export type StartCheckoutInput = {
 
 export type PaidCheckout = {
   readonly accountId: string | null;
-  readonly change: MembershipChange;
+  readonly change: SubscriptionChange;
 };
 
 export type StartCheckoutResult =
@@ -51,7 +51,7 @@ export type StartCheckoutResult =
   | {
       readonly kind: 'live_membership';
       readonly customerId: string;
-      readonly change: MembershipChange;
+      readonly change: SubscriptionChange;
     };
 
 export type OpenPortalInput = {
@@ -65,7 +65,7 @@ export type ReadCallbackInput = {
   readonly rawBody: string;
 };
 
-export type MembershipPayment = {
+export type SubscriptionPayment = {
   readonly id: string;
   readonly paidAtMs: number;
   readonly amountMinor: number;
@@ -86,39 +86,41 @@ export type CallbackResult =
   | ({
       readonly kind: 'membership';
       readonly eventId?: string;
-    } & MembershipChange);
+    } & SubscriptionChange);
 
-export type MembershipListing = {
+export type SubscriptionListing = {
   readonly subscriptionId: string;
   readonly customerId: string;
   readonly accountId: string | null;
-  readonly membership: Membership;
+  readonly subscription: Subscription;
 };
 
-export type MembershipListRequest = {
+export type SubscriptionListRequest = {
   readonly cursor: string | null;
   readonly limit: number;
   readonly endedSinceMs: number | null;
   readonly customerId: string | null;
 };
 
-export type MembershipListPage = {
-  readonly memberships: readonly MembershipListing[];
+export type SubscriptionListPage = {
+  readonly subscriptions: readonly SubscriptionListing[];
   readonly cursor: string | null;
 };
 
-export interface MembershipBilling {
+export interface SubscriptionBilling {
   readonly provider: string;
-  cancelMembership(subscriptionId: string): Promise<void>;
-  readPayments(customerId: string): Promise<readonly MembershipPayment[]>;
+  cancelSubscription(subscriptionId: string): Promise<void>;
+  readPayments(customerId: string): Promise<readonly SubscriptionPayment[]>;
   refundPayment(paymentId: string): Promise<void>;
   startCheckout(input: StartCheckoutInput): Promise<StartCheckoutResult>;
-  closeCheckouts(customerId: string): Promise<MembershipChange | null>;
-  readLiveMembership(customerId: string): Promise<MembershipChange | null>;
+  closeCheckouts(customerId: string): Promise<SubscriptionChange | null>;
+  readLiveSubscription(customerId: string): Promise<SubscriptionChange | null>;
   openPortal(input: OpenPortalInput): Promise<{ readonly url: string }>;
   readCallback(input: ReadCallbackInput): Promise<CallbackResult>;
-  readMembership(subscriptionId: string): Promise<MembershipChange | null>;
-  listMemberships(request: MembershipListRequest): Promise<MembershipListPage>;
+  readSubscription(subscriptionId: string): Promise<SubscriptionChange | null>;
+  listSubscriptions(
+    request: SubscriptionListRequest
+  ): Promise<SubscriptionListPage>;
   readPaidCheckout(sessionId: string): Promise<PaidCheckout | null>;
   acknowledgePaidCheckout?(sessionId: string): Promise<void>;
 }
