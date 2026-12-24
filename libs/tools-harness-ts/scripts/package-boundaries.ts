@@ -3,6 +3,7 @@
 import { readdirSync, readFileSync } from 'node:fs';
 import { join, posix, relative } from 'node:path';
 import { slashPath } from '@pkgs/os-shared-ts/slash-path';
+import { DESIGN_SYSTEM_PACKAGES } from './design-system-packages';
 import {
   languageViolations,
   nativeGraphViolations,
@@ -251,13 +252,9 @@ function componentSliceNames(
 
 function isComponentSlice(
   path: string,
-  tier: string,
-  category: Category,
   componentSlices: ReadonlySet<string | undefined>
 ): boolean {
   return (
-    category === 'client' &&
-    tierOf(tier) === 'platform' &&
     /^src\/[^/]+\/[^/]+$/.test(path) &&
     componentSlices.has(path.split('/')[1])
   );
@@ -280,6 +277,7 @@ export function categoryViolations(
   manifest: Manifest,
   options: {
     readonly tier: string;
+    readonly designComponents?: boolean;
     readonly sources: readonly ModuleFile[];
     readonly neutral?: ReadonlySet<string>;
     readonly workspace?: ReadonlyMap<string, Manifest>;
@@ -297,14 +295,19 @@ export function categoryViolations(
     neutral: options.neutral,
     workspace: options.workspace ?? new Map(),
   };
-  const componentSlices = componentSliceNames(options.sources);
+  const mayGroupComponents =
+    category === 'client' &&
+    (tierOf(options.tier) === 'platform' || options.designComponents === true);
+  const componentSlices = componentSliceNames(
+    mayGroupComponents ? options.sources : []
+  );
   return [
     ...declaredDependencyViolations(manifest, context),
     ...options.sources.flatMap((file) => [
       ...compact([
         flatSourceViolation(
           file.path,
-          isComponentSlice(file.path, options.tier, category, componentSlices)
+          isComponentSlice(file.path, componentSlices)
         ),
       ]),
       ...sourceImports(file.text, file.path).flatMap((reference) =>
@@ -485,6 +488,7 @@ export function packageBoundaryViolations(
     }),
     ...categoryViolations(manifest, {
       tier,
+      designComponents: DESIGN_SYSTEM_PACKAGES.has(dir),
       workspace,
       neutral: new Set(
         [...workspace]

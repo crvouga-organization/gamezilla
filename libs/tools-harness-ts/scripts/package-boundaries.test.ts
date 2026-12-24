@@ -250,6 +250,16 @@ test('UI component slices keep stories and local styles beside a JSX entrypoint'
   expect(categoryViolations(manifest, { tier: 'pkgs', sources })).toEqual([]);
   expect(
     categoryViolations(manifest, {
+      tier: 'product',
+      designComponents: true,
+      sources,
+    })
+  ).toEqual([]);
+  expect(
+    categoryViolations(manifest, { tier: 'product', sources })
+  ).toHaveLength(2);
+  expect(
+    categoryViolations(manifest, {
       tier: 'pkgs',
       sources: [present(sources[1], 'sources[1]')],
     })
