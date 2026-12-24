@@ -71,11 +71,20 @@ function validHistogram(entry: JsonRecord): boolean {
   );
 }
 
+function validSeriesStart(entry: JsonRecord): boolean {
+  const start = entry['startTimeUnixNano'];
+  return (
+    start === undefined || (typeof start === 'string' && /^\d+$/.test(start))
+  );
+}
+
 function validStoredSeries(entry: unknown): entry is AggregatedSeries {
   if (!isRecord(entry) || !validSeriesMeta(entry)) return false;
-  if (entry['kind'] === 'sum') return typeof entry['value'] === 'number';
+  if (entry['kind'] === 'sum')
+    return typeof entry['value'] === 'number' && validSeriesStart(entry);
   if (entry['kind'] === 'gauge') return validGauge(entry);
-  if (entry['kind'] === 'histogram') return validHistogram(entry);
+  if (entry['kind'] === 'histogram')
+    return validHistogram(entry) && validSeriesStart(entry);
   return false;
 }
 
@@ -237,9 +246,14 @@ function serializeSeriesEntry(
   startNano: string,
   timeNano: string
 ): JsonRecord {
-  if (entry.kind === 'sum') return serializeSum(entry, startNano, timeNano);
+  if (entry.kind === 'sum')
+    return serializeSum(entry, entry.startTimeUnixNano ?? startNano, timeNano);
   if (entry.kind === 'histogram')
-    return serializeHistogram(entry, startNano, timeNano);
+    return serializeHistogram(
+      entry,
+      entry.startTimeUnixNano ?? startNano,
+      timeNano
+    );
   return serializeGauge(entry, timeNano);
 }
 

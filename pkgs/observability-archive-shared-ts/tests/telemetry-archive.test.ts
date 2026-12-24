@@ -2,6 +2,7 @@ import { describe, expect, test } from 'bun:test';
 import { ObjectStoreImplInMemory } from '@pkgs/object-store-root-shared-ts/impl-in-memory';
 import {
   createArchiveMetricSource,
+  ROLLUP_SCOPE_VERSION,
   rollUpHour,
 } from '@pkgs/observability-archive-shared-ts/metric-archive';
 import {
@@ -19,8 +20,12 @@ import {
   type MetricPoint,
   metricPointsOf,
   metricsDocumentOf,
+  rollupScopeVersion,
 } from '@pkgs/observability-archive-shared-ts/otlp-metric-points';
-import { readHourDocuments } from '@pkgs/observability-archive-shared-ts/telemetry-archive';
+import {
+  readHourDocuments,
+  readJsonObject,
+} from '@pkgs/observability-archive-shared-ts/telemetry-archive';
 import {
   HOUR_MS,
   hourPrefix,
@@ -176,13 +181,21 @@ describe('counter questions', () => {
     ).toBe(0);
   });
 
-  test('a series that starts inside the window counts from zero', () => {
-    const points = metricPointsOf(
+  test('a series that starts at or inside the window counts from zero', () => {
+    const inside = metricPointsOf(
       counterDoc('app.target', T0 + 20 * MIN, 4, { startMs: T0 + 15 * MIN })
     );
     expect(
-      total(counterIncrease(points, good, { fromMs: T0, toMs: T0 + HOUR_MS }))
+      total(counterIncrease(inside, good, { fromMs: T0, toMs: T0 + HOUR_MS }))
     ).toBe(4);
+    const atBoundary = metricPointsOf(
+      counterDoc('app.target', T0 + 20 * MIN, 6, { startMs: T0 })
+    );
+    expect(
+      total(
+        counterIncrease(atBoundary, good, { fromMs: T0, toMs: T0 + HOUR_MS })
+      )
+    ).toBe(6);
   });
 
   test('delta counters add up their points and group by labels', () => {
@@ -259,11 +272,78 @@ describe('histogram and gauge questions', () => {
   });
 });
 
+function histDoc(atMs: number, startMs: number, counts: number[]) {
+  return {
+    resourceMetrics: [
+      {
+        resource: { attributes: [attr('deployment.environment.name', ENV)] },
+        scopeMetrics: [
+          {
+            metrics: [
+              {
+                name: 'http.server.request.duration',
+                histogram: {
+                  aggregationTemporality: 2,
+                  dataPoints: [
+                    {
+                      attributes: [attr('app.http.route_group', 'sync')],
+                      startTimeUnixNano: nanos(startMs),
+                      timeUnixNano: nanos(atMs),
+                      count: counts.reduce((sum, count) => sum + count, 0),
+                      sum: 1,
+                      explicitBounds: [0.25, 0.5],
+                      bucketCounts: counts,
+                    },
+                  ],
+                },
+              },
+            ],
+          },
+        ],
+      },
+    ],
+  };
+}
+
+function createArchiveWriter(store: ObjectStoreImplInMemory) {
+  let n = 0;
+  return async (atMs: number, document: unknown) => {
+    const sink = createOtlpArchiveHttp({
+      store,
+      environment: ENV,
+      now: () => atMs,
+      id: () => `id${String(++n)}`,
+    });
+    await sink.fetch(OTLP_ARCHIVE_URLS.metrics, {
+      method: 'POST',
+      body: JSON.stringify(document),
+    });
+  };
+}
+
+async function askArchiveIncrease(
+  store: ObjectStoreImplInMemory,
+  window: { readonly fromMs: number; readonly toMs: number },
+  now: number,
+  compact: boolean
+): Promise<number> {
+  const source = createArchiveMetricSource({
+    store,
+    environment: ENV,
+    now: () => now,
+    compact,
+  });
+  return total(
+    counterIncrease(await source.points(window, ['app.target']), good, window)
+  );
+}
+
 describe('hourly rollups', () => {
-  test('a rollup document reads back as the same points', () => {
+  test('a rollup document compacts interior cumulative samples while keeping hour boundaries', () => {
     const points = rollUpHour(
       [
         counterDoc('app.target', T0 + MIN, 1),
+        counterDoc('app.target', T0 + 15 * MIN, 5),
         counterDoc('app.target', T0 + 30 * MIN, 9),
         counterDoc('app.target', T0 + 2 * MIN, 2, {
           delta: true,
@@ -275,48 +355,124 @@ describe('hourly rollups', () => {
         }),
       ].flatMap(metricPointsOf)
     );
-    expect(points).toHaveLength(2);
+    expect(points).toHaveLength(3);
+    expect(
+      points.flatMap((point) =>
+        point.kind === 'counter' && point.temporality === 'cumulative'
+          ? [{ atMs: point.atMs, value: point.value }]
+          : []
+      )
+    ).toEqual([
+      { atMs: T0 + MIN, value: 1 },
+      { atMs: T0 + 30 * MIN, value: 9 },
+    ]);
     expect(metricPointsOf(metricsDocumentOf(points))).toEqual(points);
   });
 
-  test('windows of whole hours answer the same from rollups as from raw documents', async () => {
+  test('windows of whole hours answer the same from rollups as from unrolled raw documents', async () => {
     const store = new ObjectStoreImplInMemory();
-    let n = 0;
-    let at = T0;
-    const send = async (document: unknown) => {
-      const sink = createOtlpArchiveHttp({
-        store,
-        environment: ENV,
-        now: () => at,
-        id: () => `id${String(++n)}`,
-      });
-      await sink.fetch(OTLP_ARCHIVE_URLS.metrics, {
-        method: 'POST',
-        body: JSON.stringify(document),
-      });
-    };
+    const write = createArchiveWriter(store);
     for (let minute = 0; minute < 180; minute += 10) {
-      at = T0 + minute * MIN;
-      await send(counterDoc('app.target', at, minute));
+      const at = T0 + minute * MIN;
+      await write(at, counterDoc('app.target', at, minute));
     }
     const window = { fromMs: T0, toMs: T0 + 3 * HOUR_MS };
-    const ask = async (now: number, compact: boolean) =>
-      total(
-        counterIncrease(
-          await createArchiveMetricSource({
-            store,
-            environment: ENV,
-            now: () => now,
-            compact,
-          }).points(window, ['app.target']),
-          good,
-          window
-        )
-      );
-    const raw = await ask(T0 + 3 * HOUR_MS, false);
+    const ask = (now: number, compact: boolean) =>
+      askArchiveIncrease(store, window, now, compact);
+    const raw = await ask(T0 + 2 * HOUR_MS, false);
     const rolled = await ask(T0 + 30 * HOUR_MS, true);
+    expect(raw).toBe(170);
     expect(rolled).toBe(raw);
     expect(await store.head(rollupKey(ENV, T0))).toBe(true);
+    expect(
+      rollupScopeVersion(await readJsonObject(store, rollupKey(ENV, T0)))
+    ).toBe(ROLLUP_SCOPE_VERSION);
     expect(await ask(T0 + 30 * HOUR_MS, false)).toBe(raw);
+  });
+});
+
+async function seedFirstArchivedHourWithStaleV1Rollup(
+  store: ObjectStoreImplInMemory,
+  olderStart: number
+) {
+  const write = createArchiveWriter(store);
+  await write(
+    T0 + 20 * MIN,
+    counterDoc('app.target', T0 + 20 * MIN, 1000, { startMs: olderStart })
+  );
+  await write(
+    T0 + 40 * MIN,
+    counterDoc('app.target', T0 + 40 * MIN, 1012, { startMs: olderStart })
+  );
+  await write(T0 + 20 * MIN, histDoc(T0 + 20 * MIN, olderStart, [10, 0, 0]));
+  await write(T0 + 40 * MIN, histDoc(T0 + 40 * MIN, olderStart, [14, 1, 0]));
+  await write(
+    T0 + 4 * HOUR_MS,
+    counterDoc('app.target', T0 + 4 * HOUR_MS, 1012, { startMs: olderStart })
+  );
+  await write(
+    T0 + 4 * HOUR_MS,
+    histDoc(T0 + 4 * HOUR_MS, olderStart, [14, 1, 0])
+  );
+  const staleV1 = metricsDocumentOf(
+    [
+      counterDoc('app.target', T0 + 40 * MIN, 1012, { startMs: olderStart }),
+      histDoc(T0 + 40 * MIN, olderStart, [14, 1, 0]),
+    ].flatMap(metricPointsOf)
+  );
+  await store.put(
+    rollupKey(ENV, T0),
+    new TextEncoder().encode(JSON.stringify(staleV1)),
+    'application/json'
+  );
+}
+
+describe('hourly rollup upgrades', () => {
+  test('cumulative activity in the first archived hour survives rollup and upgrades stale v1 rollups', async () => {
+    const store = new ObjectStoreImplInMemory();
+    await seedFirstArchivedHourWithStaleV1Rollup(store, T0 - 14 * 24 * HOUR_MS);
+    const window = { fromMs: T0 - 7 * 24 * HOUR_MS, toMs: T0 + 5 * HOUR_MS };
+    const source = createArchiveMetricSource({
+      store,
+      environment: ENV,
+      now: () => T0 + 5 * HOUR_MS,
+      compact: true,
+    });
+    const points = await source.points(window, [
+      'app.target',
+      'http.server.request.duration',
+    ]);
+    const hist = { name: 'http.server.request.duration', where: [] };
+    expect(total(counterIncrease(points, good, window))).toBe(12);
+    expect(total(histogramCount(points, hist, window, { under: 0.25 }))).toBe(
+      4
+    );
+    expect(total(histogramCount(points, hist, window))).toBe(5);
+    expect(
+      rollupScopeVersion(await readJsonObject(store, rollupKey(ENV, T0)))
+    ).toBe(ROLLUP_SCOPE_VERSION);
+  });
+
+  test('falls back to a legacy v1 rollup when raw documents for that hour have expired', async () => {
+    const store = new ObjectStoreImplInMemory();
+    const legacy = metricsDocumentOf(
+      metricPointsOf(counterDoc('app.target', T0 + 50 * MIN, 42))
+    );
+    await store.put(
+      rollupKey(ENV, T0),
+      new TextEncoder().encode(JSON.stringify(legacy)),
+      'application/json'
+    );
+    const source = createArchiveMetricSource({
+      store,
+      environment: ENV,
+      now: () => T0 + 40 * 24 * HOUR_MS,
+      compact: true,
+    });
+    const points = await source.points({ fromMs: T0, toMs: T0 + HOUR_MS }, [
+      'app.target',
+    ]);
+    expect(points).toHaveLength(1);
+    expect(points[0]?.kind === 'counter' ? points[0].value : null).toBe(42);
   });
 });

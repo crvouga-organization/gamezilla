@@ -62,6 +62,10 @@ function inWindow(atMs: number, window: TimeWindow): boolean {
 
 type Accumulating = CounterPoint | HistogramPoint;
 
+function totalOf(point: Accumulating): number {
+  return point.kind === 'counter' ? point.value : point.count;
+}
+
 function segments<P extends Accumulating>(
   points: readonly P[]
 ): ReadonlyMap<string, P[]> {
@@ -72,7 +76,8 @@ function segments<P extends Accumulating>(
     list.push(point);
     out.set(key, list);
   }
-  for (const list of out.values()) list.sort((a, b) => a.atMs - b.atMs);
+  for (const list of out.values())
+    list.sort((a, b) => a.atMs - b.atMs || totalOf(a) - totalOf(b));
   return out;
 }
 
@@ -98,7 +103,7 @@ function growth<P extends Accumulating>(
     const base =
       before !== undefined
         ? amount(before)
-        : last.startMs > window.fromMs
+        : last.startMs >= window.fromMs
           ? 0
           : amount(first);
     out.push({ point: last, value: Math.max(0, amount(last) - base) });

@@ -304,14 +304,32 @@ function metricJson(point: MetricPoint): Json {
   };
 }
 
-export function metricsDocumentOf(points: readonly MetricPoint[]): Json {
+export function rollupScopeVersion(document: unknown): string | null {
+  const resource = list(document, 'resourceMetrics')[0];
+  const scopeMetrics = list(resource, 'scopeMetrics')[0];
+  const scope = isJson(scopeMetrics) ? scopeMetrics['scope'] : undefined;
+  return isJson(scope) && typeof scope['version'] === 'string'
+    ? scope['version']
+    : null;
+}
+
+export function metricsDocumentOf(
+  points: readonly MetricPoint[],
+  options: { readonly scopeVersion?: string } = {}
+): Json {
+  const scope: Json = {
+    name: '@pkgs/observability/archive',
+    ...(options.scopeVersion === undefined
+      ? {}
+      : { version: options.scopeVersion }),
+  };
   return {
     resourceMetrics: [
       {
         resource: { attributes: [] },
         scopeMetrics: [
           {
-            scope: { name: '@pkgs/observability/archive' },
+            scope,
             metrics: points.map(metricJson),
           },
         ],
