@@ -5,12 +5,12 @@
     "test": {
       "inputs": [
         "$TURBO_DEFAULT$",
-        "$TURBO_ROOT$/{apps,libs,pkgs}/**/*.{ts,tsx}",
         "!$TURBO_ROOT$/**/tests/**",
         "!$TURBO_ROOT$/**/test/**",
         "!$TURBO_ROOT$/**/*.test.{ts,tsx}",
         "!$TURBO_ROOT$/**/.cache/**",
-        "!$TURBO_ROOT$/**/node_modules/**"
+        "!$TURBO_ROOT$/**/node_modules/**",
+        "$TURBO_ROOT$/{apps,libs,pkgs}/**/*.{ts,tsx}"
       ]
     },
     "formal-nightly": {

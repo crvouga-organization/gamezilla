@@ -1,32 +1,7 @@
 [
   {
-    "file": "libs/scenario-catalog-harness-ts/turbo.json",
-    "find": "        \"$TURBO_ROOT$/libs/*-scenarios-harness-ts/catalog.json\",\n",
-    "replace": "        \"$TURBO_ROOT$/product/*/*-scenarios-harness/catalog.json\",\n        \"$TURBO_ROOT$/product/games/*/*-scenarios-harness/catalog.json\",\n        \"$TURBO_ROOT$/platform/*/*-scenarios-harness/catalog.json\",\n"
-  },
-  {
-    "file": "libs/game-scenarios-harness-ts/turbo.json",
-    "find": "        \"$TURBO_ROOT$/libs/{arcade,puzzle,turn-game}-scenarios-harness-ts/catalog.json\"\n",
-    "replace": "        \"$TURBO_ROOT$/product/*/*-scenarios-harness/catalog.json\",\n        \"$TURBO_ROOT$/product/games/*/*-scenarios-harness/catalog.json\",\n        \"$TURBO_ROOT$/platform/*/*-scenarios-harness/catalog.json\"\n"
-  },
-  {
     "file": "libs/web-dev-env-server-ts/turbo.json",
     "find": "        \"$TURBO_ROOT$/apps/{product,product-client}-ts/package.json\"\n",
     "replace": "        \"$TURBO_ROOT$/apps/stack/package.json\",\n        \"$TURBO_ROOT$/apps/client/package.json\"\n"
-  },
-  {
-    "file": "libs/scenario-catalog-harness-ts/turbo.json",
-    "find": "        \"$TURBO_ROOT$/{libs,pkgs}/*-shared-ts/package.json\",\n",
-    "replace": "        \"$TURBO_ROOT$/product/*/*-shared/package.json\",\n        \"$TURBO_ROOT$/product/games/*/*-shared/package.json\",\n        \"$TURBO_ROOT$/platform/*/*-shared/package.json\",\n"
-  },
-  {
-    "file": "libs/scenario-catalog-harness-ts/turbo.json",
-    "find": "        \"$TURBO_ROOT$/{apps,libs,pkgs}/*/{src,tests,scripts,formal}/**\",\n",
-    "replace": "        \"$TURBO_ROOT$/apps/*/{src,tests,scripts,formal}/**\",\n        \"$TURBO_ROOT$/product/*/*/{src,tests,scripts,formal}/**\",\n        \"$TURBO_ROOT$/product/games/*/*/{src,tests,scripts,formal}/**\",\n        \"$TURBO_ROOT$/platform/*/*/{src,tests,scripts,formal}/**\",\n"
-  },
-  {
-    "file": "pkgs/db-schema-root-harness-ts/turbo.json",
-    "find": "        \"$TURBO_ROOT$/{apps,libs,pkgs}/**/*.{ts,tsx}\",\n",
-    "replace": "        \"$TURBO_ROOT$/apps/*/**/*.{ts,tsx}\",\n        \"$TURBO_ROOT$/product/*/*/**/*.{ts,tsx}\",\n        \"$TURBO_ROOT$/product/games/*/*/**/*.{ts,tsx}\",\n        \"$TURBO_ROOT$/platform/*/*/**/*.{ts,tsx}\",\n"
   }
 ]

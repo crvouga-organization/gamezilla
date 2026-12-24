@@ -8,9 +8,13 @@ import {
   workspaceTier,
 } from '@pkgs/fs-server-ts/workspaces';
 import { isRecord, parseJson } from './json-narrow';
+import { workspaceGlobs } from './workspace-globs';
 
 const TURBO_ROOT = '$TURBO_ROOT$/';
 const MANIFEST = '/package.json';
+const CATALOG = '/catalog.json';
+const SCENARIO_SOURCES = '/{src,tests,scripts,formal}/**';
+const TYPESCRIPT = '/**/*.{ts,tsx}';
 const MUTATIONS = '/src/**/*.{ts,tsx}';
 const STORIES = [
   '/src/**/*.stories.tsx',
@@ -116,6 +120,49 @@ const RULES: readonly InputRule[] = [
   },
 ];
 
+function rootInput(paths: readonly string[], suffix: string): string {
+  const unique = [...new Set(paths)];
+  const prefix = unique.length === 1 ? unique[0] : `{${unique.join(',')}}`;
+  return `${TURBO_ROOT}${prefix}${suffix}`;
+}
+
+function repositoryInputRules(root: string): readonly InputRule[] {
+  const globs = workspaceGlobs(root).filter((glob) => !glob.startsWith('!'));
+  const packageGlobs = globs.filter((glob) => !glob.startsWith('apps/'));
+  const legacy = packageGlobs.includes('libs/*');
+  const suffix = legacy ? '-ts' : '';
+  const catalogGlobs = legacy ? ['libs/*'] : packageGlobs;
+  return [
+    {
+      name: '@pkgs/db-schema-root-harness-ts',
+      task: /^test$/,
+      suffixes: [TYPESCRIPT],
+      inputs: () => [
+        rootInput(
+          globs.map((glob) => glob.split('/')[0] ?? ''),
+          TYPESCRIPT
+        ),
+      ],
+    },
+    {
+      name: '@libs/scenario-catalog-harness-ts',
+      task: /^test$/,
+      suffixes: [CATALOG, MANIFEST, SCENARIO_SOURCES],
+      inputs: () => [
+        rootInput(
+          catalogGlobs.map((glob) => glob + '-scenarios-harness' + suffix),
+          CATALOG
+        ),
+        rootInput(
+          packageGlobs.map((glob) => glob + '-shared' + suffix),
+          MANIFEST
+        ),
+        rootInput(globs, SCENARIO_SOURCES),
+      ],
+    },
+  ];
+}
+
 function ownsInput(rule: InputRule, input: string): boolean {
   if (!input.startsWith(TURBO_ROOT)) return false;
   const path = input.slice(TURBO_ROOT.length);
@@ -151,7 +198,7 @@ function applyRule(
 export function derivedTurboChanges(root: string): ReadonlyMap<string, string> {
   const workspaces = readWorkspaces(root);
   const changes = new Map<string, string>();
-  for (const rule of RULES) {
+  for (const rule of [...RULES, ...repositoryInputRules(root)]) {
     const owner = workspaces.find(({ name }) => name === rule.name);
     if (!owner) continue;
     const file = join(owner.directory, 'turbo.json');
