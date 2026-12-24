@@ -83,6 +83,7 @@ test('a list of scripted defects that cannot be read is a problem', () => {
     `${path} exports no mutants`,
   ]);
   const { mutants, problems } = scriptedMutants(path, {
+    poolId: 'pong-shared-ts',
     purseCampaign: { mutants: [readable, { ...readable, file: 'purse.ts' }] },
   });
   expect(mutants).toMatchObject([
@@ -143,4 +144,35 @@ test('every planted defect belongs to exactly one shard', () => {
   ).toEqual(['ad', 'be', 'c']);
   for (const { own, others } of shares)
     expect(own.length + others.length).toBe(placed.length);
+});
+
+test('a relocated scripted pool keeps the identifier in recorded evidence', () => {
+  const path = 'product/games/pong/pong-shared/tests/scripted-mutants.ts';
+  const campaign = {
+    mutants: [
+      {
+        id: 'spends-nothing',
+        file: 'libs/pong-shared-ts/src/pong-state.ts',
+        find: 'have - cost',
+        replace: 'have',
+        test: 'tests/pong-state.test.ts',
+        evidence: /spending takes money/,
+      },
+    ],
+  };
+  expect(scriptedMutants(path, { campaign }).problems).toEqual([
+    `${path} exports no poolId`,
+  ]);
+  const { mutants, problems } = scriptedMutants(path, {
+    poolId: 'pong-shared-ts',
+    campaign,
+  });
+  expect(problems).toEqual([]);
+  expect(mutants).toMatchObject([
+    {
+      id: 'pong-shared-ts/spends-nothing',
+      breaks:
+        'product/games/pong/pong-shared/tests/pong-state.test.ts: spending takes money',
+    },
+  ]);
 });

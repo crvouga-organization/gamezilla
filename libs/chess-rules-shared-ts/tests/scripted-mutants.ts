@@ -104,3 +104,5 @@ const mutants: readonly Mutant[] = [
 ];
 export const chessCampaign = { entry: import.meta, mutants };
 runMutations(chessCampaign);
+
+export const poolId = 'chess-rules-shared-ts';

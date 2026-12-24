@@ -25,7 +25,7 @@ import {
   measure,
   thumbnails,
 } from '@pkgs/experience-harness-ts/media';
-import { version } from '@pkgs/experience-harness-ts/version';
+import { version } from './repository';
 import { removeTree } from '@pkgs/fs-server-ts/remove-tree';
 import { renameReplacing } from '@pkgs/fs-server-ts/rename-replacing';
 import { type Browser, type BrowserContext, chromium } from '@playwright/test';

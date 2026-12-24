@@ -2,14 +2,14 @@ import { expect, test } from 'bun:test';
 import { barrier, redact } from '@libs/walkthrough-harness-ts/director';
 import { flagship } from '@pkgs/experience-harness-ts/catalog';
 import { square } from '@pkgs/experience-harness-ts/chess';
-import { changedFiles, compare } from '@pkgs/experience-harness-ts/compare';
+import { changedFiles, compare } from '../../scripts/walkthroughs/repository';
 import {
   manifest,
   scenario,
   type Version,
 } from '@pkgs/experience-harness-ts/contracts';
 import { alignment, grid } from '@pkgs/experience-harness-ts/media';
-import { productPath } from '@pkgs/experience-harness-ts/version';
+import { productPath } from '../../scripts/walkthroughs/repository';
 import { plans } from '../../scripts/walkthroughs/plans';
 import {
   coverage,

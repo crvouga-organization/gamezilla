@@ -1,7 +1,7 @@
 // @io-wall-ok filesystem dynamic
 
 import { existsSync, readFileSync } from 'node:fs';
-import { basename, join } from 'node:path';
+import { join } from 'node:path';
 import { REPOSITORY } from '@libs/scenario-catalog-harness-ts/catalog-files';
 import {
   readWorkspaces,
@@ -50,12 +50,17 @@ function listed(value: unknown): readonly unknown[] {
   return Array.isArray(value.mutants) ? value.mutants : [];
 }
 
-export function scriptedMutants(path: string, module: object): MutantPool {
+export function scriptedMutants(
+  path: string,
+  module: Record<string, unknown>
+): MutantPool {
   const workspace = path.slice(0, -('/' + SCRIPTED).length);
-  const name = basename(workspace);
+  const poolId = module['poolId'];
   const entries = Object.values(module).flatMap(listed);
   if (entries.length === 0)
     return { mutants: [], problems: [`${path} exports no mutants`] };
+  if (typeof poolId !== 'string' || poolId.length === 0)
+    return { mutants: [], problems: [`${path} exports no poolId`] };
   const mutants: Mutant[] = [];
   const problems: string[] = [];
   for (const [index, entry] of entries.entries()) {
@@ -63,7 +68,7 @@ export function scriptedMutants(path: string, module: object): MutantPool {
     if (read.success) {
       const { test, evidence, ...edit } = read.data;
       mutants.push(
-        curated(name, {
+        curated(poolId, {
           ...edit,
           breaks: `${workspace}/${test}: ${evidence.source}`,
         })
@@ -120,7 +125,9 @@ export async function mutantPool(): Promise<MutantPool> {
     SCRIPTED
   ).sort();
   for (const path of files) {
-    const module: object = await import(join(REPOSITORY, path));
+    const module: Record<string, unknown> = await import(
+      join(REPOSITORY, path)
+    );
     scripted.push(scriptedMutants(path, module));
   }
   const { mutants, problems } = usablePool(

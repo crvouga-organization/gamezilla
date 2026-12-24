@@ -59,7 +59,10 @@ function readText(file: string) {
   return buffer.toString('utf8');
 }
 
-function prepare(plan: Plan, directory: string) {
+const FRAME_ALIASES =
+  'pkgs/deterministic-scenario-shared-ts/src/stack-workspaces.json';
+
+function prepare(plan: Plan, directory: string, registry: Registry) {
   const exact = loadEdits(`${directory}/text-edits`);
   const edits: Edit[] = [];
   const texts = new Map<string, string>();
@@ -83,6 +86,26 @@ function prepare(plan: Plan, directory: string) {
     throw new Error(
       `Text edit requires tracked text file: ${[...exact.keys()].join(', ')}`
     );
+  const scenario = registry.packages.find(
+    ({ oldName }) => oldName === '@pkgs/deterministic-scenario-shared-ts'
+  );
+  if (scenario) {
+    const file = plan.tracked.has(FRAME_ALIASES)
+      ? FRAME_ALIASES
+      : `${scenario.tier}/${scenario.context}/${scenario.newName}/src/stack-workspaces.json`;
+    if (plan.tracked.has(file)) {
+      // Legacy paths here are persisted crash identities. Read them before literal rewriting.
+      const aliases: Record<string, string> = JSON.parse(
+        readFileSync(file, 'utf8')
+      );
+      for (const { oldPath } of [...registry.packages, ...registry.apps]) {
+        const current = plan.paths.get(oldPath);
+        if (current !== undefined) aliases[current] = oldPath;
+      }
+      const destination = plan.moves.files.get(file) ?? file;
+      texts.set(destination, JSON.stringify(aliases, null, 2) + '\n');
+    }
+  }
   return { edits, texts };
 }
 
@@ -175,7 +198,7 @@ function main() {
   const moved = plan.moves.files.size;
   const pending = moved + plan.remove.length > 0;
   const { edits, texts } = pending
-    ? prepare(plan, directory)
+    ? prepare(plan, directory, registry)
     : { edits: [], texts: new Map<string, string>() };
   const summary = {
     moved,

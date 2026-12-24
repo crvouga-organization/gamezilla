@@ -60,3 +60,5 @@ const mutants: readonly Mutant[] = [
 
 export const variantCampaign = { entry: import.meta, mutants };
 runMutations(variantCampaign);
+
+export const poolId = 'connect-four-shared-ts';

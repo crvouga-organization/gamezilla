@@ -120,3 +120,14 @@ test('test code and product code are told apart by their path', () => {
   );
   expect(productFrame(frames.slice(0, 3))).toBeNull();
 });
+
+test('a crash in a moved package keeps the recorded source and fingerprint', () => {
+  const legacy = ['pkgs', 'clock-shared-ts', 'src', 'wall.ts'].join('/');
+  const current = import.meta.resolve('@pkgs/clock-shared-ts/wall');
+  const crashAt = (file: string) =>
+    failed(thrownAt('jammed', `now (${file}:10:3)`), 'crash', null);
+  const recorded = crashAt(`/before/${legacy}`);
+  expect(recorded.frames).toEqual([`${legacy}:10 now`]);
+  expect(crashAt(current).frames).toEqual(recorded.frames);
+  expect(crashAt(current).fingerprint).toBe(recorded.fingerprint);
+});
