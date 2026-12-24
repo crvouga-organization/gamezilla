@@ -7,8 +7,8 @@ Use `bun install --frozen-lockfile` for a configured workspace. Postinstall gene
 
 ```sh
 bun install --frozen-lockfile --ignore-scripts
-test -f libs/product-identity/product-identity.json || PRODUCT_IDENTITY_MODE=fixture bun libs/tools-harness-ts/scripts/materialize-product-identity.ts --development
-bun libs/tools-harness-ts/scripts/generate-brand-artifacts.ts
+test -f libs/product-identity/product-identity.json || PRODUCT_IDENTITY_MODE=fixture bun libs/release-gate-harness-ts/scripts/materialize-product-identity.ts --development
+bun libs/release-gate-harness-ts/scripts/generate-brand-artifacts.ts
 bun run task:tokens:generate
 bun run task:i18n:compile
 bun agent doctor

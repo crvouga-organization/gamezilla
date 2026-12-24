@@ -206,7 +206,7 @@ test('release jobs install every workspace and devDependency their scripts execu
         run: 'bun install --frozen-lockfile --ignore-scripts --production --filter @libs/secrets-server-ts',
       },
       {
-        run: 'bun run libs/tools-harness-ts/scripts/materialize-product-identity.ts',
+        run: 'bun run libs/release-gate-harness-ts/scripts/materialize-product-identity.ts',
       },
       { run: 'bun run deploy:local data' },
     ])
@@ -217,8 +217,8 @@ test('release jobs install every workspace and devDependency their scripts execu
       '@apps/product-ts',
       '@libs/billing-server-ts',
       '@libs/chess-puzzle-server-ts',
+      '@libs/release-gate-harness-ts',
       '@libs/runtime-server-ts',
-      '@libs/tools-harness-ts',
     ],
     production: true,
   });

@@ -373,7 +373,7 @@
       "inputs": [
         "$TURBO_DEFAULT$",
         "!**/*.md",
-        "$TURBO_ROOT$/libs/tools-harness-ts/scripts/verify-worker-bundle.ts",
+        "$TURBO_ROOT$/libs/release-gate-harness-ts/scripts/verify-worker-bundle.ts",
         "$TURBO_ROOT$/libs/tools-harness-ts/scripts/worker-compat-date.ts"
       ],
       "outputLogs": "errors-only",

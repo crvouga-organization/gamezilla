@@ -1,13 +1,14 @@
 // @io-wall-ok clock environment process
 import { availableParallelism } from 'node:os';
 import { join } from 'node:path';
-import { TURBO_API, TURBO_TEAM } from '@libs/secrets-shared-ts/turbo-token';
 import { killOrphanEsbuildServices } from '@pkgs/dev-owner-server-ts/kill-orphan-esbuild';
 import { memoryBudget } from '@pkgs/os-server-ts/memory-budget';
 import { memoryWorkerCeiling } from '@pkgs/os-server-ts/test-concurrency';
 import { captureAudit } from './audit-snapshot';
+import { isString, objectOf } from './checked-shape';
 import { ciStageTasks, deploymentTasks } from './ci-stage';
 import { PR_DEADLINE_SECONDS } from './factory-limits';
+import { readChecked } from './lint-package-inputs';
 import { runLocalCommand } from './local-verify-command';
 import {
   ciFilters,
@@ -75,6 +76,10 @@ import {
   verifyAggregatorTasks,
 } from './verify-profile';
 
+const { apiUrl: TURBO_API, teamSlug: TURBO_TEAM } = readChecked(
+  'turbo.json',
+  objectOf({ remoteCache: objectOf({ apiUrl: isString, teamSlug: isString }) })
+).remoteCache;
 const REPO_ROOT = join(import.meta.dirname, '../../..');
 
 const CACHE_WORKERS = 16;

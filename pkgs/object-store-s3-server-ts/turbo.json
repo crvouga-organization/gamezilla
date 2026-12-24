@@ -17,7 +17,7 @@
         "$TURBO_ROOT$/bun.lock"
       ],
       "outputs": [".cache/browser/**"],
-      "dependsOn": ["@libs/tools-harness-ts#generate:identity"]
+      "dependsOn": ["@libs/release-gate-harness-ts#generate:identity"]
     }
   }
 }

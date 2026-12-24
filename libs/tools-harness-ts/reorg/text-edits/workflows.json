@@ -7,14 +7,14 @@
   },
   {
     "file": ".github/workflows/factory-scope.yml",
-    "find": "              'libs/infra-', 'libs/secrets-', 'libs/srp-lint-harness-ts/', 'libs/tools-harness-ts/',\n              'pkgs/secret-', 'pkgs/secrets-'",
-    "replace": "              'libs/infra-', 'libs/secrets-', 'libs/srp-lint-harness-ts/', 'libs/tools-harness-ts/',\n              'pkgs/secret-', 'pkgs/secrets-',\n              'product/infrastructure/', 'product/secrets/', 'platform/secrets/',\n              'platform/build/srp-lint-harness/', 'platform/build/workspace-cli-harness/',\n              'product/developer-tools/release-gate-harness/'",
+    "find": "              'libs/infra-', 'libs/secrets-', 'libs/srp-lint-harness-ts/', 'libs/tools-harness-ts/', 'libs/release-gate-harness-ts/', 'workspace-tools.json',\n              'pkgs/secret-', 'pkgs/secrets-'",
+    "replace": "              'libs/infra-', 'libs/secrets-', 'libs/srp-lint-harness-ts/', 'libs/tools-harness-ts/', 'libs/release-gate-harness-ts/', 'workspace-tools.json',\n              'pkgs/secret-', 'pkgs/secrets-',\n              'product/infrastructure/', 'product/secrets/', 'platform/secrets/',\n              'platform/build/srp-lint-harness/', 'platform/build/workspace-cli-harness/',\n              'product/developer-tools/release-gate-harness/'",
     "count": 1
   },
   {
     "file": ".github/workflows/factory-scope.yml",
-    "find": "commands.some(line => new RegExp('^(?:ex' + 'ec\\\\s+)?bun(?:\\\\s+run)?\\\\s+libs/tools-harness-ts/scripts/verify-coverage\\\\.ts\\\\s+--critical$').test(line));",
-    "replace": "commands.some(line => new RegExp('^(?:ex' + 'ec\\\\s+)?bun(?:\\\\s+run)?\\\\s+platform/build/workspace-cli-harness/scripts/verify-coverage\\\\.ts\\\\s+--critical$').test(line));",
+    "find": "commands.some(line => new RegExp('^(?:ex' + 'ec\\\\s+)?bun(?:\\\\s+run)?\\\\s+libs/release-gate-harness-ts/scripts/verify-coverage\\\\.ts\\\\s+--critical$').test(line));",
+    "replace": "commands.some(line => new RegExp('^(?:ex' + 'ec\\\\s+)?bun(?:\\\\s+run)?\\\\s+product/developer-tools/release-gate-harness/scripts/verify-coverage\\\\.ts\\\\s+--critical$').test(line));",
     "count": 1
   },
   {

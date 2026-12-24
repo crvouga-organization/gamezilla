@@ -79,7 +79,7 @@ Use this outline before implementation and update it with the results. Respect t
 
 Register each new model driver’s route and owning feature in [the route list](../libs/harness-ts/src/product-journey.ts). The verifier checks ownership. The runner hashes both model documents per affected partition. When a route finishes, the driver records its name and model revision on the scenario.
 
-The [conformance report](../libs/tools-harness-ts/conformance/evaluate.ts) requires this evidence for every route and required feature variant. The scenario and cleanup must pass. A missing driver blocks certification and leaves the owner an open question. Confirm product intent independently of the chart and verify each outcome through an observable effect before wiring it up.
+The [conformance report](../libs/release-gate-harness-ts/conformance/evaluate.ts) requires this evidence for every route and required feature variant. The scenario and cleanup must pass. A missing driver blocks certification and leaves the owner an open question. Confirm product intent independently of the chart and verify each outcome through an observable effect before wiring it up.
 
 Keep Then assertions explicit. Bind simulations to the [shared scenario target](EXPLORATORY_AND_REGRESSION_TESTING.md#examples).
 

@@ -6,6 +6,7 @@ import { toolchainsFor } from './task-toolchains';
 import type { DryRunTask, TurboDryRun } from './turbo-dry-run-projection';
 import { browserTask, solverTask } from './verify-browser-tasks';
 import type { TaskCosts } from './verify-task-costs';
+import { workspace } from './workspace-tools';
 
 export const PR_TASK_SECONDS = 60;
 
@@ -34,11 +35,9 @@ const NO_OP = '<NONEXISTENT>';
 const RANGE_TASK = '@libs/tools-harness-ts#verify:secrets';
 const MAX_GRAPH_STEPS = Number.MAX_SAFE_INTEGER;
 
-const ALLOWED_PR_PREREQUISITES: ReadonlySet<string> = new Set([
-  '@apps/product-ts#build',
-  '@libs/tools-harness-ts#generate:identity',
-  '@libs/tools-harness-ts#generate:brand-artifacts',
-]);
+const ALLOWED_PR_PREREQUISITES: ReadonlySet<string> = new Set(
+  workspace.verification.prPrerequisites
+);
 
 export function selectPrTasks(
   dryRun: TurboDryRun,

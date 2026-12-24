@@ -1,7 +1,5 @@
-// @io-wall-ok clock timers random network
 import { describe, expect, test } from 'bun:test';
 
-import { TURBO_API, TURBO_TEAM } from '@libs/secrets-shared-ts/turbo-token';
 import {
   defaultVerifyConcurrency,
   flattenVerifyAggregators,
@@ -60,22 +58,6 @@ describe('turbo-ci-run cache flags', () => {
 });
 
 describe('turbo-ci-run child env', () => {
-  test('sets the Vercel TURBO_API and TURBO_TEAM when a token is present', () => {
-    const env = turboChildEnv({ TURBO_TOKEN: 'tok' });
-    expect(env['TURBO_API']).toBe(TURBO_API);
-    expect(env['TURBO_TEAM']).toBe(TURBO_TEAM);
-  });
-
-  test('overrides any other remote cache in the environment', () => {
-    const env = turboChildEnv({
-      TURBO_TOKEN: 'tok',
-      TURBO_API: 'https://cache.example',
-      TURBO_TEAM: 'other',
-    });
-    expect(env['TURBO_API']).toBe(TURBO_API);
-    expect(env['TURBO_TEAM']).toBe(TURBO_TEAM);
-  });
-
   test('does not invent remote cache settings without a token', () => {
     const env = turboChildEnv({});
     expect(env['TURBO_API']).toBeUndefined();

@@ -100,7 +100,7 @@ function contractTaskValid(text: string): boolean {
     commands.some(
       (line) =>
         /^(?:exec\s+)?bun(?:\s+run)?\s+(\S+)\s+--critical$/.exec(line)?.[1] ===
-        'libs/tools-harness-ts/scripts/verify-coverage.ts'
+        'libs/release-gate-harness-ts/scripts/verify-coverage.ts'
     )
   );
 }

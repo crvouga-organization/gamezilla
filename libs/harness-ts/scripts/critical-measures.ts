@@ -360,9 +360,13 @@ export function criticalInputs(names: readonly string[]) {
     'patches',
     'tsconfig.base.json',
     'package.json',
+    'workspace-tools.json',
+    'pkgs/harness-root-shared-ts/src/junit-cases.ts',
     'libs/harness-ts/scripts',
     'libs/harness-ts/src',
     'libs/harness-ts/package.json',
+    'libs/release-gate-harness-ts/scripts',
+    'libs/release-gate-harness-ts/package.json',
     'libs/tools-harness-ts/scripts',
     'libs/tools-harness-ts/package.json',
   ];

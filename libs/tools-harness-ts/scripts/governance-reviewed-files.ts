@@ -16,10 +16,10 @@ export const reviewedFiles: ReadonlyMap<string, string> = new Map(
       'ff138c372876614247ef8b7d04c6a24218cb4f56c48ac053c141702efff14127',
     'libs/tools-harness-ts/scripts/source-comments.ts':
       '57bfe03d962d7d22821afa821ebf99f094f99fe10e84894fa6a638953c0aa796',
-    'libs/tools-harness-ts/scripts/coverage-thresholds.ts':
-      '074db8878eb0b0107339a67afa258cae8cd86793ba62ca2a82b841a760913b90',
-    'libs/tools-harness-ts/scripts/verify-coverage.ts':
-      'ea2ad7b1c803d0af05207901a823467be0696820615000586d25451774ba0062',
+    'libs/release-gate-harness-ts/scripts/coverage-thresholds.ts':
+      '83465b5054e831d0fc0154b8a7c7c1c598023d01d19d755e9b603d26fda27c13',
+    'libs/release-gate-harness-ts/scripts/verify-coverage.ts':
+      '45310100adeb944bfe47828940de0264976e3d7452caa8665d5f6203afdf4d2c',
     'libs/tools-harness-ts/scripts/dbc-rules.ts':
       'ba9ed707ac17db2e052ec5436bd34dc8f7ad3cc7b0801c855113b4b5c0f19e28',
     'libs/tools-harness-ts/scripts/dbc-analyze.ts':

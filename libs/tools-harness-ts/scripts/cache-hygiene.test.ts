@@ -288,7 +288,7 @@ test('a task with a broad glob fails unless allowed, and only up to its count', 
 // regression: gate-inputs-name-missing-files
 test('an input naming a file that does not exist fails; globs and present files pass', () => {
   const task = {
-    task: '@libs/tools-harness-ts#ci:i18n',
+    task: '@libs/release-gate-harness-ts#ci:i18n',
     inputs: [
       '$TURBO_DEFAULT$',
       '$TURBO_ROOT$/libs/a-client-ts/src/**/*.{ts,tsx}',

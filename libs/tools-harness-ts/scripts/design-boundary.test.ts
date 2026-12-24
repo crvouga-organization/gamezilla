@@ -37,7 +37,7 @@ describe('the design system owns every aesthetic', () => {
     'pkgs/chess-board-root-harness-ts/src/options-model.ts',
     'pkgs/ui-root-harness-ts/storybook/account-face.ts',
     'pkgs/sync-engine-harness-ts/scripts/fault-evidence.ts',
-    'libs/tools-harness-ts/scripts/proof-bundle.ts',
+    'libs/release-gate-harness-ts/scripts/proof-bundle.ts',
     'pkgs/ui-testing-solid-dom-shared-ts/src/serialize-dom-html.ts',
   ])('reporting or fixture code at %s cannot choose its own colors', (path) => {
     expect(

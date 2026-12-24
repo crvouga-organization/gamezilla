@@ -286,7 +286,7 @@ jobs:
           PRODUCT_IDENTITY_MODE: configured
         run: bun run libs/secrets-server-ts/scripts/export-product-identity.ts
       - name: Materialize configured product identity
-        run: bun run libs/tools-harness-ts/scripts/materialize-product-identity.ts
+        run: bun run libs/release-gate-harness-ts/scripts/materialize-product-identity.ts
       - name: Reserve time for the integrity check
         env:
           RECORD_SHA256: ${{ needs.release-build.outputs.record_sha256 }}
@@ -585,7 +585,7 @@ jobs:
         run: bun run libs/secrets-server-ts/scripts/export-product-identity.ts
       - if: steps.order.outputs.superseded != 'true'
         name: Materialize configured product identity
-        run: bun run libs/tools-harness-ts/scripts/materialize-product-identity.ts
+        run: bun run libs/release-gate-harness-ts/scripts/materialize-product-identity.ts
       - if: steps.order.outputs.superseded != 'true'
         name: Reserve time for the production operation
         run: |
@@ -737,7 +737,7 @@ jobs:
         run: bun run libs/secrets-server-ts/scripts/export-product-identity.ts
       - if: steps.order.outputs.superseded != 'true'
         name: Materialize configured product identity
-        run: bun run libs/tools-harness-ts/scripts/materialize-product-identity.ts
+        run: bun run libs/release-gate-harness-ts/scripts/materialize-product-identity.ts
       - if: steps.order.outputs.superseded != 'true'
         name: Reserve time for the production operation
         run: |

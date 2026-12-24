@@ -2148,7 +2148,7 @@ The starting catalogue loaded at release holds 2,000 puzzles from the open Liche
 
 **Limits.** Code cannot show whether operators loaded a larger set in production.
 
-Proof: [source](../../libs/chess-puzzle-server-ts/src/initialize-puzzle-catalog.ts), [source](../../libs/chess-puzzle-server-ts/scripts/fixtures/chess-puzzles.load.csv), [source](../../libs/chess-puzzle-shared-ts/src/chess-puzzle-themes.ts), [test](../../libs/tools-harness-ts/scripts/deploy-puzzle-catalog.test.ts), [test](../../libs/chess-puzzle-shared-ts/tests/lichess-puzzle-source.test.ts)
+Proof: [source](../../libs/chess-puzzle-server-ts/src/initialize-puzzle-catalog.ts), [source](../../libs/chess-puzzle-server-ts/scripts/fixtures/chess-puzzles.load.csv), [source](../../libs/chess-puzzle-shared-ts/src/chess-puzzle-themes.ts), [test](../../libs/release-gate-harness-ts/scripts/deploy-puzzle-catalog.test.ts), [test](../../libs/chess-puzzle-shared-ts/tests/lichess-puzzle-source.test.ts)
 
 #### ours.puzzle-library.numberlink
 

@@ -1356,6 +1356,13 @@
       "newName": "regression-corpus-harness"
     },
     {
+      "oldPath": "libs/release-gate-harness-ts",
+      "oldName": "@libs/release-gate-harness-ts",
+      "tier": "product",
+      "context": "developer-tools",
+      "newName": "release-gate-harness"
+    },
+    {
       "oldPath": "libs/room-app-server-ts",
       "oldName": "@libs/room-app-server-ts",
       "tier": "product",

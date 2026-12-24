@@ -1,32 +1,13 @@
 // @io-wall-ok filesystem process
-import { existsSync, lstatSync, readFileSync } from 'node:fs';
+import { lstatSync, readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
-import { KNOWN_BUGS_DIR } from '../goal/known-bugs';
 import { configCommentViolations } from './config-comments';
+import { registeredRegressionTest } from './registered-regression-test';
 import { isSourceModule, sourceCommentViolations } from './source-comments';
 import {
   isStylesheetOrConfig,
   stylesheetConfigViolations,
 } from './stylesheet-config-comments';
-
-function registeredTest(id: string): string | undefined {
-  const entry = resolve(
-    import.meta.dirname,
-    '../../..',
-    KNOWN_BUGS_DIR,
-    `${id}.json`
-  );
-  if (!existsSync(entry)) return;
-  const bug = JSON.parse(readFileSync(entry, 'utf8'));
-  if (
-    typeof bug === 'object' &&
-    bug !== null &&
-    'regressionTest' in bug &&
-    typeof bug.regressionTest === 'string'
-  )
-    return bug.regressionTest;
-  return undefined;
-}
 
 export function sourceCommentViolationsForPaths(
   paths: readonly string[],
@@ -39,7 +20,7 @@ export function sourceCommentViolationsForPaths(
     if (!lstatSync(full, { throwIfNoEntry: false })?.isFile()) continue;
     const text = readFileSync(full, 'utf8');
     const violations = isSourceModule(path)
-      ? sourceCommentViolations(path, text, registeredTest)
+      ? sourceCommentViolations(path, text, registeredRegressionTest)
       : stylesheetConfigViolations(path, text);
     messages.push(...violations);
   }

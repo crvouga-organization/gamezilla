@@ -155,4 +155,7 @@ function writeChanged(path: string, value: string): void {
   }
 }
 
-if (import.meta.main) writeSpecInputs(resolve(import.meta.dirname, '../../..'));
+if (import.meta.main) {
+  const root = process.argv[2] === '--root' ? process.argv[3] : undefined;
+  writeSpecInputs(root ?? resolve(import.meta.dirname, '../../..'));
+}

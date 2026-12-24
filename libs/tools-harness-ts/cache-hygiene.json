@@ -314,11 +314,11 @@
       "patterns": 4,
       "reason": "repository gate: reads every package's manifest, turbo.json, Biome slice and sources"
     },
-    "@libs/tools-harness-ts#ci:conformance": {
+    "@libs/release-gate-harness-ts#ci:conformance": {
       "patterns": 18,
       "reason": "repository gate: finds the step definitions of every package"
     },
-    "@libs/tools-harness-ts#ci:goals": {
+    "@libs/release-gate-harness-ts#ci:goals": {
       "patterns": 5,
       "reason": "repository gate: scans every package for tests, regression cases, Playwright checks and Quint models"
     },
@@ -326,7 +326,7 @@
       "patterns": 4,
       "reason": "repository gate: checks every package name against its directory and manifest, and that no package can be published or carries its own license (the repository is proprietary)"
     },
-    "@libs/tools-harness-ts#ci:specs": {
+    "@libs/release-gate-harness-ts#ci:specs": {
       "patterns": 30,
       "reason": "repository gate: finds the step definitions, models and features of every package"
     },
@@ -342,11 +342,11 @@
       "patterns": 25,
       "reason": "its tests scan the whole workspace: manifests, sources and turbo.json files"
     },
-    "@libs/tools-harness-ts#verify:brand-policy": {
+    "@libs/release-gate-harness-ts#verify:brand-policy": {
       "patterns": 1,
       "reason": "repository gate: refuses every brand spelling in every tracked file outside the product identity"
     },
-    "@libs/tools-harness-ts#verify:rebrand": {
+    "@libs/release-gate-harness-ts#verify:rebrand": {
       "patterns": 1,
       "reason": "repository gate: copies the repository under a synthetic brand, regenerates every artifact and runs the brand-sensitive suites and the web build"
     },
@@ -357,6 +357,10 @@
     "@pkgs/db-schema-root-harness-ts#test": {
       "patterns": 1,
       "reason": "repository guard: scans every package source and script for unapproved raw DDL and bypass hatches"
+    },
+    "@libs/release-gate-harness-ts#test": {
+      "patterns": 25,
+      "reason": "its tests scan the whole workspace: manifests, sources and turbo.json files"
     }
   },
   "globalDependencies": ["tsconfig.base.json", "mise.toml"],

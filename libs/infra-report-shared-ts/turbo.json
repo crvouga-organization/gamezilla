@@ -37,7 +37,7 @@
       ],
       "outputs": [".cache/infra-map.html"],
       "dependsOn": [
-        "@libs/tools-harness-ts#generate:identity",
+        "@libs/release-gate-harness-ts#generate:identity",
         "@libs/infra-shared-ts#src"
       ]
     }

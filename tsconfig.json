@@ -558,6 +558,7 @@
     "pkgs/tts-elevenlabs-shared-ts/src/**/*.ts",
     "pkgs/tts-elevenlabs-server-ts/src/**/*.tsx",
     "pkgs/tts-elevenlabs-shared-ts/src/**/*.tsx",
+    "libs/release-gate-harness-ts/**/*.ts",
     "libs/tools-harness-ts/**/*.ts",
     "pkgs/solid-context-client-ts/src/**/*.ts",
     "pkgs/solid-context-client-ts/src/**/*.tsx",

@@ -2,13 +2,13 @@
 import { existsSync, readFileSync, statSync, writeFileSync } from 'node:fs';
 import { availableParallelism } from 'node:os';
 import { join } from 'node:path';
+import { parseJunit } from '@pkgs/harness-root-shared-ts/junit-cases';
 import { memoryBudget } from '@pkgs/os-server-ts/memory-budget';
 import {
   memoryWorkerCeiling,
   testConcurrency,
 } from '@pkgs/os-server-ts/test-concurrency';
 import { slashPath } from '@pkgs/os-shared-ts/slash-path';
-import { parseJunit } from '../src/junit-cases';
 
 type Request = {
   root: string;

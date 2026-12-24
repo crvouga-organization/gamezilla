@@ -224,7 +224,7 @@ test('a task longer than the shard target starts no runner for a few seconds of 
       task('@libs/tools-harness-ts#test', 15),
       task('@libs/tools-harness-ts#verify:root-lint', 9),
       task('@libs/tools-harness-ts#verify:secrets', 1),
-      task('@libs/tools-harness-ts#ci:spec-ownership', 1),
+      task('@libs/release-gate-harness-ts#ci:spec-ownership', 1),
     ],
     40,
     60
@@ -242,7 +242,7 @@ test('a task longer than the shard target starts no runner for a few seconds of 
     [
       '@libs/tools-harness-ts#test',
       '@libs/tools-harness-ts#verify:root-lint',
-      '@libs/tools-harness-ts#ci:spec-ownership',
+      '@libs/release-gate-harness-ts#ci:spec-ownership',
       '@libs/tools-harness-ts#verify:secrets',
     ],
   ]);

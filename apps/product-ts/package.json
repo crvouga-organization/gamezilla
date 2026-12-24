@@ -60,7 +60,7 @@
     "verify:live-dist": "bun run scripts/live-bundle-guard-cli.ts verify-dist",
     "verify:live-env": "bun run scripts/live-bundle-guard-cli.ts verify-env",
     "verify:rendered-worker": "bun run scripts/verify-rendered-worker.ts",
-    "verify:worker-bundle": "bun run ../../libs/tools-harness-ts/scripts/verify-worker-bundle.ts && bun test ./tests/cold-worker-modules.test.ts",
+    "verify:worker-bundle": "bun run ../../libs/release-gate-harness-ts/scripts/verify-worker-bundle.ts && bun test ./tests/cold-worker-modules.test.ts",
     "verify:worker-retirement": "bun run scripts/verify-worker-retirement.ts"
   },
   "dependencies": {

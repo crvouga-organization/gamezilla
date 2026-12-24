@@ -114,7 +114,7 @@ test('a pull request runs only the tasks that cannot wait for Release', () => {
     '@libs/tools-harness-ts#ci:cache-hygiene',
     '@libs/tools-harness-ts#ci:package-names',
     '@libs/tools-harness-ts#ci:technology-footprint',
-    '@libs/tools-harness-ts#ci:conformance',
+    '@libs/release-gate-harness-ts#ci:conformance',
     'tc',
     'lint',
     'test',
@@ -159,8 +159,8 @@ test('Release preserves irreversible-change and security safeguards before it de
 test('Release holds main to the catalog, spec language and chart ownership gates', () => {
   const tasks = ciStageTasks(MAIN_VERIFY_TASKS, 'release');
   for (const task of [
-    '@libs/tools-harness-ts#ci:i18n',
-    '@libs/tools-harness-ts#ci:specs',
+    '@libs/release-gate-harness-ts#ci:i18n',
+    '@libs/release-gate-harness-ts#ci:specs',
   ]) {
     expect(tasks).toContain(task);
     expect(isBlockingCiTask(task, tasks)).toBe(true);
@@ -177,8 +177,8 @@ test('Release retains integration and safety checks while Nightly exercises the 
   expect(stories.length).toBeGreaterThan(0);
   expect(release).toEqual(nightly.filter((task) => !stories.includes(task)));
   for (const task of [
-    '@libs/tools-harness-ts#verify:brand-policy',
-    '@libs/tools-harness-ts#verify:rebrand',
+    '@libs/release-gate-harness-ts#verify:brand-policy',
+    '@libs/release-gate-harness-ts#verify:rebrand',
     '@libs/tools-harness-ts#ci:cache-hygiene',
     '@apps/product-api-ts#test',
     '@libs/billing-harness-ts#test',
@@ -207,7 +207,7 @@ test('gate shards install every toolchain the gate catalog needs', () => {
       join(import.meta.dirname, '../../../.github/workflows/verify-pr.yml'),
       'utf8'
     )
-  ).toContain('libs/tools-harness-ts/scripts/verify-pr-preflight.ts');
+  ).toContain('libs/release-gate-harness-ts/scripts/verify-pr-preflight.ts');
   const full = verifyWorkflow().jobs;
   expect(
     present(

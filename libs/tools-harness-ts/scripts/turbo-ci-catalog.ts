@@ -1,10 +1,8 @@
-import { MAX_CONTRACT_PARTS, MAX_SPEC_PARTS } from './spec-constants';
+import { MAX_CONTRACT_PARTS, MAX_SPEC_PARTS } from './test-parts';
+import { workspace } from './workspace-tools';
 
-export const RELEASE_JOURNEY_PARTS = 3;
-export const RELEASE_JOURNEY_TASKS = Array.from(
-  { length: RELEASE_JOURNEY_PARTS },
-  (_, part) => `@apps/product-ts#test:release-journeys:${String(part)}`
-);
+export const RELEASE_JOURNEY_TASKS = workspace.verification.releaseJourneys;
+export const RELEASE_JOURNEY_PARTS = RELEASE_JOURNEY_TASKS.length;
 export const STORYBOOK_GENERAL_PARTS = 12;
 export const STORYBOOK_JOURNEY_PARTS = 2;
 export const STORYBOOK_PARTS =
@@ -14,20 +12,7 @@ export const STORYBOOK_TASKS = Array.from(
   (_, part) => `@pkgs/ui-root-harness-ts#ci:storybook:${String(part)}`
 );
 export const MAIN_VERIFY_TASKS = [
-  '@libs/tools-harness-ts#verify:root-lint',
-  '@libs/tools-harness-ts#ci:syncpack',
-  '@libs/tools-harness-ts#ci:audit',
-  '@libs/tools-harness-ts#ci:i18n',
-  '@libs/tools-harness-ts#ci:agent-commands',
-  '@libs/tools-harness-ts#ci:workspace-lifecycle',
-  '@libs/infra-server-ts#verify:repository-policy',
-  '@libs/tools-harness-ts#ci:cache-hygiene',
-  '@libs/tools-harness-ts#ci:package-names',
-  '@libs/tools-harness-ts#ci:technology-footprint',
-  '@libs/tools-harness-ts#ci:goals',
-  '@libs/tools-harness-ts#ci:specs',
-  '@libs/tools-harness-ts#ci:conformance',
-  '@libs/tools-harness-ts#ci:spec-ownership',
+  ...workspace.verification.root,
   ...STORYBOOK_TASKS,
   'tc',
   'lint',
@@ -46,15 +31,11 @@ export const MAIN_VERIFY_TASKS = [
   'test:unit:2',
   'test:unit:3',
   'test:unit:4',
-  '@apps/product-ts#verify:worker-retirement',
+  ...workspace.verification.beforeJourneys,
   ...RELEASE_JOURNEY_TASKS,
-  '@apps/product-ts#verify:bundle-budget',
-  '@apps/product-ts#verify:worker-bundle',
-  '@apps/product-ts#verify:rendered-worker',
-  '@libs/runtime-server-ts#verify:schema-evolution',
+  ...workspace.verification.packages,
   '@libs/tools-harness-ts#verify:actionlint',
-  '@libs/tools-harness-ts#verify:brand-policy',
-  '@libs/tools-harness-ts#verify:rebrand',
+  ...workspace.verification.identity,
   '@libs/tools-harness-ts#verify:secrets',
   '@libs/tools-harness-ts#verify:workflow-security',
   '@libs/tools-harness-ts#verify:holdouts',

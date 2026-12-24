@@ -1,3 +1,5 @@
+import { workspace } from './workspace-tools';
+
 const STAGES = new Set(['pr', 'release', 'nightly']);
 
 export const PR_ROOT_TASKS: readonly string[] = [
@@ -7,7 +9,7 @@ export const PR_ROOT_TASKS: readonly string[] = [
   '@libs/tools-harness-ts#ci:cache-hygiene',
   '@libs/tools-harness-ts#ci:package-names',
   '@libs/tools-harness-ts#ci:technology-footprint',
-  '@libs/tools-harness-ts#ci:conformance',
+  ...workspace.verification.prRoot,
   '@libs/tools-harness-ts#verify:workflow-security',
   '@libs/tools-harness-ts#verify:holdouts',
 ];
@@ -21,10 +23,7 @@ export const PR_TASKS: readonly string[] = [
   'test:unit:2',
   'test:unit:3',
   'test:unit:4',
-  '@apps/product-ts#verify:worker-retirement',
-  '@apps/product-ts#verify:bundle-budget',
-  '@apps/product-ts#verify:worker-bundle',
-  '@libs/runtime-server-ts#verify:schema-evolution',
+  ...workspace.verification.prPackages,
   '@libs/tools-harness-ts#verify:secrets',
   '@libs/tools-harness-ts#verify:actionlint',
 ];
@@ -59,27 +58,11 @@ export function isBlockingCiTask(
 }
 
 export function deploymentTasks(catalog: readonly string[]): readonly string[] {
+  const { deploymentPrefix, deploymentChecks, deploymentTests } =
+    workspace.verification;
   const tasks = catalog.filter(
     (task) =>
-      task.startsWith('@apps/product-ts#verify:') ||
-      [
-        '@libs/infra-server-ts#verify:repository-policy',
-        '@libs/runtime-server-ts#verify:schema-evolution',
-        '@libs/tools-harness-ts#ci:audit',
-        '@libs/tools-harness-ts#verify:workflow-security',
-        '@libs/tools-harness-ts#verify:holdouts',
-        '@libs/tools-harness-ts#verify:secrets',
-        '@libs/tools-harness-ts#verify:actionlint',
-      ].includes(task)
+      task.startsWith(deploymentPrefix) || deploymentChecks.includes(task)
   );
-  return [
-    ...tasks,
-    '@apps/product-ts#test:release-journeys:critical',
-    '@apps/product-api-ts#test',
-    '@libs/billing-harness-ts#test',
-    '@libs/permissions-harness-ts#test',
-    '@libs/infra-server-ts#test',
-    '@pkgs/db-migrate-shared-ts#test',
-    '@pkgs/auth-root-harness-ts#test',
-  ];
+  return [...tasks, ...deploymentTests];
 }
