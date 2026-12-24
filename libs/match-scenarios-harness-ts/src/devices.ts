@@ -104,8 +104,9 @@ async function attempt(
   const { travel, background } = ports;
   const { trouble } = line;
   line.trouble = null;
+  require('node:fs').appendFileSync('/var/tmp/dbg.log', '\n' + 'ATT '+sending.id+' '+JSON.stringify(trouble));
   await travel.turn();
-  if (trouble?.kind === 'request is lost') return LOST;
+  require('node:fs').appendFileSync('/var/tmp/dbg.log', '\n' + 'TURNED '+sending.id);  if (trouble?.kind === 'request is lost') return LOST;
   if (trouble?.kind === 'request is late') await travel.wait(trouble.ms);
   if (trouble?.kind === 'request arrives again')
     background.start(arriveAgain(ports, sending, trouble.ms));
@@ -123,9 +124,10 @@ async function untilAnswered(
   sending: Sending
 ): Promise<Reply | null> {
   for (let count = 0; count < MOST_ATTEMPTS; count += 1) {
+    require('node:fs').appendFileSync('/var/tmp/dbg.log', '\n' + 'TRY '+sending.id+' '+count+' online='+line.online+' now='+ports.session.ports.clock.now());
     if (count > 0) await ports.travel.wait(pauseBefore(count));
     await connected(line);
-    const reply = await attempt(ports, line, sending);
+    require('node:fs').appendFileSync('/var/tmp/dbg.log', '\n' + 'CONNECTED '+sending.id+' '+count);    const reply = await attempt(ports, line, sending); require('node:fs').appendFileSync('/var/tmp/dbg.log', '\n' + ['ATTEMPT', sending.id, count, JSON.stringify(reply)].join(' '));
     if (reply.kind === 'failed') continue;
     ports.ledger.answered(sending.id, reply);
     return reply;
@@ -161,6 +163,7 @@ async function arriveInRoom(
   }
 ): Promise<Reply> {
   const { id, topic, payload } = move;
+  require('node:fs').appendFileSync('/var/tmp/dbg.log', '\n' + ['ARRIVE', id, Date.now()].join(' '));
   const { person } = device;
   const { clock, createId } = session.ports;
   const grants = await parts.rights({
@@ -169,7 +172,7 @@ async function arriveInRoom(
     actor: { memberId: person, deviceId: device.id, accountId: person },
     nowMs: clock.now(),
   });
-  if (!matchRoomAdmits(grants)) return NOT_ADMITTED;
+  if (!matchRoomAdmits(grants)) { require('node:fs').appendFileSync('/var/tmp/dbg.log', '\n' + ['NOTADMITTED', JSON.stringify(grants)].join(' ')); return NOT_ADMITTED; }
   const room = await rooms.enter(topic);
   const replies: Reply[] = [];
   const peer = room.attach({
@@ -178,7 +181,7 @@ async function arriveInRoom(
     grants,
     send: (frame) => {
       const reply = replyIn(frame, id);
-      if (reply !== null) replies.push(reply);
+      require('node:fs').appendFileSync('/var/tmp/dbg.log', '\n' + 'FRAME ' + JSON.stringify(frame)); if (reply !== null) replies.push(reply);
     },
   });
   await peer.receive({ v: 1, kind: 'command', id, ts: clock.now(), payload });
@@ -323,7 +326,7 @@ export function createDevices(ports: Ports): Devices {
     reconnect: (device) => {
       const line = lineOf(device);
       line.online = true;
-      for (const resolve of line.back.splice(0)) resolve();
+      require('node:fs').appendFileSync('/var/tmp/dbg.log', '\n' + 'RECONNECT '+device.id+' waiting='+line.back.length);      for (const resolve of line.back.splice(0)) resolve();
     },
     calm: () => {
       for (const line of lines.values()) line.trouble = null;
