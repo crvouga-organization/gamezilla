@@ -80,10 +80,26 @@ const FAMILIES = [
   'sub',
 ].sort((a, b) => b.length - a.length);
 
+const PRODUCT_FAMILIES = [
+  ['app-shell', COMPOSITION_ROOT],
+  ['app-module', 'sub'],
+  ['game-plugins', 'games'],
+  ['test-world', 'harness'],
+] as const;
+
+function startsFamily(name: string, family: string): boolean {
+  return name === family || name.startsWith(family + '-');
+}
+
 export function familyOf(name: string): string | undefined {
-  if (!name.startsWith('@libs/')) return undefined;
-  const rest = name.slice('@libs/'.length);
-  return FAMILIES.find((f) => rest === f || rest.startsWith(`${f}-`));
+  const [scope, family = ''] = name.split('/');
+  if (scope === '@product') {
+    const mapped = PRODUCT_FAMILIES.find(([prefix]) =>
+      startsFamily(family, prefix)
+    );
+    if (mapped) return mapped[1];
+  } else if (scope !== '@libs') return undefined;
+  return FAMILIES.find((prefix) => startsFamily(family, prefix));
 }
 
 type Rule = {
