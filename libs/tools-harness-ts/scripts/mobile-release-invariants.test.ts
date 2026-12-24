@@ -364,6 +364,9 @@ test('iOS simulator tests run on macos-26 with Xcode 26.6 while TestFlight archi
   expect(valueAt(build, 'env', 'DEVELOPER_DIR')).toBe(
     '/Applications/Xcode_26.6.app/Contents/Developer'
   );
+  expect(String(valueAt(build, 'run'))).toContain(
+    'button[data-component="SocialSignInButton"][data-provider="google"]'
+  );
   expect(valueAt(simulator, 'env', 'DEVELOPER_DIR')).toBe(
     '/Applications/Xcode_26.6.app/Contents/Developer'
   );
