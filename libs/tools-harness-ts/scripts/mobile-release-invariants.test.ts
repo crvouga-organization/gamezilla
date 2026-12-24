@@ -343,6 +343,33 @@ test('iOS stops a stuck simulator phase itself and keeps its output', () => {
   expect(String(valueAt(start, 'run'))).toContain('vm.loadavg');
 });
 
+test('iOS simulator tests run on macos-26 with Xcode 26.6 while TestFlight archives on xcode-27', () => {
+  const workflow = readYamlFixture(join(ROOT, '.github/workflows/mobile.yml'));
+  expect(valueAt(workflow, 'jobs', 'mobile-ios', 'runs-on')).toBe('macos-26');
+  expect(valueAt(workflow, 'jobs', 'mobile-testflight', 'runs-on')).toBe(
+    'xcode-27'
+  );
+  const steps = valueAt(workflow, 'jobs', 'mobile-ios', 'steps');
+  if (!Array.isArray(steps)) throw new Error('Missing iOS steps');
+  const cacheRestore = steps.find(
+    (step: unknown) => valueAt(step, 'id') === 'ios_cache'
+  );
+  const build = steps.find(
+    (step: unknown) => valueAt(step, 'id') === 'ios_build'
+  );
+  const simulator = steps.find(
+    (step: unknown) => valueAt(step, 'id') === 'simulator'
+  );
+  expect(String(valueAt(cacheRestore, 'with', 'key'))).toContain('macos26');
+  expect(valueAt(build, 'env', 'DEVELOPER_DIR')).toBe(
+    '/Applications/Xcode_26.6.app/Contents/Developer'
+  );
+  expect(valueAt(simulator, 'env', 'DEVELOPER_DIR')).toBe(
+    '/Applications/Xcode_26.6.app/Contents/Developer'
+  );
+  expect(String(valueAt(simulator, 'run'))).toContain('iOS-26-');
+});
+
 test('mobile:play skips cleanly when unconfigured and fails on partial Play credentials', () => {
   const workflow = readYamlFixture(join(ROOT, '.github/workflows/mobile.yml'));
   const steps = valueAt(workflow, 'jobs', 'mobile-play', 'steps');
