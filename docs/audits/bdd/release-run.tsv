@@ -48,5 +48,5 @@ partition	feature	example	scenario_verdict	failure
 2	specs/journeys/sokoban-packs.feature	Another person discovers the author's ordered Sokoban pack	FAIL	discoverSokobanPack: MainThreadFreezeError: node game-menu-sokoban wait: frame of 159 ms
 2	specs/journeys/sokoban-packs.feature	Continuing on another device keeps the Sokoban attempt and the pack	FAIL	discoverSokobanPack: LayoutStabilityError: node content-published-fb843c08-92b7-45ed-be6e-fd1dc04bdf44 tap: layout shift
 2	specs/journeys/sokoban-packs.feature	Offline Sokoban work is kept and publication waits for the connection	FAIL	buildAndPlaytestSokobanWithoutConnection: MainThreadFreezeError: node content-author-stage isVisible: frame of 139 ms
-2	specs/runtime/reopen-sokoban-position.feature	Alice knows which position her device kept	PASS	-
-2	specs/runtime/reopen-sokoban-position.feature	Alice saves her refused step once and reopens her first starter puzzle	PASS	-
+2	specs/app-shell/reopen-sokoban-position.feature	Alice knows which position her device kept	PASS	-
+2	specs/app-shell/reopen-sokoban-position.feature	Alice saves her refused step once and reopens her first starter puzzle	PASS	-

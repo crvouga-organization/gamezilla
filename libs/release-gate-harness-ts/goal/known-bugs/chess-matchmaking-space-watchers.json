@@ -1,4 +1,4 @@
 {
   "summary": "Guests in the matched players spaces could not watch their shared match",
-  "regressionTest": "specs/games/matched-game-watchers.feature"
+  "regressionTest": "specs/play/matched-game-watchers.feature"
 }
