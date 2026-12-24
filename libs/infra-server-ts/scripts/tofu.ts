@@ -4,15 +4,6 @@ import { join } from 'node:path';
 import { isPlanJson } from '@libs/infra-server-ts/plan-json';
 import { tofuLayout } from '@libs/infra-server-ts/tofu-layout';
 import { parseShape } from '@libs/infra-server-ts/wire-shape';
-import {
-  ALERTING_SCOPE,
-  ALERTING_STAGES,
-  type AlertingStage,
-  alertingDeploymentDenials,
-  alertingDeploymentEnvironment,
-  alertingDeploymentPlanArgs,
-  validateAlertingDeployment,
-} from '@libs/infra-shared-ts/alerting-deployment';
 import { envFile } from '@libs/infra-shared-ts/envs';
 import type { PlanJson } from '@libs/infra-shared-ts/plan-policy';
 import { evaluatePlanPolicy } from '@libs/infra-shared-ts/plan-policy';
@@ -71,8 +62,6 @@ type Cli = {
   readonly command: Command;
   readonly stack: Stack;
   readonly repositoryPolicy: boolean;
-  readonly alerting: boolean;
-  readonly alertingStage: AlertingStage;
 };
 
 function flag(argv: readonly string[], name: string): string | null {
@@ -91,17 +80,7 @@ function parseCli(argv: readonly string[]): Cli {
   if (stack === undefined) fail(`--stack must be one of ${STACKS.join(', ')}`);
   const repositoryPolicy = argv.includes('--repository-policy');
   if (repositoryPolicy) validateRepositoryPolicy(command, stack);
-  const alerting = argv.includes('--alerting');
-  if (alerting) validateAlertingDeployment(command, stack);
-  if ([repositoryPolicy, alerting].filter(Boolean).length > 1)
-    fail('Choose one bootstrap scope');
-  return {
-    command,
-    stack,
-    repositoryPolicy,
-    alerting,
-    alertingStage: ALERTING_SCOPE,
-  };
+  return { command, stack, repositoryPolicy };
 }
 
 function targetFor(stack: Stack): Target {
@@ -114,10 +93,8 @@ function targetFor(stack: Stack): Target {
 }
 
 function toolEnvironment(target: Target, cli: Cli): Record<string, string> {
-  if (cli.repositoryPolicy || cli.alerting) {
-    const result = cli.alerting
-      ? alertingDeploymentEnvironment(process.env, PATHS)
-      : repositoryPolicyEnvironment(process.env, PATHS);
+  if (cli.repositoryPolicy) {
+    const result = repositoryPolicyEnvironment(process.env, PATHS);
     if (result.missing.length > 0)
       fail(missingSecretsMessage(target.stack, result.missing));
     return result.env;
@@ -138,8 +115,6 @@ function planOptionsFor(cli: Cli) {
 function planArgsFor(target: Target, cli: Cli): readonly string[] {
   const lock = planOptionsFor(cli);
   if (cli.repositoryPolicy) return repositoryPolicyPlanArgs(PATHS, lock);
-  if (cli.alerting)
-    return alertingDeploymentPlanArgs(PATHS, lock, cli.alertingStage);
   return planArgs(PATHS, target, lock);
 }
 
@@ -161,7 +136,7 @@ async function planTarget(
     fail(`${target.stack}: tofu init failed`);
   const args = planArgsFor(target, cli);
   for (let attempt = 1; attempt <= PLAN_ATTEMPTS; attempt += 1) {
-    const result = spawnTool('tofu', [...args], {
+    const result = spawnTool('tofu', args, {
       env,
       capture: true,
     });
@@ -203,7 +178,6 @@ function checkPolicy(
   const denials = [
     ...verdict.denials,
     ...(cli.repositoryPolicy ? repositoryPolicyDenials(plan) : []),
-    ...(cli.alerting ? alertingDeploymentDenials(plan) : []),
   ];
   if (denials.length > 0) {
     for (const denial of denials) console.error(`  ✗ ${denial}`);
@@ -224,7 +198,6 @@ async function retire(
   env: Record<string, string>,
   label: string
 ): Promise<'done' | 'continue'> {
-  if (cli.alerting) return 'continue';
   if (cli.repositoryPolicy) {
     const denials = repositoryPolicyRetirementDenials(
       movedSources(stackRetirementSources(PATHS, target))
@@ -338,17 +311,6 @@ function isFirstRun(stack: Stack): boolean {
   );
 }
 
-function isScopedBootstrap(cli: Cli): boolean {
-  return cli.repositoryPolicy || cli.alerting;
-}
-
-async function applyAlertingStages(cli: Cli, target: Target): Promise<void> {
-  for (const stage of ALERTING_STAGES) {
-    writeLine(`[infra] alerting: ${stage.name}`);
-    await run({ ...cli, alertingStage: stage }, target, false);
-  }
-}
-
 async function main(): Promise<void> {
   const cli = parseCli(process.argv.slice(2));
   const { command, stack } = cli;
@@ -358,14 +320,10 @@ async function main(): Promise<void> {
   mkdirSync(join(PATHS.cacheDir, 'plugins'), { recursive: true });
   writeResolvedVarFiles(PATHS);
   const firstRun = isFirstRun(stack);
-  if (isScopedBootstrap(cli) && firstRun)
+  if (cli.repositoryPolicy && firstRun)
     fail(
       'Scoped bootstrap operations require the existing encrypted remote state'
     );
-  if (cli.alerting && command === 'apply') {
-    await applyAlertingStages(cli, target);
-    return;
-  }
   if (!firstRun) return run(cli, target, false);
 
   writeLine(
