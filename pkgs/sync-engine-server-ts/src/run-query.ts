@@ -3,13 +3,9 @@ import type { Topic } from '@pkgs/pubsub-root-shared-ts/topic';
 import type { SqlClient } from '@pkgs/sql-client-root-shared-ts/interface';
 import { propagateRequestMeta } from '@pkgs/sql-client-root-shared-ts/statement-cache';
 import type { Sql } from '@pkgs/sql-root-shared-ts/sql';
-import sql from '@pkgs/sql-root-shared-ts/sql';
 import type { ResultRunnerRegistry } from '@pkgs/sync-engine-results-shared-ts/result-runner';
 import { applyHardLimit } from '@pkgs/sync-engine-shared-ts/apply-hard-limit';
-import {
-  canonicalJson,
-  hashQueryTables,
-} from '@pkgs/sync-engine-shared-ts/canonical';
+import { hashQueryTables } from '@pkgs/sync-engine-shared-ts/canonical';
 import type {
   QueryCtx,
   QueryDef,
@@ -20,9 +16,8 @@ import {
   isResultQuery,
 } from '@pkgs/sync-engine-shared-ts/queries-types';
 import { parseStandardSchema } from '@pkgs/sync-engine-shared-ts/standard-schema';
-import { topicRowId } from '@pkgs/sync-engine-shared-ts/tables';
 import type { QueryResponse } from '@pkgs/sync-engine-shared-ts/v2';
-import { enforceEntitySql, toRowQuery } from './enforce-query-sql';
+import { toRowQuery } from './enforce-query-sql';
 import {
   runGroupedQueryWith,
   type SpeculativeRun,
@@ -36,14 +31,22 @@ import {
   type SharedQueryCache,
   type SharedQueryCacheEntry,
 } from './shared-query-cache';
+import { sharedTopicForParams } from './shared-topic-collect';
 import {
-  collectTopicsFromItems,
-  collectTopicsFromNames,
-  sharedTopicForParams,
-} from './shared-topic-collect';
+  coldSnapshotTopic,
+  hasWarmSharedCacheEntry,
+  knownTopicSeq,
+  prefetchSharedTopicSeqs,
+  readSharedTopicSeq,
+  sharedCacheKey,
+  sharedTopicKey,
+  snapshotEnforcedCtx,
+} from './snapshot-topic-seq';
 
 export {
   createSharedQueryCache,
+  hasWarmSharedCacheEntry,
+  prefetchSharedTopicSeqs,
   type QueryTables,
   type SharedQueryCache,
   type SharedQueryCacheEntry,
@@ -140,20 +143,6 @@ function authEnv(auth: RunQueryAuth): QueryCtx['env'] {
   };
 }
 
-function enforcedCtx(
-  deps: RunQueryDeps,
-  env: QueryCtx['env'],
-  limit: number
-): QueryCtx {
-  return {
-    db: propagateRequestMeta(deps.db, {
-      query: async (query: Sql<unknown>) =>
-        deps.db.query(enforceEntitySql(query, limit)),
-    }),
-    env,
-  };
-}
-
 async function isAuthorized(
   deps: RunQueryDeps,
   def: QueryDef<unknown>,
@@ -192,82 +181,6 @@ function enforceQueryLimit(
   }
   deps.onTruncated?.({ queryName: def.name, limit });
   return true;
-}
-
-function sharedCacheKey(
-  deps: Pick<RunQueryDeps, 'db'>,
-  def: QueryDef<unknown>,
-  params: unknown
-): string {
-  const schema = deps.db.dbScope?.schema ?? 'default';
-  return `${schema}\0${def.name}\0${canonicalJson(params)}`;
-}
-
-function sharedTopicKey(deps: Pick<RunQueryDeps, 'db'>, topic: Topic): string {
-  const schema = deps.db.dbScope?.schema ?? 'default';
-  return `${schema}\0${topic}`;
-}
-
-export function hasWarmSharedCacheEntry(
-  deps: Pick<RunQueryDeps, 'db' | 'sharedQueryCache'>,
-  def: QueryDef<unknown>,
-  params: unknown
-): boolean {
-  if (
-    deps.sharedQueryCache === undefined ||
-    sharedTopicForParams(def, params) === undefined
-  ) {
-    return false;
-  }
-  return (
-    deps.sharedQueryCache.get(sharedCacheKey(deps, def, params)) !== undefined
-  );
-}
-
-async function readSharedTopicSeq(
-  deps: Pick<RunQueryDeps, 'db' | 'batchTopicSeqs' | 'batchTopicSeqPromises'>,
-  topic: Topic
-): Promise<string | null> {
-  const cached = deps.batchTopicSeqs?.get(topic);
-  if (cached !== undefined) return cached;
-  const inFlight = deps.batchTopicSeqPromises?.get(topic);
-  if (inFlight !== undefined) return inFlight;
-  const pending = (async (): Promise<string | null> => {
-    try {
-      const rows = await deps.db.query(
-        sql<{ readonly n: number | string | bigint }>`
-          SELECT n FROM sync_engine_topic_seq
-          WHERE id = ${topicRowId(topic)} AND deleted_at IS NULL
-        `
-      );
-      const n = rows[0]?.n;
-      const seq = n === undefined || n === null ? null : String(n);
-      deps.batchTopicSeqs?.set(topic, seq);
-      return seq;
-    } catch {
-      deps.batchTopicSeqs?.set(topic, null);
-      return null;
-    }
-  })();
-  deps.batchTopicSeqPromises?.set(topic, pending);
-  return pending;
-}
-
-export function prefetchSharedTopicSeqs(
-  deps: Pick<
-    RunQueryDeps,
-    'db' | 'registry' | 'batchTopicSeqs' | 'batchTopicSeqPromises'
-  >,
-  queryNames: Iterable<string>,
-  items?: readonly { readonly name: string; readonly params: unknown }[]
-): void {
-  const topics =
-    items !== undefined
-      ? collectTopicsFromItems(deps.registry, items)
-      : collectTopicsFromNames(deps.registry, queryNames);
-  for (const topic of topics) {
-    void readSharedTopicSeq(deps, topic);
-  }
 }
 
 function responseFromCached(
@@ -315,10 +228,7 @@ async function resolveSharedCache(
   if (cache === undefined || topic === undefined) return null;
   const key = sharedCacheKey(deps, def, params);
   const topicKey = sharedTopicKey(deps, topic);
-  const batchSeq =
-    def.prefetch === undefined ? deps.batchTopicSeqs?.get(topic) : undefined;
-  const knownSeq =
-    batchSeq !== undefined ? batchSeq : (cache.getTopicSeq?.(topicKey) ?? null);
+  const knownSeq = knownTopicSeq(deps, def, topic);
   const existing = cache.get(key);
   const seqPromise = readSharedTopicSeq(deps, topic);
   if (!awaitSeqBeforeRun) {
@@ -350,22 +260,32 @@ export type PreparedQuery = {
   readonly checkpoint: string;
 };
 
+export type PreparedTablesResult = {
+  readonly tables: QueryTables;
+  readonly snapshotSeq: string | null;
+};
+
 async function finishQuery(
   deps: RunQueryDeps,
   def: QueryDef<unknown>,
   prepared: PreparedQuery,
-  tables: QueryTables
+  result: PreparedTablesResult
 ): Promise<QueryResponse> {
   const { limit, shared, lastHash, checkpoint } = prepared;
+  const { tables, snapshotSeq } = result;
   const truncated = enforceQueryLimit(deps, def, tables, limit);
   const limited = applyHardLimit(tables, limit);
   const hash = hashQueryTables(limited);
   const cacheable = !truncated || def.limitIsDefault !== true;
   if (shared !== null) {
     const seq = await shared.seq;
+    if (snapshotSeq !== null) {
+      shared.cache.setTopicSeq?.(shared.topicKey, snapshotSeq);
+    }
     if (seq !== null) {
       shared.cache.setTopicSeq?.(shared.topicKey, seq);
-      if (cacheable && shared.storeSeq !== null && seq === shared.storeSeq) {
+      const verifiedSeq = shared.storeSeq ?? snapshotSeq;
+      if (cacheable && verifiedSeq !== null && seq === verifiedSeq) {
         shared.cache.set(shared.key, {
           seq,
           hash,
@@ -382,22 +302,31 @@ async function finishQuery(
   );
 }
 
-function runPrepared(
+async function runPreparedWithSnapshot(
   deps: RunQueryDeps,
   def: QueryDef<unknown>,
   prepared: Pick<PreparedQuery, 'env' | 'limit' | 'params'>
-): Promise<QueryTables> {
+): Promise<PreparedTablesResult> {
   const { env, limit, params } = prepared;
-  return def.run(enforcedCtx(deps, env, limit), params);
+  const { ctx, snapshotSeq } = snapshotEnforcedCtx(
+    deps.db,
+    env,
+    limit,
+    coldSnapshotTopic(deps, def, params)
+  );
+  const tables = await def.run(ctx, params);
+  return { tables, snapshotSeq: snapshotSeq() };
 }
 
 async function resolveDefinedTables(
   deps: RunQueryDeps,
   def: QueryDef<unknown>,
   prepared: PreparedQuery,
-  speculative: Promise<SpeculativeRun<QueryTables>> | undefined
-): Promise<QueryTables> {
-  if (speculative === undefined) return runPrepared(deps, def, prepared);
+  speculative: Promise<SpeculativeRun<PreparedTablesResult>> | undefined
+): Promise<PreparedTablesResult> {
+  if (speculative === undefined) {
+    return runPreparedWithSnapshot(deps, def, prepared);
+  }
   const outcome = await speculative;
   if (!outcome.ok) throw outcome.error;
   return outcome.value;
@@ -417,8 +346,8 @@ function runDirectDefinedQuery(
     return Promise.resolve({ status: 'denied' });
   }
   const sharedPromise = resolveSharedCache(deps, def, parsed.params, false);
-  const tablesPromise = runPrepared(deps, def, parsed);
-  return Promise.all([sharedPromise, tablesPromise]).then(([shared, tables]) =>
+  const tablesPromise = runPreparedWithSnapshot(deps, def, parsed);
+  return Promise.all([sharedPromise, tablesPromise]).then(([shared, result]) =>
     finishQuery(
       deps,
       def,
@@ -428,7 +357,7 @@ function runDirectDefinedQuery(
         lastHash: input.lastHash,
         checkpoint: deps.nextCheckpoint(),
       },
-      tables
+      result
     )
   );
 }
@@ -449,7 +378,9 @@ async function runGatedDefinedQuery(
   const sharedPromise = resolveSharedCache(deps, def, params, warm);
   const speculative = warm
     ? undefined
-    : startSpeculativeRun(() => runPrepared(deps, def, { params, env, limit }));
+    : startSpeculativeRun(() =>
+        runPreparedWithSnapshot(deps, def, { params, env, limit })
+      );
   const [authorized, shared] = await Promise.all([authPromise, sharedPromise]);
   if (!authorized) {
     await speculative;
@@ -471,8 +402,8 @@ async function runGatedDefinedQuery(
     lastHash: input.lastHash,
     checkpoint,
   };
-  const tables = await resolveDefinedTables(deps, def, prepared, speculative);
-  return finishQuery(deps, def, prepared, tables);
+  const result = await resolveDefinedTables(deps, def, prepared, speculative);
+  return finishQuery(deps, def, prepared, result);
 }
 
 async function runDefinedQuery(
@@ -496,12 +427,18 @@ async function runDefinedQuery(
 
 const GROUPED_QUERY_HELPERS = {
   authEnv,
-  enforcedCtx,
+  snapshotEnforcedCtx: (
+    deps: RunQueryDeps,
+    env: QueryCtx['env'],
+    limit: number,
+    topic: Topic | undefined
+  ) => snapshotEnforcedCtx(deps.db, env, limit, topic),
+  coldSnapshotTopic,
   isAuthorized,
   hasWarmSharedCacheEntry,
   resolveSharedCache,
   responseFromCached,
-  runPrepared,
+  runPreparedWithSnapshot,
 };
 
 export async function runGroupedQuery(
@@ -519,9 +456,9 @@ export async function runGroupedQuery(
   return Promise.all(
     preparations.map((preparation) => {
       if ('response' in preparation) return preparation.response;
-      const tables = together[next++];
-      assert.defined(tables, `Query ${def.name}: request left unanswered`);
-      return finishQuery(deps, def, preparation.prepared, tables);
+      const result = together[next++];
+      assert.defined(result, `Query ${def.name}: request left unanswered`);
+      return finishQuery(deps, def, preparation.prepared, result);
     })
   );
 }
