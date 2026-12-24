@@ -2,6 +2,7 @@ import { expect, test } from 'bun:test';
 import { mkdirSync, mkdtempSync, readFileSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
+import { present } from '@pkgs/assert-root-shared-ts/present';
 import { removeTree } from '@pkgs/fs-server-ts/remove-tree';
 import {
   batchArguments,
@@ -18,12 +19,15 @@ import {
 } from './unit-batch';
 import { readPlanContext } from './verify-plan-shape';
 import { assignedTests } from './verify-unit-batches';
+import { repositoryWorkspace } from './workspace-model';
 
 const plain = (directory: string) => ({ directory, command: 'bun test tests' });
 const clock = plain('pkgs/clock-shared-ts');
 const equal = plain('pkgs/equal-shared-ts');
 const task = (directory: string): PlannedTask => ({
-  taskId: '@' + directory + '#test',
+  taskId:
+    present(repositoryWorkspace().byDir.get(directory), directory).name +
+    '#test',
   hash: '1234567890abcdef',
   hit: false,
   source: null,
@@ -42,9 +46,9 @@ test('one isolated Bun worker serves compatible packages with exact directory fi
   const split = testBatches([
     clock,
     equal,
-    plain('pkgs/a-shared-ts'),
-    plain('pkgs/b-shared-ts'),
-    plain('pkgs/c-shared-ts'),
+    plain('pkgs/keyword-shared-ts'),
+    plain('pkgs/message-shared-ts'),
+    plain('pkgs/room-root-shared-ts'),
   ]);
   expect(split.map((group) => group.length)).toEqual([4, 1]);
   expect(batchArguments([clock, equal], 'cases.xml')).toEqual([
@@ -52,8 +56,8 @@ test('one isolated Bun worker serves compatible packages with exact directory fi
     '--isolate',
     '--reporter=junit',
     '--reporter-outfile=cases.xml',
-    './pkgs/clock-shared-ts/tests/',
-    './pkgs/equal-shared-ts/tests/',
+    `./${clock.directory}/tests/`,
+    `./${equal.directory}/tests/`,
   ]);
   expect(() =>
     batchArguments([clock, plain('../outside')], 'out.xml')
