@@ -9,7 +9,7 @@ import { present } from '@pkgs/assert-root-shared-ts/present';
 const TOFU = join(import.meta.dirname, '../tofu');
 const read = (path: string) => readFileSync(join(TOFU, path), 'utf8');
 
-function expiringPrefixes(telemetry: string): Record<string, number> {
+function lifecycleRules(telemetry: string): unknown[] {
   const lifecycle = present(
     parseConfig(read('modules/object-store/main.tf')).blocks.find(
       (block) => block.labels[0] === 'cloudflare_r2_bucket_lifecycle'
@@ -29,6 +29,11 @@ function expiringPrefixes(telemetry: string): Record<string, number> {
     }
   );
   if (!Array.isArray(rules)) throw new Error('lifecycle rules are not a list');
+  return rules;
+}
+
+function expiringPrefixes(telemetry: string): Record<string, number> {
+  const rules = lifecycleRules(telemetry);
   const expiring: Record<string, number> = {};
   for (const rule of rules) {
     const found = JSON.stringify(rule).match(
@@ -55,4 +60,11 @@ test('the foundation archives telemetry under the environment the OTel resource 
     'telemetry_archive_prefix = "${var.project}/telemetry/${var.env}/"'
   );
   expect(read('envs/prd.tfvars.json')).toContain('"env": "prd"');
+});
+
+test('lifecycle rules are declared sorted by id, the order Cloudflare returns them in', () => {
+  const ids = lifecycleRules('p/telemetry/prd/').map(
+    (rule) => JSON.stringify(rule).match(/"id":"([^"]*)"/)?.[1]
+  );
+  expect(ids).toEqual([...ids].sort());
 });
