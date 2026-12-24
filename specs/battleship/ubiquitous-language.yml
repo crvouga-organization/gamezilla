@@ -174,9 +174,9 @@ terms:
       game action available.
 
   - term: game
-    from: games
+    from: play
   - term: game session
-    from: games
+    from: play
   - term: space
     from: spaces
   - term: host
@@ -184,11 +184,11 @@ terms:
   - term: connection
     from: kernel
   - term: keyboard
-    from: runtime
+    from: app-shell
   - term: control
-    from: runtime
+    from: app-shell
   - term: listen to the app
-    from: runtime
+    from: app-shell
     forms: [is listening to the app, listening to the app, listens to the app, hears]
 
   - term: Salvo

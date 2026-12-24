@@ -27,7 +27,7 @@ A person can play on a device before connecting. A connection enables shared act
 
 ## Inconsistencies and decisions
 
-* **U01** — Use Puzzle Assistant for the chess explanation role. “Companion” in `specs/chess/puzzle-assistant-accessibility.feature:46` and `specs/games/game-session-offline.feature:14` has no published mapping. Local `28a27c8336` describes a broader rename. Ask whether the assistant is one role of that character. Avoid a global replacement.
+* **U01** — Use Puzzle Assistant for the chess explanation role. “Companion” in `specs/chess/puzzle-assistant-accessibility.feature:46` and `specs/play/game-session-offline.feature:14` has no published mapping. Local `28a27c8336` describes a broader rename. Ask whether the assistant is one role of that character. Avoid a global replacement.
 * **U02** — Use “one second passes”, “one day ago” and “the host can start the game session” at the four [grammar sites](evidence/feature-findings.tsv). Use present tense for current state, past for establishing history, and explicit “still” for preservation.
 * **U04** — Distinguish the solver's puzzle rating, the puzzle's own difficulty rating, credit earned for an attempt and the resulting signed change. Games at lines 1338 and 1378 and Chess at lines 346 and 456 in their respective `ubiquitous-language.yml` files conflict over hinted solves and wrong moves. Specify when movements stop at 400 or 3000. Keep a provisional rating distinct from a settled one. Obtain explicit examples for each partial result before choosing a general sign.
 * **U03 and M02** — Repair all [missing guide pointers](evidence/documentation.tsv) and [chart targets](evidence/model-links.tsv). Restore a context map by linking each term to its authority.

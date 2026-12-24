@@ -15,14 +15,13 @@ product:
     - billing
     - feedback
     - chess
-    - chess-board
     - connect-four
     - quoridor
     - word-tiles
     - hearts
-    - games
+    - play
     - developer-tools
-    - db-indexes
+    - db
     - friends
     - journeys
     - light-cycles
@@ -33,7 +32,7 @@ product:
     - observatory
     - puzzles
     - room
-    - runtime
+    - app-shell
     - sokoban
     - spaces
     - sync-engine
@@ -74,36 +73,36 @@ product:
     - { id: see their matchmaking wait, context: matchmaking, decided by: access }
     - { id: stop waiting for a match, context: matchmaking, decided by: access }
     - { id: change their matchmaking range, context: matchmaking, decided by: access }
-    - { id: watch a matched game, context: games, decided by: matched-game-watch-access }
+    - { id: watch a matched game, context: play, decided by: matched-game-watch-access }
     - { id: play multiplayer chess, context: chess, decided by: access }
-    - { id: start another matched game, context: games, decided by: unfinished-game-limit }
-    - { id: start a matched game today, context: games, decided by: daily-matched-game-limit }
-    - { id: start an online game today, context: games, decided by: daily-online-game-limit }
+    - { id: start another matched game, context: play, decided by: unfinished-game-limit }
+    - { id: start a matched game today, context: play, decided by: daily-matched-game-limit }
+    - { id: start an online game today, context: play, decided by: daily-online-game-limit }
     - { id: resign multiplayer chess, context: chess, decided by: access }
     - { id: find an opponent for the space, context: matchmaking, decided by: space-roles }
-    - { id: control a matched game for the space, context: games, decided by: space-roles }
+    - { id: control a matched game for the space, context: play, decided by: space-roles }
     - { id: play puzzles, context: chess, decided by: access }
     - { id: customize the puzzle feed, context: chess, decided by: access }
     - { id: start a rated puzzle, context: chess, decided by: daily-puzzle-limit }
     - { id: use a puzzle hint today, context: chess, decided by: daily-puzzle-hint-limit }
     - { id: start a puzzle today, context: chess, decided by: daily-puzzle-play-limit }
-    - { id: add puzzles, context: games, decided by: puzzle-management-access }
+    - { id: add puzzles, context: play, decided by: puzzle-management-access }
     - { id: create a puzzle or pack draft, context: puzzles, decided by: puzzle-content-access }
     - { id: read their puzzle drafts, context: puzzles, decided by: puzzle-content-access }
     - { id: edit a puzzle or pack draft, context: puzzles, decided by: puzzle-content-access }
     - { id: playtest a puzzle draft, context: puzzles, decided by: puzzle-content-access }
     - { id: publish a puzzle or pack, context: puzzles, decided by: puzzle-content-access }
     - { id: continue a puzzle attempt, context: puzzles, decided by: puzzle-content-access }
-    - { id: create a game session, context: games, decided by: game-session-access }
-    - { id: configure a game session, context: games, decided by: game-session-access }
-    - { id: invite a game session participant, context: games, decided by: game-session-access }
-    - { id: configure a game session bot, context: games, decided by: game-session-access }
-    - { id: start a game session, context: games, decided by: game-session-access }
-    - { id: cancel a game session, context: games, decided by: game-session-access }
-    - { id: join a game session, context: games, decided by: game-session-access }
-    - { id: watch a game session, context: games, decided by: game-session-access }
-    - { id: play a game session, context: games, decided by: game-session-access }
-    - { id: run a game session on their device, context: games, decided by: game-session-access }
+    - { id: create a game session, context: play, decided by: game-session-access }
+    - { id: configure a game session, context: play, decided by: game-session-access }
+    - { id: invite a game session participant, context: play, decided by: game-session-access }
+    - { id: configure a game session bot, context: play, decided by: game-session-access }
+    - { id: start a game session, context: play, decided by: game-session-access }
+    - { id: cancel a game session, context: play, decided by: game-session-access }
+    - { id: join a game session, context: play, decided by: game-session-access }
+    - { id: watch a game session, context: play, decided by: game-session-access }
+    - { id: play a game session, context: play, decided by: game-session-access }
+    - { id: run a game session on their device, context: play, decided by: game-session-access }
     - { id: start a space, context: spaces, decided by: access }
     - { id: join a space, context: spaces, decided by: access }
     - { id: host another open space, context: spaces, decided by: hosting-limit }
@@ -122,7 +121,7 @@ product:
   # Promises made to people outside the product that a rewrite must keep.
   public contracts:
     - id: reusable chessboard
-      context: chess-board
+      context: chess
       promise: >-
         An activity controls its chessboard position and settings; silence,
         interrupted gestures and motion remain correct when those change.
@@ -137,7 +136,7 @@ product:
         Accepted waits keep their identity and outcome across devices and
         time away; a stale command never changes a newer wait.
     - id: private matched games
-      context: games
+      context: play
       promise: >-
         Pairing two people up gives them one private matched game of the
         game, with the same lasting board, turns and result on their devices.
@@ -145,17 +144,17 @@ product:
       context: spaces
       promise: A space link keeps taking whoever opens it to that space.
     - id: app addresses
-      context: runtime
+      context: app-shell
       promise: >-
         Every address the app shows keeps working, and an address that leads
         nowhere says so and offers a way back.
     - id: older apps
-      context: runtime
+      context: app-shell
       promise: >-
         An app older than the one people are being served is told to update
         and keeps everything people saved on the device.
     - id: health report
-      context: runtime
+      context: app-shell
       promise: The team can always ask a live environment whether it is well.
     - id: test worlds and checkpoints
       context: developer-tools

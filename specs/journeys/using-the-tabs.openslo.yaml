@@ -34,7 +34,7 @@ spec:
   description: >-
     Every checked opening on a fresh device must meet the promise.
     A missed check gives the team no evidence about that opening.
-  service: runtime
+  service: app-shell
   indicatorRef: first-opening-checks-passing
   timeWindow:
     - duration: 7d
@@ -81,7 +81,7 @@ spec:
   description: >-
     Every checked opening on a device that has opened it before must meet the promise.
     A missed check gives the team no evidence about that opening.
-  service: runtime
+  service: app-shell
   indicatorRef: reopening-checks-passing
   timeWindow:
     - duration: 7d
