@@ -17,7 +17,6 @@ const WELL_KNOWN_PASSWORDS = [
   'stack',
   'pubsub-test',
   'pubsub-test-secret',
-  'local-emqx-jwt-secret-change-me',
 ];
 
 function hubUrl(w: LiveWorld, path = ''): string {

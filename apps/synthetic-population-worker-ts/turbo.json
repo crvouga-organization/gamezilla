@@ -5,6 +5,7 @@
     "src": {
       "dependsOn": [
         "@libs/app-root-client-ts#src",
+        "@libs/app-root-server-ts#src",
         "@libs/auth-shared-ts#src",
         "@libs/game-catalog-shared-ts#src",
         "@libs/product-identity-shared-ts#src",
@@ -21,6 +22,7 @@
         "@pkgs/clock-shared-ts#src",
         "@pkgs/http-client-shared-ts#src",
         "@pkgs/logger-shared-ts#src",
+        "@pkgs/observability-archive-shared-ts#src",
         "@pkgs/observability-root-server-ts#src",
         "@pkgs/observability-root-shared-ts#src",
         "@pkgs/observability-runtime-shared-ts#src",

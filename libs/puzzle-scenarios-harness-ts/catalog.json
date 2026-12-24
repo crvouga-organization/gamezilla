@@ -779,6 +779,12 @@
     }
   ],
   "regressions": {
+    "push-search-reopens-cheaper-state": {
+      "target": "games/sokoban/solvers",
+      "invariant": "sokoban.best-numbers-are-exact",
+      "replays": "ec6ac49567bd48e8",
+      "minimumSteps": 1
+    },
     "sokoban-board-check-impossible-pushes": {
       "target": "games/sokoban/solvers",
       "invariant": "sokoban.boards-are-checked-rightly",

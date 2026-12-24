@@ -373,15 +373,17 @@ test('mobile:play skips cleanly when unconfigured and fails on partial Play cred
 });
 
 test('Numberlink Android runs nightly and on demand, never on a PR', () => {
-  const workflow = readYamlFixture(
-    join(ROOT, '.github/workflows/numberlink-android.yml')
+  const workflow = readYamlFixture(join(ROOT, '.github/workflows/mobile.yml'));
+  const drag = valueAt(workflow, 'jobs', 'mobile-android-drag');
+  expect(drag).toBeDefined();
+  expect(valueAt(drag, 'if')).toBe(
+    "github.event_name == 'schedule' || (github.event_name == 'workflow_dispatch' && !inputs.testflight_only)"
   );
-  expect(valueAt(workflow, 'on')).toEqual({
-    schedule: [{ cron: '37 9 * * *' }],
-    workflow_dispatch: null,
+  expect(valueAt(drag, 'concurrency')).toEqual({
+    group: 'mobile-android-drag-${{ github.ref }}',
+    'cancel-in-progress': false,
   });
-  expect(valueAt(workflow, 'jobs', 'numberlink-android-input')).toBeDefined();
-  expect(valueAt(workflow, 'jobs', 'numberlink-android-drag')).toBeDefined();
+  expect(valueAt(drag, 'permissions')).toBeUndefined();
 });
 
 test('nightly iOS tests cannot publish to either store', () => {

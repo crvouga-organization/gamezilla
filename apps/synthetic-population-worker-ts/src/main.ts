@@ -30,7 +30,9 @@ function runOnce(run: () => void): () => void {
 
 const processPort = processLifecycle();
 const env = readWorkerEnvironment(processPort.env);
-const telemetry = syntheticPopulationTelemetry(processPort.env);
+const telemetry = syntheticPopulationTelemetry(processPort.env, {
+  transport: wall,
+});
 const log = createLogger({
   name: 'synthetic-population-worker',
   now: wall.clock.now,
@@ -66,6 +68,7 @@ const worker: SyntheticPopulationWorker = new SyntheticPopulationWorker(
 );
 const metrics = syntheticPopulationMetrics(processPort.env, {
   clock: wall.clock,
+  transport: wall,
   instanceId: worker.status().workerId,
   current: () => ({
     worker: worker.status(),

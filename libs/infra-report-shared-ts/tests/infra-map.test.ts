@@ -271,14 +271,12 @@ describe('infrastructure map model: wiring and state', () => {
     ).toBe(false);
   });
 
-  test('forgotten resources are listed as retired', () => {
+  test('forgotten resources are listed as retired and never destroyed', () => {
     const removed = stack(env('prd'), 'foundation').removed;
     expect(
       removed.some((r) => r.address.includes('planetscale_neki_branch'))
     ).toBe(true);
-    expect(
-      removed.filter((r) => r.destroy).map((r) => r.address.split('.').at(-2))
-    ).toEqual(['grafana_slo']);
+    expect(removed.filter((r) => r.destroy)).toEqual([]);
   });
 });
 

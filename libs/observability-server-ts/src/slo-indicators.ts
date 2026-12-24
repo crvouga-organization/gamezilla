@@ -6,12 +6,20 @@ import {
   BUG_REPORT_SEND_DURATION_METRIC,
   BUG_REPORT_SENDS_METRIC,
 } from '@pkgs/feedback-server-ts/send-metrics';
+import type { MetricMatcher } from '@pkgs/observability-archive-shared-ts/metric-selector';
+import { is, not } from '@pkgs/observability-archive-shared-ts/metric-selector';
 import {
   HTTP_DURATION_METRIC,
   HTTP_REQUESTS_METRIC,
 } from '@pkgs/observability-root-shared-ts/http-metrics';
 import { MUTATION_REPLAYS_METRIC } from '@pkgs/observability-root-shared-ts/mutation-metrics';
 import { OUTBOX_DRAIN_RUNS_METRIC } from '@pkgs/observability-root-shared-ts/outbox-metrics';
+import type { ProbeCheck } from './probe-metrics';
+import {
+  PROBE_DIMENSION,
+  PROBE_DURATION_METRIC,
+  PROBE_SUCCESS_METRIC,
+} from './probe-metrics';
 import { RECOVERY_INDICATORS } from './slo-recovery-indicators';
 import { JUDGED_TARGET_INDICATORS } from './slo-target-indicators';
 import type { RecordedCheck } from './synthetic-checks';
@@ -24,17 +32,7 @@ import {
 export const DATABASE_HYGIENE_CHECK: RecordedCheck = 'runtime.database-hygiene';
 export const COST_EFFICIENCY_CHECK: RecordedCheck = 'runtime.cost-efficiency';
 
-import type { ProbeCheck } from './synthetic-monitoring';
-import {
-  PROBE_DURATION_METRIC,
-  PROBE_SUCCESS_METRIC,
-} from './synthetic-monitoring';
-
-export type Matcher = {
-  readonly dimension: string;
-  readonly op: 'is' | 'is-not';
-  readonly values: readonly string[];
-};
+export type Matcher = MetricMatcher;
 
 export type FailureCount = {
   readonly window: string;
@@ -48,8 +46,7 @@ type Described = {
   readonly minimumEventsPerHour: number;
   readonly investigate: 'errors' | 'slow';
   readonly sliceBy: string | null;
-  readonly cadence: 'standard' | 'ten-minutely' | 'sparse';
-  readonly fastBurnHold?: string;
+  readonly cadence: 'standard' | 'quarter-hourly' | 'sparse';
   readonly failureCounts?: FailureCount;
   readonly evidence: 'people' | 'schedule';
 };
@@ -97,7 +94,7 @@ export type Indicator = MetricIndicator;
 const ROUTE_GROUP = 'app.http.route_group';
 
 const routeGroups = (values: readonly string[]): readonly Matcher[] => [
-  { dimension: ROUTE_GROUP, op: 'is', values },
+  is(ROUTE_GROUP, ...values),
 ];
 
 const peopleRequests = routeGroups(PEOPLE_ROUTE_GROUPS);
@@ -117,9 +114,7 @@ function healthChecks(input: {
     sliceBy: SYNTHETIC_CHECK_DIMENSION,
     cadence: 'sparse',
     metric: SYNTHETIC_CHECK_METRIC.name,
-    scope: [
-      { dimension: SYNTHETIC_CHECK_DIMENSION, op: 'is', values: input.checks },
-    ],
+    scope: [is(SYNTHETIC_CHECK_DIMENSION, ...input.checks)],
   };
 }
 
@@ -174,7 +169,7 @@ function bugReportSendsUnder(input: {
 
 const OPENING: readonly ProbeCheck[] = ['app-shell', 'api-ready'];
 
-const LONE_PROBE_HOLD = '6m';
+const PROBE_RUNS_PER_HOUR_FLOOR = 3;
 
 function probeDuration(input: {
   readonly sli: string;
@@ -185,13 +180,12 @@ function probeDuration(input: {
     sli: input.sli,
     owner: 'runtime',
     evidence: 'schedule',
-    minimumEventsPerHour: 60,
+    minimumEventsPerHour: PROBE_RUNS_PER_HOUR_FLOOR,
     investigate: 'slow',
-    sliceBy: 'job',
-    cadence: 'standard',
-    fastBurnHold: LONE_PROBE_HOLD,
+    sliceBy: PROBE_DIMENSION,
+    cadence: 'quarter-hourly',
     metric: PROBE_DURATION_METRIC.name,
-    scope: [{ dimension: 'job', op: 'is', values: OPENING }],
+    scope: [is(PROBE_DIMENSION, ...OPENING)],
     underSeconds: input.seconds,
   };
 }
@@ -211,9 +205,7 @@ export const INDICATORS: readonly Indicator[] = [
     failureCounts: { window: '5m', push: 1, page: 3 },
     metric: HTTP_REQUESTS_METRIC,
     scope: peopleRequests,
-    good: [
-      { dimension: 'app.http.status_class', op: 'is-not', values: ['5xx'] },
-    ],
+    good: [not('app.http.status_class', '5xx')],
   },
   {
     kind: 'counter-ratio',
@@ -227,9 +219,7 @@ export const INDICATORS: readonly Indicator[] = [
     failureCounts: { window: '5m', push: 1, page: 3 },
     metric: MUTATION_REPLAYS_METRIC.name,
     scope: [],
-    good: [
-      { dimension: 'app.mutation.outcome', op: 'is-not', values: ['failed'] },
-    ],
+    good: [not('app.mutation.outcome', 'failed')],
   },
   under({
     sli: 'saves-and-loads-answered-within-a-quarter-second',
@@ -264,13 +254,12 @@ export const INDICATORS: readonly Indicator[] = [
     sli: 'outside-pings-answered',
     evidence: 'schedule',
     owner: 'runtime',
-    minimumEventsPerHour: 60,
+    minimumEventsPerHour: PROBE_RUNS_PER_HOUR_FLOOR,
     investigate: 'errors',
-    sliceBy: 'job',
-    cadence: 'standard',
-    fastBurnHold: LONE_PROBE_HOLD,
+    sliceBy: PROBE_DIMENSION,
+    cadence: 'quarter-hourly',
     metric: PROBE_SUCCESS_METRIC.name,
-    scope: [{ dimension: 'job', op: 'is', values: OPENING }],
+    scope: [is(PROBE_DIMENSION, ...OPENING)],
   },
   probeDuration({
     sli: 'outside-pings-answered-within-half-a-second',
@@ -285,12 +274,12 @@ export const INDICATORS: readonly Indicator[] = [
     sli: 'broker-pings-answered',
     evidence: 'schedule',
     owner: 'runtime',
-    minimumEventsPerHour: 3,
+    minimumEventsPerHour: PROBE_RUNS_PER_HOUR_FLOOR,
     investigate: 'errors',
     sliceBy: null,
-    cadence: 'ten-minutely',
+    cadence: 'quarter-hourly',
     metric: PROBE_SUCCESS_METRIC.name,
-    scope: [{ dimension: 'job', op: 'is', values: ['broker'] }],
+    scope: [is(PROBE_DIMENSION, 'broker')],
   },
   healthChecks({
     sli: 'team-checks-passing',
@@ -386,7 +375,7 @@ export const INDICATORS: readonly Indicator[] = [
     failureCounts: { window: '1h', push: 1, page: 3 },
     metric: BUG_REPORT_SENDS_METRIC.name,
     scope: [],
-    good: [{ dimension: 'app.outcome', op: 'is-not', values: ['failed'] }],
+    good: [not('app.outcome', 'failed')],
   },
   bugReportSendsUnder({
     sli: 'bug-reports-answered-within-two-and-a-half-seconds',
@@ -447,7 +436,7 @@ export const INDICATORS: readonly Indicator[] = [
     cadence: 'standard',
     metric: OUTBOX_DRAIN_RUNS_METRIC.name,
     scope: [],
-    good: [{ dimension: 'app.outcome', op: 'is', values: ['success'] }],
+    good: [is('app.outcome', 'success')],
   },
 ];
 

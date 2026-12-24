@@ -7,210 +7,195 @@ import {
   trailEnvironments,
   unknownEnvironments,
 } from '@libs/observability-server-ts/trail-probes';
-import type { HttpClient } from '@pkgs/http-client-shared-ts/types';
+import {
+  type ArchivedSpan,
+  archiveSpans,
+  attribute,
+  memoryStore,
+} from './memory-archive';
 
-const ACCESS = {
-  tempoUrl: 'https://tempo.example/tempo',
-  tempoUser: '42',
-  tempoToken: 'read',
-};
 const NOW = Date.parse('2026-10-21T08:00:00.000Z');
 const WINDOW = { nowMs: NOW, lookbackMs: 10 * 60_000 };
 
-function tempo(
-  answer: (url: URL) => { status?: number; body: unknown }
-): HttpClient & { readonly urls: URL[] } {
-  const urls: URL[] = [];
+function traceId(index: number): string {
+  return index.toString(16).padStart(32, '0');
+}
+
+async function archiveOf(
+  spans: readonly ArchivedSpan[],
+  resource = [attribute('deployment.environment.name', 'prd')],
+  environment = 'prd'
+) {
+  const store = memoryStore();
+  await archiveSpans(store, {
+    environment,
+    resource,
+    spans,
+    atMs: NOW - 5_000,
+    id: 'batch',
+  });
+  return { store, environment: 'prd' };
+}
+
+function drain(index: number, atMs: number, error = false): ArchivedSpan {
   return {
-    urls,
-    async fetch(input) {
-      const url = new URL(String(input));
-      urls.push(url);
-      const { status = 200, body } = answer(url);
-      return Response.json(body, { status });
-    },
+    traceId: traceId(index),
+    spanId: index.toString(16).padStart(16, '0'),
+    name: 'outbox.drain',
+    atMs,
+    error,
   };
 }
 
 test('the trail is as old as the newest scheduled drain of the environment', async () => {
-  const http = tempo(() => ({
-    body: {
-      traces: [
-        { startTimeUnixNano: String((NOW - 90_000) * 1_000_000) },
-        { startTimeUnixNano: String((NOW - 30_000) * 1_000_000) },
-      ],
-    },
-  }));
-  expect(
-    await newestTrailAgeMs(http, ACCESS, { ...WINDOW, environment: 'prd' })
-  ).toBe(30_000);
-  const query = http.urls[0]?.searchParams.get('q') ?? '';
-  expect(query).toContain('outbox.drain');
-  expect(query).toContain('"prd"');
+  const archive = await archiveOf([
+    drain(1, NOW - 90_000),
+    drain(2, NOW - 30_000),
+    { ...drain(3, NOW - 10_000), name: 'worker.fetch' },
+  ]);
+  expect(await newestTrailAgeMs(archive, WINDOW)).toBe(30_000);
 });
 
 test('a trail with nothing in the window has no age, never a fresh one', async () => {
-  const http = tempo(() => ({ body: { traces: [] } }));
-  expect(
-    await newestTrailAgeMs(http, ACCESS, { ...WINDOW, environment: 'prd' })
-  ).toBeNull();
+  const archive = await archiveOf([drain(1, NOW - 20 * 60_000)]);
+  expect(await newestTrailAgeMs(archive, WINDOW)).toBeNull();
+});
+
+test('only the hours of the window are listed, and only this environment', async () => {
+  const archive = await archiveOf([drain(1, NOW - 30_000)]);
+  await newestTrailAgeMs(archive, WINDOW);
+  expect(archive.store.listed).toEqual([
+    'telemetry/prd/traces/2026/10/21/07/',
+    'telemetry/prd/traces/2026/10/21/08/',
+  ]);
 });
 
 test('an unreadable trail is an error, not an empty one', async () => {
-  const http = tempo(() => ({ status: 401, body: {} }));
+  const store = memoryStore();
+  const broken = {
+    ...store,
+    listKeys: async () => {
+      throw new Error('object store answered 403');
+    },
+  };
   await expect(
-    newestTrailAgeMs(http, ACCESS, { ...WINDOW, environment: 'prd' })
-  ).rejects.toThrow('Tempo answered 401');
+    newestTrailAgeMs({ store: broken, environment: 'prd' }, WINDOW)
+  ).rejects.toThrow('403');
 });
 
 test('an environment no deployment owns is named, the probes own are not', async () => {
-  const http = tempo(() => ({
-    body: {
-      tagValues: [
-        { type: 'string', value: 'prd' },
-        { type: 'string', value: 'prod' },
-        { type: 'string', value: 'health-probe' },
-        { type: 'string', value: 'dev' },
-      ],
-    },
-  }));
-  const found = await trailEnvironments(http, ACCESS, WINDOW);
+  const store = memoryStore();
+  for (const [index, name] of ['prd', 'prod', 'health-probe', 'dev'].entries())
+    await archiveSpans(store, {
+      environment: 'prd',
+      resource: [attribute('deployment.environment.name', name)],
+      spans: [drain(index + 1, NOW - 60_000)],
+      atMs: NOW - 5_000,
+      id: `e${String(index)}`,
+    });
+  const found = await trailEnvironments({ store, environment: 'prd' }, WINDOW);
+  expect(found).toEqual(['dev', 'health-probe', 'prd', 'prod']);
   expect(unknownEnvironments(found, ['dev', 'prd'])).toEqual(['prod']);
 });
 
+function request(
+  index: number,
+  route: string,
+  status: number,
+  userId?: string
+): ArchivedSpan {
+  return {
+    traceId: traceId(index),
+    spanId: index.toString(16).padStart(16, '0'),
+    name: 'http.server.request',
+    atMs: NOW - 60_000 + index,
+    attributes: [
+      attribute('http.route', route),
+      attribute('http.response.status_code', status),
+      ...(userId === undefined ? [] : [attribute('user.id', userId)]),
+    ],
+  };
+}
+
 test('requests that need an account but name none are counted', async () => {
-  const http = tempo((url) => {
-    const nameless = (url.searchParams.get('q') ?? '').includes(
-      'user.id = nil'
-    );
-    return {
-      body: {
-        traces: Array.from({ length: nameless ? 2 : 5 }, () => ({
-          startTimeUnixNano: '1',
-        })),
-      },
-    };
+  const archive = await archiveOf([
+    request(1, '/api/query', 200, 'alice'),
+    request(2, '/api/mutations', 200, 'bob'),
+    request(3, '/api/query', 200, 'carol'),
+    request(4, '/api/query', 200),
+    request(5, '/api/mutations', 200),
+    request(6, '/api/query', 500),
+    request(7, '/api/health', 200),
+    request(8, '/api/query/extra', 200),
+  ]);
+  expect(await signedInRequests(archive, WINDOW)).toEqual({
+    answered: 5,
+    nameless: 2,
   });
-  expect(
-    await signedInRequests(http, ACCESS, { ...WINDOW, environment: 'prd' })
-  ).toEqual({ answered: 5, nameless: 2 });
 });
 
-test('nameless requests are still counted when traffic hits the Tempo trace cap', async () => {
-  const http = tempo((url) => {
-    const nameless = (url.searchParams.get('q') ?? '').includes(
-      'user.id = nil'
-    );
-    return {
-      body: {
-        traces: Array.from({ length: nameless ? 3 : 50 }, () => ({
-          startTimeUnixNano: '1',
-        })),
-      },
-    };
+test('nameless requests are still counted when traffic is heavy', async () => {
+  const archive = await archiveOf(
+    Array.from({ length: 120 }, (_, index) =>
+      request(index + 1, '/api/query', 200, index < 117 ? 'alice' : undefined)
+    )
+  );
+  expect(await signedInRequests(archive, WINDOW)).toEqual({
+    answered: 120,
+    nameless: 3,
   });
-  expect(
-    await signedInRequests(http, ACCESS, { ...WINDOW, environment: 'prd' })
-  ).toEqual({ answered: 50, nameless: 3 });
 });
 
 test('a drain that mostly fails is counted, so it cannot hide behind quiet traffic', async () => {
-  const http = tempo((url) => {
-    const failures = (url.searchParams.get('q') ?? '').includes(
-      'status = error'
-    );
-    return {
-      body: {
-        traces: Array.from({ length: failures ? 2 : 3 }, () => ({
-          startTimeUnixNano: '1',
-        })),
-      },
-    };
+  const archive = await archiveOf([
+    drain(1, NOW - 60_000, true),
+    drain(2, NOW - 50_000, true),
+    drain(3, NOW - 40_000),
+  ]);
+  expect(await backgroundWork(archive, WINDOW)).toEqual({
+    runs: 3,
+    failed: 2,
   });
-  expect(
-    await backgroundWork(http, ACCESS, { ...WINDOW, environment: 'prd' })
-  ).toEqual({ runs: 3, failed: 2 });
 });
-
-const EMITTER_TRACE = '11111111111111111111111111111111';
-
-function emitterSearchAnswer(traceId: string) {
-  return {
-    traces: [
-      {
-        traceID: traceId,
-        rootServiceName: 'worker',
-        rootTraceName: 'worker.http',
-      },
-    ],
-  };
-}
-
-function emitterBatch(traceId: string, environment: string) {
-  return {
-    resource: {
-      attributes: [
-        {
-          key: 'deployment.environment.name',
-          value: { stringValue: environment },
-        },
-        {
-          key: 'service.name',
-          value: {
-            stringValue: environment === 'local' ? 'child' : 'worker',
-          },
-        },
-        { key: 'service.version', value: { stringValue: 'build123' } },
-        {
-          key: 'service.instance.id',
-          value: { stringValue: 'instance123' },
-        },
-      ],
-    },
-    scopeSpans: [
-      {
-        spans: [
-          {
-            traceId,
-            spanId: '2222222222222222',
-            name: 'child.work',
-            startTimeUnixNano: '1792569600000000000',
-            endTimeUnixNano: '1792569600001000000',
-          },
-        ],
-      },
-    ],
-  };
-}
 
 // regression: unowned-trail-environment-hides-emitter
 // regression: unowned-trail-environment-wrong-root
 test('an unowned environment identifies its emitting span instead of the trace root', async () => {
-  const traceId = EMITTER_TRACE;
-  const http = tempo((url) => ({
-    body: url.pathname.endsWith('/api/search')
-      ? emitterSearchAnswer(traceId)
-      : {
-          batches: ['prd', 'local'].map((environment) =>
-            emitterBatch(traceId, environment)
-          ),
+  const store = memoryStore();
+  const id = traceId(17);
+  for (const environment of ['prd', 'local'])
+    await archiveSpans(store, {
+      environment: 'prd',
+      resource: [
+        attribute('deployment.environment.name', environment),
+        attribute('service.name', environment === 'local' ? 'child' : 'worker'),
+        attribute('service.version', 'build123'),
+        attribute('service.instance.id', 'instance123'),
+      ],
+      spans: [
+        {
+          traceId: id,
+          spanId:
+            environment === 'local' ? '2222222222222222' : '1111111111111111',
+          name: environment === 'local' ? 'child.work' : 'worker.http',
+          atMs: NOW - 60_000,
         },
-  }));
+      ],
+      atMs: NOW - 5_000,
+      id: environment,
+    });
   expect(
-    await trailEnvironmentSources(http, ACCESS, {
-      ...WINDOW,
-      environment: 'local',
-    })
+    await trailEnvironmentSources(
+      { store, environment: 'prd' },
+      { ...WINDOW, claimed: 'local' }
+    )
   ).toEqual([
     {
-      traceId,
+      traceId: id,
       service: 'child',
       operation: 'child.work',
       version: 'build123',
       instance: 'instance123',
     },
   ]);
-  expect(http.urls[0]?.searchParams.get('q')).toBe(
-    '{ resource.deployment.environment.name = "local" }'
-  );
 });

@@ -66,10 +66,6 @@ jobs:
       SHARED_DATA_BUCKET: ${{ vars.SHARED_DATA_BUCKET }}
       SHARED_DATA_ENDPOINT: ${{ vars.SHARED_DATA_ENDPOINT }}
       SHARED_DATA_REGION: ${{ vars.SHARED_DATA_REGION }}
-      OBSERVABILITY_COLLECTOR_URL: ${{ vars.OBSERVABILITY_COLLECTOR_URL }}
-      OBSERVABILITY_LOGS_URL: ${{ vars.OBSERVABILITY_LOGS_URL }}
-      OBSERVABILITY_METRICS_URL: ${{ vars.OBSERVABILITY_METRICS_URL }}
-      OBSERVABILITY_COLLECTOR_USER: ${{ vars.OBSERVABILITY_COLLECTOR_USER }}
     outputs:
       mode: ${{ steps.order.outputs.superseded == 'true' && 'superseded' || steps.build.outputs.mode }}
       record_sha256: ${{ steps.record.outputs.sha256 }}
@@ -216,7 +212,6 @@ jobs:
           S3_SECRET_ACCESS_KEY: ${{ secrets.S3_SECRET_ACCESS_KEY }}
           SHARED_DATA_ACCESS_KEY_ID: ${{ secrets.SHARED_DATA_ACCESS_KEY_ID }}
           SHARED_DATA_SECRET_ACCESS_KEY: ${{ secrets.SHARED_DATA_SECRET_ACCESS_KEY }}
-          OBSERVABILITY_COLLECTOR_TOKEN: ${{ secrets.OBSERVABILITY_COLLECTOR_TOKEN }}
           LINGUI_MACRO_CACHE_DIR: ${{ github.workspace }}/.cache/release-lingui-macro
           VITE_COMMIT_HASH: ${{ github.sha }}
         run: timeout --kill-after=5 "$(remaining=$(( RELEASE_DEADLINE - $(date +%s) )); (( remaining >= RELEASE_MINIMUM_BEFORE_PRODUCTION )) && echo "$remaining")" bun run deploy:local build
@@ -283,17 +278,14 @@ jobs:
           install_args: bun gitleaks
           cache_key_prefix: mise-integrity-v1
           cache_save_post: true
-      - &install-workspace
-        name: Install frozen workspace dependencies
+      - name: Install frozen workspace dependencies
         run: bun install --frozen-lockfile --ignore-scripts
-      - &inject-identity
-        name: Inject public build identity
+      - name: Inject public build identity
         env:
           REPOSITORY_IDENTITY_JSON: ${{ vars.PRODUCT_IDENTITY_JSON }}
           PRODUCT_IDENTITY_MODE: configured
         run: bun run libs/secrets-server-ts/scripts/export-product-identity.ts
-      - &materialize-identity
-        name: Materialize configured product identity
+      - name: Materialize configured product identity
         run: bun run libs/tools-harness-ts/scripts/materialize-product-identity.ts
       - name: Reserve time for the integrity check
         env:
@@ -720,9 +712,12 @@ jobs:
       - *budget
       - *factory-admission
       - *pause-guard
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - *check-order
+      - if: steps.order.outputs.superseded != 'true'
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with: *data-checkout
-      - name: Install runtime tools (mise.toml)
+      - if: steps.order.outputs.superseded != 'true'
+        name: Install runtime tools (mise.toml)
         uses: jdx/mise-action@ea69a564b0fc6275e517b0f8e00bb1c5cb3cbedd # v5.6.1
         env:
           MISE_TRUSTED_CONFIG_PATHS: ${{ github.workspace }}
@@ -731,11 +726,26 @@ jobs:
           install_args: bun
           cache_key_prefix: mise-bun-v1
           cache_save_post: true
-      - *install-workspace
-      - *inject-identity
-      - *materialize-identity
-      - *reserve-production
-      - *check-order
+      - if: steps.order.outputs.superseded != 'true'
+        name: Install frozen workspace dependencies
+        run: bun install --frozen-lockfile --ignore-scripts
+      - if: steps.order.outputs.superseded != 'true'
+        name: Inject public build identity
+        env:
+          REPOSITORY_IDENTITY_JSON: ${{ vars.PRODUCT_IDENTITY_JSON }}
+          PRODUCT_IDENTITY_MODE: configured
+        run: bun run libs/secrets-server-ts/scripts/export-product-identity.ts
+      - if: steps.order.outputs.superseded != 'true'
+        name: Materialize configured product identity
+        run: bun run libs/tools-harness-ts/scripts/materialize-product-identity.ts
+      - if: steps.order.outputs.superseded != 'true'
+        name: Reserve time for the production operation
+        run: |
+          remaining=$(( RELEASE_DEADLINE - $(date +%s) ))
+          if (( remaining < RELEASE_MINIMUM_BEFORE_PRODUCTION )); then
+            echo "::error::Release incomplete. ${remaining}s remain and ${RELEASE_MINIMUM_BEFORE_PRODUCTION}s are needed for the production operation."
+            exit 1
+          fi
       - name: Reconcile the workload indexes
         if: steps.order.outputs.superseded != 'true'
         env:

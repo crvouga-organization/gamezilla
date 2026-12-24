@@ -1,22 +1,27 @@
 import { describe, expect, test } from 'bun:test';
 import { integrityRules } from '@libs/observability-server-ts/integrity-alerts';
 import { alertingBinding } from '@libs/observability-server-ts/slo-alerts';
-import {
-  metricMeasures,
-  metricSettings,
-} from '@libs/observability-server-ts/slo-live';
+import { metricMeasures } from '@libs/observability-server-ts/slo-live';
+import type { MetricSource } from '@pkgs/observability-archive-shared-ts/metric-archive';
+import { staticMetricSource } from '@pkgs/observability-archive-shared-ts/metric-archive';
+import type { MetricPoint } from '@pkgs/observability-archive-shared-ts/otlp-metric-points';
 import { checkObjectiveSpec } from '@pkgs/openslo-shared-ts/check';
 import { measureAlerts } from '@pkgs/openslo-shared-ts/check-alerts';
 import { parseOpenSlo } from '@pkgs/openslo-shared-ts/parse';
 import type { ObjectivesBinding } from '@pkgs/openslo-shared-ts/registry';
-import type { Traffic } from './fake-metrics';
-import { fakeMetrics, httpSeries, replaySeries } from './fake-metrics';
+import type { Range, Traffic } from './metric-fixtures';
+import { DAY, gauge, httpTraffic, MINUTE, replays } from './metric-fixtures';
 import { readRepoFile } from './specs';
 
 const NOW = Date.UTC(2026, 9, 15, 12);
 const HOUR = 3_600_000;
 const ENV = 'prd';
 const PEOPLE = ['sync', 'session', 'room', 'billing', 'app'];
+const WEEK_AND_A_DAY: Range = {
+  fromMs: NOW - 8 * DAY,
+  toMs: NOW,
+  stepMs: 5 * MINUTE,
+};
 
 const SUCCESS = readRepoFile('specs/runtime/request-success.openslo.yaml');
 const SPEED = readRepoFile('specs/runtime/request-speed.openslo.yaml');
@@ -35,20 +40,23 @@ const healthyTraffic: readonly Traffic[] = [
 
 function productSeries(
   traffic: readonly Traffic[],
-  replays: Readonly<Record<string, number>> = { applied: 2, rejected: 0.2 }
-) {
-  return [...httpSeries(ENV, traffic), ...replaySeries(ENV, replays)];
+  outcomes: Readonly<Record<string, number>> = { applied: 2, rejected: 0.2 }
+): readonly MetricPoint[] {
+  return [
+    ...httpTraffic(ENV, traffic, WEEK_AND_A_DAY),
+    ...replays(ENV, outcomes, WEEK_AND_A_DAY),
+  ];
 }
 
 function binding(
-  series: ReturnType<typeof productSeries>,
+  series: readonly MetricPoint[],
   slis: readonly string[]
 ): ObjectivesBinding {
   return {
     spec: 'live',
     nowMs: () => NOW,
     measure: metricMeasures({
-      client: fakeMetrics(series),
+      source: staticMetricSource(series),
       environment: ENV,
       slis,
     }),
@@ -58,7 +66,7 @@ function binding(
 
 async function verdicts(
   text: string,
-  series: ReturnType<typeof productSeries>,
+  series: readonly MetricPoint[],
   slis: readonly string[]
 ) {
   const checked = await checkObjectiveSpec({
@@ -198,9 +206,10 @@ describe('a product that degrades: how slowly', () => {
   });
 
   test("another environment's traffic is not this environment's", async () => {
-    const otherEnvironment = httpSeries(
+    const otherEnvironment = httpTraffic(
       'dev',
-      healthyTraffic.map((t) => ({ ...t, statusClass: '5xx' }))
+      healthyTraffic.map((t) => ({ ...t, statusClass: '5xx' })),
+      WEEK_AND_A_DAY
     );
     const results = await verdicts(
       SUCCESS,
@@ -227,13 +236,12 @@ describe('a product that is silent', () => {
         spec: 'live',
         nowMs: () => NOW,
         measure: metricMeasures({
-          client: {
-            instant: async () => {
+          source: {
+            points: async () => {
               throw new Error(
-                'Prometheus answered 401 (token lacks metrics:read)'
+                'the object store answered 403 (the key cannot read telemetry/)'
               );
             },
-            series: async () => [],
           },
           environment: ENV,
           slis: SUCCESS_SLIS,
@@ -242,67 +250,48 @@ describe('a product that is silent', () => {
     });
     expect(checked.results.every((r) => !r.evaluation.met)).toBe(true);
     expect(checked.results[0]?.evaluation.detail).toContain(
-      'token lacks metrics:read'
+      'the key cannot read telemetry/'
     );
   });
 });
 
-describe('asking the backend', () => {
-  test('counts a window in whole seconds at the moment it ends', async () => {
-    const client = fakeMetrics(productSeries(healthyTraffic));
-    const measures = metricMeasures({
-      client,
+describe('asking the archive', () => {
+  test('reads only the metric an indicator needs, over the window it judges', async () => {
+    const asked: { fromMs: number; toMs: number; names: readonly string[] }[] =
+      [];
+    const inner = staticMetricSource(productSeries(healthyTraffic));
+    const source: MetricSource = {
+      points: async (window, names) => {
+        asked.push({ ...window, names });
+        return inner.points(window, names);
+      },
+    };
+    const measure = metricMeasures({
+      source,
       environment: ENV,
       slis: ['people-requests-served'],
+    })['people-requests-served'];
+    const measured = await measure?.({
+      nowMs: NOW,
+      startMs: NOW - HOUR,
+      endMs: NOW,
     });
-    const measure = measures['people-requests-served'];
-    await measure?.({ nowMs: NOW, startMs: NOW - 3_600_000, endMs: NOW });
-    expect(client.queries).toHaveLength(2);
-    for (const query of client.queries) {
-      expect(query.atMs).toBe(NOW);
-      expect(query.query).toContain('[3600s]');
-    }
-  });
-
-  test('asks the same question once for indicators that share it', async () => {
-    const client = fakeMetrics(productSeries(healthyTraffic));
-    const measures = metricMeasures({
-      client,
-      environment: ENV,
-      slis: SPEED_SLIS,
-    });
-    const window = { nowMs: NOW, startMs: NOW - 60_000, endMs: NOW };
-    await measures[SPEED_SLIS[0] ?? '']?.(window);
-    await measures[SPEED_SLIS[1] ?? '']?.(window);
-    expect(client.queries).toHaveLength(3);
+    expect(asked).toEqual([
+      { fromMs: NOW - HOUR, toMs: NOW, names: ['http.server.requests'] },
+    ]);
+    if (measured?.kind !== 'totals') throw new Error('expected totals');
+    expect(measured.total).toBeCloseTo(5.1 * 3600, 6);
+    expect(measured.good).toBeCloseTo(measured.total, 6);
   });
 
   test('refuses an indicator the catalog does not have, and no environment', () => {
-    const client = fakeMetrics([]);
+    const source = staticMetricSource([]);
     expect(() =>
-      metricMeasures({ client, environment: ENV, slis: ['nope'] })
+      metricMeasures({ source, environment: ENV, slis: ['nope'] })
     ).toThrow('no metric indicator named nope');
     expect(() =>
-      metricMeasures({ client, environment: ' ', slis: [] })
+      metricMeasures({ source, environment: ' ', slis: [] })
     ).toThrow('need an environment');
-  });
-
-  test('never reads a negative count as a count', async () => {
-    const measures = metricMeasures({
-      client: {
-        instant: async () => [{ labels: {}, value: -1 }],
-        series: async () => [],
-      },
-      environment: ENV,
-      slis: ['people-requests-served'],
-    });
-    await expect(
-      measures['people-requests-served']?.({
-        nowMs: NOW,
-        startMs: 0,
-        endMs: NOW,
-      })
-    ).rejects.toThrow('for a count of events');
   });
 });
 
@@ -345,29 +334,28 @@ describe('alerts on the same product', () => {
   });
 });
 
-const hourly = (failing: ReadonlySet<number>, environment = ENV) => [
-  {
-    name: 'synthetic_check_result',
+const hourly = (failing: ReadonlySet<number>, environment = ENV) =>
+  gauge({
+    name: 'synthetic.check.result',
     environment,
-    labels: { app_synthetic_check: 'auth.sign-in' },
+    attributes: { 'app.synthetic.check': 'auth.sign-in' },
     points: Array.from({ length: 168 }, (_, i) => ({
       atMs: NOW - i * HOUR - 60_000,
       value: failing.has(i) ? 0 : 1,
     })),
-  },
-];
+  });
 
 // regression: ci-provider-native-health-history
 describe("the team's checks from outside", () => {
   const SIGN_IN = readRepoFile('specs/auth/signing-in.openslo.yaml');
-  const judge = async (samples: ReturnType<typeof hourly>) => {
+  const judge = async (samples: readonly MetricPoint[]) => {
     const checked = await checkObjectiveSpec({
       text: SIGN_IN,
       binding: {
         spec: 'live',
         nowMs: () => NOW,
         measure: metricMeasures({
-          client: fakeMetrics([], samples),
+          source: staticMetricSource(samples),
           environment: ENV,
           slis: ['sign-in-checks-passing'],
         }),
@@ -403,12 +391,11 @@ describe("the team's checks from outside", () => {
   test('page on the first failed check, sliced by check, with no budget to wait on', () => {
     const parsed = parseOpenSlo(SIGN_IN);
     if (!parsed.ok) throw new Error(parsed.issues.join('\n'));
-    const rule = integrityRules([parsed.doc]).find(
-      (r) => r.covers === 'people-can-sign-in'
+    const rule = integrityRules([parsed.doc]).find((r) =>
+      r.covers.includes('people-can-sign-in')
     );
-    expect(rule?.route).toBe('page');
-    expect(rule?.slice_label).toBe('app_synthetic_check');
-    expect(rule?.expr).toEndWith('> 0');
+    expect(rule?.severity).toBe('page');
+    expect(rule?.window).toBe('5m');
   });
 });
 
@@ -436,15 +423,17 @@ const games = [
   'quoridor.quoridor-health',
 ];
 const runs = (brokenFor: number) =>
-  games.map((game) => ({
-    name: 'synthetic_check_result',
-    environment: ENV,
-    labels: { app_synthetic_check: game },
-    points: Array.from({ length: 168 }, (_, i) => ({
-      atMs: NOW - i * HOUR - 60_000,
-      value: game === 'journeys.pong-game' && i < brokenFor ? 0 : 1,
-    })),
-  }));
+  games.map((game) =>
+    gauge({
+      name: 'synthetic.check.result',
+      environment: ENV,
+      attributes: { 'app.synthetic.check': game },
+      points: Array.from({ length: 168 }, (_, i) => ({
+        atMs: NOW - i * HOUR - 60_000,
+        value: game === 'journeys.pong-game' && i < brokenFor ? 0 : 1,
+      })),
+    })
+  );
 
 // regression: one-broken-game-never-pages
 describe('one broken game among the journeys', () => {
@@ -458,7 +447,7 @@ describe('one broken game among the journeys', () => {
         spec: 'live',
         nowMs: () => NOW,
         measure: metricMeasures({
-          client: fakeMetrics([], runs(0).slice(1)),
+          source: staticMetricSource(runs(0).slice(1).flat()),
           environment: ENV,
           slis: ['game-journeys-passing'],
         }),
@@ -475,7 +464,7 @@ describe('one broken game among the journeys', () => {
           spec: 'live',
           nowMs: () => NOW,
           measure: metricMeasures({
-            client: fakeMetrics([], runs(brokenFor)),
+            source: staticMetricSource(runs(brokenFor).flat()),
             environment: ENV,
             slis: ['game-journeys-passing'],
           }),
@@ -486,36 +475,6 @@ describe('one broken game among the journeys', () => {
     const parsed = parseOpenSlo(JOURNEYS);
     if (!parsed.ok) throw new Error(parsed.issues.join('\n'));
     const rule = integrityRules([parsed.doc])[0];
-    expect(rule?.route).toBe('page');
-    expect(rule?.slice_label).toBe('app_synthetic_check');
-  });
-});
-
-describe('the read credentials', () => {
-  const full = {
-    OBS_PROMETHEUS_URL: ' https://prom.example/api/prom ',
-    OBS_PROMETHEUS_USER: '77',
-    OBS_TEMPO_TOKEN: 'glc_x',
-  };
-
-  test('come from the secrets the foundation stores', () => {
-    expect(metricSettings(full)).toEqual({
-      baseUrl: 'https://prom.example/api/prom',
-      user: '77',
-      token: 'glc_x',
-    });
-  });
-
-  test.each([
-    [
-      { ...full, OBS_PROMETHEUS_URL: undefined },
-      'OBS_PROMETHEUS_URL is not set',
-    ],
-    [
-      { ...full, OBS_PROMETHEUS_USER: ' ', OBS_TEMPO_TOKEN: '' },
-      'OBS_PROMETHEUS_USER, OBS_TEMPO_TOKEN are not set',
-    ],
-  ])('%p says what is missing', (vars, message) => {
-    expect(() => metricSettings(vars)).toThrow(message);
+    expect(rule?.severity).toBe('page');
   });
 });

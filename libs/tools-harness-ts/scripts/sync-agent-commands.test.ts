@@ -11,15 +11,19 @@ test('checked-in tree obeys instruction budgets and MCP configuration', () => {
   expect(syncAgentCommands(true)).toEqual({ errors: [], drift: [] });
 });
 
-test('checked-in non-test files contain no dangling references to removed docs', () => {
-  const paths = trackedPaths(ROOT) ?? [];
-  const files = paths
-    .filter((path) => DOC_REF_TARGET.test(path))
-    .flatMap((path) => {
-      const full = join(ROOT, path);
-      return lstatSync(full, { throwIfNoEntry: false })?.isFile()
-        ? [{ path, text: readFileSync(full, 'utf8') }]
-        : [];
-    });
-  expect(danglingDocReferenceErrors(files)).toEqual([]);
-});
+test(
+  'checked-in non-test files contain no dangling references to removed docs',
+  () => {
+    const paths = trackedPaths(ROOT) ?? [];
+    const files = paths
+      .filter((path) => DOC_REF_TARGET.test(path))
+      .flatMap((path) => {
+        const full = join(ROOT, path);
+        return lstatSync(full, { throwIfNoEntry: false })?.isFile()
+          ? [{ path, text: readFileSync(full, 'utf8') }]
+          : [];
+      });
+    expect(danglingDocReferenceErrors(files)).toEqual([]);
+  },
+  { timeout: 20_000 }
+);

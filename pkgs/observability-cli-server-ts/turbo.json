@@ -7,6 +7,7 @@
         "@pkgs/clock-shared-ts#src",
         "@pkgs/http-client-shared-ts#src",
         "@pkgs/object-store-node-fs-server-ts#src",
+        "@pkgs/object-store-root-shared-ts#src",
         "@pkgs/observability-cli-shared-ts#src",
         "@pkgs/observability-root-shared-ts#src",
         "@pkgs/sql-client-postgres-server-ts#src",

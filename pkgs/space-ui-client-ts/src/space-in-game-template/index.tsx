@@ -165,6 +165,7 @@ export function SpaceInGameTemplate(
       onMinimize={props.onMinimize}
       onLeave={props.onLeave}
       onStop={props.onStop}
+      endActionPending={props.endActionPending}
       notice={props.notice}
       testIds={props.testIds}
       stage={session?.readOnly === true ? 'scroll' : 'fixed'}

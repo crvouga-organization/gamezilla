@@ -12,12 +12,13 @@ export type RoomWorkerEnv = {
   readonly ROOM?: RoomNamespace;
   readonly PUBSUB_HUB?: RoomNamespace;
   readonly BUILD_SHA?: string;
-  readonly OBSERVABILITY_COLLECTOR_TOKEN?: string;
-  readonly OBSERVABILITY_COLLECTOR_URL?: string;
-  readonly OBSERVABILITY_LOGS_URL?: string;
-  readonly OBSERVABILITY_METRICS_URL?: string;
-  readonly OBSERVABILITY_COLLECTOR_USER?: string;
   readonly OBSERVABILITY_ENABLED?: string;
+  readonly OTEL_EXPORTER_OTLP_ENDPOINT?: string;
+  readonly S3_ACCESS_KEY_ID?: string;
+  readonly S3_SECRET_ACCESS_KEY?: string;
+  readonly S3_BUCKET?: string;
+  readonly S3_ENDPOINT?: string;
+  readonly S3_REGION?: string;
   readonly DEPLOYMENT_ENVIRONMENT?: string;
   readonly DEPLOYMENT_PROTECTION?: string;
 };

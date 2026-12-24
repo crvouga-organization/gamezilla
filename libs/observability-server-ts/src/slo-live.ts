@@ -1,60 +1,26 @@
-import { ObservabilitySecretName } from '@libs/observability-shared-ts/secret-names';
-import type { PrometheusClient } from '@pkgs/observability-root-shared-ts/prometheus';
-import { PrometheusQueryError } from '@pkgs/observability-root-shared-ts/prometheus';
+import type { MetricSource } from '@pkgs/observability-archive-shared-ts/metric-archive';
+import { gaugeSeries } from '@pkgs/observability-archive-shared-ts/metric-query';
+import type { TimeWindow } from '@pkgs/observability-archive-shared-ts/metric-selector';
 import type { Measure } from '@pkgs/openslo-shared-ts/registry';
-import { labelOf } from './emitted-metrics';
-import type { MetricIndicator } from './slo-indicators';
+import { indicatorCounts, indicatorSelector } from './indicator-counts';
+import type {
+  MetricIndicator,
+  SampleShareIndicator,
+  SampleUnderIndicator,
+} from './slo-indicators';
 import { isSampled, metricIndicators } from './slo-indicators';
-import { sampleSelector, windowQueries } from './slo-promql';
 import { SYNTHETIC_CHECK_DIMENSION } from './synthetic-checks';
 
-export type MetricSettings = {
-  readonly baseUrl: string;
-  readonly user: string;
-  readonly token: string;
-};
-
-const NAMES = [
-  ObservabilitySecretName.prometheusUrl,
-  ObservabilitySecretName.prometheusUser,
-  ObservabilitySecretName.tempoToken,
-] as const;
-
-export function metricSettings(
-  vars: Readonly<Record<string, string | undefined>>
-): MetricSettings {
-  const missing = NAMES.filter((name) => (vars[name]?.trim() ?? '') === '');
-  if (missing.length > 0) {
-    throw new PrometheusQueryError(
-      `${missing.join(', ')} ${missing.length === 1 ? 'is' : 'are'} not set in the environment's secrets. The service level objectives read the metrics backend with the stack's read token; Release stores these once foundation has been applied, and \`bun run tools\` shows what a store holds.`
-    );
-  }
-  return {
-    baseUrl: vars[ObservabilitySecretName.prometheusUrl]?.trim() ?? '',
-    user: vars[ObservabilitySecretName.prometheusUser]?.trim() ?? '',
-    token: vars[ObservabilitySecretName.tempoToken]?.trim() ?? '',
-  };
-}
+const MINUTE_MS = 60_000;
 
 export function metricMeasures(input: {
-  readonly client: PrometheusClient;
+  readonly source: MetricSource;
   readonly environment: string;
   readonly slis: readonly string[];
 }): Readonly<Record<string, Measure>> {
   if (input.environment.trim() === '') {
     throw new Error('observability: metric measures need an environment');
   }
-  const cache = new Map<string, Promise<number>>();
-  const sum = (query: string, atMs: number): Promise<number> => {
-    const key = `${String(atMs)} ${query}`;
-    const found = cache.get(key);
-    if (found !== undefined) return found;
-    const answer = input.client
-      .instant(query, atMs)
-      .then((samples) => total(samples.map((s) => s.value)));
-    cache.set(key, answer);
-    return answer;
-  };
   const measures: Record<string, Measure> = {};
   for (const sli of input.slis) {
     const indicator = metricIndicators().find((i) => i.sli === sli);
@@ -62,22 +28,47 @@ export function metricMeasures(input: {
       throw new Error(`observability: no metric indicator named ${sli}`);
     }
     measures[sli] = isSampled(indicator)
-      ? samplesOf(indicator, input.environment, input.client)
-      : measureOf(indicator, input.environment, sum);
+      ? samplesOf(indicator, input.environment, input.source)
+      : totalsOf(indicator, input.environment, input.source);
   }
   return measures;
 }
 
-function runOf(indicator: MetricIndicator, atMs: number): number {
-  return indicator.cadence === 'sparse' ? atMs : Math.floor(atMs / 60_000);
+function windowOf(context: {
+  readonly startMs: number;
+  readonly endMs: number;
+}): TimeWindow {
+  return { fromMs: context.startMs, toMs: context.endMs };
 }
 
-function goodSample(indicator: MetricIndicator, value: number): boolean {
-  if (!Number.isFinite(value)) {
-    throw new PrometheusQueryError(
-      `Prometheus answered ${String(value)} for a check's sample`
-    );
-  }
+function totalsOf(
+  indicator: MetricIndicator,
+  environment: string,
+  source: MetricSource
+): Measure {
+  return async (context) => {
+    const window = windowOf(context);
+    const points = await source.points(window, [indicator.metric]);
+    const counts = indicatorCounts({
+      points,
+      indicator,
+      environment,
+      window,
+      by: [],
+    });
+    const good = counts.reduce((sum, each) => sum + each.good, 0);
+    const total = counts.reduce((sum, each) => sum + each.total, 0);
+    return { kind: 'totals', good: Math.min(good, total), total };
+  };
+}
+
+type Sampled = SampleShareIndicator | SampleUnderIndicator;
+
+function runOf(indicator: Sampled, atMs: number): number {
+  return indicator.cadence === 'sparse' ? atMs : Math.floor(atMs / MINUTE_MS);
+}
+
+function goodSample(indicator: Sampled, value: number): boolean {
   return indicator.kind === 'sample-under'
     ? value <= indicator.underSeconds
     : value >= 1;
@@ -90,51 +81,71 @@ type Run = {
   slow: Set<string>;
 };
 
+function emptyRun(atMs: number): Run {
+  return {
+    checks: new Set<string>(),
+    slow: new Set<string>(),
+    atMs,
+    good: true,
+  };
+}
+
+function sliceOf(
+  indicator: Sampled,
+  labels: Readonly<Record<string, string>>
+): string {
+  return indicator.sliceBy === null ? '' : (labels[indicator.sliceBy] ?? '');
+}
+
 function addPoint(input: {
   readonly runs: Map<number, Run>;
-  readonly indicator: MetricIndicator;
+  readonly indicator: Sampled;
   readonly labels: Readonly<Record<string, string>>;
   readonly point: { readonly atMs: number; readonly value: number };
 }): void {
   const { runs, indicator, labels, point } = input;
   const key = runOf(indicator, point.atMs);
   const good = goodSample(indicator, point.value);
-  const seen = runs.get(key);
-  const checks = seen?.checks ?? new Set<string>();
-  const slow = seen?.slow ?? new Set<string>();
-  const check = labels[labelOf(SYNTHETIC_CHECK_DIMENSION)];
-  if (check !== undefined) checks.add(check);
-  const sliced =
-    indicator.sliceBy === null ? undefined : labels[labelOf(indicator.sliceBy)];
-  if (!good && sliced !== undefined) slow.add(sliced);
+  const seen = runs.get(key) ?? emptyRun(point.atMs);
+  const check = labels[SYNTHETIC_CHECK_DIMENSION] ?? '';
+  if (check !== '') seen.checks.add(check);
+  const sliced = sliceOf(indicator, labels);
+  if (!good && sliced !== '') seen.slow.add(sliced);
   runs.set(key, {
-    checks,
-    slow,
-    atMs: Math.max(seen?.atMs ?? point.atMs, point.atMs),
-    good: (seen?.good ?? true) && good,
+    checks: seen.checks,
+    slow: seen.slow,
+    atMs: Math.max(seen.atMs, point.atMs),
+    good: seen.good && good,
   });
 }
 
 function samplesOf(
-  indicator: MetricIndicator,
+  indicator: Sampled,
   environment: string,
-  client: PrometheusClient
+  source: MetricSource
 ): Measure {
-  return async ({ startMs, endMs }) => {
-    const seconds = Math.round((endMs - startMs) / 1000);
-    const series = await client.series(
-      sampleSelector({ indicator, window: `${String(seconds)}s`, environment }),
-      endMs
-    );
-    const expected =
-      indicator.scope.find(
-        (scope) => scope.dimension === SYNTHETIC_CHECK_DIMENSION
-      )?.values ?? [];
+  const expected =
+    indicator.scope.find(
+      (scope) => scope.key === SYNTHETIC_CHECK_DIMENSION && scope.op === 'is'
+    )?.values ?? [];
+  const by = [
+    ...new Set([
+      SYNTHETIC_CHECK_DIMENSION,
+      ...(indicator.sliceBy === null ? [] : [indicator.sliceBy]),
+    ]),
+  ];
+  return async (context) => {
+    const window = windowOf(context);
+    const points = await source.points(window, [indicator.metric]);
     const runs = new Map<number, Run>();
-    for (const each of series) {
-      for (const point of each.points) {
+    for (const each of gaugeSeries(
+      points,
+      indicatorSelector(indicator, environment),
+      window,
+      by
+    )) {
+      for (const point of each.points)
         addPoint({ runs, indicator, labels: each.labels, point });
-      }
     }
     const events = [...runs.values()]
       .map((run) => ({
@@ -145,37 +156,4 @@ function samplesOf(
       .sort((a, b) => a.atMs - b.atMs);
     return { kind: 'events', events };
   };
-}
-
-function measureOf(
-  indicator: MetricIndicator,
-  environment: string,
-  sum: (query: string, atMs: number) => Promise<number>
-): Measure {
-  return async ({ startMs, endMs }) => {
-    const seconds = Math.round((endMs - startMs) / 1000);
-    const queries = windowQueries({
-      indicator,
-      window: `${String(seconds)}s`,
-      environment,
-    });
-    const [good, all] = await Promise.all([
-      sum(queries.good, endMs),
-      sum(queries.total, endMs),
-    ]);
-    return { kind: 'totals', good: Math.min(good, all), total: all };
-  };
-}
-
-function total(values: readonly number[]): number {
-  let sum = 0;
-  for (const value of values) {
-    if (!Number.isFinite(value) || value < 0) {
-      throw new PrometheusQueryError(
-        `Prometheus answered ${String(value)} for a count of events`
-      );
-    }
-    sum += value;
-  }
-  return sum;
 }

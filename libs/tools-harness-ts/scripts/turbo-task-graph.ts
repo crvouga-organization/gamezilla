@@ -107,6 +107,8 @@ export const VERIFY_LEAVES = [
   ...SPEC_PART_TASKS,
   'test:unit:1',
   'test:unit:2',
+  'test:unit:3',
+  'test:unit:4',
   '@apps/product-ts#verify:worker-retirement',
   ...RELEASE_JOURNEY_TASKS,
   '@apps/product-ts#verify:bundle-budget',

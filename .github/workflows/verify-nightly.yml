@@ -884,9 +884,6 @@ jobs:
       NEEDS: ${{ toJSON(needs) }}
       NIGHTLY_GROUP: ${{ github.event_name == 'schedule' && 'all' || inputs.group || 'all' }}
       STORYBOOK_EVIDENCE_RUN: ${{ inputs.storybook-evidence-run }}
-      OBSERVABILITY_COLLECTOR_URL: ${{ vars.OBSERVABILITY_COLLECTOR_URL }}
-      OBSERVABILITY_COLLECTOR_USER: ${{ vars.OBSERVABILITY_COLLECTOR_USER }}
-      OBSERVABILITY_COLLECTOR_TOKEN: ${{ secrets.OBSERVABILITY_COLLECTOR_TOKEN }}
     steps:
       - *budget
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -901,9 +898,14 @@ jobs:
       - name: verify-nightly:end
         id: verdict
         run: bun run libs/tools-harness-ts/scripts/verify-nightly-verdict.ts
-      - name: Record the verdict in Grafana
+      - name: Record the verdict in the telemetry archive
         env:
           PASSED: ${{ steps.verdict.outputs.passed }}
+          S3_BUCKET: ${{ vars.S3_BUCKET }}
+          S3_ENDPOINT: ${{ vars.S3_ENDPOINT }}
+          S3_REGION: ${{ vars.S3_REGION }}
+          S3_ACCESS_KEY_ID: ${{ secrets.S3_ACCESS_KEY_ID }}
+          S3_SECRET_ACCESS_KEY: ${{ secrets.S3_SECRET_ACCESS_KEY }}
         if: ${{ always() && !cancelled() && steps.verdict.outputs.passed != '' && github.ref == 'refs/heads/main' && env.NIGHTLY_GROUP == 'all' }}
         run: >-
           bun run apps/product-ts/scripts/ci-workflow-result.ts --workflow verify-nightly

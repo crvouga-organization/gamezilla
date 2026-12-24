@@ -9,16 +9,25 @@ import type { AuthContext } from '@libs/auth-shared-ts/types';
 import { brandOrigin } from '@libs/product-identity-shared-ts/brand-hosts';
 import { serviceName } from '@libs/product-identity-shared-ts/technical-names';
 import { HttpResponseScope } from '@pkgs/http-client-shared-ts/response-scope';
+import { readUtf8 } from '@pkgs/object-store-root-shared-ts/helpers';
+import { ObjectStoreImplInMemory } from '@pkgs/object-store-root-shared-ts/impl-in-memory';
+import {
+  createOtlpArchiveHttp,
+  OTLP_ARCHIVE_URLS,
+} from '@pkgs/observability-archive-shared-ts/otlp-archive-sink';
 import { Hono } from 'hono';
 
 type TelemetryCall = {
   url: string;
-  authorization: string | null;
   payload: unknown;
 };
 
 const SERVER_URL = brandOrigin('api');
-const LOGS_URL = 'https://collector.example/api/org/v1/logs';
+const COLLECTOR_URLS = {
+  traces: 'https://collector.example/v1/traces',
+  logs: 'https://collector.example/v1/logs',
+  metrics: 'https://collector.example/v1/metrics',
+};
 
 const LOG_BODY = JSON.stringify({
   resourceLogs: [
@@ -48,17 +57,18 @@ function productionEnv(calls: TelemetryCall[]): BrowserTelemetryEnv {
     protection: 'production',
     serverUrl: SERVER_URL,
     observabilityEnvironment: 'prd',
-    observabilityLogsUrl: LOGS_URL,
-    observabilityCollectorToken: 'fixture-token',
-    now: () => 1_750_000_000_000,
-    async fetch(input, init) {
-      calls.push({
-        url: String(input),
-        authorization: new Headers(init?.headers).get('authorization'),
-        payload: await new Response(init?.body).json(),
-      });
-      return new Response(null, { status: 200 });
+    telemetryExport: {
+      urls: COLLECTOR_URLS,
+      async fetch(input, init) {
+        calls.push({
+          url: String(input),
+          payload: await new Response(init?.body).json(),
+        });
+        return new Response(null, { status: 200 });
+      },
     },
+    now: () => 1_750_000_000_000,
+    fetch: async () => new Response(null, { status: 500 }),
   };
 }
 
@@ -71,7 +81,7 @@ async function postStatus(
   return (await app.request(path, { method: 'POST', headers, body })).status;
 }
 
-test('browser diagnostics use only configured endpoints and server-held credentials after privacy filtering', async () => {
+test('browser diagnostics go only to the configured telemetry export after privacy filtering', async () => {
   const calls: TelemetryCall[] = [];
   const app = new Hono<ApiHonoEnv<AuthContext>>();
   mountBrowserTelemetryIngress(app, productionEnv(calls));
@@ -83,16 +93,12 @@ test('browser diagnostics use only configured endpoints and server-held credenti
     await postStatus(app, '/observability/v1/logs', headers, LOG_BODY)
   ).toBe(200);
   expect(calls).toHaveLength(1);
-  expect(calls[0]?.url).toBe(LOGS_URL);
-  expect(calls[0]?.authorization).toBe('Bearer fixture-token');
+  expect(calls[0]?.url).toBe(COLLECTOR_URLS.logs);
   const serialized = JSON.stringify(calls[0]?.payload);
   expect(serialized).toContain(serviceName('client'));
   expect(serialized).toContain('[redacted]');
   expect(serialized).not.toContain('sensitive content');
   expect(serialized).not.toContain('membership.payment');
-  expect(
-    await postStatus(app, '/observability/v1/metrics', headers, LOG_BODY)
-  ).toBe(503);
   expect(
     await postStatus(
       app,
@@ -126,9 +132,12 @@ test.each([200, 503])(
     mountBrowserTelemetryIngress(app, {
       protection: 'standard',
       serverUrl: null,
-      observabilityCollectorUrl: 'https://collector.example/v1/traces',
+      telemetryExport: {
+        urls: COLLECTOR_URLS,
+        fetch: (input, init) => http.fetch(input, init),
+      },
       now: () => 1_750_000_000_000,
-      fetch: (input, init) => http.fetch(input, init),
+      fetch: async () => new Response(null, { status: 500 }),
     });
     const response = await app.request('/observability/v1/traces', {
       method: 'POST',
@@ -172,12 +181,15 @@ test('browser spans are stated in the deployment that served them, whatever the 
     protection: 'standard',
     serverUrl: null,
     observabilityEnvironment: 'dev',
-    observabilityCollectorUrl: 'https://collector.example/v1/traces',
-    now: () => 1_750_000_000_000,
-    async fetch(_input, init) {
-      calls.push(await new Response(init?.body).json());
-      return new Response(null, { status: 200 });
+    telemetryExport: {
+      urls: COLLECTOR_URLS,
+      async fetch(_input, init) {
+        calls.push(await new Response(init?.body).json());
+        return new Response(null, { status: 200 });
+      },
     },
+    now: () => 1_750_000_000_000,
+    fetch: async () => new Response(null, { status: 500 }),
   });
   const span = { traceId: 'a'.repeat(32), spanId: 'b'.repeat(16), name: 'GET' };
   const response = await app.request('/observability/v1/traces', {
@@ -222,6 +234,60 @@ test('browser spans are stated in the deployment that served them, whatever the 
   });
 });
 
+test('without a telemetry export the browser is told observability is unavailable', async () => {
+  const app = new Hono<ApiHonoEnv<AuthContext>>();
+  mountBrowserTelemetryIngress(app, {
+    protection: 'standard',
+    serverUrl: null,
+    now: () => 1_750_000_000_000,
+    fetch: async () => new Response(null, { status: 500 }),
+  });
+  expect(
+    await postStatus(
+      app,
+      '/observability/v1/logs',
+      { 'content-type': 'application/json' },
+      LOG_BODY
+    )
+  ).toBe(503);
+});
+
+test('deployed browser diagnostics land in the telemetry archive under the serving environment', async () => {
+  const store = new ObjectStoreImplInMemory();
+  const app = new Hono<ApiHonoEnv<AuthContext>>();
+  mountBrowserTelemetryIngress(app, {
+    protection: 'standard',
+    serverUrl: null,
+    observabilityEnvironment: 'prd',
+    telemetryExport: {
+      urls: OTLP_ARCHIVE_URLS,
+      fetch: createOtlpArchiveHttp({
+        store,
+        environment: 'prd',
+        now: () => 1_750_000_000_000,
+        id: () => 'browser-1',
+      }).fetch,
+    },
+    now: () => 1_750_000_000_000,
+    fetch: async () => new Response(null, { status: 500 }),
+  });
+  expect(
+    await postStatus(
+      app,
+      '/observability/v1/logs',
+      { 'content-type': 'application/json' },
+      LOG_BODY
+    )
+  ).toBe(200);
+  const keys = await store.listKeys('telemetry/prd/logs/');
+  expect(keys).toEqual([
+    'telemetry/prd/logs/2025/06/15/15/1750000000000-browser-1.json',
+  ]);
+  const archived = await readUtf8(store, keys[0] ?? '');
+  expect(archived).toContain(serviceName('client'));
+  expect(archived).not.toContain('sensitive content');
+});
+
 const BROWSER_METRICS_PAYLOAD = JSON.stringify({
   resourceMetrics: [
     {
@@ -261,12 +327,7 @@ function buildBrowserMetricsEnv(ingested: ArrayBuffer[]): BrowserTelemetryEnv {
       ingested.push(payload);
       return new Response(null, { status: 204 });
     },
-    observabilityCollectorUrl: 'https://otlp.example/v1/traces',
-    observabilityLogsUrl: 'https://otlp.example/v1/logs',
-    observabilityMetricsUrl: null,
     observabilityEnvironment: 'prd',
-    observabilityCollectorUser: 'u',
-    observabilityCollectorToken: 't',
     now: () => 1_750_000_000_000,
   };
 }
@@ -300,7 +361,6 @@ test('browser telemetry rejects protobuf/encoded traces, caps payloads at 512 KB
   const calls: TelemetryCall[] = [];
   const env: BrowserTelemetryEnv = {
     ...productionEnv(calls),
-    observabilityCollectorUrl: 'https://collector.example/api/org/v1/traces',
     now: () => 1_750_000_000_000,
   };
   const app = new Hono<ApiHonoEnv<AuthContext>>();
@@ -357,7 +417,6 @@ test('browser telemetry rate limits bursts above threshold per client', async ()
   const calls: TelemetryCall[] = [];
   const env: BrowserTelemetryEnv = {
     ...productionEnv(calls),
-    observabilityCollectorUrl: 'https://collector.example/api/org/v1/traces',
     now: () => 1_750_000_000_000,
   };
   const webOrigin = resolveWebClientOrigin(SERVER_URL);

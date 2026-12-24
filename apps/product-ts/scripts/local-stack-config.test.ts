@@ -81,7 +81,7 @@ test('local processes inherit plumbing but no deployed service credentials', () 
       REPORTS_ENDPOINT: 'https://cloud.example',
       AWS_ACCESS_KEY_ID: 'outside',
       GOOGLE_IDP_ORIGIN: 'https://accounts.google.com',
-      OBSERVABILITY_COLLECTOR_URL: 'https://traces.example',
+      OTEL_EXPORTER_OTLP_ENDPOINT: 'https://otlp.example',
       VITE_API_URL: 'https://api.example',
       BUN_ENV_FILE: '/tmp/secrets',
     })

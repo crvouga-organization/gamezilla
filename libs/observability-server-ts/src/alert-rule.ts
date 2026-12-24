@@ -1,27 +1,32 @@
-import type { Route } from './slo-alerts';
+import type { MetricSource } from '@pkgs/observability-archive-shared-ts/metric-archive';
+import type { MetricAttributes } from '@pkgs/observability-archive-shared-ts/otlp-metric-points';
+
+export type RuleQuestion = {
+  readonly source: MetricSource;
+  readonly environment: string;
+  readonly nowMs: number;
+};
+
+export type Firing = {
+  readonly labels: MetricAttributes;
+  readonly value: number;
+};
+
+export type AlertSeverity = 'page' | 'ticket';
 
 export type AlertRule = {
   readonly key: string;
   readonly name: string;
-  readonly expr: string;
-  readonly for: string;
-  readonly severity: 'critical' | 'warning';
+  readonly severity: AlertSeverity;
   readonly owner: string;
-  readonly slo: string;
-  readonly tier: string;
-  readonly route: Route;
-  readonly capability: string;
-  readonly covers: string;
-  readonly slice_label: string;
+  readonly covers: readonly string[];
   readonly summary: string;
-  readonly runbook_url: string;
-  readonly investigate_command: string;
-  readonly logs_path: string;
-  readonly traces_path: string;
-  readonly budget_spent: string;
-  readonly burn_threshold: number;
-  readonly budget_expr: string;
-  readonly production_only?: true;
+  readonly runbook: string;
+  readonly investigate: string;
+  readonly window: string;
+  readonly productionOnly: boolean;
+  readonly metrics: readonly string[];
+  readonly firing: (question: RuleQuestion) => Promise<readonly Firing[]>;
 };
 
 export function ruleKey(policyName: string): string {

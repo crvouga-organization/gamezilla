@@ -7,8 +7,8 @@ import {
 } from '@libs/infra-shared-ts/plan-retry';
 
 describe('plan retry', () => {
-  // regression: railway-plan-retries-before-rate-limit-reset
-  test('a rate-limited Railway plan waits for the advertised reset', () => {
+  // regression: plan-retries-before-rate-limit-reset
+  test('a rate-limited provider plan waits for the advertised reset', () => {
     const output =
       'Error: Client Error\nreturned error 429 Too Many Requests: Rate\nlimit exceeded, please try again in 751.962 seconds.';
     expect(providerFailureIsTransient(output)).toBe(true);
@@ -30,12 +30,12 @@ describe('plan retry', () => {
     expect(providerFailureIsTransient(output)).toBe(true);
   });
 
-  // regression: infra-apply-railway-delete-timeout
-  test('a Railway API timeout during apply is transient', () => {
+  // regression: infra-apply-delete-timeout
+  test('a provider API timeout during apply is transient', () => {
     const output = [
       'Error: Client Error',
-      'Unable to delete service, got error: Post',
-      '"https://backboard.railway.app/graphql/v2?source=terraform_provider_railway":',
+      'Unable to delete resource, got error: Post',
+      '"https://api.example.test/v1/resources":',
       'context deadline exceeded',
     ].join('\n');
     expect(providerFailureIsTransient(output)).toBe(true);

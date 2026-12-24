@@ -265,6 +265,12 @@ export type SpaceShellChrome = {
   /** A guest's way out. Ignored when `onStop` is set: a host stops instead. */
   onLeave?: (() => void) | undefined;
   onStop?: (() => void) | undefined;
+  /**
+   * Space membership permissions are still loading: hold the end-action slot
+   * width so `SpaceTools` and `#space-device-control-status` do not shift once
+   * `onStop` or `onLeave` arrives.
+   */
+  endActionPending?: boolean | undefined;
   onMinimize?: (() => void) | undefined;
   /**
    * Under row 1: a refused change, the host gone offline. Rendered once;
@@ -465,7 +471,18 @@ function EndAction(props: SpaceBarProps & { following: boolean }) {
   const { t } = useLingui();
   const session = useSpaceSessionStatus();
   return (
-    <Show when={props.onStop ?? props.onLeave}>
+    <Show
+      when={props.onStop ?? props.onLeave}
+      fallback={
+        <Show when={props.endActionPending}>
+          <span
+            class={styles['endActionReserve']}
+            data-space-row="end-reserve"
+            aria-hidden="true"
+          />
+        </Show>
+      }
+    >
       <span
         class={styles['toolsDivider']}
         data-space-row="divider"

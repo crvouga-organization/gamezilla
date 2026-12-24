@@ -1,124 +1,114 @@
 import { describe, expect, test } from 'bun:test';
-import type { AlertRule } from '@libs/observability-server-ts/alert-rule';
-import {
-  isAlertFiring,
-  isTopLevelBoolExpr,
-} from '@libs/observability-server-ts/alert-samples';
+import type {
+  AlertRule,
+  Firing,
+} from '@libs/observability-server-ts/alert-rule';
+import { alertRules } from '@libs/observability-server-ts/alert-rules';
 import type { WorkItemsDocument } from '@libs/observability-server-ts/alert-work-items';
 import { ciWorkflowAlerts } from '@libs/observability-server-ts/ci-workflow-alerts';
 import { ciWorkflowResultRequest } from '@libs/observability-server-ts/ci-workflow-results';
+import { cachedMetricSource } from '@libs/observability-server-ts/metric-cache';
+import { parseObjectiveFiles } from '@libs/observability-server-ts/objective-files';
 import {
+  EVALUATION_FAILED_SLO,
   evaluateAlertGate,
   evaluateAlertRules,
   evaluateLiveObjectives,
   mergeWorkItemsDocuments,
 } from '@libs/observability-server-ts/prod-alert-evaluator';
-import type { PrometheusClient } from '@pkgs/observability-root-shared-ts/prometheus';
+import type { MetricSource } from '@pkgs/observability-archive-shared-ts/metric-archive';
+import {
+  createArchiveMetricSource,
+  staticMetricSource,
+} from '@pkgs/observability-archive-shared-ts/metric-archive';
+import type { MetricPoint } from '@pkgs/observability-archive-shared-ts/otlp-metric-points';
+import { metricsDocumentOf } from '@pkgs/observability-archive-shared-ts/otlp-metric-points';
+import { writeTelemetryDocument } from '@pkgs/observability-archive-shared-ts/telemetry-archive';
+import { memoryStore } from './memory-archive';
+import { counter, DAY, gauge, HOUR, MINUTE } from './metric-fixtures';
+import { readRepoFile } from './specs';
+
+const EMPTY = staticMetricSource([]);
 
 function sampleRule(overrides: Partial<AlertRule> = {}): AlertRule {
   return {
     key: 'rule-1',
     name: 'Example alert',
-    expr: 'sum(metric{deployment_environment_name="__ENVIRONMENT__"}) > 0',
-    for: '5m',
-    severity: 'critical',
+    severity: 'page',
     owner: 'runtime',
-    slo: '',
-    tier: '1',
-    route: 'page',
-    capability: 'runtime',
-    covers: 'a-slo',
-    slice_label: '',
+    covers: ['a-slo'],
     summary: 'Something broke',
-    runbook_url: 'https://example.test/runbook',
-    investigate_command: 'bun obs errors --since 1h --source prod',
-    logs_path: '/logs',
-    traces_path: '/traces',
-    budget_spent: '',
-    burn_threshold: 0,
-    budget_expr: '',
+    runbook: 'https://example.test/runbook',
+    investigate: 'bun obs errors --since 1h --source prod',
+    window: '5m',
+    productionOnly: false,
+    metrics: ['outbox.drain.runs'],
+    firing: async () => [
+      { labels: { 'app.http.route_group': 'sync' }, value: 2 },
+    ],
     ...overrides,
   };
 }
 
-describe('isTopLevelBoolExpr & isAlertFiring', () => {
-  test('treats top-level bool comparisons as threshold 1 rather than non-empty vector', () => {
-    const certExpr =
-      '((min by (job)(probe_ssl_earliest_cert_expiry{job="x"}) - time()) < bool 1209600)';
-    expect(isTopLevelBoolExpr(certExpr)).toBe(true);
-    expect(isAlertFiring(certExpr, [{ value: 0 }])).toBe(false);
-    expect(isAlertFiring(certExpr, [{ value: 1 }])).toBe(true);
-  });
-
-  test('does not mistake inner sum_over_time bool clauses for a top-level bool result', () => {
-    const burnExpr =
-      '((1 - (sum(sum_over_time((probe_duration_seconds <= bool 0.5)[1h:1m])) / sum(count_over_time(probe_duration_seconds[1h:1m])))) / 0.01) >= 3.36 and (sum(count_over_time(probe_duration_seconds[1h:1m])) >= 60)';
-    expect(isTopLevelBoolExpr(burnExpr)).toBe(false);
-    expect(isAlertFiring(burnExpr, [])).toBe(false);
-    expect(isAlertFiring(burnExpr, [{ value: 4 }])).toBe(true);
-  });
-});
-
-test('evaluateAlertRules filters by scope and production_only and creates WorkItems', async () => {
-  const queriesSeen: string[] = [];
-  const client: PrometheusClient = {
-    instant: async (query) => {
-      queriesSeen.push(query);
-      if (query.includes('cert')) return [{ labels: { job: 'app' }, value: 0 }];
-      return [{ labels: { route: 'sync' }, value: 2 }];
-    },
-    series: async () => [],
-  };
+test('evaluateAlertRules skips production-only rules elsewhere and creates work items', async () => {
+  const asked: string[] = [];
+  const asking =
+    (key: string, firings: readonly Firing[]): AlertRule['firing'] =>
+    async (question) => {
+      asked.push(`${key}@${question.environment}`);
+      return firings;
+    };
   const rules: readonly AlertRule[] = [
-    sampleRule({ key: 'k1', slo: '' }),
-    sampleRule({
-      key: 'k2',
-      slo: 'people-slo',
-      expr: 'sum(burn{deployment_environment_name="__ENVIRONMENT__"}) >= 3',
-    }),
+    sampleRule({ key: 'k1', firing: asking('k1', [{ labels: {}, value: 2 }]) }),
+    sampleRule({ key: 'k2', covers: [], firing: asking('k2', []) }),
     sampleRule({
       key: 'k3',
-      production_only: true,
-      expr: '((min(cert{env="__ENVIRONMENT__"}) - time()) < bool 100)',
+      covers: ['b-slo', 'c-slo'],
+      productionOnly: true,
+      firing: asking('k3', [{ labels: { 'app.probe': 'broker' }, value: 0 }]),
     }),
   ];
-  const nonBurnDev = await evaluateAlertRules({
+  const dev = await evaluateAlertRules({
     rules,
-    client,
+    source: EMPTY,
     environment: 'dev',
     nowMs: 1_000_000,
-    scope: 'non-burn',
   });
-  expect(nonBurnDev.map((i) => i.checks[0]?.id)).toEqual(['alert:a-slo:k1']);
-  expect(queriesSeen.some((q) => q.includes('burn'))).toBe(false);
-  expect(queriesSeen.some((q) => q.includes('cert'))).toBe(false);
-  const allPrd = await evaluateAlertRules({
+  expect(dev.map((i) => i.checks[0]?.id)).toEqual(['alert:a-slo:k1']);
+  expect(asked).toEqual(['k1@dev', 'k2@dev']);
+  const prd = await evaluateAlertRules({
     rules,
-    client,
+    source: EMPTY,
     environment: 'prd',
     nowMs: 1_000_000,
-    scope: 'all',
   });
-  expect(allPrd.map((i) => i.id)).toEqual(['prd:a-slo', 'prd:people-slo']);
+  expect(prd.map((i) => i.id)).toEqual(['prd:a-slo', 'prd:alert:k3']);
+  expect(prd[1]?.investigate).toBe(
+    'bun obs errors --since 1h --source prod --env prd'
+  );
+  expect(prd[1]?.whatIsBroken).toContain('{app.probe=broker}=0');
+  expect(prd[0]?.numbers.window).toBe('5m');
 });
 
-test('evaluateAlertRules emits a page WorkItem when Prometheus queries fail', async () => {
-  const client: PrometheusClient = {
-    instant: async () => {
-      throw new Error('503 backend down');
-    },
-    series: async () => [],
-  };
+test('evaluateAlertRules emits a page work item when the archive cannot answer', async () => {
   const items = await evaluateAlertRules({
-    rules: [sampleRule()],
-    client,
+    rules: [
+      sampleRule({
+        firing: async () => {
+          throw new Error('the object store answered 503');
+        },
+      }),
+    ],
+    source: EMPTY,
     environment: 'prd',
     nowMs: 1_000_000,
-    scope: 'all',
   });
   expect(items).toHaveLength(1);
-  expect(items[0]?.id).toBe('prd:alert:prometheus-evaluation-failed');
+  expect(items[0]?.id).toBe(`prd:${EVALUATION_FAILED_SLO}`);
   expect(items[0]?.checks[0]?.severity).toBe('page');
+  expect(items[0]?.whatIsBroken).toContain(
+    'rule-1: the object store answered 503'
+  );
 });
 
 const OPTIONAL_SPEC = {
@@ -160,13 +150,9 @@ spec:
 };
 
 test('evaluateLiveObjectives fails on silent checks across all SLOs', async () => {
-  const silentClient: PrometheusClient = {
-    instant: async () => [],
-    series: async () => [],
-  };
   const failures = await evaluateLiveObjectives({
     files: [OPTIONAL_SPEC],
-    client: silentClient,
+    source: EMPTY,
     environment: 'prd',
     nowMs: 1_700_000_000_000,
   });
@@ -312,28 +298,29 @@ test('mergeWorkItemsDocuments preserves collected evidence over skipped or unava
   expect(preserved.items[0]?.evidence.traces).toHaveLength(1);
 });
 
-function failedRuns(...workflows: readonly string[]): PrometheusClient {
-  return {
-    series: async () => [],
-    instant: async () =>
-      workflows.map((workflow) => ({
-        labels: { app_ci_workflow: workflow },
-        value: 0,
-      })),
-  };
+function failedRuns(...workflows: readonly string[]): MetricSource {
+  return staticMetricSource(
+    workflows.flatMap((workflow) =>
+      gauge({
+        name: 'ci.workflow.result',
+        environment: 'prd',
+        attributes: { 'app.ci.workflow': workflow },
+        points: [{ atMs: -HOUR, value: 0 }],
+      })
+    )
+  );
 }
 
 describe('the CI workflow alert inside the run that reports a verdict', () => {
   const gate = (
-    client: PrometheusClient,
+    source: MetricSource,
     judging: 'health' | undefined
   ): ReturnType<typeof evaluateAlertGate> =>
     evaluateAlertGate({
       rules: ciWorkflowAlerts(),
-      client,
+      source,
       environment: 'prd',
       nowMs: 0,
-      scope: 'non-burn',
       judging,
     });
 
@@ -346,13 +333,14 @@ describe('the CI workflow alert inside the run that reports a verdict', () => {
   });
 
   test('fails on another workflow that is failing', async () => {
-    const client = failedRuns('health', 'verify-nightly');
-    expect((await gate(client, 'health')).blocking).toHaveLength(1);
+    const source = failedRuns('health', 'verify-nightly');
+    expect((await gate(source, 'health')).blocking).toHaveLength(1);
   });
 
   test('fails on every firing workflow outside such a run', async () => {
-    const client = failedRuns('health');
-    expect((await gate(client, undefined)).blocking).toHaveLength(1);
+    expect((await gate(failedRuns('health'), undefined)).blocking).toHaveLength(
+      1
+    );
   });
 });
 
@@ -366,4 +354,120 @@ test('a CI result series is not split by the commit that ran', () => {
   expect(JSON.stringify(request)).toContain(
     '{"key":"service.version","value":{"stringValue":"main"}}'
   );
+});
+
+const ARCHIVE_NOW = Date.UTC(2026, 11, 20, 12, 7);
+const ARCHIVE_ENV = 'prd';
+const files = [
+  {
+    path: 'specs/runtime/background-work.openslo.yaml',
+    text: readRepoFile('specs/runtime/background-work.openslo.yaml'),
+  },
+];
+
+async function archived(points: readonly MetricPoint[]) {
+  const store = memoryStore();
+  const byHour = new Map<number, MetricPoint[]>();
+  for (const point of points) {
+    const hour = Math.floor(point.atMs / HOUR);
+    byHour.set(hour, [...(byHour.get(hour) ?? []), point]);
+  }
+  for (const [hour, inHour] of byHour) {
+    await writeTelemetryDocument(store, {
+      environment: ARCHIVE_ENV,
+      signal: 'metrics',
+      atMs: hour * HOUR + 1,
+      id: `hour-${String(hour)}`,
+      body: new TextEncoder().encode(JSON.stringify(metricsDocumentOf(inHour))),
+    });
+  }
+  return store;
+}
+
+const drains = (failurePerMinute: number) => [
+  ...counter({
+    name: 'outbox.drain.runs',
+    environment: ARCHIVE_ENV,
+    attributes: { 'app.outcome': 'success' },
+    perSecond: 1 / 60,
+    range: {
+      fromMs: ARCHIVE_NOW - 8 * DAY,
+      toMs: ARCHIVE_NOW,
+      stepMs: 5 * MINUTE,
+    },
+  }),
+  ...counter({
+    name: 'outbox.drain.runs',
+    environment: ARCHIVE_ENV,
+    attributes: { 'app.outcome': 'failure' },
+    perSecond: failurePerMinute / 60,
+    range: {
+      fromMs: ARCHIVE_NOW - 2 * HOUR,
+      toMs: ARCHIVE_NOW,
+      stepMs: 5 * MINUTE,
+    },
+  }),
+];
+const DRAIN_SLO = 'background-work-gets-done';
+
+async function evaluate(points: readonly MetricPoint[]) {
+  const store = await archived(points);
+  const source = cachedMetricSource(
+    createArchiveMetricSource({
+      store,
+      environment: ARCHIVE_ENV,
+      now: () => ARCHIVE_NOW,
+      compact: true,
+    })
+  );
+  const docs = parseObjectiveFiles(files).map((file) => file.doc);
+  const failures = await evaluateLiveObjectives({
+    files,
+    source,
+    environment: ARCHIVE_ENV,
+    nowMs: ARCHIVE_NOW,
+  });
+  const gate = await evaluateAlertGate({
+    rules: alertRules(docs),
+    source,
+    environment: ARCHIVE_ENV,
+    nowMs: ARCHIVE_NOW,
+  });
+  return { failures, gate, store };
+}
+
+describe('the evaluator over the telemetry archive', () => {
+  test('keeps a healthy background quiet, notices the evidence that never came, and writes the hourly rollups it read', async () => {
+    const { failures, gate, store } = await evaluate(drains(0));
+    expect(
+      failures.filter((f) => f.slo === DRAIN_SLO).map((f) => f.detail)
+    ).toEqual([]);
+    expect(
+      failures
+        .filter((f) => f.slo !== DRAIN_SLO)
+        .every((f) => f.noEvidence === true || f.detail.includes('no evidence'))
+    ).toBe(true);
+    const titles = gate.items.map((item) => item.title);
+    expect(
+      titles.every((title) => title.startsWith('Evidence quiet for '))
+    ).toBe(true);
+    expect(
+      titles.some((title) => title.includes('scheduled background work'))
+    ).toBe(false);
+    expect(titles).toContain(
+      "Evidence quiet for 2h: The outside probes' quarter-hourly check of the live-updates broker"
+    );
+    expect(
+      (await store.listKeys('telemetry/prd/metrics-hourly/')).length
+    ).toBeGreaterThan(0);
+  });
+
+  test('pages when the scheduled drain keeps failing, and breaks its objective', async () => {
+    const { failures, gate } = await evaluate(drains(1));
+    expect(gate.items.map((item) => item.slo)).toContain(
+      'alert:outbox-drain-failing'
+    );
+    expect(gate.blocking.length).toBeGreaterThan(0);
+    expect(failures.map((f) => f.slo)).toContain(DRAIN_SLO);
+  });
 });

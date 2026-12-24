@@ -317,6 +317,9 @@
       "@pkgs/object-store-root-shared-ts/*": [
         "./pkgs/object-store-root-shared-ts/src/*"
       ],
+      "@pkgs/observability-archive-shared-ts/*": [
+        "./pkgs/observability-archive-shared-ts/src/*"
+      ],
       "@pkgs/observability-cli-server-ts/*": [
         "./pkgs/observability-cli-server-ts/src/*"
       ],

@@ -166,7 +166,13 @@ function runsSpecs(script: string, specDomains: readonly string[]): boolean {
   return script.includes(SPEC_RUNNER) && specDomains.length > 0;
 }
 
-const UNIT_SHARDS = ['test', 'test:unit:1', 'test:unit:2'] as const;
+const UNIT_SHARDS = [
+  'test',
+  'test:unit:1',
+  'test:unit:2',
+  'test:unit:3',
+  'test:unit:4',
+] as const;
 const SHARD_FLAG = /(?:^|\s)--shard(?:=|\s)/;
 
 function shardProblems(scripts: Readonly<Record<string, string>>): string[] {
@@ -174,18 +180,24 @@ function shardProblems(scripts: Readonly<Record<string, string>>): string[] {
   const extra = Object.keys(scripts).filter((name) =>
     /^test:unit:\d+$/.test(name)
   );
-  if (!SHARD_FLAG.test(primary) && !extra.length) return [];
-  const template = primary.replace('--shard=1/3', '--shard=INDEX/3');
+  if (!SHARD_FLAG.test(primary) && extra.length === 0) return [];
+  const total = extra.length + 1;
+  const expected = UNIT_SHARDS.slice(0, total);
+  const template = primary.replace(
+    `--shard=1/${total}`,
+    `--shard=INDEX/${total}`
+  );
   if (
-    extra.length === 2 &&
+    total >= 2 &&
+    total <= UNIT_SHARDS.length &&
     template !== primary &&
-    UNIT_SHARDS.every(
+    expected.every(
       (name, i) => scripts[name] === template.replace('INDEX', String(i + 1))
     )
   )
     return [];
   return [
-    'Unit shards must match the three scheduled tasks with identical file filters and distinct --shard indexes',
+    'Unit shards must match the scheduled tasks with identical file filters and distinct --shard indexes',
   ];
 }
 

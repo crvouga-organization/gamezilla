@@ -19,6 +19,7 @@ import {
   RECORDED_CHECKS,
   SYNTHETIC_CHECK_DIMENSION,
 } from '@libs/observability-server-ts/synthetic-checks';
+import { is, not } from '@pkgs/observability-archive-shared-ts/metric-selector';
 import { objectiveFiles } from './specs';
 
 function counterRatio(sli: string): CounterRatioIndicator {
@@ -163,7 +164,7 @@ describe('an indicator whose scope or goodness is wrong', () => {
   test('a dimension the metric does not have', () => {
     const bad: Indicator = {
       ...served,
-      scope: [{ dimension: 'user.id', op: 'is', values: ['x'] }],
+      scope: [is('user.id', 'x')],
     };
     const [issue] = indicatorIssues(bad);
     expect(issue).toContain('http.server.requests has no dimension user.id');
@@ -172,9 +173,7 @@ describe('an indicator whose scope or goodness is wrong', () => {
   test('a value the dimension never takes', () => {
     const bad: MetricIndicator = {
       ...served,
-      good: [
-        { dimension: 'app.http.status_class', op: 'is-not', values: ['6xx'] },
-      ],
+      good: [not('app.http.status_class', '6xx')],
     };
     expect(indicatorIssues(bad)).toEqual([
       'people-requests-served: app.http.status_class is never "6xx" (it is one of 1xx, 2xx, 3xx, 4xx, 5xx)',
@@ -184,13 +183,7 @@ describe('an indicator whose scope or goodness is wrong', () => {
   test('a route group that does not exist', () => {
     const bad: MetricIndicator = {
       ...served,
-      scope: [
-        {
-          dimension: 'app.http.route_group',
-          op: 'is',
-          values: ['sync', 'syncing'],
-        },
-      ],
+      scope: [is('app.http.route_group', 'sync', 'syncing')],
     };
     expect(indicatorIssues(bad)[0]).toContain('is never "syncing"');
   });
@@ -221,7 +214,7 @@ describe('an indicator whose latency bound is wrong', () => {
 describe('the team checks from outside', () => {
   const checksOf = (indicator: MetricIndicator) =>
     indicator.scope.flatMap((m) =>
-      m.dimension === SYNTHETIC_CHECK_DIMENSION ? m.values : []
+      m.key === SYNTHETIC_CHECK_DIMENSION ? m.values : []
     );
 
   test('are each counted by exactly one indicator, so none goes unjudged', () => {

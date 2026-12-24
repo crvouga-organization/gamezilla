@@ -20,6 +20,7 @@ on:
           - ci-reconcile
           - security-alerts
           - slo-watch
+          - outside-probes
           - exploratory-health
           - planetscale-insights
           - typecheck-cache
@@ -47,6 +48,7 @@ jobs:
       ci_reconcile: ${{ steps.cadence.outputs.ci_reconcile }}
       security_alerts: ${{ steps.cadence.outputs.security_alerts }}
       slo_watch: ${{ steps.cadence.outputs.slo_watch }}
+      outside_probes: ${{ steps.cadence.outputs.outside_probes }}
       exploratory_health: ${{ steps.cadence.outputs.exploratory_health }}
       planetscale_insights: ${{ steps.cadence.outputs.planetscale_insights }}
       typecheck_cache: ${{ steps.cadence.outputs.typecheck_cache }}
@@ -66,6 +68,7 @@ jobs:
           ci_reconcile=false
           security_alerts=false
           slo_watch=false
+          outside_probes=false
           exploratory_health=false
           planetscale_insights=false
           typecheck_cache=false
@@ -73,6 +76,7 @@ jobs:
           if [[ "$RECOVER" == "true" || "$JOB" == "due" || "$JOB" == "all" || "$JOB" == "ci-reconcile" ]]; then ci_reconcile=true; fi
           if [[ "$JOB" == "all" || "$JOB" == "security-alerts" ]] || { [[ "$JOB" == "due" ]] && (( (m / 15) % 2 == 0 )); }; then security_alerts=true; fi
           if [[ "$JOB" == "all" || "$JOB" == "slo-watch" ]] || { [[ "$JOB" == "due" ]] && (( (m / 15) % 2 == 0 )); }; then slo_watch=true; fi
+          if [[ "$JOB" == "due" || "$JOB" == "all" || "$JOB" == "outside-probes" ]]; then outside_probes=true; fi
           if [[ "$JOB" == "all" || "$JOB" == "exploratory-health" ]] || { [[ "$JOB" == "due" ]] && (( h % 2 == 0 && m < 15 )); }; then exploratory_health=true; fi
           if [[ "$JOB" == "all" || "$JOB" == "planetscale-insights" ]] || { [[ "$JOB" == "due" ]] && (( h % 6 == 0 && m < 15 )); }; then planetscale_insights=true; fi
           if [[ "$JOB" == "all" || "$JOB" == "typecheck-cache" ]] || { [[ "$JOB" == "due" ]] && (( h % 6 == 2 && m < 15 )); }; then typecheck_cache=true; fi
@@ -81,6 +85,7 @@ jobs:
             echo "ci_reconcile=$ci_reconcile"
             echo "security_alerts=$security_alerts"
             echo "slo_watch=$slo_watch"
+            echo "outside_probes=$outside_probes"
             echo "exploratory_health=$exploratory_health"
             echo "planetscale_insights=$planetscale_insights"
             echo "typecheck_cache=$typecheck_cache"
@@ -184,13 +189,6 @@ jobs:
       issues: write # queue failing production SLOs and alerts as factory issues
     env:
       SECRETS_ENV: prd
-      OBS_PROMETHEUS_URL: ${{ vars.OBS_PROMETHEUS_URL }}
-      OBS_PROMETHEUS_USER: ${{ vars.OBS_PROMETHEUS_USER }}
-      OBS_TEMPO_TOKEN: ${{ secrets.OBS_TEMPO_TOKEN }}
-      OBS_TEMPO_URL: ${{ vars.OBS_TEMPO_URL }}
-      OBS_TEMPO_USER: ${{ vars.OBS_TEMPO_USER }}
-      OBS_LOKI_URL: ${{ vars.OBS_LOKI_URL }}
-      OBS_LOKI_USER: ${{ vars.OBS_LOKI_USER }}
     steps:
       - name: Checkout
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -203,6 +201,12 @@ jobs:
           product-identity-json: ${{ vars.PRODUCT_IDENTITY_JSON }}
           product-identity-mode: configured
       - name: Evaluate production SLOs and alerts
+        env:
+          S3_BUCKET: ${{ vars.S3_BUCKET }}
+          S3_ENDPOINT: ${{ vars.S3_ENDPOINT }}
+          S3_REGION: ${{ vars.S3_REGION }}
+          S3_ACCESS_KEY_ID: ${{ secrets.S3_ACCESS_KEY_ID }}
+          S3_SECRET_ACCESS_KEY: ${{ secrets.S3_SECRET_ACCESS_KEY }}
         run: bun run libs/observability-server-ts/scripts/eval-prod-alerts.ts --env prd --out .cache/health-alerts/work-items.json
       - name: Queue failing SLOs and alerts as factory issues
         if: ${{ !cancelled() }}
@@ -220,6 +224,36 @@ jobs:
           overwrite: true
           include-hidden-files: true
           if-no-files-found: ignore
+
+  monitors-outside-probes:
+    name: monitors:outside-probes
+    needs: [monitors-gate]
+    if: github.ref == 'refs/heads/main' && needs.monitors-gate.outputs.outside_probes == 'true'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    environment: production
+    permissions:
+      contents: read
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: ./.github/actions/setup
+        with:
+          tools: bun
+          generate: runtime
+          product-identity-json: ${{ vars.PRODUCT_IDENTITY_JSON }}
+          product-identity-mode: configured
+      - name: Probe production from outside and archive the samples
+        env:
+          API_URL: ${{ vars.API_URL }}
+          S3_BUCKET: ${{ vars.S3_BUCKET }}
+          S3_ENDPOINT: ${{ vars.S3_ENDPOINT }}
+          S3_REGION: ${{ vars.S3_REGION }}
+          S3_ACCESS_KEY_ID: ${{ secrets.S3_ACCESS_KEY_ID }}
+          S3_SECRET_ACCESS_KEY: ${{ secrets.S3_SECRET_ACCESS_KEY }}
+        run: bun run libs/observability-server-ts/scripts/outside-probes.ts --env prd
 
   monitors-exploratory-health:
     name: monitors:exploratory-health
@@ -259,7 +293,7 @@ jobs:
       - name: Start exploration again
         env:
           GH_TOKEN: ${{ github.token }}
-        run: gh workflow run exploratory-testing.yml --repo "$GITHUB_REPOSITORY" --ref main -f continuation=true
+        run: gh workflow run exploratory-testing.yml --repo "$GITHUB_REPOSITORY" --ref main
 
   monitors-planetscale-insights:
     name: monitors:planetscale-insights

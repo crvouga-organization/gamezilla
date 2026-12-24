@@ -5,7 +5,6 @@ import {
   checkOfFeature,
   checkResults,
   checkResultsRequest,
-  metricsEndpoint,
   SYNTHETIC_CHECKS,
 } from '@libs/observability-server-ts/synthetic-checks';
 import { isSyntheticFeatureSource } from '@pkgs/gherkin-shared-ts/tags';
@@ -217,14 +216,5 @@ describe("a run's metrics", () => {
         0,
       ],
     ]);
-  });
-
-  test('go to the collector metrics endpoint beside its traces one', () => {
-    expect(metricsEndpoint('https://otlp-gateway.example/otlp/v1/traces')).toBe(
-      'https://otlp-gateway.example/otlp/v1/metrics'
-    );
-    expect(metricsEndpoint('https://otlp-gateway.example/otlp/')).toBe(
-      'https://otlp-gateway.example/otlp/v1/metrics'
-    );
   });
 });

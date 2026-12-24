@@ -191,7 +191,7 @@ test('cold readiness reports a 503 health body when Postgres cannot open', async
   });
 }, 60_000);
 
-test('traced health and readiness probes still emit worker.fetch and db.open spans without booting product-server', async () => {
+test('traced health and readiness probes archive worker.fetch and db.open spans under telemetry/prd/traces without booting product-server', async () => {
   const result = await runFixture('traced');
   expect(result).toMatchObject({
     counts: {
@@ -205,6 +205,16 @@ test('traced health and readiness probes still emit worker.fetch and db.open spa
     readyStatus: 200,
   });
 
+  const archiveKeys = arrayField(result, 'archiveKeys');
+  expect(archiveKeys.length).toBeGreaterThan(0);
+  for (const key of archiveKeys) {
+    expect(String(key)).toMatch(
+      /^telemetry\/prd\/(traces|logs|metrics)\/\d{4}\/\d{2}\/\d{2}\/\d{2}\/\d+-[A-Za-z0-9_-]{1,64}\.json$/
+    );
+  }
+  expect(
+    archiveKeys.some((key) => String(key).startsWith('telemetry/prd/traces/'))
+  ).toBe(true);
   const spans = extractExportedSpans(result);
   expect(spans).toContainEqual({
     service: SERVER_SERVICE_NAME,

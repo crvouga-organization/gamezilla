@@ -128,10 +128,11 @@ jobs:
             const reviewedFiles = new Map([
               ['tsconfig.base.json', '86ccdd47f204350f34920f2b5afd0b11407b1127c4741144530c0f79213fa8d0'],
               ['oxlint.config.mts', '216b9376384adfbbb7b4338fd078330296ab8f173e78133410ec8a377d7d1232'],
-              ['biome.json', '408873ad7181abb3cd00fd64f3961a7bc01539d027f119211d1f328484a26e96'],
+              ['biome.json', '9d8ea935b999243c6b9dbe0495bfd7c001aa3cdd2b743aa83828bf93b1b0a0f1'],
               ['libs/tools-harness-ts/port/solid-scope.json', 'ede103a43ce6b6a0a06f55b55ba9b5df5b627cc0e96a0f2734f1f82dda6aab0b'],
               ['libs/tools-harness-ts/scripts/lint-package.ts', 'e15d1456ea759c1e32db44386989c4f120e2656b56e1cf99baf4ecce7429d27e'],
               ['libs/tools-harness-ts/scripts/p10-policy.ts', '3533e0cdfc24032468571efcf0be514bb0561455d47ea8d8163c2a41023f705d'],
+              ['libs/tools-harness-ts/scripts/p10-config-policy.ts', 'ff138c372876614247ef8b7d04c6a24218cb4f56c48ac053c141702efff14127'],
               ['libs/tools-harness-ts/scripts/source-comments.ts', '57bfe03d962d7d22821afa821ebf99f094f99fe10e84894fa6a638953c0aa796'],
               ['libs/tools-harness-ts/scripts/coverage-thresholds.ts', '074db8878eb0b0107339a67afa258cae8cd86793ba62ca2a82b841a760913b90'],
               ['libs/tools-harness-ts/scripts/verify-coverage.ts', 'ea2ad7b1c803d0af05207901a823467be0696820615000586d25451774ba0062'],
