@@ -5,23 +5,28 @@ import { type CheckResult, result, resultOf } from './check-result';
 import { OLD_ROOTS } from './leftovers';
 import {
   isDeletedPath,
-  isWithin,
   normalizePath,
   type Registry,
   registryMoves,
   translatePath,
-  workspaceMoves,
 } from './registry';
-import { childDirectories, git, ignoredPaths, pathExists } from './repository';
+import {
+  childDirectories,
+  git,
+  ignoredPaths,
+  listFiles,
+  pathExists,
+} from './repository';
 
 const REQUIRED_RENAME_PERCENT = 99;
-const RENAME_DIFF = [
+const FULL_RENAME_SEARCH = [
   '-c',
   'diff.renameLimit=0',
-  'diff',
-  '-M50%',
-  '--name-status',
+  '-c',
+  'core.quotePath=false',
 ];
+const RENAMES_ONLY = ['-M50%', '--diff-filter=R', '--name-status'];
+const LISTED_FILES = 20;
 const OLD_PACKAGE = new RegExp(
   `^(apps|${OLD_ROOTS.filter((root) => root !== 'specs').join('|')})/([^/]+)(/.*)?$`
 );
@@ -50,14 +55,34 @@ export function computeRenamePercent(
   return { pct, renamedCount, missing };
 }
 
-function readRenameDiff(root: string, base: string): string {
-  if (git(root, 'status', '--porcelain').trim() !== '')
-    return `${git(root, ...RENAME_DIFF, base)}\n${git(root, ...RENAME_DIFF, '--cached', base)}`;
-  try {
-    return git(root, ...RENAME_DIFF, `${base}...HEAD`);
-  } catch {
-    return git(root, ...RENAME_DIFF, base, 'HEAD');
-  }
+function readRecordedRenames(root: string, base: string): string {
+  const committed = git(
+    root,
+    ...FULL_RENAME_SEARCH,
+    'log',
+    '--format=',
+    ...RENAMES_ONLY,
+    `${base}..HEAD`
+  );
+  const staged = git(
+    root,
+    ...FULL_RENAME_SEARCH,
+    'diff',
+    '--cached',
+    ...RENAMES_ONLY,
+    'HEAD'
+  );
+  return `${committed}\n${staged}`;
+}
+
+function movedFiles(root: string, base: string, registry: Registry) {
+  const moves = registryMoves(registry);
+  const removed = new Set(registry.removeAfterMove ?? []);
+  return git(root, 'ls-tree', '-r', '-z', '--name-only', base)
+    .split('\0')
+    .filter((file) => !(removed.has(file) || isDeletedPath(file, registry)))
+    .map((from) => ({ from, to: translatePath(from, moves) }))
+    .filter(({ from, to }) => from !== to);
 }
 
 export function checkGitRenames(
@@ -67,27 +92,31 @@ export function checkGitRenames(
 ): CheckResult {
   if (!registry)
     return result('git-renames', 'FAIL', 'registry.json not found');
-  const moving = workspaceMoves(registry).filter(({ from, to }) => from !== to);
-  const removed = new Set(registry.removeAfterMove ?? []);
-  const oldFiles = lines(
-    git(root, 'ls-tree', '-r', '--name-only', base)
-  ).filter(
-    (file) =>
-      !removed.has(file) &&
-      !isDeletedPath(file, registry) &&
-      moving.some(({ from }) => isWithin(file, from))
+  const moved = movedFiles(root, base, registry);
+  const tracked = new Set(listFiles(root));
+  const lost = moved.filter(
+    ({ to }) => !(tracked.has(to) && pathExists(join(root, to)))
   );
+  if (lost.length > 0)
+    return result(
+      'git-renames',
+      'FAIL',
+      `${String(lost.length)}/${String(moved.length)} moved files are missing at their registry destination`,
+      lost.slice(0, LISTED_FILES).map(({ from, to }) => `${from} -> ${to}`)
+    );
   const { pct, renamedCount, missing } = computeRenamePercent(
-    oldFiles,
-    parseRenameStatus(readRenameDiff(root, base))
+    moved.map(({ from }) => from),
+    parseRenameStatus(readRecordedRenames(root, base))
   );
-  const passed = pct >= REQUIRED_RENAME_PERCENT;
-  return result(
-    'git-renames',
-    passed ? 'PASS' : 'FAIL',
-    `${pct.toFixed(2)}% (${String(renamedCount)}/${String(oldFiles.length)}) recorded as renames`,
-    passed ? [] : missing.slice(0, 20)
-  );
+  const share = `${pct.toFixed(2)}% (${String(renamedCount)}/${String(moved.length)}) recorded as renames in one commit or in the index`;
+  return pct >= REQUIRED_RENAME_PERCENT
+    ? result('git-renames', 'PASS', `all files arrived, ${share}`)
+    : result(
+        'git-renames',
+        'FAIL',
+        `all files arrived, but only ${share}; commit the staged moves before the rewrites`,
+        missing.slice(0, LISTED_FILES)
+      );
 }
 
 function fillGlobs(pattern: string): string {

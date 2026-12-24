@@ -395,6 +395,57 @@ test('every check passes on a migrated repository', () => {
   expect(exitCode).toBe(0);
 });
 
+function movedSmallConfig(separateMoves: boolean) {
+  const dir = temporary('reorg-renames-');
+  const run = (...args: readonly string[]) =>
+    execFileSync('git', [...args], { cwd: dir, stdio: 'pipe' });
+  const from = 'libs/ledger-server-ts/tsconfig.json';
+  const to = 'product/ledger/ledger-server/tsconfig.json';
+  run('init', '-b', 'main');
+  run('config', 'user.email', 'test@example.com');
+  run('config', 'user.name', 'Test');
+  writeJson(join(dir, from), { extends: '../../old/base.json' });
+  run('add', '.');
+  run('commit', '-m', 'old');
+  mkdirSync(join(dir, 'product/ledger/ledger-server'), { recursive: true });
+  run('mv', from, to);
+  if (separateMoves) run('commit', '-m', 'move');
+  writeText(join(dir, to), '{ "files": ["entirely", "different"] }\n');
+  run('add', '.');
+  run('commit', '-m', 'rewrite');
+  return { dir, to, base: separateMoves ? 'HEAD~2' : 'HEAD~1', run };
+}
+
+test('a move committed before its rewrite keeps history', () => {
+  const { dir, base } = movedSmallConfig(true);
+  expect(checkGitRenames(dir, base, SAMPLE_REGISTRY).status).toBe('PASS');
+});
+
+test('a move squashed into its rewrite is reported as lost history', () => {
+  const { dir, base } = movedSmallConfig(false);
+  const { status, summary, details } = checkGitRenames(
+    dir,
+    base,
+    SAMPLE_REGISTRY
+  );
+  expect(status).toBe('FAIL');
+  expect(summary).toContain('all files arrived, but only 0.00% (0/1)');
+  expect(details).toEqual(['libs/ledger-server-ts/tsconfig.json']);
+});
+
+test('a file missing at its registry destination fails despite its rename', () => {
+  const { dir, base, to, run } = movedSmallConfig(true);
+  run('mv', to, 'tsconfig.json');
+  const { status, summary, details } = checkGitRenames(
+    dir,
+    base,
+    SAMPLE_REGISTRY
+  );
+  expect(status).toBe('FAIL');
+  expect(summary).toContain('1/1 moved files are missing');
+  expect(details).toEqual([`libs/ledger-server-ts/tsconfig.json -> ${to}`]);
+});
+
 test('--only runs the named checks and fails when their input is missing', () => {
   const { dir } = migratedRepo();
   const layout = runCli(dir, '--only', 'manifest-layout');
