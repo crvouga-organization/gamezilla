@@ -259,6 +259,8 @@ for r in rows:
 
 os.makedirs(os.path.dirname(OUT), exist_ok=True)
 json.dump(registry, open(OUT, "w"), indent=2); open(OUT, "a").write("\n")
+import subprocess
+subprocess.run(["mise", "exec", "--", "bun", "run", "biome", "format", "--write", OUT], env={**os.environ, "CI": "true"}, stdout=subprocess.DEVNULL, check=True)
 print(f"rows {len(rows)} apps {len(apps)} deleted {len(deleted)} contexts {len(contexts)}")
 for title, items in (("PROBLEMS", problems), ("TIER VIOLATIONS", tierviol), ("GAME VIOLATIONS", gameviol), ("PLAY IMPORTS GAME/CATALOG", playgame)):
     print(f"\n{title} {len(items)}")
