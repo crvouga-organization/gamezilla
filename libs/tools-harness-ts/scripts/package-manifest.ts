@@ -1,5 +1,3 @@
-// @io-wall-ok filesystem
-import { readFileSync } from 'node:fs';
 import { CATEGORIES, type Category } from './package-names';
 import type { WorkspaceExports } from './private-package-imports';
 
@@ -72,11 +70,6 @@ export function manifestOf(value: Record<string, unknown>): Manifest {
     devDependencies: stringMapOf(value['devDependencies']),
     ...(pathConditions === undefined ? {} : { exports: pathConditions }),
   };
-}
-
-export function readManifest(file: string): Manifest | undefined {
-  const parsed: unknown = JSON.parse(readFileSync(file, 'utf8'));
-  return isRecord(parsed) ? manifestOf(parsed) : undefined;
 }
 
 function isCategory(value: string | undefined): value is Category {
