@@ -69,3 +69,81 @@ test('replaying a pending position restores its head after an earlier snapshot p
     ).toBe('two');
   });
 });
+
+async function recordAttemptChangeWrites(
+  f: Parameters<Parameters<typeof withContentFixture>[0]>[0],
+  args: Parameters<ReturnType<typeof changePuzzleAttemptMutation>['run']>[1]
+): Promise<readonly string[]> {
+  const change = changePuzzleAttemptMutation(f.puzzleContents);
+  const writeSql: string[] = [];
+  await f.db.transaction((tx) => {
+    const recording = {
+      ...tx,
+      run: (query: Parameters<typeof tx.run>[0]) => {
+        writeSql.push(query.sql.replace(/\s+/g, ' ').trim());
+        return tx.run(query);
+      },
+    };
+    return change.run({ tx: recording, env: f.env }, args);
+  });
+  return writeSql;
+}
+
+test('changePuzzleAttempt writes position and attempt without a conflicting follow-up position update and marks stale parents conflicted', async () => {
+  await withContentFixture(async (f) => {
+    await createContentFixture(f, { id: 'harbor', title: 'Harbor' });
+    await f.db.transaction((tx) =>
+      startPuzzlePlaytestMutation(f.puzzleContents).run(
+        { tx, env: f.env },
+        {
+          documentId: 'harbor',
+          draftId: 'harbor-first',
+          attemptId: 'attempt-harbor',
+          positionId: 'start',
+        }
+      )
+    );
+
+    const freshWrites = await recordAttemptChangeWrites(f, {
+      attemptId: 'attempt-harbor',
+      parentId: 'start',
+      positionId: 'move-1',
+      command: { kind: 'play', action: 'take1' },
+    });
+    expect(
+      freshWrites.filter((statement) =>
+        statement.startsWith('UPDATE puzzle_content_positions')
+      )
+    ).toEqual([]);
+    const movedAttempt = present(
+      await readContentAttempt(f.db, 'attempt-harbor'),
+      'moved attempt'
+    );
+    expect(movedAttempt.current_position_id).toBe('move-1');
+    expect(
+      Boolean(
+        (await readAttemptPosition(f.db, movedAttempt, 'move-1'))?.conflicted
+      )
+    ).toBe(false);
+
+    const staleWrites = await recordAttemptChangeWrites(f, {
+      attemptId: 'attempt-harbor',
+      parentId: 'start',
+      positionId: 'stale-branch',
+      command: { kind: 'play', action: 'take2' },
+    });
+    expect(staleWrites).toHaveLength(1);
+    expect(staleWrites[0]).toMatch(/^INSERT INTO puzzle_content_positions\b/);
+    const afterStale = present(
+      await readContentAttempt(f.db, 'attempt-harbor'),
+      'attempt after stale move'
+    );
+    expect(afterStale.current_position_id).toBe('move-1');
+    expect(
+      Boolean(
+        (await readAttemptPosition(f.db, afterStale, 'stale-branch'))
+          ?.conflicted
+      )
+    ).toBe(true);
+  });
+});
