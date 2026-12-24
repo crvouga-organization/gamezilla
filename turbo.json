@@ -253,6 +253,7 @@
         "$TURBO_ROOT$/libs/tools-harness-ts/scripts/spawned-clis.ts",
         "$TURBO_ROOT$/libs/tools-harness-ts/scripts/design-literals.ts",
         "$TURBO_ROOT$/libs/tools-harness-ts/scripts/design-materials.ts",
+        "$TURBO_ROOT$/libs/tools-harness-ts/scripts/design-system-packages.ts",
         "$TURBO_ROOT$/libs/tools-harness-ts/scripts/design-vocabulary.ts",
         "$TURBO_ROOT$/libs/tools-harness-ts/scripts/design-composition.ts",
         "$TURBO_ROOT$/libs/tools-harness-ts/scripts/semantic-boundary.ts",

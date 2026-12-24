@@ -1,0 +1,35 @@
+{
+  "plugin:./libs/tools-harness-ts/biome-plugins/text-use-label.grit": [
+    "!**/apps/review-harness-ts/**"
+  ],
+  "plugin:./libs/tools-harness-ts/biome-plugins/no-sync-engine-framework-leak.grit": [
+    "!**/apps/review-harness-ts/**"
+  ],
+  "plugin:./libs/tools-harness-ts/biome-plugins/no-di-container.grit": [
+    "!**/apps/review-harness-ts/**"
+  ],
+  "plugin:./libs/tools-harness-ts/biome-plugins/no-bare-fs.grit": [
+    "!**/apps/review-harness-ts/**"
+  ],
+  "plugin:./libs/tools-harness-ts/biome-plugins/no-wall-io-defaults.grit": [
+    "!**/apps/review-harness-ts/**"
+  ],
+  "plugin:./libs/tools-harness-ts/biome-plugins/no-inline-style-prop.grit": [
+    "!**/apps/review-harness-ts/**"
+  ],
+  "plugin:./libs/tools-harness-ts/biome-plugins/no-world-objects.grit": [
+    "!**/apps/review-harness-ts/**"
+  ],
+  "plugin:./libs/tools-harness-ts/biome-plugins/no-raw-create-table.grit": [
+    "!**/apps/review-harness-ts/**"
+  ],
+  "plugin:./libs/tools-harness-ts/biome-plugins/import-billing-vendor.grit": [
+    "!**/apps/review-harness-ts/**"
+  ],
+  "plugin:./libs/tools-harness-ts/biome-plugins/import-auth-vendor.grit": [
+    "!**/apps/review-harness-ts/**"
+  ],
+  "plugin:./libs/tools-harness-ts/biome-plugins/import-product-no-harness.grit": [
+    "!**/apps/review-harness-ts/**"
+  ]
+}

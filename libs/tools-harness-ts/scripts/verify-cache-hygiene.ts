@@ -32,6 +32,7 @@ import {
 } from './derived-turbo-inputs';
 import { isJsonRecord, jsonField } from './json-fields';
 import { srcEdgeDrift, syncSrcEdges } from './src-task-edges';
+import { syncTsconfigLists, tsconfigDrift } from './tsconfig-lists';
 import { readRootTurbo, readTurboTasks } from './turbo-config';
 
 const ROOT = findWorkspaceRoot(import.meta.dirname);
@@ -121,6 +122,7 @@ export function cacheHygieneViolations(policy = readPolicy()): Violation[] {
         ),
       ],
       biomeSlices: sliceDrift(),
+      tsconfigLists: tsconfigDrift(ROOT),
     }),
   ];
 }
@@ -191,8 +193,10 @@ function sync(argv: readonly string[]): void {
   const edges = syncSrcEdges();
   const slices = syncBiomeSlices();
   const inputs = syncDerivedTurboInputs(ROOT);
+  const lists = syncTsconfigLists(ROOT);
   process.stdout.write(
-    `cache sync: ${String(edges)} src edge files, ${String(slices)} Biome slice files, ${String(inputs)} Turbo input files rewritten\n`
+    `cache sync: ${String(edges)} src edge files, ${String(slices)} Biome slice files, ${String(inputs)} Turbo input files, ${String(lists)} tsconfig lists rewritten
+`
   );
   if (argv.includes('--accept-hubs'))
     process.stdout.write(

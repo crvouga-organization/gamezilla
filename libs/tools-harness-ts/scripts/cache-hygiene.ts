@@ -207,9 +207,12 @@ export function isBroadInput(input: string): boolean {
         ? 3
         : 2
       : 1;
-  return segments
-    .slice(1, levels + 1)
-    .some((segment) => segment.replace(/\{[^{}*]*\}/g, '').includes('*'));
+  const below = segments.slice(1, levels + 1);
+  // A context's specs folder is not a package.
+  if (levels > 1 && below.at(-1) === 'specs') return false;
+  return below.some((segment) =>
+    segment.replace(/\{[^{}*]*\}/g, '').includes('*')
+  );
 }
 
 export function broadInputViolations(
@@ -326,6 +329,7 @@ export function globalInputViolations(
 export type Drifted = {
   readonly srcEdges: readonly string[];
   readonly biomeSlices: readonly string[];
+  readonly tsconfigLists: readonly string[];
 };
 
 export function derivedViolations(drifted: Drifted): Violation[] {
@@ -341,6 +345,12 @@ export function derivedViolations(drifted: Drifted): Violation[] {
       'biome.shared.json or a biome-scope.json does not match biome.json',
       drifted.biomeSlices,
       'lint caches key on the slices, so a stale one hides a rule change or reruns every package',
+    ],
+    [
+      'tsconfig lists',
+      'tsconfig.paths.json or a tier tsconfig.json does not match the workspace manifests',
+      drifted.tsconfigLists,
+      'a package without its alias cannot import itself in a test, and a story outside its tier project gets no docs',
     ],
   ];
   return entries
