@@ -323,7 +323,7 @@ async function loadPreparedParticipants(
     requireInMutationSnapshot(participant.permissions, permission);
     return { repository, stored: participant.game, receipt, deviceControlP };
   } catch (error) {
-    await deviceControlP?.catch(() => undefined);
+    if (deviceControlP !== undefined) await deviceControlP;
     if (error instanceof MutationError) return null;
     throw error;
   }
@@ -335,13 +335,9 @@ function isPlayableForPrepare(
   actorId: string
 ): boolean {
   if (args.kind === 'settle' && stored.outcome !== 'ongoing') return false;
-  try {
-    requirePlayableSeat(stored, args.kind, actorId);
-    return true;
-  } catch (error) {
-    if (error instanceof MutationError) return false;
-    throw error;
-  }
+  if (stored.outcome === 'ongoing' && stored.paused_at_ms !== null)
+    return false;
+  return !(SEATED_COMMANDS.has(args.kind) && computerPlays(stored, actorId));
 }
 
 export async function prepareGameCommand(
@@ -354,12 +350,11 @@ export async function prepareGameCommand(
   const loaded = await loadPreparedParticipants(ctx, args, permission);
   if (loaded === null) return undefined;
   const { repository, stored, receipt, deviceControlP } = loaded;
-  if (repository.checkReceipt(receipt, args.gameId, args.kind)) {
-    await deviceControlP?.catch(() => undefined);
-    return preparedResult({ ok: true });
-  }
   const deviceControl =
     deviceControlP === undefined ? undefined : await deviceControlP;
+  if (repository.checkReceipt(receipt, args.gameId, args.kind)) {
+    return preparedResult({ ok: true });
+  }
   if (deviceControl !== undefined && !deviceControl.ok) {
     return preparedResult(deviceControl);
   }

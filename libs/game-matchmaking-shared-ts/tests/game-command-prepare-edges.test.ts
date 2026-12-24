@@ -18,6 +18,7 @@ import {
 } from '@libs/game-matchmaking-shared-ts/multiplayer-draw-mutations';
 import { MULTIPLAYER_TABLES } from '@libs/game-matchmaking-shared-ts/multiplayer-tables';
 import { resignMultiplayerMutation } from '@libs/game-matchmaking-shared-ts/resign-multiplayer-mutation';
+import { settleMultiplayerClockMutation } from '@libs/game-matchmaking-shared-ts/settle-multiplayer-clock-mutation';
 import { CASE_NOW_MS } from '@libs/permissions-shared-ts/people';
 import {
   mutationEnvFor,
@@ -245,34 +246,35 @@ test('prepareGameCommand handles device-control refusal, paused games, and dupli
   const { db, env } = await openEdgeFixture();
   try {
     const base = { spaceId: 'space-1', gameId: 'game-1', requestId: 'r-dc' };
-    const deniedRooms = makeRooms({
-      read: async () => ({
-        'space-device/controls': {
-          [env.actorId]: { clientId: 'other-client', token: 'other-tok' },
-        },
-      }),
-    });
+    const rooms = makeRooms();
+    const deniedArgs = {
+      ...base,
+      spaceControl: { clientId: 'c1', token: 'wrong-token' },
+    };
     const denied = await resignMultiplayerMutation.prepare?.(
-      { tx: db, env: { ...env, rooms: deniedRooms } },
-      base
+      { tx: db, env: { ...env, rooms } },
+      deniedArgs
     );
     await expect(
       resignMultiplayerMutation.run(
-        { tx: db, env: { ...env, rooms: deniedRooms }, prepared: denied },
-        base
+        { tx: db, env: { ...env, rooms }, prepared: denied },
+        deniedArgs
       )
     ).rejects.toBeInstanceOf(MutationError);
 
-    const rooms = makeRooms();
     await db.run(
       sql`UPDATE chess_multiplayer_games SET paused_at_ms = ${CASE_NOW_MS} WHERE id = ${'game-1'}`
     );
-    expect(
-      await resignMultiplayerMutation.prepare?.(
-        { tx: db, env: { ...env, rooms } },
+    const paused = await resignMultiplayerMutation.prepare?.(
+      { tx: db, env: { ...env, rooms } },
+      { ...base, requestId: 'r-paused' }
+    );
+    await expect(
+      resignMultiplayerMutation.run(
+        { tx: db, env: { ...env, rooms }, prepared: paused },
         { ...base, requestId: 'r-paused' }
       )
-    ).toBeDefined();
+    ).rejects.toBeInstanceOf(MutationError);
 
     await new MultiplayerGameRepository(db).remember(
       env.actorId,
@@ -350,13 +352,20 @@ test('prepareGameCommand handles simulation decisions and DO errors', async () =
   }
 });
 
-test('prepareGameCommand reuses authoritative room snapshots for seat takeback', async () => {
+test('prepareGameCommand reuses authoritative room snapshots and handles ended or failing paths', async () => {
   const { db, env } = await openEdgeFixture();
   try {
     const base = { spaceId: 'space-1', gameId: 'game-1', requestId: 'r-seat' };
     await db.run(
       sql`UPDATE chess_multiplayer_games SET stand_ins = ${'white'} WHERE id = ${'game-1'}`
     );
+    expect(
+      await takeSeatBackMutation.prepare?.(
+        { tx: db, env: { ...env, rooms: makeRooms() } },
+        { ...base, requestId: 'r-empty-room' }
+      )
+    ).toBeDefined();
+
     const authRooms = makeRooms({
       read: async (topic) =>
         topic.startsWith('chess-match:')
@@ -377,6 +386,62 @@ test('prepareGameCommand reuses authoritative room snapshots for seat takeback',
       { tx: db, env: seatEnv, prepared: seatPrepared },
       base
     );
+
+    const stalePrepared = await takeSeatBackMutation.prepare?.(
+      { tx: db, env: seatEnv },
+      { ...base, requestId: 'r-stale' }
+    );
+    await db.run(
+      sql`UPDATE chess_multiplayer_games SET outcome = ${'white'}, reason = ${'checkmate'} WHERE id = ${'game-1'}`
+    );
+    await expect(
+      takeSeatBackMutation.run(
+        { tx: db, env: seatEnv, prepared: stalePrepared },
+        { ...base, requestId: 'r-stale' }
+      )
+    ).rejects.toBeInstanceOf(MutationError);
+
+    expect(
+      await settleMultiplayerClockMutation.prepare?.(
+        { tx: db, env: { ...env, rooms: makeRooms() } },
+        { ...base, requestId: 'r-ended-settle' }
+      )
+    ).toBeDefined();
+  } finally {
+    await db.disconnect();
+  }
+});
+
+test('prepareGameCommand propagates unexpected room and database failures', async () => {
+  const { db, env } = await openEdgeFixture();
+  try {
+    const base = { spaceId: 'space-1', gameId: 'game-1', requestId: 'r-boom' };
+    const failingRooms = makeRooms({
+      send: async () => {
+        throw new Error('room transport crashed');
+      },
+    });
+    await expect(
+      resignMultiplayerMutation.prepare?.(
+        { tx: db, env: { ...env, turnGames: SIM_GAMES, rooms: failingRooms } },
+        base
+      )
+    ).rejects.toThrow('room transport crashed');
+
+    const brokenTx = {
+      query: async () => {
+        throw new Error('db connection lost');
+      },
+      run: async () => {
+        throw new Error('db connection lost');
+      },
+    };
+    await expect(
+      resignMultiplayerMutation.prepare?.(
+        { tx: brokenTx, env: { ...env, rooms: makeRooms() } },
+        base
+      )
+    ).rejects.toThrow('db connection lost');
   } finally {
     await db.disconnect();
   }
