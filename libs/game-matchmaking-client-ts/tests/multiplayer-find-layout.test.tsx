@@ -70,9 +70,7 @@ test('what is played opens the screen as one compact card, and the one command i
     );
     const find = screen.getByTestId('multiplayer-find');
     expect(dock?.contains(find)).toBe(true);
-    expect(dock?.textContent).toBe(
-      'Your rating changes if your opponent also chose Rated.CasualRatedFind an opponent'
-    );
+    expect(dock?.textContent).toBe('Find an opponent');
     expect(find.getAttribute('data-size')).toBe('lg');
     expect(screen.queryByText('Find someone to play with.')).toBeNull();
     expect(screen.queryByText('This search finds')).toBeNull();
@@ -390,7 +388,8 @@ test('holding search while the space room syncs disables Find without flashing t
   expect(dock?.textContent).toBe(said ?? '');
 });
 
-test('casual or rated is chosen beside the search, and the line over it says what that means', () => {
+// regression: matchmaking-dock-too-tall
+test('casual or rated is chosen with the other settings, and the line under it says what that means, leaving the dock the one command', () => {
   for (const players of [2, 4]) {
     const view = mountScreen({
       stage: 'idle',
@@ -403,7 +402,22 @@ test('casual or rated is chosen beside the search, and the line over it says wha
     const dock = view.container.querySelector(
       '[data-component="GameLobbyDock"]'
     );
-    expect(dock?.contains(screen.getByTestId('multiplayer-stakes'))).toBe(true);
+    expect(dock?.contains(screen.getByTestId('multiplayer-stakes'))).toBe(
+      false
+    );
+    expect(dock?.contains(screen.getByTestId('multiplayer-stakes-note'))).toBe(
+      false
+    );
+    expect(dock?.textContent).toBe(
+      screen.getByTestId('multiplayer-find').textContent
+    );
+    expect(
+      screen
+        .getByTestId('multiplayer-stakes')
+        .compareDocumentPosition(
+          screen.getByTestId('multiplayer-stakes-note')
+        ) & Node.DOCUMENT_POSITION_FOLLOWING
+    ).toBeTruthy();
     expect(
       screen.getByRole('radiogroup', { name: 'Casual or rated' })
     ).toBeTruthy();
