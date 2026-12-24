@@ -25,16 +25,8 @@ function sharedRequestSqlClient(shared: SqlClient): SqlClient {
   };
 }
 
-const harnessClocks = new WeakMap<Clock, Clock>();
-
 function wholeMillisecondClock(harnessClock: Clock): Clock {
-  const serverClock = { now: () => Math.floor(harnessClock.now()) };
-  harnessClocks.set(serverClock, harnessClock);
-  return serverClock;
-}
-
-export function harnessClockBehind(serverClock: Clock): Clock {
-  return harnessClocks.get(serverClock) ?? serverClock;
+  return { now: () => Math.floor(harnessClock.now()) };
 }
 
 type ServerEnvDeps = {
