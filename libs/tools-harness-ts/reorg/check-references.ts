@@ -2,7 +2,6 @@
 import { lstatSync, readFileSync } from 'node:fs';
 import { join, posix } from 'node:path';
 import { type CheckResult, result, resultOf } from './check-result';
-import planDocument from './plan-document.json';
 import {
   appPath,
   normalizePath,
@@ -29,7 +28,7 @@ export function isExemptFromOldRefCheck(
 ): boolean {
   const name = normalizePath(path);
   const engine = registryPath === null ? null : posix.dirname(registryPath);
-  if (name === planDocument.path || name === registryPath) return true;
+  if (name === registryPath) return true;
   if (engine !== null && posix.basename(engine) === 'reorg')
     if (name.startsWith(`${engine}/`)) return true;
   return (

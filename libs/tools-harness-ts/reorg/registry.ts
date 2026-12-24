@@ -11,7 +11,7 @@ import {
 } from '../scripts/checked-shape';
 
 export type Tier = 'product' | 'platform';
-export type SpecsFrom = string | readonly string[] | null;
+type SpecsFrom = string | readonly string[] | null;
 
 export interface RegistryContext {
   readonly id: string;

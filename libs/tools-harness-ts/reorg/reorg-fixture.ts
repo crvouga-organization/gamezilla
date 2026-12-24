@@ -11,7 +11,6 @@ import {
 import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { removeTree } from '@pkgs/fs-server-ts/remove-tree';
-import planDocument from './plan-document.json';
 import type { Registry } from './registry';
 
 export const oldTool = 'libs/fixture-cli';
@@ -126,7 +125,7 @@ function installEngine(root: string, write: WriteFile) {
     ])
   );
   for (const name of readdirSync(import.meta.dirname))
-    if (/(?<!\.test|-fixture)\.ts$|^plan-document\.json$/.test(name))
+    if (/(?<!\.test|-fixture)\.ts$/.test(name))
       write(
         oldTool + '/reorg/' + name,
         readFileSync(join(import.meta.dirname, name), 'utf8')
@@ -192,7 +191,6 @@ function writeProject(write: WriteFile) {
     'guide.md',
     '@pkgs/x#test @apps/old-demo pkgs/x/src pkgs/x_extra spkgs/x (specs/root.yaml)\nspecial special\n@libs/${x} libs/*'
   );
-  write(planDocument.path, '@pkgs/x');
   write('bun.lock', '@pkgs/x');
   write('binary', '@pkgs/x\0');
   write(

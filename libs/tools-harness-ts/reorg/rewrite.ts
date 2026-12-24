@@ -15,7 +15,7 @@ export interface Edit extends Finding {
   readonly kind: Change['kind'];
 }
 
-export interface Rewritten {
+interface Rewritten {
   readonly text: string;
   readonly edits: readonly Edit[];
   readonly problems: readonly Problem[];

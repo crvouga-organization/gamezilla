@@ -79,7 +79,6 @@ function expectProtectedFilesKept(read: Read): void {
   expect(read('pkgs/x/dist/keep')).toBe('ignored');
   expect(read('binary')).toBe('@pkgs/x\0');
   expect(read('bun.lock')).toBe('@pkgs/x');
-  expect(read('docs/PACKAGE_REORGANIZATION.md')).toBe('@pkgs/x');
 }
 
 test('reports each edit with its kind, line and replacement', () => {

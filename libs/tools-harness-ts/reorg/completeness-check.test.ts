@@ -209,10 +209,7 @@ test('matches old scopes, old root paths, and old app paths as whole tokens', ()
   expect(countOldReferencesInText('apps/api/wrangler.toml', pattern)).toBe(0);
 });
 
-test('exempts PACKAGE_REORGANIZATION.md, registry, and release history', () => {
-  expect(isExemptFromOldRefCheck('docs/PACKAGE_REORGANIZATION.md', null)).toBe(
-    true
-  );
+test('exempts the registry and release history', () => {
   expect(
     isExemptFromOldRefCheck(
       'platform/build/workspace-cli/reorg/registry.json',

@@ -2,7 +2,7 @@
 // @io-wall-ok filesystem process
 import { spawnSync } from 'node:child_process';
 import { readFileSync } from 'node:fs';
-import { posix } from 'node:path';
+import { join, posix } from 'node:path';
 import {
   jsonField,
   jsonString,
@@ -18,28 +18,33 @@ function readJson(path: string): unknown {
   return JSON.parse(readFileSync(path, 'utf8'));
 }
 
-function typedWorkspaces(): readonly string[] {
+function typedWorkspaces(root: string): readonly string[] {
   const globs = jsonStringArray(
-    jsonField(readJson('package.json'), 'workspaces')
+    jsonField(readJson(join(root, 'package.json')), 'workspaces')
   );
   if (globs === undefined) throw new Error('The root lists no workspaces');
   return listFiles(
-    '.',
+    root,
     '--',
     ...globs.map((glob) => `:(glob)${glob}/package.json`)
   )
     .filter((path) => {
-      const scripts = jsonField(readJson(path), 'scripts');
+      const scripts = jsonField(readJson(join(root, path)), 'scripts');
       return jsonString(jsonField(scripts, 'tc')) !== undefined;
     })
     .map((path) => posix.dirname(path));
 }
 
+export function typeCoverage(root: string) {
+  const inBatch = sharesTypeOptions(root);
+  const workspaces = typedWorkspaces(root);
+  const rest = workspaces.filter((directory) => !inBatch(directory));
+  return { workspaces, rest };
+}
+
 function main(): void {
   process.chdir(repositoryRoot(process.cwd()));
-  const inBatch = sharesTypeOptions(process.cwd());
-  const workspaces = typedWorkspaces();
-  const rest = workspaces.filter((directory) => !inBatch(directory));
+  const { workspaces, rest } = typeCoverage(process.cwd());
   process.stdout.write(
     `${String(workspaces.length)} typed workspaces: ${String(workspaces.length - rest.length)} in the type batch, ${String(rest.length)} checked here\n`
   );
@@ -65,4 +70,4 @@ function main(): void {
   process.exitCode = status ?? 1;
 }
 
-main();
+if (import.meta.main) main();
