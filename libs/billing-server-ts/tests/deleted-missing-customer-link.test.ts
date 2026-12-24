@@ -70,6 +70,18 @@ async function closeEventPayload(db: SqlClient): Promise<unknown> {
   return typeof raw === 'string' ? JSON.parse(raw) : raw;
 }
 
+function closeConsumer(canceled: string[]) {
+  const registry = new OutboxConsumerRegistry();
+  registerBillingPrivacyConsumers(
+    registry,
+    createSubscriptionProviders({
+      all: [provider(canceled)],
+      checkout: 'stub',
+    })
+  );
+  return registry.get('billing-close-deleted-membership');
+}
+
 test('a membership without its customer link never blocks account deletion', async () => {
   // regression: deletion-blocked-by-missing-customer-link
   const db = SqlClientImplBunSqlite.open(':memory:');
@@ -95,15 +107,7 @@ test('a membership without its customer link never blocks account deletion', asy
     ).toEqual([{ customer_id: null, cancellation_status: 'pending' }]);
 
     const canceled: string[] = [];
-    const registry = new OutboxConsumerRegistry();
-    registerBillingPrivacyConsumers(
-      registry,
-      createSubscriptionProviders({
-        all: [provider(canceled)],
-        checkout: 'stub',
-      })
-    );
-    const close = registry.get('billing-close-deleted-membership');
+    const close = closeConsumer(canceled);
     const payload = await closeEventPayload(db);
     expect(closeAccountMembership.validatePayload(payload)).toBe(true);
     expect(payload).toMatchObject({
