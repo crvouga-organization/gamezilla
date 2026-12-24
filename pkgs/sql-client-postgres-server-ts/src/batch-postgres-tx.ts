@@ -234,12 +234,12 @@ function cteForItem(item: QueuedTxItem, index: number): Sql<unknown> {
 function projectionForItem(item: QueuedTxItem, index: number): Sql<unknown> {
   if (item.kind === 'read') {
     return raw(
-      `(SELECT json_agg(_r) FROM _b${String(index)} AS _r) AS _r${String(index)}`
+      `(SELECT jsonb_agg(_r) FROM _b${String(index)} AS _r) AS _r${String(index)}`
     );
   }
   return item.hasReturning
     ? raw(
-        `(SELECT json_agg(_r) FROM _w${String(index)} AS _r) AS _r${String(index)}`
+        `(SELECT jsonb_agg(_r) FROM _w${String(index)} AS _r) AS _r${String(index)}`
       )
     : raw(`(SELECT count(*) FROM _w${String(index)}) AS _c${String(index)}`);
 }

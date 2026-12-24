@@ -258,6 +258,46 @@ test('schedulePipelinedCommit flushes pending transaction batch before committin
   }
 });
 
+test('coalesced JSONB reads preserve the same key ordering as direct reads', async () => {
+  const { sqlClient } = await openPgClient({
+    connectionString: pg.url,
+    dbScope: createPostgresDbScope('public'),
+  });
+  try {
+    await sqlClient.run(
+      sql`CREATE TABLE txb_jsonb (id TEXT PRIMARY KEY, payload JSONB NOT NULL)`
+    );
+    await sqlClient.run(
+      sql`INSERT INTO txb_jsonb (id, payload) VALUES (${'j1'}, ${JSON.stringify({ style: 'funEmoji', seed: 'abc' })}), (${'j2'}, ${JSON.stringify({ style: 'bottts', seed: 'xyz' })})`
+    );
+    const direct = await sqlClient.query(
+      sql<{
+        payload: unknown;
+      }>`SELECT payload FROM txb_jsonb WHERE id = ${'j1'}`
+    );
+    let coalesced: unknown;
+    await sqlClient.transaction(async (tx) => {
+      const batched = withPostgresTransactionBatching(tx);
+      const [first] = await Promise.all([
+        batched.query(
+          sql<{
+            payload: unknown;
+          }>`SELECT payload FROM txb_jsonb WHERE id = ${'j1'}`
+        ),
+        batched.query(
+          sql<{
+            payload: unknown;
+          }>`SELECT payload FROM txb_jsonb WHERE id = ${'j2'}`
+        ),
+      ]);
+      coalesced = first[0]?.payload;
+    });
+    expect(JSON.stringify(coalesced)).toBe(JSON.stringify(direct[0]?.payload));
+  } finally {
+    await sqlClient.disconnect();
+  }
+});
+
 test('errors in a combined transaction batch reject all waiters without retrying individually', async () => {
   const { sqlClient } = await openPgClient({
     connectionString: pg.url,
