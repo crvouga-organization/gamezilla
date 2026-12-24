@@ -54,6 +54,7 @@ function assertStopSpaceCoalesced(saveTxStatements: readonly string[]): void {
   expect(saveTxStatements.length).toBeLessThanOrEqual(3);
 }
 
+// regression: storage-answers-quickly-wave1-split-and-extra-tx
 // regression: storage-never-lags-mutation-pipeline-and-cron-spans
 test('warm-isolate signed-in saves confirm profile, multiplayer commands, and space start/stop in 2 waves', async () => {
   const meter = createMeter();
