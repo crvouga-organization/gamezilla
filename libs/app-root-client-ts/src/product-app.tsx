@@ -14,6 +14,10 @@ import { OriginAvailabilityProvider } from '@pkgs/http-client-client-ts/solid';
 import type { OriginAvailability } from '@pkgs/http-client-shared-ts/origin-availability';
 import { ScreenQueryOpening } from '@pkgs/sync-engine-client-ts/screen-query-opening';
 import {
+  normalizePath,
+  usePathname,
+} from '@pkgs/ui-semantic-client-ts/semantic-navigation';
+import {
   Application,
   Journey,
 } from '@pkgs/ui-semantic-client-ts/semantic-page';
@@ -123,6 +127,7 @@ function PrefetchAfterOpening(props: {
   const pool = useSyncEnginePool();
   const opening = useOpening();
   const env = useClientEnv();
+  const pathname = usePathname();
   let disposed = false;
   let disposeGuards: (() => void) | undefined;
   onCleanup(() => {
@@ -133,6 +138,12 @@ function PrefetchAfterOpening(props: {
     void DEV_PERF_GUARDS.load().then((guards) => {
       if (!disposed) disposeGuards ??= guards.installDevPerfGuards(env.timers);
     });
+  };
+  const onTabRoute = (): boolean => {
+    const current = pathname();
+    return subs.routes.some(
+      (route) => route.tab === true && normalizePath(route.path) === current
+    );
   };
   const warmTabs = createTabWarmer(
     subs,
@@ -150,7 +161,7 @@ function PrefetchAfterOpening(props: {
   onSettled(() => {
     const start = (): void => {
       props.onOpened();
-      void warmTabs();
+      if (onTabRoute()) void warmTabs();
       if (props.installPerfAssertions) installGuards();
       reportAppUsable();
     };

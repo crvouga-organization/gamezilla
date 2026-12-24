@@ -288,7 +288,9 @@ function sessionResult(props: FixedGameSessionProps, present: () => boolean) {
 function SessionStage(props: StageInformationProps): JSX.Element {
   const activity = untrack(() => props.source.activity);
   const ready = useStageReady(
-    activity === 'play' || activity === 'match' ? 'after-controls' : 'immediate'
+    activity === 'play' || activity === 'match' || activity === 'puzzle'
+      ? 'after-controls'
+      : 'immediate'
   );
   return (
     <div

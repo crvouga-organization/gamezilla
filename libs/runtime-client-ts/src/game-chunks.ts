@@ -25,6 +25,14 @@ export const CLIENT_OPENING_GROUPS = [
       !id.includes('/assets/fluent-emoji/'),
   },
   {
+    name: 'opening-recovery',
+    match: (id: string) =>
+      id.includes('/pkgs/ui-recovery-client-ts/') ||
+      id.includes('/pkgs/kv-web-client-ts/') ||
+      id.includes('/libs/product-identity-shared-ts/') ||
+      id.endsWith('/libs/app-root-client-ts/src/local-db-boot-marker.ts'),
+  },
+  {
     name: 'opening-app',
     match: (id: string) => id.includes('/pkgs/'),
   },
@@ -76,8 +84,12 @@ export const DEFERRED_SCREEN_ENTRIES = [
   '/profile-client-ts/src/ensure-profile.ts',
   '/chess-game-shared-ts/src/chess-game.ts',
   '/game-catalog-shared-ts/src/turn-games.ts',
+  '/profile-shared-ts/src/update-privacy-settings-mutation.ts',
+  '/profile-shared-ts/src/update-profile-details-mutation.ts',
   ...NAVIGATION_ENTRIES,
   '/notifications-client-ts/src/notifications.tsx',
+  '/profile-client-ts/src/use-social-profile.ts',
+  '/ui-semantic-client-ts/src/semantic-selection.tsx',
   '/profile-client-ts/src/profile-screen.tsx',
   '/profile-client-ts/src/profile-edit.tsx',
 ] as const;
