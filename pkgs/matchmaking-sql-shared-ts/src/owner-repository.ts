@@ -41,18 +41,22 @@ export async function lockOwners(
   tx: SqlTx,
   owners: readonly string[],
   iso: string
-): Promise<void> {
+): Promise<boolean> {
   const unique: readonly string[] = [...new Set(owners)].sort();
-  if (unique.length === 0) return;
+  if (unique.length === 0) return false;
   if (unique.length === 1) {
-    await lockOwner(tx, present(unique[0], 'unique[0]'), iso);
-    return;
+    const ownerId = present(unique[0], 'unique[0]');
+    const existing = await tx.query(sql<OwnerRow>`
+      SELECT current_id, available FROM matchmaking_owners WHERE id = ${ownerId}`);
+    if (existing[0] !== undefined) return false;
+    await lockOwner(tx, ownerId, iso);
+    return true;
   }
   const existing = await tx.query(sql<{ readonly id: string }>`
     SELECT id FROM matchmaking_owners WHERE id IN (${join(unique)})`);
   const found = new Set(existing.map((row) => row.id));
   const missing: readonly string[] = unique.filter((id) => !found.has(id));
-  if (missing.length === 0) return;
+  if (missing.length === 0) return false;
   await tx.query(sql<{ readonly id: string }>`
     INSERT INTO matchmaking_owners (id, current_id, available, created_at, updated_at, deleted_at)
     VALUES ${join(
@@ -62,6 +66,7 @@ export async function lockOwners(
     )}
     ON CONFLICT (id) DO NOTHING
     RETURNING id`);
+  return true;
 }
 
 export function isJoinResult(value: unknown): value is JoinResult {

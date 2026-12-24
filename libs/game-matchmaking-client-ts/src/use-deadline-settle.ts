@@ -1,5 +1,7 @@
 import type { MultiplayerGame } from '@libs/game-matchmaking-shared-ts/game-state';
+import { stayedPeople } from '@libs/game-matchmaking-shared-ts/match-turn-limit';
 import { multiplayerDeadlineMs } from '@libs/game-matchmaking-shared-ts/multiplayer-clock';
+import { multiplayerPeople } from '@libs/game-matchmaking-shared-ts/multiplayer-roster';
 import { createServerTimedValue } from '@libs/game-session-client-ts/server-time';
 import {
   useOptionalVisibilityPort,
@@ -14,6 +16,18 @@ import { useClockResume } from './use-offline-since';
 export const SETTLE_RETRY_BASE_MS = 2000;
 export const SETTLE_RETRY_MAX_MS = 30_000;
 export const MAX_SETTLE_ROUNDS = 12;
+export const SECONDARY_SETTLE_DELAY_MS = 1_500;
+
+export function settleLeadDelayMs(
+  game: MultiplayerGame | null,
+  myId: string
+): number {
+  if (game === null || myId.length === 0) return 0;
+  const active = stayedPeople(game);
+  const seats = active.length > 0 ? active : multiplayerPeople(game);
+  const index = seats.indexOf(myId);
+  return index <= 0 ? 0 : SECONDARY_SETTLE_DELAY_MS * index;
+}
 
 export function settleRetryDelayMs(round: number): number {
   if (round <= 0) return 0;
@@ -87,15 +101,18 @@ function waitForSettleRetry(args: {
 async function runSettleRounds(args: {
   readonly timers: Timers;
   readonly visibility: VisibilityPort | undefined;
+  readonly initialDelayMs: number;
   readonly isActive: () => boolean;
   readonly isPending: () => boolean;
   readonly reconcile: () => Promise<void>;
   readonly setWake: (wake: (() => void) | undefined) => void;
 }): Promise<void> {
   for (let round = 0; round < MAX_SETTLE_ROUNDS; round++) {
-    if (round > 0) {
+    const delayMs =
+      round === 0 ? args.initialDelayMs : settleRetryDelayMs(round);
+    if (delayMs > 0) {
       await waitForSettleRetry({
-        delayMs: settleRetryDelayMs(round),
+        delayMs,
         timers: args.timers,
         visibility: args.visibility,
         setWake: args.setWake,
@@ -116,6 +133,7 @@ export function useDeadlineSettle(args: {
   readonly stored: Accessor<MultiplayerGame | null>;
   readonly online: Accessor<boolean>;
   readonly turnLimited?: Accessor<boolean>;
+  readonly initialDelayMs?: Accessor<number>;
   readonly settle: (gameId: string) => Promise<void>;
   readonly refresh: () => Promise<void>;
 }): void {
@@ -155,6 +173,7 @@ export function useDeadlineSettle(args: {
       runSettleRounds({
         timers,
         visibility,
+        initialDelayMs: Math.max(0, args.initialDelayMs?.() ?? 0),
         isActive: () => active,
         isPending,
         reconcile,
