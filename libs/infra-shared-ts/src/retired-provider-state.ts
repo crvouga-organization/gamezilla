@@ -12,6 +12,10 @@ const BUILTIN_PROVIDER = /^terraform\.io\/builtin\//;
 
 const MAX_STATE_RESOURCES = 10_000;
 
+export const RETIRED_MODULES: readonly string[] = [
+  'module.observability_views',
+];
+
 const resourceSchema = z
   .object({
     module: z.string().optional(),
@@ -47,19 +51,42 @@ export function lockedProviders(lockText: string): ReadonlySet<string> {
   return sources;
 }
 
-function isRetired(source: string, locked: ReadonlySet<string>): boolean {
-  return !BUILTIN_PROVIDER.test(source) && !locked.has(source);
+function inRetiredModule(
+  resource: StateResource,
+  retiredModules: readonly string[]
+): boolean {
+  const path = resource.module;
+  if (path === undefined) return false;
+  return retiredModules.some(
+    (retired) =>
+      path === retired ||
+      path.startsWith(`${retired}.`) ||
+      path.startsWith(`${retired}[`)
+  );
+}
+
+function isRetired(
+  resource: StateResource,
+  locked: ReadonlySet<string>,
+  retiredModules: readonly string[]
+): boolean {
+  const source = providerSource(resource.provider);
+  return (
+    inRetiredModule(resource, retiredModules) ||
+    (!BUILTIN_PROVIDER.test(source) && !locked.has(source))
+  );
 }
 
 export function retiredProviderAddresses(
   stateText: string,
-  locked: ReadonlySet<string>
+  locked: ReadonlySet<string>,
+  retiredModules: readonly string[] = RETIRED_MODULES
 ): string[] {
   if (stateText.trim() === '') return [];
   const state = stateSchema.parse(JSON.parse(stateText));
   const addresses = new Set<string>();
   for (const resource of state.resources)
-    if (isRetired(providerSource(resource.provider), locked))
+    if (isRetired(resource, locked, retiredModules))
       addresses.add(addressOf(resource));
   return [...addresses].sort();
 }

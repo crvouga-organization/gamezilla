@@ -298,7 +298,7 @@ test('iOS saves its build cache before simulator tests and recovers a lost simul
   const budget = steps.find(
     (step: unknown) => valueAt(step, 'id') === 'ios_budget'
   );
-  expect(String(valueAt(budget, 'run'))).toMatch(/\(20 \* 60 /);
+  expect(String(valueAt(budget, 'run'))).toMatch(/\$\(\( 20 \* 60 /);
 
   const buildScript = String(valueAt(steps[build], 'run'));
   expect(buildScript).toContain('generic/platform=iOS Simulator');
@@ -310,6 +310,37 @@ test('iOS saves its build cache before simulator tests and recovers a lost simul
   expect(simScript).toContain('com.apple.CoreSimulator.CoreSimulatorService');
   expect(simScript.match(/^ensure_simulator$/gm)).toHaveLength(2);
   expect(simScript).toContain('trap cleanup EXIT');
+});
+
+test('iOS stops a stuck simulator phase itself and keeps its output', () => {
+  const workflow = readYamlFixture(join(ROOT, '.github/workflows/mobile.yml'));
+  const steps = valueAt(workflow, 'jobs', 'mobile-ios', 'steps');
+  if (!Array.isArray(steps)) throw new Error('Missing iOS steps');
+  const budget = steps.find(
+    (step: unknown) => valueAt(step, 'id') === 'ios_budget'
+  );
+  const simulator = steps.find(
+    (step: unknown) => valueAt(step, 'id') === 'simulator'
+  );
+  expect(String(valueAt(budget, 'run'))).toContain('"seconds=');
+  expect(valueAt(simulator, 'env', 'STEP_SECONDS')).toBe(
+    '${{ steps.ios_budget.outputs.seconds }}'
+  );
+  const script = String(valueAt(simulator, 'run'));
+  expect(script).toContain('step_deadline=');
+  expect(script).toContain('bounded()');
+  expect(script).toContain(
+    'bounded 300 "boot simulator" xcrun simctl bootstatus'
+  );
+  expect(script).toContain('bounded "$cap" "xcodebuild test" xcodebuild');
+  expect(script).not.toMatch(/^\s*xcrun simctl bootstatus/m);
+  expect(script).toMatch(/^\s*run_tests \d+ -skip-testing/m);
+  expect(script).toMatch(/^\s*run_tests \d+ -only-testing/m);
+  expect(script).toContain('output tail');
+  const start = steps.find(
+    (step: unknown) => valueAt(step, 'id') === 'ios_start'
+  );
+  expect(String(valueAt(start, 'run'))).toContain('vm.loadavg');
 });
 
 test('mobile:play skips cleanly when unconfigured and fails on partial Play credentials', () => {
