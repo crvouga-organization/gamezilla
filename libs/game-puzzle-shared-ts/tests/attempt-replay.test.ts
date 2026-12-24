@@ -4,6 +4,7 @@ import {
   readContentAttempt,
 } from '@libs/game-puzzle-shared-ts/attempt-store';
 import { changePuzzleAttemptMutation } from '@libs/game-puzzle-shared-ts/change-attempt-mutation';
+import { choosePuzzleContinuationMutation } from '@libs/game-puzzle-shared-ts/choose-attempt-position-mutation';
 import { startPuzzlePlaytestMutation } from '@libs/game-puzzle-shared-ts/start-playtest-mutation';
 import { present } from '@pkgs/assert-root-shared-ts/present';
 import sql from '@pkgs/sql-root-shared-ts/sql';
@@ -145,5 +146,43 @@ test('changePuzzleAttempt writes position and attempt without a conflicting foll
           ?.conflicted
       )
     ).toBe(true);
+  });
+});
+
+test('choosePuzzleContinuation refuses when the server head update matches zero rows', async () => {
+  await withContentFixture(async (f) => {
+    await createContentFixture(f, { id: 'cove', title: 'Cove' });
+    await f.db.transaction((tx) =>
+      startPuzzlePlaytestMutation(f.puzzleContents).run(
+        { tx, env: f.env },
+        {
+          documentId: 'cove',
+          draftId: 'cove-first',
+          attemptId: 'attempt-cove',
+          positionId: 'start',
+        }
+      )
+    );
+    const serverEnv = { ...f.env, serverNow: f.env.now };
+    await expect(
+      f.db.transaction((tx) => {
+        const raced = {
+          ...tx,
+          run: (query: Parameters<typeof tx.run>[0]) =>
+            query.sql.includes('UPDATE puzzle_content_attempts')
+              ? Promise.resolve({ changes: 0, lastInsertRowid: 0 })
+              : tx.run(query),
+        };
+        return choosePuzzleContinuationMutation.run(
+          { tx: raced, env: serverEnv },
+          {
+            attemptId: 'attempt-cove',
+            expectedPositionId: 'start',
+            positionId: 'start',
+            continuationId: 'cont-1',
+          }
+        );
+      })
+    ).rejects.toThrow('Your chosen continuation changed');
   });
 });

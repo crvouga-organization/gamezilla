@@ -1,3 +1,4 @@
+import { present } from '@pkgs/assert-root-shared-ts/present';
 import sql from '@pkgs/sql-root-shared-ts/sql';
 import {
   type MutationCtx,
@@ -105,7 +106,6 @@ export async function saveAttemptPosition(
     ? finishWriteWave(ctx.tx, pending)
     : pending);
   if (!refuseStale || ctx.env.serverNow === undefined) return;
-  if (updateAttempt === undefined || (await updateAttempt).changes === 0) {
-    throw continuationChangedError();
-  }
+  const updated = present(updateAttempt, 'refuseStale requires updateAttempt');
+  if ((await updated).changes === 0) throw continuationChangedError();
 }
