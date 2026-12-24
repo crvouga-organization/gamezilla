@@ -1,58 +1,33 @@
 import { posix } from 'node:path';
 import { mapPath } from '../naming/rename-plan';
 import type { Finding } from '../naming/rewrite-references';
+import { categoryChanges, workspaceChanges } from './manifest-changes';
 import type { Plan } from './plan';
-
-export interface TextEdit {
-  file: string;
-  find: string;
-  replace: string;
-  count?: number;
-}
+import type { Problem } from './problems';
+import {
+  type Change,
+  exactChanges,
+  overlapProblems,
+  type TextEdit,
+} from './text-edits';
 
 export interface Edit extends Finding {
-  kind: 'resolved' | 'heuristic' | 'manual';
+  readonly kind: Change['kind'];
 }
 
-interface Change {
-  start: number;
-  token: string;
-  replacement: string;
-  kind: Edit['kind'];
+export interface Rewritten {
+  readonly text: string;
+  readonly edits: readonly Edit[];
+  readonly problems: readonly Problem[];
 }
 
-function exactChanges(
+export type Rewriter = (
   file: string,
   source: string,
-  edits: TextEdit[]
-): Change[] {
-  const changes: Change[] = [];
-  for (const { find, replace, count = 1 } of edits) {
-    if (!find || typeof replace !== 'string')
-      throw new Error(`Invalid text edit in ${file}`);
-    let found = 0;
-    for (
-      let at = source.indexOf(find);
-      at !== -1;
-      at = source.indexOf(find, at + find.length)
-    ) {
-      changes.push({
-        start: at,
-        token: find,
-        replacement: replace,
-        kind: 'resolved',
-      });
-      found++;
-    }
-    if (count !== found)
-      throw new Error(
-        `${file}: expected ${count} occurrences of ${JSON.stringify(find)}, found ${found}`
-      );
-  }
-  return changes.sort((a, b) => a.start - b.start);
-}
+  edits: readonly TextEdit[]
+) => Rewritten;
 
-const extensions = [
+const EXTENSIONS = [
   '',
   '.ts',
   '.tsx',
@@ -65,7 +40,7 @@ const extensions = [
   '.mts',
   '.cts',
 ];
-const tiers = new Set([
+const TIERS = new Set([
   '.',
   'libs',
   'pkgs',
@@ -75,21 +50,51 @@ const tiers = new Set([
   'platform',
 ]);
 
-const workspaceRoot = /^(?:libs|pkgs|specs|apps)\/[^/]+/;
+const WORKSPACE_ROOT = /^(?:libs|pkgs|specs|apps)\/[^/]+/;
 
 function relativeTarget(plan: Plan, target: string) {
-  const ext = extensions.find((suffix) => plan.targets.has(target + suffix));
+  const ext = EXTENSIONS.find((suffix) => plan.targets.has(target + suffix));
   if (ext !== undefined) {
     const moved = mapPath(plan.moves, target + ext);
     const to = ext && moved.endsWith(ext) ? moved.slice(0, -ext.length) : moved;
-    return { to, heuristic: tiers.has(target) };
+    return { to, heuristic: TIERS.has(target) };
   }
-  // Generated declarations and examples may not be tracked. Rebase them
-  // only when the workspace they belong to is known, and flag for review.
-  const root = target.match(workspaceRoot)?.[0];
-  if (root && plan.targets.has(root))
+  const untrackedWorkspace = target.match(WORKSPACE_ROOT)?.[0];
+  if (untrackedWorkspace && plan.targets.has(untrackedWorkspace))
     return { to: mapPath(plan.moves, target), heuristic: true };
   return undefined;
+}
+
+function repositoryRooted(
+  plan: Plan,
+  token: string,
+  start: number
+): Change | undefined {
+  const path = token.replace(/^(?:\.\.?\/)+/, '');
+  const mapped = mapPath(plan.moves, path);
+  if (mapped !== path)
+    return {
+      start,
+      token,
+      replacement: token.slice(0, token.length - path.length) + mapped,
+      kind: 'heuristic',
+    };
+  return WORKSPACE_ROOT.test(path)
+    ? { start, token, replacement: token, kind: 'manual' }
+    : undefined;
+}
+
+function literalPart(original: string): string {
+  const glob = original.indexOf('*');
+  return glob === -1
+    ? original.replace(/([^./])\.+$/, '$1')
+    : original.slice(0, original.lastIndexOf('/', glob) + 1);
+}
+
+function relativeSpecifier(fromDir: string, target: string, token: string) {
+  const path = posix.relative(fromDir, target) || '.';
+  const prefix = /^\.\.?($|\/)/.test(path) ? '' : './';
+  return prefix + path + (token.endsWith('/') ? '/' : '');
 }
 
 function relative(
@@ -98,67 +103,22 @@ function relative(
   original: string,
   start: number
 ): Change | undefined {
-  const glob = original.indexOf('*');
-  const token =
-    glob === -1
-      ? original.replace(/([^./])\.+$/, '$1')
-      : original.slice(0, original.lastIndexOf('/', glob) + 1);
+  const token = literalPart(original);
   const oldDir = posix.dirname(file);
   const newDir = posix.dirname(mapPath(plan.moves, file));
   const target = posix.join(oldDir, token).replace(/\/$/, '');
   const hit = relativeTarget(plan, target);
-  if (!hit) {
-    // Some config paths start with ./ but are rooted at the repository.
-    const path = token.replace(/^(?:\.\.?\/)+/, '');
-    const mapped = mapPath(plan.moves, path);
-    if (mapped !== path)
-      return {
-        start,
-        token,
-        replacement: token.slice(0, token.length - path.length) + mapped,
-        kind: 'heuristic',
-      };
-    if (workspaceRoot.test(path))
-      return { start, token, replacement: token, kind: 'manual' };
-    return;
-  }
-  if (oldDir === newDir && hit.to === target) return;
-  const path = posix.relative(newDir, hit.to) || '.';
-  const prefix = /^\.\.?($|\/)/.test(path) ? '' : './';
-  const replacement = prefix + path + (token.endsWith('/') ? '/' : '');
+  if (hit === undefined) return repositoryRooted(plan, token, start);
+  if (oldDir === newDir && hit.to === target) return undefined;
   return {
     start,
     token,
-    replacement,
+    replacement: relativeSpecifier(newDir, hit.to, token),
     kind: hit.heuristic ? 'heuristic' : 'resolved',
   };
 }
 
-const workspaces = [
-  'apps/*',
-  'product/*/*',
-  'product/games/*/*',
-  'platform/*/*',
-];
-
-function workspaceChange(source: string, partial: boolean): Change {
-  const match = /"workspaces"\s*:\s*(\[[^\]]*\])/.exec(source);
-  const token = match?.[1];
-  if (!match || !token) throw new Error('Missing root workspaces array');
-  const previous: string[] = JSON.parse(token);
-  const list = partial
-    ? [...new Set([...previous, ...workspaces])]
-    : workspaces;
-  const replacement = JSON.stringify(list, null, 2).replaceAll('\n', '\n  ');
-  return {
-    start: match.index + match[0].length - token.length,
-    token,
-    replacement,
-    kind: 'resolved',
-  };
-}
-
-function alternatives(keys: Iterable<string>) {
+function alternatives(keys: Iterable<string>): string {
   return (
     Array.from(keys)
       .sort((a, b) => b.length - a.length)
@@ -182,77 +142,82 @@ function resolveToken(
   return undefined;
 }
 
-export function createRewriter(plan: Plan) {
+function tokenMatcher(plan: Plan): RegExp {
   const names = alternatives(plan.names.keys());
   const paths = alternatives(plan.paths.keys());
   const boundary = '(?<=^|[\\s\'"/(:=!\\[,`])';
   const unknown = '(?:libs|pkgs|apps|specs)/[a-zA-Z0-9_.*${}-]*';
-  // Consume a relative token before considering embedded repo paths. Anchored
-  // alternatives make this a single scan independent of the registry size.
-  const matcher = new RegExp(
+  return new RegExp(
     [
       `(?:${names})(?![a-zA-Z0-9-])`,
-      '@' + unknown,
+      `@${unknown}`,
       String.raw`(?<![\w.\-/])\.\.?/[\w.*~/-]*`,
-      boundary + `(?:${paths})(?![a-zA-Z0-9_-])`,
+      `${boundary}(?:${paths})(?![a-zA-Z0-9_-])`,
       boundary + unknown,
     ].join('|'),
     'g'
   );
-
-  return (
-    file: string,
-    source: string,
-    edits: TextEdit[],
-    report: Edit[]
-  ): string => {
-    // Keep offsets in the original file. Neither an inserted string nor the
-    // protected portion of a spanning token is passed to the matcher again.
-    const protectedRanges = exactChanges(file, source, edits);
-    if (file === 'package.json') {
-      protectedRanges.push(workspaceChange(source, plan.partial));
-      protectedRanges.sort((a, b) => a.start - b.start);
-    }
-    const changes = [...protectedRanges];
-    let index = 0;
-    for (const match of source.matchAll(matcher)) {
-      const start = match.index;
-      const token = match[0];
-      let range = protectedRanges[index];
-      while (range && range.start + range.token.length <= start)
-        range = protectedRanges[++index];
-      if (range && range.start < start + token.length) continue;
-      const change = resolveToken(plan, file, token, start);
-      if (change) changes.push(change);
-    }
-    return applyChanges(changes, file, source, report);
-  };
 }
 
 function applyChanges(
-  changes: Change[],
+  changes: readonly Change[],
   file: string,
-  source: string,
-  report: Edit[]
-) {
-  let result = '';
+  source: string
+): Omit<Rewritten, 'problems'> {
+  const edits: Edit[] = [];
+  let text = '';
   let offset = 0;
   let line = 1;
-  let scanned = 0;
-  for (const { start, token, replacement, kind } of changes.sort(
-    (a, b) => a.start - b.start
-  )) {
-    if (start < offset)
-      throw new Error(`${file}: overlapping edits at ${start}`);
+  for (const { start, token, replacement, kind } of changes) {
     if (token === replacement && kind !== 'manual') continue;
-    while (scanned < start) if (source.charCodeAt(scanned++) === 10) line++;
-    report.push(
+    const untouched = source.slice(offset, start);
+    line += untouched.split('\n').length - 1;
+    edits.push(
       kind === 'manual'
         ? { file, line, kind, token }
         : { file, line, kind, token, replacement }
     );
-    result += source.slice(offset, start) + replacement;
+    text += untouched + replacement;
+    line += token.split('\n').length - 1;
     offset = start + token.length;
   }
-  return result + source.slice(offset);
+  return { text: text + source.slice(offset), edits };
+}
+
+function byStart(changes: readonly Change[]): readonly Change[] {
+  return [...changes].sort((a, b) => a.start - b.start);
+}
+
+export function createRewriter(plan: Plan): Rewriter {
+  const matcher = tokenMatcher(plan);
+  return (file, source, edits) => {
+    const exact = exactChanges(source, edits);
+    const root =
+      file === 'package.json'
+        ? workspaceChanges(source, plan.states.partial)
+        : { changes: [], problems: [] };
+    const category = plan.manifests.has(file) ? categoryChanges(source) : [];
+    const claimed = byStart([...exact.changes, ...root.changes, ...category]);
+    const problems = [
+      ...exact.problems,
+      ...root.problems,
+      ...overlapProblems(file, claimed),
+    ];
+    if (problems.length > 0) return { text: source, edits: [], problems };
+    const changes = [...claimed];
+    for (const match of source.matchAll(matcher)) {
+      const start = match.index;
+      const end = start + match[0].length;
+      if (
+        claimed.some(
+          (range) =>
+            range.start < end && range.start + range.token.length > start
+        )
+      )
+        continue;
+      const change = resolveToken(plan, file, match[0], start);
+      if (change) changes.push(change);
+    }
+    return { ...applyChanges(byStart(changes), file, source), problems };
+  };
 }

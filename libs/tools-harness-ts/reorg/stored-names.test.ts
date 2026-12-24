@@ -1,12 +1,8 @@
 import { expect, test } from 'bun:test';
-import {
-  countByKind,
-  extractFromOpenSlo,
-  extractFromTypeScript,
-  extractFromWrangler,
-  isExcludedValue,
-  isSourceTsFile,
-} from './stored-names';
+import { extractFromOpenSlo, extractFromWrangler } from './stored-name-config';
+import { extractFromTypeScript } from './stored-name-source';
+import { isExcludedValue } from './stored-name-values';
+import { isSourceTsFile } from './stored-names';
 
 const SAMPLE_TS = `
   const ROOM_NAME = 'chess-match';
@@ -181,9 +177,4 @@ metadata:
     'sli\tpayment-checks-passing',
     'slo\tpeople-can-pay',
   ]);
-  expect(countByKind(extracted)).toEqual({
-    alert_condition: 1,
-    sli: 1,
-    slo: 1,
-  });
 });

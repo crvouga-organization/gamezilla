@@ -1,195 +1,16 @@
-// @io-wall-ok filesystem process
 import { afterEach, expect, test } from 'bun:test';
-import { execFileSync } from 'node:child_process';
+import { existsSync } from 'node:fs';
+import { join } from 'node:path';
 import {
-  existsSync,
-  mkdirSync,
-  mkdtempSync,
-  readFileSync,
-  symlinkSync,
-  writeFileSync,
-} from 'node:fs';
-import { tmpdir } from 'node:os';
-import { dirname, join } from 'node:path';
-import { removeTree } from '@pkgs/fs-server-ts/remove-tree';
-import type { Registry } from './plan';
+  fixture,
+  newPackage,
+  newTool,
+  projectRoot,
+  removeFixtures,
+} from './reorg-fixture';
 import type { Edit } from './rewrite';
 
-const oldTool = 'libs/fixture-cli';
-const newTool = 'platform/build/cli';
-const oldPackage = 'pkgs/x';
-const newPackage = 'product/games/demo/y';
-// Fixture paths are relative to its package, independent of this test's depth.
-const projectRoot = ['..', '..'].join('/');
-const roots: string[] = [];
-afterEach(() => {
-  for (const root of roots.splice(0)) removeTree(root);
-});
-
-function fixture() {
-  const root = mkdtempSync(join(tmpdir(), 'reorg-'));
-  roots.push(root);
-  const git = (...args: string[]) =>
-    execFileSync('git', args, { cwd: root, encoding: 'utf8' });
-  const write = (path: string, content: string) => {
-    mkdirSync(join(root, dirname(path)), { recursive: true });
-    writeFileSync(join(root, path), content);
-  };
-  const read = (path: string) => readFileSync(join(root, path), 'utf8');
-  const run = (...args: string[]) => {
-    const result = Bun.spawnSync(
-      [
-        process.execPath,
-        'run',
-        'reorg',
-        ...args,
-        '--no-install',
-        '--no-generate',
-        '--no-format',
-      ],
-      { cwd: root }
-    );
-    return {
-      code: result.exitCode,
-      stdout: result.stdout.toString(),
-      stderr: result.stderr.toString(),
-    };
-  };
-  git('init', '-q');
-  const registry = demoRegistry();
-  const registryPath = oldTool + '/reorg/registry.json';
-  write(registryPath, JSON.stringify(registry));
-  installEngine(root, write);
-  writeProject(write);
-  git('add', '.');
-  git(
-    '-c',
-    'user.name=Test',
-    '-c',
-    'user.email=test@example.org',
-    'commit',
-    '-qm',
-    'fixture'
-  );
-  write('pkgs/x/notes.txt', '@pkgs/x');
-  write('pkgs/x/dist/keep', 'ignored');
-  return { root, git, write, read, run, registry, registryPath };
-}
-
-function demoRegistry(): Registry {
-  return {
-    packages: [
-      {
-        oldPath: oldPackage,
-        oldName: '@pkgs/x',
-        newName: 'y',
-        tier: 'product',
-        game: 'demo',
-        context: 'games',
-      },
-      {
-        oldPath: oldTool,
-        oldName: '@libs/fixture-cli',
-        newName: 'cli',
-        tier: 'platform',
-        context: 'build',
-      },
-    ],
-    apps: [
-      { oldPath: 'apps/old-demo', oldName: '@apps/old-demo', newName: 'demo' },
-    ],
-    contexts: [
-      {
-        id: 'demo',
-        test: 'Runs the demo.',
-        tier: 'product',
-        game: true,
-        specsFrom: 'specs/demo',
-      },
-    ],
-    specFiles: [
-      { from: 'specs/root.yaml', to: 'product/example/specs/root.yaml' },
-    ],
-    removeAfterMove: ['pkgs/tsconfig.json'],
-  };
-}
-
-type WriteFile = (path: string, content: string) => void;
-function installEngine(root: string, write: WriteFile) {
-  write(
-    oldTool + '/reorg/text-edits/example.json',
-    JSON.stringify([
-      {
-        file: 'guide.md',
-        find: 'special',
-        replace: '@pkgs/x pkgs/x',
-        count: 2,
-      },
-    ])
-  );
-  for (const name of ['reorg', 'plan', 'rewrite'])
-    write(
-      oldTool + '/reorg/' + name + '.ts',
-      readFileSync(join(import.meta.dirname, name + '.ts'), 'utf8')
-    );
-  for (const name of ['rename-plan', 'naming-rules'])
-    write(
-      oldTool + '/naming/' + name + '.ts',
-      readFileSync(join(import.meta.dirname, '../naming', name + '.ts'), 'utf8')
-    );
-  symlinkSync(
-    join(import.meta.dirname, '../node_modules'),
-    join(root, 'node_modules'),
-    'dir'
-  );
-  write('.gitignore', 'node_modules\n.cache\ndist\n');
-}
-
-function writeProject(write: WriteFile) {
-  write(
-    'package.json',
-    JSON.stringify({
-      workspaces: ['apps/*', 'libs/*', 'pkgs/*'],
-      scripts: { reorg: 'bun run libs/fixture-cli/reorg/reorg.ts' },
-    })
-  );
-  write('tsconfig.json', '{}');
-  write('pkgs/tsconfig.json', '{}');
-  write(
-    'pkgs/x/package.json',
-    JSON.stringify({
-      name: '@pkgs/x',
-      category: 'isomorphic',
-      scripts: {
-        lint: 'bun ../../libs/fixture-cli/lint.ts && cd ' + projectRoot,
-      },
-    })
-  );
-  write(
-    'pkgs/x/src/index.ts',
-    "import './local'; import '../../../libs/fixture-cli/lint';"
-  );
-  write('pkgs/x/src/local.ts', 'export {};');
-  write(
-    'pkgs/x/tsconfig.json',
-    JSON.stringify({ extends: projectRoot + '/tsconfig.json' })
-  );
-  write('libs/fixture-cli/lint.ts', "import '../../pkgs/x/src';");
-  write(
-    'apps/old-demo/main.ts',
-    "import '@pkgs/x/sub'; import '@pkgs/x-extra'; import '@libs/fixture-cli';"
-  );
-  write('specs/demo/one.feature', 'See ../../apps/old-demo/main.ts');
-  write('specs/root.yaml', 'folder: specs/demo');
-  write(
-    'guide.md',
-    '@pkgs/x#test @apps/old-demo pkgs/x/src pkgs/x_extra spkgs/x (specs/root.yaml)\nspecial special\n@libs/${x} libs/*'
-  );
-  write('docs/PACKAGE_REORGANIZATION.md', '@pkgs/x');
-  write('bun.lock', '@pkgs/x');
-  write('binary', '@pkgs/x\0');
-  write('ignores.json', '["!pkgs/x/gen/**", "!!pkgs/x/.cache"]');
-}
+afterEach(removeFixtures);
 
 test('plans before writing, moves itself with git, rewrites from old locations, then does nothing', () => {
   const { root, git, read, run } = fixture();
@@ -200,6 +21,23 @@ test('plans before writing, moves itself with git, rewrites from old locations, 
   const write = run('--write');
   expect(write.code, write.stderr).toBe(0);
   expect(write.stdout).toBe(check.stdout);
+  expectReferencesFollow(read);
+  expectProtectedFilesKept(read);
+  expect(git('ls-files', 'libs', 'pkgs', 'specs')).toBe('');
+  expect(git('diff', '--cached', '--name-status')).toContain('R100');
+  expect(git('ls-files', '--others', '--exclude-standard')).toBe(
+    newPackage + '/notes.txt\n'
+  );
+  const before = git('diff', 'HEAD');
+  const rerun = run('--write');
+  expect(rerun.code, rerun.stderr).toBe(0);
+  expect(rerun.stdout).toContain('"moved":0');
+  expect(git('diff', 'HEAD')).toBe(before);
+});
+
+type Read = (path: string) => string;
+
+function expectReferencesFollow(read: Read): void {
   expect(read('apps/demo/main.ts')).toBe(
     "import '@product/y/sub'; import '@pkgs/x-extra'; import '@platform/cli';"
   );
@@ -217,7 +55,7 @@ test('plans before writing, moves itself with git, rewrites from old locations, 
   );
   expect(JSON.parse(read(newPackage + '/package.json'))).toEqual({
     name: '@product/y',
-    category: 'isomorphic',
+    category: 'shared',
     scripts: {
       lint: 'bun ../../../../platform/build/cli/lint.ts && cd ../../../..',
     },
@@ -234,19 +72,29 @@ test('plans before writing, moves itself with git, rewrites from old locations, 
     'product/games/*/*',
     'platform/*/*',
   ]);
+}
+
+function expectProtectedFilesKept(read: Read): void {
   expect(read(newPackage + '/notes.txt')).toBe('@pkgs/x');
   expect(read('pkgs/x/dist/keep')).toBe('ignored');
   expect(read('binary')).toBe('@pkgs/x\0');
   expect(read('bun.lock')).toBe('@pkgs/x');
   expect(read('docs/PACKAGE_REORGANIZATION.md')).toBe('@pkgs/x');
-  expect(git('ls-files', 'libs', 'pkgs', 'specs')).toBe('');
-  expect(git('diff', '--cached', '--name-status')).toContain('R100');
-  expect(git('ls-files', '--others', '--exclude-standard')).toBe(
-    newPackage + '/notes.txt\n'
-  );
+}
+
+test('reports each edit with its kind, line and replacement', () => {
+  const { read, run } = fixture();
+  expect(run('--write').code).toBe(0);
   const report: { edits: Edit[] } = JSON.parse(
     read('.cache/reorg/report.json')
   );
+  expect(report.edits).toContainEqual({
+    kind: 'resolved',
+    file: 'pkgs/x/package.json',
+    token: '"category":"isomorphic"',
+    line: 1,
+    replacement: '"category":"shared"',
+  });
   expect(report.edits).toContainEqual({
     kind: 'manual',
     file: 'guide.md',
@@ -260,11 +108,6 @@ test('plans before writing, moves itself with git, rewrites from old locations, 
     line: 1,
     replacement: '../../../..',
   });
-  const before = git('diff', 'HEAD');
-  const rerun = run('--write');
-  expect(rerun.code, rerun.stderr).toBe(0);
-  expect(rerun.stdout).toContain('"moved":0');
-  expect(git('diff', 'HEAD')).toBe(before);
 });
 
 test('rewrites a path that follows a negation mark', () => {
@@ -281,14 +124,17 @@ test('refuses destination and name collisions before writing', () => {
   write(newPackage + '/occupied', 'keep');
   expect(run('--write').stderr).toContain('Destination exists');
   expect(read(newPackage + '/occupied')).toBe('keep');
-  registry.packages.push({
+  const clash = {
     oldPath: 'libs/z',
     oldName: '@libs/z',
     tier: 'product',
     context: 'other',
     newName: 'y',
-  });
-  write(registryPath, JSON.stringify(registry));
+  };
+  write(
+    registryPath,
+    JSON.stringify({ ...registry, packages: [...registry.packages, clash] })
+  );
   expect(run('--check').stderr).toContain('Collision');
 });
 
