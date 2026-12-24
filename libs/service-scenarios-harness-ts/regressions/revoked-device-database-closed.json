@@ -1,0 +1,71 @@
+{
+  "schema": "regression-case",
+  "version": 1,
+  "id": "revoked-device-database-closed",
+  "summary": "services/sync crashes with RangeError: Cannot use a closed database",
+  "invariant": null,
+  "issue": 3730,
+  "failedAt": "6bcc4a584373824863e02d177ad299e9ceefee3c",
+  "minimumSteps": 6,
+  "supersededBy": null,
+  "replay": {
+    "schema": "scenario-replay",
+    "version": 1,
+    "fingerprint": "2425fe9b858149c8",
+    "scenario": {
+      "target": "services/sync",
+      "fidelity": "in-process",
+      "seed": 8,
+      "input": {
+        "atAppPace": false,
+        "bufferOutboundLive": false,
+        "clientCount": 3,
+        "liveResendOnReconnect": false,
+        "rowImageFanout": false
+      },
+      "network": null,
+      "steps": [
+        {
+          "action": "addPeerEngine",
+          "args": ["c3", "c2"]
+        },
+        {
+          "action": "armCrashAt",
+          "args": ["c2", "afterNextMutationsPostAccepted"]
+        },
+        {
+          "action": "write",
+          "args": [
+            {
+              "by": "c2",
+              "note": 0,
+              "refused": false
+            }
+          ]
+        },
+        {
+          "action": "brokerRestart",
+          "args": []
+        },
+        {
+          "action": "auth",
+          "args": ["c3", "revoked"]
+        },
+        {
+          "action": "elapse",
+          "args": [500]
+        }
+      ],
+      "decisions": {
+        "schedule": {
+          "rest": "first",
+          "picks": []
+        },
+        "network": {
+          "rest": "reliable",
+          "picks": []
+        }
+      }
+    }
+  }
+}
