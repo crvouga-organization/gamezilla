@@ -1,0 +1,28 @@
+{
+  "name": "@product/infra-report-shared",
+  "version": "0.0.0",
+  "private": true,
+  "exports": {},
+  "scripts": {
+    "generate:infra-map": "bun run scripts/render-infra-map.ts",
+    "lint": "bun run ../../../platform/build/workspace-cli-harness/scripts/lint-package.ts",
+    "tc": "tsc --noEmit --incremental --tsBuildInfoFile .cache/tc.tsbuildinfo -p ./tsconfig.tc.json",
+    "test": "bun test tests"
+  },
+  "dependencies": {
+    "@product/infra-shared": "workspace:*",
+    "@platform/assert-shared": "workspace:*"
+  },
+  "devDependencies": {
+    "@product/product-identity-shared": "workspace:*",
+    "@platform/os-shared": "workspace:*",
+    "@platform/property-shared": "workspace:*",
+    "@types/bun": "catalog:",
+    "@typescript/native": "catalog:",
+    "fast-check": "catalog:",
+    "typescript": "catalog:",
+    "zod": "catalog:"
+  },
+  "category": "isomorphic",
+  "language": "typescript"
+}

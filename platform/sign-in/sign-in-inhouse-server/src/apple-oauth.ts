@@ -1,0 +1,207 @@
+import type { AppleOauthEndpoints } from '@platform/sign-in-inhouse-shared/auth-constants';
+import {
+  APPLE_CLIENT_SECRET_AUDIENCE,
+  IDP_PROVIDER_APPLE,
+} from '@platform/sign-in-inhouse-shared/auth-constants';
+import type { ProviderTokenRevocation } from '@platform/sign-in-shared/auth-provider-module';
+import type { Clock } from '@platform/clock-shared/types';
+import type { HttpClient } from '@platform/http-client-shared/types';
+import { importJWK, type JWK, SignJWT } from 'jose';
+import { fieldOf, isRecordLike } from './json-record';
+import type { JwksVerifier } from './jwks-verifier';
+import { createJwksVerifier } from './jwks-verifier';
+import type {
+  OauthProviderAdapter,
+  ProviderCallback,
+  ProviderIdentity,
+} from './provider-identity';
+import { claimFlag, claimString, revocationOf } from './provider-identity';
+
+export type AppleProviderConfig = {
+  readonly clientId: string;
+  readonly teamId: string;
+  readonly keyId: string;
+  readonly privateJwk: JWK;
+  readonly endpoints: AppleOauthEndpoints;
+  readonly issuer: string;
+};
+
+const CLIENT_SECRET_LIFETIME_S = 60 * 60;
+const MAX_FUTURE_IAT_S = 5 * 60;
+
+async function appleClientSecret(
+  apple: AppleProviderConfig,
+  nowMs: number
+): Promise<string> {
+  const key = await importJWK(apple.privateJwk, 'ES256');
+  const iat = Math.floor(nowMs / 1000);
+  return await new SignJWT({})
+    .setProtectedHeader({ alg: 'ES256', kid: apple.keyId })
+    .setIssuer(apple.teamId)
+    .setSubject(apple.clientId)
+    .setAudience(APPLE_CLIENT_SECRET_AUDIENCE)
+    .setIssuedAt(iat)
+    .setExpirationTime(iat + CLIENT_SECRET_LIFETIME_S)
+    .sign(key);
+}
+
+function buildAppleAuthorizationUrl(args: {
+  readonly apple: AppleProviderConfig;
+  readonly redirectUri: string;
+  readonly state: string;
+  readonly nonce: string;
+}): string {
+  const url = new URL(args.apple.endpoints.authorizeUrl);
+  url.searchParams.set('client_id', args.apple.clientId);
+  url.searchParams.set('redirect_uri', args.redirectUri);
+  url.searchParams.set('response_type', 'code');
+  url.searchParams.set('response_mode', 'form_post');
+  url.searchParams.set('scope', 'name email');
+  url.searchParams.set('state', args.state);
+  url.searchParams.set('nonce', args.nonce);
+  return url.toString();
+}
+
+function appleUserName(raw: string | null): string | null {
+  if (raw === null) return null;
+  try {
+    const name = fieldOf(JSON.parse(raw), 'name');
+    if (!isRecordLike(name)) return null;
+    const parts = [
+      claimString(name['firstName']),
+      claimString(name['lastName']),
+    ].filter((part): part is string => part !== null);
+    return parts.length > 0 ? parts.join(' ') : null;
+  } catch {
+    return null;
+  }
+}
+
+async function postForm(
+  http: HttpClient,
+  url: string,
+  fields: Record<string, string>
+): Promise<Response> {
+  return await http.fetch(url, {
+    method: 'POST',
+    headers: { 'content-type': 'application/x-www-form-urlencoded' },
+    body: new URLSearchParams(fields).toString(),
+  });
+}
+
+function identityFromClaims(
+  claims: Record<string, unknown>,
+  tokens: { accessToken: string | null; refreshToken: string | null },
+  callback: ProviderCallback
+): ProviderIdentity {
+  const sub = claimString(claims['sub']);
+  if (sub === null) throw new Error('apple id_token missing sub');
+  const email = claimString(claims['email'])?.toLowerCase() ?? null;
+  return {
+    provider: IDP_PROVIDER_APPLE,
+    providerUserId: sub,
+    email,
+    emailVerified: email !== null && claimFlag(claims['email_verified']),
+    isPrivateEmail: claimFlag(claims['is_private_email']),
+    name: appleUserName(callback.user),
+    picture: null,
+    ...tokens,
+  };
+}
+
+async function exchangeAppleAuthorizationCode(args: {
+  readonly http: HttpClient;
+  readonly clock: Clock;
+  readonly apple: AppleProviderConfig;
+  readonly verify: JwksVerifier;
+  readonly redirectUri: string;
+  readonly callback: ProviderCallback;
+  readonly nonce: string;
+}): Promise<ProviderIdentity> {
+  const { apple } = args;
+  const res = await postForm(args.http, apple.endpoints.tokenUrl, {
+    client_id: apple.clientId,
+    client_secret: await appleClientSecret(apple, args.clock.now()),
+    code: args.callback.code,
+    grant_type: 'authorization_code',
+    redirect_uri: args.redirectUri,
+  });
+  if (!res.ok) {
+    await res.body?.cancel();
+    throw new Error(`apple token exchange failed: ${String(res.status)}`);
+  }
+  const body: unknown = await res.json();
+  const idToken = claimString(fieldOf(body, 'id_token'));
+  if (idToken === null)
+    throw new Error('apple token response missing id_token');
+  const claims = await args.verify(idToken, {
+    issuer: apple.issuer,
+    audience: apple.clientId,
+  });
+  if (claims['nonce'] !== args.nonce)
+    throw new Error('apple id_token nonce mismatch');
+  const iat = typeof claims.iat === 'number' ? claims.iat : 0;
+  if (iat * 1000 > args.clock.now() + MAX_FUTURE_IAT_S * 1000) {
+    throw new Error('apple id_token issued in the future');
+  }
+  return identityFromClaims(
+    claims,
+    {
+      accessToken: claimString(fieldOf(body, 'access_token')),
+      refreshToken: claimString(fieldOf(body, 'refresh_token')),
+    },
+    args.callback
+  );
+}
+
+async function revokeAppleToken(
+  args: { http: HttpClient; clock: Clock; apple: AppleProviderConfig },
+  token: string
+): Promise<ProviderTokenRevocation> {
+  try {
+    const res = await postForm(args.http, args.apple.endpoints.revokeUrl, {
+      client_id: args.apple.clientId,
+      client_secret: await appleClientSecret(args.apple, args.clock.now()),
+      token,
+      token_type_hint: 'refresh_token',
+    });
+    await res.body?.cancel();
+    return revocationOf(res.status);
+  } catch {
+    return 'unavailable';
+  }
+}
+
+export type AppleProvider = OauthProviderAdapter & {
+  readonly verify: JwksVerifier;
+  readonly config: AppleProviderConfig;
+};
+
+export function createAppleProvider(args: {
+  readonly apple: AppleProviderConfig;
+  readonly http: HttpClient;
+  readonly clock: Clock;
+}): AppleProvider {
+  const verify = createJwksVerifier({
+    http: args.http,
+    jwksUrl: args.apple.endpoints.jwksUrl,
+    clock: args.clock,
+  });
+  return {
+    id: IDP_PROVIDER_APPLE,
+    callbackMethod: 'POST',
+    config: args.apple,
+    verify,
+    authorizationUrl: async (auth) =>
+      buildAppleAuthorizationUrl({ apple: args.apple, ...auth }),
+    exchange: async (exchange) =>
+      await exchangeAppleAuthorizationCode({
+        ...args,
+        verify,
+        redirectUri: exchange.redirectUri,
+        callback: exchange.callback,
+        nonce: exchange.nonce,
+      }),
+    revoke: async (token) => await revokeAppleToken(args, token),
+  };
+}

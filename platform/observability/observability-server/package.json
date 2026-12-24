@@ -1,0 +1,46 @@
+{
+  "name": "@platform/observability-server",
+  "version": "0.0.0",
+  "private": true,
+  "exports": {
+    "./*": [
+      "./src/*.ts",
+      "./src/*.tsx",
+      "./src/*.d.ts"
+    ]
+  },
+  "scripts": {
+    "lint": "bun run ../../build/workspace-cli-harness/scripts/lint-package.ts",
+    "tc": "tsc --noEmit --incremental --tsBuildInfoFile .cache/tc.tsbuildinfo -p ./tsconfig.tc.json",
+    "test": "bun test tests",
+    "verify:collector-configs": "bun run scripts/validate-collector-configs.ts"
+  },
+  "dependencies": {
+    "@opentelemetry/api": "catalog:",
+    "@opentelemetry/api-logs": "catalog:",
+    "@opentelemetry/context-async-hooks": "catalog:",
+    "@opentelemetry/core": "catalog:",
+    "@opentelemetry/resources": "catalog:",
+    "@opentelemetry/sdk-logs": "catalog:",
+    "@opentelemetry/sdk-trace-base": "catalog:",
+    "@opentelemetry/sdk-trace-node": "catalog:",
+    "@platform/assert-shared": "workspace:*",
+    "@platform/clock-shared": "workspace:*",
+    "@platform/http-client-shared": "workspace:*",
+    "@platform/message-shared": "workspace:*",
+    "@platform/observability-shared": "workspace:*",
+    "@platform/observability-runtime-shared": "workspace:*",
+    "@platform/outbox-shared": "workspace:*"
+  },
+  "devDependencies": {
+    "@platform/object-store-shared": "workspace:*",
+    "@platform/os-server": "workspace:*",
+    "@platform/property-shared": "workspace:*",
+    "@types/bun": "catalog:",
+    "@typescript/native": "catalog:",
+    "fast-check": "catalog:",
+    "typescript": "catalog:"
+  },
+  "category": "server",
+  "language": "typescript"
+}

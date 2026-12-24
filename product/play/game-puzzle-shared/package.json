@@ -1,0 +1,68 @@
+{
+  "name": "@product/game-puzzle-shared",
+  "version": "0.0.0",
+  "private": true,
+  "exports": {
+    "./*": [
+      "./src/*.ts",
+      "./src/*.tsx",
+      "./src/*.d.ts"
+    ]
+  },
+  "scripts": {
+    "lint": "bun run ../../../platform/build/workspace-cli-harness/scripts/lint-package.ts",
+    "tc": "tsc --noEmit --incremental --tsBuildInfoFile .cache/tc.tsbuildinfo -p ./tsconfig.tc.json",
+    "test": "bun test tests"
+  },
+  "dependencies": {
+    "@product/game-matchmaking-shared": "workspace:*",
+    "@product/game-puzzle-daily-shared": "workspace:*",
+    "@product/moderation-shared": "workspace:*",
+    "@product/infra-observability-shared": "workspace:*",
+    "@product/permissions-shared": "workspace:*",
+    "@product/spaces-shared": "workspace:*",
+    "@product/app-module-shared": "workspace:*",
+    "@platform/assert-shared": "workspace:*",
+    "@platform/attribute-shared": "workspace:*",
+    "@platform/clock-shared": "workspace:*",
+    "@platform/db-schema-shared": "workspace:*",
+    "@platform/glicko2-shared": "workspace:*",
+    "@platform/message-shared": "workspace:*",
+    "@platform/observability-shared": "workspace:*",
+    "@platform/outbox-shared": "workspace:*",
+    "@platform/pubsub-shared": "workspace:*",
+    "@platform/room-shared": "workspace:*",
+    "@platform/sql-client-shared": "workspace:*",
+    "@platform/sql-shared": "workspace:*",
+    "@platform/sync-engine-shared": "workspace:*",
+    "@platform/turn-game-shared": "workspace:*",
+    "zod": "catalog:"
+  },
+  "devDependencies": {
+    "@product/billing-shared": "workspace:*",
+    "@platform/db-schema-postgres-server": "workspace:*",
+    "@platform/db-schema-postgres-shared": "workspace:*",
+    "@platform/db-schema-sqlite-shared": "workspace:*",
+    "@platform/property-shared": "workspace:*",
+    "@platform/sql-client-postgres-server": "workspace:*",
+    "@platform/sql-client-sqlite-server": "workspace:*",
+    "@platform/sql-client-sqlite-shared": "workspace:*",
+    "@platform/sync-engine-server": "workspace:*",
+    "@types/bun": "catalog:",
+    "@types/pg": "catalog:",
+    "@typescript/native": "catalog:",
+    "fast-check": "catalog:",
+    "typescript": "catalog:"
+  },
+  "category": "isomorphic",
+  "gameApi": [
+    "completion",
+    "hint-stage",
+    "puzzle-catalogue",
+    "puzzle-link",
+    "solve-status",
+    "sub",
+    "starter-content"
+  ],
+  "language": "typescript"
+}

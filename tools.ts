@@ -6,7 +6,7 @@ import {
   field,
   SetupError,
   type Tool,
-} from './pkgs/os-server-ts/src/tool-form';
+} from './platform/system/os-server/src/tool-form';
 
 type Entry = readonly [string, string, () => Promise<AgentTool>];
 const mobile: readonly Entry[] = [
@@ -14,7 +14,7 @@ const mobile: readonly Entry[] = [
     'ads',
     'Google ads',
     async () =>
-      (await import('./libs/tools-harness-ts/operations')).startWorkspaceTool(
+      (await import('./platform/build/workspace-cli-harness/operations')).startWorkspaceTool(
         'ads'
       ),
   ],
@@ -22,7 +22,7 @@ const mobile: readonly Entry[] = [
     'ios',
     'TestFlight',
     async () =>
-      (await import('./libs/tools-harness-ts/operations')).startWorkspaceTool(
+      (await import('./platform/build/workspace-cli-harness/operations')).startWorkspaceTool(
         'ios'
       ),
   ],
@@ -30,7 +30,7 @@ const mobile: readonly Entry[] = [
     'android',
     'Android and Play',
     async () =>
-      (await import('./libs/tools-harness-ts/operations')).startWorkspaceTool(
+      (await import('./platform/build/workspace-cli-harness/operations')).startWorkspaceTool(
         'android'
       ),
   ],
@@ -38,7 +38,7 @@ const mobile: readonly Entry[] = [
     'links',
     'App links',
     async () =>
-      (await import('./libs/tools-harness-ts/operations')).startWorkspaceTool(
+      (await import('./platform/build/workspace-cli-harness/operations')).startWorkspaceTool(
         'links'
       ),
   ],
@@ -50,7 +50,7 @@ const groups: Record<string, readonly Entry[]> = {
       'mobile:status',
       'Release readiness',
       async () =>
-        (await import('./libs/tools-harness-ts/operations')).startWorkspaceTool(
+        (await import('./platform/build/workspace-cli-harness/operations')).startWorkspaceTool(
           'mobile:status'
         ),
     ],
@@ -60,7 +60,7 @@ const groups: Record<string, readonly Entry[]> = {
       'obs',
       'Explore traces',
       async () =>
-        (await import('./libs/tools-harness-ts/operations')).startWorkspaceTool(
+        (await import('./platform/build/workspace-cli-harness/operations')).startWorkspaceTool(
           'obs'
         ),
     ],
@@ -68,7 +68,7 @@ const groups: Record<string, readonly Entry[]> = {
       'alerts',
       'Open alerts',
       async () =>
-        (await import('./libs/tools-harness-ts/operations')).startWorkspaceTool(
+        (await import('./platform/build/workspace-cli-harness/operations')).startWorkspaceTool(
           'alerts'
         ),
     ],
@@ -76,7 +76,7 @@ const groups: Record<string, readonly Entry[]> = {
       'health',
       'Production diagnostics',
       async () =>
-        (await import('./libs/tools-harness-ts/operations')).startWorkspaceTool(
+        (await import('./platform/build/workspace-cli-harness/operations')).startWorkspaceTool(
           'health'
         ),
     ],
@@ -84,7 +84,7 @@ const groups: Record<string, readonly Entry[]> = {
       'prod:sql',
       'Production SQL',
       async () =>
-        (await import('./libs/tools-harness-ts/operations')).startWorkspaceTool(
+        (await import('./platform/build/workspace-cli-harness/operations')).startWorkspaceTool(
           'prod:sql'
         ),
     ],
@@ -93,14 +93,14 @@ const groups: Record<string, readonly Entry[]> = {
       'Inspect storage',
       async () =>
         (
-          await import('./libs/infra-server-ts/scripts/inspect')
+          await import('./product/infrastructure/infra-server/scripts/inspect')
         ).inspectionTool(),
     ],
     [
       'feedback',
       'Bug reports',
       async () =>
-        (await import('./libs/tools-harness-ts/operations')).startWorkspaceTool(
+        (await import('./platform/build/workspace-cli-harness/operations')).startWorkspaceTool(
           'feedback'
         ),
     ],
@@ -108,7 +108,7 @@ const groups: Record<string, readonly Entry[]> = {
       'billing:feedback',
       'Cancellation feedback',
       async () =>
-        (await import('./libs/tools-harness-ts/operations')).startWorkspaceTool(
+        (await import('./platform/build/workspace-cli-harness/operations')).startWorkspaceTool(
           'billing:feedback'
         ),
     ],
@@ -117,7 +117,7 @@ const groups: Record<string, readonly Entry[]> = {
       'Billing readiness',
       async () =>
         (
-          await import('./apps/product-ts/scripts/billing-status')
+          await import('./apps/stack/scripts/billing-status')
         ).billingStatusTool(),
     ],
   ],
@@ -127,20 +127,20 @@ const groups: Record<string, readonly Entry[]> = {
       'Local PostgreSQL',
       async () =>
         (
-          await import('./pkgs/postgres-local-shared-ts/scripts/psql')
+          await import('./platform/sql/postgres-local-shared/scripts/psql')
         ).postgresTool(),
     ],
     [
       'sims:open',
       'Open simulators',
       async () =>
-        (await import('./apps/product-ts/scripts/open-sims')).simulatorsTool(),
+        (await import('./apps/stack/scripts/open-sims')).simulatorsTool(),
     ],
     [
       'gh',
       'GitHub Actions',
       async () =>
-        (await import('./libs/tools-harness-ts/operations')).startWorkspaceTool(
+        (await import('./platform/build/workspace-cli-harness/operations')).startWorkspaceTool(
           'gh'
         ),
     ],
@@ -148,7 +148,7 @@ const groups: Record<string, readonly Entry[]> = {
       'git:hygiene',
       'Branch review',
       async () =>
-        (await import('./libs/tools-harness-ts/operations')).startWorkspaceTool(
+        (await import('./platform/build/workspace-cli-harness/operations')).startWorkspaceTool(
           'git:hygiene'
         ),
     ],
@@ -156,7 +156,7 @@ const groups: Record<string, readonly Entry[]> = {
       'cache:explain',
       'Cache impact',
       async () =>
-        (await import('./libs/tools-harness-ts/operations')).startWorkspaceTool(
+        (await import('./platform/build/workspace-cli-harness/operations')).startWorkspaceTool(
           'cache:explain'
         ),
     ],
@@ -166,7 +166,7 @@ const groups: Record<string, readonly Entry[]> = {
       'infra:map',
       'Infrastructure map',
       async () =>
-        (await import('./libs/tools-harness-ts/operations')).startWorkspaceTool(
+        (await import('./platform/build/workspace-cli-harness/operations')).startWorkspaceTool(
           'infra:map'
         ),
     ],
@@ -174,7 +174,7 @@ const groups: Record<string, readonly Entry[]> = {
       'deps:unused',
       'Unused dependencies',
       async () =>
-        (await import('./libs/tools-harness-ts/operations')).startWorkspaceTool(
+        (await import('./platform/build/workspace-cli-harness/operations')).startWorkspaceTool(
           'deps:unused'
         ),
     ],
@@ -182,7 +182,7 @@ const groups: Record<string, readonly Entry[]> = {
       'verify:coverage',
       'Test coverage',
       async () =>
-        (await import('./libs/tools-harness-ts/operations')).startWorkspaceTool(
+        (await import('./platform/build/workspace-cli-harness/operations')).startWorkspaceTool(
           'verify:coverage'
         ),
     ],
@@ -190,7 +190,7 @@ const groups: Record<string, readonly Entry[]> = {
       'deps:cycles',
       'Runtime cycles',
       async () =>
-        (await import('./libs/tools-harness-ts/operations')).startWorkspaceTool(
+        (await import('./platform/build/workspace-cli-harness/operations')).startWorkspaceTool(
           'deps:cycles'
         ),
     ],
@@ -198,7 +198,7 @@ const groups: Record<string, readonly Entry[]> = {
       'deps:graph',
       'Package dependencies',
       async () =>
-        (await import('./libs/tools-harness-ts/operations')).startWorkspaceTool(
+        (await import('./platform/build/workspace-cli-harness/operations')).startWorkspaceTool(
           'deps:graph'
         ),
     ],
@@ -206,7 +206,7 @@ const groups: Record<string, readonly Entry[]> = {
       'ci:stats',
       'CI statistics',
       async () =>
-        (await import('./libs/tools-harness-ts/operations')).startWorkspaceTool(
+        (await import('./platform/build/workspace-cli-harness/operations')).startWorkspaceTool(
           'ci:stats'
         ),
     ],
@@ -214,7 +214,7 @@ const groups: Record<string, readonly Entry[]> = {
       'proof',
       'Verification evidence',
       async () =>
-        (await import('./libs/tools-harness-ts/operations')).startWorkspaceTool(
+        (await import('./platform/build/workspace-cli-harness/operations')).startWorkspaceTool(
           'proof'
         ),
     ],
@@ -222,7 +222,7 @@ const groups: Record<string, readonly Entry[]> = {
       'conformance',
       'Conformance',
       async () =>
-        (await import('./libs/tools-harness-ts/operations')).startWorkspaceTool(
+        (await import('./platform/build/workspace-cli-harness/operations')).startWorkspaceTool(
           'conformance'
         ),
     ],
@@ -230,7 +230,7 @@ const groups: Record<string, readonly Entry[]> = {
       'p10:coverage',
       'Engineering rules',
       async () =>
-        (await import('./libs/tools-harness-ts/operations')).startWorkspaceTool(
+        (await import('./platform/build/workspace-cli-harness/operations')).startWorkspaceTool(
           'p10:coverage'
         ),
     ],
@@ -238,7 +238,7 @@ const groups: Record<string, readonly Entry[]> = {
       'cloc',
       'Lines of code',
       async () =>
-        (await import('./libs/tools-harness-ts/operations')).startWorkspaceTool(
+        (await import('./platform/build/workspace-cli-harness/operations')).startWorkspaceTool(
           'cloc'
         ),
     ],
@@ -249,7 +249,7 @@ const groups: Record<string, readonly Entry[]> = {
       'Workspace access',
       async () =>
         (
-          await import('./libs/secrets-server-ts/scripts/workspace-auth')
+          await import('./product/infrastructure/infra-secrets-server/scripts/workspace-auth')
         ).workspaceTool(),
     ],
     [
@@ -257,7 +257,7 @@ const groups: Record<string, readonly Entry[]> = {
       'Development secrets',
       async () =>
         (
-          await import('./libs/secrets-server-ts/scripts/secrets-seed')
+          await import('./product/infrastructure/infra-secrets-server/scripts/secrets-seed')
         ).seedTool('dev'),
     ],
     [
@@ -265,7 +265,7 @@ const groups: Record<string, readonly Entry[]> = {
       'Production secrets',
       async () =>
         (
-          await import('./libs/secrets-server-ts/scripts/secrets-seed')
+          await import('./product/infrastructure/infra-secrets-server/scripts/secrets-seed')
         ).seedTool('prd'),
     ],
     [
@@ -273,7 +273,7 @@ const groups: Record<string, readonly Entry[]> = {
       'Remote cache token',
       async () =>
         (
-          await import('./libs/secrets-server-ts/scripts/turbo-token-rotate')
+          await import('./product/infrastructure/infra-secrets-server/scripts/turbo-token-rotate')
         ).rotationTool(),
     ],
   ],
@@ -347,7 +347,7 @@ export function listTools() {
 if (import.meta.main) {
   const args = process.argv.slice(2);
   if (args.length) {
-    const { agentRequest } = await import('./libs/tools-harness-ts/operations');
+    const { agentRequest } = await import('./platform/build/workspace-cli-harness/operations');
     const result = await agentRequest(args, {
       list: listTools,
       select: selectTool,
@@ -355,7 +355,7 @@ if (import.meta.main) {
     process.stdout.write(JSON.stringify({ version: 1, ...result }) + '\n');
     process.exitCode = result.ok ? 0 : 1;
   } else {
-    const { serveSetup } = await import('./pkgs/os-server-ts/src/setup-web');
+    const { serveSetup } = await import('./platform/system/os-server/src/setup-web');
     if (process.env['WORKSPACE_LAUNCH_LOG']) {
       void serveSetup(dashboard(), true).then(
         (finished) => {

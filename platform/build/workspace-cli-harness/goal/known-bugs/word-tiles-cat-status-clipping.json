@@ -1,0 +1,4 @@
+{
+  "summary": "The retained CAT draft status was clipped horizontally on phone.",
+  "regressionTest": "product/developer-tools/storybook-harness/tests/storybook/board-round-four.checks.ts"
+}

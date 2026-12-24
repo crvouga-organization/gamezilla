@@ -1,0 +1,39 @@
+{
+  "name": "@product/feedback-server",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "exports": {
+    "./*": [
+      "./src/*.ts",
+      "./src/*.tsx",
+      "./src/*.d.ts"
+    ],
+    "./vite": "./src/vite.ts"
+  },
+  "scripts": {
+    "lint": "bun run ../../../platform/build/workspace-cli-harness/scripts/lint-package.ts",
+    "tc": "tsc --noEmit --incremental --tsBuildInfoFile .cache/tc.tsbuildinfo -p ./tsconfig.tc.json",
+    "test": "bun test tests"
+  },
+  "dependencies": {
+    "@platform/assert-shared": "workspace:*",
+    "@platform/clock-shared": "workspace:*",
+    "@product/feedback-shared": "workspace:*",
+    "@platform/http-client-shared": "workspace:*",
+    "@platform/object-store-node-fs-server": "workspace:*",
+    "@platform/object-store-shared": "workspace:*",
+    "@platform/observability-shared": "workspace:*",
+    "@platform/ui-tools-server": "workspace:*"
+  },
+  "devDependencies": {
+    "@platform/os-server": "workspace:*",
+    "@types/bun": "catalog:",
+    "@typescript/native": "catalog:",
+    "emulates": "catalog:",
+    "typescript": "catalog:",
+    "vite": "catalog:"
+  },
+  "category": "server",
+  "language": "typescript"
+}

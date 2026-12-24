@@ -1,0 +1,51 @@
+// @io-wall-ok filesystem process
+import {
+  createReadStream,
+  existsSync,
+  mkdirSync,
+  mkdtempSync,
+  readFileSync,
+  writeFileSync,
+} from 'node:fs';
+import { dirname, resolve } from 'node:path';
+import { removeTree } from '@platform/fs-server/remove-tree';
+import { renameReplacing } from '@platform/fs-server/rename-replacing';
+import { evidenceLines, streamEvidence } from './storybook-evidence-stream';
+
+export async function restoreEvidence(
+  logPath: string,
+  targetDirectory: string,
+  keyPath: string
+): Promise<void> {
+  const destination = resolve(targetDirectory);
+  if (existsSync(destination)) throw new Error('Destination must not exist');
+  const privateKey = readFileSync(keyPath, 'utf8');
+  mkdirSync(dirname(destination), { recursive: true });
+  const staging = mkdtempSync(`${destination}.partial-`);
+  const input = createReadStream(logPath, { encoding: 'utf8' });
+  const lines = evidenceLines(input);
+  try {
+    const manifest = await streamEvidence(
+      lines,
+      privateKey,
+      ({ path, bytes }) => {
+        const target = resolve(staging, path);
+        mkdirSync(dirname(target), { recursive: true });
+        writeFileSync(target, bytes, { flag: 'wx' });
+      }
+    );
+    writeFileSync(
+      resolve(staging, 'evidence-manifest.json'),
+      `${JSON.stringify(manifest, null, 2)}\n`,
+      { flag: 'wx' }
+    );
+    if (existsSync(destination)) throw new Error('Destination must not exist');
+    renameReplacing(staging, destination);
+    process.stdout.write(
+      `Restored ${manifest.files.length} checksum-verified evidence files\n`
+    );
+  } finally {
+    input.destroy();
+    removeTree(staging);
+  }
+}

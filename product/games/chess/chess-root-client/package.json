@@ -1,0 +1,47 @@
+{
+  "name": "@product/chess-root-client",
+  "version": "0.0.0",
+  "private": true,
+  "exports": {
+    "./*": [
+      "./src/*.ts",
+      "./src/*.tsx",
+      "./src/*.d.ts"
+    ]
+  },
+  "scripts": {
+    "lint": "bun run ../../../../platform/build/workspace-cli-harness/scripts/lint-package.ts",
+    "tc": "tsc --noEmit --incremental --tsBuildInfoFile .cache/tc.tsbuildinfo -p ./tsconfig.tc.json",
+    "test": "bun test --tsconfig-override ../../../../tsconfig.json --conditions=browser --conditions=development --preload @platform/bun-test-solid-client/preload tests"
+  },
+  "dependencies": {
+    "@product/chess-game-shared": "workspace:*",
+    "@product/chess-puzzle-client": "workspace:*",
+    "@product/chess-study-client": "workspace:*",
+    "@product/game-menu-client": "workspace:*",
+    "@product/how-to-play-client": "workspace:*",
+    "@lingui/core": "catalog:",
+    "@platform/assert-shared": "workspace:*",
+    "@product/chess-board-client": "workspace:*",
+    "@product/chess-companion-shared": "workspace:*",
+    "@platform/lingui-solid-client": "workspace:*",
+    "@platform/turn-game-shared": "workspace:*",
+    "@solidjs/web": "catalog:",
+    "solid-js": "catalog:"
+  },
+  "devDependencies": {
+    "@product/game-session-client": "workspace:*",
+    "@platform/bun-test-solid-client": "workspace:*",
+    "@platform/sounds-client": "workspace:*",
+    "@platform/sounds-shared": "workspace:*",
+    "@types/bun": "catalog:",
+    "@types/pg": "catalog:",
+    "@typescript/native": "catalog:",
+    "storybook": "catalog:",
+    "storybook-solidjs-vite": "catalog:",
+    "typescript": "catalog:"
+  },
+  "category": "client",
+  "game": "chess",
+  "language": "typescript"
+}

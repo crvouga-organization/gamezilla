@@ -1,0 +1,4 @@
+{
+  "summary": "Localhost printed install and cleanup chatter in the Run pane and dropped successful Bun install output from the linked log.",
+  "regressionTest": "platform/build/workspace-cli-harness/scripts/workspace-run.test.ts"
+}

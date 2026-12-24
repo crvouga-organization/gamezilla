@@ -1,0 +1,48 @@
+{
+  "name": "@product/game-companion-client",
+  "version": "0.0.0",
+  "private": true,
+  "sideEffects": [
+    "**/*.css"
+  ],
+  "type": "module",
+  "exports": {
+    "./analysis": "./src/analysis.tsx",
+    "./companion-line": "./src/companion-line/index.tsx",
+    "./evaluation-graph": "./src/evaluation-graph/index.tsx",
+    "./fixtures/review-example-data": "./storybook/fixtures/review-example-data.ts",
+    "./guidance": "./src/guidance.tsx",
+    "./puzzle-tasks": "./src/puzzle-tasks/index.tsx",
+    "./review": "./src/review.tsx",
+    "./review-report": "./src/review-report/index.tsx"
+  },
+  "scripts": {
+    "lint": "bun run ../../../platform/build/workspace-cli-harness/scripts/lint-package.ts",
+    "tc": "tsc --noEmit --incremental --tsBuildInfoFile .cache/tc.tsbuildinfo -p ./tsconfig.tc.json",
+    "test": "bun test --tsconfig-override ../../../tsconfig.json --conditions=browser --conditions=development --preload @platform/bun-test-solid-client/preload tests"
+  },
+  "dependencies": {
+    "@platform/assert-shared": "workspace:*",
+    "@product/game-ui-client": "workspace:*",
+    "@platform/lingui-solid-client": "workspace:*",
+    "@platform/turn-game-shared": "workspace:*",
+    "@platform/ui-client": "workspace:*",
+    "@platform/ui-shared": "workspace:*",
+    "@platform/ui-semantic-client": "workspace:*",
+    "@solidjs/web": "catalog:",
+    "solid-js": "catalog:"
+  },
+  "devDependencies": {
+    "@platform/bun-test-solid-client": "workspace:*",
+    "@platform/clock-client": "workspace:*",
+    "@platform/clock-shared": "workspace:*",
+    "@solidjs/testing-library": "catalog:",
+    "@types/bun": "catalog:",
+    "@typescript/native": "catalog:",
+    "storybook": "catalog:",
+    "storybook-solidjs-vite": "catalog:",
+    "typescript": "catalog:"
+  },
+  "category": "client",
+  "language": "typescript"
+}

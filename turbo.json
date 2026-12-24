@@ -116,7 +116,7 @@
         "!storybook/**",
         "!tsconfig.tc.json",
         "!turbo.json",
-        "$TURBO_ROOT$/pkgs/ts-reset-shared-ts/src/**"
+        "$TURBO_ROOT$/platform/std/ts-reset-shared/src/**"
       ],
       "outputLogs": "errors-only",
       "outputs": []
@@ -141,7 +141,7 @@
         "$TURBO_DEFAULT$",
         "!biome-scope.json",
         "!**/*.md",
-        "$TURBO_ROOT$/pkgs/ts-reset-shared-ts/src/**"
+        "$TURBO_ROOT$/platform/std/ts-reset-shared/src/**"
       ],
       "outputLogs": "errors-only",
       "outputs": [".cache/tc.tsbuildinfo"]
@@ -151,154 +151,154 @@
       "inputs": [
         "$TURBO_DEFAULT$",
         "$TURBO_ROOT$/biome.shared.json",
-        "$TURBO_ROOT$/libs/tools-harness-ts/biome-plugins/**",
+        "$TURBO_ROOT$/platform/build/workspace-cli-harness/biome-plugins/**",
         "$TURBO_ROOT$/oxlint.config.mts",
         "$TURBO_ROOT$/components.json",
-        "$TURBO_ROOT$/pkgs/tailwind-shared-ts/src/lint.css",
-        "$TURBO_ROOT$/pkgs/tailwind-shared-ts/src/tailwind.css",
-        "$TURBO_ROOT$/pkgs/ui-root-client-ts/src/theme.css",
-        "$TURBO_ROOT$/pkgs/ui-root-client-ts/src/hosts.css",
-        "$TURBO_ROOT$/pkgs/ui-root-shared-ts/src/component-id.ts",
-        "$TURBO_ROOT$/libs/tools-harness-ts/port/*.json",
-        "$TURBO_ROOT$/libs/tools-harness-ts/scripts/lint-package.ts",
-        "$TURBO_ROOT$/libs/srp-lint-harness-ts/src/evaluate.ts",
-        "$TURBO_ROOT$/libs/srp-lint-harness-ts/src/module-cohesion.ts",
-        "$TURBO_ROOT$/libs/srp-lint-harness-ts/src/package-cohesion.ts",
-        "$TURBO_ROOT$/libs/srp-lint-harness-ts/src/ratchet.ts",
-        "$TURBO_ROOT$/libs/srp-lint-harness-ts/src/rules.ts",
-        "$TURBO_ROOT$/libs/srp-lint-harness-ts/srp-ratchet.json",
-        "$TURBO_ROOT$/libs/tools-harness-ts/scripts/agent-text.ts",
-        "$TURBO_ROOT$/libs/tools-harness-ts/scripts/json-narrow.ts",
-        "$TURBO_ROOT$/libs/tools-harness-ts/scripts/lint-package-inputs.ts",
-        "$TURBO_ROOT$/libs/tools-harness-ts/scripts/lint-package-runners.ts",
-        "$TURBO_ROOT$/libs/tools-harness-ts/scripts/lint-package-shapes.ts",
-        "$TURBO_ROOT$/libs/tools-harness-ts/scripts/lint-package-source-rules.ts",
-        "$TURBO_ROOT$/libs/tools-harness-ts/scripts/terminal-input.ts",
-        "$TURBO_ROOT$/libs/tools-harness-ts/scripts/platform-syntax.ts",
-        "$TURBO_ROOT$/libs/tools-harness-ts/scripts/package-game-rules.ts",
-        "$TURBO_ROOT$/libs/tools-harness-ts/scripts/package-manifest.ts",
-        "$TURBO_ROOT$/libs/tools-harness-ts/scripts/bounded-walk.ts",
-        "$TURBO_ROOT$/libs/tools-harness-ts/scripts/dbc-analyze.ts",
-        "$TURBO_ROOT$/libs/tools-harness-ts/scripts/dbc-ast-helpers.ts",
-        "$TURBO_ROOT$/libs/tools-harness-ts/scripts/dbc-check-calls.ts",
-        "$TURBO_ROOT$/libs/tools-harness-ts/scripts/dbc-check-flow.ts",
-        "$TURBO_ROOT$/libs/tools-harness-ts/scripts/dbc-check-state.ts",
-        "$TURBO_ROOT$/libs/tools-harness-ts/scripts/dbc-expr-helpers.ts",
-        "$TURBO_ROOT$/libs/tools-harness-ts/scripts/dbc-lint.ts",
-        "$TURBO_ROOT$/libs/tools-harness-ts/scripts/dbc-program.ts",
-        "$TURBO_ROOT$/libs/tools-harness-ts/scripts/dbc-rules.ts",
-        "$TURBO_ROOT$/libs/tools-harness-ts/scripts/dbc-type-check.ts",
-        "$TURBO_ROOT$/libs/tools-harness-ts/scripts/p10-loop-bounds.ts",
-        "$TURBO_ROOT$/libs/tools-harness-ts/scripts/p10-syntax.ts",
-        "$TURBO_ROOT$/libs/tools-harness-ts/scripts/p10-syntax-bans.ts",
-        "$TURBO_ROOT$/libs/tools-harness-ts/scripts/package-platform-loads.ts",
-        "$TURBO_ROOT$/libs/tools-harness-ts/scripts/source-comments.ts",
-        "$TURBO_ROOT$/libs/tools-harness-ts/scripts/state-contract.ts",
-        "$TURBO_ROOT$/libs/tools-harness-ts/scripts/sql-perf-lint.ts",
-        "$TURBO_ROOT$/libs/tools-harness-ts/scripts/sql-verify.ts",
-        "$TURBO_ROOT$/libs/tools-harness-ts/scripts/sql-analyze.ts",
-        "$TURBO_ROOT$/libs/tools-harness-ts/scripts/sql-analyze-*.ts",
-        "$TURBO_ROOT$/libs/tools-harness-ts/scripts/sql-resolve.ts",
-        "$TURBO_ROOT$/libs/tools-harness-ts/scripts/sql-resolve-*.ts",
-        "$TURBO_ROOT$/libs/tools-harness-ts/scripts/sql-catalog.ts",
-        "$TURBO_ROOT$/libs/tools-harness-ts/scripts/sql-boundary.ts",
-        "$TURBO_ROOT$/pkgs/sql-client-root-shared-ts/src/agnostic-sql.ts",
-        "$TURBO_ROOT$/libs/account-privacy-shared-ts/src/tables.ts",
-        "$TURBO_ROOT$/libs/app-config-shared-ts/src/tables.ts",
-        "$TURBO_ROOT$/libs/auth-shared-ts/src/tables.ts",
-        "$TURBO_ROOT$/libs/billing-shared-ts/src/tables.ts",
-        "$TURBO_ROOT$/libs/friends-shared-ts/src/tables.ts",
-        "$TURBO_ROOT$/libs/game-matchmaking-shared-ts/src/multiplayer-tables.ts",
-        "$TURBO_ROOT$/libs/game-puzzle-catalogue-shared-ts/src/catalogue-load-table.ts",
-        "$TURBO_ROOT$/libs/game-puzzle-shared-ts/src/attempt-tables.ts",
-        "$TURBO_ROOT$/libs/game-puzzle-shared-ts/src/content-tables.ts",
-        "$TURBO_ROOT$/libs/game-puzzle-shared-ts/src/puzzle-tables.ts",
-        "$TURBO_ROOT$/libs/game-session-sub-shared-ts/src/game-session-seats.ts",
-        "$TURBO_ROOT$/libs/game-session-sub-shared-ts/src/lesson-completions.ts",
-        "$TURBO_ROOT$/libs/notifications-shared-ts/src/tables.ts",
-        "$TURBO_ROOT$/libs/observatory-shared-ts/src/tables.ts",
-        "$TURBO_ROOT$/libs/permissions-shared-ts/src/tables.ts",
-        "$TURBO_ROOT$/libs/profile-shared-ts/src/tables.ts",
-        "$TURBO_ROOT$/libs/spaces-shared-ts/src/tables.ts",
-        "$TURBO_ROOT$/libs/synthetic-population-shared-ts/src/tables.ts",
-        "$TURBO_ROOT$/pkgs/auth-inhouse-shared-ts/src/tables.ts",
-        "$TURBO_ROOT$/pkgs/entity-store-shared-ts/src/tables.ts",
-        "$TURBO_ROOT$/pkgs/kv-root-shared-ts/src/tables.ts",
-        "$TURBO_ROOT$/pkgs/matchmaking-sql-shared-ts/src/tables.ts",
-        "$TURBO_ROOT$/pkgs/outbox-shared-ts/src/tables.ts",
-        "$TURBO_ROOT$/pkgs/sync-engine-client-ts/src/local-schema.ts",
-        "$TURBO_ROOT$/pkgs/sync-engine-shared-ts/src/tables.ts",
-        "$TURBO_ROOT$/libs/tools-harness-ts/scripts/storybook-source-comments.ts",
-        "$TURBO_ROOT$/libs/tools-harness-ts/scripts/stylesheet-config-comments.ts",
-        "$TURBO_ROOT$/libs/tools-harness-ts/scripts/checked-shape.ts",
-        "$TURBO_ROOT$/libs/tools-harness-ts/goal/known-bugs.ts",
-        "$TURBO_ROOT$/libs/tools-harness-ts/goal/goal-manifest.ts",
-        "$TURBO_ROOT$/libs/tools-harness-ts/goal/playwright-regression-proof.ts",
-        "$TURBO_ROOT$/libs/tools-harness-ts/goal/quint-regression-proof.ts",
-        "$TURBO_ROOT$/libs/tools-harness-ts/scripts/determinism-path-resolver.ts",
-        "$TURBO_ROOT$/libs/tools-harness-ts/scripts/determinism-value-uses.ts",
-        "$TURBO_ROOT$/libs/tools-harness-ts/scripts/argument-batches.ts",
-        "$TURBO_ROOT$/libs/tools-harness-ts/scripts/behavior-tests.ts",
-        "$TURBO_ROOT$/libs/tools-harness-ts/scripts/source-imports.ts",
-        "$TURBO_ROOT$/libs/tools-harness-ts/scripts/determinism-catalog.ts",
-        "$TURBO_ROOT$/libs/tools-harness-ts/scripts/determinism-dependencies.ts",
-        "$TURBO_ROOT$/libs/tools-harness-ts/scripts/determinism-imports.ts",
-        "$TURBO_ROOT$/libs/tools-harness-ts/scripts/browser-boundary.ts",
-        "$TURBO_ROOT$/libs/tools-harness-ts/scripts/determinism-lint.ts",
-        "$TURBO_ROOT$/libs/tools-harness-ts/scripts/determinism-policy.ts",
-        "$TURBO_ROOT$/libs/tools-harness-ts/scripts/intl-formatters.ts",
-        "$TURBO_ROOT$/libs/tools-harness-ts/scripts/determinism-sql.ts",
-        "$TURBO_ROOT$/libs/tools-harness-ts/scripts/determinism-uses.ts",
-        "$TURBO_ROOT$/libs/tools-harness-ts/scripts/production-source.ts",
-        "$TURBO_ROOT$/libs/tools-harness-ts/scripts/spawned-clis.ts",
-        "$TURBO_ROOT$/libs/tools-harness-ts/scripts/design-literals.ts",
-        "$TURBO_ROOT$/libs/tools-harness-ts/scripts/design-materials.ts",
-        "$TURBO_ROOT$/libs/tools-harness-ts/scripts/design-vocabulary.ts",
-        "$TURBO_ROOT$/libs/tools-harness-ts/scripts/design-composition.ts",
-        "$TURBO_ROOT$/libs/tools-harness-ts/scripts/semantic-boundary.ts",
-        "$TURBO_ROOT$/libs/tools-harness-ts/scripts/semantic-operations.ts",
-        "$TURBO_ROOT$/libs/tools-harness-ts/scripts/semantic-platform.ts",
-        "$TURBO_ROOT$/libs/tools-harness-ts/scripts/data-boundaries.ts",
-        "$TURBO_ROOT$/libs/tools-harness-ts/scripts/data-transport-owners.ts",
-        "$TURBO_ROOT$/libs/tools-harness-ts/scripts/platform-boundaries.ts",
-        "$TURBO_ROOT$/libs/tools-harness-ts/scripts/platform-sound-syntax.ts",
-        "$TURBO_ROOT$/libs/tools-harness-ts/scripts/platform-exceptions.ts",
-        "$TURBO_ROOT$/libs/tools-harness-ts/scripts/banned-words.ts",
-        "$TURBO_ROOT$/libs/tools-harness-ts/scripts/biome-scope.ts",
-        "$TURBO_ROOT$/libs/tools-harness-ts/scripts/package-boundaries.ts",
-        "$TURBO_ROOT$/libs/tools-harness-ts/scripts/review-boundaries.ts",
-        "$TURBO_ROOT$/libs/tools-harness-ts/scripts/layout-stability.ts",
-        "$TURBO_ROOT$/libs/tools-harness-ts/scripts/layout-geometry.ts",
-        "$TURBO_ROOT$/libs/tools-harness-ts/scripts/layout-enforcement.ts",
-        "$TURBO_ROOT$/libs/tools-harness-ts/scripts/p10-config-policy.ts",
-        "$TURBO_ROOT$/libs/tools-harness-ts/scripts/p10-analyze.ts",
-        "$TURBO_ROOT$/libs/tools-harness-ts/scripts/p10-lint.ts",
-        "$TURBO_ROOT$/libs/tools-harness-ts/scripts/p10-policy.ts",
-        "$TURBO_ROOT$/libs/tools-harness-ts/scripts/p10-recursion.ts",
-        "$TURBO_ROOT$/libs/tools-harness-ts/scripts/p10-rules.ts",
-        "$TURBO_ROOT$/libs/tools-harness-ts/scripts/p10-scope.ts",
-        "$TURBO_ROOT$/libs/tools-harness-ts/scripts/p10-sources.ts",
-        "$TURBO_ROOT$/libs/tools-harness-ts/scripts/p10-walk.ts",
-        "$TURBO_ROOT$/libs/tools-harness-ts/scripts/private-package-imports.ts",
-        "$TURBO_ROOT$/libs/tools-harness-ts/scripts/task-runner-policy.ts",
-        "$TURBO_ROOT$/libs/tools-harness-ts/scripts/tc-scope.ts",
-        "$TURBO_ROOT$/libs/tools-harness-ts/scripts/turbo-config.ts",
-        "$TURBO_ROOT$/libs/tools-harness-ts/scripts/test-scripts.ts",
-        "$TURBO_ROOT$/libs/tools-harness-ts/scripts/toolchain-policy.ts",
-        "$TURBO_ROOT$/libs/tools-harness-ts/scripts/unsettled-queries.ts",
-        "$TURBO_ROOT$/libs/tools-harness-ts/scripts/notification-independence.ts",
-        "$TURBO_ROOT$/libs/tools-harness-ts/scripts/outbox-consumer-obligations.ts",
-        "$TURBO_ROOT$/pkgs/notification-adapter-shared-ts/src/notification-paths.ts",
-        "$TURBO_ROOT$/libs/tools-harness-ts/scripts/unused-dependencies.ts",
-        "$TURBO_ROOT$/libs/tools-harness-ts/catalog/lingui-scope.ts",
-        "$TURBO_ROOT$/libs/tools-harness-ts/scripts/languages.ts",
-        "$TURBO_ROOT$/libs/tools-harness-ts/scripts/language-boundaries.ts",
-        "$TURBO_ROOT$/libs/tools-harness-ts/scripts/package-names.ts",
-        "$TURBO_ROOT$/libs/tools-harness-ts/scripts/package-hosts.ts",
-        "$TURBO_ROOT$/libs/tools-harness-ts/scripts/swift-format.ts",
-        "$TURBO_ROOT$/libs/tools-harness-ts/scripts/native-toolchain.ts",
-        "$TURBO_ROOT$/libs/tools-harness-ts/scripts/swift-task.ts",
-        "$TURBO_ROOT$/libs/tools-harness-ts/naming/**"
+        "$TURBO_ROOT$/platform/ui/tailwind-shared/src/lint.css",
+        "$TURBO_ROOT$/platform/ui/tailwind-shared/src/tailwind.css",
+        "$TURBO_ROOT$/platform/ui/ui-client/src/theme.css",
+        "$TURBO_ROOT$/platform/ui/ui-client/src/hosts.css",
+        "$TURBO_ROOT$/platform/ui/ui-shared/src/component-id.ts",
+        "$TURBO_ROOT$/platform/build/workspace-cli-harness/port/*.json",
+        "$TURBO_ROOT$/platform/build/workspace-cli-harness/scripts/lint-package.ts",
+        "$TURBO_ROOT$/platform/build/srp-lint-harness/src/evaluate.ts",
+        "$TURBO_ROOT$/platform/build/srp-lint-harness/src/module-cohesion.ts",
+        "$TURBO_ROOT$/platform/build/srp-lint-harness/src/package-cohesion.ts",
+        "$TURBO_ROOT$/platform/build/srp-lint-harness/src/ratchet.ts",
+        "$TURBO_ROOT$/platform/build/srp-lint-harness/src/rules.ts",
+        "$TURBO_ROOT$/platform/build/srp-lint-harness/srp-ratchet.json",
+        "$TURBO_ROOT$/platform/build/workspace-cli-harness/scripts/agent-text.ts",
+        "$TURBO_ROOT$/platform/build/workspace-cli-harness/scripts/json-narrow.ts",
+        "$TURBO_ROOT$/platform/build/workspace-cli-harness/scripts/lint-package-inputs.ts",
+        "$TURBO_ROOT$/platform/build/workspace-cli-harness/scripts/lint-package-runners.ts",
+        "$TURBO_ROOT$/platform/build/workspace-cli-harness/scripts/lint-package-shapes.ts",
+        "$TURBO_ROOT$/platform/build/workspace-cli-harness/scripts/lint-package-source-rules.ts",
+        "$TURBO_ROOT$/platform/build/workspace-cli-harness/scripts/terminal-input.ts",
+        "$TURBO_ROOT$/platform/build/workspace-cli-harness/scripts/platform-syntax.ts",
+        "$TURBO_ROOT$/platform/build/workspace-cli-harness/scripts/package-game-rules.ts",
+        "$TURBO_ROOT$/platform/build/workspace-cli-harness/scripts/package-manifest.ts",
+        "$TURBO_ROOT$/platform/build/workspace-cli-harness/scripts/bounded-walk.ts",
+        "$TURBO_ROOT$/platform/build/workspace-cli-harness/scripts/dbc-analyze.ts",
+        "$TURBO_ROOT$/platform/build/workspace-cli-harness/scripts/dbc-ast-helpers.ts",
+        "$TURBO_ROOT$/platform/build/workspace-cli-harness/scripts/dbc-check-calls.ts",
+        "$TURBO_ROOT$/platform/build/workspace-cli-harness/scripts/dbc-check-flow.ts",
+        "$TURBO_ROOT$/platform/build/workspace-cli-harness/scripts/dbc-check-state.ts",
+        "$TURBO_ROOT$/platform/build/workspace-cli-harness/scripts/dbc-expr-helpers.ts",
+        "$TURBO_ROOT$/platform/build/workspace-cli-harness/scripts/dbc-lint.ts",
+        "$TURBO_ROOT$/platform/build/workspace-cli-harness/scripts/dbc-program.ts",
+        "$TURBO_ROOT$/platform/build/workspace-cli-harness/scripts/dbc-rules.ts",
+        "$TURBO_ROOT$/platform/build/workspace-cli-harness/scripts/dbc-type-check.ts",
+        "$TURBO_ROOT$/platform/build/workspace-cli-harness/scripts/p10-loop-bounds.ts",
+        "$TURBO_ROOT$/platform/build/workspace-cli-harness/scripts/p10-syntax.ts",
+        "$TURBO_ROOT$/platform/build/workspace-cli-harness/scripts/p10-syntax-bans.ts",
+        "$TURBO_ROOT$/platform/build/workspace-cli-harness/scripts/package-platform-loads.ts",
+        "$TURBO_ROOT$/platform/build/workspace-cli-harness/scripts/source-comments.ts",
+        "$TURBO_ROOT$/platform/build/workspace-cli-harness/scripts/state-contract.ts",
+        "$TURBO_ROOT$/platform/build/workspace-cli-harness/scripts/sql-perf-lint.ts",
+        "$TURBO_ROOT$/platform/build/workspace-cli-harness/scripts/sql-verify.ts",
+        "$TURBO_ROOT$/platform/build/workspace-cli-harness/scripts/sql-analyze.ts",
+        "$TURBO_ROOT$/platform/build/workspace-cli-harness/scripts/sql-analyze-*.ts",
+        "$TURBO_ROOT$/platform/build/workspace-cli-harness/scripts/sql-resolve.ts",
+        "$TURBO_ROOT$/platform/build/workspace-cli-harness/scripts/sql-resolve-*.ts",
+        "$TURBO_ROOT$/platform/build/workspace-cli-harness/scripts/sql-catalog.ts",
+        "$TURBO_ROOT$/platform/build/workspace-cli-harness/scripts/sql-boundary.ts",
+        "$TURBO_ROOT$/platform/sql/sql-client-shared/src/agnostic-sql.ts",
+        "$TURBO_ROOT$/product/profile/account-privacy-shared/src/tables.ts",
+        "$TURBO_ROOT$/product/app-shell/app-config-shared/src/tables.ts",
+        "$TURBO_ROOT$/product/auth/auth-shared/src/tables.ts",
+        "$TURBO_ROOT$/product/billing/billing-shared/src/tables.ts",
+        "$TURBO_ROOT$/product/friends/friends-shared/src/tables.ts",
+        "$TURBO_ROOT$/product/play/game-matchmaking-shared/src/multiplayer-tables.ts",
+        "$TURBO_ROOT$/product/puzzles/puzzle-import-shared/src/catalogue-load-table.ts",
+        "$TURBO_ROOT$/product/play/game-puzzle-shared/src/attempt-tables.ts",
+        "$TURBO_ROOT$/product/play/game-puzzle-shared/src/content-tables.ts",
+        "$TURBO_ROOT$/product/play/game-puzzle-shared/src/puzzle-tables.ts",
+        "$TURBO_ROOT$/product/play/game-session-app-module-shared/src/game-session-seats.ts",
+        "$TURBO_ROOT$/product/play/game-session-app-module-shared/src/lesson-completions.ts",
+        "$TURBO_ROOT$/product/notifications/notifications-shared/src/tables.ts",
+        "$TURBO_ROOT$/product/observatory/observatory-shared/src/tables.ts",
+        "$TURBO_ROOT$/product/permissions/permissions-shared/src/tables.ts",
+        "$TURBO_ROOT$/product/profile/profile-shared/src/tables.ts",
+        "$TURBO_ROOT$/product/spaces/spaces-shared/src/tables.ts",
+        "$TURBO_ROOT$/product/synthetic-population/synthetic-population-shared/src/tables.ts",
+        "$TURBO_ROOT$/platform/sign-in/sign-in-inhouse-shared/src/tables.ts",
+        "$TURBO_ROOT$/platform/db/entity-store-shared/src/tables.ts",
+        "$TURBO_ROOT$/platform/kv/kv-shared/src/tables.ts",
+        "$TURBO_ROOT$/platform/matchmaking/matchmaking-sql-shared/src/tables.ts",
+        "$TURBO_ROOT$/platform/outbox/outbox-shared/src/tables.ts",
+        "$TURBO_ROOT$/platform/sync-engine/sync-engine-client/src/local-schema.ts",
+        "$TURBO_ROOT$/platform/sync-engine/sync-engine-shared/src/tables.ts",
+        "$TURBO_ROOT$/platform/build/workspace-cli-harness/scripts/storybook-source-comments.ts",
+        "$TURBO_ROOT$/platform/build/workspace-cli-harness/scripts/stylesheet-config-comments.ts",
+        "$TURBO_ROOT$/platform/build/workspace-cli-harness/scripts/checked-shape.ts",
+        "$TURBO_ROOT$/platform/build/workspace-cli-harness/goal/known-bugs.ts",
+        "$TURBO_ROOT$/platform/build/workspace-cli-harness/goal/goal-manifest.ts",
+        "$TURBO_ROOT$/platform/build/workspace-cli-harness/goal/playwright-regression-proof.ts",
+        "$TURBO_ROOT$/platform/build/workspace-cli-harness/goal/quint-regression-proof.ts",
+        "$TURBO_ROOT$/platform/build/workspace-cli-harness/scripts/determinism-path-resolver.ts",
+        "$TURBO_ROOT$/platform/build/workspace-cli-harness/scripts/determinism-value-uses.ts",
+        "$TURBO_ROOT$/platform/build/workspace-cli-harness/scripts/argument-batches.ts",
+        "$TURBO_ROOT$/platform/build/workspace-cli-harness/scripts/behavior-tests.ts",
+        "$TURBO_ROOT$/platform/build/workspace-cli-harness/scripts/source-imports.ts",
+        "$TURBO_ROOT$/platform/build/workspace-cli-harness/scripts/determinism-catalog.ts",
+        "$TURBO_ROOT$/platform/build/workspace-cli-harness/scripts/determinism-dependencies.ts",
+        "$TURBO_ROOT$/platform/build/workspace-cli-harness/scripts/determinism-imports.ts",
+        "$TURBO_ROOT$/platform/build/workspace-cli-harness/scripts/browser-boundary.ts",
+        "$TURBO_ROOT$/platform/build/workspace-cli-harness/scripts/determinism-lint.ts",
+        "$TURBO_ROOT$/platform/build/workspace-cli-harness/scripts/determinism-policy.ts",
+        "$TURBO_ROOT$/platform/build/workspace-cli-harness/scripts/intl-formatters.ts",
+        "$TURBO_ROOT$/platform/build/workspace-cli-harness/scripts/determinism-sql.ts",
+        "$TURBO_ROOT$/platform/build/workspace-cli-harness/scripts/determinism-uses.ts",
+        "$TURBO_ROOT$/platform/build/workspace-cli-harness/scripts/production-source.ts",
+        "$TURBO_ROOT$/platform/build/workspace-cli-harness/scripts/spawned-clis.ts",
+        "$TURBO_ROOT$/platform/build/workspace-cli-harness/scripts/design-literals.ts",
+        "$TURBO_ROOT$/platform/build/workspace-cli-harness/scripts/design-materials.ts",
+        "$TURBO_ROOT$/platform/build/workspace-cli-harness/scripts/design-vocabulary.ts",
+        "$TURBO_ROOT$/platform/build/workspace-cli-harness/scripts/design-composition.ts",
+        "$TURBO_ROOT$/platform/build/workspace-cli-harness/scripts/semantic-boundary.ts",
+        "$TURBO_ROOT$/platform/build/workspace-cli-harness/scripts/semantic-operations.ts",
+        "$TURBO_ROOT$/platform/build/workspace-cli-harness/scripts/semantic-platform.ts",
+        "$TURBO_ROOT$/platform/build/workspace-cli-harness/scripts/data-boundaries.ts",
+        "$TURBO_ROOT$/platform/build/workspace-cli-harness/scripts/data-transport-owners.ts",
+        "$TURBO_ROOT$/platform/build/workspace-cli-harness/scripts/platform-boundaries.ts",
+        "$TURBO_ROOT$/platform/build/workspace-cli-harness/scripts/platform-sound-syntax.ts",
+        "$TURBO_ROOT$/platform/build/workspace-cli-harness/scripts/platform-exceptions.ts",
+        "$TURBO_ROOT$/platform/build/workspace-cli-harness/scripts/banned-words.ts",
+        "$TURBO_ROOT$/platform/build/workspace-cli-harness/scripts/biome-scope.ts",
+        "$TURBO_ROOT$/platform/build/workspace-cli-harness/scripts/package-boundaries.ts",
+        "$TURBO_ROOT$/platform/build/workspace-cli-harness/scripts/review-boundaries.ts",
+        "$TURBO_ROOT$/platform/build/workspace-cli-harness/scripts/layout-stability.ts",
+        "$TURBO_ROOT$/platform/build/workspace-cli-harness/scripts/layout-geometry.ts",
+        "$TURBO_ROOT$/platform/build/workspace-cli-harness/scripts/layout-enforcement.ts",
+        "$TURBO_ROOT$/platform/build/workspace-cli-harness/scripts/p10-config-policy.ts",
+        "$TURBO_ROOT$/platform/build/workspace-cli-harness/scripts/p10-analyze.ts",
+        "$TURBO_ROOT$/platform/build/workspace-cli-harness/scripts/p10-lint.ts",
+        "$TURBO_ROOT$/platform/build/workspace-cli-harness/scripts/p10-policy.ts",
+        "$TURBO_ROOT$/platform/build/workspace-cli-harness/scripts/p10-recursion.ts",
+        "$TURBO_ROOT$/platform/build/workspace-cli-harness/scripts/p10-rules.ts",
+        "$TURBO_ROOT$/platform/build/workspace-cli-harness/scripts/p10-scope.ts",
+        "$TURBO_ROOT$/platform/build/workspace-cli-harness/scripts/p10-sources.ts",
+        "$TURBO_ROOT$/platform/build/workspace-cli-harness/scripts/p10-walk.ts",
+        "$TURBO_ROOT$/platform/build/workspace-cli-harness/scripts/private-package-imports.ts",
+        "$TURBO_ROOT$/platform/build/workspace-cli-harness/scripts/task-runner-policy.ts",
+        "$TURBO_ROOT$/platform/build/workspace-cli-harness/scripts/tc-scope.ts",
+        "$TURBO_ROOT$/platform/build/workspace-cli-harness/scripts/turbo-config.ts",
+        "$TURBO_ROOT$/platform/build/workspace-cli-harness/scripts/test-scripts.ts",
+        "$TURBO_ROOT$/platform/build/workspace-cli-harness/scripts/toolchain-policy.ts",
+        "$TURBO_ROOT$/platform/build/workspace-cli-harness/scripts/unsettled-queries.ts",
+        "$TURBO_ROOT$/platform/build/workspace-cli-harness/scripts/notification-independence.ts",
+        "$TURBO_ROOT$/platform/build/workspace-cli-harness/scripts/outbox-consumer-obligations.ts",
+        "$TURBO_ROOT$/platform/system/notification-adapter-shared/src/notification-paths.ts",
+        "$TURBO_ROOT$/platform/build/workspace-cli-harness/scripts/unused-dependencies.ts",
+        "$TURBO_ROOT$/platform/build/workspace-cli-harness/catalog/lingui-scope.ts",
+        "$TURBO_ROOT$/platform/build/workspace-cli-harness/scripts/languages.ts",
+        "$TURBO_ROOT$/platform/build/workspace-cli-harness/scripts/language-boundaries.ts",
+        "$TURBO_ROOT$/platform/build/workspace-cli-harness/scripts/package-names.ts",
+        "$TURBO_ROOT$/platform/build/workspace-cli-harness/scripts/package-hosts.ts",
+        "$TURBO_ROOT$/platform/build/workspace-cli-harness/scripts/swift-format.ts",
+        "$TURBO_ROOT$/platform/build/workspace-cli-harness/scripts/native-toolchain.ts",
+        "$TURBO_ROOT$/platform/build/workspace-cli-harness/scripts/swift-task.ts",
+        "$TURBO_ROOT$/platform/build/workspace-cli-harness/naming/**"
       ],
       "outputLogs": "errors-only",
       "outputs": []
@@ -397,7 +397,7 @@
       "inputs": [
         "$TURBO_DEFAULT$",
         "!**/*.md",
-        "$TURBO_ROOT$/libs/harness-ts/scripts/**",
+        "$TURBO_ROOT$/product/developer-tools/test-world-harness/scripts/**",
         ".cache/spec-inputs/part-0.json"
       ],
       "env": [
@@ -417,7 +417,7 @@
       "inputs": [
         "$TURBO_DEFAULT$",
         "!**/*.md",
-        "$TURBO_ROOT$/libs/harness-ts/scripts/**",
+        "$TURBO_ROOT$/product/developer-tools/test-world-harness/scripts/**",
         ".cache/spec-inputs/part-1.json"
       ],
       "env": [
@@ -437,7 +437,7 @@
       "inputs": [
         "$TURBO_DEFAULT$",
         "!**/*.md",
-        "$TURBO_ROOT$/libs/harness-ts/scripts/**",
+        "$TURBO_ROOT$/product/developer-tools/test-world-harness/scripts/**",
         ".cache/spec-inputs/part-2.json"
       ],
       "env": [
@@ -457,7 +457,7 @@
       "inputs": [
         "$TURBO_DEFAULT$",
         "!**/*.md",
-        "$TURBO_ROOT$/libs/harness-ts/scripts/**",
+        "$TURBO_ROOT$/product/developer-tools/test-world-harness/scripts/**",
         ".cache/spec-inputs/part-3.json"
       ],
       "env": [
@@ -477,7 +477,7 @@
       "inputs": [
         "$TURBO_DEFAULT$",
         "!**/*.md",
-        "$TURBO_ROOT$/libs/harness-ts/scripts/**",
+        "$TURBO_ROOT$/product/developer-tools/test-world-harness/scripts/**",
         ".cache/spec-inputs/part-4.json"
       ],
       "env": [
@@ -497,7 +497,7 @@
       "inputs": [
         "$TURBO_DEFAULT$",
         "!**/*.md",
-        "$TURBO_ROOT$/libs/harness-ts/scripts/**",
+        "$TURBO_ROOT$/product/developer-tools/test-world-harness/scripts/**",
         ".cache/spec-inputs/part-5.json"
       ],
       "env": [
@@ -554,11 +554,11 @@
       "inputs": [
         "$TURBO_DEFAULT$",
         "!**/*.md",
-        "$TURBO_ROOT$/libs/tools-harness-ts/scripts/verify-worker-bundle.ts",
-        "$TURBO_ROOT$/libs/tools-harness-ts/scripts/worker-compat-date.ts",
-        "$TURBO_ROOT$/libs/product-identity/product-identity.json",
-        "$TURBO_ROOT$/libs/product-identity-shared-ts/src/identity-placeholders.ts",
-        "$TURBO_ROOT$/libs/product-identity-shared-ts/src/product-identity.ts"
+        "$TURBO_ROOT$/platform/build/workspace-cli-harness/scripts/verify-worker-bundle.ts",
+        "$TURBO_ROOT$/platform/build/workspace-cli-harness/scripts/worker-compat-date.ts",
+        "$TURBO_ROOT$/product/brand/product-identity-shared-neutral/product-identity.json",
+        "$TURBO_ROOT$/product/brand/product-identity-shared/src/identity-placeholders.ts",
+        "$TURBO_ROOT$/product/brand/product-identity-shared/src/product-identity.ts"
       ],
       "outputLogs": "errors-only",
       "outputs": []
@@ -573,7 +573,7 @@
       "inputs": [
         "$TURBO_DEFAULT$",
         "!**/*.md",
-        "$/libs/harness-ts/scripts/**",
+        "$/product/developer-tools/test-world-harness/scripts/**",
         ".cache/spec-inputs/part-6.json"
       ],
       "env": [
@@ -593,7 +593,7 @@
       "inputs": [
         "$TURBO_DEFAULT$",
         "!**/*.md",
-        "$/libs/harness-ts/scripts/**",
+        "$/product/developer-tools/test-world-harness/scripts/**",
         ".cache/spec-inputs/part-7.json"
       ],
       "env": [
@@ -613,7 +613,7 @@
       "inputs": [
         "$TURBO_DEFAULT$",
         "!**/*.md",
-        "$/libs/harness-ts/scripts/**",
+        "$/product/developer-tools/test-world-harness/scripts/**",
         ".cache/spec-inputs/part-8.json"
       ],
       "env": [
@@ -633,7 +633,7 @@
       "inputs": [
         "$TURBO_DEFAULT$",
         "!**/*.md",
-        "$/libs/harness-ts/scripts/**",
+        "$/product/developer-tools/test-world-harness/scripts/**",
         ".cache/spec-inputs/part-9.json"
       ],
       "env": [
@@ -653,7 +653,7 @@
       "inputs": [
         "$TURBO_DEFAULT$",
         "!**/*.md",
-        "$/libs/harness-ts/scripts/**",
+        "$/product/developer-tools/test-world-harness/scripts/**",
         ".cache/spec-inputs/part-10.json"
       ],
       "env": [
@@ -673,7 +673,7 @@
       "inputs": [
         "$TURBO_DEFAULT$",
         "!**/*.md",
-        "$/libs/harness-ts/scripts/**",
+        "$/product/developer-tools/test-world-harness/scripts/**",
         ".cache/spec-inputs/part-11.json"
       ],
       "env": [
@@ -693,7 +693,7 @@
       "inputs": [
         "$TURBO_DEFAULT$",
         "!**/*.md",
-        "$/libs/harness-ts/scripts/**",
+        "$/product/developer-tools/test-world-harness/scripts/**",
         ".cache/spec-inputs/part-12.json"
       ],
       "env": [
@@ -713,7 +713,7 @@
       "inputs": [
         "$TURBO_DEFAULT$",
         "!**/*.md",
-        "$/libs/harness-ts/scripts/**",
+        "$/product/developer-tools/test-world-harness/scripts/**",
         ".cache/spec-inputs/part-13.json"
       ],
       "env": [
@@ -733,7 +733,7 @@
       "inputs": [
         "$TURBO_DEFAULT$",
         "!**/*.md",
-        "$/libs/harness-ts/scripts/**",
+        "$/product/developer-tools/test-world-harness/scripts/**",
         ".cache/spec-inputs/part-14.json"
       ],
       "env": [
@@ -753,7 +753,7 @@
       "inputs": [
         "$TURBO_DEFAULT$",
         "!**/*.md",
-        "$/libs/harness-ts/scripts/**",
+        "$/product/developer-tools/test-world-harness/scripts/**",
         ".cache/spec-inputs/part-15.json"
       ],
       "env": [
@@ -773,7 +773,7 @@
       "inputs": [
         "$TURBO_DEFAULT$",
         "!**/*.md",
-        "$TURBO_ROOT$/libs/harness-ts/scripts/**",
+        "$TURBO_ROOT$/product/developer-tools/test-world-harness/scripts/**",
         ".cache/spec-inputs/part-16.json"
       ],
       "env": [
@@ -793,7 +793,7 @@
       "inputs": [
         "$TURBO_DEFAULT$",
         "!**/*.md",
-        "$TURBO_ROOT$/libs/harness-ts/scripts/**",
+        "$TURBO_ROOT$/product/developer-tools/test-world-harness/scripts/**",
         ".cache/spec-inputs/part-17.json"
       ],
       "env": [
@@ -813,7 +813,7 @@
       "inputs": [
         "$TURBO_DEFAULT$",
         "!**/*.md",
-        "$TURBO_ROOT$/libs/harness-ts/scripts/**",
+        "$TURBO_ROOT$/product/developer-tools/test-world-harness/scripts/**",
         ".cache/spec-inputs/part-18.json"
       ],
       "env": [
@@ -833,7 +833,7 @@
       "inputs": [
         "$TURBO_DEFAULT$",
         "!**/*.md",
-        "$TURBO_ROOT$/libs/harness-ts/scripts/**",
+        "$TURBO_ROOT$/product/developer-tools/test-world-harness/scripts/**",
         ".cache/spec-inputs/part-19.json"
       ],
       "env": [
@@ -853,7 +853,7 @@
       "inputs": [
         "$TURBO_DEFAULT$",
         "!**/*.md",
-        "$TURBO_ROOT$/libs/harness-ts/scripts/**",
+        "$TURBO_ROOT$/product/developer-tools/test-world-harness/scripts/**",
         ".cache/spec-inputs/part-20.json"
       ],
       "env": [
@@ -873,7 +873,7 @@
       "inputs": [
         "$TURBO_DEFAULT$",
         "!**/*.md",
-        "$TURBO_ROOT$/libs/harness-ts/scripts/**",
+        "$TURBO_ROOT$/product/developer-tools/test-world-harness/scripts/**",
         ".cache/spec-inputs/part-21.json"
       ],
       "env": [
@@ -893,7 +893,7 @@
       "inputs": [
         "$TURBO_DEFAULT$",
         "!**/*.md",
-        "$TURBO_ROOT$/libs/harness-ts/scripts/**",
+        "$TURBO_ROOT$/product/developer-tools/test-world-harness/scripts/**",
         ".cache/spec-inputs/part-22.json"
       ],
       "env": [
@@ -913,7 +913,7 @@
       "inputs": [
         "$TURBO_DEFAULT$",
         "!**/*.md",
-        "$TURBO_ROOT$/libs/harness-ts/scripts/**",
+        "$TURBO_ROOT$/product/developer-tools/test-world-harness/scripts/**",
         ".cache/spec-inputs/part-23.json"
       ],
       "env": [
@@ -933,7 +933,7 @@
       "inputs": [
         "$TURBO_DEFAULT$",
         "!**/*.md",
-        "$TURBO_ROOT$/libs/harness-ts/scripts/**",
+        "$TURBO_ROOT$/product/developer-tools/test-world-harness/scripts/**",
         ".cache/spec-inputs/part-24.json"
       ],
       "env": [
@@ -953,7 +953,7 @@
       "inputs": [
         "$TURBO_DEFAULT$",
         "!**/*.md",
-        "$TURBO_ROOT$/libs/harness-ts/scripts/**",
+        "$TURBO_ROOT$/product/developer-tools/test-world-harness/scripts/**",
         ".cache/spec-inputs/part-25.json"
       ],
       "env": [
@@ -973,7 +973,7 @@
       "inputs": [
         "$TURBO_DEFAULT$",
         "!**/*.md",
-        "$TURBO_ROOT$/libs/harness-ts/scripts/**",
+        "$TURBO_ROOT$/product/developer-tools/test-world-harness/scripts/**",
         ".cache/spec-inputs/part-26.json"
       ],
       "env": [
@@ -993,7 +993,7 @@
       "inputs": [
         "$TURBO_DEFAULT$",
         "!**/*.md",
-        "$TURBO_ROOT$/libs/harness-ts/scripts/**",
+        "$TURBO_ROOT$/product/developer-tools/test-world-harness/scripts/**",
         ".cache/spec-inputs/part-27.json"
       ],
       "env": [
@@ -1013,7 +1013,7 @@
       "inputs": [
         "$TURBO_DEFAULT$",
         "!**/*.md",
-        "$TURBO_ROOT$/libs/harness-ts/scripts/**",
+        "$TURBO_ROOT$/product/developer-tools/test-world-harness/scripts/**",
         ".cache/spec-inputs/part-28.json"
       ],
       "env": [
@@ -1033,7 +1033,7 @@
       "inputs": [
         "$TURBO_DEFAULT$",
         "!**/*.md",
-        "$TURBO_ROOT$/libs/harness-ts/scripts/**",
+        "$TURBO_ROOT$/product/developer-tools/test-world-harness/scripts/**",
         ".cache/spec-inputs/part-29.json"
       ],
       "env": [
@@ -1053,7 +1053,7 @@
       "inputs": [
         "$TURBO_DEFAULT$",
         "!**/*.md",
-        "$TURBO_ROOT$/libs/harness-ts/scripts/**",
+        "$TURBO_ROOT$/product/developer-tools/test-world-harness/scripts/**",
         ".cache/spec-inputs/part-30.json"
       ],
       "env": [
@@ -1073,7 +1073,7 @@
       "inputs": [
         "$TURBO_DEFAULT$",
         "!**/*.md",
-        "$TURBO_ROOT$/libs/harness-ts/scripts/**",
+        "$TURBO_ROOT$/product/developer-tools/test-world-harness/scripts/**",
         ".cache/spec-inputs/part-31.json"
       ],
       "env": [
@@ -1093,7 +1093,7 @@
       "inputs": [
         "$TURBO_DEFAULT$",
         "!**/*.md",
-        "$TURBO_ROOT$/libs/harness-ts/scripts/**",
+        "$TURBO_ROOT$/product/developer-tools/test-world-harness/scripts/**",
         ".cache/spec-inputs/part-32.json"
       ],
       "env": [
@@ -1113,7 +1113,7 @@
       "inputs": [
         "$TURBO_DEFAULT$",
         "!**/*.md",
-        "$TURBO_ROOT$/libs/harness-ts/scripts/**",
+        "$TURBO_ROOT$/product/developer-tools/test-world-harness/scripts/**",
         ".cache/spec-inputs/part-33.json"
       ],
       "env": [
@@ -1133,7 +1133,7 @@
       "inputs": [
         "$TURBO_DEFAULT$",
         "!**/*.md",
-        "$TURBO_ROOT$/libs/harness-ts/scripts/**",
+        "$TURBO_ROOT$/product/developer-tools/test-world-harness/scripts/**",
         ".cache/spec-inputs/part-34.json"
       ],
       "env": [
@@ -1153,7 +1153,7 @@
       "inputs": [
         "$TURBO_DEFAULT$",
         "!**/*.md",
-        "$TURBO_ROOT$/libs/harness-ts/scripts/**",
+        "$TURBO_ROOT$/product/developer-tools/test-world-harness/scripts/**",
         ".cache/spec-inputs/part-35.json"
       ],
       "env": [
@@ -1173,7 +1173,7 @@
       "inputs": [
         "$TURBO_DEFAULT$",
         "!**/*.md",
-        "$TURBO_ROOT$/libs/harness-ts/scripts/**",
+        "$TURBO_ROOT$/product/developer-tools/test-world-harness/scripts/**",
         ".cache/spec-inputs/part-36.json"
       ],
       "env": [
@@ -1193,7 +1193,7 @@
       "inputs": [
         "$TURBO_DEFAULT$",
         "!**/*.md",
-        "$TURBO_ROOT$/libs/harness-ts/scripts/**",
+        "$TURBO_ROOT$/product/developer-tools/test-world-harness/scripts/**",
         ".cache/spec-inputs/part-37.json"
       ],
       "env": [
@@ -1213,7 +1213,7 @@
       "inputs": [
         "$TURBO_DEFAULT$",
         "!**/*.md",
-        "$TURBO_ROOT$/libs/harness-ts/scripts/**",
+        "$TURBO_ROOT$/product/developer-tools/test-world-harness/scripts/**",
         ".cache/spec-inputs/part-38.json"
       ],
       "env": [
@@ -1233,7 +1233,7 @@
       "inputs": [
         "$TURBO_DEFAULT$",
         "!**/*.md",
-        "$TURBO_ROOT$/libs/harness-ts/scripts/**",
+        "$TURBO_ROOT$/product/developer-tools/test-world-harness/scripts/**",
         ".cache/spec-inputs/part-39.json"
       ],
       "env": [
@@ -1253,7 +1253,7 @@
       "inputs": [
         "$TURBO_DEFAULT$",
         "!**/*.md",
-        "$TURBO_ROOT$/libs/harness-ts/scripts/**",
+        "$TURBO_ROOT$/product/developer-tools/test-world-harness/scripts/**",
         ".cache/spec-inputs/part-40.json"
       ],
       "env": [
@@ -1273,7 +1273,7 @@
       "inputs": [
         "$TURBO_DEFAULT$",
         "!**/*.md",
-        "$TURBO_ROOT$/libs/harness-ts/scripts/**",
+        "$TURBO_ROOT$/product/developer-tools/test-world-harness/scripts/**",
         ".cache/spec-inputs/part-41.json"
       ],
       "env": [
@@ -1293,7 +1293,7 @@
       "inputs": [
         "$TURBO_DEFAULT$",
         "!**/*.md",
-        "$TURBO_ROOT$/libs/harness-ts/scripts/**",
+        "$TURBO_ROOT$/product/developer-tools/test-world-harness/scripts/**",
         ".cache/spec-inputs/part-42.json"
       ],
       "env": [
@@ -1313,7 +1313,7 @@
       "inputs": [
         "$TURBO_DEFAULT$",
         "!**/*.md",
-        "$TURBO_ROOT$/libs/harness-ts/scripts/**",
+        "$TURBO_ROOT$/product/developer-tools/test-world-harness/scripts/**",
         ".cache/spec-inputs/part-43.json"
       ],
       "env": [
@@ -1333,7 +1333,7 @@
       "inputs": [
         "$TURBO_DEFAULT$",
         "!**/*.md",
-        "$TURBO_ROOT$/libs/harness-ts/scripts/**",
+        "$TURBO_ROOT$/product/developer-tools/test-world-harness/scripts/**",
         ".cache/spec-inputs/part-44.json"
       ],
       "env": [
@@ -1353,7 +1353,7 @@
       "inputs": [
         "$TURBO_DEFAULT$",
         "!**/*.md",
-        "$TURBO_ROOT$/libs/harness-ts/scripts/**",
+        "$TURBO_ROOT$/product/developer-tools/test-world-harness/scripts/**",
         ".cache/spec-inputs/part-45.json"
       ],
       "env": [
@@ -1373,7 +1373,7 @@
       "inputs": [
         "$TURBO_DEFAULT$",
         "!**/*.md",
-        "$TURBO_ROOT$/libs/harness-ts/scripts/**",
+        "$TURBO_ROOT$/product/developer-tools/test-world-harness/scripts/**",
         ".cache/spec-inputs/part-46.json"
       ],
       "env": [
@@ -1393,7 +1393,7 @@
       "inputs": [
         "$TURBO_DEFAULT$",
         "!**/*.md",
-        "$TURBO_ROOT$/libs/harness-ts/scripts/**",
+        "$TURBO_ROOT$/product/developer-tools/test-world-harness/scripts/**",
         ".cache/spec-inputs/part-47.json"
       ],
       "env": [
@@ -1413,7 +1413,7 @@
       "inputs": [
         "$TURBO_DEFAULT$",
         "!**/*.md",
-        "$TURBO_ROOT$/libs/harness-ts/scripts/**",
+        "$TURBO_ROOT$/product/developer-tools/test-world-harness/scripts/**",
         ".cache/spec-inputs/part-48.json"
       ],
       "env": [
@@ -1433,7 +1433,7 @@
       "inputs": [
         "$TURBO_DEFAULT$",
         "!**/*.md",
-        "$TURBO_ROOT$/libs/harness-ts/scripts/**",
+        "$TURBO_ROOT$/product/developer-tools/test-world-harness/scripts/**",
         ".cache/spec-inputs/part-49.json"
       ],
       "env": [
@@ -1453,7 +1453,7 @@
       "inputs": [
         "$TURBO_DEFAULT$",
         "!**/*.md",
-        "$TURBO_ROOT$/libs/harness-ts/scripts/**",
+        "$TURBO_ROOT$/product/developer-tools/test-world-harness/scripts/**",
         ".cache/spec-inputs/part-50.json"
       ],
       "env": [
@@ -1473,7 +1473,7 @@
       "inputs": [
         "$TURBO_DEFAULT$",
         "!**/*.md",
-        "$TURBO_ROOT$/libs/harness-ts/scripts/**",
+        "$TURBO_ROOT$/product/developer-tools/test-world-harness/scripts/**",
         ".cache/spec-inputs/part-51.json"
       ],
       "env": [
@@ -1493,7 +1493,7 @@
       "inputs": [
         "$TURBO_DEFAULT$",
         "!**/*.md",
-        "$TURBO_ROOT$/libs/harness-ts/scripts/**",
+        "$TURBO_ROOT$/product/developer-tools/test-world-harness/scripts/**",
         ".cache/spec-inputs/part-52.json"
       ],
       "env": [
@@ -1513,7 +1513,7 @@
       "inputs": [
         "$TURBO_DEFAULT$",
         "!**/*.md",
-        "$TURBO_ROOT$/libs/harness-ts/scripts/**",
+        "$TURBO_ROOT$/product/developer-tools/test-world-harness/scripts/**",
         ".cache/spec-inputs/part-53.json"
       ],
       "env": [
@@ -1533,7 +1533,7 @@
       "inputs": [
         "$TURBO_DEFAULT$",
         "!**/*.md",
-        "$TURBO_ROOT$/libs/harness-ts/scripts/**",
+        "$TURBO_ROOT$/product/developer-tools/test-world-harness/scripts/**",
         ".cache/spec-inputs/part-54.json"
       ],
       "env": [
@@ -1553,7 +1553,7 @@
       "inputs": [
         "$TURBO_DEFAULT$",
         "!**/*.md",
-        "$TURBO_ROOT$/libs/harness-ts/scripts/**",
+        "$TURBO_ROOT$/product/developer-tools/test-world-harness/scripts/**",
         ".cache/spec-inputs/part-55.json"
       ],
       "env": [
@@ -1573,7 +1573,7 @@
       "inputs": [
         "$TURBO_DEFAULT$",
         "!**/*.md",
-        "$TURBO_ROOT$/libs/harness-ts/scripts/**",
+        "$TURBO_ROOT$/product/developer-tools/test-world-harness/scripts/**",
         ".cache/spec-inputs/part-56.json"
       ],
       "env": [
@@ -1593,7 +1593,7 @@
       "inputs": [
         "$TURBO_DEFAULT$",
         "!**/*.md",
-        "$TURBO_ROOT$/libs/harness-ts/scripts/**",
+        "$TURBO_ROOT$/product/developer-tools/test-world-harness/scripts/**",
         ".cache/spec-inputs/part-57.json"
       ],
       "env": [
@@ -1613,7 +1613,7 @@
       "inputs": [
         "$TURBO_DEFAULT$",
         "!**/*.md",
-        "$TURBO_ROOT$/libs/harness-ts/scripts/**",
+        "$TURBO_ROOT$/product/developer-tools/test-world-harness/scripts/**",
         ".cache/spec-inputs/part-58.json"
       ],
       "env": [
@@ -1633,7 +1633,7 @@
       "inputs": [
         "$TURBO_DEFAULT$",
         "!**/*.md",
-        "$TURBO_ROOT$/libs/harness-ts/scripts/**",
+        "$TURBO_ROOT$/product/developer-tools/test-world-harness/scripts/**",
         ".cache/spec-inputs/part-59.json"
       ],
       "env": [
@@ -1653,7 +1653,7 @@
       "inputs": [
         "$TURBO_DEFAULT$",
         "!**/*.md",
-        "$TURBO_ROOT$/libs/harness-ts/scripts/**",
+        "$TURBO_ROOT$/product/developer-tools/test-world-harness/scripts/**",
         ".cache/spec-inputs/part-60.json"
       ],
       "env": [
@@ -1673,7 +1673,7 @@
       "inputs": [
         "$TURBO_DEFAULT$",
         "!**/*.md",
-        "$TURBO_ROOT$/libs/harness-ts/scripts/**",
+        "$TURBO_ROOT$/product/developer-tools/test-world-harness/scripts/**",
         ".cache/spec-inputs/part-61.json"
       ],
       "env": [
@@ -1693,7 +1693,7 @@
       "inputs": [
         "$TURBO_DEFAULT$",
         "!**/*.md",
-        "$TURBO_ROOT$/libs/harness-ts/scripts/**",
+        "$TURBO_ROOT$/product/developer-tools/test-world-harness/scripts/**",
         ".cache/spec-inputs/part-62.json"
       ],
       "env": [
@@ -1713,7 +1713,7 @@
       "inputs": [
         "$TURBO_DEFAULT$",
         "!**/*.md",
-        "$TURBO_ROOT$/libs/harness-ts/scripts/**",
+        "$TURBO_ROOT$/product/developer-tools/test-world-harness/scripts/**",
         ".cache/spec-inputs/part-63.json"
       ],
       "env": [
@@ -1732,9 +1732,9 @@
       "inputs": [
         "$TURBO_DEFAULT$",
         "!**/*.md",
-        "$TURBO_ROOT$/libs/tools-harness-ts/scripts/verify-board-contract.ts",
-        "$TURBO_ROOT$/libs/tools-harness-ts/scripts/board-import-contract.ts",
-        "$TURBO_ROOT$/libs/tools-harness-ts/scripts/board-sound-contract.ts"
+        "$TURBO_ROOT$/platform/build/workspace-cli-harness/scripts/verify-board-contract.ts",
+        "$TURBO_ROOT$/platform/build/workspace-cli-harness/scripts/board-import-contract.ts",
+        "$TURBO_ROOT$/platform/build/workspace-cli-harness/scripts/board-sound-contract.ts"
       ],
       "outputs": [],
       "outputLogs": "errors-only"
@@ -1877,7 +1877,7 @@
       "passThroughEnv": ["*"]
     },
     "//#task:verify:coverage": {
-      "dependsOn": ["@pkgs/ui-root-harness-ts#storybook:build"],
+      "dependsOn": ["@product/storybook-harness#storybook:build"],
       "cache": false,
       "passThroughEnv": ["*"]
     },
@@ -1896,95 +1896,95 @@
     },
     "//#task:i18n:compile": {
       "inputs": [
-        "libs/account-privacy-client-ts/src/**/*.{ts,tsx}",
-        "libs/app-config-client-ts/src/**/*.{ts,tsx}",
-        "libs/app-env-client-ts/src/**/*.{ts,tsx}",
-        "libs/app-root-client-ts/src/**/*.{ts,tsx}",
-        "libs/auth-client-ts/src/**/*.{ts,tsx}",
-        "libs/battleship-client-ts/src/**/*.{ts,tsx}",
-        "libs/billing-client-ts/src/**/*.{ts,tsx}",
-        "libs/chess-puzzle-client-ts/src/**/*.{ts,tsx}",
-        "libs/chess-root-client-ts/src/**/*.{ts,tsx}",
-        "libs/chess-study-client-ts/src/**/*.{ts,tsx}",
-        "libs/connect-four-client-ts/src/**/*.{ts,tsx}",
-        "libs/friends-client-ts/src/**/*.{ts,tsx}",
-        "libs/game-matchmaking-client-ts/src/**/*.{ts,tsx}",
-        "libs/game-menu-client-ts/src/**/*.{ts,tsx}",
-        "libs/how-to-play-client-ts/src/**/*.{ts,tsx}",
-        "libs/game-puzzle-client-ts/src/**/*.{ts,tsx}",
-        "libs/game-session-client-ts/src/**/*.{ts,tsx}",
-        "libs/hearts-client-ts/src/**/*.{ts,tsx}",
-        "libs/light-cycles-client-ts/src/**/*.{ts,tsx}",
-        "libs/notifications-client-ts/src/**/*.{ts,tsx}",
-        "libs/numberlink-client-ts/src/**/*.{ts,tsx}",
-        "libs/observatory-client-ts/src/**/*.{ts,tsx}",
-        "libs/permissions-client-ts/src/**/*.{ts,tsx}",
-        "libs/pong-client-ts/src/**/*.{ts,tsx}",
-        "libs/profile-client-ts/src/**/*.{ts,tsx}",
-        "libs/puzzle-builder-client-ts/src/**/*.{ts,tsx}",
-        "libs/puzzle-draft-client-ts/src/**/*.{ts,tsx}",
-        "libs/puzzle-pack-builder-client-ts/src/**/*.{ts,tsx}",
-        "libs/puzzle-publication-client-ts/src/**/*.{ts,tsx}",
-        "libs/puzzle-workspace-client-ts/src/**/*.{ts,tsx}",
-        "libs/quick-play-client-ts/src/**/*.{ts,tsx}",
-        "libs/quoridor-client-ts/src/**/*.{ts,tsx}",
-        "libs/runtime-client-ts/src/**/*.{ts,tsx}",
-        "libs/search-client-ts/src/**/*.{ts,tsx}",
-        "libs/sokoban-client-ts/src/**/*.{ts,tsx}",
-        "libs/spaces-client-ts/src/**/*.{ts,tsx}",
-        "libs/synthetic-population-client-ts/src/**/*.{ts,tsx}",
-        "libs/word-tiles-client-ts/src/**/*.{ts,tsx}",
-        "pkgs/battleship-board-client-ts/src/**/*.{ts,tsx}",
-        "pkgs/chess-board-root-client-ts/src/**/*.{ts,tsx}",
-        "pkgs/collab-ui-client-ts/src/**/*.{ts,tsx}",
-        "pkgs/design-system-client-ts/src/**/*.{ts,tsx}",
-        "pkgs/game-board-ui-client-ts/src/**/*.{ts,tsx}",
-        "pkgs/game-companion-client-ts/src/**/*.{ts,tsx}",
-        "pkgs/game-ui-client-ts/src/**/*.{ts,tsx}",
-        "pkgs/quoridor-board-client-ts/src/**/*.{ts,tsx}",
-        "pkgs/sokoban-board-client-ts/src/**/*.{ts,tsx}",
-        "pkgs/space-ui-client-ts/src/**/*.{ts,tsx}",
-        "pkgs/ui-catalog-client-ts/src/**/*.{ts,tsx}",
-        "pkgs/ui-devtools-client-ts/src/**/*.{ts,tsx}",
-        "pkgs/ui-records-client-ts/src/**/*.{ts,tsx}",
-        "pkgs/ui-root-client-ts/src/**/*.{ts,tsx}",
-        "pkgs/ui-semantic-client-ts/src/**/*.{ts,tsx}",
+        "product/profile/account-privacy-client/src/**/*.{ts,tsx}",
+        "product/app-shell/app-config-client/src/**/*.{ts,tsx}",
+        "product/app-shell/app-env-client/src/**/*.{ts,tsx}",
+        "product/app-shell/app-root-client/src/**/*.{ts,tsx}",
+        "product/auth/auth-client/src/**/*.{ts,tsx}",
+        "product/games/battleship/battleship-client/src/**/*.{ts,tsx}",
+        "product/billing/billing-client/src/**/*.{ts,tsx}",
+        "product/games/chess/chess-puzzle-client/src/**/*.{ts,tsx}",
+        "product/games/chess/chess-root-client/src/**/*.{ts,tsx}",
+        "product/games/chess/chess-study-client/src/**/*.{ts,tsx}",
+        "product/games/connect-four/connect-four-client/src/**/*.{ts,tsx}",
+        "product/friends/friends-client/src/**/*.{ts,tsx}",
+        "product/play/game-matchmaking-client/src/**/*.{ts,tsx}",
+        "product/play/game-menu-client/src/**/*.{ts,tsx}",
+        "product/play/how-to-play-client/src/**/*.{ts,tsx}",
+        "product/play/game-puzzle-client/src/**/*.{ts,tsx}",
+        "product/play/game-session-client/src/**/*.{ts,tsx}",
+        "product/games/hearts/hearts-client/src/**/*.{ts,tsx}",
+        "product/games/light-cycles/light-cycles-client/src/**/*.{ts,tsx}",
+        "product/notifications/notifications-client/src/**/*.{ts,tsx}",
+        "product/games/numberlink/numberlink-client/src/**/*.{ts,tsx}",
+        "product/observatory/observatory-client/src/**/*.{ts,tsx}",
+        "product/permissions/permissions-client/src/**/*.{ts,tsx}",
+        "product/games/pong/pong-client/src/**/*.{ts,tsx}",
+        "product/profile/profile-client/src/**/*.{ts,tsx}",
+        "product/puzzles/puzzle-builder-client/src/**/*.{ts,tsx}",
+        "product/puzzles/puzzle-draft-client/src/**/*.{ts,tsx}",
+        "product/puzzles/puzzle-pack-builder-client/src/**/*.{ts,tsx}",
+        "product/puzzles/puzzle-publication-client/src/**/*.{ts,tsx}",
+        "product/puzzles/puzzle-workspace-client/src/**/*.{ts,tsx}",
+        "product/play/quick-play-client/src/**/*.{ts,tsx}",
+        "product/games/quoridor/quoridor-client/src/**/*.{ts,tsx}",
+        "product/app-shell/app-shell-client/src/**/*.{ts,tsx}",
+        "product/search/search-client/src/**/*.{ts,tsx}",
+        "product/games/sokoban/sokoban-client/src/**/*.{ts,tsx}",
+        "product/spaces/spaces-client/src/**/*.{ts,tsx}",
+        "product/synthetic-population/synthetic-population-client/src/**/*.{ts,tsx}",
+        "product/games/word-tiles/word-tiles-client/src/**/*.{ts,tsx}",
+        "product/games/battleship/battleship-board-client/src/**/*.{ts,tsx}",
+        "product/games/chess/chess-board-client/src/**/*.{ts,tsx}",
+        "product/spaces/collab-ui-client/src/**/*.{ts,tsx}",
+        "platform/ui/design-system-client/src/**/*.{ts,tsx}",
+        "product/play/game-board-ui-client/src/**/*.{ts,tsx}",
+        "product/play/game-companion-client/src/**/*.{ts,tsx}",
+        "product/play/game-ui-client/src/**/*.{ts,tsx}",
+        "product/games/quoridor/quoridor-board-client/src/**/*.{ts,tsx}",
+        "product/games/sokoban/sokoban-board-client/src/**/*.{ts,tsx}",
+        "product/spaces/space-ui-client/src/**/*.{ts,tsx}",
+        "platform/ui/ui-catalog-client/src/**/*.{ts,tsx}",
+        "platform/ui/ui-devtools-client/src/**/*.{ts,tsx}",
+        "product/app-shell/ui-records-client/src/**/*.{ts,tsx}",
+        "platform/ui/ui-client/src/**/*.{ts,tsx}",
+        "platform/ui/ui-semantic-client/src/**/*.{ts,tsx}",
         "lingui.config.ts",
-        "libs/tools-harness-ts/catalog/fast-lingui-extractor.ts",
-        "libs/tools-harness-ts/catalog/lingui-scope.ts",
-        "libs/tools-harness-ts/scripts/ensure-trailing-newline.ts",
+        "platform/build/workspace-cli-harness/catalog/fast-lingui-extractor.ts",
+        "platform/build/workspace-cli-harness/catalog/lingui-scope.ts",
+        "platform/build/workspace-cli-harness/scripts/ensure-trailing-newline.ts",
         "package.json"
       ],
       "passThroughEnv": ["LINGUI_EXTRACT_CACHE_DIR"],
       "outputs": [
-        "libs/app-root-shared-ts/locales/*/messages.po",
-        "libs/app-root-shared-ts/locales/*/messages.ts"
+        "product/app-shell/app-root-shared/locales/*/messages.po",
+        "product/app-shell/app-root-shared/locales/*/messages.ts"
       ],
-      "dependsOn": ["@libs/tools-harness-ts#generate:identity"]
+      "dependsOn": ["@platform/workspace-cli-harness#generate:identity"]
     },
     "//#task:spec:catalog": {
       "dependsOn": [
-        "@pkgs/gherkin-shared-ts#src",
-        "@pkgs/openslo-shared-ts#src",
-        "@pkgs/os-shared-ts#src",
-        "@pkgs/sql-client-root-shared-ts#src",
-        "@libs/tools-harness-ts#generate:identity"
+        "@platform/gherkin-shared#src",
+        "@platform/openslo-shared#src",
+        "@platform/os-shared#src",
+        "@platform/sql-client-shared#src",
+        "@platform/workspace-cli-harness#generate:identity"
       ],
       "inputs": [
         "specs/**",
         "{apps,libs,pkgs}/*/package.json",
         "{apps,libs,pkgs}/*/src/**/*.steps.ts",
         "{apps,libs,pkgs}/*/tests/{steps,quint,dmn,alloy,openslo}/**/*.ts",
-        "libs/harness-ts/src/platform.ts",
-        "libs/tools-harness-ts/package.json",
-        "libs/tools-harness-ts/scripts/spec-*.ts",
+        "product/developer-tools/test-world-harness/src/platform.ts",
+        "platform/build/workspace-cli-harness/package.json",
+        "platform/build/workspace-cli-harness/scripts/spec-*.ts",
         "!libs/tools-harness-ts/scripts/*.test.ts",
-        "libs/tools-harness-ts/scripts/determinism-sql.ts",
-        "libs/tools-harness-ts/scripts/json-narrow.ts",
-        "libs/tools-harness-ts/scripts/model-phase.ts",
-        "libs/tools-harness-ts/scripts/step-registration-globs.ts",
-        "libs/tools-harness-ts/scripts/turbo-config.ts",
-        "libs/tools-harness-ts/scripts/write-generated.ts"
+        "platform/build/workspace-cli-harness/scripts/determinism-sql.ts",
+        "platform/build/workspace-cli-harness/scripts/json-narrow.ts",
+        "platform/build/workspace-cli-harness/scripts/model-phase.ts",
+        "platform/build/workspace-cli-harness/scripts/step-registration-globs.ts",
+        "platform/build/workspace-cli-harness/scripts/turbo-config.ts",
+        "platform/build/workspace-cli-harness/scripts/write-generated.ts"
       ],
       "outputs": [
         "docs/STEPS_CATALOG.md",
@@ -1995,56 +1995,56 @@
     },
     "//#task:tokens:generate": {
       "inputs": [
-        "pkgs/ui-root-client-ts/scripts/generate-tokens-css.ts",
-        "pkgs/ui-root-shared-ts/src/**",
+        "platform/ui/ui-client/scripts/generate-tokens-css.ts",
+        "platform/ui/ui-shared/src/**",
         "!pkgs/ui-root-shared-ts/src/token-names.ts"
       ],
       "outputs": [
-        "apps/product-client-swift/src/assets.xcassets/table-*.colorset/Contents.json",
-        "pkgs/ui-root-client-ts/src/theme.css",
-        "pkgs/ui-root-client-ts/src/tokens.css",
-        "pkgs/ui-root-client-ts/src/tokens.json",
-        "pkgs/ui-root-shared-ts/src/token-names.ts"
+        "apps/client-swift/src/assets.xcassets/table-*.colorset/Contents.json",
+        "platform/ui/ui-client/src/theme.css",
+        "platform/ui/ui-client/src/tokens.css",
+        "platform/ui/ui-client/src/tokens.json",
+        "platform/ui/ui-shared/src/token-names.ts"
       ],
-      "dependsOn": ["@libs/tools-harness-ts#generate:identity"]
+      "dependsOn": ["@platform/workspace-cli-harness#generate:identity"]
     },
     "//#task:sounds:check": {
       "inputs": [
-        "pkgs/sounds-server-ts/scripts/**",
-        "pkgs/sounds-shared-ts/sounds.yaml",
-        "pkgs/sounds-shared-ts/sounds.lock.json",
-        "pkgs/sounds-shared-ts/sounds.schema.json",
-        "pkgs/sounds-shared-ts/src/sounds.generated.ts",
-        "pkgs/sounds-shared-ts/src/sound-presets.ts",
-        "pkgs/sounds-shared-ts/src/sonic-identity.ts",
-        "pkgs/sounds-shared-ts/assets/**",
-        "pkgs/sounds-shared-ts/sources/**",
-        "pkgs/sounds-shared-ts/licenses/**",
-        "pkgs/ui-root-shared-ts/src/ui-cues.ts",
-        "pkgs/ui-root-shared-ts/src/colors-types.ts",
-        "pkgs/turn-game-shared-ts/src/game-cue.ts"
+        "product/play/sounds-catalog-server/scripts/**",
+        "platform/sounds/sounds-shared/sounds.yaml",
+        "platform/sounds/sounds-shared/sounds.lock.json",
+        "platform/sounds/sounds-shared/sounds.schema.json",
+        "platform/sounds/sounds-shared/src/sounds.generated.ts",
+        "platform/sounds/sounds-shared/src/sound-presets.ts",
+        "platform/sounds/sounds-shared/src/sonic-identity.ts",
+        "platform/sounds/sounds-shared/assets/**",
+        "platform/sounds/sounds-shared/sources/**",
+        "platform/sounds/sounds-shared/licenses/**",
+        "platform/ui/ui-shared/src/ui-cues.ts",
+        "platform/ui/ui-shared/src/colors-types.ts",
+        "platform/turn-game/turn-game-shared/src/game-cue.ts"
       ],
       "outputs": [],
-      "dependsOn": ["@libs/tools-harness-ts#generate:identity"]
+      "dependsOn": ["@platform/workspace-cli-harness#generate:identity"]
     },
     "//#task:sounds:generate": {
       "inputs": [
-        "pkgs/sounds-server-ts/scripts/**",
-        "pkgs/sounds-shared-ts/sounds.yaml",
-        "pkgs/sounds-shared-ts/sounds.lock.json",
-        "pkgs/sounds-shared-ts/sounds.schema.json",
-        "pkgs/sounds-shared-ts/src/sounds.generated.ts",
-        "pkgs/sounds-shared-ts/src/sound-presets.ts",
-        "pkgs/sounds-shared-ts/src/sonic-identity.ts",
-        "pkgs/sounds-shared-ts/assets/**",
-        "pkgs/sounds-shared-ts/sources/**",
-        "pkgs/sounds-shared-ts/licenses/**",
-        "pkgs/ui-root-shared-ts/src/ui-cues.ts",
-        "pkgs/ui-root-shared-ts/src/colors-types.ts",
-        "pkgs/turn-game-shared-ts/src/game-cue.ts"
+        "product/play/sounds-catalog-server/scripts/**",
+        "platform/sounds/sounds-shared/sounds.yaml",
+        "platform/sounds/sounds-shared/sounds.lock.json",
+        "platform/sounds/sounds-shared/sounds.schema.json",
+        "platform/sounds/sounds-shared/src/sounds.generated.ts",
+        "platform/sounds/sounds-shared/src/sound-presets.ts",
+        "platform/sounds/sounds-shared/src/sonic-identity.ts",
+        "platform/sounds/sounds-shared/assets/**",
+        "platform/sounds/sounds-shared/sources/**",
+        "platform/sounds/sounds-shared/licenses/**",
+        "platform/ui/ui-shared/src/ui-cues.ts",
+        "platform/ui/ui-shared/src/colors-types.ts",
+        "platform/turn-game/turn-game-shared/src/game-cue.ts"
       ],
       "outputs": [],
-      "dependsOn": ["@libs/tools-harness-ts#generate:identity"]
+      "dependsOn": ["@platform/workspace-cli-harness#generate:identity"]
     },
     "//#task:sounds:plan": {
       "cache": false
@@ -2055,31 +2055,31 @@
     },
     "//#task:spec:inputs": {
       "dependsOn": [
-        "@pkgs/quint-shared-ts#src",
-        "@pkgs/quint-server-ts#src",
-        "@pkgs/gherkin-shared-ts#src",
-        "@pkgs/openslo-shared-ts#src",
-        "@pkgs/alloy-shared-ts#src",
-        "@pkgs/dmn-shared-ts#src",
-        "@libs/games-harness-ts#generate:feature-variants",
-        "@libs/tools-harness-ts#generate:identity"
+        "@platform/quint-shared#src",
+        "@platform/quint-server#src",
+        "@platform/gherkin-shared#src",
+        "@platform/openslo-shared#src",
+        "@platform/alloy-shared#src",
+        "@platform/dmn-shared#src",
+        "@product/game-plugins-harness#generate:feature-variants",
+        "@platform/workspace-cli-harness#generate:identity"
       ],
       "inputs": [
         "specs/**",
         "apps/*/package.json",
         "libs/*/package.json",
         "pkgs/*/package.json",
-        "libs/harness-ts/scripts/spec-inputs.ts",
+        "product/developer-tools/test-world-harness/scripts/spec-inputs.ts",
         "{apps,libs,pkgs}/*/tests/quint/replays.json",
-        "pkgs/vite-workspace-resolver-server-ts/src/offline-worker.js",
-        "libs/harness-ts/scripts/plan-json-guards.ts",
-        "libs/harness-ts/src/json-shapes.ts",
-        "libs/harness-ts/src/product-journey.ts",
-        "libs/harness-ts/scripts/spec-sources.ts",
-        "libs/harness-ts/scripts/spec-parts.ts",
-        "libs/harness-ts/scripts/spec-verify-kinds.ts",
-        "libs/harness-ts/scripts/replay-plans.ts",
-        "libs/harness-ts/scripts/feature-variants.ts"
+        "product/app-shell/app-shell-vite-server/src/offline-worker.js",
+        "product/developer-tools/test-world-harness/scripts/plan-json-guards.ts",
+        "product/developer-tools/test-world-harness/src/json-shapes.ts",
+        "product/developer-tools/test-world-harness/src/product-journey.ts",
+        "product/developer-tools/test-world-harness/scripts/spec-sources.ts",
+        "product/developer-tools/test-world-harness/scripts/spec-parts.ts",
+        "product/developer-tools/test-world-harness/scripts/spec-verify-kinds.ts",
+        "product/developer-tools/test-world-harness/scripts/replay-plans.ts",
+        "product/developer-tools/test-world-harness/scripts/feature-variants.ts"
       ],
       "outputs": [
         "apps/*/.cache/spec-inputs/**",
@@ -2092,7 +2092,7 @@
       "inputs": [
         "$TURBO_DEFAULT$",
         "!**/*.md",
-        "$TURBO_ROOT$/libs/harness-ts/scripts/**",
+        "$TURBO_ROOT$/product/developer-tools/test-world-harness/scripts/**",
         ".cache/spec-inputs/part-64.json"
       ],
       "env": [
@@ -2112,7 +2112,7 @@
       "inputs": [
         "$TURBO_DEFAULT$",
         "!**/*.md",
-        "$TURBO_ROOT$/libs/harness-ts/scripts/**",
+        "$TURBO_ROOT$/product/developer-tools/test-world-harness/scripts/**",
         ".cache/spec-inputs/part-65.json"
       ],
       "env": [
@@ -2132,7 +2132,7 @@
       "inputs": [
         "$TURBO_DEFAULT$",
         "!**/*.md",
-        "$TURBO_ROOT$/libs/harness-ts/scripts/**",
+        "$TURBO_ROOT$/product/developer-tools/test-world-harness/scripts/**",
         ".cache/spec-inputs/part-66.json"
       ],
       "env": [
@@ -2152,7 +2152,7 @@
       "inputs": [
         "$TURBO_DEFAULT$",
         "!**/*.md",
-        "$TURBO_ROOT$/libs/harness-ts/scripts/**",
+        "$TURBO_ROOT$/product/developer-tools/test-world-harness/scripts/**",
         ".cache/spec-inputs/part-67.json"
       ],
       "env": [
@@ -2172,7 +2172,7 @@
       "inputs": [
         "$TURBO_DEFAULT$",
         "!**/*.md",
-        "$TURBO_ROOT$/libs/harness-ts/scripts/**",
+        "$TURBO_ROOT$/product/developer-tools/test-world-harness/scripts/**",
         ".cache/spec-inputs/part-68.json"
       ],
       "env": [
@@ -2192,7 +2192,7 @@
       "inputs": [
         "$TURBO_DEFAULT$",
         "!**/*.md",
-        "$TURBO_ROOT$/libs/harness-ts/scripts/**",
+        "$TURBO_ROOT$/product/developer-tools/test-world-harness/scripts/**",
         ".cache/spec-inputs/part-69.json"
       ],
       "env": [
@@ -2212,7 +2212,7 @@
       "inputs": [
         "$TURBO_DEFAULT$",
         "!**/*.md",
-        "$TURBO_ROOT$/libs/harness-ts/scripts/**",
+        "$TURBO_ROOT$/product/developer-tools/test-world-harness/scripts/**",
         ".cache/spec-inputs/part-70.json"
       ],
       "env": [
@@ -2232,7 +2232,7 @@
       "inputs": [
         "$TURBO_DEFAULT$",
         "!**/*.md",
-        "$TURBO_ROOT$/libs/harness-ts/scripts/**",
+        "$TURBO_ROOT$/product/developer-tools/test-world-harness/scripts/**",
         ".cache/spec-inputs/part-71.json"
       ],
       "env": [
@@ -2252,7 +2252,7 @@
       "inputs": [
         "$TURBO_DEFAULT$",
         "!**/*.md",
-        "$TURBO_ROOT$/libs/harness-ts/scripts/**",
+        "$TURBO_ROOT$/product/developer-tools/test-world-harness/scripts/**",
         ".cache/spec-inputs/part-72.json"
       ],
       "env": [
@@ -2272,7 +2272,7 @@
       "inputs": [
         "$TURBO_DEFAULT$",
         "!**/*.md",
-        "$TURBO_ROOT$/libs/harness-ts/scripts/**",
+        "$TURBO_ROOT$/product/developer-tools/test-world-harness/scripts/**",
         ".cache/spec-inputs/part-73.json"
       ],
       "env": [
@@ -2292,7 +2292,7 @@
       "inputs": [
         "$TURBO_DEFAULT$",
         "!**/*.md",
-        "$TURBO_ROOT$/libs/harness-ts/scripts/**",
+        "$TURBO_ROOT$/product/developer-tools/test-world-harness/scripts/**",
         ".cache/spec-inputs/part-74.json"
       ],
       "env": [
@@ -2312,7 +2312,7 @@
       "inputs": [
         "$TURBO_DEFAULT$",
         "!**/*.md",
-        "$TURBO_ROOT$/libs/harness-ts/scripts/**",
+        "$TURBO_ROOT$/product/developer-tools/test-world-harness/scripts/**",
         ".cache/spec-inputs/part-75.json"
       ],
       "env": [
@@ -2332,7 +2332,7 @@
       "inputs": [
         "$TURBO_DEFAULT$",
         "!**/*.md",
-        "$TURBO_ROOT$/libs/harness-ts/scripts/**",
+        "$TURBO_ROOT$/product/developer-tools/test-world-harness/scripts/**",
         ".cache/spec-inputs/part-76.json"
       ],
       "env": [
@@ -2352,7 +2352,7 @@
       "inputs": [
         "$TURBO_DEFAULT$",
         "!**/*.md",
-        "$TURBO_ROOT$/libs/harness-ts/scripts/**",
+        "$TURBO_ROOT$/product/developer-tools/test-world-harness/scripts/**",
         ".cache/spec-inputs/part-77.json"
       ],
       "env": [
@@ -2372,7 +2372,7 @@
       "inputs": [
         "$TURBO_DEFAULT$",
         "!**/*.md",
-        "$TURBO_ROOT$/libs/harness-ts/scripts/**",
+        "$TURBO_ROOT$/product/developer-tools/test-world-harness/scripts/**",
         ".cache/spec-inputs/part-84.json"
       ],
       "env": [
@@ -2392,7 +2392,7 @@
       "inputs": [
         "$TURBO_DEFAULT$",
         "!**/*.md",
-        "$TURBO_ROOT$/libs/harness-ts/scripts/**",
+        "$TURBO_ROOT$/product/developer-tools/test-world-harness/scripts/**",
         ".cache/spec-inputs/part-85.json"
       ],
       "env": [
@@ -2412,7 +2412,7 @@
       "inputs": [
         "$TURBO_DEFAULT$",
         "!**/*.md",
-        "$TURBO_ROOT$/libs/harness-ts/scripts/**",
+        "$TURBO_ROOT$/product/developer-tools/test-world-harness/scripts/**",
         ".cache/spec-inputs/part-86.json"
       ],
       "env": [
@@ -2432,7 +2432,7 @@
       "inputs": [
         "$TURBO_DEFAULT$",
         "!**/*.md",
-        "$TURBO_ROOT$/libs/harness-ts/scripts/**",
+        "$TURBO_ROOT$/product/developer-tools/test-world-harness/scripts/**",
         ".cache/spec-inputs/part-87.json"
       ],
       "env": [
@@ -2452,7 +2452,7 @@
       "inputs": [
         "$TURBO_DEFAULT$",
         "!**/*.md",
-        "$TURBO_ROOT$/libs/harness-ts/scripts/**",
+        "$TURBO_ROOT$/product/developer-tools/test-world-harness/scripts/**",
         ".cache/spec-inputs/part-88.json"
       ],
       "env": [
@@ -2472,7 +2472,7 @@
       "inputs": [
         "$TURBO_DEFAULT$",
         "!**/*.md",
-        "$TURBO_ROOT$/libs/harness-ts/scripts/**",
+        "$TURBO_ROOT$/product/developer-tools/test-world-harness/scripts/**",
         ".cache/spec-inputs/part-89.json"
       ],
       "env": [
@@ -2492,7 +2492,7 @@
       "inputs": [
         "$TURBO_DEFAULT$",
         "!**/*.md",
-        "$TURBO_ROOT$/libs/harness-ts/scripts/**",
+        "$TURBO_ROOT$/product/developer-tools/test-world-harness/scripts/**",
         ".cache/spec-inputs/part-90.json"
       ],
       "env": [
@@ -2512,7 +2512,7 @@
       "inputs": [
         "$TURBO_DEFAULT$",
         "!**/*.md",
-        "$TURBO_ROOT$/libs/harness-ts/scripts/**",
+        "$TURBO_ROOT$/product/developer-tools/test-world-harness/scripts/**",
         ".cache/spec-inputs/part-91.json"
       ],
       "env": [
@@ -2532,7 +2532,7 @@
       "inputs": [
         "$TURBO_DEFAULT$",
         "!**/*.md",
-        "$TURBO_ROOT$/libs/harness-ts/scripts/**",
+        "$TURBO_ROOT$/product/developer-tools/test-world-harness/scripts/**",
         ".cache/spec-inputs/part-92.json"
       ],
       "env": [
@@ -2552,7 +2552,7 @@
       "inputs": [
         "$TURBO_DEFAULT$",
         "!**/*.md",
-        "$TURBO_ROOT$/libs/harness-ts/scripts/**",
+        "$TURBO_ROOT$/product/developer-tools/test-world-harness/scripts/**",
         ".cache/spec-inputs/part-93.json"
       ],
       "env": [
@@ -2572,7 +2572,7 @@
       "inputs": [
         "$TURBO_DEFAULT$",
         "!**/*.md",
-        "$TURBO_ROOT$/libs/harness-ts/scripts/**",
+        "$TURBO_ROOT$/product/developer-tools/test-world-harness/scripts/**",
         ".cache/spec-inputs/part-94.json"
       ],
       "env": [
@@ -2592,7 +2592,7 @@
       "inputs": [
         "$TURBO_DEFAULT$",
         "!**/*.md",
-        "$TURBO_ROOT$/libs/harness-ts/scripts/**",
+        "$TURBO_ROOT$/product/developer-tools/test-world-harness/scripts/**",
         ".cache/spec-inputs/part-78.json"
       ],
       "env": [
@@ -2612,7 +2612,7 @@
       "inputs": [
         "$TURBO_DEFAULT$",
         "!**/*.md",
-        "$TURBO_ROOT$/libs/harness-ts/scripts/**",
+        "$TURBO_ROOT$/product/developer-tools/test-world-harness/scripts/**",
         ".cache/spec-inputs/part-79.json"
       ],
       "env": [
@@ -2632,7 +2632,7 @@
       "inputs": [
         "$TURBO_DEFAULT$",
         "!**/*.md",
-        "$TURBO_ROOT$/libs/harness-ts/scripts/**",
+        "$TURBO_ROOT$/product/developer-tools/test-world-harness/scripts/**",
         ".cache/spec-inputs/part-80.json"
       ],
       "env": [
@@ -2652,7 +2652,7 @@
       "inputs": [
         "$TURBO_DEFAULT$",
         "!**/*.md",
-        "$TURBO_ROOT$/libs/harness-ts/scripts/**",
+        "$TURBO_ROOT$/product/developer-tools/test-world-harness/scripts/**",
         ".cache/spec-inputs/part-81.json"
       ],
       "env": [
@@ -2672,7 +2672,7 @@
       "inputs": [
         "$TURBO_DEFAULT$",
         "!**/*.md",
-        "$TURBO_ROOT$/libs/harness-ts/scripts/**",
+        "$TURBO_ROOT$/product/developer-tools/test-world-harness/scripts/**",
         ".cache/spec-inputs/part-82.json"
       ],
       "env": [
@@ -2692,7 +2692,7 @@
       "inputs": [
         "$TURBO_DEFAULT$",
         "!**/*.md",
-        "$TURBO_ROOT$/libs/harness-ts/scripts/**",
+        "$TURBO_ROOT$/product/developer-tools/test-world-harness/scripts/**",
         ".cache/spec-inputs/part-83.json"
       ],
       "env": [
@@ -2756,7 +2756,7 @@
       "inputs": [
         "$TURBO_DEFAULT$",
         "!**/*.md",
-        "$TURBO_ROOT$/libs/harness-ts/scripts/**",
+        "$TURBO_ROOT$/product/developer-tools/test-world-harness/scripts/**",
         ".cache/spec-inputs/part-95.json"
       ],
       "env": [
@@ -2776,7 +2776,7 @@
       "inputs": [
         "$TURBO_DEFAULT$",
         "!**/*.md",
-        "$TURBO_ROOT$/libs/harness-ts/scripts/**",
+        "$TURBO_ROOT$/product/developer-tools/test-world-harness/scripts/**",
         ".cache/spec-inputs/part-96.json"
       ],
       "env": [
@@ -2796,7 +2796,7 @@
       "inputs": [
         "$TURBO_DEFAULT$",
         "!**/*.md",
-        "$TURBO_ROOT$/libs/harness-ts/scripts/**",
+        "$TURBO_ROOT$/product/developer-tools/test-world-harness/scripts/**",
         ".cache/spec-inputs/part-97.json"
       ],
       "env": [
@@ -2816,7 +2816,7 @@
       "inputs": [
         "$TURBO_DEFAULT$",
         "!**/*.md",
-        "$TURBO_ROOT$/libs/harness-ts/scripts/**",
+        "$TURBO_ROOT$/product/developer-tools/test-world-harness/scripts/**",
         ".cache/spec-inputs/part-98.json"
       ],
       "env": [
@@ -2836,7 +2836,7 @@
       "inputs": [
         "$TURBO_DEFAULT$",
         "!**/*.md",
-        "$TURBO_ROOT$/libs/harness-ts/scripts/**",
+        "$TURBO_ROOT$/product/developer-tools/test-world-harness/scripts/**",
         ".cache/spec-inputs/part-99.json"
       ],
       "env": [
@@ -2856,7 +2856,7 @@
       "inputs": [
         "$TURBO_DEFAULT$",
         "!**/*.md",
-        "$TURBO_ROOT$/libs/harness-ts/scripts/**",
+        "$TURBO_ROOT$/product/developer-tools/test-world-harness/scripts/**",
         ".cache/spec-inputs/part-100.json"
       ],
       "env": [
@@ -2876,7 +2876,7 @@
       "inputs": [
         "$TURBO_DEFAULT$",
         "!**/*.md",
-        "$TURBO_ROOT$/libs/harness-ts/scripts/**",
+        "$TURBO_ROOT$/product/developer-tools/test-world-harness/scripts/**",
         ".cache/spec-inputs/part-101.json"
       ],
       "env": [
@@ -2896,7 +2896,7 @@
       "inputs": [
         "$TURBO_DEFAULT$",
         "!**/*.md",
-        "$TURBO_ROOT$/libs/harness-ts/scripts/**",
+        "$TURBO_ROOT$/product/developer-tools/test-world-harness/scripts/**",
         ".cache/spec-inputs/part-102.json"
       ],
       "env": [
@@ -2916,7 +2916,7 @@
       "inputs": [
         "$TURBO_DEFAULT$",
         "!**/*.md",
-        "$TURBO_ROOT$/libs/harness-ts/scripts/**",
+        "$TURBO_ROOT$/product/developer-tools/test-world-harness/scripts/**",
         ".cache/spec-inputs/part-103.json"
       ],
       "env": [
@@ -2936,7 +2936,7 @@
       "inputs": [
         "$TURBO_DEFAULT$",
         "!**/*.md",
-        "$TURBO_ROOT$/libs/harness-ts/scripts/**",
+        "$TURBO_ROOT$/product/developer-tools/test-world-harness/scripts/**",
         ".cache/spec-inputs/part-104.json"
       ],
       "env": [
@@ -2956,7 +2956,7 @@
       "inputs": [
         "$TURBO_DEFAULT$",
         "!**/*.md",
-        "$TURBO_ROOT$/libs/harness-ts/scripts/**",
+        "$TURBO_ROOT$/product/developer-tools/test-world-harness/scripts/**",
         ".cache/spec-inputs/part-105.json"
       ],
       "env": [
@@ -2976,7 +2976,7 @@
       "inputs": [
         "$TURBO_DEFAULT$",
         "!**/*.md",
-        "$TURBO_ROOT$/libs/harness-ts/scripts/**",
+        "$TURBO_ROOT$/product/developer-tools/test-world-harness/scripts/**",
         ".cache/spec-inputs/part-106.json"
       ],
       "env": [
@@ -2996,7 +2996,7 @@
       "inputs": [
         "$TURBO_DEFAULT$",
         "!**/*.md",
-        "$TURBO_ROOT$/libs/harness-ts/scripts/**",
+        "$TURBO_ROOT$/product/developer-tools/test-world-harness/scripts/**",
         ".cache/spec-inputs/part-107.json"
       ],
       "env": [
@@ -3016,7 +3016,7 @@
       "inputs": [
         "$TURBO_DEFAULT$",
         "!**/*.md",
-        "$TURBO_ROOT$/libs/harness-ts/scripts/**",
+        "$TURBO_ROOT$/product/developer-tools/test-world-harness/scripts/**",
         ".cache/spec-inputs/part-108.json"
       ],
       "env": [
@@ -3036,7 +3036,7 @@
       "inputs": [
         "$TURBO_DEFAULT$",
         "!**/*.md",
-        "$TURBO_ROOT$/libs/harness-ts/scripts/**",
+        "$TURBO_ROOT$/product/developer-tools/test-world-harness/scripts/**",
         ".cache/spec-inputs/part-109.json"
       ],
       "env": [
@@ -3056,7 +3056,7 @@
       "inputs": [
         "$TURBO_DEFAULT$",
         "!**/*.md",
-        "$TURBO_ROOT$/libs/harness-ts/scripts/**",
+        "$TURBO_ROOT$/product/developer-tools/test-world-harness/scripts/**",
         ".cache/spec-inputs/part-110.json"
       ],
       "env": [
@@ -3076,7 +3076,7 @@
       "inputs": [
         "$TURBO_DEFAULT$",
         "!**/*.md",
-        "$TURBO_ROOT$/libs/harness-ts/scripts/**",
+        "$TURBO_ROOT$/product/developer-tools/test-world-harness/scripts/**",
         ".cache/spec-inputs/part-111.json"
       ],
       "env": [
@@ -3096,7 +3096,7 @@
       "inputs": [
         "$TURBO_DEFAULT$",
         "!**/*.md",
-        "$TURBO_ROOT$/libs/harness-ts/scripts/**",
+        "$TURBO_ROOT$/product/developer-tools/test-world-harness/scripts/**",
         ".cache/spec-inputs/part-112.json"
       ],
       "env": [
@@ -3116,7 +3116,7 @@
       "inputs": [
         "$TURBO_DEFAULT$",
         "!**/*.md",
-        "$TURBO_ROOT$/libs/harness-ts/scripts/**",
+        "$TURBO_ROOT$/product/developer-tools/test-world-harness/scripts/**",
         ".cache/spec-inputs/part-113.json"
       ],
       "env": [
@@ -3136,7 +3136,7 @@
       "inputs": [
         "$TURBO_DEFAULT$",
         "!**/*.md",
-        "$TURBO_ROOT$/libs/harness-ts/scripts/**",
+        "$TURBO_ROOT$/product/developer-tools/test-world-harness/scripts/**",
         ".cache/spec-inputs/part-114.json"
       ],
       "env": [
@@ -3156,7 +3156,7 @@
       "inputs": [
         "$TURBO_DEFAULT$",
         "!**/*.md",
-        "$TURBO_ROOT$/libs/harness-ts/scripts/**",
+        "$TURBO_ROOT$/product/developer-tools/test-world-harness/scripts/**",
         ".cache/spec-inputs/part-115.json"
       ],
       "env": [
@@ -3176,7 +3176,7 @@
       "inputs": [
         "$TURBO_DEFAULT$",
         "!**/*.md",
-        "$TURBO_ROOT$/libs/harness-ts/scripts/**",
+        "$TURBO_ROOT$/product/developer-tools/test-world-harness/scripts/**",
         ".cache/spec-inputs/part-116.json"
       ],
       "env": [
@@ -3196,7 +3196,7 @@
       "inputs": [
         "$TURBO_DEFAULT$",
         "!**/*.md",
-        "$TURBO_ROOT$/libs/harness-ts/scripts/**",
+        "$TURBO_ROOT$/product/developer-tools/test-world-harness/scripts/**",
         ".cache/spec-inputs/part-117.json"
       ],
       "env": [
@@ -3216,7 +3216,7 @@
       "inputs": [
         "$TURBO_DEFAULT$",
         "!**/*.md",
-        "$TURBO_ROOT$/libs/harness-ts/scripts/**",
+        "$TURBO_ROOT$/product/developer-tools/test-world-harness/scripts/**",
         ".cache/spec-inputs/part-118.json"
       ],
       "env": [
@@ -3236,7 +3236,7 @@
       "inputs": [
         "$TURBO_DEFAULT$",
         "!**/*.md",
-        "$TURBO_ROOT$/libs/harness-ts/scripts/**",
+        "$TURBO_ROOT$/product/developer-tools/test-world-harness/scripts/**",
         ".cache/spec-inputs/part-119.json"
       ],
       "env": [
@@ -3256,7 +3256,7 @@
       "inputs": [
         "$TURBO_DEFAULT$",
         "!**/*.md",
-        "$TURBO_ROOT$/libs/harness-ts/scripts/**",
+        "$TURBO_ROOT$/product/developer-tools/test-world-harness/scripts/**",
         ".cache/spec-inputs/part-120.json"
       ],
       "env": [
@@ -3276,7 +3276,7 @@
       "inputs": [
         "$TURBO_DEFAULT$",
         "!**/*.md",
-        "$TURBO_ROOT$/libs/harness-ts/scripts/**",
+        "$TURBO_ROOT$/product/developer-tools/test-world-harness/scripts/**",
         ".cache/spec-inputs/part-121.json"
       ],
       "env": [
@@ -3296,7 +3296,7 @@
       "inputs": [
         "$TURBO_DEFAULT$",
         "!**/*.md",
-        "$TURBO_ROOT$/libs/harness-ts/scripts/**",
+        "$TURBO_ROOT$/product/developer-tools/test-world-harness/scripts/**",
         ".cache/spec-inputs/part-122.json"
       ],
       "env": [
@@ -3316,7 +3316,7 @@
       "inputs": [
         "$TURBO_DEFAULT$",
         "!**/*.md",
-        "$TURBO_ROOT$/libs/harness-ts/scripts/**",
+        "$TURBO_ROOT$/product/developer-tools/test-world-harness/scripts/**",
         ".cache/spec-inputs/part-123.json"
       ],
       "env": [
@@ -3336,7 +3336,7 @@
       "inputs": [
         "$TURBO_DEFAULT$",
         "!**/*.md",
-        "$TURBO_ROOT$/libs/harness-ts/scripts/**",
+        "$TURBO_ROOT$/product/developer-tools/test-world-harness/scripts/**",
         ".cache/spec-inputs/part-124.json"
       ],
       "env": [
@@ -3356,7 +3356,7 @@
       "inputs": [
         "$TURBO_DEFAULT$",
         "!**/*.md",
-        "$TURBO_ROOT$/libs/harness-ts/scripts/**",
+        "$TURBO_ROOT$/product/developer-tools/test-world-harness/scripts/**",
         ".cache/spec-inputs/part-125.json"
       ],
       "env": [
@@ -3376,7 +3376,7 @@
       "inputs": [
         "$TURBO_DEFAULT$",
         "!**/*.md",
-        "$TURBO_ROOT$/libs/harness-ts/scripts/**",
+        "$TURBO_ROOT$/product/developer-tools/test-world-harness/scripts/**",
         ".cache/spec-inputs/part-126.json"
       ],
       "env": [
@@ -3396,7 +3396,7 @@
       "inputs": [
         "$TURBO_DEFAULT$",
         "!**/*.md",
-        "$TURBO_ROOT$/libs/harness-ts/scripts/**",
+        "$TURBO_ROOT$/product/developer-tools/test-world-harness/scripts/**",
         ".cache/spec-inputs/part-127.json"
       ],
       "env": [
@@ -3416,7 +3416,7 @@
       "inputs": [
         "$TURBO_DEFAULT$",
         "!**/*.md",
-        "$TURBO_ROOT$/libs/harness-ts/scripts/**",
+        "$TURBO_ROOT$/product/developer-tools/test-world-harness/scripts/**",
         ".cache/spec-inputs/part-128.json"
       ],
       "env": [
@@ -3436,7 +3436,7 @@
       "inputs": [
         "$TURBO_DEFAULT$",
         "!**/*.md",
-        "$TURBO_ROOT$/libs/harness-ts/scripts/**",
+        "$TURBO_ROOT$/product/developer-tools/test-world-harness/scripts/**",
         ".cache/spec-inputs/part-129.json"
       ],
       "env": [
@@ -3456,7 +3456,7 @@
       "inputs": [
         "$TURBO_DEFAULT$",
         "!**/*.md",
-        "$TURBO_ROOT$/libs/harness-ts/scripts/**",
+        "$TURBO_ROOT$/product/developer-tools/test-world-harness/scripts/**",
         ".cache/spec-inputs/part-130.json"
       ],
       "env": [
@@ -3476,7 +3476,7 @@
       "inputs": [
         "$TURBO_DEFAULT$",
         "!**/*.md",
-        "$TURBO_ROOT$/libs/harness-ts/scripts/**",
+        "$TURBO_ROOT$/product/developer-tools/test-world-harness/scripts/**",
         ".cache/spec-inputs/part-131.json"
       ],
       "env": [
@@ -3496,7 +3496,7 @@
       "inputs": [
         "$TURBO_DEFAULT$",
         "!**/*.md",
-        "$TURBO_ROOT$/libs/harness-ts/scripts/**",
+        "$TURBO_ROOT$/product/developer-tools/test-world-harness/scripts/**",
         ".cache/spec-inputs/part-132.json"
       ],
       "env": [
@@ -3516,7 +3516,7 @@
       "inputs": [
         "$TURBO_DEFAULT$",
         "!**/*.md",
-        "$TURBO_ROOT$/libs/harness-ts/scripts/**",
+        "$TURBO_ROOT$/product/developer-tools/test-world-harness/scripts/**",
         ".cache/spec-inputs/part-133.json"
       ],
       "env": [
@@ -3536,7 +3536,7 @@
       "inputs": [
         "$TURBO_DEFAULT$",
         "!**/*.md",
-        "$TURBO_ROOT$/libs/harness-ts/scripts/**",
+        "$TURBO_ROOT$/product/developer-tools/test-world-harness/scripts/**",
         ".cache/spec-inputs/part-134.json"
       ],
       "env": [
@@ -3556,7 +3556,7 @@
       "inputs": [
         "$TURBO_DEFAULT$",
         "!**/*.md",
-        "$TURBO_ROOT$/libs/harness-ts/scripts/**",
+        "$TURBO_ROOT$/product/developer-tools/test-world-harness/scripts/**",
         ".cache/spec-inputs/part-135.json"
       ],
       "env": [
@@ -3576,7 +3576,7 @@
       "inputs": [
         "$TURBO_DEFAULT$",
         "!**/*.md",
-        "$TURBO_ROOT$/libs/harness-ts/scripts/**",
+        "$TURBO_ROOT$/product/developer-tools/test-world-harness/scripts/**",
         ".cache/spec-inputs/part-136.json"
       ],
       "env": [
@@ -3596,7 +3596,7 @@
       "inputs": [
         "$TURBO_DEFAULT$",
         "!**/*.md",
-        "$TURBO_ROOT$/libs/harness-ts/scripts/**",
+        "$TURBO_ROOT$/product/developer-tools/test-world-harness/scripts/**",
         ".cache/spec-inputs/part-137.json"
       ],
       "env": [
@@ -3616,7 +3616,7 @@
       "inputs": [
         "$TURBO_DEFAULT$",
         "!**/*.md",
-        "$TURBO_ROOT$/libs/harness-ts/scripts/**",
+        "$TURBO_ROOT$/product/developer-tools/test-world-harness/scripts/**",
         ".cache/spec-inputs/part-138.json"
       ],
       "env": [
@@ -3636,7 +3636,7 @@
       "inputs": [
         "$TURBO_DEFAULT$",
         "!**/*.md",
-        "$TURBO_ROOT$/libs/harness-ts/scripts/**",
+        "$TURBO_ROOT$/product/developer-tools/test-world-harness/scripts/**",
         ".cache/spec-inputs/part-139.json"
       ],
       "env": [
@@ -3656,7 +3656,7 @@
       "inputs": [
         "$TURBO_DEFAULT$",
         "!**/*.md",
-        "$TURBO_ROOT$/libs/harness-ts/scripts/**",
+        "$TURBO_ROOT$/product/developer-tools/test-world-harness/scripts/**",
         ".cache/spec-inputs/part-140.json"
       ],
       "env": [
@@ -3676,7 +3676,7 @@
       "inputs": [
         "$TURBO_DEFAULT$",
         "!**/*.md",
-        "$TURBO_ROOT$/libs/harness-ts/scripts/**",
+        "$TURBO_ROOT$/product/developer-tools/test-world-harness/scripts/**",
         ".cache/spec-inputs/part-141.json"
       ],
       "env": [
@@ -3696,7 +3696,7 @@
       "inputs": [
         "$TURBO_DEFAULT$",
         "!**/*.md",
-        "$TURBO_ROOT$/libs/harness-ts/scripts/**",
+        "$TURBO_ROOT$/product/developer-tools/test-world-harness/scripts/**",
         ".cache/spec-inputs/part-142.json"
       ],
       "env": [
@@ -3716,7 +3716,7 @@
       "inputs": [
         "$TURBO_DEFAULT$",
         "!**/*.md",
-        "$TURBO_ROOT$/libs/harness-ts/scripts/**",
+        "$TURBO_ROOT$/product/developer-tools/test-world-harness/scripts/**",
         ".cache/spec-inputs/part-143.json"
       ],
       "env": [
@@ -3736,7 +3736,7 @@
       "inputs": [
         "$TURBO_DEFAULT$",
         "!**/*.md",
-        "$TURBO_ROOT$/libs/harness-ts/scripts/**",
+        "$TURBO_ROOT$/product/developer-tools/test-world-harness/scripts/**",
         ".cache/spec-inputs/part-144.json"
       ],
       "env": [
@@ -3756,7 +3756,7 @@
       "inputs": [
         "$TURBO_DEFAULT$",
         "!**/*.md",
-        "$TURBO_ROOT$/libs/harness-ts/scripts/**",
+        "$TURBO_ROOT$/product/developer-tools/test-world-harness/scripts/**",
         ".cache/spec-inputs/part-145.json"
       ],
       "env": [
@@ -3776,7 +3776,7 @@
       "inputs": [
         "$TURBO_DEFAULT$",
         "!**/*.md",
-        "$TURBO_ROOT$/libs/harness-ts/scripts/**",
+        "$TURBO_ROOT$/product/developer-tools/test-world-harness/scripts/**",
         ".cache/spec-inputs/part-146.json"
       ],
       "env": [
@@ -3796,7 +3796,7 @@
       "inputs": [
         "$TURBO_DEFAULT$",
         "!**/*.md",
-        "$TURBO_ROOT$/libs/harness-ts/scripts/**",
+        "$TURBO_ROOT$/product/developer-tools/test-world-harness/scripts/**",
         ".cache/spec-inputs/part-147.json"
       ],
       "env": [
@@ -3816,7 +3816,7 @@
       "inputs": [
         "$TURBO_DEFAULT$",
         "!**/*.md",
-        "$TURBO_ROOT$/libs/harness-ts/scripts/**",
+        "$TURBO_ROOT$/product/developer-tools/test-world-harness/scripts/**",
         ".cache/spec-inputs/part-148.json"
       ],
       "env": [
@@ -3836,7 +3836,7 @@
       "inputs": [
         "$TURBO_DEFAULT$",
         "!**/*.md",
-        "$TURBO_ROOT$/libs/harness-ts/scripts/**",
+        "$TURBO_ROOT$/product/developer-tools/test-world-harness/scripts/**",
         ".cache/spec-inputs/part-149.json"
       ],
       "env": [
@@ -3856,7 +3856,7 @@
       "inputs": [
         "$TURBO_DEFAULT$",
         "!**/*.md",
-        "$TURBO_ROOT$/libs/harness-ts/scripts/**",
+        "$TURBO_ROOT$/product/developer-tools/test-world-harness/scripts/**",
         ".cache/spec-inputs/part-150.json"
       ],
       "env": [
@@ -3876,7 +3876,7 @@
       "inputs": [
         "$TURBO_DEFAULT$",
         "!**/*.md",
-        "$TURBO_ROOT$/libs/harness-ts/scripts/**",
+        "$TURBO_ROOT$/product/developer-tools/test-world-harness/scripts/**",
         ".cache/spec-inputs/part-151.json"
       ],
       "env": [
@@ -3896,7 +3896,7 @@
       "inputs": [
         "$TURBO_DEFAULT$",
         "!**/*.md",
-        "$TURBO_ROOT$/libs/harness-ts/scripts/**",
+        "$TURBO_ROOT$/product/developer-tools/test-world-harness/scripts/**",
         ".cache/spec-inputs/part-152.json"
       ],
       "env": [
@@ -3916,7 +3916,7 @@
       "inputs": [
         "$TURBO_DEFAULT$",
         "!**/*.md",
-        "$TURBO_ROOT$/libs/harness-ts/scripts/**",
+        "$TURBO_ROOT$/product/developer-tools/test-world-harness/scripts/**",
         ".cache/spec-inputs/part-153.json"
       ],
       "env": [
@@ -3936,7 +3936,7 @@
       "inputs": [
         "$TURBO_DEFAULT$",
         "!**/*.md",
-        "$TURBO_ROOT$/libs/harness-ts/scripts/**",
+        "$TURBO_ROOT$/product/developer-tools/test-world-harness/scripts/**",
         ".cache/spec-inputs/part-154.json"
       ],
       "env": [
@@ -3956,7 +3956,7 @@
       "inputs": [
         "$TURBO_DEFAULT$",
         "!**/*.md",
-        "$TURBO_ROOT$/libs/harness-ts/scripts/**",
+        "$TURBO_ROOT$/product/developer-tools/test-world-harness/scripts/**",
         ".cache/spec-inputs/part-155.json"
       ],
       "env": [
@@ -3976,7 +3976,7 @@
       "inputs": [
         "$TURBO_DEFAULT$",
         "!**/*.md",
-        "$TURBO_ROOT$/libs/harness-ts/scripts/**",
+        "$TURBO_ROOT$/product/developer-tools/test-world-harness/scripts/**",
         ".cache/spec-inputs/part-156.json"
       ],
       "env": [
@@ -3996,7 +3996,7 @@
       "inputs": [
         "$TURBO_DEFAULT$",
         "!**/*.md",
-        "$TURBO_ROOT$/libs/harness-ts/scripts/**",
+        "$TURBO_ROOT$/product/developer-tools/test-world-harness/scripts/**",
         ".cache/spec-inputs/part-157.json"
       ],
       "env": [
@@ -4016,7 +4016,7 @@
       "inputs": [
         "$TURBO_DEFAULT$",
         "!**/*.md",
-        "$TURBO_ROOT$/libs/harness-ts/scripts/**",
+        "$TURBO_ROOT$/product/developer-tools/test-world-harness/scripts/**",
         ".cache/spec-inputs/part-158.json"
       ],
       "env": [
@@ -4036,7 +4036,7 @@
       "inputs": [
         "$TURBO_DEFAULT$",
         "!**/*.md",
-        "$TURBO_ROOT$/libs/harness-ts/scripts/**",
+        "$TURBO_ROOT$/product/developer-tools/test-world-harness/scripts/**",
         ".cache/spec-inputs/part-159.json"
       ],
       "env": [
@@ -4056,7 +4056,7 @@
       "inputs": [
         "$TURBO_DEFAULT$",
         "!**/*.md",
-        "$TURBO_ROOT$/libs/harness-ts/scripts/**",
+        "$TURBO_ROOT$/product/developer-tools/test-world-harness/scripts/**",
         ".cache/spec-inputs/part-160.json"
       ],
       "env": [
@@ -4076,7 +4076,7 @@
       "inputs": [
         "$TURBO_DEFAULT$",
         "!**/*.md",
-        "$TURBO_ROOT$/libs/harness-ts/scripts/**",
+        "$TURBO_ROOT$/product/developer-tools/test-world-harness/scripts/**",
         ".cache/spec-inputs/part-161.json"
       ],
       "env": [
@@ -4096,7 +4096,7 @@
       "inputs": [
         "$TURBO_DEFAULT$",
         "!**/*.md",
-        "$TURBO_ROOT$/libs/harness-ts/scripts/**",
+        "$TURBO_ROOT$/product/developer-tools/test-world-harness/scripts/**",
         ".cache/spec-inputs/part-162.json"
       ],
       "env": [
@@ -4116,7 +4116,7 @@
       "inputs": [
         "$TURBO_DEFAULT$",
         "!**/*.md",
-        "$TURBO_ROOT$/libs/harness-ts/scripts/**",
+        "$TURBO_ROOT$/product/developer-tools/test-world-harness/scripts/**",
         ".cache/spec-inputs/part-163.json"
       ],
       "env": [
@@ -4136,7 +4136,7 @@
       "inputs": [
         "$TURBO_DEFAULT$",
         "!**/*.md",
-        "$TURBO_ROOT$/libs/harness-ts/scripts/**",
+        "$TURBO_ROOT$/product/developer-tools/test-world-harness/scripts/**",
         ".cache/spec-inputs/part-164.json"
       ],
       "env": [
@@ -4156,7 +4156,7 @@
       "inputs": [
         "$TURBO_DEFAULT$",
         "!**/*.md",
-        "$TURBO_ROOT$/libs/harness-ts/scripts/**",
+        "$TURBO_ROOT$/product/developer-tools/test-world-harness/scripts/**",
         ".cache/spec-inputs/part-165.json"
       ],
       "env": [
@@ -4176,7 +4176,7 @@
       "inputs": [
         "$TURBO_DEFAULT$",
         "!**/*.md",
-        "$TURBO_ROOT$/libs/harness-ts/scripts/**",
+        "$TURBO_ROOT$/product/developer-tools/test-world-harness/scripts/**",
         ".cache/spec-inputs/part-166.json"
       ],
       "env": [
@@ -4196,7 +4196,7 @@
       "inputs": [
         "$TURBO_DEFAULT$",
         "!**/*.md",
-        "$TURBO_ROOT$/libs/harness-ts/scripts/**",
+        "$TURBO_ROOT$/product/developer-tools/test-world-harness/scripts/**",
         ".cache/spec-inputs/part-167.json"
       ],
       "env": [
@@ -4216,7 +4216,7 @@
       "inputs": [
         "$TURBO_DEFAULT$",
         "!**/*.md",
-        "$TURBO_ROOT$/libs/harness-ts/scripts/**",
+        "$TURBO_ROOT$/product/developer-tools/test-world-harness/scripts/**",
         ".cache/spec-inputs/part-168.json"
       ],
       "env": [
@@ -4236,7 +4236,7 @@
       "inputs": [
         "$TURBO_DEFAULT$",
         "!**/*.md",
-        "$TURBO_ROOT$/libs/harness-ts/scripts/**",
+        "$TURBO_ROOT$/product/developer-tools/test-world-harness/scripts/**",
         ".cache/spec-inputs/part-169.json"
       ],
       "env": [
@@ -4256,7 +4256,7 @@
       "inputs": [
         "$TURBO_DEFAULT$",
         "!**/*.md",
-        "$TURBO_ROOT$/libs/harness-ts/scripts/**",
+        "$TURBO_ROOT$/product/developer-tools/test-world-harness/scripts/**",
         ".cache/spec-inputs/part-170.json"
       ],
       "env": [
@@ -4276,7 +4276,7 @@
       "inputs": [
         "$TURBO_DEFAULT$",
         "!**/*.md",
-        "$TURBO_ROOT$/libs/harness-ts/scripts/**",
+        "$TURBO_ROOT$/product/developer-tools/test-world-harness/scripts/**",
         ".cache/spec-inputs/part-171.json"
       ],
       "env": [
@@ -4296,7 +4296,7 @@
       "inputs": [
         "$TURBO_DEFAULT$",
         "!**/*.md",
-        "$TURBO_ROOT$/libs/harness-ts/scripts/**",
+        "$TURBO_ROOT$/product/developer-tools/test-world-harness/scripts/**",
         ".cache/spec-inputs/part-172.json"
       ],
       "env": [

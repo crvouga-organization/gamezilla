@@ -1,0 +1,33 @@
+{
+  "name": "@platform/room-adapter-durable-object-harness",
+  "version": "0.0.0",
+  "private": true,
+  "scripts": {
+    "lint": "bun run ../../build/workspace-cli-harness/scripts/lint-package.ts",
+    "tc": "tsc --noEmit --incremental --tsBuildInfoFile .cache/tc.tsbuildinfo -p ./tsconfig.tc.json",
+    "test": "bun test tests"
+  },
+  "dependencies": {
+    "@opentelemetry/api": "catalog:",
+    "@platform/assert-shared": "workspace:*"
+  },
+  "devDependencies": {
+    "@opentelemetry/sdk-trace-base": "catalog:",
+    "@platform/clock-shared": "workspace:*",
+    "@platform/observability-server": "workspace:*",
+    "@platform/observability-shared": "workspace:*",
+    "@platform/property-shared": "workspace:*",
+    "@platform/room-adapter-durable-object-server": "workspace:*",
+    "@platform/room-adapter-durable-object-shared": "workspace:*",
+    "@platform/room-adapter-memory-shared": "workspace:*",
+    "@platform/room-harness": "workspace:*",
+    "@platform/room-server": "workspace:*",
+    "@platform/room-shared": "workspace:*",
+    "@types/bun": "catalog:",
+    "@typescript/native": "catalog:",
+    "fast-check": "catalog:",
+    "typescript": "catalog:"
+  },
+  "category": "harness",
+  "language": "typescript"
+}

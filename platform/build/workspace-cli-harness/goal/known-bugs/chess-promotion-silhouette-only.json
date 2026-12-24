@@ -1,0 +1,4 @@
+{
+  "summary": "Promotion from a7 to a8 showed silhouettes without visible piece names.",
+  "regressionTest": "product/games/chess/chess-board-client/tests/promotion-names.test.tsx"
+}

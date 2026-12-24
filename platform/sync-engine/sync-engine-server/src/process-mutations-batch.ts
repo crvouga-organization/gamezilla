@@ -1,0 +1,342 @@
+import { assert } from '@platform/assert-shared/singleton';
+import { settleAll } from '@platform/async-shared/settle-all';
+import type { RoomServicePort } from '@platform/room-shared/room-service';
+import type { SqlClient } from '@platform/sql-client-shared/interface';
+import { propagateRequestMeta } from '@platform/sql-client-shared/statement-cache';
+import { isTransientConflict } from '@platform/sql-client-shared/transient-conflict';
+import { raw } from '@platform/sql-shared/sql';
+import type { MutationExecutorRegistry } from '@platform/sync-engine-results-shared/mutation-executor';
+import { MAX_MUTATIONS_BATCH } from '@platform/sync-engine-shared/bounds';
+import type {
+  ContentRules,
+  MutationAuthorize,
+  MutationRegistry,
+} from '@platform/sync-engine-shared/mutations-types';
+import { isServerMutation } from '@platform/sync-engine-shared/mutations-types';
+import type { WriteCaptureSnapshot } from '@platform/sync-engine-shared/write-capture';
+import type { TurnGames } from '@platform/turn-game-shared/game-rules';
+import type { CreateId } from '@platform/uuid-shared/create-id';
+import type { MutationTxWrapper } from './mutation-lifecycle';
+import type {
+  MutationRow,
+  PreparedMutationInput,
+  ReplayAuth,
+  ReplayMutationDeps,
+  ReplayOutcome,
+} from './replay-mutation';
+import { replayMutation, SingleMutationRollback } from './replay-mutation';
+
+type MutationVerdict =
+  | { readonly mutationId: string; readonly status: 'applied' }
+  | {
+      readonly mutationId: string;
+      readonly status: 'rejected';
+      readonly code: string;
+      readonly message: string;
+    };
+
+type AppliedMutationRef = {
+  readonly mutationId: string;
+  readonly name: string;
+  readonly argsJson: string;
+  readonly capture: WriteCaptureSnapshot;
+};
+
+export type ProcessMutationsBatchResult = {
+  readonly ok: true;
+  readonly verdicts: readonly MutationVerdict[];
+  readonly applied: readonly AppliedMutationRef[];
+  readonly ackSeq: number;
+  readonly accepted: number;
+  readonly repeated: boolean;
+};
+
+export type ProcessMutationsBatchDeps = {
+  readonly transaction: SqlClient;
+  readonly registry: MutationRegistry;
+  readonly auth: ReplayAuth | Promise<ReplayAuth>;
+  readonly authHint?: ReplayAuth | undefined;
+  readonly mutations: readonly MutationRow[];
+  readonly preparsedInputs?: ReadonlyMap<MutationRow, PreparedMutationInput>;
+  readonly preparedValues?: ReadonlyMap<MutationRow, unknown>;
+  readonly now: () => number;
+  readonly createId: CreateId;
+  readonly authorize?: MutationAuthorize;
+  readonly wrapMutationTx?: MutationTxWrapper;
+  readonly turnGames?: TurnGames;
+  readonly rooms?: RoomServicePort;
+  readonly contentRulesAt?: (atMs: number) => ContentRules;
+  readonly executors?: MutationExecutorRegistry;
+  readonly onAfterMutation?: (index: number) => void;
+  readonly singleMutationOuterTx?: boolean;
+};
+
+type AlongsideLastRecord<T> = (
+  result: ProcessMutationsBatchResult
+) => Promise<T>;
+
+export async function processMutationsBatch<T = undefined>(
+  deps: ProcessMutationsBatchDeps,
+  alongside?: AlongsideLastRecord<T>
+): Promise<ProcessMutationsBatchResult & { readonly alongside?: T }> {
+  assert.ok(
+    deps.mutations.length <= MAX_MUTATIONS_BATCH,
+    'mutation batch size'
+  );
+  const sorted = [...deps.mutations].sort((a, b) => a.seq - b.seq);
+  const verdicts: MutationVerdict[] = [];
+  const applied: AppliedMutationRef[] = [];
+  let ackSeq = 0;
+  let accepted = 0;
+  let repeated = false;
+  let trailing = heldWrites();
+  let settledAuth: ReplayAuth | undefined =
+    deps.auth instanceof Promise ? undefined : deps.auth;
+  if (deps.auth instanceof Promise) {
+    void deps.auth.then(
+      (auth) => {
+        settledAuth = auth;
+      },
+      () => undefined
+    );
+  }
+
+  const useOuterTxWithoutSavepoint =
+    sorted.length === 1 && deps.singleMutationOuterTx === true;
+  for (const [index, row] of sorted.entries()) {
+    const writes = heldWrites();
+    const preparsedInput = deps.preparsedInputs?.get(row);
+    const preparedValue = deps.preparedValues?.get(row);
+    const outcome: ReplayOutcome = await replayBehind(trailing, () =>
+      replayMutation(
+        replayDeps(
+          settledAuth === undefined ? deps : { ...deps, auth: settledAuth },
+          {
+            final: index === sorted.length - 1,
+            hold: writes.hold,
+            withoutSavepoint: useOuterTxWithoutSavepoint,
+          },
+          row,
+          { preparsedInput, preparedValue }
+        ),
+        row
+      )
+    );
+    trailing = writes;
+    const entry = verdictOf(deps.registry, row, outcome);
+    verdicts.push(entry.verdict);
+    if (entry.applied !== null) applied.push(entry.applied);
+    if (entry.accepted) accepted += 1;
+    if (outcome.status === 'duplicate') repeated = true;
+    ackSeq = Math.max(ackSeq, row.seq);
+    deps.onAfterMutation?.(index);
+  }
+
+  assert.equals(verdicts.length, sorted.length, 'mutation verdict count');
+
+  const counts = { ackSeq, accepted, repeated };
+  const result = { ok: true, verdicts, applied, ...counts } as const;
+  return settleAlongside(result, trailing.written(), alongside);
+}
+
+type HeldWrites = {
+  readonly hold: (write: Promise<unknown>) => void;
+  readonly written: () => Promise<void>;
+};
+
+function heldWrites(): HeldWrites {
+  const held: Promise<unknown>[] = [];
+  return {
+    hold: (write) => {
+      write.catch(() => undefined);
+      held.push(write);
+    },
+    written: async () => {
+      await settleAll(held);
+    },
+  };
+}
+
+async function replayBehind(
+  earlier: HeldWrites,
+  replay: () => Promise<ReplayOutcome>
+): Promise<ReplayOutcome> {
+  const written = earlier.written();
+  const replayed = replay();
+  await Promise.allSettled([written, replayed]);
+  await written;
+  return replayed;
+}
+
+type HeldMutation = {
+  readonly final: boolean;
+  readonly hold: HeldWrites['hold'];
+  readonly withoutSavepoint: boolean;
+};
+
+function savepointHooks(
+  deps: ProcessMutationsBatchDeps,
+  held: HeldMutation,
+  row: MutationRow
+): Pick<
+  ReplayMutationDeps,
+  'serverDb' | 'runInSavepoint' | 'rewind' | 'rejectOutsideTransaction'
+> {
+  if (held.withoutSavepoint) {
+    return {
+      serverDb: deps.transaction,
+      runInSavepoint: (prepare, body) => {
+        prepare(deps.transaction);
+        return body(deps.transaction);
+      },
+      rewind: async (auth) => {
+        const settled = auth ?? (await deps.auth);
+        throw new SingleMutationRollback(row, settled, { kind: 'duplicate' });
+      },
+      rejectOutsideTransaction: true,
+    };
+  }
+  return {
+    serverDb: replaySavepoint(deps.transaction, held),
+    runInSavepoint: (prepare, body) =>
+      runWithSavepoint(deps.transaction, held, prepare, body),
+    rewind: () =>
+      deps.transaction.run(raw('ROLLBACK TO SAVEPOINT sync_engine_mutation')),
+  };
+}
+
+function replayDeps(
+  deps: ProcessMutationsBatchDeps,
+  held: HeldMutation,
+  row: MutationRow,
+  prepared: {
+    readonly preparsedInput: PreparedMutationInput | undefined;
+    readonly preparedValue: unknown;
+  }
+): ReplayMutationDeps {
+  return {
+    ...savepointHooks(deps, held, row),
+    ...(prepared.preparsedInput === undefined
+      ? {}
+      : { preparsedInput: prepared.preparsedInput }),
+    ...(prepared.preparedValue === undefined
+      ? {}
+      : { preparedValue: prepared.preparedValue }),
+    holdRecord: held.hold,
+    registry: deps.registry,
+    auth: deps.auth,
+    ...(deps.authHint === undefined ? {} : { authHint: deps.authHint }),
+    sealWrites: held.final,
+    now: deps.now,
+    createId: deps.createId,
+    ...(deps.authorize !== undefined ? { authorize: deps.authorize } : {}),
+    ...(deps.wrapMutationTx === undefined
+      ? {}
+      : { wrapMutationTx: deps.wrapMutationTx }),
+    ...(deps.turnGames === undefined ? {} : { turnGames: deps.turnGames }),
+    ...(deps.rooms === undefined ? {} : { rooms: deps.rooms }),
+    ...(deps.contentRulesAt !== undefined
+      ? { contentRulesAt: deps.contentRulesAt }
+      : {}),
+    ...(deps.executors === undefined ? {} : { executors: deps.executors }),
+  };
+}
+
+async function settleAlongside<T>(
+  result: ProcessMutationsBatchResult,
+  recorded: Promise<void>,
+  alongside: AlongsideLastRecord<T> | undefined
+): Promise<ProcessMutationsBatchResult & { readonly alongside?: T }> {
+  const followed = alongside?.(result);
+  await Promise.allSettled([recorded, followed]);
+  await recorded;
+  return followed === undefined
+    ? result
+    : { ...result, alongside: await followed };
+}
+
+function verdictOf(
+  registry: MutationRegistry,
+  row: MutationRow,
+  outcome: ReplayOutcome
+): {
+  readonly verdict: MutationVerdict;
+  readonly applied: AppliedMutationRef | null;
+  readonly accepted: boolean;
+} {
+  if (outcome.status === 'rejected')
+    return {
+      verdict: {
+        mutationId: row.id,
+        status: 'rejected',
+        code: outcome.code,
+        message: outcome.message,
+        ...(outcome.meta === undefined ? {} : { meta: outcome.meta }),
+      },
+      applied: null,
+      accepted: false,
+    };
+  const verdict: MutationVerdict = { mutationId: row.id, status: 'applied' };
+  if (outcome.status !== 'applied')
+    return { verdict, applied: null, accepted: false };
+  const contract = registry[row.name];
+  return {
+    verdict,
+    applied: {
+      mutationId: row.id,
+      name: row.name,
+      argsJson: row.args,
+      capture: outcome.capture,
+    },
+    accepted: contract !== undefined && isServerMutation(contract),
+  };
+}
+
+async function runWithSavepoint<T>(
+  tx: SqlClient,
+  held: HeldMutation,
+  prepare: (tx: SqlClient) => void,
+  body: (tx: SqlClient) => Promise<T>
+): Promise<T> {
+  let savepointFailed = false;
+  let savepointError: unknown;
+  const savepoint = tx
+    .run(raw('SAVEPOINT sync_engine_mutation'))
+    .catch((error: unknown) => {
+      savepointFailed = true;
+      savepointError = error;
+    });
+  prepare(tx);
+  try {
+    const result = await body(tx);
+    await savepoint;
+    if (savepointFailed) throw savepointError;
+    const applied =
+      typeof result === 'object' &&
+      result !== null &&
+      'status' in result &&
+      result.status === 'applied';
+    if (!applied) await tx.run(raw('RELEASE SAVEPOINT sync_engine_mutation'));
+    else if (!held.final)
+      held.hold(tx.run(raw('RELEASE SAVEPOINT sync_engine_mutation')));
+    return result;
+  } catch (error) {
+    await savepoint;
+    if (savepointFailed) throw savepointError;
+    if (isTransientConflict(error)) throw error;
+    await tx.run(raw('ROLLBACK TO SAVEPOINT sync_engine_mutation'));
+    await tx.run(raw('RELEASE SAVEPOINT sync_engine_mutation'));
+    throw error;
+  }
+}
+
+function replaySavepoint(tx: SqlClient, held: HeldMutation): SqlClient {
+  return propagateRequestMeta(tx, {
+    connect: () => tx.connect(),
+    disconnect: () => Promise.resolve(),
+    query: (q) => tx.query(q),
+    run: (q) => tx.run(q),
+    prepare: (q) => tx.prepare(q),
+    transaction: (body) => runWithSavepoint(tx, held, () => undefined, body),
+  });
+}

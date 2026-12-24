@@ -7,8 +7,8 @@ Use `bun install --frozen-lockfile` for a configured workspace. Postinstall gene
 
 ```sh
 bun install --frozen-lockfile --ignore-scripts
-test -f libs/product-identity/product-identity.json || PRODUCT_IDENTITY_MODE=fixture bun libs/tools-harness-ts/scripts/materialize-product-identity.ts --development
-bun libs/tools-harness-ts/scripts/generate-brand-artifacts.ts
+test -f product/brand/product-identity-shared-neutral/product-identity.json || PRODUCT_IDENTITY_MODE=fixture bun platform/build/workspace-cli-harness/scripts/materialize-product-identity.ts --development
+bun platform/build/workspace-cli-harness/scripts/generate-brand-artifacts.ts
 bun run task:tokens:generate
 bun run task:i18n:compile
 bun agent doctor
@@ -18,20 +18,20 @@ Use normal generation for app and release checks. No new hooks, keys or MCP setu
 
 ## Find the smallest useful answer
 
-Apps compose production and harness entry points. The root workspace globs also cover libs (features, platform services and tooling) and pkgs (reusable modules). A package's category and exports determine its role and entry points. Use the public subpath, e.g. `@libs/pong-shared-ts/pong-state`. Client, server, shared and harness edges are checked by workspace lint. Follow the existing import rules and explicit I/O declarations. Keep simulation changes deterministic. For specs see [BDD](BDD.md).
+Apps compose production and harness entry points. The root workspace globs also cover libs (features, platform services and tooling) and pkgs (reusable modules). A package's category and exports determine its role and entry points. Use the public subpath, e.g. `@product/pong-shared/pong-state`. Client, server, shared and harness edges are checked by workspace lint. Follow the existing import rules and explicit I/O declarations. Keep simulation changes deterministic. For specs see [BDD](BDD.md).
 
 | Need | After `bun agent` |
 | --- | --- |
-| Owner, local issue overlap and direct consumers | `scope --path libs/pong-shared-ts` (also accepts a file) |
+| Owner, local issue overlap and direct consumers | `scope --path product/games/pong/pong-shared` (also accepts a file) |
 | Workspace headers, declared workspace dependency counts and entry patterns | `map`, add `--verbose` for names |
-| Exported modules, types and heritage | `map --path libs/pong-shared-ts` or `map --symbol PongState` |
+| Exported modules, types and heritage | `map --path product/games/pong/pong-shared` or `map --symbol PongState` |
 | Declared users and requested version | `map --dep zod` (root catalog expanded) |
 | Quick topic and tests | `context winsPointTarget --tests --docs` |
 | Definition, documentation or inferred type | `symbol otherPongSide`, `signature otherPongSide` |
 | References, direct call sites or implementations | `refs otherPongSide`, `callers otherPongSide`, `implementations Shape` |
-| Literal module imports or declared exports | `imports libs/pong-shared-ts/src/pong-state.ts` or `exports` with that path |
-| Local dependencies or reverse reachability | `deps libs/pong-shared-ts/src/pong-step.ts` or `impact` with that path |
-| Candidate tests | `tests libs/pong-shared-ts/src/pong-state.ts --depth 1` |
+| Literal module imports or declared exports | `imports product/games/pong/pong-shared/src/pong-state.ts` or `exports` with that path |
+| Local dependencies or reverse reachability | `deps product/games/pong/pong-shared/src/pong-step.ts` or `impact` with that path |
+| Candidate tests | `tests product/games/pong/pong-shared/src/pong-state.ts --depth 1` |
 | Review | `diff`, then `run -- git diff HEAD -- path` and inspect untracked additions |
 | Environment and measurements | `doctor`, `stats`, `bench` |
 
@@ -47,21 +47,21 @@ Use `rg` for known names. For structural matches use `bun agent search --ast 'fu
 
 ## UI and Experience Coverage
 
-Use `@pkgs/ui-semantic-client-ts` and [shared tokens](../pkgs/ui-root-shared-ts/src/design-tokens.json) for type, gaps, contrast, elevation and motion. Compose `Page`, `Directory` or `Edit` with one title, one primary action and a scrolling body. Confirm destructive work. Label fields, retain drafts and expose recovery inline. Dialogs contain Tab and return focus on close. Respect reduced motion.
+Use `@platform/ui-semantic-client` and [shared tokens](../platform/ui/ui-shared/src/design-tokens.json) for type, gaps, contrast, elevation and motion. Compose `Page`, `Directory` or `Edit` with one title, one primary action and a scrolling body. Confirm destructive work. Label fields, retain drafts and expose recovery inline. Dialogs contain Tab and return focus on close. Respect reduced motion.
 
 Use `GameScreen` or `PuzzleScreen` with `GameBoardStage`. Fit both axes. Keep commands clear of cells and aim for 44 px targets. Pair colors with labels. Support keyboard play and announce turns once. Spectators can inspect without submitting.
 
-Add a production story per distinct state with behavior checks. `bun run storybook:states --build --path libs/<lib>` lists undrawn UI; `bun run storybook:triage --build` ranks screens. Run `bun run experience:coverage --policy full` with configured identity. Use `bun pkgs/ui-quality-harness-ts/scripts/experience.ts --help` for replay and comparisons. Inspect Screens in `bun run walkthrough review`. Rivals: `bun run competitive help`.
+Add a production story per distinct state with behavior checks. `bun run storybook:states --build --path libs/<lib>` lists undrawn UI; `bun run storybook:triage --build` ranks screens. Run `bun run experience:coverage --policy full` with configured identity. Use `bun product/developer-tools/ui-quality-harness/scripts/experience.ts --help` for replay and comparisons. Inspect Screens in `bun run walkthrough review`. Rivals: `bun run competitive help`.
 
 ## Validation and output
 
-Use `bun agent check --tests --path libs/pong-shared-ts/src/pong-variant.ts --depth 1` for inferred same-owner Bun tests or pass a test file. This bypasses custom test scripts. `check --path libs/pong-shared-ts` runs owner tc, test and lint until failure. Both refresh declared feature variants. Unscoped `check` covers staged, unstaged and untracked changes, whitespace, changed TS formatting and root gates for root edits. After a shared contract edit run `types`. Expand to `check --full` for shared configuration.
+Use `bun agent check --tests --path product/games/pong/pong-shared/src/pong-variant.ts --depth 1` for inferred same-owner Bun tests or pass a test file. This bypasses custom test scripts. `check --path product/games/pong/pong-shared` runs owner tc, test and lint until failure. Both refresh declared feature variants. Unscoped `check` covers staged, unstaged and untracked changes, whitespace, changed TS formatting and root gates for root edits. After a shared contract edit run `types`. Expand to `check --full` for shared configuration.
 
 Local owner checks, lint, batch types, direct Biome and native tsc share the verification queue across checkouts. Focused tests, editor input and watch mode stay interactive. Run frozen install after tool patch changes.
 
 `bun verify` stops on failure. With `VERIFY_KEEP_GOING=1` it finishes independent tasks and still exits nonzero. On Linux ARM64 set BUN_CHROME_PATH to an absolute path to local Chromium for browser and Storybook checks. Other Storybook platforms use the pinned mise renderer.
 
-Use `bun run deps:cycles` and `bun run deps:unused` for graph changes. The Knip gate compares .cache/architecture/unused.json with the findings inherited from main in libs/tools-harness-ts/knip-baseline.json. File, category, name and multiplicity must match. Line shifts are harmless. After fixing debt, run the gate and then `bun libs/tools-harness-ts/scripts/verify-knip.ts --prune` on its fresh report. Review the deletions. Package lint separately enforces unused dependencies. Run `bun test libs/tools-harness-ts/scripts/agent.test.ts` for the toolkit.
+Use `bun run deps:cycles` and `bun run deps:unused` for graph changes. The Knip gate compares .cache/architecture/unused.json with the findings inherited from main in platform/build/workspace-cli-harness/knip-baseline.json. File, category, name and multiplicity must match. Line shifts are harmless. After fixing debt, run the gate and then `bun platform/build/workspace-cli-harness/scripts/verify-knip.ts --prune` on its fresh report. Review the deletions. Package lint separately enforces unused dependencies. Run `bun test platform/build/workspace-cli-harness/scripts/agent.test.ts` for the toolkit.
 
 `run -- executable args...` passes argv directly. Use trusted commands without credentials. Masking covers common labeled secrets only. Never paste raw private output.
 

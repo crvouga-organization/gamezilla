@@ -1,0 +1,44 @@
+{
+  "name": "@product/game-simulation-shared",
+  "version": "0.0.0",
+  "private": true,
+  "exports": {
+    "./*": [
+      "./src/*.ts",
+      "./src/*.tsx",
+      "./src/*.d.ts"
+    ]
+  },
+  "scripts": {
+    "lint": "bun run ../../../platform/build/workspace-cli-harness/scripts/lint-package.ts",
+    "tc": "tsc --noEmit --incremental --tsBuildInfoFile .cache/tc.tsbuildinfo -p ./tsconfig.tc.json",
+    "test": "bun test tests"
+  },
+  "dependencies": {
+    "@product/game-simulation-protocol-shared": "workspace:*",
+    "@platform/assert-shared": "workspace:*",
+    "@platform/clock-shared": "workspace:*",
+    "@platform/message-shared": "workspace:*",
+    "@platform/observability-shared": "workspace:*",
+    "@platform/turn-game-shared": "workspace:*",
+    "@platform/uuid-shared": "workspace:*",
+    "zod": "catalog:"
+  },
+  "devDependencies": {
+    "@platform/property-shared": "workspace:*",
+    "@types/bun": "catalog:",
+    "@types/pg": "catalog:",
+    "@typescript/native": "catalog:",
+    "fast-check": "catalog:",
+    "typescript": "catalog:"
+  },
+  "category": "isomorphic",
+  "gameApi": [
+    "simulation-engine",
+    "simulation-driver",
+    "simulation-bots",
+    "simulation-replica",
+    "simulation-messages"
+  ],
+  "language": "typescript"
+}

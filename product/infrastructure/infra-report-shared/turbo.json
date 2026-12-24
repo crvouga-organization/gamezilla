@@ -1,0 +1,45 @@
+{
+  "$schema": "https://v2-11-3.turborepo.dev/schema.json",
+  "extends": ["//"],
+  "tasks": {
+    "src": {
+      "dependsOn": [
+        "@product/infra-shared#src",
+        "@platform/assert-shared#src"
+      ]
+    },
+    "test": {
+      "dependsOn": ["^src"],
+      "inputs": [
+        "$TURBO_DEFAULT$",
+        "!**/*.md",
+        "$TURBO_ROOT$/mise.toml",
+        "$TURBO_ROOT$/.github/workflows/**",
+        "$TURBO_ROOT$/apps/stack/wrangler.toml",
+        "$TURBO_ROOT$/product/infrastructure/infra-server/package.json",
+        "$TURBO_ROOT$/product/infrastructure/infra-shared/tofu/**",
+        "$TURBO_ROOT$/product/infrastructure/infra-shared/policy/**"
+      ],
+      "env": ["HARNESS_FIDELITY", "PBT_NUM_RUNS", "PBT_RANDOM", "FC_SEED"],
+      "outputLogs": "errors-only",
+      "outputs": []
+    },
+    "generate:infra-map": {
+      "inputs": [
+        "src/**",
+        "scripts/render-infra-map.ts",
+        "package.json",
+        "$TURBO_ROOT$/.github/workflows/**",
+        "$TURBO_ROOT$/apps/stack/wrangler.toml",
+        "$TURBO_ROOT$/product/infrastructure/infra-server/package.json",
+        "$TURBO_ROOT$/product/infrastructure/infra-shared/tofu/**",
+        "$TURBO_ROOT$/product/infrastructure/infra-shared/policy/**"
+      ],
+      "outputs": [".cache/infra-map.html"],
+      "dependsOn": [
+        "@platform/workspace-cli-harness#generate:identity",
+        "@product/infra-shared#src"
+      ]
+    }
+  }
+}

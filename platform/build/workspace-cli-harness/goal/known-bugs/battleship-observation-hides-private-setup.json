@@ -1,0 +1,4 @@
+{
+  "summary": "Reading the matched game identity left the command sheet over both private fleets.",
+  "regressionTest": "product/app-shell/app-shell-harness/tests/multiplayer-shared-game-observation.test.ts"
+}

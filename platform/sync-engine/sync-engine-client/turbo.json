@@ -1,0 +1,27 @@
+{
+  "$schema": "https://v2-11-3.turborepo.dev/schema.json",
+  "extends": ["//"],
+  "tasks": {
+    "src": {
+      "dependsOn": [
+        "@platform/assert-shared#src",
+        "@platform/async-shared#src",
+        "@platform/clock-shared#src",
+        "@platform/db-schema-shared#src",
+        "@platform/db-schema-sqlite-shared#src",
+        "@platform/equal-shared#src",
+        "@platform/http-client-shared#src",
+        "@platform/observability-shared#src",
+        "@platform/outbox-shared#src",
+        "@platform/pubsub-shared#src",
+        "@platform/solid-context-client#src",
+        "@platform/sql-client-shared#src",
+        "@platform/sql-shared#src",
+        "@platform/sync-engine-results-shared#src",
+        "@platform/sync-engine-shared#src",
+        "@platform/sync-engine-snapshots-client#src",
+        "@platform/uuid-shared#src"
+      ]
+    }
+  }
+}

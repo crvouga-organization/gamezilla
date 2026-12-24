@@ -1,0 +1,46 @@
+{
+  "name": "@product/observatory-harness",
+  "version": "0.0.0",
+  "private": true,
+  "exports": {
+    "./*": [
+      "./src/*.ts",
+      "./src/*.tsx",
+      "./src/*.d.ts"
+    ]
+  },
+  "scripts": {
+    "lint": "bun run ../../../platform/build/workspace-cli-harness/scripts/lint-package.ts",
+    "tc": "tsc --noEmit --incremental --tsBuildInfoFile .cache/tc.tsbuildinfo -p ./tsconfig.tc.json",
+    "test:spec": "bun run ../../developer-tools/test-world-harness/scripts/test-spec.ts",
+    "test:spec:0": "bun run ../../developer-tools/test-world-harness/scripts/test-spec.ts --part 0/1"
+  },
+  "dependencies": {
+    "@product/game-matchmaking-harness": "workspace:*",
+    "@product/game-session-harness": "workspace:*",
+    "@product/game-plugins-harness": "workspace:*",
+    "@product/test-world-harness": "workspace:*",
+    "@product/observatory-actions-harness": "workspace:*",
+    "@product/observatory-shared": "workspace:*",
+    "@product/permissions-shared": "workspace:*",
+    "@product/search-harness": "workspace:*",
+    "@product/synthetic-population-harness": "workspace:*",
+    "@platform/assert-shared": "workspace:*",
+    "@platform/dmn-shared": "workspace:*",
+    "@platform/policy-shared": "workspace:*"
+  },
+  "devDependencies": {
+    "@product/billing-shared": "workspace:*",
+    "@types/bun": "catalog:",
+    "@typescript/native": "catalog:",
+    "typescript": "catalog:"
+  },
+  "category": "harness",
+  "gameRegistry": true,
+  "language": "typescript",
+  "specDomains": [
+    "observatory"
+  ],
+  "specParts": 1,
+  "stackSerial": true
+}

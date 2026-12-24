@@ -1,0 +1,323 @@
+// @io-wall-ok clock timers filesystem process
+
+import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { arch, cpus, platform, totalmem } from 'node:os';
+import { dirname, join } from 'node:path';
+import { parseArgs } from 'node:util';
+import { buildHistory, type HistoryStats, type Window } from './ci-stats-build';
+import type { JobRecord, RunRecord } from './ci-stats-history';
+import {
+  isRawJob,
+  isRawRun,
+  isRawRunner,
+  isRawVariable,
+  parseJsonArray,
+  parseJsonLines,
+  type RawJob,
+} from './ci-stats-raw';
+import {
+  type FleetRunner,
+  type HostFacts,
+  renderStats,
+  type StatsInput,
+} from './ci-stats-render';
+import { readWorkload, type WorkflowDefinition } from './ci-stats-workload';
+
+function printLine(text: string): void {
+  process.stdout.write(`${text}\n`);
+}
+
+const ROOT = join(import.meta.dirname, '../../../..');
+const CACHE_DIR = join(ROOT, '.cache/ci-stats');
+const DEFAULT_OUT = join(CACHE_DIR, 'CI_STATS.md');
+const FETCH_CONCURRENCY = 6;
+const MAX_RUNS_PER_WORKFLOW = 1000;
+const MS_PER_DAY = 86_400_000;
+const BYTES_PER_GIB = 1024 ** 3;
+const JOB_FIELDS =
+  '{name,conclusion,created_at,started_at,completed_at,runner_name,steps:[.steps[]|{name,conclusion,started_at,completed_at}]}';
+
+const RETRIES = 4;
+const BACKOFF_MS = 1500;
+const TRANSIENT = /HTTP 5\d\d|timed? ?out|connection|EOF|temporar/i;
+
+async function ghOnce(args: readonly string[]): Promise<string> {
+  const child = Bun.spawn(['gh', ...args], { stdout: 'pipe', stderr: 'pipe' });
+  const [out, err, code] = await Promise.all([
+    new Response(child.stdout).text(),
+    new Response(child.stderr).text(),
+    child.exited,
+  ]);
+  if (code !== 0) throw new Error(`gh ${args.join(' ')}: ${err.trim()}`);
+  return out;
+}
+
+async function gh(args: readonly string[]): Promise<string> {
+  for (let attempt = 1; attempt < RETRIES; attempt++) {
+    try {
+      return await ghOnce(args);
+    } catch (error) {
+      const message = error instanceof Error ? error.message : String(error);
+      if (!TRANSIENT.test(message)) throw error;
+      await Bun.sleep(BACKOFF_MS * attempt);
+    }
+  }
+  return ghOnce(args);
+}
+
+async function listRuns(
+  repository: string,
+  workflow: WorkflowDefinition,
+  since: string
+): Promise<RunRecord[]> {
+  const raw = parseJsonArray(
+    await gh([
+      'run',
+      'list',
+      '--repo',
+      repository,
+      '--workflow',
+      workflow.file,
+      '--created',
+      `>=${since.slice(0, 10)}`,
+      '--limit',
+      String(MAX_RUNS_PER_WORKFLOW),
+      '--json',
+      'databaseId,event,status,conclusion,createdAt,startedAt,updatedAt,headBranch',
+    ]),
+    isRawRun,
+    'workflow run'
+  );
+  return raw
+    .filter(
+      (run) =>
+        run.status === 'completed' &&
+        Date.parse(run.createdAt) >= Date.parse(since)
+    )
+    .map((run) => ({
+      workflow: workflow.name,
+      id: run.databaseId,
+      event: run.event,
+      conclusion: run.conclusion || null,
+      createdAt: run.createdAt,
+      startedAt: run.startedAt,
+      updatedAt: run.updatedAt,
+      headBranch: run.headBranch,
+    }));
+}
+
+async function runJobs(
+  repository: string,
+  run: RunRecord
+): Promise<JobRecord[]> {
+  const cached = join(CACHE_DIR, 'jobs', `${String(run.id)}.json`);
+  const raw = existsSync(cached)
+    ? parseJsonArray(readFileSync(cached, 'utf8'), isRawJob, 'job')
+    : await fetchJobs(repository, run.id, cached);
+  return raw.map((job) => ({
+    workflow: run.workflow,
+    runId: run.id,
+    name: job.name,
+    conclusion: job.conclusion,
+    createdAt: job.created_at,
+    startedAt: job.started_at,
+    completedAt: job.completed_at,
+    runnerName: job.runner_name,
+    steps: job.steps.map((step) => ({
+      name: step.name,
+      conclusion: step.conclusion,
+      startedAt: step.started_at,
+      completedAt: step.completed_at,
+    })),
+  }));
+}
+
+async function fetchJobs(
+  repository: string,
+  id: number,
+  cached: string
+): Promise<RawJob[]> {
+  const jobs = parseJsonLines(
+    await gh([
+      'api',
+      '--paginate',
+      `repos/${repository}/actions/runs/${String(id)}/jobs?per_page=100`,
+      '--jq',
+      `.jobs[] | ${JOB_FIELDS}`,
+    ]),
+    isRawJob,
+    'job'
+  );
+  mkdirSync(dirname(cached), { recursive: true });
+  writeFileSync(cached, JSON.stringify(jobs));
+  return jobs;
+}
+
+async function pool<T, R>(
+  items: readonly T[],
+  limit: number,
+  task: (item: T) => Promise<R>
+): Promise<R[]> {
+  const results = new Array<R>(items.length);
+  const queue = items.entries();
+  const worker = async () => {
+    for (const [index, item] of queue) results[index] = await task(item);
+  };
+  await Promise.all(Array.from({ length: limit }, worker));
+  return results;
+}
+
+type Collected = {
+  readonly history: HistoryStats;
+  readonly skippedRuns: number;
+};
+
+async function collectHistory(
+  repository: string,
+  workflows: readonly WorkflowDefinition[],
+  window: Window
+): Promise<Collected> {
+  const perWorkflow = await Promise.all(
+    workflows.map((workflow) => listRuns(repository, workflow, window.from))
+  );
+  const runs = perWorkflow.flat();
+  printLine(`ci-stats: fetching jobs for ${String(runs.length)} runs`);
+  const fetched = await pool(runs, FETCH_CONCURRENCY, async (run) => {
+    try {
+      return await runJobs(repository, run);
+    } catch (error) {
+      console.warn(
+        `ci-stats: skipping run ${String(run.id)}: ${String(error)}`
+      );
+      return undefined;
+    }
+  });
+  const kept = runs.filter((_, index) => fetched[index] !== undefined);
+  const jobs = fetched.flatMap((list) => list ?? []);
+  return {
+    history: buildHistory(kept, jobs, window),
+    skippedRuns: runs.length - kept.length,
+  };
+}
+
+async function fleet(repository: string): Promise<FleetRunner[] | undefined> {
+  try {
+    const raw = parseJsonLines(
+      await gh([
+        'api',
+        '--paginate',
+        `repos/${repository}/actions/runners?per_page=100`,
+        '--jq',
+        '.runners[] | {name,os,status,busy,labels:[.labels[].name]}',
+      ]),
+      isRawRunner,
+      'runner'
+    );
+    return raw;
+  } catch {
+    return undefined;
+  }
+}
+
+async function verifyVariables(
+  repository: string
+): Promise<Record<string, string>> {
+  try {
+    const raw = parseJsonArray(
+      await gh([
+        'variable',
+        'list',
+        '--repo',
+        repository,
+        '--json',
+        'name,value',
+      ]),
+      isRawVariable,
+      'variable'
+    );
+    return Object.fromEntries(
+      raw
+        .filter((entry) => entry.name.startsWith('VERIFY_'))
+        .map((entry) => [entry.name, entry.value])
+    );
+  } catch {
+    return {};
+  }
+}
+
+function hostFacts(): HostFacts {
+  const list = cpus();
+  return {
+    platform: platform(),
+    arch: arch(),
+    cpuModel: list[0]?.model.trim() ?? 'unknown',
+    logicalCpus: list.length,
+    memoryGib: Math.round(totalmem() / BYTES_PER_GIB),
+  };
+}
+
+async function repositoryName(): Promise<string> {
+  return (
+    await gh([
+      'repo',
+      'view',
+      '--json',
+      'nameWithOwner',
+      '--jq',
+      '.nameWithOwner',
+    ])
+  ).trim();
+}
+
+async function main(): Promise<void> {
+  const { values } = parseArgs({
+    args: process.argv.slice(2),
+    options: {
+      days: { type: 'string', default: '14' },
+      budget: { type: 'string' },
+      goals: { type: 'string' },
+      have: { type: 'string' },
+      out: { type: 'string', default: DEFAULT_OUT },
+      'no-github': { type: 'boolean', default: false },
+    },
+  });
+  const days = Number(values.days);
+  if (!Number.isSafeInteger(days) || days < 1)
+    throw new Error('--days must be a positive integer');
+  const now = new Date();
+  const window: Window = {
+    from: new Date(now.getTime() - days * MS_PER_DAY).toISOString(),
+    to: now.toISOString(),
+  };
+  const workload = readWorkload(ROOT);
+  const online = !values['no-github'];
+  const repository = online ? await repositoryName() : 'unknown';
+  const collected = online
+    ? await collectHistory(repository, workload.workflows, window)
+    : undefined;
+  const input: StatsInput = {
+    generatedAt: window.to,
+    repository,
+    days,
+    budget: values.budget,
+    goals: values.goals,
+    have: values.have,
+    host: hostFacts(),
+    workload,
+    variables: online ? await verifyVariables(repository) : {},
+    fleet: online ? await fleet(repository) : undefined,
+    history: collected?.history,
+    skippedRuns: collected?.skippedRuns ?? 0,
+  };
+  const out = values.out ?? DEFAULT_OUT;
+  mkdirSync(dirname(out), { recursive: true });
+  writeFileSync(out, `${renderStats(input)}\n`);
+  if (collected) {
+    const historyPath = join(dirname(out), 'ci-history.json');
+    writeFileSync(historyPath, JSON.stringify(collected, null, 2));
+    printLine(`ci-stats: wrote ${historyPath}`);
+  }
+  printLine(`ci-stats: wrote ${out}`);
+}
+
+if (import.meta.main) await main();

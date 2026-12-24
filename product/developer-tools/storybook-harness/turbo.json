@@ -1,0 +1,278 @@
+{
+  "$schema": "https://v2-11-3.turborepo.dev/schema.json",
+  "extends": ["//"],
+  "tasks": {
+    "src": {
+      "dependsOn": []
+    },
+    "dev:storybook": {
+      "dependsOn": ["@apps/stack#dev:prepare"],
+      "cache": false,
+      "persistent": true,
+      "passThroughEnv": ["STORYBOOK_*"]
+    },
+    "storybook:dev": {
+      "cache": false,
+      "persistent": true,
+      "passThroughEnv": ["STORYBOOK_*"]
+    },
+    "storybook:build": {
+      "dependsOn": [
+        "^src",
+        "@product/collab-ui-client#src",
+        "@product/feedback-client#src",
+        "@product/battleship-board-client#src",
+        "@product/chess-board-client#src",
+        "@platform/ui-devtools-client#src",
+        "@product/account-privacy-client#src",
+        "@product/app-config-client#src",
+        "@product/app-root-client#src",
+        "@product/auth-client#src",
+        "@product/battleship-client#src",
+        "@product/billing-client#src",
+        "@product/chess-puzzle-client#src",
+        "@product/chess-root-client#src",
+        "@product/connect-four-client#src",
+        "@product/friends-client#src",
+        "@product/game-matchmaking-client#src",
+        "@product/game-menu-client#src",
+        "@product/game-puzzle-client#src",
+        "@product/game-session-client#src",
+        "@product/game-plugins-client#src",
+        "@product/hearts-client#src",
+        "@product/light-cycles-client#src",
+        "@product/moderation-client#src",
+        "@product/notifications-client#src",
+        "@product/numberlink-client#src",
+        "@product/observatory-client#src",
+        "@product/permissions-client#src",
+        "@product/profile-client#src",
+        "@product/pong-client#src",
+        "@product/quoridor-client#src",
+        "@product/app-shell-client#src",
+        "@product/search-client#src",
+        "@product/sokoban-client#src",
+        "@product/spaces-client#src",
+        "@product/synthetic-population-client#src",
+        "@product/user-search-client#src",
+        "@product/word-tiles-client#src"
+      ],
+      "inputs": [
+        "$TURBO_DEFAULT$",
+        "!tests/**",
+        "!scripts/**",
+        "!**/*.md",
+        "$TURBO_ROOT$/apps/stack/src/storybook-*.ts",
+        "$TURBO_ROOT$/apps/stack/src/storybook-*.tsx",
+        "$TURBO_ROOT$/lingui.solid.config.ts",
+        "$TURBO_ROOT$/lingui.config.ts",
+        "$TURBO_ROOT$/platform/build/workspace-cli-harness/catalog/lingui-scope.ts",
+        "$TURBO_ROOT$/pkgs/{battleship-board,chess-board-root,collab-ui,design-system,feedback,game-board-ui,game-companion,game-sensory,game-ui,space-ui,ui-catalog,ui-devtools,ui-evidence,ui-root,ui-semantic,ui-shell}-client-ts/src/**/*.stories.tsx",
+        "$TURBO_ROOT$/pkgs/{chess-board-root,design-system,feedback,game-board-ui,game-companion,game-ui,space-ui,ui-catalog,ui-devtools,ui-root}-client-ts/src/**/*.example.tsx",
+        "$TURBO_ROOT$/libs/{account-privacy,app-config,app-root,auth,battleship,billing,chess-puzzle,chess-root,connect-four,friends,game-matchmaking,game-menu,game-puzzle,game-session,hearts,light-cycles,notifications,numberlink,observatory,permissions,pong,profile,puzzle-pack-builder,puzzle-workspace,quick-play,quoridor,runtime,search,sokoban,spaces,synthetic-population,user-search,word-tiles}-client-ts/src/**/*.stories.tsx",
+        "$TURBO_ROOT$/libs/{app-root,battleship,billing,chess-puzzle,chess-root,connect-four,friends,game-matchmaking,game-menu,game-puzzle,game-session,games,hearts,light-cycles,moderation,notifications,numberlink,observatory,permissions,pong,profile,puzzle-pack-builder,puzzle-workspace,quick-play,quoridor,runtime,search,sokoban,spaces,synthetic-population,word-tiles}-client-ts/src/**/*.example.tsx",
+        "$TURBO_ROOT$/pkgs/{game-board-ui,game-companion,game-ui,space-ui,ui-root}-client-ts/storybook/**",
+        "$TURBO_ROOT$/apps/client/public/favicon.ico",
+        "scripts/storybook-dev.ts",
+        "$TURBO_ROOT$/pkgs/tsconfig.json",
+        "$TURBO_ROOT$/libs/tsconfig.json"
+      ],
+      "outputs": [".cache/storybook/**"]
+    },
+    "storybook:coverage": {
+      "dependsOn": ["storybook:build"],
+      "cache": false
+    },
+    "storybook:test": {
+      "dependsOn": ["storybook:build"],
+      "cache": false,
+      "passThroughEnv": [
+        "STORYBOOK_TEST_PORT",
+        "STORYBOOK_PATTERN",
+        "STORYBOOK_SHARD",
+        "GITHUB_SHA"
+      ]
+    },
+    "storybook:video:install": {
+      "cache": false
+    },
+    "storybook:mcp:test": {
+      "cache": false
+    },
+    "storybook:partition": {
+      "dependsOn": ["storybook:build"],
+      "inputs": [
+        "$TURBO_DEFAULT$",
+        "$TURBO_ROOT$/.github/actions/visual-renderer/action.yml",
+        "$TURBO_ROOT$/turbo-platform-key.json",
+        "$TURBO_ROOT$/mise.toml"
+      ],
+      "env": ["STORYBOOK_SHARD", "PWTEST_SHARD_WEIGHTS", "BUN_CHROME_PATH"],
+      "outputs": []
+    },
+    "test": {
+      "dependsOn": [
+        "^src",
+        "storybook:build",
+        "@product/battleship-board-client#src",
+        "@product/hearts-board-client#src",
+        "@product/quoridor-board-client#src",
+        "@product/sokoban-board-client#src"
+      ]
+    },
+    "ci:storybook:0": {
+      "dependsOn": ["storybook:build", "storybook:coverage"],
+      "inputs": [
+        "$TURBO_DEFAULT$",
+        "$TURBO_ROOT$/turbo-platform-key.json",
+        "$TURBO_ROOT$/mise.toml"
+      ],
+      "outputs": [],
+      "env": ["BUN_CHROME_PATH"],
+      "passThroughEnv": ["STORYBOOK_TEST_PORT"]
+    },
+    "ci:storybook:1": {
+      "dependsOn": ["storybook:build"],
+      "inputs": [
+        "$TURBO_DEFAULT$",
+        "$TURBO_ROOT$/turbo-platform-key.json",
+        "$TURBO_ROOT$/mise.toml"
+      ],
+      "outputs": [],
+      "env": ["BUN_CHROME_PATH"],
+      "passThroughEnv": ["STORYBOOK_TEST_PORT"]
+    },
+    "ci:storybook:2": {
+      "dependsOn": ["storybook:build"],
+      "inputs": [
+        "$TURBO_DEFAULT$",
+        "$TURBO_ROOT$/turbo-platform-key.json",
+        "$TURBO_ROOT$/mise.toml"
+      ],
+      "outputs": [],
+      "env": ["BUN_CHROME_PATH"],
+      "passThroughEnv": ["STORYBOOK_TEST_PORT"]
+    },
+    "ci:storybook:3": {
+      "dependsOn": ["storybook:build"],
+      "inputs": [
+        "$TURBO_DEFAULT$",
+        "$TURBO_ROOT$/turbo-platform-key.json",
+        "$TURBO_ROOT$/mise.toml"
+      ],
+      "outputs": [],
+      "env": ["BUN_CHROME_PATH"],
+      "passThroughEnv": ["STORYBOOK_TEST_PORT"]
+    },
+    "ci:storybook:4": {
+      "dependsOn": ["storybook:build"],
+      "inputs": [
+        "$TURBO_DEFAULT$",
+        "$TURBO_ROOT$/turbo-platform-key.json",
+        "$TURBO_ROOT$/mise.toml"
+      ],
+      "outputs": [],
+      "env": ["BUN_CHROME_PATH"],
+      "passThroughEnv": ["STORYBOOK_TEST_PORT"]
+    },
+    "ci:storybook:5": {
+      "dependsOn": ["storybook:build"],
+      "inputs": [
+        "$TURBO_DEFAULT$",
+        "$TURBO_ROOT$/turbo-platform-key.json",
+        "$TURBO_ROOT$/mise.toml"
+      ],
+      "outputs": [],
+      "env": ["BUN_CHROME_PATH"],
+      "passThroughEnv": ["STORYBOOK_TEST_PORT"]
+    },
+    "ci:storybook:6": {
+      "dependsOn": ["storybook:build"],
+      "inputs": [
+        "$TURBO_DEFAULT$",
+        "$TURBO_ROOT$/turbo-platform-key.json",
+        "$TURBO_ROOT$/mise.toml"
+      ],
+      "outputs": [],
+      "env": ["BUN_CHROME_PATH"],
+      "passThroughEnv": ["STORYBOOK_TEST_PORT"]
+    },
+    "ci:storybook:7": {
+      "dependsOn": ["storybook:build"],
+      "inputs": [
+        "$TURBO_DEFAULT$",
+        "$TURBO_ROOT$/turbo-platform-key.json",
+        "$TURBO_ROOT$/mise.toml"
+      ],
+      "outputs": [],
+      "env": ["BUN_CHROME_PATH"],
+      "passThroughEnv": ["STORYBOOK_TEST_PORT"]
+    },
+    "ci:storybook:8": {
+      "dependsOn": ["storybook:build"],
+      "inputs": [
+        "$TURBO_DEFAULT$",
+        "$TURBO_ROOT$/turbo-platform-key.json",
+        "$TURBO_ROOT$/mise.toml"
+      ],
+      "outputs": [],
+      "env": ["BUN_CHROME_PATH"],
+      "passThroughEnv": ["STORYBOOK_TEST_PORT"]
+    },
+    "ci:storybook:9": {
+      "dependsOn": ["storybook:build"],
+      "inputs": [
+        "$TURBO_DEFAULT$",
+        "$TURBO_ROOT$/turbo-platform-key.json",
+        "$TURBO_ROOT$/mise.toml"
+      ],
+      "outputs": [],
+      "env": ["BUN_CHROME_PATH"],
+      "passThroughEnv": ["STORYBOOK_TEST_PORT"]
+    },
+    "ci:storybook:10": {
+      "dependsOn": ["storybook:build"],
+      "inputs": [
+        "$TURBO_DEFAULT$",
+        "$TURBO_ROOT$/turbo-platform-key.json",
+        "$TURBO_ROOT$/mise.toml"
+      ],
+      "outputs": [],
+      "env": ["BUN_CHROME_PATH"],
+      "passThroughEnv": ["STORYBOOK_TEST_PORT"]
+    },
+    "ci:storybook:11": {
+      "dependsOn": ["storybook:build"],
+      "inputs": [
+        "$TURBO_DEFAULT$",
+        "$TURBO_ROOT$/turbo-platform-key.json",
+        "$TURBO_ROOT$/mise.toml"
+      ],
+      "outputs": [],
+      "env": ["BUN_CHROME_PATH"],
+      "passThroughEnv": ["STORYBOOK_TEST_PORT"]
+    },
+    "ci:storybook:12": {
+      "dependsOn": ["storybook:build"],
+      "inputs": [
+        "$TURBO_DEFAULT$",
+        "$TURBO_ROOT$/turbo-platform-key.json",
+        "$TURBO_ROOT$/mise.toml"
+      ],
+      "outputs": [],
+      "env": ["BUN_CHROME_PATH"],
+      "passThroughEnv": ["STORYBOOK_TEST_PORT"]
+    },
+    "ci:storybook:13": {
+      "dependsOn": ["storybook:build"],
+      "inputs": [
+        "$TURBO_DEFAULT$",
+        "$TURBO_ROOT$/turbo-platform-key.json",
+        "$TURBO_ROOT$/mise.toml"
+      ],
+      "outputs": [],
+      "env": ["BUN_CHROME_PATH"],
+      "passThroughEnv": ["STORYBOOK_TEST_PORT"]
+    }
+  }
+}

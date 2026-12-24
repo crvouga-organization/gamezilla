@@ -1,0 +1,68 @@
+{
+  "name": "@product/billing-server",
+  "version": "0.0.0",
+  "private": true,
+  "exports": {
+    "./*": [
+      "./src/*.ts",
+      "./src/*.tsx",
+      "./src/*.d.ts"
+    ]
+  },
+  "scripts": {
+    "billing:feedback": "bun scripts/cancellation-feedback-report.ts",
+    "billing:sync": "bun run scripts/sync-billing-offer.ts",
+    "lint": "bun run ../../../platform/build/workspace-cli-harness/scripts/lint-package.ts",
+    "tc": "tsc --noEmit --incremental --tsBuildInfoFile .cache/tc.tsbuildinfo -p ./tsconfig.tc.json",
+    "test": "bun test tests"
+  },
+  "dependencies": {
+    "@product/app-root-server": "workspace:*",
+    "@product/app-root-shared": "workspace:*",
+    "@product/auth-shared": "workspace:*",
+    "@product/billing-shared": "workspace:*",
+    "@product/infra-observability-shared": "workspace:*",
+    "@product/permissions-shared": "workspace:*",
+    "@product/app-module-shared": "workspace:*",
+    "@platform/assert-shared": "workspace:*",
+    "@platform/payments-shared": "workspace:*",
+    "@platform/clock-shared": "workspace:*",
+    "@platform/logger-shared": "workspace:*",
+    "@platform/message-shared": "workspace:*",
+    "@platform/notification-adapter-shared": "workspace:*",
+    "@platform/observability-shared": "workspace:*",
+    "@platform/outbox-shared": "workspace:*",
+    "@platform/sql-client-shared": "workspace:*",
+    "@platform/sql-shared": "workspace:*",
+    "@platform/sync-engine-results-shared": "workspace:*",
+    "@platform/sync-engine-server": "workspace:*",
+    "@platform/sync-engine-shared": "workspace:*",
+    "@platform/uuid-shared": "workspace:*",
+    "hono": "catalog:",
+    "zod": "catalog:"
+  },
+  "devDependencies": {
+    "@product/app-config-shared": "workspace:*",
+    "@product/infra-storage-shared": "workspace:*",
+    "@product/infra-shared": "workspace:*",
+    "@product/infra-secrets-server": "workspace:*",
+    "@opentelemetry/api": "catalog:",
+    "@opentelemetry/sdk-metrics": "catalog:",
+    "@opentelemetry/sdk-trace-base": "catalog:",
+    "@platform/payments-providers-server": "workspace:*",
+    "@platform/db-schema-shared": "workspace:*",
+    "@platform/db-schema-sqlite-shared": "workspace:*",
+    "@platform/http-client-shared": "workspace:*",
+    "@platform/observability-server": "workspace:*",
+    "@platform/property-shared": "workspace:*",
+    "@platform/secret-store-shared": "workspace:*",
+    "@platform/sql-client-postgres-server": "workspace:*",
+    "@platform/sql-client-sqlite-server": "workspace:*",
+    "@types/bun": "catalog:",
+    "@typescript/native": "catalog:",
+    "fast-check": "catalog:",
+    "typescript": "catalog:"
+  },
+  "category": "server",
+  "language": "typescript"
+}

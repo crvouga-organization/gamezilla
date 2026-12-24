@@ -1,0 +1,70 @@
+{
+  "name": "@product/observatory-client",
+  "version": "0.0.0",
+  "private": true,
+  "exports": {
+    "./admin-dashboard-screen-view": "./src/admin-dashboard-screen-view.tsx",
+    "./live-session-reporter": "./src/live-session-reporter.tsx",
+    "./*": [
+      "./src/*.ts",
+      "./src/*.tsx",
+      "./src/*.d.ts"
+    ]
+  },
+  "scripts": {
+    "lint": "bun run ../../../platform/build/workspace-cli-harness/scripts/lint-package.ts",
+    "tc": "tsc --noEmit --incremental --tsBuildInfoFile .cache/tc.tsbuildinfo -p ./tsconfig.tc.json",
+    "test": "bun test --tsconfig-override ../../../tsconfig.json --conditions=browser --conditions=development --preload @platform/bun-test-solid-client/preload tests"
+  },
+  "dependencies": {
+    "@product/auth-client": "workspace:*",
+    "@product/auth-shared": "workspace:*",
+    "@product/friends-shared": "workspace:*",
+    "@product/observatory-shared": "workspace:*",
+    "@product/permissions-client": "workspace:*",
+    "@product/permissions-shared": "workspace:*",
+    "@product/profile-client": "workspace:*",
+    "@product/profile-shared": "workspace:*",
+    "@product/app-module-client": "workspace:*",
+    "@lingui/core": "catalog:",
+    "@platform/assert-shared": "workspace:*",
+    "@platform/async-client": "workspace:*",
+    "@platform/browser-client": "workspace:*",
+    "@platform/clock-client": "workspace:*",
+    "@platform/http-context-client": "workspace:*",
+    "@platform/http-client-shared": "workspace:*",
+    "@platform/intl-format-client": "workspace:*",
+    "@platform/keyword-shared": "workspace:*",
+    "@platform/kv-client": "workspace:*",
+    "@platform/kv-shared": "workspace:*",
+    "@platform/lingui-solid-client": "workspace:*",
+    "@platform/sql-shared": "workspace:*",
+    "@platform/sync-engine-client": "workspace:*",
+    "@platform/sync-engine-shared": "workspace:*",
+    "@platform/sync-engine-snapshots-client": "workspace:*",
+    "@product/turn-game-client": "workspace:*",
+    "@platform/ui-devtools-client": "workspace:*",
+    "@product/ui-records-client": "workspace:*",
+    "@platform/ui-semantic-client": "workspace:*",
+    "@solidjs/web": "catalog:",
+    "hono": "catalog:",
+    "solid-js": "catalog:"
+  },
+  "devDependencies": {
+    "@product/observatory-server": "workspace:*",
+    "@platform/bun-test-solid-client": "workspace:*",
+    "@platform/clock-shared": "workspace:*",
+    "@platform/secure-storage-client": "workspace:*",
+    "@platform/secure-storage-shared": "workspace:*",
+    "@platform/ui-evidence-client": "workspace:*",
+    "@solidjs/router": "catalog:",
+    "@solidjs/testing-library": "catalog:",
+    "@types/bun": "catalog:",
+    "@typescript/native": "catalog:",
+    "storybook": "catalog:",
+    "storybook-solidjs-vite": "catalog:",
+    "typescript": "catalog:"
+  },
+  "category": "client",
+  "language": "typescript"
+}

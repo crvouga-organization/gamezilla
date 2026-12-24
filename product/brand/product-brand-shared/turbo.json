@@ -1,0 +1,11 @@
+{
+  "extends": ["//"],
+  "tasks": {
+    "src": {
+      "dependsOn": [
+        "@product/product-identity-shared#src",
+        "@platform/ui-evidence-shared#src"
+      ]
+    }
+  }
+}

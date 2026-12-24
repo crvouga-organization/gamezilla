@@ -1,0 +1,4 @@
+{
+  "summary": "A workstation requiring mise.lock could not resolve Bun when the Preview action invoked mise directly in a cold worktree.",
+  "regressionTest": "platform/build/workspace-cli-harness/scripts/workspace-run.test.ts"
+}

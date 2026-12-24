@@ -1,0 +1,4 @@
+{
+  "summary": "Overlapping prerequisite lists fetched and wrote the same Turbo cache artifact concurrently, wasting remote requests and bandwidth.",
+  "regressionTest": "platform/build/workspace-cli-harness/scripts/turbo-preflight.test.ts"
+}

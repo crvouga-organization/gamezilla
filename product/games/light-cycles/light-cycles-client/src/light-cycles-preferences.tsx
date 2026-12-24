@@ -1,0 +1,36 @@
+import { gamePreferences } from '@product/game-menu-client/game-preferences';
+import { t } from '@lingui/core/macro';
+
+const lightCycles = gamePreferences('light-cycles');
+
+export const lightCyclesCameraPreference = lightCycles.choice('camera', {
+  title: () => t`Starting view`,
+  caption: () =>
+    t`What the arena shows when a round starts. Automatic follows your rider on a phone and shows the whole arena on a larger screen.`,
+  default: 'automatic',
+  options: [
+    { key: 'automatic', label: () => t`Automatic` },
+    { key: 'follow', label: () => t`Follow rider` },
+    { key: 'arena', label: () => t`Whole arena` },
+  ],
+});
+
+export const lightCyclesRiderSizePreference = lightCycles.choice('rider-size', {
+  title: () => t`Rider size`,
+  caption: () => t`How large each rider is drawn.`,
+  default: 'automatic',
+  options: [
+    { key: 'automatic', label: () => t`Automatic` },
+    { key: 'regular', label: () => t`Regular` },
+    { key: 'large', label: () => t`Large` },
+  ],
+});
+
+export const lightCyclesTurnPreviewPreference = lightCycles.toggle(
+  'turn-preview',
+  {
+    title: () => t`Show queued turns`,
+    caption: () => t`An arrow on a rider shows the turn it will take next.`,
+    default: true,
+  }
+);

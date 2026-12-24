@@ -1,0 +1,124 @@
+import { actorUi, pollUntil, scenarioAction } from '@product/test-world-harness/actor-ui';
+import type { ProductHarness } from '@product/test-world-harness/harness';
+import { runScopedCreateId } from '@product/test-world-harness/run-scope';
+import {
+  SYNTHETIC_POPULATION_SETTINGS_PATH,
+  SYNTHETIC_USERS_PATH,
+} from '@product/observatory-shared/observatory-routes';
+import { SyntheticPopulationAdministration } from '@product/synthetic-population-server/synthetic-population-administration';
+import { SyntheticPopulationRepository } from '@product/synthetic-population-server/synthetic-population-repository';
+import { present } from '@platform/assert-shared/present';
+import { settleAboveDesired } from './live-synthetic-users';
+import { runDeployedWorker } from './population-worker';
+
+function ports(s: ProductHarness) {
+  return {
+    clock: s.harness.clock,
+    createId: runScopedCreateId(s),
+    notify: async () => undefined,
+  };
+}
+export const givenDesiredSyntheticPopulation = scenarioAction({
+  name: 'givenDesiredSyntheticPopulation',
+  act: async (s, desired: number) => {
+    const db = s.harness.serverSql.sqlClient;
+    const config = await new SyntheticPopulationRepository(
+      db,
+      ports(s)
+    ).config();
+    await new SyntheticPopulationAdministration(db, ports(s)).configure(
+      { ...config, desired },
+      runScopedCreateId(s)()
+    );
+  },
+});
+export const openSyntheticPopulationPanel = scenarioAction({
+  name: 'openSyntheticPopulationPanel',
+  act: async (s, actor: string) => {
+    await actorUi(s, actor);
+    await present(s.actors.get(actor), 's.actors.get(actor)').openLink(
+      SYNTHETIC_USERS_PATH
+    );
+  },
+});
+export const openSyntheticUserDirectory = scenarioAction({
+  name: 'openSyntheticUserDirectory',
+  act: async (s, actor: string) => {
+    const ui = await actorUi(s, actor);
+    await present(s.actors.get(actor), 's.actors.get(actor)').openLink(
+      SYNTHETIC_USERS_PATH
+    );
+    await s.session.waitForIdle();
+    if (await ui.get('synthetic-population-denied').isVisible()) return;
+    await ui.get('synthetic-population-open-directory').tap();
+    await s.session.waitForIdle();
+  },
+});
+export const changeDesiredSyntheticPopulation = scenarioAction({
+  name: 'changeDesiredSyntheticPopulation',
+  act: async (s, actor: string, desired: number) => {
+    runDeployedWorker(s, false);
+    const ui = await actorUi(s, actor);
+    await present(s.actors.get(actor), 's.actors.get(actor)').openLink(
+      SYNTHETIC_POPULATION_SETTINGS_PATH
+    );
+    const shown = await pollUntil(
+      s,
+      async () => {
+        if (await ui.get('synthetic-population-config-denied').isVisible())
+          return 'denied';
+        if (await ui.get('synthetic-population-desired-input').isVisible())
+          return 'form';
+        return null;
+      },
+      { maxMs: 10_000, description: 'synthetic population settings' }
+    );
+    if (shown === 'denied') return;
+    await ui.get('synthetic-population-desired-input').clear();
+    await ui.get('synthetic-population-desired-input').input(String(desired));
+    await ui.get('synthetic-population-save').tap();
+    await settleAboveDesired(s, desired);
+  },
+});
+export async function desiredSyntheticPopulationShown(
+  s: ProductHarness,
+  actor: string
+): Promise<number | null> {
+  const node = (await actorUi(s, actor)).get(
+    'synthetic-population-desired-value'
+  );
+  if (!(await node.isVisible())) return null;
+  const raw = await node.text();
+  const number = raw?.match(/\d+\s*$/)?.[0];
+  return number === undefined ? null : Number(number);
+}
+export async function syntheticPopulationDenied(
+  s: ProductHarness,
+  actor: string
+): Promise<boolean> {
+  const ui = await actorUi(s, actor);
+  return (
+    (await ui.get('synthetic-population-denied').isVisible()) ||
+    (await ui.get('synthetic-population-config-denied').isVisible()) ||
+    (await ui.get('synthetic-population-inspect-denied').isVisible()) ||
+    (await ui.get('synthetic-population-control-denied').isVisible())
+  );
+}
+export async function syntheticActivityShown(
+  s: ProductHarness,
+  actor: string
+): Promise<boolean> {
+  const ui = await actorUi(s, actor);
+  return (
+    (await ui.get('synthetic-population-user').isVisible()) ||
+    (await ui.get('synthetic-population-open-directory').isVisible())
+  );
+}
+export async function desiredSyntheticPopulation(s: ProductHarness) {
+  return (
+    await new SyntheticPopulationRepository(
+      s.harness.serverSql.sqlClient,
+      ports(s)
+    ).config()
+  ).desired;
+}

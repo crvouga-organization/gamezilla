@@ -42,11 +42,11 @@ A target owns commands, invariants, faults and starting points. A scenario recor
 
 ### Examples
 
-Open the same target for examples, exploration and regression. Use [scriptLifecycle](../pkgs/deterministic-scenario-shared-ts/src/script-lifecycle.ts), `apply` for changes and `read` for observations. Polls record time advances. Use `pool: false` for commands requiring authored setup. They replay but aren't sampled.
+Open the same target for examples, exploration and regression. Use [scriptLifecycle](../platform/testing/deterministic-scenario-shared/src/script-lifecycle.ts), `apply` for changes and `read` for observations. Polls record time advances. Use `pool: false` for commands requiring authored setup. They replay but aren't sampled.
 
-[Feedback](../pkgs/feedback-harness-ts/src/feedback-target.ts) checks for duplicate deliveries after every action. Proven rules apply across drivers. Provisional rules cannot fail examples. See `outcome.unsupported` for skipped checks. Then assertions precede recovery. After recovery the engine checks `step` and `settled`, then `closed` after disposal.
+[Feedback](../product/feedback/feedback-harness/src/feedback-target.ts) checks for duplicate deliveries after every action. Proven rules apply across drivers. Provisional rules cannot fail examples. See `outcome.unsupported` for skipped checks. Then assertions precede recovery. After recovery the engine checks `step` and `settled`, then `closed` after disposal.
 
-Replay failure JSON with `scenario replay`. The [sign-in tests](../pkgs/auth-root-harness-ts/tests/sign-in-execution.test.ts) also seed exploration from examples. Live features still require their hosts.
+Replay failure JSON with `scenario replay`. The [sign-in tests](../platform/sign-in/sign-in-harness/tests/sign-in-execution.test.ts) also seed exploration from examples. Live features still require their hosts.
 
 ## Commands
 
@@ -66,7 +66,7 @@ Exit codes: 0 holds, 1 fails, 2 cannot say (another format, a missing target, no
 
 ## What is explored
 
-Every scenario package keeps a `catalog.json`: its targets with their commands, invariants, faults and regression cases. `libs/scenario-catalog-harness-ts` checks that together they cover the product. A pull request cannot shrink them by accident:
+Every scenario package keeps a `catalog.json`: its targets with their commands, invariants, faults and regression cases. `product/developer-tools/scenario-catalog-harness` checks that together they cover the product. A pull request cannot shrink them by accident:
 
 - A catalog must equal the code (`bun run --silent scenario record [group]` writes it).
 - A command, fault, invariant, target or fidelity that disappears needs an entry in `retired.json` with a reason.
@@ -186,7 +186,7 @@ At most 5 new issues per run, 2 per target and 20 open ones. More findings wait 
 
 ```sh
 bun run --silent exploratory detection --mutant quoridor-shared-ts/land-on-occupied-pawn --findings found.json
-GITHUB_REPOSITORY=<owner/name> bun libs/exploratory-findings-server-ts/scripts/exploratory-findings.ts file found.json --self-test
+GITHUB_REPOSITORY=<owner/name> bun platform/testing/exploratory-findings-server/scripts/exploratory-findings.ts file found.json --self-test
 ```
 
 ## What it cannot show

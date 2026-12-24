@@ -1,0 +1,4 @@
+{
+  "summary": "Valid username underscores matched unrelated people as SQL wildcards.",
+  "regressionTest": "product/friends/friends-shared/tests/people-search-literal-prefix.test.ts"
+}

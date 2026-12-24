@@ -1,0 +1,4 @@
+{
+  "summary": "The production monitor account hosts one live space at a time. Critical journeys that died after starting a space left it live, so the next create was the Plus invitation and the journey never entered a space. Fixed: hosting ends those leftover spaces first, and the cleanup is registered before the create so a later failure still ends the new one.",
+  "regressionTest": "product/app-shell/app-shell-harness/tests/critical-journey-host-space.test.ts"
+}

@@ -1,0 +1,24 @@
+{
+  "$schema": "https://v2-11-3.turborepo.dev/schema.json",
+  "extends": ["//"],
+  "tasks": {
+    "src": {
+      "dependsOn": [
+        "@product/moderation-shared#src",
+        "@product/search-shared#src",
+        "@product/app-module-client#src",
+        "@product/test-ids-shared#src",
+        "@product/user-search-client#src",
+        "@product/user-search-shared#src",
+        "@platform/async-client#src",
+        "@platform/keyword-shared#src",
+        "@platform/kv-client#src",
+        "@platform/kv-shared#src",
+        "@platform/lingui-solid-client#src",
+        "@platform/solid-context-client#src",
+        "@product/ui-records-client#src",
+        "@platform/ui-semantic-client#src"
+      ]
+    }
+  }
+}

@@ -1,0 +1,97 @@
+import { expect, test } from 'bun:test';
+import { createHarnessClock } from '@platform/clock-shared/harness-clock';
+import { createNoopLogger } from '@platform/logger-shared/logger';
+import { SqlClientImplEmulatesSqlite } from '@platform/sql-client-sqlite-shared/impl-emulates-sqlite';
+import { createOwnerRuntime } from '@platform/sql-client-sqlite-web-client/owner-runtime';
+
+// regression: sqlite-owner-reopens-after-page-unload
+test.each(['release', 'close'] as const)(
+  '%s during a locked-open retry cannot create a new owner afterwards',
+  async (end) => {
+    const db = SqlClientImplEmulatesSqlite.open({ seed: 1 });
+    const time = createHarnessClock();
+    const waiting = Promise.withResolvers<void>();
+    let opens = 0;
+    const runtime = createOwnerRuntime({
+      dbName: 'user_740c685e6cc0',
+      timers: time.timers,
+      logger: { ...createNoopLogger(), warn: () => waiting.resolve() },
+      createOwner: () => ({
+        open: () =>
+          ++opens === 1
+            ? Promise.reject(
+                new Error(
+                  'InvalidStateError: The object is in an invalid state.'
+                )
+              )
+            : Promise.resolve(db),
+        close: () => Promise.resolve(),
+        release: () => undefined,
+        resetStore: () =>
+          Promise.reject(new Error('No recovery may delete this device')),
+      }),
+    });
+    const pending = runtime.open().catch(() => undefined);
+    try {
+      await waiting.promise;
+      await runtime[end]();
+      time.clock.advance(250);
+      await pending;
+      expect(opens).toBe(1);
+      expect(time.clock.pendingOneShotCount()).toBe(0);
+      expect(() => runtime.getClient()).toThrow('not open');
+    } finally {
+      runtime.release();
+      await db.disconnect();
+    }
+  }
+);
+
+test.each(['release', 'close'] as const)(
+  '%s while resetDatabase is closing cannot wipe or reopen the store afterwards',
+  async (end) => {
+    const db = SqlClientImplEmulatesSqlite.open({ seed: 2 });
+    const time = createHarnessClock();
+    const closeStarted = Promise.withResolvers<void>();
+    const closeFinished = Promise.withResolvers<void>();
+    let opens = 0;
+    let resets = 0;
+    const runtime = createOwnerRuntime({
+      dbName: 'user_740c685e6cc0',
+      timers: time.timers,
+      logger: createNoopLogger(),
+      createOwner: () => ({
+        open: () => {
+          opens += 1;
+          return Promise.resolve(db);
+        },
+        close: () => {
+          closeStarted.resolve();
+          return closeFinished.promise;
+        },
+        release: () => {
+          closeFinished.resolve();
+        },
+        resetStore: () => {
+          resets += 1;
+          return Promise.resolve();
+        },
+      }),
+    });
+    try {
+      await runtime.open();
+      const resetting = runtime.resetDatabase();
+      await closeStarted.promise;
+      const ending = runtime[end]();
+      closeFinished.resolve();
+      await ending;
+      await expect(resetting).rejects.toThrow('Database owner closed');
+      expect(resets).toBe(0);
+      expect(opens).toBe(1);
+      expect(() => runtime.getClient()).toThrow('not open');
+    } finally {
+      runtime.release();
+      await db.disconnect();
+    }
+  }
+);

@@ -1,0 +1,4 @@
+{
+  "summary": "A host could start a space offline but could not create or configure its solo Game Session.",
+  "regressionTest": "product/play/specs/game-session-offline.feature"
+}

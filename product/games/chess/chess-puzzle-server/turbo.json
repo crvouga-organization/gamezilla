@@ -1,0 +1,43 @@
+{
+  "$schema": "https://v2-11-3.turborepo.dev/schema.json",
+  "extends": ["//"],
+  "tasks": {
+    "src": {
+      "dependsOn": [
+        "@product/chess-game-shared#src",
+        "@product/chess-puzzle-shared#src",
+        "@product/puzzle-import-shared#src",
+        "@product/game-puzzle-shared#src",
+        "@product/infra-shared#src",
+        "@platform/assert-shared#src",
+        "@platform/clock-shared#src",
+        "@platform/database-url-policy-server#src",
+        "@platform/db-seed-shared#src",
+        "@platform/http-client-shared#src",
+        "@platform/logger-shared#src",
+        "@platform/object-store-node-fs-server#src",
+        "@platform/object-store-shared#src",
+        "@platform/pubsub-shared#src",
+        "@platform/secret-store-shared#src",
+        "@platform/secrets-config-server#src",
+        "@platform/sql-client-postgres-server#src",
+        "@platform/sql-client-shared#src",
+        "@platform/sql-shared#src",
+        "@platform/sync-engine-server#src",
+        "@platform/uuid-shared#src"
+      ]
+    },
+    "initialize:catalog": {
+      "cache": false,
+      "dependsOn": ["@product/app-shell-server#migrate:schema"]
+    },
+    "export:puzzles-load": {
+      "cache": false,
+      "passThroughEnv": ["*"]
+    },
+    "seed:puzzles": {
+      "cache": false,
+      "passThroughEnv": ["*"]
+    }
+  }
+}

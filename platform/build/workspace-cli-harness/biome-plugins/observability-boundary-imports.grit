@@ -1,0 +1,14 @@
+language js
+
+file($body) where {
+  $body <: includes "@pkgs/observability-",
+  $body <: contains bubble or {
+    JsModuleSource() as $src,
+    JsImportCallExpression() as $call where { $call <: `import($src)` },
+    JsCallExpression() as $call where { $call <: `require($src)` }
+  } where {
+    $src <: r"^['\"]@pkgs/observability-root-(?:client|server|shared)-ts/[^'\"]+['\"]$",
+    not $src <: r"^['\"]@platform/observability-shared/(?:deployment-environment|metric-contract|http-metrics|mutation-metrics|pipeline-metrics|outbox-metrics|billing-metrics|attributes|otlp-gauge|event-contract|business-event|event-outbox|event-analytics|web-vital|reproducible-error|experience-metrics)['\"]$",
+    register_diagnostic(span=$src, message="Manual observability imports are confined to the ADR boundary-file inventory; instrument a shared boundary instead of sub code.", severity="error")
+  }
+}

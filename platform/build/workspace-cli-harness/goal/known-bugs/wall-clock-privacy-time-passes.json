@@ -1,0 +1,4 @@
+{
+  "summary": "Account deletion and investigation steps let days pass with the virtual scheduler's sleep, which a wall-clock (stack) host rejects with 'a wall-clock scheduler cannot sleep through time'. Letting privacy time pass without virtual time now ends the scenario as a host limit.",
+  "regressionTest": "product/play/game-session-harness/tests/stack-host-limits.test.ts"
+}

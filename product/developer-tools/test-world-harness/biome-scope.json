@@ -1,0 +1,73 @@
+{
+  "plugin:./libs/tools-harness-ts/biome-plugins/text-use-label.grit": [
+    "!**/product/developer-tools/test-world-harness/src/**"
+  ],
+  "plugin:./libs/tools-harness-ts/biome-plugins/text-must-be-trans.grit": [
+    "!**/product/developer-tools/test-world-harness/src/**"
+  ],
+  "plugin:./libs/tools-harness-ts/biome-plugins/text-must-be-trans-children.grit": [
+    "!**/product/developer-tools/test-world-harness/src/**"
+  ],
+  "plugin:./libs/tools-harness-ts/biome-plugins/lingui-no-trans-inside-trans.grit": [
+    "!**/product/developer-tools/test-world-harness/src/**"
+  ],
+  "plugin:./libs/tools-harness-ts/biome-plugins/lingui-no-single-variables-to-translate.grit": [
+    "!**/product/developer-tools/test-world-harness/src/**"
+  ],
+  "plugin:./libs/tools-harness-ts/biome-plugins/no-mutation-nondeterminism.grit": [
+    "!**/product/developer-tools/test-world-harness/src/**"
+  ],
+  "plugin:./libs/tools-harness-ts/biome-plugins/no-sync-engine-framework-leak.grit": [
+    "!**/product/developer-tools/test-world-harness/src/**"
+  ],
+  "plugin:./libs/tools-harness-ts/biome-plugins/no-di-container.grit": [
+    "!**/product/developer-tools/test-world-harness/src/**"
+  ],
+  "plugin:./libs/tools-harness-ts/biome-plugins/no-heavy-client-imports.grit": [
+    "!**/product/developer-tools/test-world-harness/src/**"
+  ],
+  "plugin:./libs/tools-harness-ts/biome-plugins/no-zod-in-pkgs.grit": [
+    "!**/product/developer-tools/test-world-harness/src/**"
+  ],
+  "plugin:./libs/tools-harness-ts/biome-plugins/no-bare-fs.grit": [
+    "!**/product/developer-tools/test-world-harness/src/**"
+  ],
+  "plugin:./libs/tools-harness-ts/biome-plugins/no-wall-io-defaults.grit": [
+    "!**/product/developer-tools/test-world-harness/src/**"
+  ],
+  "plugin:./libs/tools-harness-ts/biome-plugins/no-inline-style-prop.grit": [
+    "!**/product/developer-tools/test-world-harness/src/**"
+  ],
+  "plugin:./libs/tools-harness-ts/biome-plugins/no-dst-raw-selectors.grit": [
+    "**/product/developer-tools/test-world-harness/src/**/*.{ts,tsx}"
+  ],
+  "plugin:./libs/tools-harness-ts/biome-plugins/no-dst-raw-driver-imports.grit": [
+    "**/product/developer-tools/test-world-harness/**/*.steps.{ts,tsx}"
+  ],
+  "plugin:./libs/tools-harness-ts/biome-plugins/no-world-objects.grit": [
+    "!**/product/developer-tools/test-world-harness/**"
+  ],
+  "plugin:./libs/tools-harness-ts/biome-plugins/no-raw-create-table.grit": [
+    "!**/product/developer-tools/test-world-harness/src/**"
+  ],
+  "plugin:./libs/tools-harness-ts/biome-plugins/import-billing-vendor.grit": [
+    "!**/product/developer-tools/test-world-harness/src/**"
+  ],
+  "plugin:./libs/tools-harness-ts/biome-plugins/no-access-state-vocabulary.grit": [
+    "!**/product/developer-tools/test-world-harness/**"
+  ],
+  "plugin:./libs/tools-harness-ts/biome-plugins/import-auth-vendor.grit": [
+    "!**/product/developer-tools/test-world-harness/src/**"
+  ],
+  "plugin:./libs/tools-harness-ts/biome-plugins/import-product-no-harness.grit": [
+    "!**/product/developer-tools/test-world-harness/src/**",
+    "!**/product/developer-tools/test-world-harness/scripts/**"
+  ],
+  "plugin:./libs/tools-harness-ts/biome-plugins/observability-boundary-imports.grit": [
+    "!**/product/developer-tools/test-world-harness/src/test-failure-spans.ts",
+    "!**/product/developer-tools/test-world-harness/src/preload.ts"
+  ],
+  "plugin:./libs/tools-harness-ts/biome-plugins/observability-no-node-runtime.grit": [
+    "!**/product/developer-tools/test-world-harness/src/preload.ts"
+  ]
+}

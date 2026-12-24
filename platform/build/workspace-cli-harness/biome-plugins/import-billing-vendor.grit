@@ -1,0 +1,16 @@
+language js
+
+file($body) where {
+  $body <: or {
+    includes "billing-",
+    includes "stripe"
+  },
+  $body <: contains bubble or {
+    JsModuleSource() as $src,
+    JsImportCallExpression() as $call where { $call <: `import($src)` },
+    JsCallExpression() as $call where { $call <: `require($src)` }
+  } where {
+    $src <: r"^['\"](?:@pkgs/billing-(?:stripe|paddle|providers)(?:-[a-z]+)*|stripe|emulates/stripe)(?:/[^'\"]*)?['\"]$",
+    register_diagnostic(span=$src, message="Product code knows billing only through the @platform/payments-shared membership port. Build provider adapters in a composition root (apps/api/src/product-server.ts, a harness, a script) and inject them as MembershipProviders.", severity="error")
+  }
+}

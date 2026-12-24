@@ -1,0 +1,82 @@
+import type { ComponentDataSet } from '@platform/ui-shared/component-id';
+import { dataAttrs } from '@platform/ui-shared/component-id';
+import { cssPx } from '@platform/ui-shared/css-px';
+import type { JSX } from '@solidjs/web';
+import { Button as SdkButton } from '@ui-sdk/solid/button';
+import { untrack } from 'solid-js';
+import { emitCue, type UiCue, useUiCue } from '../theme-context/index';
+
+const MIN_HIT_TARGET = 44;
+
+function ActionBarInlineCaption(props: { caption: JSX.Element }): JSX.Element {
+  return (
+    <p class="text textCaption controlLabel text-text-secondary text-center w-full">
+      {props.caption}
+    </p>
+  );
+}
+
+function resolveActionA11yLabel(
+  label: JSX.Element,
+  override: string | undefined
+): string | undefined {
+  if (override !== undefined) return override;
+  if (typeof label === 'string') return label;
+  return undefined;
+}
+
+export type ActionBarLabeledControlProps = {
+  /** Visible under-icon caption. */
+  caption: JSX.Element;
+  /** Full label for screen readers (defaults to caption when string). */
+  label: JSX.Element;
+  'aria-label'?: string | undefined;
+  /** Fixed media-slot height; matches ActionBar `buttonSize`. */
+  buttonSize: number;
+  slotWidth: number;
+  disabled?: boolean | undefined;
+  cue?: UiCue | undefined;
+  onClick: () => void;
+  children: JSX.Element;
+  dataSet?: ComponentDataSet | undefined;
+};
+
+export function ActionBarLabeledControl(
+  props: ActionBarLabeledControlProps
+): JSX.Element {
+  const cue = useUiCue();
+  const onClick = (): void => {
+    emitCue(cue, props.cue ?? 'press-secondary');
+    untrack(() => props.onClick)();
+  };
+  return (
+    <SdkButton
+      class={[
+        'clickable rounded-control items-center justify-center py-1 gap-1',
+        {
+          clickableTint: props.disabled !== true,
+          'opacity-disabled': props.disabled === true,
+        },
+      ]}
+      {...dataAttrs({ component: 'ActionBarLabeledControl', ...props.dataSet })}
+      type="button"
+      style={{
+        'min-width': cssPx(Math.max(props.slotWidth, MIN_HIT_TARGET)),
+        'min-height': cssPx(MIN_HIT_TARGET),
+        width: cssPx(props.slotWidth),
+        'max-width': cssPx(Math.max(props.slotWidth, MIN_HIT_TARGET)),
+      }}
+      onClick={onClick}
+      disabled={props.disabled === true}
+      aria-label={resolveActionA11yLabel(props.label, props['aria-label'])}
+    >
+      <div
+        class="box w-full items-center justify-center"
+        style={{ height: cssPx(props.buttonSize) }}
+      >
+        {props.children}
+      </div>
+      <ActionBarInlineCaption caption={props.caption} />
+    </SdkButton>
+  );
+}

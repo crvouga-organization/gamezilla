@@ -1,0 +1,115 @@
+import { useMyId } from '@product/auth-client/use-current-user';
+import {
+  BUNDLED_OWNER_ID,
+  starterEditions,
+} from '@product/game-puzzle-shared/bundled-content';
+import type { ContentLibrary } from '@product/game-puzzle-shared/content-library';
+import { contentDocuments } from '@product/game-puzzle-shared/content-publication';
+import {
+  type ContentDocument,
+  type ContentDraftRow,
+  type ContentPublication,
+  type ContentRevision,
+  contentDraftOf,
+} from '@product/game-puzzle-shared/content-types';
+import sql, { join } from '@platform/sql-shared/sql';
+import { createQuery } from '@platform/sync-engine-client/create-query';
+import { useSyncEngine } from '@platform/sync-engine-client/sync-engine-context';
+import type { PuzzleContent } from '@platform/turn-game-shared/puzzle-content';
+import { type Accessor, createMemo } from 'solid-js';
+
+function includeMissing<T extends { readonly id: string }>(
+  rows: readonly T[],
+  bundled: readonly T[]
+): readonly T[] {
+  const known = new Set(rows.map((row) => row.id));
+  return [...rows, ...bundled.filter((row) => !known.has(row.id))];
+}
+
+export function useContentLibrary(
+  gameId: Accessor<string>,
+  game: Accessor<PuzzleContent>
+) {
+  const bundled = createMemo(() => starterEditions(gameId(), game()));
+  const myId = useMyId();
+  const engine = useSyncEngine();
+  const documents = createQuery(
+    () =>
+      sql<ContentDocument>`SELECT * FROM puzzle_content_documents WHERE game_id = ${gameId()} AND owner_id = ${myId()}`
+  );
+  const publications = createQuery(
+    () =>
+      sql<ContentPublication>`SELECT * FROM puzzle_content_publications WHERE game_id = ${gameId()}`
+  );
+  const drafts = createQuery(
+    () =>
+      sql<ContentDraftRow>`SELECT d.* FROM puzzle_content_drafts d INNER JOIN puzzle_content_documents p ON p.id = d.document_id WHERE p.game_id = ${gameId()} AND d.owner_id = ${myId()} AND d.deleted_at IS NULL`
+  );
+  const revisions = createQuery(
+    () =>
+      sql<ContentRevision>`SELECT * FROM puzzle_content_revisions WHERE game_id = ${gameId()} AND deleted_at IS NULL`
+  );
+  const library = createMemo<ContentLibrary>(() =>
+    engine.paintReady()
+      ? {
+          documents: includeMissing(
+            contentDocuments(documents.rows(), publications.rows()),
+            bundled().documents
+          ),
+          drafts: drafts.rows().map(contentDraftOf),
+          revisions: includeMissing(revisions.rows(), bundled().revisions),
+        }
+      : { documents: [], drafts: [], revisions: [] }
+  );
+  const isLoading = createMemo(
+    () =>
+      !engine.paintReady() ||
+      documents.isLoading() ||
+      publications.isLoading() ||
+      drafts.isLoading() ||
+      revisions.isLoading()
+  );
+  return { library, isLoading };
+}
+
+export function usePlatformPacksReady(
+  gameId: Accessor<string>,
+  ready: Accessor<boolean>,
+  library: Accessor<ContentLibrary>,
+  editionIds: Accessor<readonly string[]> = () => []
+): Accessor<boolean> {
+  const packs = createQuery(
+    () => sql<{ id: string }>`SELECT r.id
+      FROM puzzle_content_publications p
+      INNER JOIN puzzle_content_revisions r ON r.id = p.published_revision_id
+      WHERE p.game_id = ${ready() ? gameId() : null} AND p.owner_id = ${BUNDLED_OWNER_ID}
+        AND p.kind = 'pack' AND p.status = 'published'
+        AND p.deleted_at IS NULL AND r.deleted_at IS NULL`
+  );
+  const editions = createQuery(() => {
+    const ids = ready() ? [...new Set(editionIds())].sort() : [];
+    if (ids.length === 0)
+      return sql<{
+        id: string;
+      }>`SELECT id FROM puzzle_content_revisions WHERE 1 = 0`;
+    return sql<{ id: string }>`SELECT id
+      FROM puzzle_content_revisions
+      WHERE id IN (${join(ids.map((id) => sql`${id}`))})
+        AND deleted_at IS NULL`;
+  });
+  return createMemo(() => {
+    if (!ready() || packs.isLoading()) return false;
+    if (editionIds().length > 0 && editions.isLoading()) return false;
+    const { documents, revisions } = library();
+    return (
+      packs
+        .rows()
+        .every(
+          ({ id }) =>
+            documents.some((row) => row.published_revision_id === id) &&
+            revisions.some((row) => row.id === id)
+        ) &&
+      editions.rows().every(({ id }) => revisions.some((row) => row.id === id))
+    );
+  });
+}

@@ -1,0 +1,4 @@
+{
+  "summary": "Local board models are rejected for having no connection dependent operation.",
+  "regressionTest": "platform/spec-languages/quint-shared/tests/shape.test.ts"
+}

@@ -1,0 +1,74 @@
+import { describe, expect, test } from 'bun:test';
+import {
+  MONOGRAM_PAINTS,
+  MonogramTile,
+  monogramOf,
+  monogramPaint,
+} from '@platform/ui-client/monogram-tile';
+import {
+  COLOR_PALETTE,
+  COLOR_PALETTES,
+} from '@platform/ui-shared/color-palette';
+import { contrastRatio, parseColor } from '@platform/ui-shared/contrast';
+import { mustQuery, renderUi } from './render';
+
+describe('monogramOf', () => {
+  test.each([
+    ['Friday game night', 'F'],
+    ["robin_42's space", 'R'],
+    ['  sunday  ', 'S'],
+    ['@jordan', 'J'],
+    ['42 club', '4'],
+    ['échecs', 'É'],
+    ['🎲', '🎲'],
+    ['', '?'],
+  ])('%p → %p', (name, mark) => {
+    expect(monogramOf(name)).toBe(mark);
+  });
+});
+
+describe('monogram paints', () => {
+  test('the same seed always gives the same paint', () => {
+    const seed = '5bace000-0000-4000-8000-000000000001';
+    expect(monogramPaint(seed)).toBe(monogramPaint(seed));
+  });
+
+  test('ids that differ only at the end spread across every paint', () => {
+    const seeds = Array.from(
+      { length: 40 },
+      (_, i) =>
+        `5bace000-0000-4000-8000-0000000000${String(i).padStart(2, '0')}`
+    );
+    expect(new Set(seeds.map(monogramPaint)).size).toBe(MONOGRAM_PAINTS.length);
+  });
+
+  // regression: space-tile-colour-changes-with-theme
+  test('a paint is the same colour in both themes, so a space keeps its colour', () => {
+    const differ = MONOGRAM_PAINTS.filter(
+      (paint) => COLOR_PALETTES.light[paint] !== COLOR_PALETTES.dark[paint]
+    );
+    expect(differ).toEqual([]);
+  });
+
+  test(`every paint's letter holds AA`, () => {
+    const colors = COLOR_PALETTE;
+    const low = MONOGRAM_PAINTS.flatMap((paint) => {
+      const plate = parseColor(colors[paint]);
+      const ink = parseColor(colors.onMonogram);
+      if (plate === null || ink === null) return [`${paint}: unparseable`];
+      const ratio = contrastRatio(ink, plate);
+      return ratio >= 4.5 ? [] : [`${paint}: ${ratio.toFixed(2)}`];
+    });
+    expect(low).toEqual([]);
+  });
+});
+
+test('the tile exposes its visible first letter to surrounding controls', () => {
+  renderUi(() => (
+    <MonogramTile name="Friday game night" seed="space-1" size="lg" />
+  ));
+  const tile = mustQuery('[data-component="MonogramTile"]');
+  expect(tile.textContent).toBe('F');
+  expect(tile.hasAttribute('aria-hidden')).toBe(false);
+  expect(tile.getAttribute('data-paint')).toBe(monogramPaint('space-1'));
+});

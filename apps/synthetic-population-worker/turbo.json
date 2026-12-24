@@ -1,0 +1,38 @@
+{
+  "$schema": "https://v2-11-3.turborepo.dev/schema.json",
+  "extends": ["//"],
+  "tasks": {
+    "src": {
+      "dependsOn": [
+        "@product/app-root-client#src",
+        "@product/app-root-server#src",
+        "@product/auth-shared#src",
+        "@product/game-catalog-shared#src",
+        "@product/product-identity-shared#src",
+        "@product/app-shell-client#src",
+        "@product/app-shell-shared#src",
+        "@product/spaces-client#src",
+        "@product/synthetic-population-behavior-shared#src",
+        "@product/synthetic-population-server#src",
+        "@product/synthetic-population-shared#src",
+        "@platform/assert-shared#src",
+        "@platform/browser-client#src",
+        "@platform/browser-shared#src",
+        "@platform/bun-test-solid-client#src",
+        "@platform/clock-shared#src",
+        "@platform/http-client-shared#src",
+        "@platform/logger-shared#src",
+        "@platform/observability-archive-shared#src",
+        "@platform/observability-server#src",
+        "@platform/observability-shared#src",
+        "@platform/observability-runtime-shared#src",
+        "@platform/os-server#src",
+        "@platform/sql-client-sqlite-server#src",
+        "@platform/turn-game-shared#src",
+        "@platform/ui-testing-shared#src",
+        "@platform/ui-testing-solid-dom-client#src",
+        "@platform/uuid-shared#src"
+      ]
+    }
+  }
+}

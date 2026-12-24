@@ -1,0 +1,4 @@
+{
+  "summary": "A refused move was a dismissible toast over the table. The reason now sits on the board, and the commands stay where they were.",
+  "regressionTest": "product/play/game-session-client/tests/game-frame-play-places.test.tsx"
+}

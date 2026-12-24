@@ -1,0 +1,16 @@
+{
+  "name": "@product/ui-semantic-client-swift",
+  "version": "0.0.0",
+  "private": true,
+  "scripts": {
+    "lint": "bun run ../../../platform/build/workspace-cli-harness/scripts/lint-package.ts",
+    "tc": "bun run ../../../platform/build/workspace-cli-harness/scripts/swift-task.ts tc",
+    "test": "bun run ../../../platform/build/workspace-cli-harness/scripts/swift-task.ts test"
+  },
+  "category": "client",
+  "language": "swift",
+  "platforms": [
+    "macos",
+    "ios"
+  ]
+}

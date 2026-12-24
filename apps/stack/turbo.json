@@ -1,0 +1,402 @@
+{
+  "$schema": "https://v2-11-3.turborepo.dev/schema.json",
+  "extends": ["//"],
+  "tasks": {
+    "test:release-journeys": {
+      "dependsOn": ["^src", "//#task:i18n:compile"],
+      "inputs": [
+        "$TURBO_DEFAULT$",
+        "!**/*.md",
+        "$TURBO_ROOT$/product/journeys/specs/**",
+        "$TURBO_ROOT$/product/app-shell/specs/reopen-sokoban-position.feature",
+        "$TURBO_ROOT$/product/billing/specs/open-provider-pages.feature",
+        "$TURBO_ROOT$/turbo-platform-key.json"
+      ],
+      "env": [
+        "JOURNEY_CAPTURE_RUN",
+        "JOURNEY_CAPTURE_STEPS",
+        "JOURNEY_CAPTURE_VIEWPORT",
+        "VERIFY_PROFILE"
+      ],
+      "outputs": [
+        ".cache/release-report/all/**",
+        ".cache/critical-journeys/release-all/**"
+      ],
+      "passThroughEnv": ["*"]
+    },
+    "test:release-journeys:critical": {
+      "dependsOn": ["^src", "//#task:i18n:compile"],
+      "inputs": [
+        "$TURBO_DEFAULT$",
+        "!**/*.md",
+        "$TURBO_ROOT$/product/journeys/specs/join-and-offline.feature",
+        "$TURBO_ROOT$/product/journeys/specs/first-opening.feature",
+        "$TURBO_ROOT$/product/journeys/specs/reopening.feature",
+        "$TURBO_ROOT$/turbo-platform-key.json"
+      ],
+      "env": ["JOURNEY_CAPTURE_STEPS", "VERIFY_PROFILE"],
+      "outputs": [
+        ".cache/release-report/all/**",
+        ".cache/critical-journeys/release-all/**"
+      ],
+      "passThroughEnv": ["*"]
+    },
+    "test:release-journeys:0": {
+      "dependsOn": ["^src", "//#task:i18n:compile"],
+      "inputs": [
+        "$TURBO_DEFAULT$",
+        "!**/*.md",
+        "$TURBO_ROOT$/product/journeys/specs/**",
+        "$TURBO_ROOT$/product/app-shell/specs/reopen-sokoban-position.feature",
+        "$TURBO_ROOT$/product/billing/specs/open-provider-pages.feature",
+        "$TURBO_ROOT$/turbo-platform-key.json"
+      ],
+      "env": ["JOURNEY_CAPTURE_STEPS", "VERIFY_PROFILE"],
+      "outputs": [
+        ".cache/release-report/part-0-of-3/**",
+        ".cache/critical-journeys/release-part-0-of-3/**"
+      ],
+      "passThroughEnv": ["*"]
+    },
+    "test:release-journeys:1": {
+      "dependsOn": ["^src", "//#task:i18n:compile"],
+      "inputs": [
+        "$TURBO_DEFAULT$",
+        "!**/*.md",
+        "$TURBO_ROOT$/product/journeys/specs/**",
+        "$TURBO_ROOT$/product/app-shell/specs/reopen-sokoban-position.feature",
+        "$TURBO_ROOT$/product/billing/specs/open-provider-pages.feature",
+        "$TURBO_ROOT$/turbo-platform-key.json"
+      ],
+      "env": ["JOURNEY_CAPTURE_STEPS", "VERIFY_PROFILE"],
+      "outputs": [
+        ".cache/release-report/part-1-of-3/**",
+        ".cache/critical-journeys/release-part-1-of-3/**"
+      ],
+      "passThroughEnv": ["*"]
+    },
+    "test:release-journeys:2": {
+      "dependsOn": ["^src", "//#task:i18n:compile"],
+      "inputs": [
+        "$TURBO_DEFAULT$",
+        "!**/*.md",
+        "$TURBO_ROOT$/product/journeys/specs/**",
+        "$TURBO_ROOT$/product/app-shell/specs/reopen-sokoban-position.feature",
+        "$TURBO_ROOT$/product/billing/specs/open-provider-pages.feature",
+        "$TURBO_ROOT$/turbo-platform-key.json"
+      ],
+      "env": ["JOURNEY_CAPTURE_STEPS", "VERIFY_PROFILE"],
+      "outputs": [
+        ".cache/release-report/part-2-of-3/**",
+        ".cache/critical-journeys/release-part-2-of-3/**"
+      ],
+      "passThroughEnv": ["*"]
+    },
+    "build": {
+      "dependsOn": ["^src", "//#task:i18n:compile"]
+    },
+    "tc": {
+      "inputs": ["$TURBO_EXTENDS$", "$TURBO_ROOT$/tsconfig.paths.json"]
+    },
+    "test": {
+      "inputs": [
+        "$TURBO_DEFAULT$",
+        "!**/*.md",
+        "$TURBO_ROOT$/product/auth/specs/**",
+        "$TURBO_ROOT$/product/games/battleship/specs/battleship-health.feature",
+        "$TURBO_ROOT$/product/journeys/specs/{battleship,quoridor}-game.feature",
+        "$TURBO_ROOT$/product/games/quoridor/specs/quoridor-health.feature",
+        "$TURBO_ROOT$/product/billing/specs/**",
+        "$TURBO_ROOT$/product/games/chess/specs/**",
+        "$TURBO_ROOT$/product/friends/specs/**",
+        "$TURBO_ROOT$/platform/matchmaking/specs/**",
+        "$TURBO_ROOT$/product/profile/specs/**",
+        "$TURBO_ROOT$/platform/room/specs/**",
+        "$TURBO_ROOT$/product/spaces/specs/**",
+        "$TURBO_ROOT$/platform/sync-engine/specs/**",
+        "$TURBO_ROOT$/specs/system/**",
+        "$TURBO_ROOT$/product/infrastructure/infra-shared/tofu/**",
+        "$TURBO_ROOT$/platform/pubsub/pubsub-websocket-server/src/**",
+        "$TURBO_ROOT$/turbo-platform-key.json"
+      ]
+    },
+    "health:release": {
+      "cache": false,
+      "outputLogs": "full"
+    },
+    "health:objectives": {
+      "cache": false,
+      "outputs": []
+    },
+    "test:stack": {
+      "cache": false,
+      "env": ["JOURNEY_CAPTURE_STEPS"],
+      "passThroughEnv": ["*"],
+      "outputs": []
+    },
+    "test:spec:0": {
+      "inputs": ["$TURBO_EXTENDS$"]
+    },
+    "test:unit:1": {
+      "inputs": [
+        "$TURBO_DEFAULT$",
+        "!**/*.md",
+        "$TURBO_ROOT$/product/auth/specs/**",
+        "$TURBO_ROOT$/product/games/battleship/specs/battleship-health.feature",
+        "$TURBO_ROOT$/product/journeys/specs/{battleship,quoridor}-game.feature",
+        "$TURBO_ROOT$/product/games/quoridor/specs/quoridor-health.feature",
+        "$TURBO_ROOT$/product/billing/specs/**",
+        "$TURBO_ROOT$/product/games/chess/specs/**",
+        "$TURBO_ROOT$/product/friends/specs/**",
+        "$TURBO_ROOT$/platform/matchmaking/specs/**",
+        "$TURBO_ROOT$/product/profile/specs/**",
+        "$TURBO_ROOT$/platform/room/specs/**",
+        "$TURBO_ROOT$/product/spaces/specs/**",
+        "$TURBO_ROOT$/platform/sync-engine/specs/**",
+        "$TURBO_ROOT$/specs/system/**",
+        "$TURBO_ROOT$/product/infrastructure/infra-shared/tofu/**",
+        "$TURBO_ROOT$/platform/pubsub/pubsub-websocket-server/src/**",
+        "$TURBO_ROOT$/turbo-platform-key.json"
+      ]
+    },
+    "test:unit:2": {
+      "inputs": [
+        "$TURBO_DEFAULT$",
+        "!**/*.md",
+        "$TURBO_ROOT$/product/auth/specs/**",
+        "$TURBO_ROOT$/product/games/battleship/specs/battleship-health.feature",
+        "$TURBO_ROOT$/product/journeys/specs/{battleship,quoridor}-game.feature",
+        "$TURBO_ROOT$/product/games/quoridor/specs/quoridor-health.feature",
+        "$TURBO_ROOT$/product/billing/specs/**",
+        "$TURBO_ROOT$/product/games/chess/specs/**",
+        "$TURBO_ROOT$/product/friends/specs/**",
+        "$TURBO_ROOT$/platform/matchmaking/specs/**",
+        "$TURBO_ROOT$/product/profile/specs/**",
+        "$TURBO_ROOT$/platform/room/specs/**",
+        "$TURBO_ROOT$/product/spaces/specs/**",
+        "$TURBO_ROOT$/platform/sync-engine/specs/**",
+        "$TURBO_ROOT$/specs/system/**",
+        "$TURBO_ROOT$/product/infrastructure/infra-shared/tofu/**",
+        "$TURBO_ROOT$/platform/pubsub/pubsub-websocket-server/src/**",
+        "$TURBO_ROOT$/turbo-platform-key.json"
+      ]
+    },
+    "src": {
+      "dependsOn": [
+        "@apps/api#src",
+        "@apps/client#src",
+        "@product/app-config-shared#src",
+        "@product/app-env-client#src",
+        "@product/app-root-client#src",
+        "@product/app-root-server#src",
+        "@product/app-root-shared#src",
+        "@product/auth-shared#src",
+        "@product/battleship-harness#src",
+        "@product/billing-harness#src",
+        "@product/billing-shared#src",
+        "@product/chess-root-harness#src",
+        "@product/connect-four-harness#src",
+        "@product/infra-storage-shared#src",
+        "@product/test-world-harness#src",
+        "@product/infra-cost-shared#src",
+        "@product/infra-server#src",
+        "@product/infra-shared#src",
+        "@product/infra-observability-server#src",
+        "@product/product-brand-shared#src",
+        "@product/product-identity-shared#src",
+        "@product/quoridor-harness#src",
+        "@product/app-shell-client#src",
+        "@product/app-shell-harness#src",
+        "@product/app-shell-shared#src",
+        "@product/infra-secrets-server#src",
+        "@product/infra-secrets-shared#src",
+        "@product/spaces-client#src",
+        "@product/app-module-shared#src",
+        "@product/synthetic-population-harness#src",
+        "@product/synthetic-population-server#src",
+        "@product/synthetic-population-shared#src",
+        "@product/test-ids-shared#src",
+        "@platform/assert-shared#src",
+        "@platform/sign-in-inhouse-server#src",
+        "@platform/payments-providers-server#src",
+        "@platform/payments-shared#src",
+        "@platform/payments-stripe-server#src",
+        "@platform/payments-stripe-shared#src",
+        "@platform/browser-client#src",
+        "@platform/bun-test-solid-client#src",
+        "@platform/clock-shared#src",
+        "@product/collab-ui-client#src",
+        "@platform/conformance-server#src",
+        "@platform/conformance-shared#src",
+        "@platform/db-seed-shared#src",
+        "@platform/dev-owner-server#src",
+        "@product/feedback-client#src",
+        "@platform/fs-server#src",
+        "@platform/gherkin-server#src",
+        "@platform/gherkin-shared#src",
+        "@platform/git-shared#src",
+        "@platform/http-client-shared#src",
+        "@platform/layout-stability-shared#src",
+        "@platform/logger-shared#src",
+        "@platform/object-store-node-fs-server#src",
+        "@platform/object-store-shared#src",
+        "@platform/object-store-s3-server#src",
+        "@platform/observability-archive-shared#src",
+        "@platform/observability-shared#src",
+        "@platform/openslo-server#src",
+        "@platform/openslo-shared#src",
+        "@platform/os-server#src",
+        "@platform/os-shared#src",
+        "@platform/polyfill-shared#src",
+        "@platform/postgres-emulates-server#src",
+        "@platform/postgres-local-shared#src",
+        "@platform/property-shared#src",
+        "@platform/pubsub-websocket-shared#src",
+        "@platform/s3-server#src",
+        "@platform/sql-client-postgres-server#src",
+        "@platform/sql-client-shared#src",
+        "@platform/sql-shared#src",
+        "@product/companion-audio-server#src",
+        "@platform/ui-recovery-client#src",
+        "@product/ui-shell-client#src",
+        "@platform/ui-testing-bun-webview-server#src",
+        "@platform/ui-testing-bun-webview-shared#src",
+        "@platform/ui-testing-shared#src",
+        "@platform/uuid-shared#src",
+        "@product/app-shell-vite-server#src"
+      ]
+    },
+    "dev:prepare": {
+      "dependsOn": ["//#workspace:install", "//#workspace:merge"],
+      "cache": false
+    },
+    "dev": {
+      "dependsOn": ["dev:prepare"],
+      "with": [
+        "dev:postgres",
+        "dev:s3",
+        "dev:observability",
+        "dev:idp",
+        "dev:billing",
+        "dev:server",
+        "dev:population",
+        "dev:web",
+        "@product/storybook-harness#dev:storybook"
+      ],
+      "persistent": true,
+      "cache": false
+    },
+    "dev:postgres": {
+      "dependsOn": ["dev:prepare"],
+      "persistent": true,
+      "cache": false
+    },
+    "dev:s3": {
+      "dependsOn": ["dev:prepare"],
+      "persistent": true,
+      "cache": false
+    },
+    "dev:observability": {
+      "dependsOn": ["dev:prepare"],
+      "persistent": true,
+      "cache": false
+    },
+    "dev:idp": {
+      "dependsOn": ["dev:prepare"],
+      "persistent": true,
+      "cache": false
+    },
+    "dev:billing": {
+      "dependsOn": ["dev:prepare"],
+      "persistent": true,
+      "cache": false
+    },
+    "dev:server": {
+      "dependsOn": ["dev:prepare"],
+      "persistent": true,
+      "cache": false
+    },
+    "dev:population": {
+      "dependsOn": ["dev:prepare"],
+      "persistent": true,
+      "cache": false
+    },
+    "dev:web": {
+      "dependsOn": ["dev:prepare"],
+      "persistent": true,
+      "cache": false
+    },
+    "lighthouse": {
+      "dependsOn": ["build"],
+      "inputs": ["scripts/lighthouse-*.ts", "dist/**"],
+      "outputs": ["dist/lighthouse*.json"],
+      "cache": false,
+      "outputLogs": "full"
+    },
+    "verify:worker-retirement": {
+      "dependsOn": ["@apps/stack#build"],
+      "inputs": ["scripts/verify-worker-retirement.ts", "public/sw.js"],
+      "outputs": [],
+      "outputLogs": "errors-only"
+    },
+    "release:upload": {
+      "cache": false,
+      "passThroughEnv": ["PLAY_APP_SIGNING_CERTIFICATES"],
+      "dependsOn": ["build"]
+    },
+    "release:prepare": {
+      "cache": false,
+      "dependsOn": ["release:upload"]
+    },
+    "release:data": {
+      "cache": false,
+      "dependsOn": [
+        "@product/app-shell-server#migrate:schema",
+        "@product/app-shell-server#migrate:packs",
+        "@product/chess-puzzle-server#initialize:catalog",
+        "@apps/api#publish:permission-policy",
+        "@product/billing-server#billing:sync"
+      ]
+    },
+    "deploy": {
+      "cache": false,
+      "dependsOn": ["release:prepare"]
+    },
+    "verify:bundle-budget": {
+      "dependsOn": ["^src", "build"],
+      "inputs": ["$TURBO_DEFAULT$", "!**/*.md"],
+      "outputLogs": "errors-only",
+      "outputs": []
+    },
+    "verify:worker-bundle": {
+      "dependsOn": ["^src", "build"],
+      "inputs": [
+        "$TURBO_DEFAULT$",
+        "!**/*.md",
+        "$TURBO_ROOT$/platform/build/workspace-cli-harness/scripts/verify-worker-bundle.ts",
+        "$TURBO_ROOT$/platform/build/workspace-cli-harness/scripts/worker-compat-date.ts"
+      ],
+      "outputLogs": "errors-only",
+      "outputs": []
+    },
+    "verify:rendered-worker": {
+      "dependsOn": ["^src", "build"],
+      "inputs": [
+        "$TURBO_DEFAULT$",
+        "!**/*.md",
+        "$TURBO_ROOT$/product/infrastructure/infra-shared/tofu/global.tfvars.json",
+        "$TURBO_ROOT$/product/infrastructure/infra-shared/tofu/envs/*.tfvars.json"
+      ],
+      "outputLogs": "errors-only",
+      "outputs": []
+    },
+    "synthetic": {
+      "cache": false,
+      "passThroughEnv": ["*"]
+    },
+    "test:fuzz": {
+      "cache": false,
+      "passThroughEnv": ["*"]
+    }
+  }
+}

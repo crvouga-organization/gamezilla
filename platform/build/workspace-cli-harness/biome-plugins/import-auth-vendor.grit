@@ -1,0 +1,20 @@
+language js
+
+file($body) where {
+  $body <: or {
+    includes "auth-",
+    includes "clerk",
+    includes "firebase",
+    includes "workos",
+    includes "cognito",
+    includes "amplify"
+  },
+  $body <: contains bubble or {
+    JsModuleSource() as $src,
+    JsImportCallExpression() as $call where { $call <: `import($src)` },
+    JsCallExpression() as $call where { $call <: `require($src)` }
+  } where {
+    $src <: r"^['\"](?:@pkgs/auth-(?:inhouse(?:-[a-z]+)*|harness)|@clerk/[^'\"]+|firebase|firebase-admin|@workos-inc/[^'\"]+|amazon-cognito-identity-js|@aws-sdk/client-cognito-identity-provider|aws-amplify|@aws-amplify/[^'\"]+|better-auth)(?:/[^'\"]*)?['\"]$",
+    register_diagnostic(span=$src, message="Product code knows auth only through the @pkgs/auth port. Build the auth service's adapter in a composition root (product/app-shell/app-shell-server/src/app-auth-provider.ts, a wall or harness ClientEnv, a script) and inject it as an AuthProviderModule / AuthClientPort.", severity="error")
+  }
+}

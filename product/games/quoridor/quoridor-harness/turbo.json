@@ -1,0 +1,24 @@
+{
+  "$schema": "https://turborepo.com/schema.json",
+  "extends": ["//"],
+  "tasks": {
+    "test:spec:0": {
+      "inputs": ["$TURBO_EXTENDS$"]
+    },
+    "test:spec:1": {
+      "inputs": ["$TURBO_EXTENDS$"]
+    },
+    "test:spec:2": {
+      "inputs": ["$TURBO_EXTENDS$"]
+    },
+    "src": {
+      "dependsOn": [
+        "@product/game-session-harness#src",
+        "@product/test-world-harness#src",
+        "@product/quoridor-client#src",
+        "@product/quoridor-shared#src",
+        "@platform/assert-shared#src"
+      ]
+    }
+  }
+}

@@ -1,0 +1,31 @@
+{
+  "$schema": "https://v2-11-3.turborepo.dev/schema.json",
+  "extends": ["//"],
+  "tasks": {
+    "src": {
+      "dependsOn": [
+        "@product/game-session-harness#src",
+        "@product/game-session-shared#src",
+        "@product/game-plugins-harness#src",
+        "@product/spaces-shared#src",
+        "@platform/assert-shared#src",
+        "@product/chess-board-harness#src",
+        "@platform/deterministic-scenario-shared#src",
+        "@platform/test-runtime-shared#src",
+        "@platform/keyword-shared#src",
+        "@platform/message-shared#src",
+        "@platform/room-shared#src",
+        "@platform/turn-game-shared#src"
+      ]
+    },
+    "test": {
+      "inputs": [
+        "$TURBO_DEFAULT$",
+        "!biome-scope.json",
+        "!**/*.md",
+        "$TURBO_ROOT$/turbo-platform-key.json",
+        "$TURBO_ROOT$/libs/{arcade,puzzle,turn-game}-scenarios-harness-ts/catalog.json"
+      ]
+    }
+  }
+}

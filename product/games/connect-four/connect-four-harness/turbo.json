@@ -1,0 +1,21 @@
+{
+  "$schema": "https://turborepo.com/schema.json",
+  "extends": ["//"],
+  "tasks": {
+    "test:spec:0": {
+      "inputs": ["$TURBO_EXTENDS$"]
+    },
+    "test:spec:1": {
+      "inputs": ["$TURBO_EXTENDS$"]
+    },
+    "src": {
+      "dependsOn": [
+        "@product/connect-four-client#src",
+        "@product/connect-four-shared#src",
+        "@product/game-session-harness#src",
+        "@product/test-world-harness#src",
+        "@platform/assert-shared#src"
+      ]
+    }
+  }
+}

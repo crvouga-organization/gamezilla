@@ -1,0 +1,63 @@
+import { ClientConfigKey } from '@product/app-config-shared/client-config-keys';
+import { parseClientConfigRows } from '@product/app-config-shared/parse-client-config';
+import type { Timers } from '@platform/clock-shared/types';
+import type { Logger } from '@platform/logger-shared/logger';
+import type { WebSocketPubSubCredentials } from '@platform/pubsub-websocket-shared/create-websocket-pubsub';
+import type { SqlClient } from '@platform/sql-client-shared/interface';
+import sql from '@platform/sql-shared/sql';
+import type {
+  GetFreshAuthToken,
+  SyncClientAuth,
+} from '@platform/sync-engine-client/sync-http-client';
+import type { Random } from '@platform/uuid-shared/create-id';
+
+export async function readPubSubUrlFromLocalDb(
+  db: SqlClient
+): Promise<string | null> {
+  const rows = await db.query(sql<{
+    id: string;
+    value: unknown;
+    deleted_at: string | null;
+  }>`
+    SELECT id, value, deleted_at
+    FROM client_config
+    WHERE id = ${ClientConfigKey.pubsubUrl}
+      AND deleted_at IS NULL
+    LIMIT 1
+  `);
+  const config = parseClientConfigRows(rows);
+  const url = config.pubsub_url?.trim() ?? '';
+  return url.length > 0 ? url : null;
+}
+
+export type ClientPubSubArgs = {
+  readonly url: string;
+  readonly credentials: WebSocketPubSubCredentials;
+  readonly timers: Timers;
+  readonly random: Random;
+  readonly logger: Logger;
+};
+
+export function sessionPubSubCredentials(args: {
+  readonly auth: SyncClientAuth;
+  readonly getFreshAuthToken?: GetFreshAuthToken | undefined;
+}): WebSocketPubSubCredentials {
+  return async (fresh) => {
+    const existing = fresh ? null : args.auth.getSessionToken();
+    const token =
+      existing !== null && existing.length > 0
+        ? existing
+        : ((await args.getFreshAuthToken?.({ skipCache: true })) ?? null);
+    return {
+      anonId: args.auth.getDeviceId() ?? '',
+      ...(token !== null && token.length > 0 ? { token } : {}),
+    };
+  };
+}
+
+export function pubsubSocketUrl(synced: string, apiUrl: string): string {
+  const url = new URL(synced, apiUrl);
+  if (url.protocol === 'https:') url.protocol = 'wss:';
+  if (url.protocol === 'http:') url.protocol = 'ws:';
+  return url.toString();
+}

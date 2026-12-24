@@ -1,0 +1,14 @@
+{
+  "$schema": "https://v2-11-3.turborepo.dev/schema.json",
+  "extends": ["//"],
+  "tasks": {
+    "src": {
+      "dependsOn": [
+        "@platform/assert-shared#src",
+        "@platform/message-shared#src",
+        "@platform/object-store-shared#src",
+        "@platform/outbox-shared#src"
+      ]
+    }
+  }
+}

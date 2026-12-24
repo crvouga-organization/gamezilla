@@ -1,0 +1,364 @@
+{
+  "limits": {
+    "hubBlast": 50,
+    "largeHubBlast": 100,
+    "maxFilesAtHub": 60,
+    "maxFilesAtLargeHub": 25,
+    "cohesion": {
+      "minFiles": 8,
+      "minLight": 8,
+      "lightShare": 0.3,
+      "lightReach": 0.2
+    },
+    "growth": {
+      "share": 0.1,
+      "packages": 3
+    }
+  },
+  "hubs": {
+    "@product/app-config-client": 82,
+    "@product/app-config-server": 57,
+    "@product/app-config-shared": 135,
+    "@product/app-env-client": 79,
+    "@product/app-root-server": 54,
+    "@product/app-root-shared": 93,
+    "@product/auth-client": 83,
+    "@product/auth-server": 55,
+    "@product/auth-shared": 140,
+    "@product/billing-shared": 57,
+    "@product/infra-storage-shared": 57,
+    "@product/friends-shared": 69,
+    "@product/game-matchmaking-search-shared": 93,
+    "@product/game-matchmaking-shared": 92,
+    "@product/puzzle-import-shared": 55,
+    "@product/game-puzzle-daily-shared": 86,
+    "@product/game-puzzle-shared": 85,
+    "@product/game-session-shared": 73,
+    "@product/game-session-app-module-shared": 54,
+    "@product/game-simulation-protocol-shared": 101,
+    "@product/game-simulation-shared": 75,
+    "@product/moderation-client": 85,
+    "@product/moderation-shared": 142,
+    "@product/notifications-shared": 97,
+    "@product/infra-observability-shared": 143,
+    "@product/observatory-shared": 52,
+    "@product/permissions-client": 81,
+    "@product/permissions-server": 56,
+    "@product/permissions-shared": 126,
+    "@product/product-brand-shared": 54,
+    "@product/product-identity-shared-neutral": 162,
+    "@product/product-identity-shared": 161,
+    "@product/profile-client": 68,
+    "@product/profile-shared": 85,
+    "@product/app-pubsub-server": 55,
+    "@product/puzzle-draft-client": 51,
+    "@product/puzzle-publication-client": 50,
+    "@product/quick-play-client": 60,
+    "@product/room-app-shared": 56,
+    "@product/spaces-client": 59,
+    "@product/spaces-device-shared": 100,
+    "@product/spaces-shared": 99,
+    "@product/app-module-client": 83,
+    "@product/app-module-shared": 147,
+    "@product/synthetic-population-shared": 142,
+    "@product/test-ids-shared": 87,
+    "@product/user-search-client": 62,
+    "@product/user-search-shared": 73,
+    "@platform/a11y-shared": 115,
+    "@platform/assert-shared": 389,
+    "@platform/async-local-shared": 226,
+    "@platform/async-client": 94,
+    "@platform/async-shared": 155,
+    "@platform/attribute-shared": 192,
+    "@platform/sign-in-inhouse-client": 51,
+    "@platform/sign-in-inhouse-shared": 99,
+    "@platform/sign-in-client": 88,
+    "@platform/sign-in-shared": 156,
+    "@platform/payments-shared": 142,
+    "@platform/browser-client": 130,
+    "@platform/browser-shared": 146,
+    "@platform/bun-test-solid-client": 139,
+    "@platform/cache-shared": 111,
+    "@platform/clock-client": 115,
+    "@platform/clock-shared": 303,
+    "@platform/collab-shared": 60,
+    "@product/collab-ui-client": 61,
+    "@platform/colors-shared": 114,
+    "@platform/conformance-server": 54,
+    "@platform/conformance-shared": 55,
+    "@platform/database-url-policy-shared": 60,
+    "@platform/db-indexes-shared": 176,
+    "@platform/db-schema-postgres-shared": 205,
+    "@platform/db-schema-shared": 246,
+    "@platform/db-schema-sqlite-shared": 240,
+    "@platform/design-system-client": 69,
+    "@platform/deterministic-scenario-shared": 75,
+    "@platform/device-client": 91,
+    "@platform/device-shared": 107,
+    "@platform/response-rules-shared": 68,
+    "@platform/dmn-shared": 128,
+    "@platform/equal-shared": 103,
+    "@product/feedback-shared": 92,
+    "@platform/fs-server": 91,
+    "@product/game-board-ui-client": 56,
+    "@product/game-companion-shared": 67,
+    "@product/game-sensory-client": 60,
+    "@product/game-ui-client": 72,
+    "@platform/gherkin-shared": 59,
+    "@platform/git-shared": 94,
+    "@platform/glicko2-shared": 93,
+    "@platform/test-runtime-shared": 142,
+    "@platform/http-context-client": 86,
+    "@platform/http-client-shared": 206,
+    "@platform/i18n-shared": 156,
+    "@platform/intl-format-client": 110,
+    "@platform/keyword-shared": 239,
+    "@platform/kv-postgres-shared": 57,
+    "@platform/kv-client": 114,
+    "@platform/kv-shared": 144,
+    "@platform/kv-web-client": 50,
+    "@platform/layout-stability-shared": 83,
+    "@platform/lingui-solid-client": 151,
+    "@platform/logger-client": 84,
+    "@platform/logger-shared": 285,
+    "@platform/matchmaking-shared": 115,
+    "@platform/matchmaking-sql-shared": 113,
+    "@platform/message-shared": 203,
+    "@platform/text-safety-shared": 143,
+    "@platform/notification-adapter-shared": 62,
+    "@platform/object-store-node-fs-server": 65,
+    "@platform/object-store-node-fs-shared": 66,
+    "@platform/object-store-opfs-shared": 51,
+    "@platform/object-store-shared": 208,
+    "@platform/object-store-s3-server": 56,
+    "@platform/object-store-s3-shared": 57,
+    "@platform/observability-client": 81,
+    "@platform/observability-server": 63,
+    "@platform/observability-shared": 181,
+    "@platform/observability-runtime-shared": 99,
+    "@platform/os-server": 56,
+    "@platform/os-shared": 117,
+    "@platform/outbox-shared": 187,
+    "@platform/policy-shared": 127,
+    "@platform/postgres-emulates-server": 54,
+    "@platform/postgres-local-shared": 55,
+    "@platform/postgres-sqlite-compat-shared": 140,
+    "@platform/property-shared": 157,
+    "@platform/pubsub-shared": 269,
+    "@platform/pubsub-websocket-server": 57,
+    "@platform/pubsub-websocket-shared": 93,
+    "@platform/room-adapter-memory-shared": 53,
+    "@platform/room-adapter-web-shared": 62,
+    "@platform/room-client": 66,
+    "@platform/room-shared": 182,
+    "@platform/secret-store-shared": 97,
+    "@platform/secret-string-shared": 99,
+    "@platform/secure-storage-client": 84,
+    "@platform/secure-storage-shared": 144,
+    "@platform/solid-context-client": 133,
+    "@platform/sounds-client": 74,
+    "@platform/sounds-shared": 88,
+    "@product/space-ui-client": 64,
+    "@platform/sql-client-postgres-server": 82,
+    "@platform/sql-client-postgres-shared": 121,
+    "@platform/sql-client-shared": 264,
+    "@platform/sql-client-sqlite-server": 80,
+    "@platform/sql-client-sqlite-shared": 162,
+    "@platform/sql-client-sqlite-web-client": 85,
+    "@platform/sql-client-sqlite-web-shared": 86,
+    "@platform/sql-shared": 267,
+    "@platform/sync-engine-client": 88,
+    "@platform/sync-engine-results-shared": 153,
+    "@platform/sync-engine-server": 66,
+    "@platform/sync-engine-shared": 166,
+    "@platform/sync-engine-snapshots-client": 89,
+    "@platform/tts-server": 56,
+    "@platform/tts-shared": 83,
+    "@product/turn-game-client": 72,
+    "@platform/turn-game-shared": 177,
+    "@platform/ui-devtools-client": 50,
+    "@platform/ui-devtools-shared": 51,
+    "@platform/ui-evidence-shared": 59,
+    "@product/ui-records-client": 78,
+    "@platform/ui-recovery-client": 50,
+    "@platform/ui-client": 109,
+    "@platform/ui-shared": 113,
+    "@platform/ui-semantic-client": 105,
+    "@product/ui-shell-client": 51,
+    "@platform/ui-testing-shared": 108,
+    "@platform/ui-tools-server": 66,
+    "@platform/uuid-client": 86,
+    "@platform/uuid-shared": 256,
+    "@platform/word-filter-shared": 143
+  },
+  "grandfathered": {
+    "size": {
+      "@product/auth-client": {
+        "reason": "predates the cache-hygiene gate; `bun run cache:explain` lists the files that reach few packages, which are the split",
+        "files": 76
+      },
+      "@product/auth-shared": {
+        "reason": "predates the cache-hygiene gate; `bun run cache:explain` lists the files that reach few packages, which are the split",
+        "files": 52
+      },
+      "@product/game-puzzle-shared": {
+        "reason": "predates the cache-hygiene gate; `bun run cache:explain` lists the files that reach few packages, which are the split",
+        "files": 109
+      },
+      "@product/game-session-shared": {
+        "reason": "predates the cache-hygiene gate; `bun run cache:explain` lists the files that reach few packages, which are the split",
+        "files": 71
+      },
+      "@product/permissions-shared": {
+        "reason": "predates the cache-hygiene gate; it crossed the 100-package line when the User Observatory added its own server, client and harness packages, all of which decide access through it. `bun run cache:explain` lists the files that reach few packages, which are the split",
+        "files": 38
+      },
+      "@product/spaces-client": {
+        "reason": "its files predate this entry; it crossed the 50-package line when the scenario packages of exploratory testing came to play the real product through it. `bun run cache:explain` lists the files that reach few packages, which are the split",
+        "files": 195
+      },
+      "@product/game-board-ui-client": {
+        "reason": "its files predate this entry; it crossed the 50-package line when the scenario packages of exploratory testing came to play the real product through it. `bun run cache:explain` lists the files that reach few packages, which are the split",
+        "files": 105
+      },
+      "@product/game-ui-client": {
+        "reason": "split out of @platform/ui-client, which reran 81 packages for every game-screen edit; every game client lists the frame (game-screen, session layout, player bar, tile), so it cannot shrink below its dependents",
+        "files": 74
+      },
+      "@platform/test-runtime-shared": {
+        "reason": "predates the cache-hygiene gate; `bun run cache:explain` lists the files that reach few packages, which are the split",
+        "files": 46
+      },
+      "@platform/observability-shared": {
+        "reason": "predates the cache-hygiene gate; `bun run cache:explain` lists the files that reach few packages, which are the split",
+        "files": 60
+      },
+      "@platform/sync-engine-shared": {
+        "reason": "predates the cache-hygiene gate; `bun run cache:explain` lists the files that reach few packages, which are the split",
+        "files": 45
+      },
+      "@platform/ui-client": {
+        "reason": "predates the cache-hygiene gate; `bun run cache:explain` lists the files that reach few packages, which are the split",
+        "files": 330
+      },
+      "@platform/ui-shared": {
+        "reason": "its files predate this entry; it crossed the 100-package line when the scenario packages of exploratory testing came to play the real product through it. `bun run cache:explain` lists the files that reach few packages, which are the split",
+        "files": 60
+      }
+    },
+    "cohesion": {
+      "@product/app-root-shared": {
+        "reason": "predates the cache-hygiene gate; the files that reach few packages are the split (`bun run cache:explain`)",
+        "light": 13
+      },
+      "@platform/bun-test-solid-client": {
+        "reason": "consumed through `--preload` in its dependents' test scripts, which import analysis cannot see; its dependents rerun on any edit by design",
+        "light": 8
+      },
+      "@product/collab-ui-client": {
+        "reason": "its files predate this entry; it crossed the 50-package line when the scenario packages of exploratory testing came to play the real product through it. `bun run cache:explain` lists the files that reach few packages, which are the split. Removing the home play shelf took away quick-play's edge, which tipped one more space-directory file under the reach line",
+        "light": 10
+      },
+      "@platform/db-indexes-shared": {
+        "reason": "predates the cache-hygiene gate; the files that reach few packages are the split (`bun run cache:explain`)",
+        "light": 17
+      },
+      "@platform/dmn-shared": {
+        "reason": "predates the cache-hygiene gate; the files that reach few packages are the split (`bun run cache:explain`)",
+        "light": 12
+      },
+      "@platform/gherkin-shared": {
+        "reason": "its files predate this entry; it crossed the 50-package line when the scenario packages of exploratory testing came to play the real product through it. `bun run cache:explain` lists the files that reach few packages, which are the split",
+        "light": 12
+      },
+      "@platform/observability-shared": {
+        "reason": "predates the cache-hygiene gate; the files that reach few packages are the split (`bun run cache:explain`)",
+        "light": 36
+      },
+      "@platform/os-server": {
+        "reason": "its files predate this entry; it crossed the 50-package line when the scenario packages of exploratory testing came to play the real product through it. `bun run cache:explain` lists the files that reach few packages, which are the split",
+        "light": 10
+      },
+      "@platform/secret-store-shared": {
+        "reason": "predates the cache-hygiene gate; the files that reach few packages are the split (`bun run cache:explain`)",
+        "light": 8
+      },
+      "@platform/sql-client-shared": {
+        "reason": "predates the cache-hygiene gate; the files that reach few packages are the split (`bun run cache:explain`)",
+        "light": 14
+      },
+      "@platform/ui-devtools-client": {
+        "reason": "its files predate this entry; it crossed the 50-package line when the scenario packages of exploratory testing came to play the real product through it. `bun run cache:explain` lists the files that reach few packages, which are the split",
+        "light": 19
+      },
+      "@product/ui-shell-client": {
+        "reason": "its files predate this entry; it crossed the 50-package line when the scenario packages of exploratory testing came to play the real product through it. `bun run cache:explain` lists the files that reach few packages, which are the split",
+        "light": 21
+      },
+      "@platform/ui-tools-server": {
+        "reason": "its files predate this entry; it crossed the 50-package line when the scenario packages of exploratory testing came to play the real product through it. `bun run cache:explain` lists the files that reach few packages, which are the split",
+        "light": 9
+      }
+    }
+  },
+  "broadInputs": {
+    "@product/scenario-catalog-harness#test": {
+      "patterns": 3,
+      "reason": "repository gate: every game, command, system and boundary of the workspace is explored or says why not, and every contract rests on a file that exists"
+    },
+    "@platform/workspace-cli-harness#ci:agent-commands": {
+      "patterns": 2,
+      "reason": "repository gate: refuses forbidden unstructured text files anywhere in the workspace"
+    },
+    "@platform/workspace-cli-harness#ci:cache-hygiene": {
+      "patterns": 4,
+      "reason": "repository gate: reads every package's manifest, turbo.json, Biome slice and sources"
+    },
+    "@platform/workspace-cli-harness#ci:conformance": {
+      "patterns": 18,
+      "reason": "repository gate: finds the step definitions of every package"
+    },
+    "@platform/workspace-cli-harness#ci:goals": {
+      "patterns": 5,
+      "reason": "repository gate: scans every package for tests, regression cases, Playwright checks and Quint models"
+    },
+    "@platform/workspace-cli-harness#ci:package-names": {
+      "patterns": 4,
+      "reason": "repository gate: checks every package name against its directory and manifest, and that no package can be published or carries its own license (the repository is proprietary)"
+    },
+    "@platform/workspace-cli-harness#ci:specs": {
+      "patterns": 30,
+      "reason": "repository gate: finds the step definitions, models and features of every package"
+    },
+    "@platform/workspace-cli-harness#ci:syncpack": {
+      "patterns": 3,
+      "reason": "repository gate: reads every package.json"
+    },
+    "@platform/workspace-cli-harness#ci:technology-footprint": {
+      "patterns": 6,
+      "reason": "repository gate: the source languages, manifests, workflows, infrastructure and dependency list of every package"
+    },
+    "@platform/workspace-cli-harness#test": {
+      "patterns": 25,
+      "reason": "its tests scan the whole workspace: manifests, sources and turbo.json files"
+    },
+    "@platform/workspace-cli-harness#verify:brand-policy": {
+      "patterns": 1,
+      "reason": "repository gate: refuses every brand spelling in every tracked file outside the product identity"
+    },
+    "@platform/workspace-cli-harness#verify:rebrand": {
+      "patterns": 1,
+      "reason": "repository gate: copies the repository under a synthetic brand, regenerates every artifact and runs the brand-sensitive suites and the web build"
+    },
+    "@platform/workspace-cli-harness#verify:root-lint": {
+      "patterns": 1,
+      "reason": "lints every file outside the packages"
+    },
+    "@platform/db-schema-harness#test": {
+      "patterns": 1,
+      "reason": "repository guard: scans every package source and script for unapproved raw DDL and bypass hatches"
+    }
+  },
+  "globalDependencies": ["tsconfig.base.json", "mise.toml"],
+  "globalEnv": ["VERIFY_TIME_LIMITS"]
+}

@@ -1,0 +1,22 @@
+{
+  "$schema": "https://v2-11-3.turborepo.dev/schema.json",
+  "extends": ["//"],
+  "tasks": {
+    "src": {
+      "dependsOn": [
+        "@platform/assert-shared#src",
+        "@platform/clock-client#src",
+        "@platform/clock-shared#src",
+        "@platform/test-console-shared#src",
+        "@platform/i18n-shared#src",
+        "@platform/object-store-shared#src",
+        "@platform/sql-client-shared#src",
+        "@platform/sql-shared#src",
+        "@platform/ui-devtools-client#src",
+        "@platform/ui-semantic-client#src",
+        "@product/ui-shell-client#src",
+        "@platform/uuid-client#src"
+      ]
+    }
+  }
+}

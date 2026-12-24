@@ -1,0 +1,41 @@
+import { AsyncLocalStorageContextManager } from '@opentelemetry/context-async-hooks';
+import { NodeTracerProvider } from '@opentelemetry/sdk-trace-node';
+import type {
+  TelemetryOptions,
+  TelemetryRuntime,
+} from '@platform/observability-runtime-shared/options';
+import { createProviderConfig } from '@platform/observability-runtime-shared/provider-options';
+import { createSignals } from '@platform/observability-runtime-shared/signals';
+
+export const CONTEXT_CAPABILITY = 'async-context' as const;
+
+type NodeTelemetryOptions = TelemetryOptions;
+
+export type NodeTelemetry = TelemetryRuntime & {
+  readonly provider: NodeTracerProvider;
+};
+
+export function createNodeTelemetry(
+  options: NodeTelemetryOptions
+): NodeTelemetry {
+  const provider = new NodeTracerProvider(
+    createProviderConfig(options, 'batch')
+  );
+  if (options.registerGlobal !== false) {
+    provider.register({
+      contextManager:
+        options.contextManager ??
+        new AsyncLocalStorageContextManager().enable(),
+    });
+  }
+  const signals = createSignals(options, false);
+  return {
+    provider,
+    forceFlush: async () => {
+      await Promise.all([provider.forceFlush(), signals.forceFlush()]);
+    },
+    shutdown: async () => {
+      await Promise.all([provider.shutdown(), signals.shutdown()]);
+    },
+  };
+}

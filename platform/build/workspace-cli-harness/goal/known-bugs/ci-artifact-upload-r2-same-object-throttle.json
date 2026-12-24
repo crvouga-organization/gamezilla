@@ -1,0 +1,4 @@
+{
+  "summary": "While CI artifacts lived in R2, re-uploading a diagnostic artifact hit R2's one-write-a-second limit (429) and failed Verify. Diagnostic uploads (observability traces, turbo summaries, health alerts) are continue-on-error, so an artifact storage failure warns instead of failing the verification they describe; transfers stay strict.",
+  "regressionTest": "platform/build/workspace-cli-harness/scripts/ci-artifacts.test.ts"
+}

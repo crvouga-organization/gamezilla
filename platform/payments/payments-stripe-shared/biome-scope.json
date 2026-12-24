@@ -1,0 +1,6 @@
+{
+  "plugin:./libs/tools-harness-ts/biome-plugins/import-no-ui-framework.grit": [
+    "**/platform/payments/payments-stripe-shared/src/**/*.{ts,tsx}",
+    "**/platform/payments/payments-stripe-shared/tests/**/*.{ts,tsx}"
+  ]
+}

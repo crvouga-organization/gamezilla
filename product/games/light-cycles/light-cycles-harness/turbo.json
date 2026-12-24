@@ -1,0 +1,31 @@
+{
+  "$schema": "https://turborepo.com/schema.json",
+  "extends": ["//"],
+  "tasks": {
+    "test:spec:0": {
+      "inputs": ["$TURBO_EXTENDS$", "$TURBO_ROOT$/product/games/light-cycles/specs/**"]
+    },
+    "src": {
+      "dependsOn": [
+        "@product/game-matchmaking-harness#src",
+        "@product/game-session-harness#src",
+        "@product/game-simulation-shared#src",
+        "@product/test-world-harness#src",
+        "@product/light-cycles-client#src",
+        "@product/light-cycles-shared#src",
+        "@product/spaces-harness#src",
+        "@platform/assert-shared#src",
+        "@platform/deterministic-scenario-shared#src",
+        "@platform/test-runtime-shared#src",
+        "@platform/room-harness#src",
+        "@platform/room-shared#src",
+        "@platform/turn-game-shared#src",
+        "@platform/ui-testing-shared#src"
+      ]
+    },
+    "bench": {
+      "cache": false,
+      "passThroughEnv": ["*"]
+    }
+  }
+}

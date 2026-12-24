@@ -1,0 +1,52 @@
+{
+  "name": "@product/app-shell-shared",
+  "version": "0.0.0",
+  "private": true,
+  "exports": {
+    "./*": [
+      "./src/*.ts",
+      "./src/*.tsx",
+      "./src/*.d.ts"
+    ]
+  },
+  "scripts": {
+    "lint": "bun run ../../../platform/build/workspace-cli-harness/scripts/lint-package.ts",
+    "tc": "tsc --noEmit --incremental --tsBuildInfoFile .cache/tc.tsbuildinfo -p ./tsconfig.tc.json",
+    "test": "bun test tests"
+  },
+  "dependencies": {
+    "@product/account-privacy-shared": "workspace:*",
+    "@product/app-config-shared": "workspace:*",
+    "@product/auth-shared": "workspace:*",
+    "@product/billing-shared": "workspace:*",
+    "@product/friends-shared": "workspace:*",
+    "@product/game-catalog-shared": "workspace:*",
+    "@product/game-matchmaking-shared": "workspace:*",
+    "@product/puzzle-import-shared": "workspace:*",
+    "@product/game-puzzle-shared": "workspace:*",
+    "@product/game-session-app-module-shared": "workspace:*",
+    "@product/game-plugins-shared": "workspace:*",
+    "@product/notifications-shared": "workspace:*",
+    "@product/observatory-shared": "workspace:*",
+    "@product/permissions-shared": "workspace:*",
+    "@product/profile-shared": "workspace:*",
+    "@product/spaces-shared": "workspace:*",
+    "@product/app-module-shared": "workspace:*",
+    "@product/synthetic-population-shared": "workspace:*",
+    "@platform/db-indexes-shared": "workspace:*",
+    "@platform/db-schema-shared": "workspace:*",
+    "@platform/observability-shared": "workspace:*",
+    "@platform/sync-engine-shared": "workspace:*"
+  },
+  "devDependencies": {
+    "@platform/db-schema-postgres-shared": "workspace:*",
+    "@platform/db-schema-sqlite-shared": "workspace:*",
+    "@platform/sql-client-shared": "workspace:*",
+    "@types/bun": "catalog:",
+    "@typescript/native": "catalog:",
+    "typescript": "catalog:"
+  },
+  "category": "isomorphic",
+  "gameRegistry": true,
+  "language": "typescript"
+}

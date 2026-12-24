@@ -1,0 +1,220 @@
+import { expect, test } from 'bun:test';
+import { createHarnessClock } from '@platform/clock-shared/harness-clock';
+import { reconcileSqliteSchema } from '@platform/db-schema-sqlite-shared/reconcile-sqlite-schema';
+import { createFaultInjectingSqlClient } from '@platform/sql-client-shared/fault-injecting-sql-client';
+import type { SqlClient } from '@platform/sql-client-shared/interface';
+import { SqlClientImplBunSqlite } from '@platform/sql-client-sqlite-server/impl-bun-sqlite';
+import sql from '@platform/sql-shared/sql';
+import { createMutationClient } from '@platform/sync-engine-client/create-mutation-client';
+import { ensureFrameworkSchema } from '@platform/sync-engine-client/local-schema';
+import {
+  awaitMutationVerdict,
+  mutationVerdict,
+} from '@platform/sync-engine-client/mutation-status';
+import { storeRejection } from '@platform/sync-engine-client/mutation-upload-queue';
+import { createSharedWatchRegistry } from '@platform/sync-engine-client/shared-watch-registry';
+import { createSqlWatch } from '@platform/sync-engine-client/sql-watch';
+import { createTableChangeBus } from '@platform/sync-engine-client/table-change-bus';
+import { pendingNote } from '@platform/sync-engine-harness/mutations';
+import { exampleAppSchema } from '@platform/sync-engine-harness/schema';
+import { createHarnessIds } from '@platform/uuid-shared/seeded-create-id';
+
+const at = '2026-11-26T22:01:40.871Z';
+const refusal = {
+  code: 'CHESS_ILLEGAL_MOVE',
+  message: 'This move is not allowed.',
+};
+
+async function retire(db: SqlClient, mutationId: string) {
+  await db.transaction(async (tx) => {
+    await storeRejection(
+      tx,
+      'device',
+      { status: 'rejected', mutationId, ...refusal },
+      at
+    );
+    await tx.run(
+      sql`UPDATE sync_engine_mutations SET deleted_at = ${at} WHERE id = ${mutationId}`
+    );
+  });
+}
+
+// regression: refused-command-observed-as-confirmed
+test('a refusal committed during a verdict read never turns the refused move into a success', async () => {
+  const db = SqlClientImplBunSqlite.openMemory();
+  await ensureFrameworkSchema(db);
+  try {
+    for (const cutoff of [0, 1, 2]) {
+      const id = `move-alice-0-7-${String(cutoff)}`;
+      await db.run(sql`INSERT INTO sync_engine_mutations (id, name, args, seq)
+        VALUES (${id}, ${'playMultiplayerMove'}, ${'{"uci":"7"}'}, ${1})`);
+      let reads = 0;
+      const during: Pick<SqlClient, 'query'> = {
+        query: async (query) => {
+          if (reads++ === cutoff) await retire(db, id);
+          return db.query(query);
+        },
+      };
+      const seen = await mutationVerdict(during, id);
+      expect(['pending', 'rejected']).toContain(seen.status);
+      if (seen.status === 'pending' && reads <= cutoff) await retire(db, id);
+      expect(await mutationVerdict(db, id)).toEqual({
+        status: 'rejected',
+        ...refusal,
+      });
+    }
+  } finally {
+    await db.disconnect();
+  }
+});
+
+type SharedWatch = ReturnType<typeof createSharedWatchRegistry>;
+type QueuedClient = ReturnType<typeof createMutationClient>;
+
+async function checkQueuedCommand(args: {
+  readonly db: SqlClientImplBunSqlite;
+  readonly client: QueuedClient;
+  readonly watch: SharedWatch['watch'];
+  readonly mutation: typeof pendingNote;
+  readonly legacy: boolean;
+  readonly refused: boolean;
+}): Promise<void> {
+  const { db, client, watch, mutation, legacy, refused } = args;
+  const saved = await client.mutate(mutation, {
+    id: 'move-alice-0-k1',
+    body: 'refused',
+  });
+  if (!saved.ok) throw new Error('expected a queued command');
+  if (legacy)
+    await db.run(
+      sql`UPDATE sync_engine_mutations SET optimistic_writes = NULL WHERE id = ${saved.mutationId}`
+    );
+  await retire(db, saved.mutationId);
+  const repair = Promise.withResolvers<void>();
+  const started = Promise.withResolvers<'repair'>();
+  const verdict = awaitMutationVerdict(
+    {
+      db,
+      watch,
+      refreshQueries: () => {
+        started.resolve('repair');
+        return repair.promise;
+      },
+    },
+    saved.mutationId
+  );
+  try {
+    const first = await Promise.race([verdict, started.promise]);
+    expect(first).toEqual(
+      refused ? { status: 'rejected', ...refusal } : 'repair'
+    );
+  } finally {
+    repair.resolve();
+    await verdict;
+  }
+}
+
+// regression: refused-command-waits-for-unrelated-reads
+test('the refusal of a command with no device writes is available while unrelated reads are held', async () => {
+  const db = SqlClientImplBunSqlite.openMemory();
+  await ensureFrameworkSchema(db);
+  await reconcileSqliteSchema(db, exampleAppSchema);
+  const { createId } = createHarnessIds('refused-command');
+  const command = {
+    ...pendingNote,
+    name: 'serverDecision',
+    run: async () => {},
+  };
+  const client = createMutationClient({
+    db,
+    createId,
+    registry: { pendingNote, serverDecision: command },
+    ids: { clientId: 'device' },
+    connectivity: { isOnline: () => true },
+    env: {
+      actorId: 'alice',
+      accountId: 'alice',
+      deviceId: 'device',
+      isAnon: false,
+      createId,
+      now: () => new Date(at),
+    },
+  });
+  const bus = createTableChangeBus();
+  const { timers } = createHarnessClock();
+  const { watch } = createSharedWatchRegistry((query) =>
+    createSqlWatch({ db, query, bus, timers })
+  );
+  try {
+    for (const { mutation, legacy } of [
+      { mutation: command, legacy: false },
+      { mutation: pendingNote, legacy: false },
+      { mutation: command, legacy: true },
+    ]) {
+      await checkQueuedCommand({
+        db,
+        client,
+        watch,
+        mutation,
+        legacy,
+        refused: mutation === command && !legacy,
+      });
+    }
+  } finally {
+    await db.disconnect();
+  }
+});
+
+// regression: recorded-abort-refusal-waits-for-second-read
+test('the waiting abort receives the refusal already read from SQLite', async () => {
+  const id = '01a21b8f-b21b-7fd6-baa0-0df95f563bd5';
+  const code = 'CHESS_ABORT_TOO_LATE';
+  const retiredAt = '2026-11-27T05:52:13.086Z';
+  const message = 'The multiplayer game can no longer be aborted.';
+  const raw = SqlClientImplBunSqlite.openMemory();
+  const { client: db, failNextCallWith } = createFaultInjectingSqlClient(raw);
+  const bus = createTableChangeBus();
+  const { timers } = createHarnessClock();
+  const hydrated = Promise.withResolvers<void>();
+  let committed = false;
+  const { watch } = createSharedWatchRegistry((query) =>
+    createSqlWatch({
+      db,
+      bus,
+      query,
+      timers,
+      scheduleNotify(notify) {
+        if (committed)
+          failNextCallWith(new Error('another database read was required'));
+        notify();
+        hydrated.resolve();
+      },
+    })
+  );
+  try {
+    await ensureFrameworkSchema(db);
+    await db.run(sql`INSERT INTO sync_engine_mutations (id, name, seq, args, optimistic_writes, created_at)
+      VALUES (${id}, 'abortMultiplayer', 1, '{"requestId":"request-1"}', 0, '2026-11-27T05:52:11.880Z')`);
+    const verdict = awaitMutationVerdict(
+      { db, watch, refreshQueries: async () => {} },
+      id
+    );
+    await hydrated.promise;
+    await db.transaction(async (tx) => {
+      await storeRejection(
+        tx,
+        'device',
+        { mutationId: id, status: 'rejected', code, message },
+        retiredAt
+      );
+      await tx.run(
+        sql`UPDATE sync_engine_mutations SET deleted_at = ${retiredAt} WHERE id = ${id}`
+      );
+    });
+    committed = true;
+    bus.emit(['sync_engine_write_rejections', 'sync_engine_mutations']);
+    expect(await verdict).toEqual({ status: 'rejected', code, message });
+  } finally {
+    await raw.disconnect();
+  }
+});

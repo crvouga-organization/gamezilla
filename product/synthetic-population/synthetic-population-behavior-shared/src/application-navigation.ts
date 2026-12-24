@@ -1,0 +1,82 @@
+import type { ApplicationEvent } from '@product/synthetic-population-shared/application-events';
+import type {
+  Decision,
+  OpponentDemand,
+} from '@product/synthetic-population-shared/decision-policy';
+import { Handles } from '@product/test-ids-shared/handles';
+import type { Driver } from '@platform/ui-testing-shared/driver';
+import {
+  EMPTY_INVENTORY,
+  hasInventory,
+} from '@platform/ui-testing-shared/inventory';
+import { leaveSpace } from './application-actions';
+
+export async function observeAvailableSpaces(
+  driver: Driver
+): Promise<string[]> {
+  const inventory = hasInventory(driver)
+    ? await driver.inventory()
+    : EMPTY_INVENTORY;
+  return inventory.pressables
+    .filter((item) => item.testId.startsWith('space-card-'))
+    .map((item) => item.testId)
+    .slice(0, 32);
+}
+
+export async function isMatchParticipant(driver: Driver): Promise<boolean> {
+  return driver.get('multiplayer-colour').isVisible();
+}
+
+export async function isMatchUnderway(driver: Driver): Promise<boolean> {
+  const screen = driver.get('multiplayer-screen');
+  if (!(await screen.isVisible())) return false;
+  const stage = await screen.attribute('data-stage');
+  if (stage !== 'setup' && stage !== 'playing') return false;
+  if (!(await driver.get('multiplayer-game').isVisible())) return true;
+  return isMatchParticipant(driver);
+}
+
+async function returnToSpaces(driver: Driver): Promise<boolean> {
+  await leaveSpace(driver);
+  for (
+    let depth = 0;
+    depth < 8 && !(await driver.get(Handles.tabSpaces).isVisible());
+    depth += 1
+  ) {
+    if (!(await driver.get(Handles.navBack).isVisible())) break;
+    await driver.get(Handles.navBack).tap();
+  }
+  if (!(await driver.get(Handles.tabSpaces).isVisible())) return false;
+  await driver.get(Handles.tabSpaces).tap();
+  return true;
+}
+
+export async function openSpaces(
+  driver: Driver,
+  decision: Pick<Decision, 'activity' | 'game'>
+): Promise<Pick<ApplicationEvent, 'name' | 'action' | 'context'>> {
+  if (await returnToSpaces(driver))
+    return { name: 'OpenedSpaces', action: Handles.tabSpaces, context: {} };
+  return {
+    name: 'ControlUnavailable',
+    action: Handles.tabSpaces,
+    context: {
+      decision: decision.activity,
+      game: decision.game?.gameId ?? null,
+    },
+  };
+}
+
+export function unanswered(
+  demand: OpponentDemand
+): Pick<ApplicationEvent, 'name' | 'action' | 'context'> {
+  return {
+    name: 'ControlUnavailable',
+    action: Handles.gameMenu(demand.gameId),
+    context: {
+      decision: 'matchmaking',
+      game: demand.gameId,
+      timeControl: demand.timeControl,
+    },
+  };
+}

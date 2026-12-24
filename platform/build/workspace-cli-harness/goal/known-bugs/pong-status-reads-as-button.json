@@ -1,0 +1,4 @@
+{
+  "summary": "On a phone the line under Pong's court, \"Keep the ball in play.\", sat in a round well and read as a button. A real-time game's neutral line under its arena is now plain hint text.",
+  "regressionTest": "product/play/game-session-client/tests/game-frame-play-places.test.tsx"
+}

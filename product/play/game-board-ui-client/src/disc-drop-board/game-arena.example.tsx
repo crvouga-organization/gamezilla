@@ -1,0 +1,186 @@
+import { useClock } from '@platform/clock-client/solid';
+import { GameDisclosure } from '@product/game-board-ui-client/game-disclosure';
+import { GameBoardStage } from '@product/game-ui-client/game-board-stage';
+import { GameChoiceGrid } from '@product/game-ui-client/game-choice-grid';
+import { GameClock } from '@product/game-ui-client/game-clock';
+import { GameCommand } from '@product/game-ui-client/game-command';
+import { GameCountdown } from '@product/game-ui-client/game-countdown';
+import {
+  GamePlayerChip,
+  GamePlayerRail,
+} from '@product/game-ui-client/game-player-rail';
+import { GameLayout } from '@product/game-ui-client/game-screen';
+import { GameSearchStage } from '@product/game-ui-client/game-search-stage';
+import { GameActions, GameSection } from '@product/game-ui-client/game-section';
+import { GameStat } from '@product/game-ui-client/game-stat';
+import { GameTurnPill } from '@product/game-ui-client/game-turn-pill';
+import { Badge } from '@platform/ui-client/badge';
+import { Button } from '@platform/ui-client/button';
+import { ExampleRoot } from '@platform/ui-client/fixtures/example-root';
+import { ScreenIntro } from '@platform/ui-client/screen-intro';
+import { StackVertical } from '@platform/ui-client/stack';
+import type { JSX } from '@solidjs/web';
+import { createSignal, Show } from 'solid-js';
+import { DiscDropBoardExample } from '../../storybook/fixtures/disc-drop-board-example';
+
+const PACES = [
+  { value: 'short', title: '2 min', detail: 'Quick round' },
+  { value: 'medium', title: '5 min', detail: 'Find your rhythm' },
+  { value: 'long', title: '10 min', detail: 'Take your time' },
+];
+
+function ArenaOpponent(): JSX.Element {
+  return (
+    <GamePlayerChip
+      name="Atlas"
+      tags={<Badge intent="neutral" label="Rival" />}
+      trailing={<GameClock label="Atlas" value="5:00" />}
+    />
+  );
+}
+
+function ArenaPlayers(): JSX.Element {
+  return (
+    <GamePlayerRail aria-label="Players">
+      <ArenaOwnPlayer />
+      <ArenaOpponent />
+    </GamePlayerRail>
+  );
+}
+
+function PaceChooser(props: {
+  pace: string;
+  onPace: (pace: string) => void;
+  onFind: () => void;
+  onStart: () => void;
+}): JSX.Element {
+  return (
+    <GameSection
+      title="Choose your pace"
+      description="Fast and focused or time to explore."
+    >
+      <GameChoiceGrid
+        label="Round length"
+        choices={PACES}
+        value={props.pace}
+        onChange={props.onPace}
+      />
+      <GameActions>
+        <GameCommand
+          intent="find-rival"
+          label="Find a rival"
+          run={() => {
+            props.onFind();
+            return Promise.resolve();
+          }}
+        />
+        <GameCommand
+          intent="start"
+          label="Start round"
+          run={() => {
+            props.onStart();
+            return Promise.resolve();
+          }}
+        />
+      </GameActions>
+      <GameDisclosure title="Round options">
+        <p>Extra choices stay here, without opening a dialog.</p>
+      </GameDisclosure>
+    </GameSection>
+  );
+}
+
+function SearchingState(props: { onStop: () => void }): JSX.Element {
+  return (
+    <StackVertical gap="md">
+      <GameSearchStage
+        motif="discs"
+        title="Finding a rival"
+        description="Looking for a round at your chosen pace."
+        elapsed="0 seconds"
+      />
+      <GameActions>
+        <Button
+          title="Stop searching"
+          variant="outline"
+          onClick={props.onStop}
+        />
+      </GameActions>
+    </StackVertical>
+  );
+}
+
+function ArenaOwnPlayer(): JSX.Element {
+  return (
+    <GamePlayerChip
+      name="Nova"
+      active
+      nameTag={<Badge intent="neutral" label="You" />}
+      tags={<Badge intent="success" label="Ready" />}
+      trailing={<GameClock label="Nova" value="5:00" active />}
+    />
+  );
+}
+
+type GameArenaExampleProps = {
+  boardInteractive?: boolean;
+  searching?: boolean;
+  onSearchingChange?: (searching: boolean) => void;
+};
+
+export default function GameArenaExample(
+  props: GameArenaExampleProps = {}
+): JSX.Element {
+  const clock = useClock();
+  const [pace, setPace] = createSignal('medium');
+  const [localSearching, setLocalSearching] = createSignal(false);
+  const searching = (): boolean => props.searching ?? localSearching();
+  const setSearching = (value: boolean): void => {
+    setLocalSearching(value);
+    props.onSearchingChange?.(value);
+  };
+  const [deadline, setDeadline] = createSignal<number | null>(null);
+  return (
+    <ExampleRoot>
+      <ScreenIntro title="Orbit Rally" subtitle="Play a round together." />
+      <GameLayout
+        aside={
+          <GameSection title="Your progress">
+            <GameStat label="Rating" value="1,240" detail="12 rounds played" />
+          </GameSection>
+        }
+      >
+        <GameBoardStage
+          players={<ArenaPlayers />}
+          information={
+            <GameTurnPill
+              emphasis="yours"
+              title="Your turn."
+              trailing={
+                <GameCountdown
+                  label="Make your first move"
+                  deadline={deadline()}
+                />
+              }
+            />
+          }
+        >
+          <DiscDropBoardExample interactive={props.boardInteractive ?? true} />
+        </GameBoardStage>
+        <Show
+          when={searching()}
+          fallback={
+            <PaceChooser
+              pace={pace()}
+              onPace={setPace}
+              onFind={() => setSearching(true)}
+              onStart={() => setDeadline(clock.now() + 30_000)}
+            />
+          }
+        >
+          <SearchingState onStop={() => setSearching(false)} />
+        </Show>
+      </GameLayout>
+    </ExampleRoot>
+  );
+}

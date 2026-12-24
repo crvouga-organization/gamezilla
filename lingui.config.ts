@@ -2,15 +2,15 @@ import { defineConfig } from '@lingui/cli';
 import { babelExtractor } from '@lingui/cli/api/extractors/babel';
 import { formatter } from '@lingui/format-po';
 
-import { createFastLinguiExtractor } from './libs/tools-harness-ts/catalog/fast-lingui-extractor';
-import { LINGUI_CATALOG_SOURCES } from './libs/tools-harness-ts/catalog/lingui-scope';
+import { createFastLinguiExtractor } from './platform/build/workspace-cli-harness/catalog/fast-lingui-extractor';
+import { LINGUI_CATALOG_SOURCES } from './platform/build/workspace-cli-harness/catalog/lingui-scope';
 
 export const LINGUI_CATALOG_INCLUDE = LINGUI_CATALOG_SOURCES.map(
   (dir) => `<rootDir>/${dir}`
 );
 
 export const LINGUI_JSX_MACRO_PACKAGES = [
-  '@pkgs/lingui-solid-client-ts/macro',
+  '@platform/lingui-solid-client/macro',
 ] as const;
 
 const fastBabelExtractor =
@@ -29,7 +29,7 @@ export default defineConfig({
   },
   catalogs: [
     {
-      path: '<rootDir>/libs/app-root-shared-ts/locales/{locale}/messages',
+      path: '<rootDir>/product/app-shell/app-root-shared/locales/{locale}/messages',
       include: [...LINGUI_CATALOG_INCLUDE],
       exclude: [
         '**/node_modules/**',

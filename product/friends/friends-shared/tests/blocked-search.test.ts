@@ -1,0 +1,170 @@
+import { expect, test } from 'bun:test';
+import { searchProfiles } from '@product/friends-shared/search-profiles-query';
+import { FRIENDS_TABLES } from '@product/friends-shared/tables';
+import { openConformanceDb } from '@product/permissions-shared/world';
+import { profilesByIds } from '@product/profile-shared/profiles-by-ids-query';
+import { PROFILE_TABLES } from '@product/profile-shared/tables';
+import sql from '@platform/sql-shared/sql';
+import { queryCtxOver } from './query-context.fixture';
+
+const STAMP = '2026-10-01T00:00:00.000Z';
+
+async function seedBlockedPair(
+  db: Awaited<ReturnType<typeof openConformanceDb>>
+) {
+  await db.run(sql`
+      INSERT INTO profile (id, username, username_norm, created_at, updated_at)
+      VALUES (${'alice'}, ${'alice'}, ${'alice'}, ${STAMP}, ${STAMP}),
+        (${'bob'}, ${'bob'}, ${'bob'}, ${STAMP}, ${STAMP})`);
+  await db.run(sql`
+      INSERT INTO friends_blocks (id, blocker_id, blocked_id, created_at, updated_at)
+      VALUES (${'alice-blocks-bob'}, ${'alice'}, ${'bob'}, ${STAMP}, ${STAMP})`);
+}
+
+test('the server withholds a blocker from search while preserving the unblock route', async () => {
+  // regression: friend-block-server-search-disclosure
+  const db = await openConformanceDb([...FRIENDS_TABLES, ...PROFILE_TABLES]);
+  try {
+    await seedBlockedPair(db);
+    const context = (person: string) =>
+      queryCtxOver(db, {
+        actorId: person,
+        accountId: person,
+        deviceId: person,
+        isAnon: false,
+        now: () => new Date(STAMP),
+      });
+    expect(
+      await searchProfiles.run(context('bob'), { query: 'alice' })
+    ).toEqual({ profile: [] });
+    expect(
+      (await profilesByIds.run(context('bob'), { ids: ['alice'] }))['profile']
+    ).toEqual([
+      expect.objectContaining({
+        id: 'alice',
+        username: '',
+        username_norm: null,
+        avatar_config: null,
+        account_kind: null,
+      }),
+    ]);
+    expect(
+      (await profilesByIds.run(context('alice'), { ids: ['bob'] }))['profile']
+    ).toHaveLength(1);
+    const found = await searchProfiles.run(context('alice'), { query: 'bob' });
+    expect(found['profile']).toHaveLength(1);
+    await db.run(
+      sql`UPDATE friends_blocks SET deleted_at = ${STAMP} WHERE id = ${'alice-blocks-bob'}`
+    );
+    expect(
+      (await profilesByIds.run(context('bob'), { ids: ['alice'] }))['profile']
+    ).toEqual([expect.objectContaining({ id: 'alice', username: 'alice' })]);
+    const unblocked = await searchProfiles.run(context('bob'), {
+      query: 'alice',
+    });
+    expect(unblocked['profile']).toHaveLength(1);
+    await db.run(
+      sql`UPDATE profile SET deleted_at = ${STAMP} WHERE id = ${'alice'}`
+    );
+    const removed = await searchProfiles.run(context('bob'), {
+      query: 'alice',
+    });
+    expect(removed['profile']).toEqual([
+      expect.objectContaining({ id: 'alice', deleted_at: STAMP }),
+    ]);
+  } finally {
+    await db.disconnect();
+  }
+});
+
+test('two people who block each other can each find the person they blocked', async () => {
+  const db = await openConformanceDb([...FRIENDS_TABLES, ...PROFILE_TABLES]);
+  try {
+    await seedBlockedPair(db);
+    await db.run(sql`
+      INSERT INTO friends_blocks (id, blocker_id, blocked_id, created_at, updated_at)
+      VALUES (${'bob-blocks-alice'}, ${'bob'}, ${'alice'}, ${STAMP}, ${STAMP})`);
+    const namesShownTo = async (person: string, other: string) => {
+      const context = queryCtxOver(db, {
+        actorId: person,
+        accountId: person,
+        deviceId: person,
+        isAnon: false,
+        now: () => new Date(STAMP),
+      });
+      const found = await searchProfiles.run(context, { query: other });
+      const opened = await profilesByIds.run(context, { ids: [other] });
+      return {
+        found: (found['profile'] ?? []).map((row) => row['username']),
+        opened: (opened['profile'] ?? []).map((row) => row['username']),
+      };
+    };
+    expect(await namesShownTo('alice', 'bob')).toEqual({
+      found: ['bob'],
+      opened: ['bob'],
+    });
+    expect(await namesShownTo('bob', 'alice')).toEqual({
+      found: ['alice'],
+      opened: ['alice'],
+    });
+    await db.run(
+      sql`UPDATE friends_blocks SET deleted_at = ${STAMP} WHERE id = ${'alice-blocks-bob'}`
+    );
+    expect(await namesShownTo('alice', 'bob')).toEqual({
+      found: [],
+      opened: [''],
+    });
+    expect(await namesShownTo('bob', 'alice')).toEqual({
+      found: ['alice'],
+      opened: ['alice'],
+    });
+  } finally {
+    await db.disconnect();
+  }
+});
+
+test('non-discoverable profiles are hidden from strangers but visible to friends', async () => {
+  const db = await openConformanceDb([...FRIENDS_TABLES, ...PROFILE_TABLES]);
+  try {
+    await db.run(sql`
+      INSERT INTO profile (id, username, username_norm, created_at, updated_at)
+      VALUES (${'alice'}, ${'alice'}, ${'alice'}, ${STAMP}, ${STAMP}),
+        (${'bob'}, ${'bob'}, ${'bob'}, ${STAMP}, ${STAMP}),
+        (${'cara'}, ${'cara'}, ${'cara'}, ${STAMP}, ${STAMP})`);
+    await db.run(sql`
+      INSERT INTO profile_privacy_settings (
+        id, owner_id, discoverable_in_search, created_at, updated_at
+      ) VALUES
+        (${'ps-alice'}, ${'alice'}, ${false}, ${STAMP}, ${STAMP}),
+        (${'ps-cara'}, ${'cara'}, ${false}, ${STAMP}, ${STAMP})`);
+    const context = (person: string) =>
+      queryCtxOver(db, {
+        actorId: person,
+        accountId: person,
+        deviceId: person,
+        isAnon: false,
+        now: () => new Date(STAMP),
+      });
+    expect(
+      await searchProfiles.run(context('bob'), { query: 'alice' })
+    ).toEqual({ profile: [] });
+    expect(await searchProfiles.run(context('bob'), { query: 'cara' })).toEqual(
+      { profile: [] }
+    );
+    await db.run(sql`
+      INSERT INTO friends_friendships (id, user_low, user_high, created_at, updated_at)
+      VALUES
+        (${'f-ab'}, ${'alice'}, ${'bob'}, ${STAMP}, ${STAMP}),
+        (${'f-bc'}, ${'bob'}, ${'cara'}, ${STAMP}, ${STAMP})`);
+    const aliceFound = await searchProfiles.run(context('bob'), {
+      query: 'alice',
+    });
+    expect(aliceFound['profile']).toHaveLength(1);
+    const caraFound = await searchProfiles.run(context('bob'), {
+      query: 'cara',
+    });
+    expect(caraFound['profile']).toHaveLength(1);
+  } finally {
+    await db.disconnect();
+  }
+});

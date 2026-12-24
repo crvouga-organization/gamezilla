@@ -1,0 +1,21 @@
+{
+  "extends": "../../../../tsconfig.paths.json",
+  "compilerOptions": {
+    "jsx": "preserve",
+    "jsxImportSource": "@solidjs/web"
+  },
+  "include": [
+    "../../../../platform/std/ts-reset-shared/src/ts-reset.ts",
+    "../../../../platform/ui/ui-client/src/css-modules.d.ts",
+    "../../../../platform/ui/ui-client/src/lucide-icons.d.ts",
+    "../../../../platform/ui/ui-client/src/lingui-augmentation.ts",
+    "../../../../platform/testing/bun-test-solid-client/src/jest-dom.d.ts",
+    "vite.config.mts",
+    "./src/**/*.ts",
+    "./src/**/*.tsx",
+    "./tests/**/*.ts",
+    "./tests/**/*.tsx",
+    "./stories/**/*.tsx"
+  ],
+  "exclude": ["node_modules"]
+}

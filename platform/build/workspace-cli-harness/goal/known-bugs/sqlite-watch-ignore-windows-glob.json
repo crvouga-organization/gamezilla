@@ -1,0 +1,4 @@
+{
+  "summary": "The SQLite web dev server built its watch-ignore globs from `\\`-separated Windows paths, which a glob reads as escapes, so emitted worker files retriggered the build.",
+  "regressionTest": "platform/sql/sql-client-sqlite-web-server/tests/sqlite-web-assets.test.ts"
+}

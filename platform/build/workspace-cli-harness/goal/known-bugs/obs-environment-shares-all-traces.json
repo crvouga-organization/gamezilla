@@ -1,0 +1,4 @@
+{
+  "summary": "Production and development alert evidence selected different credentials but queried every deployment in their shared trace tenant, attributing the same failures to both environments.",
+  "regressionTest": "platform/observability/observability-cli-shared/tests/archive-traces.test.ts"
+}

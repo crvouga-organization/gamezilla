@@ -1,0 +1,4 @@
+{
+  "summary": "Nightly browser shard 1 in run 45860957766 exited 124 on the workflow creation lookup before checkout, cancelling its siblings. Retry a timed-out lookup once against the same creation time.",
+  "regressionTest": "platform/build/workspace-cli-harness/scripts/workflow-deadline.test.ts"
+}

@@ -1,0 +1,213 @@
+import { afterEach, expect, test } from 'bun:test';
+import { LightCyclesBoardView } from '@product/light-cycles-client/light-cycles-board-view';
+import { lightCyclesConfig } from '@product/light-cycles-shared/light-cycles-config';
+import { lightCyclesPositionCodec } from '@product/light-cycles-shared/light-cycles-position';
+import {
+  initialLightCyclesState,
+  type LightCyclesState,
+} from '@product/light-cycles-shared/light-cycles-state';
+import { createLightCyclesStep } from '@product/light-cycles-shared/light-cycles-step';
+import type { GameSide } from '@platform/turn-game-shared/game-rules';
+import { TaskContext } from '@platform/ui-semantic-client/testing';
+
+import { cleanup, screen } from '@solidjs/testing-library';
+import { renderInDevice } from './render-in-device';
+
+afterEach(cleanup);
+
+const POSITION = lightCyclesPositionCodec(3).encode(
+  initialLightCyclesState(lightCyclesConfig(), ['white', 'black', 'red'])
+);
+
+function mount(
+  width: number,
+  position = POSITION,
+  sides: readonly GameSide[] = ['white']
+): void {
+  renderInDevice(() => (
+    <TaskContext scope="content" viewport={{ width, height: 900 }}>
+      <LightCyclesBoardView
+        position={position}
+        orientation="white"
+        interactive={false}
+        sound={false}
+        syncKey={0}
+        testId="arena"
+        setup={null}
+        hand={null}
+        committed={[]}
+        commitment={null}
+        onAction={() => undefined}
+        simulation={{
+          paused: false,
+          stale: false,
+          sides,
+          onInput: () => undefined,
+          onRelease: () => undefined,
+        }}
+      />
+    </TaskContext>
+  ));
+}
+
+// regression: light-cycles-pad-on-desktop
+// regression: light-cycles-desktop-input-undiscoverable
+test('wide: no direction pad, one line on steering by keys', () => {
+  mount(1440);
+  expect(screen.queryByTestId('arena-white-pad-up')).toBeNull();
+  expect(
+    screen.getByText(/Click the arena or Tab to it, then steer with arrow keys/)
+  ).toBeTruthy();
+  expect(screen.getByText(/You can also drag to steer/)).toBeTruthy();
+});
+
+test('phone: steering and focus belong to the arena', () => {
+  mount(390);
+  expect(screen.queryByRole('combobox')).toBeNull();
+  expect(screen.getByText(/Swipe the arena or tap toward/)).toBeTruthy();
+});
+
+// regression: light-cycles-compact-keyboard-help-missing
+test('compact layouts explain keyboard focus and both shared rider mappings', () => {
+  mount(390, POSITION, ['white', 'black']);
+  const hint = screen.getByText(/Keyboard: click or Tab to the arena/);
+  expect(hint.textContent).toContain('Comet uses arrow keys');
+  expect(hint.textContent).toContain('Ember uses W, A, S and D');
+  cleanup();
+  mount(768);
+  expect(
+    screen.getByText(/Keyboard: click or Tab to the arena/).textContent
+  ).toContain('arrow keys or W, A, S and D');
+});
+
+// regression: light-cycles-scores-twice
+test('the scores and the round are said to a listener, not drawn over the arena again', () => {
+  mount(1440);
+  for (const id of ['arena-score-white', 'arena-round']) {
+    const hidden = screen
+      .getByTestId(id)
+      .closest('[data-component="VisuallyHidden"]');
+    expect(hidden).not.toBeNull();
+  }
+});
+
+// regression: light-cycles-pad-off-screen
+// regression: light-cycles-pad-beside-hint
+test('phone: no external steering controls compete with the arena', () => {
+  mount(390);
+  expect(screen.queryByTestId('arena-white-pad')).toBeNull();
+  expect(
+    screen
+      .getByTestId('arena-arena')
+      .contains(screen.getByRole('button', { name: 'Steer Comet up' }))
+  ).toBe(true);
+});
+
+// regression: light-cycles-phone-pad-outweighs-arena
+test('phone: riders have larger targets', () => {
+  mount(390);
+  for (const rider of [0, 1, 2])
+    expect(
+      screen.getByTestId(`arena-arena-rider-${rider}`).getAttribute('transform')
+    ).toContain('scale(1.4)');
+  cleanup();
+  mount(1440);
+  expect(
+    screen.getByTestId('arena-arena-rider-0').getAttribute('transform')
+  ).toContain('scale(1)');
+});
+
+// regression: light-cycles-arena-double-frame
+test('the arena has one frame: its walls, flush with the column', () => {
+  mount(1440, POSITION, []);
+  const arena = screen.getByTestId('arena-arena');
+  const drawing = screen.getByTestId('arena-arena-drawing');
+  const [ground, , wall] = drawing.querySelectorAll(':scope > g > rect');
+  expect(ground).toBeDefined();
+  expect(ground?.getAttribute('fill')).toMatch(/^url\(#trail-arena-.+-deck\)$/);
+  expect(wall).toBeDefined();
+  for (const attribute of ['x', 'y', 'width', 'height', 'rx'])
+    expect(wall?.getAttribute(attribute)).toBe(ground?.getAttribute(attribute));
+  const viewBox = drawing.getAttribute('viewBox')?.split(' ').map(Number);
+  expect(viewBox?.[0]).toBeLessThan(Number(wall?.getAttribute('x')));
+  expect(viewBox?.[1]).toBeLessThan(Number(wall?.getAttribute('y')));
+  expect(arena.contains(drawing)).toBe(true);
+});
+
+// regression: light-cycles-unreadable-no-recovery
+test('the literal unreadable trio position offers existing app version recovery', () => {
+  mount(390, 'light-cycles-3:not-a-position');
+  expect(
+    screen.getByRole('link', { name: 'Check app version' }).getAttribute('href')
+  ).toBe('/more/about');
+  expect(screen.getByRole('alert').textContent).toContain(
+    'then reopen this game'
+  );
+  expect(screen.queryByRole('application')).toBeNull();
+});
+
+// regression: light-cycles-unreadable-recovery-outweighed-by-resign
+test('the unreadable position leads with its recovery on a warning surface', () => {
+  mount(390, 'light-cycles-3:not-a-position');
+  const link = screen.getByRole('link', { name: 'Check app version' });
+  const notice = link.closest('[data-component="Notice"]');
+  expect(notice?.getAttribute('data-tone')).toBe('warning');
+  expect(notice?.contains(screen.getByRole('alert'))).toBe(true);
+  const resign = screen.queryByRole('button', { name: 'Resign' });
+  if (resign !== null)
+    expect(
+      link.compareDocumentPosition(resign) & Node.DOCUMENT_POSITION_FOLLOWING
+    ).toBeTruthy();
+});
+
+function after(ticks: number): string {
+  const config = lightCyclesConfig();
+  const step = createLightCyclesStep(config);
+  let state: LightCyclesState = initialLightCyclesState(config, [
+    'white',
+    'black',
+    'red',
+  ]);
+  for (let tick = 1; tick <= ticks; tick++)
+    state = step(state, [], {
+      tick,
+      deltaMs: 1000 / config.tickRate,
+      elapsedMs: (tick * 1000) / config.tickRate,
+      random: () => 0,
+    });
+  return lightCyclesPositionCodec(3).encode(state);
+}
+
+test('wide: the steering keys hide once the rider is out', () => {
+  mount(1440, after(140), ['red']);
+  const keys = screen.getByTestId('arena-steering-keys');
+  expect(keys.getAttribute('data-concealed')).toBe('true');
+});
+
+test('wide: two riders on one device keep only the keys of the one still riding', () => {
+  mount(1440, after(140), ['white', 'red']);
+  const keys = screen.getByTestId('arena-steering-keys');
+  expect(keys.getAttribute('data-concealed')).toBeNull();
+  expect(keys.textContent).toContain('Comet');
+  expect(keys.textContent).not.toContain('Nova');
+});
+
+// regression: light-cycles-gesture-hint-shifts-after-crash
+test('the gesture hint keeps its words once the rider here is out', () => {
+  mount(390, after(140), ['red']);
+  expect(
+    screen.getByText('Swipe to steer · Tap a rider to follow or release')
+  ).toBeTruthy();
+});
+
+// regression: light-cycles-wide-keys-resize-arena
+test('wide: the steering keys keep their room when this device steers no rider', () => {
+  mount(1440);
+  const steering = screen.getByTestId('arena-steering-keys');
+  expect(steering.getAttribute('data-concealed')).toBeNull();
+  cleanup();
+  mount(1440, POSITION, []);
+  const idle = screen.getByTestId('arena-steering-keys');
+  expect(idle.getAttribute('data-concealed')).toBe('true');
+  expect(idle.getAttribute('aria-hidden')).toBe('true');
+});

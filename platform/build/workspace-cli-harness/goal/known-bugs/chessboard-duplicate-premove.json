@@ -1,0 +1,4 @@
+{
+  "summary": "Repeated input queues the same waiting move twice and duplicates its visual preview.",
+  "regressionTest": "product/chess-board/specs/board-premoves.feature"
+}

@@ -1,0 +1,26 @@
+{
+  "$schema": "https://v2-11-3.turborepo.dev/schema.json",
+  "extends": ["//"],
+  "tasks": {
+    "src": {
+      "dependsOn": [
+        "@product/app-root-shared#src",
+        "@product/puzzle-import-shared#src",
+        "@product/game-puzzle-shared#src",
+        "@product/permissions-shared#src",
+        "@product/app-module-shared#src",
+        "@platform/assert-shared#src",
+        "@platform/clock-shared#src",
+        "@platform/logger-shared#src",
+        "@platform/object-store-shared#src",
+        "@platform/outbox-shared#src",
+        "@platform/pubsub-shared#src",
+        "@platform/sql-client-shared#src",
+        "@platform/sql-shared#src",
+        "@platform/sync-engine-results-shared#src",
+        "@platform/sync-engine-server#src",
+        "@platform/turn-game-shared#src"
+      ]
+    }
+  }
+}

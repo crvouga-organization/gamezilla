@@ -1,0 +1,29 @@
+import type {
+  SyntheticPopulationPortFactory,
+  SyntheticUserOfAccount,
+} from '@product/observatory-server/ports';
+import sql, { join } from '@platform/sql-shared/sql';
+import { SyntheticPopulationRepository } from './synthetic-population-repository';
+
+export const syntheticPopulationForObservatory: SyntheticPopulationPortFactory =
+  (ports) => ({
+    async syntheticUsersOf(tx, accountIds) {
+      const found = new Map<string, SyntheticUserOfAccount>();
+      if (accountIds.length === 0) return found;
+      const rows = await tx.query(sql<{
+        id: string;
+        account_id: string;
+        paused: boolean | number | null;
+      }>`SELECT id, account_id, paused FROM population_users
+        WHERE account_id IN (${join([...accountIds])}) AND deleted_at IS NULL`);
+      for (const row of rows)
+        found.set(row.account_id, { id: row.id, paused: Boolean(row.paused) });
+      return found;
+    },
+    async recordWatchStarted(tx, watch) {
+      await new SyntheticPopulationRepository(tx, {
+        ...ports,
+        notify: async () => undefined,
+      }).event({ name: 'LiveWatchStarted', context: { ...watch } });
+    },
+  });

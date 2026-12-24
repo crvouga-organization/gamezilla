@@ -1,0 +1,177 @@
+import {
+  isPuzzleSolved,
+  readPuzzleBoardPosition,
+  readPuzzleProbe,
+} from '@product/game-session-harness/puzzle-probe';
+import { waitPuzzleState } from '@product/game-session-harness/puzzle-screen';
+import { actorUi, pollUntil } from '@product/test-world-harness/actor-ui';
+import type { ProductHarness } from '@product/test-world-harness/harness';
+import { Handles } from '@product/test-ids-shared/handles';
+import { ChessBoardFlows } from '@product/chess-board-core-shared/flows';
+import type { Square } from '@product/chess-board-core-shared/types';
+import { Chess } from 'chess.js';
+import { squaresOfUci } from './uci-squares';
+
+const WAIT_MS = 15_000;
+const POLL_MS = 250;
+
+async function expectedMove(s: ProductHarness, actorId: string) {
+  const probe = await readPuzzleProbe(s, actorId);
+  return probe?.interactive ? probe.next.trim().toLowerCase() : '';
+}
+
+function puzzleBoard(
+  s: ProductHarness,
+  actorId: string
+): Promise<ChessBoardFlows> {
+  return actorUi(s, actorId).then(
+    (ui) => new ChessBoardFlows(ui, Handles.chessPuzzleBoard)
+  );
+}
+
+function finishedWithin(wait: Promise<unknown>): Promise<boolean> {
+  return wait.then(
+    () => true,
+    () => false
+  );
+}
+
+async function boardReadyNow(
+  s: ProductHarness,
+  actorId: string
+): Promise<boolean> {
+  const ui = await actorUi(s, actorId);
+  const frame = ui.get(Handles.chessPuzzleBoardFrame);
+  const boardNode = ui.get(Handles.chessPuzzleBoard);
+  if (!(await frame.isVisible())) return false;
+  await frame.layout();
+  if (!(await boardNode.isVisible())) return false;
+  await boardNode.layout();
+  try {
+    const probe = await (await puzzleBoard(s, actorId)).readProbe();
+    return probe.size > 0;
+  } catch {
+    return false;
+  }
+}
+
+async function waitBoardReady(
+  s: ProductHarness,
+  actorId: string
+): Promise<void> {
+  await pollUntil(
+    s,
+    async () => ((await boardReadyNow(s, actorId)) ? true : null),
+    { maxMs: WAIT_MS, description: 'chess-puzzle-board ready' }
+  );
+}
+
+async function waitExpectedUci(
+  s: ProductHarness,
+  actorId: string
+): Promise<string> {
+  return pollUntil(
+    s,
+    async () => {
+      if (await isPuzzleSolved(s, actorId)) {
+        throw new Error('expected UCI but puzzle already solved');
+      }
+      const uci = await expectedMove(s, actorId);
+      return uci.length >= 4 ? uci : null;
+    },
+    { maxMs: WAIT_MS, stepMs: POLL_MS, description: 'expected uci' }
+  );
+}
+
+async function waitAfterHumanMove(
+  s: ProductHarness,
+  actorId: string,
+  playedUci: string
+): Promise<boolean> {
+  const played = playedUci.trim().toLowerCase();
+  return finishedWithin(
+    pollUntil(
+      s,
+      async () => {
+        if (await isPuzzleSolved(s, actorId)) return true;
+        const uci = await expectedMove(s, actorId);
+        return uci.length >= 4 && uci !== played ? true : null;
+      },
+      { maxMs: WAIT_MS, stepMs: POLL_MS, description: 'next expected uci' }
+    )
+  );
+}
+
+async function playExpectedMove(
+  s: ProductHarness,
+  actorId: string
+): Promise<void> {
+  const uci = await waitExpectedUci(s, actorId);
+  const squares = squaresOfUci(uci);
+  await waitBoardReady(s, actorId);
+  const board = await puzzleBoard(s, actorId);
+  await board.drag(squares.from, squares.to);
+  await waitAfterHumanMove(s, actorId, uci);
+}
+
+export async function solvePuzzle(
+  s: ProductHarness,
+  actorId: string
+): Promise<void> {
+  const maxMoves = 16;
+  for (let i = 0; i < maxMoves; i += 1) {
+    if (await isPuzzleSolved(s, actorId)) break;
+    await playExpectedMove(s, actorId);
+  }
+  await waitPuzzleState(s, actorId, 'solved');
+}
+
+export async function suggestPuzzleMove(
+  s: ProductHarness,
+  actorId: string,
+  from: Square,
+  to: Square
+): Promise<void> {
+  await waitBoardReady(s, actorId);
+  const board = await puzzleBoard(s, actorId);
+  await board.drag(from, to);
+}
+
+async function readDisplayFen(
+  s: ProductHarness,
+  actorId: string
+): Promise<string> {
+  return pollUntil(s, () => readPuzzleBoardPosition(s, actorId), {
+    maxMs: WAIT_MS,
+    stepMs: POLL_MS,
+    description: 'display fen',
+  });
+}
+
+export function pickWrongUci(fen: string, expectedUci: string): string {
+  const chess = new Chess(fen);
+  const expected = expectedUci.trim().toLowerCase();
+  const legal = chess
+    .moves({ verbose: true })
+    .map((m) => `${m.from}${m.to}${m.promotion ?? ''}`)
+    .filter((uci) => uci.slice(0, 4) !== expected.slice(0, 4))
+    .sort();
+  const pick = legal[0];
+  if (pick === undefined) {
+    throw new Error(`no legal wrong move in ${fen}`);
+  }
+  return pick;
+}
+
+export async function playWrongMove(
+  s: ProductHarness,
+  actorId: string
+): Promise<void> {
+  const expected = await waitExpectedUci(s, actorId);
+  const fen = await readDisplayFen(s, actorId);
+  const wrong = pickWrongUci(fen, expected);
+  const squares = squaresOfUci(wrong);
+  const board = await puzzleBoard(s, actorId);
+  await board.drag(squares.from, squares.to);
+  await waitPuzzleState(s, actorId, 'wrong');
+}

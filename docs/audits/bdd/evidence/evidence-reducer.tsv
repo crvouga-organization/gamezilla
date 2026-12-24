@@ -1,47 +1,47 @@
 path	supplied_obligation	accepted_line	line_result	finding
-specs/auth/signing-in.openslo.yaml	first objective	live-objectives	PASS	Q02
-specs/billing/access.dmn	bound	decision-conformance	PASS	D02
-specs/billing/membership-recovery.openslo.yaml	first objective	live-objectives	PASS	Q02
-specs/billing/payments.openslo.yaml	first objective	live-objectives	PASS	Q02
-specs/chess/assistant-observation.dmn	bound	decision-conformance	PASS	D02
-specs/feedback/receiving-bug-reports.openslo.yaml	first objective	live-objectives	PASS	Q02
-specs/feedback/sending-bug-reports.openslo.yaml	first objective	live-objectives	PASS	Q02
-specs/friends/friend-request-reach.dmn	bound	decision-conformance	PASS	D02
-specs/friends/friend-request-roles.dmn	bound	decision-conformance	PASS	D02
-specs/games/daily-matched-game-limit.dmn	bound	decision-conformance	PASS	D02
-specs/games/daily-puzzle-limit.dmn	bound	decision-conformance	PASS	D02
-specs/games/game-session-access.dmn	bound	decision-conformance	PASS	D02
-specs/games/game-session-delivery.openslo.yaml	first objective	harness-objectives	PASS	Q02
-specs/games/live-play.openslo.yaml	first objective	live-objectives	PASS	Q02
-specs/games/matched-game-ready.openslo.yaml	first objective	harness-objectives	PASS	Q02
-specs/games/matched-game-watch-access.dmn	bound	decision-conformance	PASS	D02
-specs/games/puzzle-management-access.dmn	bound	decision-conformance	PASS	D02
-specs/games/puzzle-ready.openslo.yaml	first objective	harness-objectives	PASS	Q02
-specs/games/unfinished-game-limit.dmn	bound	decision-conformance	PASS	D02
-specs/journeys/game-journeys.openslo.yaml	first objective	live-objectives	PASS	Q02
-specs/journeys/using-the-tabs.openslo.yaml	first objective	live-objectives	PASS	Q02
-specs/light-cycles/light-cycles-smooth-riding.openslo.yaml	first objective	harness-objectives	PASS	Q02
-specs/observatory/observatory-access.dmn	bound	decision-conformance	PASS	D02
-specs/pong/pong-smooth-play.openslo.yaml	first objective	harness-objectives	PASS	Q02
-specs/profile/privacy-access.dmn	bound	decision-conformance	PASS	D02
-specs/profile/privacy-requests.openslo.yaml	first objective	live-objectives	PASS	Q02
-specs/profile/profile-audience.dmn	bound	decision-conformance	PASS	D02
-specs/puzzles/puzzle-content-access.dmn	bound	decision-conformance	PASS	D02
-specs/runtime/always-reachable.openslo.yaml	first objective	live-objectives	PASS	Q02
-specs/runtime/availability.openslo.yaml	first objective	live-objectives	PASS	Q02
-specs/runtime/background-work.openslo.yaml	first objective	live-objectives	PASS	Q02
-specs/runtime/changes-reach-everyone.openslo.yaml	first objective	live-objectives	PASS	Q02
-specs/runtime/data-copies.openslo.yaml	first objective	live-objectives	PASS	Q02
-specs/runtime/healthy-devices.openslo.yaml	first objective	live-objectives	PASS	Q02
-specs/runtime/outside-services.openslo.yaml	first objective	live-objectives	PASS	Q02
-specs/runtime/request-speed.openslo.yaml	first objective	live-objectives	PASS	Q02
-specs/runtime/request-success.openslo.yaml	first objective	live-objectives	PASS	Q02
-specs/runtime/responsive-screens.openslo.yaml	first objective	live-objectives	PASS	Q02
-specs/runtime/starting-the-app.openslo.yaml	first objective	live-objectives	PASS	Q02
-specs/runtime/team-tools.openslo.yaml	first objective	live-objectives	PASS	Q02
-specs/spaces/hosting-limit.dmn	bound	decision-conformance	PASS	D02
-specs/spaces/space-invite-reach.dmn	bound	decision-conformance	PASS	D02
-specs/spaces/space-roles.dmn	bound	decision-conformance	PASS	D02
-specs/spaces/spaces-and-live-updates.openslo.yaml	first objective	live-objectives	PASS	Q02
-specs/sync-engine/note-delivery.openslo.yaml	first objective	harness-objectives	PASS	Q02
-specs/synthetic-population/synthetic-population-access.dmn	bound	decision-conformance	PASS	D02
+product/auth/specs/signing-in.openslo.yaml	first objective	live-objectives	PASS	Q02
+product/billing/specs/access.dmn	bound	decision-conformance	PASS	D02
+product/billing/specs/membership-recovery.openslo.yaml	first objective	live-objectives	PASS	Q02
+product/billing/specs/payments.openslo.yaml	first objective	live-objectives	PASS	Q02
+product/games/chess/specs/assistant-observation.dmn	bound	decision-conformance	PASS	D02
+product/feedback/specs/receiving-bug-reports.openslo.yaml	first objective	live-objectives	PASS	Q02
+product/feedback/specs/sending-bug-reports.openslo.yaml	first objective	live-objectives	PASS	Q02
+product/friends/specs/friend-request-reach.dmn	bound	decision-conformance	PASS	D02
+product/friends/specs/friend-request-roles.dmn	bound	decision-conformance	PASS	D02
+product/play/specs/daily-matched-game-limit.dmn	bound	decision-conformance	PASS	D02
+product/play/specs/daily-puzzle-limit.dmn	bound	decision-conformance	PASS	D02
+product/play/specs/game-session-access.dmn	bound	decision-conformance	PASS	D02
+product/play/specs/game-session-delivery.openslo.yaml	first objective	harness-objectives	PASS	Q02
+product/play/specs/live-play.openslo.yaml	first objective	live-objectives	PASS	Q02
+product/play/specs/matched-game-ready.openslo.yaml	first objective	harness-objectives	PASS	Q02
+product/play/specs/matched-game-watch-access.dmn	bound	decision-conformance	PASS	D02
+product/play/specs/puzzle-management-access.dmn	bound	decision-conformance	PASS	D02
+product/play/specs/puzzle-ready.openslo.yaml	first objective	harness-objectives	PASS	Q02
+product/play/specs/unfinished-game-limit.dmn	bound	decision-conformance	PASS	D02
+product/journeys/specs/game-journeys.openslo.yaml	first objective	live-objectives	PASS	Q02
+product/journeys/specs/using-the-tabs.openslo.yaml	first objective	live-objectives	PASS	Q02
+product/games/light-cycles/specs/light-cycles-smooth-riding.openslo.yaml	first objective	harness-objectives	PASS	Q02
+product/observatory/specs/observatory-access.dmn	bound	decision-conformance	PASS	D02
+product/games/pong/specs/pong-smooth-play.openslo.yaml	first objective	harness-objectives	PASS	Q02
+product/profile/specs/privacy-access.dmn	bound	decision-conformance	PASS	D02
+product/profile/specs/privacy-requests.openslo.yaml	first objective	live-objectives	PASS	Q02
+product/profile/specs/profile-audience.dmn	bound	decision-conformance	PASS	D02
+product/puzzles/specs/puzzle-content-access.dmn	bound	decision-conformance	PASS	D02
+product/app-shell/specs/always-reachable.openslo.yaml	first objective	live-objectives	PASS	Q02
+product/app-shell/specs/availability.openslo.yaml	first objective	live-objectives	PASS	Q02
+product/app-shell/specs/background-work.openslo.yaml	first objective	live-objectives	PASS	Q02
+product/app-shell/specs/changes-reach-everyone.openslo.yaml	first objective	live-objectives	PASS	Q02
+product/app-shell/specs/data-copies.openslo.yaml	first objective	live-objectives	PASS	Q02
+product/app-shell/specs/healthy-devices.openslo.yaml	first objective	live-objectives	PASS	Q02
+product/app-shell/specs/outside-services.openslo.yaml	first objective	live-objectives	PASS	Q02
+product/app-shell/specs/request-speed.openslo.yaml	first objective	live-objectives	PASS	Q02
+product/app-shell/specs/request-success.openslo.yaml	first objective	live-objectives	PASS	Q02
+product/app-shell/specs/responsive-screens.openslo.yaml	first objective	live-objectives	PASS	Q02
+product/app-shell/specs/starting-the-app.openslo.yaml	first objective	live-objectives	PASS	Q02
+product/app-shell/specs/team-tools.openslo.yaml	first objective	live-objectives	PASS	Q02
+product/spaces/specs/hosting-limit.dmn	bound	decision-conformance	PASS	D02
+product/spaces/specs/space-invite-reach.dmn	bound	decision-conformance	PASS	D02
+product/spaces/specs/space-roles.dmn	bound	decision-conformance	PASS	D02
+product/spaces/specs/spaces-and-live-updates.openslo.yaml	first objective	live-objectives	PASS	Q02
+platform/sync-engine/specs/note-delivery.openslo.yaml	first objective	harness-objectives	PASS	Q02
+product/synthetic-population/specs/synthetic-population-access.dmn	bound	decision-conformance	PASS	D02

@@ -1,0 +1,71 @@
+import { expect, test } from 'bun:test';
+import { join } from 'node:path';
+import { readPackageManifest } from '../package-manifest';
+
+const PROBES = import.meta.dir;
+const REPO = join(PROBES, '../../../../..');
+
+const JUDGES = /(\.test\.tsx?|^probe-verdict\.ts)$/;
+
+function gameApiOf(dependency: string): readonly string[] | undefined {
+  const [tier = '', name = ''] = dependency.slice(1).split('/');
+  return readPackageManifest(join(REPO, tier, name, 'package.json')).gameApi;
+}
+
+function gameApiViolations(file: string, text: string): readonly string[] {
+  const specifiers = [
+    ...text.matchAll(/(?:from|import)\s*\(?\s*'([^']+)'/g),
+  ].map((match) => match[1] ?? '');
+  return specifiers.flatMap((specifier) => {
+    const match = /^(@(?:libs|pkgs)\/[^/]+)\/(.+)$/.exec(specifier);
+    if (match === null) return [];
+    const api = gameApiOf(match[1] ?? '');
+    return api === undefined || api.includes(match[2] ?? '')
+      ? []
+      : [`${file}: ${specifier} is not in ${match[1]}'s gameApi`];
+  });
+}
+
+function probeGames(): readonly string[] {
+  return [...new Bun.Glob('*.{ts,tsx}').scanSync(PROBES)]
+    .filter((file) => !JUDGES.test(file))
+    .sort();
+}
+
+test('every probe game imports only the framework public game API', async () => {
+  const games = probeGames();
+  expect(games).toEqual([
+    'count-rules.ts',
+    'double-turn-game.ts',
+    'misere-tally-game.ts',
+    'probe-parts.tsx',
+    'puzzle-only-game.ts',
+    'setup-race-game.ts',
+    'solo-count-game.tsx',
+  ]);
+  const violations: string[] = [];
+  for (const file of games) {
+    const text = await Bun.file(join(PROBES, file)).text();
+    violations.push(...gameApiViolations(file, text));
+    if (/from '\.\/probe-verdict'|from '\.\.\/conformance/.test(text))
+      violations.push(`${file}: imports the framework's verdict`);
+  }
+  expect(violations).toEqual([]);
+});
+
+test('the check refuses a framework module outside its game API', () => {
+  expect(
+    gameApiViolations(
+      'stray.ts',
+      "import { GameSessionsAttr } from '@product/game-session-shared/game-session-state';"
+    )
+  ).toEqual([
+    "stray.ts: @product/game-session-shared/game-session-state is not in @product/game-session-shared's gameApi",
+  ]);
+  expect(
+    gameApiViolations(
+      'fine.ts',
+      "import { defineGame } from '@product/game-session-shared/game-definition';"
+    )
+  ).toEqual([]);
+});

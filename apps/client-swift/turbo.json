@@ -1,0 +1,41 @@
+{
+  "$schema": "https://v2-11-3.turborepo.dev/schema.json",
+  "extends": ["//"],
+  "tasks": {
+    "lint": {
+      "inputs": ["$TURBO_EXTENDS$"],
+      "passThroughEnv": ["DEVELOPER_DIR", "HOME"]
+    },
+    "build": {
+      "dependsOn": [
+        "^src",
+        "//#task:tokens:generate",
+        "@platform/workspace-cli-harness#generate:brand-artifacts"
+      ],
+      "cache": false,
+      "passThroughEnv": ["DEVELOPER_DIR", "HOME"]
+    },
+    "test": {
+      "dependsOn": [
+        "^src",
+        "//#task:tokens:generate",
+        "@platform/workspace-cli-harness#generate:brand-artifacts"
+      ],
+      "inputs": [
+        "$TURBO_DEFAULT$",
+        "!**/*.md",
+        "$TURBO_ROOT$/turbo-host-key.json",
+        "$TURBO_ROOT$/platform/build/workspace-cli-harness/scripts/native-toolchain.ts",
+        "$TURBO_ROOT$/platform/build/workspace-cli-harness/scripts/package-hosts.ts",
+        "$TURBO_ROOT$/platform/build/workspace-cli-harness/scripts/swift-task.ts",
+        "$TURBO_ROOT$/platform/build/workspace-cli-harness/scripts/xcode-task.ts"
+      ],
+      "env": [],
+      "passThroughEnv": ["DEVELOPER_DIR", "HOME"],
+      "outputs": []
+    },
+    "src": {
+      "dependsOn": []
+    }
+  }
+}

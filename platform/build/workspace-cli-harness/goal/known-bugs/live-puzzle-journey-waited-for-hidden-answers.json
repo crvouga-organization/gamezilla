@@ -1,0 +1,4 @@
+{
+  "summary": "The production puzzle journey asked for an answer that production builds never show, so it failed in every Health run.",
+  "regressionTest": "product/app-shell/app-shell-harness/tests/puzzle-hint-solving.test.ts"
+}

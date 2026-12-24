@@ -1,0 +1,12 @@
+import { EVENT_STREAM_CONTENT_TYPE } from '@platform/ndjson-shared/content-type';
+
+export function acceptsEventStream(
+  acceptHeader: string | null | undefined
+): boolean {
+  if (acceptHeader === null || acceptHeader === undefined) return false;
+  return acceptHeader.includes(EVENT_STREAM_CONTENT_TYPE);
+}
+
+export function eventStreamAcceptHeader(fallback = 'application/json'): string {
+  return `${EVENT_STREAM_CONTENT_TYPE}, ${fallback}`;
+}

@@ -1,0 +1,1047 @@
+# Journeys start at the whole-product root and replay through its regions.
+journeys:
+  A multiplayer draw offer does not freeze play:
+    description: The sender's move keeps the offer; the recipient's move declines it while the game continues.
+    events:
+    - SignedIn
+    - Returns to a hosted open space
+    - Opens chess choices
+    - Opens multiplayer chess
+    - Returns to a multiplayer game with a waiting draw offer
+    - The offering participant plays a legal multiplayer move
+    - The offered participant plays a legal multiplayer move
+    endsIn:
+    - 'Multiplayer: Playing multiplayer'
+    gherkin:
+    - product/app-shell/specs/multiplayer-return.feature
+    - product/play/specs/matched-game-draw-offers.feature
+  Offering the multiplayer draw back accepts it:
+    description: The recipient's reciprocal draw offer ends the game as an agreed draw.
+    events:
+    - SignedIn
+    - Returns to a hosted open space
+    - Opens chess choices
+    - Opens multiplayer chess
+    - Returns to a multiplayer game with a waiting draw offer
+    - Offers the multiplayer draw back
+    endsIn:
+    - 'Multiplayer: Drawn result'
+    gherkin:
+    - product/app-shell/specs/multiplayer-return.feature
+    - product/play/specs/matched-game-draw-offers.feature
+  A Game Session draw refusal needs the sender's next move:
+    description: A declined offer cannot be repeated until its sender makes the next legal move.
+    events:
+    - Returns to a hosted open space
+    - Opens chess choices
+    - Opens a Game Session
+    - Returns to an active Game Session
+    - Offers a Game Session draw
+    - The other participant declines the Game Session draw
+    - Offers the declined Game Session draw again before moving
+    - The offering participant plays their next legal Game Session move
+    - Offers a Game Session draw
+    endsIn:
+    - 'Game Session: Draw offered'
+    gherkin:
+    - product/app-shell/specs/session-return.feature
+    - product/play/specs/game-session-draw-offers.feature
+  A Game Session clock needs mating material for a win:
+    description: A waiting draw offer does not stop the clock; expiration against a side unable to mate produces a draw.
+    events:
+    - Returns to a hosted open space
+    - Opens chess choices
+    - Opens a Game Session
+    - Returns to an active Game Session
+    - Offers a Game Session draw
+    - A Game Session clock expires against a side unable to mate
+    endsIn:
+    - 'Game Session: Drawn result'
+    gherkin:
+    - product/app-shell/specs/session-return.feature
+    - product/games/chess/specs/game-session-material.feature
+    - product/play/specs/game-session-cannot-win.feature
+  Returning to a puzzle observes the saved wrong-move result:
+    description: Leaving for Profile and returning opens the saved attempt; retry remains an explicit choice.
+    events:
+    - Returns to a hosted open space
+    - Opens chess choices
+    - Opens chess puzzles
+    - The puzzle becomes ready
+    - Plays a legal wrong move
+    - Opens Profile
+    - Opens Spaces
+    - Returns to a hosted open space
+    - Opens chess choices
+    - Opens chess puzzles
+    - The saved attempt has a wrong-move result
+    endsIn:
+    - 'Puzzles: Wrong move'
+    gherkin:
+    - product/app-shell/specs/puzzle-return.feature
+    - product/play/specs/puzzle-attempt-resume.feature
+  Plus credit pays before an expired card:
+    description: Unused yearly value becomes Plus credit on the monthly plan and a covered renewal remains active.
+    events:
+    - SignedIn
+    - PaidAccessStarted
+    - Opens Settings
+    - Opens billing plans
+    - Current billing information shows an active membership
+    - Switches from yearly to monthly and keeps unused Plus credit
+    - Plus credit covers renewal despite an expired card
+    endsIn:
+    - 'Billing: Active membership'
+    - 'Access: Paid access'
+    gherkin:
+    - product/app-shell/specs/membership-return.feature
+    - product/billing/specs/plus-credit.feature
+  Signing out everywhere clears this device's current identity:
+    description: The owned device list explains other signed-in devices; signing out everywhere ends the current session too.
+    events:
+    - SignedIn
+    - Opens Profile
+    - Opens account devices while signed in
+    - Signs out everywhere
+    - SignedOut
+    endsIn:
+    - 'Identity: Guest'
+    - 'Profile: Viewing the profile'
+    gherkin:
+    - product/app-shell/specs/manage.feature
+    - product/profile/specs/devices.feature
+    - product/profile/specs/sessions.feature
+  A left space can be joined again while open:
+    description: Leaving succeeds in place and offers rejoining the same open space.
+    events:
+    - Opens an open space link
+    - PersonJoined
+    - Chooses to leave the space
+    - Confirms leaving the space
+    - PersonLeft
+    - Joins the open space again
+    - PersonJoined
+    endsIn:
+    - 'Spaces: Joined a space'
+    gherkin:
+    - product/spaces/specs/space-live-presence.feature
+    - product/journeys/specs/join-and-offline.feature#scenario-a-guest-rejoins-while-the-same-space-is-still-open
+  Opening the app lands on Spaces:
+    description: A fresh app starts on its Spaces tab; opening is the root initial state.
+    events: []
+    endsIn:
+    - 'Identity: Guest'
+    - 'Spaces: Lobby'
+    gherkin:
+    - product/journeys/specs/critical-journeys.feature
+    - product/app-shell/specs/app-shell.feature
+    tour: true
+  Google sign-in preserves the profile:
+    description: Prove an account, finish signing in, and return to the current profile.
+    events:
+    - Starts signing in
+    - Chooses Google online
+    - Provider proves an existing account
+    - SignedIn
+    - Returns to their profile after signing in
+    endsIn:
+    - 'Identity: Account signed in'
+    - 'Profile: Viewing the profile'
+    gherkin:
+    - product/app-shell/specs/changing-places.feature
+    - product/profile/specs/sign-in.feature
+    - product/auth/specs/matching-accounts.feature
+    tour: true
+  Signing out affects this device:
+    description: Confirmation and success sign this device out while keeping a visible profile.
+    events:
+    - Starts signing in
+    - Chooses Google online
+    - Provider proves an existing account
+    - SignedIn
+    - Returns to their profile after signing in
+    - Chooses to sign out
+    - Confirms signing out
+    - SignedOut
+    endsIn:
+    - 'Identity: Guest'
+    - 'Profile: Viewing the profile'
+    gherkin:
+    - product/app-shell/specs/changing-places.feature
+    - product/journeys/specs/critical-journeys.feature
+    - product/profile/specs/sign-in.feature
+    tour: true
+  A refused profile edit can be corrected:
+    description: A taken name keeps the current profile; a corrected edit then succeeds.
+    events:
+    - Opens Profile
+    - Starts editing the profile
+    - Saves a taken username
+    - Changes the refused username
+    - Saves an allowed profile
+    - Returns to their profile
+    endsIn:
+    - 'Profile: Viewing the profile'
+    gherkin:
+    - product/app-shell/specs/manage.feature
+    - product/profile/specs/profile-edit.feature
+    - product/profile/specs/username-rules.feature
+    tour: true
+  Host, share, rename and stop a space:
+    description: Start a space, share its link, recover from a refused name, stop it, then return to Spaces.
+    events:
+    - Opens Spaces
+    - Creates below the hosting limit online
+    - SpaceOpened
+    - Shares the space link
+    - Closes space sharing
+    - Renames the space
+    - Saves a refused space name
+    - Edits the space name again
+    - Saves an allowed space name
+    - Chooses to stop the space
+    - Confirms stopping the space
+    - SpaceEnded
+    - Returns to Spaces
+    endsIn:
+    - 'Spaces: Lobby'
+    gherkin:
+    - product/app-shell/specs/manage.feature
+    - product/journeys/specs/critical-journeys.feature
+    - product/spaces/specs/space-start.feature
+    - product/spaces/specs/space-stop.feature
+    tour: true
+  Joining an open space keeps leaving available:
+    description: A guest joins from a link, confirms leaving, and sees the left space with rejoining available.
+    events:
+    - Opens an open space link
+    - PersonJoined
+    - Chooses to leave the space
+    - Confirms leaving the space
+    - PersonLeft
+    endsIn:
+    - 'Spaces: Left space'
+    gherkin:
+    - product/journeys/specs/join-and-offline.feature
+    tour: true
+  A stopped space link cannot restart its game:
+    description: A link to a stopped space explains the outcome and returns to Spaces.
+    events:
+    - Opens a stopped space link
+    - Returns to Spaces
+    endsIn:
+    - 'Spaces: Lobby'
+    gherkin:
+    - product/journeys/specs/join-and-offline.feature
+    - product/spaces/specs/space-links.feature
+    tour: true
+  Solve a first puzzle and deliberately move on:
+    description: The first puzzle is solved; moving on is a separate choice unless auto-advance is configured.
+    events:
+    - Opens Spaces
+    - Creates below the hosting limit online
+    - SpaceOpened
+    - Opens chess choices
+    - Opens chess puzzles
+    - The puzzle becomes ready
+    - Solves the puzzle
+    - Moves to another puzzle within the allowance
+    - The puzzle becomes ready
+    endsIn:
+    - 'Puzzles: Solving'
+    gherkin:
+    - product/app-shell/specs/changing-places.feature
+    - product/journeys/specs/critical-journeys.feature
+    - product/play/specs/puzzle-attempt-resume.feature
+    tour: true
+  Hints, wrong moves and review keep one attempt:
+    description: A wrong move needs retry; hints and review stay attached to the same puzzle.
+    events:
+    - Opens Spaces
+    - Creates below the hosting limit online
+    - SpaceOpened
+    - Opens chess choices
+    - Opens chess puzzles
+    - The puzzle becomes ready
+    - Plays a legal wrong move
+    - Tries the same puzzle again
+    - Asks for the first hint
+    - Asks for the second hint
+    - Plays a correct continuation
+    - Reviews an earlier reached position
+    - Returns to the current puzzle position
+    - Solves the puzzle
+    endsIn:
+    - 'Puzzles: Solved'
+    gherkin:
+    - product/app-shell/specs/puzzle-return.feature
+    - product/play/specs/puzzle-refusals.feature
+    - product/play/specs/puzzle-review.feature
+    tour: true
+  Signing in lifts the guest puzzle limit:
+    description: At the allowance, the published sign-in result both changes identity and enables a fresh start.
+    events:
+    - Opens Spaces
+    - Creates below the hosting limit online
+    - SpaceOpened
+    - Opens chess choices
+    - Opens chess puzzles
+    - The puzzle becomes ready
+    - Solves the puzzle
+    - Requests another rated puzzle past the guest allowance
+    - SignedIn
+    - The puzzle becomes ready
+    endsIn:
+    - 'Identity: Account signed in'
+    - 'Puzzles: Solving'
+    gherkin:
+    - product/app-shell/specs/puzzle-return.feature
+    - product/play/specs/puzzle-quota.feature
+    - product/play/specs/puzzle-limit-upgrade.feature
+    tour: true
+  A watched board catches up then its space stops:
+    description: An offline watcher keeps their board, reconnects, then sees the space stop.
+    events:
+    - Opens Spaces
+    - Creates below the hosting limit online
+    - SpaceOpened
+    - Opens chess choices
+    - Opens chess puzzles
+    - Joins to watch the host’s puzzle
+    - The watcher loses connection
+    - Connection returns to the open space
+    - SpaceEnded
+    - Returns to Spaces
+    endsIn:
+    - 'Spaces: Lobby'
+    gherkin:
+    - product/app-shell/specs/puzzle-return.feature
+    - product/play/specs/puzzle-offline.feature
+    - product/play/specs/puzzle-late-watcher.feature
+    - product/spaces/specs/space-stop.feature
+    tour: true
+  Preview and save a puzzle feed then keep playing:
+    description: The feed preview reaches its boundary, saves permitted choices, and returns to a fresh puzzle.
+    events:
+    - Starts signing in
+    - Chooses Google online
+    - Provider proves an existing account
+    - SignedIn
+    - Returns to their profile after signing in
+    - Opens Spaces
+    - Creates below the hosting limit online
+    - SpaceOpened
+    - Opens chess choices
+    - Opens chess puzzles
+    - The puzzle becomes ready
+    - Opens puzzle feed choices
+    - Edits the feed with permission
+    - Raises or lowers a feed target beyond its bounds
+    - Changes the feed target within its bounds
+    - Saves permitted feed choices online
+    - Returns to puzzles after saving the feed
+    - The puzzle becomes ready
+    endsIn:
+    - 'Puzzles: Solving'
+    gherkin:
+    - product/app-shell/specs/puzzle-return.feature
+    - product/play/specs/puzzle-feed.feature
+    - product/play/specs/puzzle-feed-sticks.feature
+    tour: true
+  A shared puzzle opens in practice without another rated start:
+    description: An already played linked puzzle opens for practice and reaches that puzzle’s board.
+    events:
+    - Opens Spaces
+    - Creates below the hosting limit online
+    - SpaceOpened
+    - Opens chess choices
+    - Opens a shared puzzle link
+    - The linked puzzle opens for practice
+    - Practices the linked puzzle
+    endsIn:
+    - 'Puzzles: Solving'
+    gherkin:
+    - product/app-shell/specs/puzzle-return.feature
+    - product/play/specs/puzzle-link.feature
+    tour: true
+  Puzzle results remain reviewable:
+    description: A finished puzzle leads to the owned history, a recorded attempt and its unchanged result.
+    events:
+    - Opens Spaces
+    - Creates below the hosting limit online
+    - SpaceOpened
+    - Opens chess choices
+    - Opens chess puzzles
+    - The puzzle becomes ready
+    - Solves the puzzle
+    - Opens the puzzle’s history
+    - Opens a recorded puzzle attempt
+    - Moves through the recorded attempt
+    - Returns to puzzle results
+    endsIn:
+    - 'Puzzle History: Puzzle results'
+    gherkin:
+    - product/app-shell/specs/puzzle-return.feature
+    - product/play/specs/puzzle-stats.feature
+    - product/play/specs/puzzle-review.feature
+    tour: true
+  Plus unlocks another hosted space:
+    description: An account sees the hosting denial, completes checkout, then uses the current permission to create
+      another space.
+    events:
+    - Starts signing in
+    - Chooses Google online
+    - Provider proves an existing account
+    - SignedIn
+    - Returns to their profile after signing in
+    - Opens Spaces
+    - Creates at the hosting limit
+    - Opens Plus from the hosting limit
+    - Chooses Plus with an account and an available provider
+    - Provider opens checkout
+    - Provider confirms the seven-day trial
+    - PaidAccessStarted
+    - Opens Spaces
+    - Creates below the hosting limit online
+    - SpaceOpened
+    endsIn:
+    - 'Identity: Account signed in'
+    - 'Spaces: Hosting a space'
+    gherkin:
+    - product/app-shell/specs/membership-return.feature
+    - product/spaces/specs/space-host-limit.feature
+    - product/billing/specs/subscribe.feature
+    tour: true
+  Cancellation keeps access through the period and grace:
+    description: A trial becomes paid, cancellation is scheduled, the period and grace end, and free limits apply.
+    events:
+    - Starts signing in
+    - Chooses Google online
+    - Provider proves an existing account
+    - SignedIn
+    - Returns to their profile after signing in
+    - Opens Settings
+    - Opens billing plans
+    - Chooses Plus with an account and an available provider
+    - Provider opens checkout
+    - Provider confirms the seven-day trial
+    - Trial ends with successful payment
+    - Opens membership management
+    - Provider opens the portal
+    - Provider schedules cancellation at period end
+    - The paid period ends
+    - Grace expires after the deadline
+    endsIn:
+    - 'Billing: Free access'
+    gherkin:
+    - product/app-shell/specs/membership-return.feature
+    - product/billing/specs/membership-cancellation.feature
+    - product/billing/specs/grace-ends.feature
+    tour: true
+  Export, expiry and permanent account deletion:
+    description: The owner downloads an export, confirms deletion, waits for provider cancellation and starts as
+      a new guest.
+    events:
+    - Starts signing in
+    - Chooses Google online
+    - Provider proves an existing account
+    - SignedIn
+    - Returns to their profile after signing in
+    - Opens Settings
+    - Opens account privacy
+    - Requests an export with recent proof online
+    - The complete export becomes ready within twenty-four hours
+    - Downloads the owned export with recent proof online
+    - Returns to account privacy
+    - Requests deletion with recent proof online
+    - Confirms permanent account deletion
+    - AccountDeletionConfirmed
+    - Membership cancellation remains pending
+    - Membership cancellation completes
+    - Opens the app as a new guest
+    endsIn:
+    - 'Identity: Guest'
+    - 'Spaces: Lobby'
+    gherkin:
+    - product/app-shell/specs/account-closure.feature
+    - product/profile/specs/personal-data-export.feature
+    - product/profile/specs/account-deletion.feature
+    - product/billing/specs/deleted-account-payments.feature
+    tour: true
+  An incoming friendship becomes discoverable and can be removed:
+    description: An accepted request becomes a friendship; removing it returns to the people choices.
+    events:
+    - Starts signing in
+    - Chooses Google online
+    - Provider proves an existing account
+    - SignedIn
+    - Returns to their profile after signing in
+    - Opens people search
+    - Receives a friend request
+    - Accepts the friend request
+    - BecameFriends
+    - Chooses to remove this friend
+    - FriendshipEnded
+    - Returns to the people list
+    endsIn:
+    - 'Friends: People and friends'
+    gherkin:
+    - product/app-shell/specs/social-return.feature
+    - product/friends/specs/friend-request-accept.feature
+    - product/friends/specs/friend-remove.feature
+    tour: true
+  Inbox outcomes do not revive ended requests:
+    description: An inbox action fails, retries successfully, then an ended request is archived.
+    events:
+    - Starts signing in
+    - Chooses Google online
+    - Provider proves an existing account
+    - SignedIn
+    - Returns to their profile after signing in
+    - Opens Notifications
+    - Opens an unread notice
+    - Accepts the notice’s current request
+    - The inbox action fails
+    - Tries the inbox action again
+    - BecameFriends
+    - The notice’s request ends
+    - Archives the ended notice
+    - Returns to the inbox
+    endsIn:
+    - 'Inbox: Inbox'
+    gherkin:
+    - product/app-shell/specs/social-return.feature
+    - product/friends/specs/friend-request-inbox.feature
+    tour: true
+  A guest starts multiplayer search:
+    description: A guest finds an opponent without an account and is waiting for one.
+    events:
+    - Opens Spaces
+    - Creates below the hosting limit online
+    - SpaceOpened
+    - Opens chess choices
+    - Opens multiplayer chess
+    - Finds an opponent as a guest
+    endsIn:
+    - 'Identity: Guest'
+    - 'Multiplayer: Finding an opponent'
+    gherkin:
+    - product/app-shell/specs/changing-places.feature
+    - product/journeys/specs/multiplayer-game.feature
+    - product/play/specs/finding-an-opponent.feature
+    tour: true
+  Multiplayer search, game and rematch form one journey:
+    description: Two accounts are matched, play, finish, agree on a rematch and play with swapped colours.
+    events:
+    - Starts signing in
+    - Chooses Google online
+    - Provider proves an existing account
+    - SignedIn
+    - Returns to their profile after signing in
+    - Opens Spaces
+    - Creates below the hosting limit online
+    - SpaceOpened
+    - Opens chess choices
+    - Opens multiplayer chess
+    - Finds an opponent with an account online
+    - MatchFormed
+    - Plays a legal multiplayer move on their turn
+    - A multiplayer player resigns
+    - Offers a permitted multiplayer rematch
+    - The other participant accepts the multiplayer rematch
+    - Plays a legal multiplayer move on their turn
+    endsIn:
+    - 'Multiplayer: Playing multiplayer'
+    gherkin:
+    - product/app-shell/specs/multiplayer-return.feature
+    - product/journeys/specs/multiplayer-game.feature
+    - product/play/specs/matched-game-rematch.feature
+    tour: true
+  Returning to multiplayer sees the completed outcome:
+    description: Connection loss keeps the old board; returning shows the durable finished game.
+    events:
+    - Starts signing in
+    - Chooses Google online
+    - Provider proves an existing account
+    - SignedIn
+    - Returns to their profile after signing in
+    - Opens Spaces
+    - Creates below the hosting limit online
+    - SpaceOpened
+    - Opens chess choices
+    - Opens multiplayer chess
+    - Finds an opponent with an account online
+    - MatchFormed
+    - A multiplayer participant loses connection
+    - Connection returns to a finished multiplayer game
+    - Reviews the multiplayer moves
+    - Returns to the multiplayer result
+    endsIn:
+    - 'Multiplayer: Finished multiplayer'
+    gherkin:
+    - product/app-shell/specs/multiplayer-return.feature
+    - product/journeys/specs/multiplayer-game.feature
+    - product/play/specs/matched-game-offline.feature
+    tour: true
+  A Game Session with a bot uses the same readiness and play flow:
+    description: A guest configures the sides, becomes ready, starts, plays and resigns.
+    events:
+    - Opens Spaces
+    - Creates below the hosting limit online
+    - SpaceOpened
+    - Opens chess choices
+    - Opens a Game Session
+    - The host creates a Game Session
+    - Assigns a permitted person or bot to a side
+    - A participant confirms readiness
+    - Both sides are filled and every person is ready for the current choices
+    - The creator starts the agreed game
+    - Plays a legal Game Session move on their turn
+    - A participant resigns the Game Session
+    - Reviews the Game Session’s moves
+    - Returns to the Game Session result
+    endsIn:
+    - 'Identity: Guest'
+    - 'Game Session: Finished'
+    gherkin:
+    - product/app-shell/specs/session-return.feature
+    - product/journeys/specs/game-session.feature
+    - product/play/specs/game-session-creation.feature
+    tour: true
+  An invited participant agrees to the current Game Session:
+    description: An invited person accepts their reserved side; readiness permits the creator to start.
+    events:
+    - Opens Spaces
+    - Creates below the hosting limit online
+    - SpaceOpened
+    - Opens chess choices
+    - Opens a Game Session
+    - The host creates a Game Session
+    - Invites a permitted person to an open side
+    - The invited person accepts a current invitation
+    - A participant confirms readiness
+    - Both sides are filled and every person is ready for the current choices
+    - The creator starts the agreed game
+    endsIn:
+    - 'Game Session: Playing'
+    gherkin:
+    - product/app-shell/specs/session-return.feature
+    - product/journeys/specs/game-session.feature
+    - product/play/specs/game-session-invitations.feature
+    - product/play/specs/game-session-readiness.feature
+    tour: true
+  An early away claim cannot steal a Game Session:
+    description: The active game survives an early claim, and a later permitted claim finishes it.
+    events:
+    - Opens Spaces
+    - Creates below the hosting limit online
+    - SpaceOpened
+    - Opens chess choices
+    - Opens a Game Session
+    - The host creates a Game Session
+    - Assigns a permitted person or bot to a side
+    - A participant confirms readiness
+    - Both sides are filled and every person is ready for the current choices
+    - The creator starts the agreed game
+    - Claims a win after the opponent was away for only fifty-nine seconds
+    - Returns to the Game Session board
+    - Claims a win after the opponent was away for sixty seconds
+    endsIn:
+    - 'Game Session: Finished'
+    gherkin:
+    - product/app-shell/specs/session-return.feature
+    - product/play/specs/game-session-away.feature
+    tour: true
+  A bug report that cannot be sent yet still reaches the team:
+    description: A bug report that cannot reach the team is kept on the device, then reaches the team without being reported again.
+    events:
+    - Opens a bug report
+    - Describes the bug
+    - Sends the described bug report
+    - The bug report cannot reach the team yet
+    - The kept bug report reaches the team
+    endsIn:
+    - 'Bug report: Sent'
+    gherkin:
+    - product/app-shell/specs/interruption-return.feature
+    - product/feedback/specs/reporting-a-bug.feature
+    - product/feedback/specs/delivery.feature
+    tour: true
+  Opening offline and updating keep an app to return to:
+    description: A fresh device needs a connection; an old app preserves data until it updates.
+    events:
+    - Opens a fresh device offline
+    - Connection returns
+    - Opens an app update notice
+    - An unsupported old app is refused
+    - Applies the required app update
+    - Opens Settings
+    endsIn:
+    - 'Settings: Settings home'
+    gherkin:
+    - product/app-shell/specs/interruption-return.feature
+    - product/app-shell/specs/offline-open.feature
+    - product/app-shell/specs/app-updates.feature
+    tour: true
+  Device preferences survive closing the app:
+    description: Sound choices can be revisited after reopening without changing identity.
+    events:
+    - Starts signing in
+    - Chooses Google online
+    - Provider proves an existing account
+    - SignedIn
+    - Returns to their profile after signing in
+    - Opens Settings
+    - Changes the sound preference
+    - Closes the app
+    - Reopens the app
+    - Opens Settings
+    - Opens About
+    endsIn:
+    - 'Identity: Account signed in'
+    - 'Settings: About'
+    gherkin:
+    - product/app-shell/specs/manage.feature
+    - product/app-shell/specs/settings.feature
+    tour: true
+  Test worlds and checkpoints keep independent devices:
+    description: Selecting a device does not act in the apps; a compatible checkpoint restores the world.
+    events:
+    - Opens the testing tool
+    - Opens test worlds
+    - Opens test checkpoints
+    - Saves the current test world as a checkpoint
+    - Selects an incompatible checkpoint
+    - Returns to test checkpoints
+    - Restores a compatible checkpoint
+    - Returns to the selected test device
+    endsIn:
+    - 'Test Worlds: Selected device'
+    gherkin:
+    - product/developer-tools/specs/model-tools.feature
+    - product/developer-tools/specs/test-world-views.feature
+    - product/developer-tools/specs/checkpoints.feature
+    tour: true
+  The User Observatory shows people and Synthetic Users:
+    description: An authorized person sees who is online now, watches someone live and looks after the Synthetic Population.
+    events:
+    - Opens the administration site
+    - Signs in with an administrator account
+    - Opens the User Observatory
+    - Watches someone live
+    - The watched person moves around the app
+    - Returns to the User Observatory
+    - Opens the Synthetic Population panel
+    - Opens a Synthetic User
+    - Returns to the Synthetic Population panel
+    - Opens the desired synthetic population
+    - Changes the desired synthetic population
+    - Returns to the Synthetic Population panel
+    - Opens the control panel
+    - Pauses, resumes or restarts Synthetic Users
+    endsIn:
+    - 'Observatory: Control panel'
+    gherkin:
+    - product/developer-tools/specs/model-administration.feature
+    - product/observatory/specs/online-now.feature
+    - product/observatory/specs/watching-live.feature
+    - product/synthetic-population/specs/observatory.feature
+    - product/synthetic-population/specs/control-panel.feature
+    tour: true
+  A notebook copy waits for its own answer:
+    description: Duplicating a question does not start it; asking it shows its answer or failure.
+    events:
+    - Opens the testing tool
+    - Opens data notebooks
+    - Duplicates a notebook question
+    - Runs the copied notebook question
+    - The notebook answer fails
+    - Runs the failed notebook question again
+    - The notebook answer succeeds
+    - Returns to the notebook
+    endsIn:
+    - 'Notebook: Notebook'
+    gherkin:
+    - product/developer-tools/specs/model-tools.feature
+    - product/developer-tools/specs/data-notebook.feature
+    tour: true
+  A release refusal cannot be cleared by old evidence:
+    description: Unproven evidence refuses release; current automated passes permit the same edition.
+    events:
+    - Opens the testing tool
+    - Opens release evidence
+    - Runs the release check
+    - Any evidence is missing, unknown, skipped, stale, manual or for another edition
+    - Supplies new automated evidence and checks again
+    - Runs the release check
+    - Every required obligation has a current automated pass
+    endsIn:
+    - 'Release: Release permitted'
+    gherkin:
+    - product/developer-tools/specs/model-tools.feature
+    - product/developer-tools/specs/release-check.feature
+    tour: true
+  Independent notes preserve offline writing and deletion:
+    description: The notes example returns from offline writing and refuses resurrection of a removed note.
+    events:
+    - Opens the testing tool
+    - Opens the notes example
+    - Writes an allowed note offline
+    - Connection returns and accepts the note
+    - Removes the note
+    - An earlier copy arrives
+    endsIn:
+    - 'Notes: Removed note'
+    gherkin:
+    - product/developer-tools/specs/model-examples.feature
+    - platform/sync-engine/specs/notes-offline.feature
+    - platform/sync-engine/specs/note-deleting.feature
+    tour: true
+  Independent room ownership connects to its timed match:
+    description: The room example claims ownership, updates its tally and reaches a timed outcome.
+    events:
+    - Opens the testing tool
+    - Opens the room example
+    - Claims the unowned example room
+    - Changes the shared tally
+    - Starts the example timed match
+    - The example match clock expires
+    - Returns to the example room
+    endsIn:
+    - 'Room: Owned room'
+    gherkin:
+    - product/developer-tools/specs/model-examples.feature
+    - platform/room/specs/ownership.feature
+    - platform/room/specs/tally.feature
+    - platform/room/specs/match-clock.feature
+    tour: true
+  A complete general match hands into chess play:
+    description: A general matchmaking wait produces a complete lasting match before the chess board opens.
+    events:
+    - Opens the testing tool
+    - Opens the matchmaking example
+    - Starts an allowed matchmaking wait
+    - Changes a valid matchmaking range
+    - Only an incomplete group is available
+    - MatchFormed
+    - Opens the matched chess game
+    endsIn:
+    - 'Multiplayer: Playing multiplayer'
+    gherkin:
+    - product/developer-tools/specs/model-boards.feature
+    - platform/matchmaking/specs/complete-groups.feature
+    - product/play/specs/finding-an-opponent.feature
+    tour: true
+  Board gestures, promotion and personal marks stay on their board:
+    description: The board example rejects an illegal drag, offers promotion and preserves personal marks separately.
+    events:
+    - Opens the testing tool
+    - Opens the chessboard example
+    - Holds a movable chess piece
+    - Drops on an illegal destination
+    - Selects a movable chess piece
+    - Moves a pawn to promotion
+    - Chooses Knight
+    - The board settles after the move
+    - Draws a board arrow
+    - Finishes a personal board mark
+    - Clears personal board marks
+    endsIn:
+    - 'Chess Board: Settled board'
+    gherkin:
+    - product/developer-tools/specs/model-boards.feature
+    - product/chess-board/specs/board-promotion.feature
+    - product/chess-board/specs/board-annotations.feature
+    - product/chess-board/specs/board-independence.feature
+    tour: true
+  Puzzle import refuses a silent failure:
+    description: The team sees an import failure, retries, and sees the accepted and broken item outcome.
+    events:
+    - Opens Settings
+    - Opens the administration site
+    - Signs in with an administrator account
+    - Opens puzzle import
+    - Team access is allowed
+    - A complete file is found
+    - The current addition is ready
+    - Starts adding puzzles from the saved file
+    - Adding puzzles fails
+    - Starts adding puzzles again
+    - Adding puzzles finishes
+    endsIn:
+    - 'Puzzle loading result: Finished'
+    gherkin:
+    - product/developer-tools/specs/model-administration.feature
+    - product/play/specs/puzzle-adding.feature
+    tour: true
+  Maintenance interruption, recovery and retirement stay explicit:
+    description: The maintenance contract resumes interrupted work and distinguishes completion from retirement.
+    events:
+    - Opens the testing tool
+    - Opens environment information
+    - Opens maintenance evidence
+    - Eligible index work is planned
+    - Index work begins
+    - Index work is interrupted
+    - Maintenance resumes from its persisted outcome
+    - Index work begins
+    - Index work completes
+    - Another maintenance cycle begins
+    - Unused owned indexes are selected for retirement
+    - Owned unused indexes finish retiring
+    endsIn:
+    - 'Database Maintenance: Maintenance evidence'
+    gherkin:
+    - product/developer-tools/specs/model-examples.feature
+    - platform/db/specs/persisted-interruption.feature
+    - platform/db/specs/retirement.feature
+    tour: true
+  Explore the whole product:
+    description: One continuous guided route visits every composed module, including the team tools and the separately
+      scoped framework contracts.
+    events:
+    - Starts signing in
+    - Chooses Google online
+    - Provider proves an existing account
+    - SignedIn
+    - Returns to their profile after signing in
+    - Opens Settings
+    - Opens connected sign-in methods
+    - Connects a different provider with recent account proof
+    - Provider confirms the connected method
+    - Opens Settings
+    - Opens account privacy
+    - Requests an export with recent proof online
+    - The complete export becomes ready within twenty-four hours
+    - Downloads the owned export with recent proof online
+    - Returns to account privacy
+    - Opens Settings
+    - Opens billing plans
+    - Chooses Plus with an account and an available provider
+    - Provider opens checkout
+    - Provider confirms the seven-day trial
+    - PaidAccessStarted
+    - Opens people search
+    - Searches people with an account online
+    - Opens a matching person
+    - Sends an allowed friend request
+    - BecameFriends
+    - Opens Notifications
+    - Opens an unread notice
+    - Reads the notice
+    - Opens Spaces
+    - Creates below the hosting limit online
+    - SpaceOpened
+    - Opens chess choices
+    - Opens chess puzzles
+    - The puzzle becomes ready
+    - Solves the puzzle
+    - Opens the puzzle’s history
+    - Opens a recorded puzzle attempt
+    - Returns to puzzle results
+    - Opens Spaces
+    - Returns to a hosted open space
+    - Opens chess choices
+    - Opens chess puzzles
+    - The puzzle becomes ready
+    - Opens puzzle feed choices
+    - Edits the feed with permission
+    - Saves permitted feed choices online
+    - Returns to puzzles after saving the feed
+    - The puzzle becomes ready
+    - Opens Spaces
+    - Returns to a hosted open space
+    - Opens chess choices
+    - Opens a shared puzzle link
+    - The linked puzzle opens for practice
+    - Practices the linked puzzle
+    - Opens Spaces
+    - Returns to a hosted open space
+    - Opens chess choices
+    - Opens a Game Session
+    - The host creates a Game Session
+    - Assigns a permitted person or bot to a side
+    - A participant confirms readiness
+    - Both sides are filled and every person is ready for the current choices
+    - The creator starts the agreed game
+    - A participant resigns the Game Session
+    - Opens Spaces
+    - Returns to a hosted open space
+    - Opens chess choices
+    - Opens multiplayer chess
+    - Finds an opponent with an account online
+    - MatchFormed
+    - A multiplayer player resigns
+    - Opens a bug report
+    - Describes the bug
+    - Sends the described bug report
+    - The team has the bug report
+    - Opens a returning device offline
+    - Connection returns
+    - Opens Settings
+    - Opens the administration site
+    - Signs in with an administrator account
+    - Opens puzzle import
+    - Team access is allowed
+    - A complete file is found
+    - The current addition is ready
+    - Starts adding puzzles from the saved file
+    - Adding puzzles finishes
+    - Leaves adding puzzles
+    - Opens the testing tool
+    - Opens test worlds
+    - Opens test checkpoints
+    - Saves the current test world as a checkpoint
+    - Returns to the testing tool
+    - Opens data notebooks
+    - Runs a notebook question
+    - The notebook answer succeeds
+    - Returns to the testing tool
+    - Opens release evidence
+    - Runs the release check
+    - Every required obligation has a current automated pass
+    - Returns to the testing tool
+    - Opens environment information
+    - Investigates app trouble
+    - Returns to environment information
+    - Returns to the testing tool
+    - Opens the notes example
+    - Writes an allowed note offline
+    - Connection returns and accepts the note
+    - Returns to the testing tool
+    - Opens the room example
+    - Claims the unowned example room
+    - Returns to the testing tool
+    - Opens the matchmaking example
+    - Starts an allowed matchmaking wait
+    - MatchFormed
+    - Opens the testing tool
+    - Opens the chessboard example
+    - Selects a movable chess piece
+    - Plays a legal destination
+    - The board settles after the move
+    - Returns to the testing tool
+    - Opens database maintenance evidence
+    - Eligible index work is planned
+    - Index work begins
+    - Index work completes
+    - Returns to the testing tool
+    - Opens the administration site
+    - Signs in with an administrator account
+    - Opens the User Observatory
+    - Watches someone live
+    - Returns to the User Observatory
+    - Opens the Synthetic Population panel
+    - Opens the control panel
+    - Returns to the dashboard
+    - Opens the testing tool
+    - Reads device inspection scope
+    - Reads sync inspection scope
+    - Opens Spaces
+    endsIn:
+    - 'Identity: Account signed in'
+    - 'Spaces: Lobby'
+    gherkin:
+    - product/developer-tools/specs/model-tour.feature
+    - docs/BDD.md#context-map
+    tour: true

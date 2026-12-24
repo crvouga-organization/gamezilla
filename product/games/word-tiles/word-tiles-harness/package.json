@@ -1,0 +1,46 @@
+{
+  "name": "@product/word-tiles-harness",
+  "version": "0.0.0",
+  "private": true,
+  "exports": {
+    "./*": [
+      "./src/*.ts",
+      "./src/*.tsx",
+      "./src/*.d.ts"
+    ]
+  },
+  "scripts": {
+    "lint": "bun run ../../../../platform/build/workspace-cli-harness/scripts/lint-package.ts",
+    "tc": "tsc --noEmit --incremental --tsBuildInfoFile .cache/tc.tsbuildinfo -p ./tsconfig.tc.json",
+    "test": "bun test --tsconfig-override ../../../../tsconfig.json --conditions=browser --conditions=development --preload @platform/bun-test-solid-client/preload tests",
+    "test:spec": "bun run ../../../developer-tools/test-world-harness/scripts/test-spec.ts",
+    "test:spec:0": "bun run ../../../developer-tools/test-world-harness/scripts/test-spec.ts --part 0/1"
+  },
+  "dependencies": {
+    "@product/game-session-harness": "workspace:*",
+    "@product/test-world-harness": "workspace:*",
+    "@product/word-tiles-client": "workspace:*",
+    "@product/word-tiles-shared": "workspace:*",
+    "@platform/assert-shared": "workspace:*",
+    "@platform/deterministic-scenario-shared": "workspace:*",
+    "@platform/gherkin-shared": "workspace:*",
+    "@platform/test-runtime-shared": "workspace:*",
+    "@platform/turn-game-shared": "workspace:*"
+  },
+  "devDependencies": {
+    "@product/game-puzzle-harness": "workspace:*",
+    "@platform/bun-test-solid-client": "workspace:*",
+    "@types/bun": "catalog:",
+    "@types/pg": "catalog:",
+    "@typescript/native": "catalog:",
+    "fast-check": "catalog:",
+    "typescript": "catalog:"
+  },
+  "category": "harness",
+  "game": "word-tiles",
+  "language": "typescript",
+  "specDomains": [
+    "word-tiles"
+  ],
+  "specParts": 1
+}

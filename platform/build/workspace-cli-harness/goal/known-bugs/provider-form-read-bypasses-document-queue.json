@@ -1,0 +1,4 @@
+{
+  "summary": "Provider form identification used a full accessibility-tree request that stalled on a ready, unchanged document in hosted Battleship. Read the known forms through the synchronous main-document visibility adapter, reject ambiguous forms, and serialize those page reads with other document operations.",
+  "regressionTest": "platform/testing/ui-testing-bun-webview-server/tests/document-region.test.ts"
+}

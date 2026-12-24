@@ -1,0 +1,5 @@
+{
+  "plugin:./libs/tools-harness-ts/biome-plugins/import-no-ui-framework.grit": [
+    "**/platform/object-store/s3-server/src/**/*.{ts,tsx}"
+  ]
+}

@@ -1,0 +1,105 @@
+{
+  "$schema": "https://turborepo.com/schema.json",
+  "extends": ["//"],
+  "tasks": {
+    "schema:snapshot": {
+      "cache": false
+    },
+    "src": {
+      "dependsOn": [
+        "@product/account-privacy-server#src",
+        "@product/account-privacy-shared#src",
+        "@product/auth-server#src",
+        "@product/auth-shared#src",
+        "@product/billing-server#src",
+        "@product/billing-shared#src",
+        "@product/infra-database-server#src",
+        "@product/infra-storage-shared#src",
+        "@product/friends-server#src",
+        "@product/friends-shared#src",
+        "@product/game-catalog-shared#src",
+        "@product/game-matchmaking-shared#src",
+        "@product/game-matchmaking-upkeep-shared#src",
+        "@product/puzzle-import-shared#src",
+        "@product/puzzle-catalogue-server#src",
+        "@product/game-puzzle-shared#src",
+        "@product/game-session-server#src",
+        "@product/game-session-app-module-shared#src",
+        "@product/game-plugins-shared#src",
+        "@product/infra-shared#src",
+        "@product/notifications-server#src",
+        "@product/notifications-shared#src",
+        "@product/observatory-server#src",
+        "@product/observatory-shared#src",
+        "@product/permissions-shared#src",
+        "@product/profile-shared#src",
+        "@product/app-shell-shared#src",
+        "@product/spaces-server#src",
+        "@product/spaces-shared#src",
+        "@product/app-module-shared#src",
+        "@product/synthetic-population-server#src",
+        "@platform/assert-shared#src",
+        "@platform/sign-in-inhouse-server#src",
+        "@platform/sign-in-inhouse-shared#src",
+        "@platform/sign-in-shared#src",
+        "@platform/payments-shared#src",
+        "@platform/clock-shared#src",
+        "@platform/db-indexes-postgres-shared#src",
+        "@platform/db-indexes-shared#src",
+        "@platform/db-schema-postgres-shared#src",
+        "@platform/db-schema-shared#src",
+        "@platform/entity-store-shared#src",
+        "@platform/kv-postgres-shared#src",
+        "@platform/kv-shared#src",
+        "@platform/logger-shared#src",
+        "@platform/matchmaking-sql-shared#src",
+        "@platform/object-store-node-fs-server#src",
+        "@platform/object-store-shared#src",
+        "@platform/outbox-shared#src",
+        "@platform/postgres-sqlite-compat-shared#src",
+        "@platform/room-shared#src",
+        "@platform/secret-store-shared#src",
+        "@platform/secrets-config-server#src",
+        "@platform/sql-client-postgres-server#src",
+        "@platform/sql-client-postgres-shared#src",
+        "@platform/sql-client-shared#src",
+        "@platform/sql-shared#src",
+        "@platform/sync-engine-results-shared#src",
+        "@platform/sync-engine-shared#src",
+        "@platform/turn-game-shared#src",
+        "@platform/uuid-shared#src"
+      ]
+    },
+    "verify:schema-evolution": {
+      "dependsOn": ["^src"],
+      "env": ["PR_BASE"],
+      "inputs": ["$TURBO_DEFAULT$", "!**/*.md"],
+      "outputs": [],
+      "outputLogs": "errors-only"
+    },
+    "migrate": {
+      "passThroughEnv": ["RELEASE_DEADLINE"],
+      "cache": false
+    },
+    "release:claim": {
+      "cache": false
+    },
+    "migrate:schema": {
+      "passThroughEnv": ["RELEASE_DEADLINE"],
+      "cache": false
+    },
+    "migrate:indexes": {
+      "passThroughEnv": ["RELEASE_DEADLINE"],
+      "cache": false,
+      "dependsOn": ["migrate:schema"]
+    },
+    "migrate:packs": {
+      "cache": false,
+      "dependsOn": ["migrate:schema"]
+    },
+    "db:wipe:dev": {
+      "cache": false,
+      "passThroughEnv": ["*"]
+    }
+  }
+}

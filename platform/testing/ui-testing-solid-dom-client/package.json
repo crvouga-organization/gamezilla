@@ -1,0 +1,40 @@
+{
+  "name": "@platform/ui-testing-solid-dom-client",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "exports": {
+    "./dom-layout": "./src/dom-layout.ts",
+    "./dom-tree-layout": "./src/dom-tree-layout.ts",
+    "./multi-app-solid-dom-session": "./src/multi-app-solid-dom-session.ts",
+    "./solid-dom-driver": "./src/solid-dom-driver.ts"
+  },
+  "scripts": {
+    "lint": "bun run ../../build/workspace-cli-harness/scripts/lint-package.ts",
+    "tc": "tsc --noEmit --incremental --tsBuildInfoFile .cache/tc.tsbuildinfo -p ./tsconfig.tc.json",
+    "test": "bun test --tsconfig-override ../../../tsconfig.json --conditions=browser --conditions=development --preload @platform/bun-test-solid-client/preload tests"
+  },
+  "dependencies": {
+    "@platform/assert-shared": "workspace:*",
+    "@platform/clock-shared": "workspace:*",
+    "@platform/ui-evidence-shared": "workspace:*",
+    "@platform/ui-client": "workspace:*",
+    "@platform/ui-testing-shared": "workspace:*",
+    "@platform/ui-testing-solid-dom-shared": "workspace:*",
+    "@solidjs/web": "catalog:",
+    "@testing-library/user-event": "catalog:",
+    "solid-js": "catalog:"
+  },
+  "devDependencies": {
+    "@lingui/core": "catalog:",
+    "@platform/bun-test-solid-client": "workspace:*",
+    "@platform/clock-client": "workspace:*",
+    "@platform/lingui-solid-client": "workspace:*",
+    "@types/bun": "catalog:",
+    "@typescript/native": "catalog:",
+    "happy-dom": "catalog:",
+    "typescript": "catalog:"
+  },
+  "category": "client",
+  "language": "typescript"
+}

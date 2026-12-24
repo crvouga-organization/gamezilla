@@ -1,0 +1,157 @@
+import { assert } from '@platform/assert-shared/singleton';
+import type {
+  SimulationInput,
+  SimulationInputResult,
+  SimulationOptions,
+  SimulationSnapshot,
+  SimulationStep,
+} from '@platform/turn-game-shared/simulation';
+import {
+  assertSimulationOptions,
+  simulationInteger,
+} from '@platform/turn-game-shared/simulation';
+import { createSeededRng } from '@platform/uuid-shared/seeded-rng';
+import { SimulationFailure } from './simulation-failure';
+import { SimulationInputs } from './simulation-inputs';
+
+export class FixedStepSimulation<S, I> {
+  private readonly inputs: SimulationInputs<I>;
+  private readonly random;
+  private readonly tickListeners = new Set<
+    (tick: number, inputs: readonly SimulationInput<I>[]) => void
+  >();
+  private state: S;
+  private tick = 0;
+  private fractionalTicks = 0;
+  private paused = false;
+  readonly options: SimulationOptions;
+
+  constructor(
+    initial: S,
+    private readonly step: SimulationStep<S, I>,
+    options: SimulationOptions
+  ) {
+    assertSimulationOptions(options);
+    this.options = Object.freeze({ ...options });
+    this.state = initial;
+    this.inputs = new SimulationInputs(this.options);
+    this.random = createSeededRng(options.seed);
+  }
+
+  enqueue(input: SimulationInput<I>): SimulationInputResult {
+    return this.inputs.add(input, this.tick);
+  }
+
+  committedTick(): number {
+    return this.tick;
+  }
+
+  current(): S {
+    return this.state;
+  }
+
+  seen(playerId: string, sequence: number): boolean {
+    return this.inputs.seen(playerId, sequence);
+  }
+
+  pendingFor(playerId: string): number {
+    return this.inputs.pendingFor(playerId);
+  }
+
+  discardInputs(playerId: string): void {
+    this.inputs.discard(playerId);
+  }
+
+  snapshot(): SimulationSnapshot<S> {
+    return {
+      tick: this.tick,
+      state: this.state,
+      acknowledged: this.inputs.acknowledgments(),
+    };
+  }
+
+  subscribeTicks(
+    listener: (tick: number, inputs: readonly SimulationInput<I>[]) => void
+  ): () => void {
+    this.tickListeners.add(listener);
+    return () => this.tickListeners.delete(listener);
+  }
+
+  advanceTicks(count: number): void {
+    if (!simulationInteger(count, 0) || count > this.options.maxCatchUpTicks)
+      throw new Error('simulation tick count exceeds the catch-up bound');
+    if (this.paused) return;
+    for (let index = 0; index < count; index++) this.advanceOne();
+  }
+
+  private advanceOne(): void {
+    assert.positive(
+      this.options.tickRate,
+      'simulation tick rate must be positive'
+    );
+    const tick = this.tick + 1;
+    assert.positiveInteger(tick, 'simulation tick overflow');
+    const deltaMs = 1000 / this.options.tickRate;
+    const inputs = this.inputs.at(tick);
+    let state: S;
+    try {
+      state = this.step(this.state, inputs, {
+        tick,
+        deltaMs,
+        elapsedMs: tick * deltaMs,
+        random: this.random.fork(String(tick)).random,
+      });
+    } catch (error) {
+      throw new SimulationFailure(
+        { options: this.options, before: this.snapshot(), inputs },
+        error
+      );
+    }
+    this.inputs.commit(tick, inputs);
+    this.state = state;
+    this.tick = tick;
+    for (const listener of this.tickListeners) listener(tick, inputs);
+  }
+
+  advance(elapsedMs: number): {
+    readonly advanced: number;
+    readonly dropped: number;
+  } {
+    assert.nonNegative(
+      elapsedMs,
+      'simulation elapsed time must be finite and nonnegative'
+    );
+    if (this.paused) return { advanced: 0, dropped: 0 };
+    const due =
+      this.fractionalTicks + (elapsedMs * this.options.tickRate) / 1000;
+    if (!Number.isSafeInteger(Math.floor(due)))
+      throw new Error('simulation elapsed time overflow');
+    const whole = Math.floor(due + 1e-4);
+    this.fractionalTicks = Math.max(0, due - whole);
+    const advanced = Math.min(whole, this.options.maxCatchUpTicks);
+    this.advanceTicks(advanced);
+    return { advanced, dropped: whole - advanced };
+  }
+
+  setPaused(paused: boolean): void {
+    assert.boolean(paused, 'simulation paused flag must be a boolean');
+    this.paused = paused;
+    this.fractionalTicks = 0;
+  }
+
+  rebase(state: S): void {
+    assert.nonNegativeInteger(
+      this.tick,
+      'simulation tick must remain nonnegative during rebase'
+    );
+    this.state = state;
+  }
+
+  restore(snapshot: SimulationSnapshot<S>): void {
+    assert.nonNegativeInteger(snapshot.tick, 'invalid simulation tick');
+    this.inputs.reset(snapshot.acknowledged);
+    this.state = snapshot.state;
+    this.tick = snapshot.tick;
+    this.fractionalTicks = 0;
+  }
+}

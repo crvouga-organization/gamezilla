@@ -1,0 +1,4 @@
+{
+  "summary": "The configured-brand PR check scanned only MARKET_RESEARCH.md. PR 903 added a configured repository URL to platform/ui/ui-client/README.md, passed PR checks, and failed every Health setup job.",
+  "regressionTest": "platform/build/workspace-cli-harness/scripts/pr-research-brand.test.ts"
+}

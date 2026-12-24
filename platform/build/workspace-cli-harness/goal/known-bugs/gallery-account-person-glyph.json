@@ -1,0 +1,4 @@
+{
+  "summary": "Account gallery triggers showed outlined person glyphs instead of Avatar placeholders.",
+  "regressionTest": "product/developer-tools/storybook-harness/tests/storybook/gallery-round-eighteen.checks.ts"
+}

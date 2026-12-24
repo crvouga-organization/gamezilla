@@ -1,0 +1,48 @@
+{
+  "name": "@product/infra-observability-server",
+  "version": "0.0.0",
+  "private": true,
+  "exports": {
+    "./*": [
+      "./src/*.ts",
+      "./src/*.tsx",
+      "./src/*.d.ts"
+    ]
+  },
+  "scripts": {
+    "configure:slo": "bun run scripts/slo-generate.ts",
+    "generate:slo": "bun run scripts/slo-generate.ts",
+    "lint": "bun run ../../../platform/build/workspace-cli-harness/scripts/lint-package.ts",
+    "outside-probes": "bun run scripts/outside-probes.ts",
+    "tc": "tsc --noEmit --incremental --tsBuildInfoFile .cache/tc.tsbuildinfo -p ./tsconfig.tc.json",
+    "test": "bun test tests"
+  },
+  "dependencies": {
+    "@product/app-root-server": "workspace:*",
+    "@product/infra-observability-shared": "workspace:*",
+    "@product/product-identity-shared": "workspace:*",
+    "@platform/assert-shared": "workspace:*",
+    "@platform/clock-shared": "workspace:*",
+    "@product/feedback-server": "workspace:*",
+    "@platform/http-client-shared": "workspace:*",
+    "@platform/observability-archive-shared": "workspace:*",
+    "@product/observability-cli-server": "workspace:*",
+    "@platform/observability-cli-shared": "workspace:*",
+    "@platform/observability-shared": "workspace:*",
+    "@platform/openslo-shared": "workspace:*",
+    "@platform/os-shared": "workspace:*",
+    "@platform/sql-client-postgres-server": "workspace:*",
+    "@platform/sql-client-shared": "workspace:*"
+  },
+  "devDependencies": {
+    "@platform/fs-server": "workspace:*",
+    "@platform/gherkin-shared": "workspace:*",
+    "@platform/property-shared": "workspace:*",
+    "@types/bun": "catalog:",
+    "@typescript/native": "catalog:",
+    "fast-check": "catalog:",
+    "typescript": "catalog:"
+  },
+  "category": "server",
+  "language": "typescript"
+}

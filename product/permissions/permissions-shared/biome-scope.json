@@ -1,0 +1,27 @@
+{
+  "plugin:./libs/tools-harness-ts/biome-plugins/no-tier-vocabulary.grit": [
+    "!**/product/permissions/permissions-shared/src/**",
+    "!**/product/permissions/permissions-shared/tests/**",
+    "!**/product/permissions/permissions-shared/turbo.json"
+  ],
+  "plugin:./libs/tools-harness-ts/biome-plugins/no-tier-vocabulary-string.grit": [
+    "!**/product/permissions/permissions-shared/src/**",
+    "!**/product/permissions/permissions-shared/tests/**",
+    "!**/product/permissions/permissions-shared/turbo.json"
+  ],
+  "plugin:./libs/tools-harness-ts/biome-plugins/import-access-facts.grit": [
+    "!**/product/permissions/permissions-shared/src/**",
+    "!**/product/permissions/permissions-shared/tests/**",
+    "!**/product/permissions/permissions-shared/turbo.json"
+  ],
+  "plugin:./libs/tools-harness-ts/biome-plugins/import-access-model.grit": [
+    "!**/product/permissions/permissions-shared/src/**",
+    "!**/product/permissions/permissions-shared/tests/**",
+    "!**/product/permissions/permissions-shared/turbo.json"
+  ],
+  "plugin:./libs/tools-harness-ts/biome-plugins/no-access-state-vocabulary.grit": [
+    "!**/product/permissions/permissions-shared/src/**",
+    "!**/product/permissions/permissions-shared/tests/**",
+    "!**/product/permissions/permissions-shared/turbo.json"
+  ]
+}

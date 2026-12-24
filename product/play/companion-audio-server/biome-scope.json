@@ -1,0 +1,5 @@
+{
+  "plugin:./libs/tools-harness-ts/biome-plugins/import-no-ui-framework.grit": [
+    "**/product/play/companion-audio-server/src/**/*.{ts,tsx}"
+  ]
+}

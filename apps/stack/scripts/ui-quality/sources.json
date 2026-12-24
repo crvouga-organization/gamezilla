@@ -1,0 +1,97 @@
+[
+  {
+    "package": "@apps/stack",
+    "directory": "apps/stack",
+    "parts": 1
+  },
+  {
+    "package": "@product/battleship-harness",
+    "directory": "product/games/battleship/battleship-harness",
+    "parts": 10
+  },
+  {
+    "package": "@product/billing-harness",
+    "directory": "product/billing/billing-harness",
+    "parts": 24
+  },
+  {
+    "package": "@product/chess-root-harness",
+    "directory": "product/games/chess/chess-root-harness",
+    "parts": 13
+  },
+  {
+    "package": "@product/connect-four-harness",
+    "directory": "product/games/connect-four/connect-four-harness",
+    "parts": 3
+  },
+  {
+    "package": "@product/friends-harness",
+    "directory": "product/friends/friends-harness",
+    "parts": 64
+  },
+  {
+    "package": "@product/game-puzzle-harness",
+    "directory": "product/play/game-puzzle-harness",
+    "parts": 4
+  },
+  {
+    "package": "@product/game-plugins-harness",
+    "directory": "product/game-catalog/game-plugins-harness",
+    "parts": 190
+  },
+  {
+    "package": "@product/hearts-harness",
+    "directory": "product/games/hearts/hearts-harness",
+    "parts": 4
+  },
+  {
+    "package": "@product/light-cycles-harness",
+    "directory": "product/games/light-cycles/light-cycles-harness",
+    "parts": 1
+  },
+  {
+    "package": "@product/numberlink-harness",
+    "directory": "product/games/numberlink/numberlink-harness",
+    "parts": 1
+  },
+  {
+    "package": "@product/observatory-harness",
+    "directory": "product/observatory/observatory-harness",
+    "parts": 1
+  },
+  {
+    "package": "@product/pong-harness",
+    "directory": "product/games/pong/pong-harness",
+    "parts": 1
+  },
+  {
+    "package": "@product/profile-harness",
+    "directory": "product/profile/profile-harness",
+    "parts": 22
+  },
+  {
+    "package": "@product/quoridor-harness",
+    "directory": "product/games/quoridor/quoridor-harness",
+    "parts": 3
+  },
+  {
+    "package": "@product/app-shell-harness",
+    "directory": "product/app-shell/app-shell-harness",
+    "parts": 15
+  },
+  {
+    "package": "@product/sokoban-harness",
+    "directory": "product/games/sokoban/sokoban-harness",
+    "parts": 1
+  },
+  {
+    "package": "@product/synthetic-population-harness",
+    "directory": "product/synthetic-population/synthetic-population-harness",
+    "parts": 1
+  },
+  {
+    "package": "@product/word-tiles-harness",
+    "directory": "product/games/word-tiles/word-tiles-harness",
+    "parts": 1
+  }
+]

@@ -1,0 +1,4 @@
+{
+  "summary": "Model budget and shard timeout tests asserted PR limits while inheriting the deeper nightly profile.",
+  "regressionTest": "platform/build/workspace-cli-harness/scripts/verify-shards.test.ts"
+}

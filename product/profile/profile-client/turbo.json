@@ -1,0 +1,96 @@
+{
+  "$schema": "https://turborepo.com/schema.json",
+  "extends": ["//"],
+  "tasks": {
+    "test:spec:0": {
+      "inputs": ["$TURBO_EXTENDS$", "$TURBO_ROOT$/product/profile/specs/**"]
+    },
+    "test:spec:1": {
+      "inputs": ["$TURBO_EXTENDS$", "$TURBO_ROOT$/product/profile/specs/**"]
+    },
+    "test:spec:2": {
+      "inputs": ["$TURBO_EXTENDS$", "$TURBO_ROOT$/product/profile/specs/**"]
+    },
+    "test:spec:3": {
+      "inputs": ["$TURBO_EXTENDS$", "$TURBO_ROOT$/product/profile/specs/**"]
+    },
+    "test:spec:4": {
+      "inputs": ["$TURBO_EXTENDS$", "$TURBO_ROOT$/product/profile/specs/**"]
+    },
+    "test:spec:5": {
+      "inputs": ["$TURBO_EXTENDS$", "$TURBO_ROOT$/product/profile/specs/**"]
+    },
+    "test:spec:6": {
+      "inputs": ["$TURBO_EXTENDS$", "$TURBO_ROOT$/product/profile/specs/**"]
+    },
+    "test:spec:7": {
+      "inputs": ["$TURBO_EXTENDS$", "$TURBO_ROOT$/product/profile/specs/**"]
+    },
+    "test:spec:8": {
+      "inputs": ["$TURBO_EXTENDS$", "$TURBO_ROOT$/product/profile/specs/**"]
+    },
+    "test:spec:9": {
+      "inputs": ["$TURBO_EXTENDS$", "$TURBO_ROOT$/product/profile/specs/**"]
+    },
+    "test:spec:10": {
+      "inputs": ["$TURBO_EXTENDS$", "$TURBO_ROOT$/product/profile/specs/**"]
+    },
+    "test:spec:11": {
+      "inputs": ["$TURBO_EXTENDS$", "$TURBO_ROOT$/product/profile/specs/**"]
+    },
+    "test:spec:12": {
+      "inputs": ["$TURBO_EXTENDS$", "$TURBO_ROOT$/product/profile/specs/**"]
+    },
+    "test:spec:13": {
+      "inputs": ["$TURBO_EXTENDS$", "$TURBO_ROOT$/product/profile/specs/**"]
+    },
+    "test:spec:14": {
+      "inputs": ["$TURBO_EXTENDS$", "$TURBO_ROOT$/product/profile/specs/**"]
+    },
+    "test:spec:15": {
+      "inputs": ["$TURBO_EXTENDS$", "$TURBO_ROOT$/product/profile/specs/**"]
+    },
+    "test:spec:16": {
+      "inputs": ["$TURBO_EXTENDS$", "$TURBO_ROOT$/product/profile/specs/**"]
+    },
+    "test:spec:17": {
+      "inputs": ["$TURBO_EXTENDS$", "$TURBO_ROOT$/product/profile/specs/**"]
+    },
+    "test:spec:18": {
+      "inputs": ["$TURBO_EXTENDS$", "$TURBO_ROOT$/product/profile/specs/**"]
+    },
+    "test:spec:19": {
+      "inputs": ["$TURBO_EXTENDS$", "$TURBO_ROOT$/product/profile/specs/**"]
+    },
+    "test:spec:20": {
+      "inputs": ["$TURBO_EXTENDS$", "$TURBO_ROOT$/product/profile/specs/**"]
+    },
+    "test:spec:21": {
+      "inputs": ["$TURBO_EXTENDS$", "$TURBO_ROOT$/product/profile/specs/**"]
+    },
+    "src": {
+      "dependsOn": [
+        "@product/app-env-client#src",
+        "@product/auth-client#src",
+        "@product/auth-shared#src",
+        "@product/moderation-client#src",
+        "@product/moderation-shared#src",
+        "@product/profile-shared#src",
+        "@product/app-module-client#src",
+        "@product/test-ids-shared#src",
+        "@platform/assert-shared#src",
+        "@platform/async-client#src",
+        "@platform/cache-shared#src",
+        "@platform/intl-format-client#src",
+        "@platform/lingui-solid-client#src",
+        "@platform/secure-storage-client#src",
+        "@platform/solid-context-client#src",
+        "@platform/sync-engine-client#src",
+        "@platform/sync-engine-shared#src",
+        "@product/ui-records-client#src",
+        "@platform/ui-semantic-client#src",
+        "@platform/uuid-client#src"
+      ]
+    }
+  }
+}

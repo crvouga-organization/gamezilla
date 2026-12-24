@@ -1,0 +1,4 @@
+{
+  "summary": "The Numberlink editor does not identify which of a pair's identical endpoints is selected for movement.",
+  "regressionTest": "product/games/numberlink/numberlink-harness/tests/numberlink-editor-selection.test.tsx"
+}

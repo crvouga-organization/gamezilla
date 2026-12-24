@@ -1,0 +1,31 @@
+{
+  "$schema": "https://v2-11-3.turborepo.dev/schema.json",
+  "extends": ["//"],
+  "tasks": {
+    "src": {
+      "dependsOn": [
+        "@product/account-privacy-shared#src",
+        "@product/app-config-shared#src",
+        "@product/auth-shared#src",
+        "@product/billing-shared#src",
+        "@product/friends-shared#src",
+        "@product/game-catalog-shared#src",
+        "@product/game-matchmaking-shared#src",
+        "@product/puzzle-import-shared#src",
+        "@product/game-puzzle-shared#src",
+        "@product/game-session-app-module-shared#src",
+        "@product/game-plugins-shared#src",
+        "@product/notifications-shared#src",
+        "@product/observatory-shared#src",
+        "@product/permissions-shared#src",
+        "@product/profile-shared#src",
+        "@product/spaces-shared#src",
+        "@product/app-module-shared#src",
+        "@product/synthetic-population-shared#src",
+        "@platform/db-schema-shared#src",
+        "@platform/observability-shared#src",
+        "@platform/sync-engine-shared#src"
+      ]
+    }
+  }
+}

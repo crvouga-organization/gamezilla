@@ -4,7 +4,7 @@ title = "product monorepo gitleaks config"
 useDefault = true
 
 [[allowlists]]
-description = "Cloudflare resource ids in libs/infra-shared-ts/tofu env files"
+description = "Cloudflare resource ids in product/infrastructure/infra-shared/tofu env files"
 targetRules = ["generic-api-key"]
 condition = "AND"
 paths = ['''(?:^|/)libs/infra-shared-ts/tofu/envs/[a-z0-9-]+\.tfvars\.json$''']
