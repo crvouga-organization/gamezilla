@@ -268,10 +268,6 @@ export function setDomWindow(options: {
   if (options.url !== undefined) happyDOM.setURL(options.url);
 }
 
-export async function disposeDomWindow(): Promise<void> {
-  await GlobalRegistrator.unregister();
-}
-
 function stringifyTextContent(): void {
   const prototype = window.Element.prototype;
   const descriptor = Object.getOwnPropertyDescriptor(prototype, 'textContent');
