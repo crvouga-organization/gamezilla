@@ -194,6 +194,11 @@ function globSegments(glob: string): string[] {
   return [...segments, current];
 }
 
+function packageDepth(tier: string, context: string): number {
+  if (!tier.includes('product') && !tier.includes('platform')) return 1;
+  return context === 'games' ? 3 : 2;
+}
+
 export function isBroadInput(input: string): boolean {
   if (!input.startsWith('$TURBO_ROOT$/')) return false;
   const segments = globSegments(input.slice('$TURBO_ROOT$/'.length));
@@ -201,14 +206,8 @@ export function isBroadInput(input: string): boolean {
   if (first.startsWith('*')) return true;
   if (first.startsWith('{') && first.includes('*')) return true;
   if (!TIER_SEGMENT.test(first)) return false;
-  const levels =
-    first.includes('product') || first.includes('platform')
-      ? second === 'games'
-        ? 3
-        : 2
-      : 1;
+  const levels = packageDepth(first, second);
   const below = segments.slice(1, levels + 1);
-  // A context's specs folder is not a package.
   if (levels > 1 && below.at(-1) === 'specs') return false;
   return below.some((segment) =>
     segment.replace(/\{[^{}*]*\}/g, '').includes('*')
