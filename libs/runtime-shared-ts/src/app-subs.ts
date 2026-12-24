@@ -15,7 +15,6 @@ import { PROFILE_SUB } from '@libs/profile-shared-ts/sub';
 import { SPACES_SUB } from '@libs/spaces-shared-ts/sub';
 import { composeSubs } from '@libs/sub-shared-ts/compose';
 import type { SubManifest } from '@libs/sub-shared-ts/manifest';
-import { SYNTHETIC_POPULATION_SUB } from '@libs/synthetic-population-shared-ts/sub';
 
 export const APP_SUBS: readonly SubManifest[] = [
   AUTH_SUB,
@@ -30,7 +29,6 @@ export const APP_SUBS: readonly SubManifest[] = [
   createGameSessionSub(TURN_GAMES.games),
   BILLING_SUB,
   PERMISSIONS_SUB,
-  SYNTHETIC_POPULATION_SUB,
   OBSERVATORY_SUB,
 ];
 

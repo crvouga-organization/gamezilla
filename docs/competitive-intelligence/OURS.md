@@ -1284,13 +1284,13 @@ Proof: [source](../../libs/game-matchmaking-shared-ts/src/multiplayer-space-quer
 
 partial · 3/5
 
-Labelled synthetic players can answer a person after 2 seconds of waiting, and avoid the opponent met last. How many are running is an operator setting whose default is 0. Without them the search waits without end and never offers a practice bot, a nearby clock or another game.
+While a multiplayer search stays open, supported games can offer solo practice or another clock where someone is waiting.
 
-**Why.** With the operator setting on, waits nearly vanish and the Bot label is honest; with it off, nothing helps a player in an empty queue.
+**Why.** A useful alternative can fill the wait without ending the search, but it depends on the game and who is available.
 
-**Limits.** Games against synthetic players change the rating of the person, who cannot opt out. The number running in production cannot be read from source.
+**Limits.** The search still waits for another player to form a live multiplayer match.
 
-Proof: [source](../../libs/synthetic-population-server-ts/src/opponent-demand.ts), [source](../../libs/synthetic-population-behavior-shared-ts/src/rematch-policy.ts), [source](../../libs/profile-client-ts/src/account-automation-badge.tsx), [source](../../libs/game-matchmaking-client-ts/src/multiplayer-searching-view.tsx), [test](../../libs/synthetic-population-harness-ts/tests/long-wait-answers-person.test.ts), [test](../../libs/game-matchmaking-shared-ts/tests/synthetic-search-rating.test.ts), [ours.find-opponent-desktop.searching](OURS.md#oursfind-opponent-desktopsearching)
+Proof: [source](../../libs/game-matchmaking-client-ts/src/waiting-help-view.tsx)
 
 #### ours.motion-and-feedback.battleship
 

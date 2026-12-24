@@ -9,7 +9,6 @@
   "exports": {
     "./inspector": "./src/inspector.tsx",
     "./notebook": "./src/notebook.tsx",
-    "./observation": "./src/observation.tsx",
     "./testing/examples": "./tests/recorded-sessions.ts"
   },
   "scripts": {
@@ -25,7 +24,6 @@
     "@pkgs/ui-root-client-ts": "workspace:*",
     "@pkgs/ui-root-shared-ts": "workspace:*",
     "@pkgs/ui-semantic-client-ts": "workspace:*",
-    "@pkgs/ui-testing-root-shared-ts": "workspace:*",
     "@solidjs/web": "catalog:",
     "@ui-sdk/core": "catalog:",
     "@ui-sdk/solid": "catalog:",

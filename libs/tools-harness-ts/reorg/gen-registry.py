@@ -6,7 +6,7 @@ ROOT = sys.argv[1] if len(sys.argv) > 1 else "."
 OUT = os.path.join(ROOT, "libs/tools-harness-ts/reorg/registry.json")
 GAMES = ["battleship", "chess", "connect-four", "hearts", "light-cycles", "numberlink", "pong", "quoridor", "sokoban", "word-tiles"]
 
-DELETED_PREFIXES = ("libs/synthetic-population-", "apps/synthetic-population-")
+DELETED_PREFIXES = ("\0",)
 
 CONTEXTS = [
     # product

@@ -34,12 +34,7 @@ function plan(args: readonly string[] = []) {
 
 describe('stack plan', () => {
   test('every process of the stack gets a port of its own', async () => {
-    const { ports, apiOrigin, webOrigin } = await plan([
-      '--api-nodes',
-      '3',
-      '--synthetic-population-workers',
-      '2',
-    ]);
+    const { ports, apiOrigin, webOrigin } = await plan(['--api-nodes', '3']);
     const all = [
       ports.api,
       ports.google,
@@ -50,10 +45,8 @@ describe('stack plan', () => {
       ports.s3,
       ...Object.values(ports.observability),
       ...ports.apiNodes,
-      ...ports.population,
     ];
     expect(ports.apiNodes).toHaveLength(3);
-    expect(ports.population).toHaveLength(2);
     expect(new Set(all).size).toBe(all.length);
     expect(apiOrigin).toBe(`http://127.0.0.1:${String(ports.api)}`);
     expect(webOrigin).toBe(`http://127.0.0.1:${String(ports.web)}`);

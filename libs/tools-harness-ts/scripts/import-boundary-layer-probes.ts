@@ -42,7 +42,7 @@ export const LAYER_PROBES: readonly Probe[] = [
       'Shared game components receive rules and presentation through ports',
   },
   {
-    path: 'libs/synthetic-population-shared-ts/src/concrete.ts',
+    path: 'libs/game-menu-client-ts/src/concrete.ts',
     source: "import { Chess } from 'chess.js';",
     message:
       'Shared game components receive rules and presentation through ports',
@@ -62,7 +62,7 @@ export const LAYER_PROBES: readonly Probe[] = [
       'Shared game components receive rules and presentation through ports',
   },
   {
-    path: 'libs/synthetic-population-shared-ts/src/port.ts',
+    path: 'libs/game-menu-client-ts/src/port.ts',
     source:
       "import type { GameAutomation } from '@pkgs/turn-game-shared-ts/game-automation';",
     message: null,

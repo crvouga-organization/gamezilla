@@ -18,10 +18,9 @@ import { oneOf, recipeFor } from '../src/arguments';
 import { HOUSEKEEPING } from '../src/cases';
 import type { Command } from '../src/commands';
 import { COMMANDS, commandNamed } from '../src/commands';
-import { connectionTo, plain } from '../src/database';
+import { connectionTo } from '../src/database';
 import { COMMAND_INVARIANTS } from '../src/invariants';
 import { OTHERS_DECIDE } from '../src/moments';
-import { NOT_ABOUT_A_PERSON } from '../src/personal-data';
 import { inVirtualTime } from '../src/product-server';
 import { decisionOn, hasRight, RIGHTS, ROLES } from '../src/rights';
 import { NEWEST_ONE_IS_THE_STATE } from '../src/undisturbed';
@@ -229,8 +228,8 @@ async function letTimeRunOut(script: Commands, at: number): Promise<void> {
   });
   await script.advanceTime(TWO_HOURS_MS);
   await answerTo(script, 'moderator', {
-    name: 'commandAllSyntheticUsers',
-    recipe: { command: 'pause-all' },
+    name: 'observatory.watchLiveSession',
+    recipe: { sessionId: { '#known live_session_id': 0 } },
   });
   await answerTo(script, 'visitor', {
     name: 'synchronizeLiveMatch',
@@ -268,43 +267,6 @@ test('the state of a room holds what its newest event about the game carries', a
   expect(rooms.length).toBeGreaterThan(0);
   for (const { state, newest } of rooms) expect(state).toContainEqual(newest);
 });
-
-const HER_TEXT = 'a version nobody released';
-
-test('what a moderator types for the synthetic population stays with the product: if not, take it out of NOT_ABOUT_A_PERSON', async () => {
-  await using script = await openCommands();
-  expect([...NOT_ABOUT_A_PERSON.keys()]).toEqual([
-    'configureSyntheticPopulation',
-  ]);
-  const recipe = recipeFor(
-    commandNamed('configureSyntheticPopulation'),
-    createRng('population')
-  );
-  assert.ok(
-    typeof recipe === 'object' && recipe !== null && !Array.isArray(recipe),
-    'the arguments of a command are an object'
-  );
-  const [settings] =
-    (await script.read(({ memory }) =>
-      memory.contents.get('population_config')
-    )) ?? [];
-  const revision = Number(settings?.[1]['revision']);
-  const answer = await answerTo(script, 'moderator', {
-    name: 'configureSyntheticPopulation',
-    recipe: { ...recipe, preferredVersion: HER_TEXT, revision },
-  });
-  expect(answer).toBe('applied');
-  await script.advanceTime(TWO_HOURS_MS);
-  const kept = await script.read(({ memory }) =>
-    [...memory.contents].filter(([, rows]) =>
-      [...rows.values()].some(mentionsHer)
-    )
-  );
-  expect(kept.map(([table]) => table)).toContain('population_config');
-});
-
-const mentionsHer = (row: Record<string, unknown>): boolean =>
-  Object.values(row).some((value) => plain(value).includes(HER_TEXT));
 
 async function refusalOf(client: SqlClient, id: string): Promise<unknown> {
   const refused = await client

@@ -4,7 +4,6 @@
   "tasks": {
     "src": {
       "dependsOn": [
-        "@libs/app-root-server-ts#src",
         "@libs/app-root-shared-ts#src",
         "@libs/auth-shared-ts#src",
         "@libs/observatory-shared-ts#src",

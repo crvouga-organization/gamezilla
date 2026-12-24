@@ -110,14 +110,14 @@ export const AppleNotOffered: Story = {
   args: { methods: methods({ providers: ['google'] }) },
 };
 
-/** A Synthetic User's account signs in by emailed link. */
+/** An account signs in by emailed link. */
 export const EmailMethod: Story = {
   args: {
     methods: methods({
       identities: [
         {
           provider: 'email',
-          email: 'synthetic-user-0042@example.test',
+          email: 'email-link-account@example.test',
           emailVerified: true,
           isPrivateEmail: false,
           emailForwarding: true,

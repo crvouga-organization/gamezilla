@@ -88,14 +88,14 @@ test('requests are counted by the route group that answered, with machine traffi
       '*',
       createRequestTelemetryMiddleware(() => 0)
     )
+    .get('/api/health', (c) => c.json({ ok: true }))
     .post('/api/mutations', (c) => c.json({ ok: true }))
-    .post('/api/synthetic-population-worker/claim', (c) => c.json({ ok: true }))
     .get('/api/tts/audio/:name', (c) => c.json({ ok: true }))
     .get('/api/something-new/:id', (c) => c.json({ ok: true }));
   for (const [method, path] of [
+    ['GET', '/api/health'],
     ['POST', '/api/mutations'],
     ['POST', '/api/mutations'],
-    ['POST', '/api/synthetic-population-worker/claim'],
     ['GET', '/api/tts/audio/abc'],
     ['GET', '/api/something-new/7'],
     ['GET', '/api/nothing-here'],

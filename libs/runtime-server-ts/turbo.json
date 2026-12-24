@@ -37,7 +37,6 @@
         "@libs/spaces-server-ts#src",
         "@libs/spaces-shared-ts#src",
         "@libs/sub-shared-ts#src",
-        "@libs/synthetic-population-server-ts#src",
         "@pkgs/assert-root-shared-ts#src",
         "@pkgs/auth-inhouse-server-ts#src",
         "@pkgs/auth-inhouse-shared-ts#src",

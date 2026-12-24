@@ -15,12 +15,8 @@ import {
 } from '@libs/observatory-actions-harness-ts/user-observatory-actions';
 import { PERMISSION } from '@libs/permissions-shared-ts/permission-catalog';
 import { searchUsername } from '@libs/search-harness-ts/search-actions';
-import { syntheticGameView } from '@libs/synthetic-population-harness-ts/synthetic-game-actions';
-import { givenSyntheticUser } from '@libs/synthetic-population-harness-ts/synthetic-user-fixtures';
 
 const SECOND_MS = 1_000;
-const MINUTE_MS = 60_000;
-type WatchedGame = [Actor, string, string, string, number];
 const SEARCHED = 'observatory:searched-for';
 const WATCH_PERMISSIONS = [
   PERMISSION.observatoryView,
@@ -36,15 +32,6 @@ Given(
     await w.s.apply(watchLive, watcher, target);
   }
 );
-Given(
-  '{actor} is watching the Synthetic User {string} live',
-  async (w, watcher: Actor, name: string) => {
-    await w.s.apply(signInWithGoogle, watcher);
-    await w.s.apply(grantOperatorPermissions, watcher, WATCH_PERMISSIONS);
-    await w.s.apply(givenSyntheticUser, name, false);
-    await w.s.apply(watchLive, watcher, name);
-  }
-);
 
 When('{actor} looks at his sign-in methods', async (w, actor: Actor) => {
   await w.s.apply(openAccount, actor);
@@ -58,12 +45,6 @@ When(
   '{actor} watches {actor} live',
   async (w, watcher: Actor, target: Actor) => {
     await w.s.apply(watchLive, watcher, target);
-  }
-);
-When(
-  '{actor} watches {string} live',
-  async (w, watcher: Actor, name: string) => {
-    await w.s.apply(watchLive, watcher, name);
   }
 );
 
@@ -105,23 +86,6 @@ Then(
   }
 );
 Then(
-  "{actor} sees {string}'s ongoing {string} game as {string} sees it within {int} seconds",
-  async (w, ...[watcher, name, game, perspective, seconds]: WatchedGame) => {
-    expect(perspective).toBe(name);
-    expect(w.memo.get(`ongoingGame:${name}`)).toBe(game);
-    const own = await w.s.read(syntheticGameView, perspective.toLowerCase());
-    expect(own.gameId).toBeTruthy();
-    expect(own.position).toBeTruthy();
-    expect(own.outcome).toBe('ongoing');
-    await w.s.until((s) => watchedScreen(s, watcher), {
-      pred: (screen) =>
-        screen?.includes(`data-game-id="${own.gameId}"`) === true &&
-        screen.includes(`data-fen="${own.position}"`),
-      maxMs: seconds * SECOND_MS,
-    });
-  }
-);
-Then(
   "{actor} does not see Carol's place in the app",
   async (w, watcher: Actor) => {
     expect(await w.s.read(watchedPlace, watcher)).toBeNull();
@@ -150,15 +114,6 @@ Then(
     await w.s.until((s) => watchEndedShown(s, watcher), {
       pred: Boolean,
       maxMs: seconds * SECOND_MS,
-    });
-  }
-);
-Then(
-  '{actor} is told "Cedar" is no longer online now within {int} minutes',
-  async (w, watcher: Actor, minutes: number) => {
-    await w.s.until((s) => watchEndedShown(s, watcher), {
-      pred: Boolean,
-      maxMs: minutes * MINUTE_MS,
     });
   }
 );

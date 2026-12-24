@@ -23,7 +23,6 @@ export type StackPlan = {
     readonly s3: number;
     readonly observability: { readonly collector: number };
     readonly apiNodes: readonly number[];
-    readonly population: readonly number[];
   };
 };
 
@@ -55,10 +54,6 @@ export async function createStackPlan(
       s3: take(),
       observability: { collector: take() },
       apiNodes: Array.from({ length: options.apiNodes }, () => take()),
-      population: Array.from(
-        { length: options.syntheticPopulationWorkers },
-        () => take()
-      ),
     };
     const plan: StackPlan = {
       options,

@@ -138,8 +138,7 @@ async function runFrontDoor(plan: StackPlan): Promise<never> {
       say(
         'stack',
         `${name} unavailable: ${error instanceof Error ? error.message : String(error)}`
-      ),
-    { includePopulation: false }
+      )
   );
   if (services.server && services.web && !plan.options.frozenWeb) {
     const origin = services.web.origin;

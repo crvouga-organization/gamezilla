@@ -131,13 +131,6 @@ async function passTime(world: World, waits: readonly number[]): Promise<void> {
   }
 }
 
-export const NOT_ABOUT_A_PERSON: ReadonlyMap<string, string> = new Map([
-  [
-    'configureSyntheticPopulation',
-    'The settings of the synthetic population name a version of the app and belong to the product, not to the moderator who typed it.',
-  ],
-]);
-
 const TRANSPORT = /^(outbox_|sync_engine_(?!operation))/;
 
 function rowsThatName(contents: Contents, mark: string): readonly Trace[] {
@@ -171,10 +164,10 @@ function rememberedIn({ reactions }: Moment): readonly Sent[] {
     const { device, envelopes, isModified } = delivery;
     return envelopes
       .filter(({ id }) => isModified || verdicts.get(id)?.status === APPLIED)
-      .map(({ name, args }) => ({
+      .map(({ args }) => ({
         by: device.person,
         args,
-        isPersonal: !isModified && !NOT_ABOUT_A_PERSON.has(name),
+        isPersonal: !isModified,
       }));
   });
 }

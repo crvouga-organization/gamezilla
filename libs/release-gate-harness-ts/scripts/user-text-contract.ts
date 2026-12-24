@@ -13,10 +13,6 @@ export type SourceText = { readonly path: string; readonly text: string };
 export const RAW_USER_TEXT_ALLOWED: Readonly<Record<string, string>> = {
   'libs/observatory-shared-ts/src/online-now-query.ts':
     'the team console shows what was stored so the team can act on it',
-  'libs/synthetic-population-shared-ts/src/persona.ts':
-    'names of synthetic players are written by the team',
-  'libs/synthetic-population-shared-ts/src/population-views.ts':
-    'names of synthetic players are written by the team',
   'libs/profile-shared-ts/src/assign-unique-username.ts':
     'compares names to keep them unique and shows none',
   'libs/profile-shared-ts/src/claim-username-mutation.ts':

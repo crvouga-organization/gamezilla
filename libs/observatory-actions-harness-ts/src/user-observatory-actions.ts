@@ -10,7 +10,6 @@ import { actorEmail, signedInAccountOf } from '@libs/harness-ts/identity';
 import { bringToFront } from '@libs/harness-ts/observations';
 import { runScopedUsername } from '@libs/harness-ts/run-scope';
 import { backToTabs } from '@libs/harness-ts/shell-actions';
-import type { OnlineNowFilter } from '@libs/observatory-shared-ts/live-session';
 import {
   liveWatchPath,
   OBSERVATORY_PATH,
@@ -132,16 +131,6 @@ export const closePersonApp = scenarioAction({
   },
 });
 
-export const showOnlyOnlineNow = scenarioAction({
-  name: 'showOnlyOnlineNow',
-  act: async (s, observer: string, filter: OnlineNowFilter) => {
-    const ui = await actorUi(s, observer);
-    await bringToFront(s, observer);
-    await ui.get(`online-now-filter-${filter}`).tap();
-    await s.session.waitForIdle();
-  },
-});
-
 export async function onlineNowRow(
   s: ProductHarness,
   observer: string,
@@ -152,20 +141,6 @@ export async function onlineNowRow(
     `online-now-row-${await usernameOf(s, name)}`
   );
   return (await row.isVisible()) ? ((await row.text()) ?? '') : null;
-}
-
-export async function controlPanelOffered(
-  s: ProductHarness,
-  observer: string,
-  name: string
-): Promise<boolean> {
-  await bringToFront(s, observer);
-  const ui = await actorUi(s, observer);
-  const shown = ui.get('live-watch-name');
-  if (!(await shown.isVisible())) return false;
-  const watched = (await shown.text())?.trim().toLowerCase();
-  if (watched !== (await usernameOf(s, name)).toLowerCase()) return false;
-  return ui.get('live-watch-control-panel').isVisible();
 }
 
 async function liveSessionOf(

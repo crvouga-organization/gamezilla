@@ -10,9 +10,6 @@ afterEach(cleanup);
 
 const BOB: OnlineNowEntry = {
   sessionId: '5b0e7c2a-0000-4000-8000-0000000000a1',
-  kind: 'person',
-  syntheticUserId: null,
-  paused: false,
   username: 'bob',
   avatarConfig: null,
   accountId: 'acc-bob',
@@ -26,8 +23,8 @@ function listed(sync: SyncState) {
   return availableAnswer({ entries: [BOB] }, sync);
 }
 
-function Probe(props: { readonly filter: 'everyone' | 'people' }) {
-  const list = useOnlineNow(() => props.filter);
+function Probe() {
+  const list = useOnlineNow();
   return (
     <Observation>
       <Observation testId="names">
@@ -51,13 +48,13 @@ test('the list is unknown and loading until the device has answered, then shown 
   const device = scriptedEngine({ availability: 'reading' });
   render(() => (
     <device.Provider>
-      <Probe filter="people" />
+      <Probe />
     </device.Provider>
   ));
   await waitFor(() => expect(device.asked).toHaveLength(1));
   expect(device.asked[0]).toEqual({
     name: 'observatory.onlineNow',
-    params: { filter: 'people' },
+    params: {},
   });
   expect(text('names')).toBe('unknown');
   expect(text('loading')).toBe('true');
@@ -71,7 +68,7 @@ test('a failed refresh keeps the last list and offers a retry through the engine
   const device = scriptedEngine(listed({ kind: 'synced' }));
   render(() => (
     <device.Provider>
-      <Probe filter="everyone" />
+      <Probe />
     </device.Provider>
   ));
   await waitFor(() => expect(text('names')).toBe('bob'));

@@ -142,7 +142,7 @@ function Rows<R, K extends string>(props: {
 
 /**
  * `DataTable` -- a screen's collection of one kind of thing (people online
- * now, Synthetic Users, workers, events), owning everything a person does
+ * now), owning everything a person does
  * with that collection:
  *
  * - a header with the count, a quiet "updating" spinner while a reread

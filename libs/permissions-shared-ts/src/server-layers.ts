@@ -83,12 +83,6 @@ export function administrationServerLayer(
       PERMISSION.observatoryView
     ),
     'watch someone live': queryGuardOperation(PERMISSION.observatoryWatch),
-    'view the Synthetic Population panel': queryGuardOperation(
-      PERMISSION.syntheticPopulationView
-    ),
-    'inspect a Synthetic User': queryGuardOperation(
-      PERMISSION.syntheticPopulationInspect
-    ),
   };
   return {
     observes: ['answer'],

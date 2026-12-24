@@ -324,7 +324,6 @@ test('cold signed-in admin /api/pubsub grants operator topics without querying b
     `user:${SIGNED_IN_ID}`,
     'system:client_config',
     'observatory:live',
-    'synthetic-population:administration',
     'system:chess_puzzles',
     'system:game-puzzle-content',
     'system:game-puzzle-platform-content',

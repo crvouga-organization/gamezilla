@@ -1,8 +1,6 @@
 import { expect, test } from 'bun:test';
 import { HARNESS_AUTH_SECRET } from '@libs/sub-shared-ts/harness-constants';
-import { DEFAULT_SYNTHETIC_POPULATION_CONFIG } from '@libs/synthetic-population-shared-ts/config';
 import { localApiEnv } from './local-api-env';
-import { localPopulationConfig } from './local-population-config';
 import { localProcessEnv } from './local-process-env';
 import { isolatedSharedDataEnv } from './local-shared-data-env';
 import { parseStackOptions } from './stack-options';
@@ -17,7 +15,7 @@ test('a scenario filter reaches the suite after Bun consumes the separator', () 
       'A person without a connection keeps the search they were shown',
     ])
   ).toEqual({
-    stack: ['--no-local-seed', '--synthetic-population-workers=0'],
+    stack: ['--no-local-seed'],
     suite: [
       'specs/games/finding-an-opponent-without-a-clock.feature',
       '-t',
@@ -49,24 +47,6 @@ test('local reference data uses disposable bindings even with deployed credentia
     SHARED_DATA_REGION: 'auto',
     SHARED_DATA_ACCESS_KEY_ID: 'test-key',
     SHARED_DATA_SECRET_ACCESS_KEY: 'test-secret',
-  });
-});
-
-test('a default local stack admits a synthetic opponent', () => {
-  // regression: local-population-zero-desired
-  const options = parseStackOptions(['--instance', 'local']);
-  const config = localPopulationConfig(
-    DEFAULT_SYNTHETIC_POPULATION_CONFIG,
-    options.syntheticPopulationWorkers
-  );
-  expect(config.desired).toBe(1);
-  expect(config.capacityPerWorker).toBe(1);
-  expect(config.preferredVersion).toBe('local');
-  expect(DEFAULT_SYNTHETIC_POPULATION_CONFIG.desired).toBe(0);
-  expect(localPopulationConfig(config, 0).desired).toBe(0);
-  expect(localPopulationConfig({ ...config, revision: 9 }, 3)).toMatchObject({
-    desired: 3,
-    revision: 9,
   });
 });
 
@@ -113,12 +93,7 @@ test('a feature path selects a suite and trailing flags select its scenarios', (
       'Apple',
     ])
   ).toEqual({
-    stack: [
-      '--api-nodes',
-      '2',
-      '--no-local-seed',
-      '--synthetic-population-workers=0',
-    ],
+    stack: ['--api-nodes', '2', '--no-local-seed'],
     suite: ['specs/profile/apple-sign-in.feature', '-t', 'Apple'],
   });
 });
@@ -135,24 +110,6 @@ test('stack sessions use the same signing authority as harness assertions', () =
   expect(env.SECRETS_ENV).toBe('dev');
   expect(env.SYNTHETIC_MONITOR_TOKEN.length).toBeGreaterThanOrEqual(32);
   expect(env.SYNTHETIC_MONITOR_TOKEN).not.toBe('unrelated-production-monitor');
-});
-
-test('isolated stack suites have no uninvited matchmaking participants', () => {
-  // regression: stack-tests-background-opponent
-  expect(
-    parseStackOptions(stackSuiteArgs([]).stack).syntheticPopulationWorkers
-  ).toBe(0);
-  expect(
-    parseStackOptions(
-      stackSuiteArgs(['--synthetic-population-workers', '2']).stack
-    ).syntheticPopulationWorkers
-  ).toBe(2);
-  expect(
-    parseStackOptions(
-      stackSuiteArgs(['--synthetic-population-workers=1']).stack
-    ).syntheticPopulationWorkers
-  ).toBe(1);
-  expect(parseStackOptions([]).syntheticPopulationWorkers).toBe(1);
 });
 
 // regression: stack-specs-import-development-puzzles

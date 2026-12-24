@@ -1,7 +1,6 @@
 export type LinkedSessionAccount = {
   readonly accountId: string;
   readonly deleted: boolean;
-  readonly populationAddress: boolean;
 };
 
 export type VerifiedSession = {

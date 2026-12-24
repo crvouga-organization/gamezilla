@@ -3601,14 +3601,7 @@
       "to": "product/developer-tools/specs/product.machine.json"
     }
   ],
-  "deleted": [
-    "apps/synthetic-population-worker-ts",
-    "libs/synthetic-population-behavior-shared-ts",
-    "libs/synthetic-population-client-ts",
-    "libs/synthetic-population-harness-ts",
-    "libs/synthetic-population-server-ts",
-    "libs/synthetic-population-shared-ts"
-  ],
+  "deleted": [],
   "removeAfterMove": [
     "libs/tsconfig.json",
     "pkgs/tsconfig.json"

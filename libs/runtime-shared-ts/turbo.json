@@ -21,7 +21,6 @@
         "@libs/profile-shared-ts#src",
         "@libs/spaces-shared-ts#src",
         "@libs/sub-shared-ts#src",
-        "@libs/synthetic-population-shared-ts#src",
         "@pkgs/db-schema-root-shared-ts#src",
         "@pkgs/observability-root-shared-ts#src",
         "@pkgs/sync-engine-shared-ts#src"

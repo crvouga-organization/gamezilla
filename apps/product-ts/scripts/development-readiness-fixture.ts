@@ -4,7 +4,6 @@ export const DEVELOPMENT_PLAN: ServiceContext['plan'] = {
   options: {
     instanceId: 'dev',
     apiNodes: 2,
-    syntheticPopulationWorkers: 1,
     skipLocalSeed: false,
     withS3: true,
     observabilityBackend: 'native',
@@ -31,6 +30,5 @@ export const DEVELOPMENT_PLAN: ServiceContext['plan'] = {
     web: 5428,
     observability: { collector: 53445 },
     apiNodes: [53448, 53449],
-    population: [53450],
   },
 };

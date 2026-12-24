@@ -24,11 +24,7 @@ export function technicalKey(
 }
 
 export function serviceName(
-  component:
-    | 'server'
-    | 'client'
-    | 'room-server'
-    | 'synthetic-population-worker',
+  component: 'server' | 'client' | 'room-server',
   identity: TechnicalIdentity = IDENTITY
 ): string {
   return technicalName([component], identity);

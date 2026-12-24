@@ -16,11 +16,6 @@ function defect(name: string, breaks: string, wrong: Rights): KnownDefect {
 
 export const RIGHTS_DEFECTS: readonly KnownDefect[] = [
   defect(
-    'letting everybody direct the synthetic people',
-    'commands.only-the-entitled-have-an-effect',
-    { commandAllSyntheticUsers: 'public' }
-  ),
-  defect(
     'asking for the right to have friends before a notification is archived',
     'commands.the-refused-hear-why',
     { archiveNotification: 'friends:use' }

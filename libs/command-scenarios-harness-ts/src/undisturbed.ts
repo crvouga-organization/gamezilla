@@ -44,14 +44,7 @@ const OWN_COLUMNS_OF_THE_SERVER: ReadonlySet<string> = new Set([
 const isOwnColumn = (table: string, column: string): boolean =>
   OWN_COLUMNS_OF_THE_SERVER.has(column) ||
   OWN_COLUMNS_OF_THE_SERVER.has(`${table}.${column}`);
-const NUMBERED_BY_TRY: ReadonlySet<string> = new Set(['population_events']);
-const NUMBER_OF_THE_TRY = /:\d+$/;
-
-const idIn = (table: string, id: string): string =>
-  (NUMBERED_BY_TRY.has(table) ? id.replace(NUMBER_OF_THE_TRY, '') : id).replace(
-    TIME,
-    TIME_MARK
-  );
+const idIn = (id: string): string => id.replace(TIME, TIME_MARK);
 const PERIODIC_EVENT = /^recurring:|:retry:\d+$/;
 const ID =
   /[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}|[0-9a-f]{32,}/gi;
@@ -88,7 +81,7 @@ const withPlainSpacing = (text: string): string =>
 
 function lineFor(change: Change, startMs: number): Line {
   const { table, before, after } = change;
-  const id = idIn(table, change.id);
+  const id = idIn(change.id);
   if (after === null)
     return { table, head: `${table} ${id} is removed`, columns: [], times: [] };
   const times: number[] = [];
@@ -97,7 +90,7 @@ function lineFor(change: Change, startMs: number): Line {
     const isKept =
       before !== null && withPlainSpacing(plain(before[column])) === now;
     if (isKept || isOwnColumn(table, column)) return [];
-    const text = `${column}=${column === 'id' ? idIn(table, now) : now}`;
+    const text = `${column}=${column === 'id' ? idIn(now) : now}`;
     return [
       text.replace(TIME, (time) => {
         times.push(sinceStart(time, startMs));

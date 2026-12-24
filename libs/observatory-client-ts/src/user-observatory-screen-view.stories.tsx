@@ -16,8 +16,6 @@ const meta = {
   args: {
     online: { state: 'ready', tally: tallyOnlineNow(ONLINE_NOW) },
     onOpenOnlineNow: fn().mockName('onOpenOnlineNow'),
-    canOpenSyntheticUsers: true,
-    onOpenSyntheticUsers: fn().mockName('onOpenSyntheticUsers'),
   },
 } satisfies Meta<typeof UserObservatoryScreenView>;
 export default meta;
@@ -25,7 +23,6 @@ type Story = StoryObj<typeof meta>;
 
 /**
  * An operator's User Observatory: the Online now row says who is online
- * before it is opened, and the Synthetic Population panel follows.
  */
 export const Populated: Story = {
   play: async ({ canvasElement }) => {
@@ -46,13 +43,9 @@ export const NobodyOnline: Story = {
   args: { online: { state: 'ready', tally: tallyOnlineNow([]) } },
 };
 
-/** A viewer who may not open the Synthetic Population panel: Online now alone. */
-export const ViewOnly: Story = { args: { canOpenSyntheticUsers: false } };
-
 /** A person without permission: the denial replaces the screen. */
 export const Denied: Story = {
   args: {
-    canOpenSyntheticUsers: false,
     denial: {
       subject: 'permission',
       title: 'This page is for our team',

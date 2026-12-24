@@ -281,7 +281,7 @@ test('a save refused by its privacy check leaves only the refusal recorded', asy
 
 test('a save without permission is refused for that reason before any other', async () => {
   const refused = await save({
-    name: 'configureSyntheticPopulation',
+    name: 'observatory.watchLiveSession',
     refusedByPrivacy: true,
   });
   expect(refused.body).toMatchObject({

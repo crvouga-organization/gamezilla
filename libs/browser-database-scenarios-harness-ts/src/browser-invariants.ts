@@ -126,7 +126,7 @@ export const BROWSER_INVARIANTS = keptContracts(
       scope: 'every read',
       severity: 'high',
       evidence: 'the work that the read does not show',
-      basis: 'specs/synthetic-population/synthetic-user-continuity.feature',
+      basis: 'specs/runtime/data-copies.feature',
       trust: 'provisional',
     },
     {

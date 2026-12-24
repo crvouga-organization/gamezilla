@@ -13,30 +13,22 @@ const NOTEBOOK_ACTIONS = [
   openNotebook,
   editNotebookQuestion,
 ];
-const TOOLS_SYSTEM = defineProductSystem(
-  {
-    ...APP_COMPOSITION,
-    name: 'developer-tools',
-    actions: [
-      ...(APP_COMPOSITION.actions ?? []),
-      ...NOTEBOOK_ACTIONS,
-      provideReleaseEvidence,
-      runReleaseCheck,
-      investigatePeople,
-      saveCheckpoint,
-      changeInvestigatedApp,
-      checkpointOperation,
-      provideWorldDevices,
-      chooseWorldDevice,
-    ],
-  },
-  {
-    secretValues: {
-      POPULATION_WORKER_TOKEN:
-        'synthetic-population-spec-worker-token-0123456789abcdef',
-    },
-  }
-);
+const TOOLS_SYSTEM = defineProductSystem({
+  ...APP_COMPOSITION,
+  name: 'developer-tools',
+  actions: [
+    ...(APP_COMPOSITION.actions ?? []),
+    ...NOTEBOOK_ACTIONS,
+    provideReleaseEvidence,
+    runReleaseCheck,
+    investigatePeople,
+    saveCheckpoint,
+    changeInvestigatedApp,
+    checkpointOperation,
+    provideWorldDevices,
+    chooseWorldDevice,
+  ],
+});
 
 useHarnessWorld({
   system: TOOLS_SYSTEM,

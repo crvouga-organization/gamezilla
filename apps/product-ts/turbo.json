@@ -212,9 +212,6 @@
         "@libs/secrets-shared-ts#src",
         "@libs/spaces-client-ts#src",
         "@libs/sub-shared-ts#src",
-        "@libs/synthetic-population-harness-ts#src",
-        "@libs/synthetic-population-server-ts#src",
-        "@libs/synthetic-population-shared-ts#src",
         "@libs/test-ids-shared-ts#src",
         "@pkgs/assert-root-shared-ts#src",
         "@pkgs/auth-inhouse-server-ts#src",
@@ -279,7 +276,6 @@
         "dev:idp",
         "dev:billing",
         "dev:server",
-        "dev:population",
         "dev:web",
         "@pkgs/ui-root-harness-ts#dev:storybook"
       ],
@@ -312,11 +308,6 @@
       "cache": false
     },
     "dev:server": {
-      "dependsOn": ["dev:prepare"],
-      "persistent": true,
-      "cache": false
-    },
-    "dev:population": {
       "dependsOn": ["dev:prepare"],
       "persistent": true,
       "cache": false
@@ -389,10 +380,6 @@
       ],
       "outputLogs": "errors-only",
       "outputs": []
-    },
-    "synthetic": {
-      "cache": false,
-      "passThroughEnv": ["*"]
     },
     "test:fuzz": {
       "cache": false,

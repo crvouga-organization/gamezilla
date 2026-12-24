@@ -59,8 +59,6 @@ import {
   openHarnessServerSqlFromSeedBytes,
 } from './sql';
 import type { HarnessSql } from './sql-types';
-import type { HarnessSyntheticUserDevices } from './synthetic-user-devices';
-import { createHarnessSyntheticUserDevices } from './synthetic-user-devices';
 import type { HarnessTeamRules } from './team-rules';
 import { createHarnessTeamRules } from './team-rules';
 
@@ -112,7 +110,6 @@ export type Harness = {
   readonly appBuilds: HarnessAppBuilds;
   setAccountReadyDelay(id: string, delayMs: number): void;
   setDeviceDataDelay(id: string, delayMs: number): void;
-  hostSyntheticUser(id: string): void;
   damageDeviceData(id: string): void;
   unansweredServerRequests(): readonly string[];
   crash(id: string): void;
@@ -147,7 +144,6 @@ export type HarnessKernel = {
   readonly primaryEnv: ServerEnv;
   readonly appBuilds: HarnessAppBuilds;
   readonly accountReadyDelays: HarnessAccountReadyDelays;
-  readonly syntheticUserDevices: HarnessSyntheticUserDevices;
   readonly unusableDeviceData: Set<string>;
   readonly deviceDataDelays: HarnessDeviceDataDelays;
   readonly serverEgress: HarnessServerEgress;
@@ -247,7 +243,6 @@ function createHarnessDeviceState(timers: Timers) {
   return {
     appBuilds: createHarnessAppBuilds(),
     accountReadyDelays: createHarnessAccountReadyDelays(),
-    syntheticUserDevices: createHarnessSyntheticUserDevices(),
     unusableDeviceData: new Set<string>(),
     deviceDataDelays: createHarnessDeviceDataDelays(timers),
   };

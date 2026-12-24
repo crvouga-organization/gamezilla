@@ -15,12 +15,6 @@ export type LiveSessionRow = {
   heartbeat_at: string;
 };
 
-export type LiveSessionDetail = LiveSessionRow & {
-  device_id: string;
-  frame: string | null;
-  frame_at: string | null;
-};
-
 const SESSION_COLUMNS = idents([
   'id',
   'account_id',
@@ -48,9 +42,9 @@ export async function readLiveSession(
   db: SessionReader,
   id: string,
   nowMs: number
-): Promise<LiveSessionDetail | null> {
-  const rows = await db.query(sql<LiveSessionDetail>`
-    SELECT ${SESSION_COLUMNS}, device_id, frame, frame_at FROM population_live_sessions
+): Promise<LiveSessionRow | null> {
+  const rows = await db.query(sql<LiveSessionRow>`
+    SELECT ${SESSION_COLUMNS} FROM population_live_sessions
     WHERE id = ${id} AND deleted_at IS NULL AND heartbeat_at > ${onlineCutoff(nowMs)}`);
   return rows[0] ?? null;
 }

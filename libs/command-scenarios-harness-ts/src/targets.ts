@@ -62,7 +62,6 @@ const FEATURES = [
   'libs/permissions-shared-ts',
   'libs/profile-shared-ts',
   'libs/spaces-shared-ts',
-  'libs/synthetic-population-shared-ts',
 ] as const;
 
 const SIMULATION =

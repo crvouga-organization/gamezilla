@@ -39,7 +39,6 @@ describe('the group a route belongs to', () => {
     ['/api/observatory-live/heartbeat', 'telemetry'],
     ['/api/health', 'machine'],
     ['/api/health/ready', 'machine'],
-    ['/api/synthetic-population-worker/claim', 'machine'],
   ] as const)('%s is %s', (route, group) => {
     expect(explicitRouteGroup(route)).toBe(group);
     expect(routeGroupOf(route)).toBe(group);

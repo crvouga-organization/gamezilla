@@ -73,17 +73,6 @@
                     }
                   }
                 ]
-              },
-              {
-                "action": "inspectSyntheticUser",
-                "args": [
-                  "moderator",
-                  {
-                    "userId": {
-                      "#known population_user_id": 0
-                    }
-                  }
-                ]
               }
             ]
           ]

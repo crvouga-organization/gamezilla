@@ -21,7 +21,6 @@
         "@libs/search-client-ts#src",
         "@libs/spaces-client-ts#src",
         "@libs/sub-client-ts#src",
-        "@libs/synthetic-population-client-ts#src",
         "@pkgs/async-root-client-ts#src",
         "@pkgs/lingui-solid-client-ts#src",
         "@pkgs/ui-shell-client-ts#src"

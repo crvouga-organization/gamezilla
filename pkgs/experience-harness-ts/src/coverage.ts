@@ -98,7 +98,6 @@ function specifications(specs: Scenario[]) {
       [
         'db-indexes',
         'sync-engine',
-        'synthetic-population',
         'developer-tools',
         'observatory',
         'room',

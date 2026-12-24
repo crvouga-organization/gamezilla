@@ -3,19 +3,14 @@ import { PERMISSION } from '@libs/permissions-shared-ts/permission-catalog';
 import { queryRequires } from '@libs/permissions-shared-ts/query-permission';
 import { implementQuery } from '@pkgs/sync-engine-server-ts/implement-query';
 import { listOnlineNow } from './online-now-list';
-import type { SyntheticPopulationPortFactory } from './ports';
-import { populationForRead, readerOf } from './query-reader';
+import { readerOf } from './query-reader';
 
-export function onlineNowRunner(population: SyntheticPopulationPortFactory) {
+export function onlineNowRunner() {
   return implementQuery(onlineNow, {
     authorize: queryRequires(PERMISSION.observatoryView),
-    async run(ctx, { filter }) {
+    async run(ctx) {
       return {
-        entries: await listOnlineNow(
-          readerOf(ctx),
-          populationForRead(ctx, population),
-          { nowMs: ctx.env.now().getTime(), filter }
-        ),
+        entries: await listOnlineNow(readerOf(ctx), ctx.env.now().getTime()),
       };
     },
   });

@@ -7,7 +7,7 @@ function replicate<T extends object>(event: T, copies: number): T[] {
   return Array.from({ length: copies }, () => ({ ...event }));
 }
 
-test('logical business counts are invariant under retries and exclude unknown or synthetic populations', () => {
+test('logical business counts are invariant under retries and exclude unknown or synthetic telemetry', () => {
   assertProperty(
     'event population and replay invariant',
     fc.property(

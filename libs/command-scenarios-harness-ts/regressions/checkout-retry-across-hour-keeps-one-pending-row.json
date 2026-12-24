@@ -63,15 +63,6 @@
                     "returnUrl": "http://localhost:3000/"
                   }
                 ]
-              },
-              {
-                "action": "commandAllSyntheticUsers",
-                "args": [
-                  "cleo",
-                  {
-                    "command": "resume-all"
-                  }
-                ]
               }
             ]
           ]

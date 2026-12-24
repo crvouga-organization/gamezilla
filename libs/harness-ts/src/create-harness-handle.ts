@@ -111,18 +111,13 @@ function liveClientMethods(
   };
 }
 
-function deviceHooks(kernel: HarnessKernel, liveClients: Map<string, Client>) {
+function deviceHooks(kernel: HarnessKernel) {
   return {
     setAccountReadyDelay: (id: string, delayMs: number) => {
       kernel.accountReadyDelays.set(id, delayMs);
     },
     setDeviceDataDelay: (id: string, delayMs: number) => {
       kernel.deviceDataDelays.set(id, delayMs);
-    },
-    hostSyntheticUser: (id: string) => {
-      if (liveClients.has(id))
-        throw new Error(`${id}'s app is already running as a person's device`);
-      kernel.syntheticUserDevices.add(id);
     },
     damageDeviceData: (id: string) => {
       kernel.unusableDeviceData.add(id);
@@ -198,7 +193,7 @@ export function createHarnessHandle(kernel: HarnessKernel): Harness {
     ...liveMethods,
     ...controls,
     appBuilds: kernel.appBuilds,
-    ...deviceHooks(kernel, liveClients),
+    ...deviceHooks(kernel),
     crash: (id) => net.crash(id),
     restart: (id) => net.restart(id),
     partition: (a, b) => net.partition(a, b),

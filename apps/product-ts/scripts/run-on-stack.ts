@@ -17,7 +17,6 @@ async function runOnStack(command: readonly string[]): Promise<number> {
     throw new Error('name the command to run on the stack');
   const options = parseStackOptions([
     '--no-local-seed',
-    '--synthetic-population-workers=0',
     '--frozen-web',
     '--test-hooks',
   ]);

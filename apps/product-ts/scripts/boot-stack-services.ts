@@ -176,7 +176,6 @@ type ApiTierArgs = {
   readonly webOrigin: string | null;
   readonly infraEnv: Readonly<Record<string, string>>;
   readonly nodeDatabaseUrl?: string | undefined;
-  readonly syntheticPopulationSecrets: Readonly<Record<string, string>>;
   readonly ports?: readonly number[] | undefined;
   readonly onSpawned?: (
     backends: readonly { readonly id: string; readonly origin: string }[]
@@ -210,7 +209,6 @@ export async function startApiTier(args: ApiTierArgs): Promise<ApiTier> {
         webOrigin: args.webOrigin,
         infraEnv: {
           ...args.infraEnv,
-          ...args.syntheticPopulationSecrets,
           ...sharedDataEnv,
           LOCAL_ROOM_PEER_PORTS: roomPeers,
           ...(args.nodeDatabaseUrl === undefined

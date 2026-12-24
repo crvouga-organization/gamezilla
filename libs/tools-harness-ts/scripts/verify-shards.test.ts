@@ -216,10 +216,7 @@ test('a task longer than the shard target starts no runner for a few seconds of 
     [
       task('@apps/product-ts#test:contract', 86),
       task('@libs/chess-root-harness-ts#verify:models', 35),
-      task(
-        '@apps/synthetic-population-worker-ts#verify:synthetic-population',
-        133
-      ),
+      task('@apps/product-api-ts#verify:latency', 133),
       task('@libs/chess-root-harness-ts#test:spec:33', 97),
       task('@libs/tools-harness-ts#test', 15),
       task('@libs/tools-harness-ts#verify:root-lint', 9),
@@ -237,7 +234,7 @@ test('a task longer than the shard target starts no runner for a few seconds of 
   ).toEqual([
     ['@apps/product-ts#test:contract'],
     ['@libs/chess-root-harness-ts#verify:models'],
-    ['@apps/synthetic-population-worker-ts#verify:synthetic-population'],
+    ['@apps/product-api-ts#verify:latency'],
     ['@libs/chess-root-harness-ts#test:spec:33'],
     [
       '@libs/tools-harness-ts#test',

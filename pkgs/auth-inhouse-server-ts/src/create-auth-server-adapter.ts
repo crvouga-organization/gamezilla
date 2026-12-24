@@ -68,24 +68,15 @@ type LinkedSessionRow = {
   readonly email: string | null;
   readonly account_id: string | null;
   readonly account_deleted_at: string | null;
-  readonly population_address: number | string | boolean | null;
 };
-
-function flagIsSet(flag: LinkedSessionRow['population_address']): boolean {
-  return flag === true || flag === 1 || flag === '1' || flag === 't';
-}
 
 function linkedAccountFrom(row: LinkedSessionRow): LinkedSessionAccount | null {
   const accountId = row.account_id;
   if (accountId === null) return null;
   if (accountId.length === 0 || row.account_deleted_at !== null) {
-    return { accountId, deleted: true, populationAddress: false };
+    return { accountId, deleted: true };
   }
-  const populationAddress =
-    isSyntheticMonitor(row.user_id) || row.email === null
-      ? false
-      : flagIsSet(row.population_address);
-  return { accountId, deleted: false, populationAddress };
+  return { accountId, deleted: false };
 }
 
 function startLinkedSubscriptionPrefetch(
@@ -129,15 +120,13 @@ async function verifyLinkedSession(
   const rowsP = db.query(sql<LinkedSessionRow>`
     SELECT s.created_at, s.user_id, s.expires_at, u.email,
            ea.user_id AS account_id,
-           au.deleted_at AS account_deleted_at,
-           CASE WHEN p.id IS NULL THEN 0 ELSE 1 END AS population_address
+           au.deleted_at AS account_deleted_at
     FROM idp_sessions s
     INNER JOIN idp_users u ON u.id = s.user_id
     LEFT JOIN auth_external_accounts ea
       ON ea.provider = ${IDP_PROVIDER_LABEL}
      AND ea.external_id = s.user_id
     LEFT JOIN auth_users au ON au.id = ea.user_id
-    LEFT JOIN population_users p ON p.email = u.email
     WHERE s.token_hash = ${tokenHash}
       AND s.deleted_at IS NULL
       AND u.deleted_at IS NULL

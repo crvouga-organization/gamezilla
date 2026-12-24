@@ -6,7 +6,6 @@ import { PERMISSION } from '@libs/permissions-shared-ts/permission-catalog';
 import { serverPubSub } from '@libs/pubsub-server-ts/server-pubsub';
 import type { ComposedSubs } from '@libs/sub-shared-ts/compose';
 import { assert } from '@pkgs/assert-root-shared-ts/singleton';
-import { deferredPopulationOwnershipLock } from '@pkgs/auth-root-shared-ts/population-ownership-prefetch';
 import type { Timers } from '@pkgs/clock-shared-ts/types';
 import { createLogger } from '@pkgs/logger-shared-ts/logger';
 import type { OutboxConsumerRegistry } from '@pkgs/outbox-shared-ts/define-consumer';
@@ -14,10 +13,7 @@ import type { PubSub } from '@pkgs/pubsub-root-shared-ts/interface';
 import { PubSubNotSupportedError } from '@pkgs/pubsub-root-shared-ts/pubsub-not-supported-error';
 import type { RoomServicePort } from '@pkgs/room-root-shared-ts/room-service';
 import { withPostgresTransactionBatching } from '@pkgs/sql-client-postgres-server-ts/batch-postgres-tx';
-import {
-  isCoalescableRead,
-  withPostgresReadBatching,
-} from '@pkgs/sql-client-postgres-server-ts/coalesce-postgres-reads';
+import { withPostgresReadBatching } from '@pkgs/sql-client-postgres-server-ts/coalesce-postgres-reads';
 import type { SqlClient } from '@pkgs/sql-client-root-shared-ts/interface';
 import { propagateRequestMeta } from '@pkgs/sql-client-root-shared-ts/statement-cache';
 import type { MutationExecutorRegistry } from '@pkgs/sync-engine-results-shared-ts/mutation-executor';
@@ -257,7 +253,6 @@ function wrapMutationBatchClient(
   db: SqlClient,
   timestampColumns: ReadonlySet<string>
 ): SqlClient {
-  deferredPopulationOwnershipLock.defer(db);
   const batched = withPostgresTransactionBatching(db, {
     timestampColumns,
     inTransaction: true,
@@ -269,18 +264,8 @@ function wrapMutationBatchClient(
     connect: () => batched.connect(),
     disconnect: () => batched.disconnect(),
     prepare: (query) => batched.prepare(query),
-    query: (query) => {
-      const result = batched.query(query);
-      if (!isCoalescableRead(query)) {
-        deferredPopulationOwnershipLock.flush(batched);
-      }
-      return result;
-    },
-    run: (query) => {
-      const result = batched.run(query);
-      deferredPopulationOwnershipLock.flush(batched);
-      return result;
-    },
+    query: (query) => batched.query(query),
+    run: (query) => batched.run(query),
     transaction: (fn, mode) => batched.transaction(fn, mode),
   });
 }
@@ -296,18 +281,14 @@ function syncEngineRequestSettings(args: {
   const prefetchAccountPrivacy = deps.app.tableNames.includes(
     'profile_account_privacy'
   );
-  const prefetchPopulationOwnership =
-    deps.app.tableNames.includes('population_users');
   const authHintCache = deps.authHintCache ?? createSaveAuthHintCache(deps.now);
   return {
     blobs: requestBlobStore,
-    resolveAuth: (request, sql, mutationNames, options) =>
+    resolveAuth: (request, sql, mutationNames) =>
       resolveSaveAuth(request, sql, {
         prefetchAccountPrivacy,
-        prefetchPopulationOwnership,
         authHintCache,
         ...(mutationNames === undefined ? {} : { mutationNames }),
-        ...(options?.readOnly === true ? { readOnly: true } : {}),
       }),
     resolveAuthHint: (request) => authHintCache.read(request),
     getSql: openRequestSqlClient,

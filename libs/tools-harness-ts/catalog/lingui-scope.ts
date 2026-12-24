@@ -35,7 +35,6 @@ export const LINGUI_CATALOG_SOURCES = [
   'libs/search-client-ts/src',
   'libs/sokoban-client-ts/src',
   'libs/spaces-client-ts/src',
-  'libs/synthetic-population-client-ts/src',
   'libs/word-tiles-client-ts/src',
   'pkgs/battleship-board-client-ts/src',
   'pkgs/chess-board-root-client-ts/src',
