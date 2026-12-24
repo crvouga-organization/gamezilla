@@ -1,6 +1,7 @@
 import { expect, test } from 'bun:test';
 import { collectProductionDiagnostics } from '../src/production-diagnostics-io';
 import {
+  failureKindOf,
   recentStorageTraceIds,
   storageQueries,
 } from '../src/storage-trace-diagnostics';
@@ -94,6 +95,8 @@ const errorSpans = [
     startMs: 2_010,
     endMs: 2_030,
     error: true,
+    statusMessage:
+      'could not serialize access due to concurrent update: private-secret row',
     attributes: [
       attribute('db.operation.name', 'UPDATE'),
       attribute(
@@ -172,6 +175,7 @@ const expectedErrorTrace = {
       offsetMs: 10,
       durationMs: 20,
       failed: true,
+      failure: 'serialization',
       operation: 'UPDATE',
       table: 'outbox_events',
       overlappingQueries: 0,
@@ -293,4 +297,28 @@ test('recent burst traces are prioritized ahead of older day-window or long-runn
     'ff'.repeat(16),
     '01'.repeat(16),
   ]);
+});
+
+// regression: failed-storage-statements-had-no-reason
+test('a failed storage statement is attributed to a fixed failure kind, never its message', () => {
+  expect(
+    [
+      'could not serialize access due to read/write dependencies',
+      'deadlock detected',
+      'current transaction is aborted, commands ignored until end of transaction block',
+      'duplicate key value violates unique constraint "x"',
+      'canceling statement due to statement timeout',
+      'Connection terminated unexpectedly',
+      'something private',
+    ].map(failureKindOf)
+  ).toEqual([
+    'serialization',
+    'deadlock',
+    'aborted-transaction',
+    'unique-violation',
+    'timeout',
+    'connection',
+    'other',
+  ]);
+  expect(failureKindOf(undefined)).toBeNull();
 });

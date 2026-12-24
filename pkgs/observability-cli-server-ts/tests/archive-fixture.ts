@@ -25,6 +25,7 @@ export function otlpSpan(args: {
   readonly startMs: number;
   readonly endMs: number;
   readonly error?: boolean;
+  readonly statusMessage?: string;
   readonly attributes?: ReturnType<typeof attribute>[];
 }): OtlpSpan {
   return {
@@ -36,7 +37,16 @@ export function otlpSpan(args: {
     name: args.name,
     startTimeUnixNano: `${String(args.startMs)}000000`,
     endTimeUnixNano: `${String(args.endMs)}000000`,
-    ...(args.error === true ? { status: { code: 2 } } : {}),
+    ...(args.error === true
+      ? {
+          status: {
+            code: 2,
+            ...(args.statusMessage === undefined
+              ? {}
+              : { message: args.statusMessage }),
+          },
+        }
+      : {}),
     attributes: args.attributes ?? [],
   };
 }

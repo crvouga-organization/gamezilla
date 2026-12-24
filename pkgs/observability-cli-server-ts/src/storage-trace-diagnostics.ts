@@ -21,6 +21,15 @@ const tablePattern =
 const materializedCtePattern = /\bas\s+materialized\s*\(/gi;
 const skippedTableKeywords = new Set(['only', 'lateral']);
 
+const failureKinds = [
+  ['serialization', /could not serialize|serialization failure|40001/i],
+  ['deadlock', /deadlock detected|40P01/i],
+  ['aborted-transaction', /current transaction is aborted|25P02/i],
+  ['unique-violation', /duplicate key value|23505/i],
+  ['timeout', /timeout|timed out|canceling statement|57014/i],
+  ['connection', /connection|socket|terminated|ECONN|closed/i],
+] as const;
+
 const storageConditions = {
   slow: allOf(named('db.query'), slowerThan(slowThresholdMs)),
   error: allOf(named('db.query'), failed),
@@ -140,6 +149,14 @@ function countOverlappingQueries(
   return overlaps;
 }
 
+export function failureKindOf(message: unknown): string | null {
+  if (typeof message !== 'string') return null;
+  for (const [kind, pattern] of failureKinds) {
+    if (pattern.test(message)) return kind;
+  }
+  return 'other';
+}
+
 function summarizeSlowStatement(args: {
   readonly span: NarrateSpan;
   readonly index: number;
@@ -153,10 +170,13 @@ function summarizeSlowStatement(args: {
   const tables = tablesOf(queryText);
   const cteCount = materializedCteCount(queryText);
   const inTransaction = isInsideTransaction(span, byId);
+  const failure =
+    span.status === 'error' ? failureKindOf(span.statusMessage) : null;
   return {
     offsetMs: Math.round(span.startTimeMs - startedAtMs),
     durationMs: Math.round(span.durationMs),
     ...(span.status === 'error' ? { failed: true } : {}),
+    ...(failure === null ? {} : { failure }),
     ...(operation === null ? {} : { operation }),
     ...(tables[0] === undefined ? {} : { table: tables[0] }),
     ...(tables.length > 1 ? { tables } : {}),
