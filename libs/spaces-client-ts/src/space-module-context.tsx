@@ -24,7 +24,7 @@ export type SpaceModuleProviderProps = {
  * </SpaceModuleProvider>
  * ```
  *
- * Keeps `@libs/spaces` ignorant of any specific game and lets the
+ * Keeps `@libs/spaces-client-ts` ignorant of any specific game and lets the
  * composition root own the full game registry.
  */
 export function SpaceModuleProvider(

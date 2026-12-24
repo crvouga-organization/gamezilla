@@ -51,7 +51,7 @@ const BANNED: readonly BannedWord[] = [
     pattern:
       /(?<!Chess\.com )(?<!chess-com-play-)(?<!chess-com-play-coach-choose-)coach/i,
     instead:
-      'companion — the persistent character who plays, teaches and guides is the Companion (`CompanionState`, `useCompanion`, `@pkgs/game-companion-*`)',
+      'companion — the persistent character who plays, teaches and guides is the Companion (`CompanionState`, `useCompanion`, `@pkgs/game-companion-client-ts`)',
     exempt: WORD_GAME_DICTIONARY,
   },
 ];

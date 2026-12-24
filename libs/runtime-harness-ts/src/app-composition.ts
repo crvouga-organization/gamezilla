@@ -39,7 +39,7 @@ export const APP_COMPOSITION: HarnessComposition = {
     );
     await migrateHarnessPostgres(args);
   },
-  migrateFingerprint: 'libs/runtime reconcilePostgres',
+  migrateFingerprint: 'app reconcilePostgres',
   roomNode: (env, gateway) =>
     createInProcessRoomNode(env, { games: GAME_DEFINITIONS, gateway }),
   seedServer: async (sqlClient) => {

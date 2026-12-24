@@ -1,8 +1,11 @@
 import { expect, test } from 'bun:test';
+import { posix } from 'node:path';
 import { assertProperty } from '@pkgs/property-shared-ts/assert-property';
 import fc from 'fast-check';
 import { testScriptViolations } from './test-scripts';
 
+const dir = 'product/play/profile-client';
+const config = posix.relative(dir, 'tsconfig.json');
 const preload = '--preload @pkgs/bun-test-solid-client-ts/preload';
 
 test('Solid spec preparation and runtime commands select the canonical config too', () => {
@@ -11,16 +14,18 @@ test('Solid spec preparation and runtime commands select the canonical config to
     const script = `${command} --preload=@pkgs/bun-test-solid-client-ts/register ../../libs/harness-ts/scripts/prepare-spec.ts`;
     expect(
       testScriptViolations({
+        dir,
         scripts: { 'prepare:spec': script },
         files: [],
       }).join('\n')
     ).toContain('--tsconfig-override');
     expect(
       testScriptViolations({
+        dir,
         scripts: {
           'prepare:spec': script.replace(
             'bun ',
-            'bun --tsconfig-override=../../tsconfig.json '
+            `bun --tsconfig-override=${config} `
           ),
         },
         files: [],
@@ -34,14 +39,16 @@ test('Solid test commands select the root compiler config without hiding unfilte
   const files = ['tests/profile-avatar-figure.test.tsx'];
   expect(
     testScriptViolations({
+      dir,
       scripts: { test: `bun test --conditions=browser ${preload}` },
       files,
     }).join('\n')
-  ).toContain('--tsconfig-override ../../tsconfig.json');
+  ).toContain(`--tsconfig-override ${config}`);
   expect(
     testScriptViolations({
+      dir,
       scripts: {
-        test: `bun test --tsconfig-override ../../tsconfig.json --conditions=browser ${preload}`,
+        test: `bun test --tsconfig-override ${config} --conditions=browser ${preload}`,
       },
       files,
     })
@@ -63,8 +70,9 @@ test('the config flag preserves every selected test for filtered and unfiltered 
         );
         expect(
           testScriptViolations({
+            dir,
             scripts: {
-              test: `bun test --tsconfig-override ../../tsconfig.json ${preload}${filtered ? ' tests' : ''}`,
+              test: `bun test --tsconfig-override ${config} ${preload}${filtered ? ' tests' : ''}`,
             },
             files,
           })
@@ -75,16 +83,14 @@ test('the config flag preserves every selected test for filtered and unfiltered 
 });
 
 test('the compiler override is relative to the actual workspace directory', () => {
-  const scan = (config: string) =>
+  const scan = (override: string) =>
     testScriptViolations({
       dir: 'product/games/race/track-client',
       scripts: {
-        test: 'bun test --tsconfig-override ' + config + ' ' + preload,
+        test: 'bun test --tsconfig-override ' + override + ' ' + preload,
       },
       files: ['tests/view.test.tsx'],
     });
   expect(scan('../../../../tsconfig.json')).toEqual([]);
-  expect(scan('../../tsconfig.json').join()).toContain(
-    '../../../../tsconfig.json'
-  );
+  expect(scan(config).join()).toContain('../../../../tsconfig.json');
 });

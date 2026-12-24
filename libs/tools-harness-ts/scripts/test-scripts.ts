@@ -267,9 +267,7 @@ export function testScriptViolations(input: {
   readonly files: readonly string[];
   readonly specDomains?: readonly string[];
 }): readonly string[] {
-  const config = input.dir
-    ? posix.relative(input.dir, 'tsconfig.json')
-    : '../../tsconfig.json';
+  const config = posix.relative(input.dir ?? 'apps/app', 'tsconfig.json');
   const testFiles = input.files.filter(
     (file) =>
       (TEST_FILE.test(file) || NATIVE_TEST_FILE.test(file)) &&

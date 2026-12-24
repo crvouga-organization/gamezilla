@@ -114,7 +114,6 @@ const singleEntryOwners = [
   '@pkgs/ui-catalog-client-ts',
   '@pkgs/ui-devtools-client-ts',
   '@pkgs/chess-board-root-client-ts',
-  '@pkgs/assistant-client-ts',
   '@pkgs/collab-ui-client-ts',
   '@pkgs/feedback-client-ts',
 ];

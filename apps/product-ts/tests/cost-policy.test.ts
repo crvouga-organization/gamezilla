@@ -1,4 +1,5 @@
 import { expect, test } from 'bun:test';
+import { join } from 'node:path';
 import { PLACED_ROUND_STATUS } from '@apps/product-api-ts/placed-schedule';
 import { traceSampleRatioForEnv } from '@apps/product-api-ts/telemetry-config';
 import { readDeploymentProtection } from '@libs/app-root-shared-ts/env';
@@ -28,7 +29,7 @@ import {
 } from '../src/retained-assets';
 
 const REPO = new URL('../../../', import.meta.url).pathname;
-const TOFU = `${REPO}libs/infra-shared-ts/tofu/`;
+const TOFU = join(REPO, 'libs/infra-shared-ts/tofu/');
 const text = (path: string) => Bun.file(path).text();
 const production = present(ENV_FILES['prd'], 'production environment');
 
@@ -71,7 +72,7 @@ const UNBILLED_SETTINGS = new Set([
 
 async function productionConfig() {
   const committed: unknown = Bun.TOML.parse(
-    await text(`${REPO}apps/product-ts/wrangler.toml`)
+    await text(join(REPO, 'apps/product-ts/wrangler.toml'))
   );
   if (!isJsonRecord(committed)) throw new Error('wrangler.toml is not a table');
   return renderWranglerConfig(committed, production, { hyperdriveId: 'id' });

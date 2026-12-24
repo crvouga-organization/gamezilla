@@ -42,8 +42,8 @@ measure missing-theme '//:task:spec:inputs,@libs/games-harness-ts:generate:featu
 git diff --quiet -- pkgs/ui-root-client-ts/src/theme.css || failures=1
 printf '\n' >>README.md
 measure unrelated ''
-printf '\n' >>libs/tools-harness-ts/scripts/step-registration-globs.ts
+printf '\n' >>'libs/tools-harness-ts/scripts/step-registration-globs.ts'
 measure catalog-tool '//:task:spec:catalog'
-printf '\n' >>libs/harness-ts/scripts/plan-json-guards.ts
+printf '\n' >>'libs/harness-ts/scripts/plan-json-guards.ts'
 measure manifest-tool '//:task:spec:inputs,@libs/games-harness-ts:generate:feature-variants'
 exit "$failures"
