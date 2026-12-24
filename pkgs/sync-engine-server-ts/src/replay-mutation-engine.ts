@@ -40,6 +40,7 @@ import {
 } from './replay-mutation-input';
 import {
   armSaveWave,
+  armSaveWaveRecord,
   invalidateSaveWavePrefetch,
   prefetchSaveWaveTopics,
   resetSaveWaveMutation,
@@ -216,11 +217,16 @@ async function finishAppliedMutation(args: {
     if (rows.length > 0) prefetchSaveWaveTopics(args.txc, rows, ctx);
   }
   let observability: Promise<void> | undefined;
-  if (args.deps.sealWrites === true && args.mutation.sealsAtWrite === true) {
-    armSaveWave(args.txc, topicMapCtxFromEnv(args.env), () => {
+  if (args.mutation.sealsAtWrite === true) {
+    const record = () => {
       observability = args.hooks.rememberPersisted(args.txc, args.deps, args.m);
       void observability.catch(() => undefined);
-    });
+    };
+    if (args.deps.sealWrites === true) {
+      armSaveWave(args.txc, topicMapCtxFromEnv(args.env), record);
+    } else {
+      armSaveWaveRecord(args.txc, record);
+    }
   }
   const capture = await applyOrAccept(args);
   if (observability === undefined) {

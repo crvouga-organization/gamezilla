@@ -29,6 +29,7 @@ async function insertPackPuzzleAndDraft(input: {
     readonly id: string;
     readonly owner_id: string;
     readonly game_id: string;
+    readonly working_draft_id: string | null;
   };
   readonly draft: Parameters<typeof writeSavedDraft>[0]['parent'];
   readonly existingPackDraft: Parameters<typeof writeSavedDraft>[0]['existing'];

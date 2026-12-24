@@ -38,6 +38,7 @@ type SaveWave = {
   readonly now: () => number;
   readonly onFinalQuerySent: (() => void) | undefined;
   record: (() => void) | undefined;
+  recordOnWrite: (() => void) | undefined;
   seq: Promise<ReadonlyMap<Topic, string>> | undefined;
   readonly prefetched: PrefetchedSlot[];
   readonly unpredictedTables: Set<string>;
@@ -207,6 +208,7 @@ export function openSaveWave(
     now: args.now,
     onFinalQuerySent: args.onFinalQuerySent,
     record: undefined,
+    recordOnWrite: undefined,
     seq: undefined,
     prefetched: [],
     unpredictedTables: new Set(),
@@ -215,6 +217,11 @@ export function openSaveWave(
   WAVES.set(scope, wave);
   bindSaveWaveTableListener(db, (table) => recordWrittenTable(wave, table));
   bindSaveWaveSeal(db, (_tx, pendingWrite) => {
+    if (wave.recordOnWrite !== undefined) {
+      const record = wave.recordOnWrite;
+      wave.recordOnWrite = undefined;
+      record();
+    }
     if (commitSeal(db, wave) || !wave.armed || wave.sealed) return;
     if (pendingWrite === undefined) return;
     const waiting = pendingPrefetchSlots(saveWaveTables(db), wave);
@@ -237,7 +244,9 @@ export function openSaveWave(
 
 export function resetSaveWaveMutation(tx: object): void {
   const wave = waveOf(tx);
-  if (wave !== undefined) wave.activePrefetchTables = new Set();
+  if (wave === undefined) return;
+  wave.activePrefetchTables = new Set();
+  wave.recordOnWrite = undefined;
 }
 
 export function invalidateSaveWavePrefetch(tx: object): void {
@@ -323,6 +332,12 @@ export function armSaveWave(
   wave.armed = true;
   wave.ctx = ctx;
   wave.record = record;
+}
+
+export function armSaveWaveRecord(tx: object, record: () => void): void {
+  const wave = waveOf(tx);
+  if (wave === undefined) return;
+  wave.recordOnWrite = record;
 }
 
 export function stagedTopicPushSeqs(
