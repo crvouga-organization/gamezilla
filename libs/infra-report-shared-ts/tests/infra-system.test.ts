@@ -71,12 +71,12 @@ describe('delivery', () => {
       [
         {
           file: 'x.yml',
-          doc: job('bunx turbo run @libs/infra-server-ts#apply:alerting', {
+          doc: job('bunx turbo run @libs/infra-server-ts#apply:bootstrap', {
             env: { SECRETS_ENV: 'prd' },
           }),
         },
       ],
-      { 'apply:alerting': 'bun run scripts/tofu.ts apply --stack bootstrap' }
+      { 'apply:bootstrap': 'bun run scripts/tofu.ts apply --stack bootstrap' }
     );
     expect(workflow?.jobs[0]?.actions).toEqual([
       { verb: 'apply', target: 'bootstrap', env: null, manual: false },
@@ -207,11 +207,11 @@ describe('system overview', () => {
     expect(verbs('prd-worker')).toContain('release');
   });
 
-  test('environment stacks show what they use from the global stacks', () => {
+  test('environment stacks depend on no global stack resource', () => {
     const foundation = SYSTEM.lanes
       .find((l) => l.id === 'prd')
       ?.panels.find((p) => p.id === 'prd-foundation');
-    expect(foundation?.uses).toContain('bootstrap · Grafana Cloud stack');
+    expect(foundation?.uses).toEqual([]);
   });
 
   test('is drawn on the page and byte-identical on every render', () => {
