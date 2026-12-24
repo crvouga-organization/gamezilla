@@ -782,6 +782,12 @@
       "replays": "75b473bb3ebb8462",
       "minimumSteps": 6
     },
+    "prepared-draw-older-than-record": {
+      "target": "matches/groups",
+      "invariant": "matched-game.record-keeps-what-the-room-decided",
+      "replays": "2b6c639039c87160",
+      "minimumSteps": 23
+    },
     "resign-from-left-seat-before-play": {
       "target": "matches/groups",
       "invariant": "matched-command.answer-says-what-happened",
