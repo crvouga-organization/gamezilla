@@ -27,12 +27,14 @@ import {
   type PreparedMutationInput,
   preparseMutationInput,
   type ReplayTxnHooks,
+  readDuplicateVerdict,
   recordRejectedInTxn,
   replayMutationCore,
+  SingleMutationRollback,
 } from './replay-mutation-engine';
 
 export type { PreparedMutationInput };
-export { preparseMutationInput };
+export { preparseMutationInput, readDuplicateVerdict, SingleMutationRollback };
 
 export type MutationRow = {
   readonly id: string;
@@ -69,7 +71,8 @@ export type ReplayMutationDeps = {
     body: (tx: SqlClient) => Promise<T>
   ) => Promise<T>;
   readonly preparsedInput?: PreparedMutationInput;
-  readonly rewind: () => Promise<unknown>;
+  readonly rewind: (auth?: ReplayAuth) => Promise<unknown>;
+  readonly rejectOutsideTransaction?: boolean;
   readonly holdRecord?: (write: Promise<void>) => void;
   readonly registry: MutationRegistry;
   readonly auth: ReplayAuth | Promise<ReplayAuth>;
@@ -213,17 +216,31 @@ export function replayMutation(
   return withSpan(
     'mutation.replay',
     async (span) => {
-      const outcome = await replayMutationCore(deps, m, txnHooks);
-      if (outcome.status === 'applied') {
-        events.mutationPersisted(span, m.id);
-      } else if (outcome.status === 'rejected') {
-        events.mutationRejected(span, m.id);
-        span.setStatus({
-          code: SpanStatusCode.ERROR,
-          message: outcome.code,
-        });
+      try {
+        const outcome = await replayMutationCore(deps, m, txnHooks);
+        if (outcome.status === 'applied') {
+          events.mutationPersisted(span, m.id);
+        } else if (outcome.status === 'rejected') {
+          events.mutationRejected(span, m.id);
+          span.setStatus({
+            code: SpanStatusCode.ERROR,
+            message: outcome.code,
+          });
+        }
+        return outcome;
+      } catch (error: unknown) {
+        if (
+          error instanceof SingleMutationRollback &&
+          error.outcome.kind === 'rejected'
+        ) {
+          events.mutationRejected(span, m.id);
+          span.setStatus({
+            code: SpanStatusCode.ERROR,
+            message: error.outcome.failure.code,
+          });
+        }
+        throw error;
       }
-      return outcome;
     },
     {
       [ATTR.APP_MUTATION_ID]: m.id,

@@ -76,7 +76,10 @@ test('warm-isolate signed-in saves confirm profile, multiplayer commands, and sp
         s.startsWith('WITH _b0 AS MATERIALIZED')
       );
       expect(coalesced).toHaveLength(1);
-      expect(res.saveTxStatements.length).toBeLessThanOrEqual(9);
+      expect(res.saveTxStatements.length).toBeLessThanOrEqual(4);
+      expect(
+        res.saveTxStatements.filter((s) => s.includes('SAVEPOINT'))
+      ).toEqual([]);
       expect(
         coalesced.some(
           (s) =>
@@ -85,6 +88,24 @@ test('warm-isolate signed-in saves confirm profile, multiplayer commands, and sp
             s.includes('FROM chess_multiplayer_players')
         )
       ).toBe(true);
+    }
+    if (name === 'stopSpace') {
+      expect(
+        res.saveTxStatements.filter((s) => s.includes('SAVEPOINT'))
+      ).toEqual([]);
+      const coalescedWrites = res.saveTxStatements.filter((s) =>
+        s.startsWith('WITH _w0 AS')
+      );
+      expect(coalescedWrites).toHaveLength(1);
+      const stopWrite = coalescedWrites[0] ?? '';
+      expect(stopWrite).toContain('UPDATE spaces');
+      expect(stopWrite).toContain('UPDATE spaces_open_sessions');
+      expect(stopWrite).toContain(
+        'INSERT INTO sync_engine_observability_events'
+      );
+      expect(stopWrite).toContain('INSERT INTO sync_engine_topic_seq');
+      expect(stopWrite.match(/UPDATE spaces\b/g)).toHaveLength(1);
+      expect(res.saveTxStatements.length).toBeLessThanOrEqual(4);
     }
   }
 });

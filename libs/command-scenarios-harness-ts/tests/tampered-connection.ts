@@ -1,5 +1,5 @@
 import type { SqlClient } from '@pkgs/sql-client-root-shared-ts/interface';
-import type { Sql } from '@pkgs/sql-root-shared-ts/sql';
+import sql, { type Sql } from '@pkgs/sql-root-shared-ts/sql';
 import type { Parts } from '../src/stage';
 import { PRODUCTION_PARTS } from '../src/stage';
 
@@ -61,6 +61,25 @@ export function withTampering(...tamperings: readonly Tampering[]): Parts {
   return {
     ...PRODUCTION_PARTS,
     connection: (client) => tampered(client, tamperings),
+  };
+}
+
+export function withUnrolledTransactions(
+  ...tamperings: readonly Tampering[]
+): Parts {
+  const unrolled: readonly Tampering[] = [
+    ...tamperings,
+    { on: 'SAVEPOINT', instead: <T>() => sql<T>`SELECT 1 AS kept` },
+  ];
+  return {
+    ...PRODUCTION_PARTS,
+    connection: (client) => {
+      const wrapped = answering(client, unrolled);
+      return {
+        ...wrapped,
+        transaction: (work) => work(wrapped),
+      };
+    },
   };
 }
 

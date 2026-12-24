@@ -5,6 +5,7 @@ import type { Clock } from '@pkgs/clock-shared-ts/types';
 import type { OutboxConsumerRegistry } from '@pkgs/outbox-shared-ts/define-consumer';
 import type { DrainOutboxDeps } from '@pkgs/outbox-shared-ts/drain';
 import type { PubSub } from '@pkgs/pubsub-root-shared-ts/interface';
+import { withPostgresWriteBatching } from '@pkgs/sql-client-postgres-server-ts/coalesce-postgres-writes';
 import type { SqlClient } from '@pkgs/sql-client-root-shared-ts/interface';
 import { notifyChannels } from '@pkgs/sync-engine-server-ts/notify-channels';
 import {
@@ -49,7 +50,8 @@ export function wrapConsumerTxWith(
   onWrap: (wrapped: ReturnType<typeof wrapMutationDb>) => void
 ): NonNullable<DrainOutboxDeps['wrapConsumerTx']> {
   return (tx, consumer) => {
-    const wrapped = wrapMutationDb(tx, accountMutationEnv('', args), {
+    const batched = withPostgresWriteBatching(tx);
+    const wrapped = wrapMutationDb(batched, accountMutationEnv('', args), {
       hardDeletable: new Set(consumer.erases ?? []),
     });
     onWrap(wrapped);

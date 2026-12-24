@@ -70,6 +70,10 @@ export function schedulePipelinedCommit(tx: object): boolean {
   return true;
 }
 
+export function hasPipelinedCommit(tx: object): boolean {
+  return Reflect.get(tx, PIPELINED_COMMIT_SYMBOL) instanceof PipelinedCommitBox;
+}
+
 export function copyPipelinedCommit(source: object, target: object): void {
   const box: unknown = Reflect.get(source, PIPELINED_COMMIT_SYMBOL);
   if (

@@ -5,7 +5,11 @@ import { PRODUCTION_PARTS } from '../src/stage';
 import type { Scope } from '../src/targets';
 import { everybodyTarget } from '../src/targets';
 import type { Tampering } from './tampered-connection';
-import { WITHOUT_TRANSACTIONS, withTampering } from './tampered-connection';
+import {
+  WITHOUT_TRANSACTIONS,
+  withTampering,
+  withUnrolledTransactions,
+} from './tampered-connection';
 
 type Planted = Pick<KnownDefect, 'name' | 'breaks'> & {
   readonly parts: Parts;
@@ -54,16 +58,10 @@ export const SAVE_DEFECTS: readonly KnownDefect[] = [
   planted({
     name: 'keeping what an odd request had written before it failed',
     breaks: 'commands.odd-requests-do-no-harm',
-    parts: withTampering(
-      {
-        on: 'INSERT INTO sync_engine_observability_events',
-        fails: 'value too long for type character varying(8)',
-      },
-      {
-        on: 'ROLLBACK TO SAVEPOINT sync_engine_mutation',
-        instead: <T>() => sql<T>`COMMIT`,
-      }
-    ),
+    parts: withUnrolledTransactions(RECEIPTS_ARE_NOT_KEPT, {
+      on: 'INSERT INTO sync_engine_observability_events',
+      fails: 'value too long for type character varying(8)',
+    }),
     among: ['modifiedClientSends', 'renameSpace'],
   }),
   planted({
@@ -75,7 +73,7 @@ export const SAVE_DEFECTS: readonly KnownDefect[] = [
   planted({
     name: 'keeping what a refused command had written',
     breaks: 'commands.refusal-leaves-no-trace',
-    parts: withTampering({
+    parts: withUnrolledTransactions({
       on: 'ROLLBACK TO SAVEPOINT sync_engine_mutation',
       instead: <T>() => sql<T>`SELECT 1 AS kept`,
     }),

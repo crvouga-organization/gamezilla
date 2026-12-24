@@ -365,7 +365,7 @@ test('synthetic monitor saves lock population_users once in wave 1, expired popu
 });
 
 // regression: storage-answers-quickly-wave1-split-and-extra-tx
-test('cold unhinted synthetic startSpace coalesces auth, privacy, subscriptions, config, and readAhead into one Wave-1 read before SAVEPOINT and UPDATE population_users', async () => {
+test('cold unhinted synthetic startSpace coalesces Wave-1 reads into one statement and Wave-1 writes into one statement without SAVEPOINT', async () => {
   const coldMetrics: SaveMetrics = { statements: [], waves: 0 };
   const coldServer = await bootServer(coldMetrics);
   const started = await postMutationsRaw(coldServer, {
@@ -390,19 +390,18 @@ test('cold unhinted synthetic startSpace coalesces auth, privacy, subscriptions,
   expect(combined).toContain('FROM idp_sessions');
   expect(combined).toContain('FROM profile_account_privacy');
   expect(combined).toContain('FROM spaces');
-  const savepointIndex = wave1.findIndex((s) =>
-    s.sql.includes('SAVEPOINT sync_engine_mutation')
+  expect(
+    coldMetrics.statements.filter((s) =>
+      s.sql.includes('SAVEPOINT sync_engine_mutation')
+    )
+  ).toEqual([]);
+  const wave1Write = wave1.find((s) => s.sql.startsWith('WITH _w0 AS'));
+  expect(wave1Write).toBeDefined();
+  expect(wave1Write?.sql).toContain(
+    'INSERT INTO sync_engine_mutations_applied'
   );
-  const lockIndex = wave1.findIndex((s) =>
-    s.sql.includes('UPDATE population_users')
-  );
-  const claimIndex = wave1.findIndex((s) =>
-    s.sql.includes('INSERT INTO sync_engine_mutations_applied')
-  );
-  expect(savepointIndex).toBe(1);
-  expect(lockIndex).toBeGreaterThan(savepointIndex);
-  expect(claimIndex).toBeGreaterThan(savepointIndex);
-  expect(wave1).toHaveLength(4);
+  expect(wave1Write?.sql).toContain('UPDATE population_users');
+  expect(wave1).toHaveLength(2);
 });
 
 test('markSpaceJoinAnnounced seals at write and confirms in 2 waves without post-write topic queries', async () => {
