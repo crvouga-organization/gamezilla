@@ -150,10 +150,6 @@ const ReducedMotionContext = createContext<Accessor<boolean> | null>(null);
 const ThemeTokensContext = createContext<ThemeTokens | null>(null);
 const ThemePreferenceContext = createContext<ThemePreferenceValue | null>(null);
 const ThemeLayoutContext = createContext<ThemeLayoutValue | null>(null);
-const ThemeHostContext = createContext<Accessor<HTMLElement | undefined>>(
-  () => undefined
-);
-
 const LIGHT_QUERY = '(prefers-color-scheme: light)';
 const COLOR_SCHEME_ROW_KEY = asKeyword(THEME_PREFERENCE_STORAGE_KEY);
 const COLOR_SCHEME_VALUE_ATTR = asKeyword(THEME_PREFERENCE_VALUE_ATTR);
@@ -400,27 +396,23 @@ export function ThemeProvider(props: ThemeProviderProps): JSX.Element {
       <ThemePreferenceContext value={preferenceValue}>
         <ThemeTokensContext value={tokens}>
           <ThemeLayoutContext value={{ layout, breakpoint }}>
-            <ThemeHostContext value={host}>
-              <div
-                ref={setHost}
-                class={[
-                  'themeHost',
-                  {
-                    'bg-transparent': props.transparent === true,
-                    'bg-none': props.transparent === true,
-                  },
-                ]}
-                data-theme={
-                  followsDocumentTheme(props, isRoot)
-                    ? undefined
-                    : colorScheme()
-                }
-                data-reduced-motion={reducedMotion() ? 'true' : undefined}
-                data-component="ThemeProvider"
-              >
-                {props.children}
-              </div>
-            </ThemeHostContext>
+            <div
+              ref={setHost}
+              class={[
+                'themeHost',
+                {
+                  'bg-transparent': props.transparent === true,
+                  'bg-none': props.transparent === true,
+                },
+              ]}
+              data-theme={
+                followsDocumentTheme(props, isRoot) ? undefined : colorScheme()
+              }
+              data-reduced-motion={reducedMotion() ? 'true' : undefined}
+              data-component="ThemeProvider"
+            >
+              {props.children}
+            </div>
           </ThemeLayoutContext>
         </ThemeTokensContext>
       </ThemePreferenceContext>
@@ -470,10 +462,6 @@ export function useOptionalBreakpoint():
   | ThemeLayoutValue['breakpoint']
   | undefined {
   return useContext(ThemeLayoutContext)?.breakpoint;
-}
-
-export function useThemeHost(): Accessor<HTMLElement | undefined> {
-  return useContext(ThemeHostContext);
 }
 
 function FrozenThemeLayout(props: {
