@@ -83,6 +83,50 @@ test('only resources of providers the lock file no longer declares are forgotten
   ).toEqual([]);
 });
 
+test('state of a retired module is forgotten even when its provider is still locked, so refresh never reads it', () => {
+  const grafana = 'provider["registry.opentofu.org/example/kept"]';
+  const state = JSON.stringify({
+    version: 4,
+    resources: [
+      resource(
+        {
+          module: 'module.observability_views',
+          type: 'kept_folder',
+          name: 'v',
+        },
+        `${grafana}.views`
+      ),
+      resource(
+        {
+          module: 'module.observability_views.module.inner[0]',
+          type: 'kept_dashboard',
+          name: 'd',
+        },
+        `${grafana}.views`
+      ),
+      resource(
+        {
+          module: 'module.observability_views_other',
+          type: 'kept_x',
+          name: 'x',
+        },
+        grafana
+      ),
+      resource(
+        { module: 'module.observability', type: 'kept_y', name: 'y' },
+        grafana
+      ),
+    ],
+  });
+  expect(retiredProviderAddresses(state, locked)).toEqual(
+    [
+      'module.observability_views.module.inner[0].kept_dashboard.d',
+      'module.observability_views.kept_folder.v',
+    ].sort()
+  );
+  expect(retiredProviderAddresses(state, locked, [])).toEqual([]);
+});
+
 test('forgetting takes the state lock and keeps a backup', () => {
   const paths = { tofuDir: '/tofu', cacheDir: '/cache' };
   const args = retiredStateRemoveArgs(paths, target, ['a.b']);
