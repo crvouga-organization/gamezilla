@@ -257,8 +257,12 @@ function rollbackAfterFailure(db: Database, failure: unknown): never {
   throw failure;
 }
 
-function createSessionClient(current: () => Database): SqlClient {
-  const client: SqlClient = {
+function createSessionClient(
+  current: () => Database,
+  dbScope: PostgresDbScope
+): PostgresSqlClient {
+  const client: PostgresSqlClient = {
+    dbScope,
     connect: async () => {
       current();
     },
@@ -505,7 +509,7 @@ export class SqlClientImplEmulatesPostgres implements PostgresSqlClient {
       return db;
     };
     try {
-      const result = await fn(createSessionClient(current));
+      const result = await fn(createSessionClient(current, this.dbScope));
       db.exec('COMMIT');
       return result;
     } catch (e) {

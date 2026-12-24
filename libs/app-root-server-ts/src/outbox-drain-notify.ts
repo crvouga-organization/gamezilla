@@ -5,7 +5,8 @@ import type { Clock } from '@pkgs/clock-shared-ts/types';
 import type { OutboxConsumerRegistry } from '@pkgs/outbox-shared-ts/define-consumer';
 import type { DrainOutboxDeps } from '@pkgs/outbox-shared-ts/drain';
 import type { PubSub } from '@pkgs/pubsub-root-shared-ts/interface';
-import { withPostgresWriteBatching } from '@pkgs/sql-client-postgres-server-ts/batch-postgres-writes';
+import { withPostgresTransactionBatching } from '@pkgs/sql-client-postgres-server-ts/batch-postgres-tx';
+import { withPostgresReadBatching } from '@pkgs/sql-client-postgres-server-ts/coalesce-postgres-reads';
 import type { SqlClient } from '@pkgs/sql-client-root-shared-ts/interface';
 import { notifyChannels } from '@pkgs/sync-engine-server-ts/notify-channels';
 import {
@@ -50,7 +51,7 @@ export function wrapConsumerTxWith(
   onWrap: (wrapped: ReturnType<typeof wrapMutationDb>) => void
 ): NonNullable<DrainOutboxDeps['wrapConsumerTx']> {
   return (tx, consumer) => {
-    const batched = withPostgresWriteBatching(tx);
+    const batched = withPostgresTransactionBatching(tx);
     const wrapped = wrapMutationDb(batched, accountMutationEnv('', args), {
       hardDeletable: new Set(consumer.erases ?? []),
     });
@@ -101,7 +102,7 @@ export async function notifyCommittedPass(
     topicMap: args.topicMap ?? topicMapForRegistry(consumers),
     captures: captures.map((capture) => capture.getCapture()),
     notifyUserIds,
-    db: args.db,
+    db: withPostgresReadBatching(args.db, { lanes: 1 }),
     ctx: topicMapCtxFromEnv(
       accountMutationEnv(notifyUserIds[0] ?? 'system', args)
     ),
