@@ -3,9 +3,13 @@ import { readFile, writeFile } from 'node:fs/promises';
 import { resolve } from 'node:path';
 import { PRODUCT } from '@libs/product-identity-shared-ts/product-identity';
 import { removeTree } from '@pkgs/fs-server-ts/remove-tree';
+import { findWorkspaceRoot } from '@pkgs/fs-server-ts/workspaces';
 import { generateMobileArtwork } from './mobile-artwork';
 
-const client = resolve(import.meta.dirname, '../../../apps/product-client-ts');
+const client = resolve(
+  findWorkspaceRoot(import.meta.dirname),
+  'apps/product-client-ts'
+);
 const bundle = resolve(client, 'dist-mobile');
 for (const path of ['pwa', 'sw.js', 'unregister.html', '.vite']) {
   await removeTree(resolve(bundle, path));

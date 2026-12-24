@@ -22,6 +22,7 @@ import { renderWranglerConfig } from '@libs/infra-shared-ts/wrangler';
 import { requireConfiguredIdentity } from '@libs/product-brand-shared-ts/identity-input';
 import { PRODUCT } from '@libs/product-identity-shared-ts/product-identity';
 import { wallClock } from '@pkgs/clock-shared-ts/wall';
+import { findWorkspaceRoot } from '@pkgs/fs-server-ts/workspaces';
 import { isReadinessBodyForProduction } from '../src/canary';
 import {
   artifactDigest,
@@ -54,7 +55,7 @@ import {
 import { writeLine } from './stdout-line';
 import { runWrangler } from './wrangler-cli';
 
-const ROOT = resolve(import.meta.dir, '../../..');
+const ROOT = findWorkspaceRoot(import.meta.dir);
 
 function releaseTree(directory: string, entry: string) {
   if (!lstatSync(directory).isDirectory())

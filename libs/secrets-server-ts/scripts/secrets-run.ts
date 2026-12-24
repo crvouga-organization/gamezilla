@@ -1,8 +1,8 @@
 // @io-wall-ok process environment
 import { spawnSync } from 'node:child_process';
 import { join } from 'node:path';
+import { REPO_ROOT } from '../src/paths';
 
-const REPO_ROOT = join(import.meta.dirname, '../../..');
 const childArgs = process.argv.slice(2);
 
 if (childArgs.length === 0) process.exit(0);

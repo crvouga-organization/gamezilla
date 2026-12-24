@@ -1,0 +1,24 @@
+[
+  {
+    "file": "apps/product-ts/tests/dev-startup.test.ts",
+    "find": "'product-client-ts'",
+    "replace": "'client'",
+    "count": 6
+  },
+  {
+    "file": "apps/product-ts/tests/dev-startup.test.ts",
+    "find": "'product-ts'",
+    "replace": "'stack'",
+    "count": 5
+  },
+  {
+    "file": "apps/product-ts/tests/dev-startup.test.ts",
+    "find": "'harness-ts'",
+    "replace": "'developer-console'"
+  },
+  {
+    "file": "libs/web-dev-env-server-ts/tests/setup-env.test.ts",
+    "find": "['product-ts', 'product-client-ts']",
+    "replace": "['stack', 'client']"
+  }
+]
