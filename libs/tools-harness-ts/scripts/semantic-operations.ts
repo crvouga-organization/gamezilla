@@ -1,4 +1,5 @@
 import ts from 'typescript';
+import { DESIGN_SYSTEM_PACKAGES } from './design-system-packages';
 import { moduleOwner, packageSpecifier, sourceOwner } from './workspace-model';
 
 const SEMANTIC: ReadonlyMap<string, RegExp> = new Map([
@@ -124,6 +125,16 @@ export function exampleSource(path: string) {
 const sampleModule =
   /(?:\.(?:stories|example|checks|test)(?:\.[cm]?[jt]sx?)?$|\/(?:storybook|tests|__tests__|fixtures)\/)/;
 const exampleInputs = /^@[^/]+\/[^/]+\/testing\/examples(?:\/[a-z0-9-]+)?$/;
+
+export function rendererTestInfrastructure(name: string): boolean {
+  const owner = moduleOwner(name);
+  return (
+    owner !== undefined &&
+    (owner.tier === 'platform' || DESIGN_SYSTEM_PACKAGES.has(owner.dir)) &&
+    owner.layer !== 'harness' &&
+    /^@[^/]+\/[^/]+\/testing(?:\/|$)/.test(name)
+  );
+}
 
 export function inspectExampleAccess(
   node: ts.Node,

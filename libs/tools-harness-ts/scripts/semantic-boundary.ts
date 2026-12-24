@@ -5,6 +5,7 @@ import {
   inspectExampleAccess,
   isContractReference,
   isSemanticModule,
+  rendererTestInfrastructure,
   toolContract,
 } from './semantic-operations';
 import {
@@ -190,16 +191,6 @@ function inspectReference(node: ts.Node, report: Report): void {
   if (toolScript(node.getSourceFile().fileName) && toolContract(node, ref.text))
     return;
   inspectModule(node, ref, name, report);
-}
-
-function rendererTestInfrastructure(name: string): boolean {
-  const owner = moduleOwner(name);
-  return (
-    owner !== undefined &&
-    (owner.tier === 'platform' || DESIGN_SYSTEM_PACKAGES.has(owner.dir)) &&
-    owner.layer !== 'harness' &&
-    /^@[^/]+\/[^/]+\/testing(?:\/|$)/.test(name)
-  );
 }
 
 function inspectModule(
