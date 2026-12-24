@@ -1,10 +1,18 @@
 import { isDisabled, tabIndexOf } from '@pkgs/a11y-shared-ts/focus';
+import {
+  afterPaint,
+  type FramePort,
+  useOptionalFramePort,
+  useOptionalTimers,
+} from '@pkgs/clock-client-ts/solid';
+import type { Timers } from '@pkgs/clock-shared-ts/types';
 import type { JSX } from '@solidjs/web';
 import {
   type Accessor,
   createContext,
   createEffect,
   createMemo,
+  onCleanup,
   useContext,
 } from 'solid-js';
 import { flushPendingSettle } from '../observe-element-resize';
@@ -73,10 +81,25 @@ type RememberedPlace = {
 type ScreenFocusMemory = {
   readonly places: Map<string, RememberedPlace>;
   readonly live: LiveScreen[];
+  readonly frame: FramePort | undefined;
+  readonly timers: Timers | undefined;
   pending: boolean;
+  stopHandOver: (() => void) | undefined;
 };
 
 const ScreenFocusContext = createContext<ScreenFocusMemory | null>(null);
+
+function scheduleHandOver(memory: ScreenFocusMemory): void {
+  if (memory.frame?.synchronizedWithPaint && memory.timers !== undefined) {
+    memory.stopHandOver?.();
+    memory.stopHandOver = afterPaint(memory.frame, memory.timers, () => {
+      memory.stopHandOver = undefined;
+      handOver(memory);
+    });
+    return;
+  }
+  queueMicrotask(() => handOver(memory));
+}
 
 /**
  * Where the keyboard goes when one screen replaces another (WCAG 2.4.3 Focus
@@ -93,11 +116,20 @@ const ScreenFocusContext = createContext<ScreenFocusMemory | null>(null);
 export function ScreenFocusProvider(props: {
   readonly children: JSX.Element;
 }): JSX.Element {
+  const frame = useOptionalFramePort();
+  const timers = useOptionalTimers();
   const memory: ScreenFocusMemory = {
     places: new Map(),
     live: [],
+    frame,
+    timers,
     pending: false,
+    stopHandOver: undefined,
   };
+  onCleanup(() => {
+    memory.stopHandOver?.();
+    memory.stopHandOver = undefined;
+  });
   return (
     <ScreenFocusContext value={memory}>{props.children}</ScreenFocusContext>
   );
@@ -281,7 +313,7 @@ export function useScreenFocus(
       const detach = trackKeyboard(element, tracked);
       const screen: LiveScreen = { root: element, id: screenId, tracked };
       memory.live.push(screen);
-      queueMicrotask(() => handOver(memory));
+      scheduleHandOver(memory);
       return () => {
         detach();
         const index = memory.live.indexOf(screen);
@@ -292,7 +324,7 @@ export function useScreenFocus(
         const inApp = !keyboardLost(element.ownerDocument);
         if (!tracked.holding && !inApp) return;
         memory.pending = true;
-        queueMicrotask(() => handOver(memory));
+        scheduleHandOver(memory);
       };
     }
   );

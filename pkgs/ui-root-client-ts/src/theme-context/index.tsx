@@ -462,6 +462,10 @@ export function useThemeLayout(): ThemeLayoutValue {
   return layout;
 }
 
+export function useOptionalThemeLayout(): ThemeLayoutValue | null {
+  return useContext(ThemeLayoutContext);
+}
+
 export function useOptionalBreakpoint():
   | ThemeLayoutValue['breakpoint']
   | undefined {

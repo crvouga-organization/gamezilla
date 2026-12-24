@@ -318,3 +318,29 @@ test('a build without the release configuration cannot fill the startup budget t
     )
   ).toEqual([]);
 });
+
+test('boot.js static closure stays isolated from full-browser-runtime and opening framework chunks', () => {
+  const lean = [
+    ...WITHIN,
+    {
+      path: 'assets/boot-a1.js',
+      bytes: 7_000,
+      imports: ['assets/opening-recovery-b2.js'],
+    },
+    { path: 'assets/opening-recovery-b2.js', bytes: 9_000, imports: [] },
+  ];
+  expect(bundleBudgetViolations(lean, HTML)).toEqual([]);
+
+  const bloated = [
+    ...WITHIN,
+    {
+      path: 'assets/boot-a1.js',
+      bytes: 7_000,
+      imports: ['assets/full-browser-runtime-c3.js'],
+    },
+    { path: 'assets/full-browser-runtime-c3.js', bytes: 185_000, imports: [] },
+  ];
+  const [violation] = bundleBudgetViolations(bloated, HTML);
+  expect(violation).toContain('boot closure');
+  expect(violation).toContain('192000 bytes exceeds the 120000 byte budget');
+});
