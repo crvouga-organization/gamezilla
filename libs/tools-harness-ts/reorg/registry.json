@@ -4,7 +4,7 @@
       "id": "play",
       "tier": "product",
       "test": "A game may import it and it imports no game: sessions, finding an opponent, puzzle attempts, the game menu, how-to-play and the shared game UI.",
-      "specsFrom": "specs/play"
+      "specsFrom": "specs/games"
     },
     {
       "id": "games",
@@ -88,7 +88,7 @@
       "id": "app-shell",
       "tier": "product",
       "test": "It surrounds every feature: boot, settings, working offline and the composition of the app.",
-      "specsFrom": "specs/app-shell"
+      "specsFrom": "specs/runtime"
     },
     {
       "id": "brand",
@@ -142,7 +142,7 @@
       "id": "db",
       "tier": "platform",
       "test": "It defines or migrates a database schema or its indexes.",
-      "specsFrom": "specs/db"
+      "specsFrom": "specs/db-indexes"
     },
     {
       "id": "sql",
@@ -351,6 +351,12 @@
       "test": "It is part of the game word-tiles.",
       "specsFrom": "specs/word-tiles",
       "game": true
+    },
+    {
+      "id": "chess-board",
+      "tier": "product",
+      "test": "temp",
+      "specsFrom": "specs/chess-board"
     }
   ],
   "packages": [
