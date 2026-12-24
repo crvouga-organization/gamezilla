@@ -433,7 +433,7 @@ jobs:
               device=$(pick_device)
             fi
             xcrun simctl boot "$device" 2>/dev/null || true
-            bounded 300 "boot simulator" xcrun simctl bootstatus "$device" -b
+            bounded 480 "boot simulator" xcrun simctl bootstatus "$device" -b
           }
           run_tests() {
             local cap=$1; shift
