@@ -14,15 +14,7 @@ export async function impactReport(paths: readonly string[], root: string) {
   }
   const groups = new Map<string, string[]>();
   const directories = workspaceDirectories(root);
-  const names = new Map<string, string>();
-  for (const dir of directories) {
-    const manifest = workspaceManifest(root, dir);
-    if (
-      manifest?.language === 'typescript' &&
-      typeof manifest.name === 'string'
-    )
-      names.set(dir, manifest.name);
-  }
+  const names = typescriptNames(root, directories);
   const owners = new Set(
     paths.map((file) => workspaceOwner(file, directories))
   );
@@ -59,4 +51,17 @@ export async function impactReport(paths: readonly string[], root: string) {
     scope:
       'Static import paths for navigation only. Dynamic consumers and deployment gates require full verification.',
   };
+}
+
+function typescriptNames(root: string, directories: ReadonlySet<string>) {
+  const names = new Map<string, string>();
+  for (const dir of directories) {
+    const manifest = workspaceManifest(root, dir);
+    if (
+      manifest?.language === 'typescript' &&
+      typeof manifest.name === 'string'
+    )
+      names.set(dir, manifest.name);
+  }
+  return names;
 }

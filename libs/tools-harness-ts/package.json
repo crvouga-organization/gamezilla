@@ -82,7 +82,7 @@
     "install:cli": "mise install opentofu conftest",
     "lint": "bun run ../../libs/tools-harness-ts/scripts/lint-package.ts",
     "tc": "tsc --noEmit --incremental --tsBuildInfoFile .cache/tc.tsbuildinfo -p ./tsconfig.tc.json",
-    "test": "bun test --parallel=3 --path-ignore-patterns='scripts/{verify-actionlint.test.ts,verify-snapshot.test.ts,workspace-run.test.ts}' scripts/*.test.ts holdouts/*.test.ts",
+    "test": "bun test --parallel=3 --path-ignore-patterns='scripts/{verify-actionlint.test.ts,verify-snapshot.test.ts,workspace-run.test.ts}' scripts/*.test.ts holdouts/*.test.ts reorg/*.test.ts",
     "test:posix": "bun test scripts/verify-actionlint.test.ts scripts/verify-snapshot.test.ts scripts/workspace-run.test.ts",
     "verify:actionlint": "bun run scripts/verify-actionlint.ts",
     "verify:holdouts": "bun test holdouts/*.test.ts",

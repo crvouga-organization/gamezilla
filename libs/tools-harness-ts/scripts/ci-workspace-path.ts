@@ -10,24 +10,34 @@ export function isWorkspaceDirectory(path: string): boolean {
   return WORKSPACE.test(path);
 }
 
+function* ancestors(start: string) {
+  let dir = start;
+  for (let step = 0; step <= start.length; step++) {
+    yield dir;
+    const parent = dirname(dir);
+    if (parent === dir) break;
+    dir = parent;
+  }
+}
+
 export function workspaceOwner(
   path: string,
   directories: ReadonlySet<string>
 ): string | undefined {
-  for (let dir = dirname(path); dir !== '.'; dir = dirname(dir)) {
+  for (const dir of ancestors(dirname(path))) {
+    if (dir === '.') break;
     if (directories.has(dir)) return dir;
-    if (dir === '/' || dir === '..') break;
+    if (dir === '..') break;
   }
   return undefined;
 }
 
 export function ciWorkspaceRoot(start: string): string {
-  for (let dir = start; ; dir = dirname(dir)) {
+  for (const dir of ancestors(start)) {
     if (existsSync(join(dir, 'bun.lock')) && existsSync(join(dir, 'mise.toml')))
       return dir;
-    if (dir === dirname(dir))
-      throw new Error(`No workspace root above ${start}`);
   }
+  throw new Error(`No workspace root above ${start}`);
 }
 
 export function workspaceDirectories(root: string): ReadonlySet<string> {
