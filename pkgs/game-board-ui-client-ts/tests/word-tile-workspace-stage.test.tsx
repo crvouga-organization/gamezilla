@@ -13,7 +13,7 @@ test('WordTileWorkspace and WordTileBoard CSS register non-inherited layout prop
   const propertiesCss = readFileSync(
     join(
       import.meta.dirname,
-      '../src/word-tile-workbench/word-tile-workspace-properties.module.css'
+      '../src/word-tile-workbench/word-tile-controls.module.css'
     ),
     'utf8'
   );

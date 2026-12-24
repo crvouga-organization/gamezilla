@@ -1,5 +1,0 @@
-@property --word-tile-room {
-  syntax: "<length>";
-  inherits: false;
-  initial-value: 0px;
-}

@@ -19,7 +19,6 @@ import {
   Show,
 } from 'solid-js';
 import styles from './word-tile-workbench.module.css';
-import './word-tile-workspace-properties.module.css';
 
 const WIDE_REM = 38;
 
