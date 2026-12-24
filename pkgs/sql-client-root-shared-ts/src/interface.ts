@@ -82,6 +82,45 @@ export function copyPipelinedCommit(source: object, target: object): void {
   }
 }
 
+export type SnapshotCompanionResult<
+  T extends Record<string, unknown>,
+  C extends Record<string, unknown>,
+> = {
+  readonly rows: T[];
+  readonly companion: C[] | null;
+};
+
+export type SnapshotCompanionReader = <
+  T extends Record<string, unknown>,
+  C extends Record<string, unknown>,
+>(
+  query: Sql<T>,
+  companion: Sql<C>
+) => Promise<SnapshotCompanionResult<T, C>>;
+
+const snapshotCompanions = new WeakMap<object, SnapshotCompanionReader>();
+
+export function attachSnapshotCompanion<T extends object>(
+  target: T,
+  read: SnapshotCompanionReader
+): T {
+  snapshotCompanions.set(target, read);
+  return target;
+}
+
+export function getSnapshotCompanion(
+  source: object
+): SnapshotCompanionReader | undefined {
+  return snapshotCompanions.get(source);
+}
+
+export function copySnapshotCompanion(source: object, target: object): void {
+  const reader = snapshotCompanions.get(source);
+  if (reader !== undefined && !snapshotCompanions.has(target)) {
+    snapshotCompanions.set(target, reader);
+  }
+}
+
 export function assertQuery<T extends Record<string, unknown>>(
   query: Sql<T>,
   sqlClient: SqlClient

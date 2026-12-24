@@ -1,20 +1,17 @@
-import { assert } from '@pkgs/assert-root-shared-ts/singleton';
-import type { SqlClient } from '@pkgs/sql-client-root-shared-ts/interface';
+import {
+  attachSnapshotCompanion,
+  type SnapshotCompanionResult,
+  type SqlClient,
+} from '@pkgs/sql-client-root-shared-ts/interface';
 import { propagateRequestMeta } from '@pkgs/sql-client-root-shared-ts/statement-cache';
 import { isTransientConflict } from '@pkgs/sql-client-root-shared-ts/transient-conflict';
 import type { Sql } from '@pkgs/sql-root-shared-ts/sql';
 import sql, { join, raw, retypeSql } from '@pkgs/sql-root-shared-ts/sql';
-import {
-  estimateReadWeight,
-  HEAVY_READ_WEIGHT,
-  MAX_COMBINED_SQL_WEIGHT,
-  readSqlWeight,
-} from './read-weight';
+import { chunkReadWave } from './read-wave-chunking';
 
 const DEFAULT_READ_LANES = 5;
-const DEFAULT_MAX_PER_STATEMENT = 14;
+const DEFAULT_MAX_PER_STATEMENT = 16;
 const MAX_SINGLE_COALESCED_VALUES = 64;
-const MAX_COMBINED_VALUES = 2_000;
 const QUIET_MICROTASK_TICKS = 8;
 const MAX_SETTLE_TICKS = 24;
 
@@ -37,10 +34,17 @@ export type PostgresReadBatchOptions = {
   readonly fallbackIndividually?: boolean | undefined;
 };
 
+type QueuedCompanion = {
+  readonly key: string;
+  readonly query: Sql<Record<string, unknown>>;
+};
+
 type QueuedRead = {
   readonly query: Sql<Record<string, unknown>>;
+  readonly companion?: QueuedCompanion | undefined;
   readonly parseCell: (
     cell: unknown,
+    companionCell: unknown,
     timestampColumns: ReadonlySet<string>
   ) => () => void;
   readonly reject: (error: unknown) => void;
@@ -112,175 +116,52 @@ function parseRowsCell<T extends Record<string, unknown>>(
   return parsed.map((row) => hydrateRow<T>(row, timestampColumns));
 }
 
+function collectChunkCompanions(chunk: readonly QueuedRead[]): {
+  readonly companions: readonly QueuedCompanion[];
+  readonly indexByKey: ReadonlyMap<string, number>;
+} {
+  const companions: QueuedCompanion[] = [];
+  const indexByKey = new Map<string, number>();
+  for (const item of chunk) {
+    const companion = item.companion;
+    if (companion === undefined || indexByKey.has(companion.key)) continue;
+    indexByKey.set(companion.key, companions.length);
+    companions.push(companion);
+  }
+  return { companions, indexByKey };
+}
+
 function buildCombinedReadSql(
-  chunk: readonly QueuedRead[]
+  chunk: readonly QueuedRead[],
+  companions: readonly QueuedCompanion[]
 ): Sql<Record<string, unknown>> {
-  const ctes = join(
-    chunk.map(
+  const cteParts = chunk
+    .map(
       (item, index) =>
         sql`${raw(`_b${String(index)}`)} AS MATERIALIZED (${item.query})`
-    ),
-    ', '
-  );
-  const projections = join(
-    chunk.map((_, index) =>
-      raw(
-        `(SELECT jsonb_agg(_r) FROM _b${String(index)} AS _r) AS _r${String(index)}`
+    )
+    .concat(
+      companions.map(
+        (companion, index) =>
+          sql`${raw(`_c${String(index)}`)} AS MATERIALIZED (${companion.query})`
       )
-    ),
-    ', '
-  );
+    );
+  const projectionParts = chunk
+    .map((_, index) =>
+      raw(
+        `(SELECT json_agg(_r) FROM _b${String(index)} AS _r) AS _r${String(index)}`
+      )
+    )
+    .concat(
+      companions.map((_, index) =>
+        raw(
+          `(SELECT json_agg(_r) FROM _c${String(index)} AS _r) AS _c${String(index)}`
+        )
+      )
+    );
+  const ctes = join(cteParts, ', ');
+  const projections = join(projectionParts, ', ');
   return sql<Record<string, unknown>>`WITH ${ctes} SELECT ${projections}`;
-}
-
-type WeightedChunk = {
-  readonly items: QueuedRead[];
-  boundValues: number;
-  sqlWeight: number;
-  balanceWeight: number;
-};
-
-type WeightedRead = {
-  readonly item: QueuedRead;
-  readonly index: number;
-  readonly values: number;
-  readonly sqlWeight: number;
-  readonly balanceWeight: number;
-};
-
-function chooseChunk(
-  buckets: readonly WeightedChunk[],
-  entry: WeightedRead,
-  chunkLimit: number
-): WeightedChunk | undefined {
-  let chosen: WeightedChunk | undefined;
-  for (const bucket of buckets) {
-    if (bucket.items.length >= chunkLimit) continue;
-    if (bucket.boundValues + entry.values > MAX_COMBINED_VALUES) continue;
-    if (
-      bucket.items.length > 0 &&
-      bucket.sqlWeight + entry.sqlWeight > MAX_COMBINED_SQL_WEIGHT
-    ) {
-      continue;
-    }
-    if (
-      chosen === undefined ||
-      bucket.balanceWeight < chosen.balanceWeight ||
-      (bucket.balanceWeight === chosen.balanceWeight &&
-        bucket.items.length < chosen.items.length)
-    ) {
-      chosen = bucket;
-    }
-  }
-  return chosen;
-}
-
-function chunkSequentially(
-  weighted: readonly WeightedRead[],
-  chunkLimit: number
-): QueuedRead[][] {
-  const chunks: QueuedRead[][] = [];
-  let current: QueuedRead[] = [];
-  let boundValues = 0;
-  let sqlWeight = 0;
-  for (const entry of weighted) {
-    if (
-      current.length > 0 &&
-      (current.length >= chunkLimit ||
-        boundValues + entry.values > MAX_COMBINED_VALUES ||
-        sqlWeight + entry.sqlWeight > MAX_COMBINED_SQL_WEIGHT)
-    ) {
-      chunks.push(current);
-      current = [];
-      boundValues = 0;
-      sqlWeight = 0;
-    }
-    current.push(entry.item);
-    boundValues += entry.values;
-    sqlWeight += entry.sqlWeight;
-  }
-  if (current.length > 0) chunks.push(current);
-  return chunks;
-}
-
-function chunkByWeight(
-  weighted: readonly WeightedRead[],
-  targetChunks: number,
-  maxPerStatement: number
-): QueuedRead[][] {
-  assert.positiveInteger(
-    targetChunks,
-    'read wave targetChunks must be a positive integer'
-  );
-  const buckets: WeightedChunk[] = Array.from({ length: targetChunks }, () => ({
-    items: [],
-    boundValues: 0,
-    sqlWeight: 0,
-    balanceWeight: 0,
-  }));
-  const ordered = [...weighted].sort(
-    (a, b) => b.balanceWeight - a.balanceWeight || a.index - b.index
-  );
-  for (const entry of ordered) {
-    const bucket = chooseChunk(buckets, entry, maxPerStatement);
-    if (bucket !== undefined) {
-      bucket.items.push(entry.item);
-      bucket.boundValues += entry.values;
-      bucket.sqlWeight += entry.sqlWeight;
-      bucket.balanceWeight += entry.balanceWeight;
-    } else {
-      buckets.push({
-        items: [entry.item],
-        boundValues: entry.values,
-        sqlWeight: entry.sqlWeight,
-        balanceWeight: entry.balanceWeight,
-      });
-    }
-  }
-  return buckets
-    .filter((bucket) => bucket.items.length > 0)
-    .map((bucket) => bucket.items);
-}
-
-function chunkReadWave(
-  wave: readonly QueuedRead[],
-  lanes: number,
-  maxPerStatement: number
-): QueuedRead[][] {
-  assert.positiveInteger(lanes, 'read wave lanes must be a positive integer');
-  assert.positiveInteger(
-    maxPerStatement,
-    'read wave maxPerStatement must be a positive integer'
-  );
-  if (wave.length <= lanes) return wave.map((item) => [item]);
-  const weighted: WeightedRead[] = wave.map((item, index) => ({
-    item,
-    index,
-    values: item.query.values.length,
-    sqlWeight: readSqlWeight(item.query.sql),
-    balanceWeight: estimateReadWeight(item.query),
-  }));
-  const totalSqlWeight = weighted.reduce(
-    (sum, entry) => sum + entry.sqlWeight,
-    0
-  );
-  const targetChunks = Math.max(
-    lanes,
-    Math.ceil(wave.length / maxPerStatement),
-    Math.ceil(totalSqlWeight / MAX_COMBINED_SQL_WEIGHT)
-  );
-  assert.positiveInteger(
-    targetChunks,
-    'read wave targetChunks must be a positive integer'
-  );
-  const chunkLimit = Math.min(
-    maxPerStatement,
-    Math.ceil(wave.length / targetChunks)
-  );
-  if (!weighted.some((entry) => entry.balanceWeight >= HEAVY_READ_WEIGHT)) {
-    return chunkSequentially(weighted, chunkLimit);
-  }
-  return chunkByWeight(weighted, targetChunks, maxPerStatement);
 }
 
 type FlightTracker = {
@@ -317,6 +198,7 @@ function runIndividually(
 
 function settleCombinedRows(
   chunk: readonly QueuedRead[],
+  companionIndexByKey: ReadonlyMap<string, number>,
   container: Record<string, unknown>,
   timestampColumns: ReadonlySet<string>
 ): (() => void)[] | null {
@@ -325,8 +207,20 @@ function settleCombinedRows(
     for (let index = 0; index < chunk.length; index += 1) {
       const item = chunk[index];
       if (item === undefined) continue;
+      const companionIndex =
+        item.companion === undefined
+          ? undefined
+          : companionIndexByKey.get(item.companion.key);
+      const companionCell =
+        companionIndex === undefined
+          ? undefined
+          : container[`_c${String(companionIndex)}`];
       settlers.push(
-        item.parseCell(container[`_r${String(index)}`], timestampColumns)
+        item.parseCell(
+          container[`_r${String(index)}`],
+          companionCell,
+          timestampColumns
+        )
       );
     }
   } catch {
@@ -352,7 +246,8 @@ function dispatchChunk(
   flights: FlightTracker,
   config: ReadQueueConfig
 ): void {
-  if (chunk.length === 1) {
+  const { companions, indexByKey } = collectChunkCompanions(chunk);
+  if (chunk.length === 1 && companions.length === 0) {
     runIndividually(db, chunk, flights);
     return;
   }
@@ -364,14 +259,19 @@ function dispatchChunk(
     }
     runIndividually(db, chunk, flights);
   };
-  db.query(buildCombinedReadSql(chunk)).then(
+  db.query(buildCombinedReadSql(chunk, companions)).then(
     (rows) => {
       finish();
       const container = rows[0];
       const settlers =
         container === undefined
           ? null
-          : settleCombinedRows(chunk, container, config.timestampColumns);
+          : settleCombinedRows(
+              chunk,
+              indexByKey,
+              container,
+              config.timestampColumns
+            );
       if (settlers !== null) {
         for (const settle of settlers) settle();
         return;
@@ -392,7 +292,7 @@ function createQueuedRead<T extends Record<string, unknown>>(
 ): QueuedRead {
   return {
     query: retypeSql<Record<string, unknown>>(query),
-    parseCell: (cell, tsCols) => {
+    parseCell: (cell, _companionCell, tsCols) => {
       const rows = parseRowsCell<T>(cell, tsCols);
       return () => resolve(rows);
     },
@@ -412,6 +312,70 @@ function createQueuedRead<T extends Record<string, unknown>>(
   };
 }
 
+function companionKey(query: Sql<unknown>): string {
+  return `${query.sql}\u0000${JSON.stringify(query.values)}`;
+}
+
+function createQueuedCompanionRead<
+  T extends Record<string, unknown>,
+  C extends Record<string, unknown>,
+>(
+  query: Sql<T>,
+  companion: Sql<C>,
+  resolve: (result: SnapshotCompanionResult<T, C>) => void,
+  reject: (error: unknown) => void
+): QueuedRead {
+  return {
+    query: retypeSql<Record<string, unknown>>(query),
+    companion: {
+      key: companionKey(companion),
+      query: retypeSql<Record<string, unknown>>(companion),
+    },
+    parseCell: (cell, companionCell, tsCols) => {
+      const rows = parseRowsCell<T>(cell, tsCols);
+      const companionRows = parseRowsCell<C>(companionCell, tsCols);
+      return () => resolve({ rows, companion: companionRows });
+    },
+    reject,
+    runDirect: (inner, finish) => {
+      inner.query(query).then(
+        (rows) => {
+          finish();
+          resolve({ rows, companion: null });
+        },
+        (error: unknown) => {
+          finish();
+          reject(error);
+        }
+      );
+    },
+  };
+}
+
+async function waitForQuietWave(
+  initialCount: number,
+  state: {
+    readonly isActive: () => boolean;
+    readonly pendingCount: () => number;
+  }
+): Promise<boolean> {
+  let lastSeenCount = initialCount;
+  let quietTicks = 0;
+  for (let tick = 0; tick < MAX_SETTLE_TICKS; tick += 1) {
+    await Promise.resolve();
+    const count = state.pendingCount();
+    if (!state.isActive() || count === 0) return false;
+    if (count > lastSeenCount) {
+      lastSeenCount = count;
+      quietTicks = 0;
+    } else {
+      quietTicks += 1;
+    }
+    if (quietTicks >= QUIET_MICROTASK_TICKS) break;
+  }
+  return state.isActive() && state.pendingCount() > 0;
+}
+
 function createReadQueue(db: SqlClient, config: ReadQueueConfig) {
   const pending: QueuedRead[] = [];
   const flights = createFlightTracker();
@@ -428,24 +392,17 @@ function createReadQueue(db: SqlClient, config: ReadQueueConfig) {
     for (const chunk of chunks) dispatchChunk(db, chunk, flights, config);
   };
 
-  const settleWave = async (
-    gen: number,
-    initialCount: number
-  ): Promise<void> => {
-    let lastSeenCount = initialCount;
-    let quietTicks = 0;
-    for (let tick = 0; tick < MAX_SETTLE_TICKS; tick += 1) {
-      await Promise.resolve();
-      if (gen !== generation || !scheduled || pending.length === 0) return;
-      if (pending.length > lastSeenCount) {
-        lastSeenCount = pending.length;
-        quietTicks = 0;
-      } else {
-        quietTicks += 1;
-      }
-      if (quietTicks >= QUIET_MICROTASK_TICKS) break;
-    }
-    if (gen === generation && scheduled && pending.length > 0) flush();
+  const pushPending = (item: QueuedRead): void => {
+    pending.push(item);
+    if (scheduled) return;
+    scheduled = true;
+    const gen = generation;
+    void waitForQuietWave(pending.length, {
+      isActive: () => gen === generation && scheduled,
+      pendingCount: () => pending.length,
+    }).then((shouldFlush) => {
+      if (shouldFlush) flush();
+    });
   };
 
   const enqueue = <T extends Record<string, unknown>>(
@@ -456,15 +413,27 @@ function createReadQueue(db: SqlClient, config: ReadQueueConfig) {
       return db.query(query);
     }
     return new Promise<T[]>((resolve, reject) => {
-      pending.push(createQueuedRead(query, resolve, reject));
-      if (!scheduled) {
-        scheduled = true;
-        void settleWave(generation, pending.length);
-      }
+      pushPending(createQueuedRead(query, resolve, reject));
     });
   };
 
-  return { flush, enqueue };
+  const enqueueWithCompanion = <
+    T extends Record<string, unknown>,
+    C extends Record<string, unknown>,
+  >(
+    query: Sql<T>,
+    companion: Sql<C>
+  ): Promise<SnapshotCompanionResult<T, C>> => {
+    if (!isCoalescableRead(query) || !isCoalescableRead(companion)) {
+      if (UNSAFE_READ_CLAUSES.test(query.sql)) flush();
+      return db.query(query).then((rows) => ({ rows, companion: null }));
+    }
+    return new Promise<SnapshotCompanionResult<T, C>>((resolve, reject) => {
+      pushPending(createQueuedCompanionRead(query, companion, resolve, reject));
+    });
+  };
+
+  return { flush, enqueue, enqueueWithCompanion };
 }
 
 export function withPostgresReadBatching(
@@ -472,7 +441,7 @@ export function withPostgresReadBatching(
   options: PostgresReadBatchOptions = {}
 ): SqlClient {
   if (!isPostgresSqlClient(db)) return db;
-  const { flush, enqueue } = createReadQueue(db, {
+  const { flush, enqueue, enqueueWithCompanion } = createReadQueue(db, {
     lanes: Math.max(1, options.lanes ?? DEFAULT_READ_LANES),
     maxPerStatement: Math.max(
       1,
@@ -481,21 +450,24 @@ export function withPostgresReadBatching(
     timestampColumns: options.timestampColumns ?? DEFAULT_TIMESTAMP_COLUMNS,
     fallbackIndividually: options.fallbackIndividually ?? true,
   });
-  return propagateRequestMeta(db, {
-    ...('dbScope' in db && db.dbScope !== undefined
-      ? { dbScope: db.dbScope }
-      : {}),
-    connect: () => db.connect(),
-    disconnect: () => db.disconnect(),
-    query: enqueue,
-    run: (query) => {
-      flush();
-      return db.run(query);
-    },
-    prepare: (query) => db.prepare(query),
-    transaction: (fn, mode) => {
-      flush();
-      return db.transaction(fn, mode);
-    },
-  });
+  return attachSnapshotCompanion(
+    propagateRequestMeta(db, {
+      ...('dbScope' in db && db.dbScope !== undefined
+        ? { dbScope: db.dbScope }
+        : {}),
+      connect: () => db.connect(),
+      disconnect: () => db.disconnect(),
+      query: enqueue,
+      run: (query) => {
+        flush();
+        return db.run(query);
+      },
+      prepare: (query) => db.prepare(query),
+      transaction: (fn, mode) => {
+        flush();
+        return db.transaction(fn, mode);
+      },
+    }),
+    enqueueWithCompanion
+  );
 }

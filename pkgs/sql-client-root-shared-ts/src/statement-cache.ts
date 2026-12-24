@@ -1,4 +1,8 @@
-import { copyPipelinedCommit, type SqlClient } from './interface';
+import {
+  copyPipelinedCommit,
+  copySnapshotCompanion,
+  type SqlClient,
+} from './interface';
 
 const LIMIT = 256;
 
@@ -92,6 +96,7 @@ export function propagateRequestMeta<T extends object>(
   if (Reflect.get(source, RETRIES_CONFLICTS_SYMBOL) === true) {
     Reflect.set(target, RETRIES_CONFLICTS_SYMBOL, true);
   }
+  copySnapshotCompanion(source, target);
   copyPipelinedCommit(source, target);
   return target;
 }
