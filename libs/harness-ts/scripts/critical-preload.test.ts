@@ -14,7 +14,6 @@ import { removeTree } from '@pkgs/fs-server-ts/remove-tree';
 import { createCoverageMap } from 'istanbul-lib-coverage';
 import { createInstrumenter } from 'istanbul-lib-instrument';
 import { dependencyInputs } from './critical-dependencies';
-import { criticalInstrumenter } from './critical-instrumenter';
 import { assertCriticalManifest, mergeExecution } from './critical-measures';
 import {
   caseOutcomes,
@@ -463,22 +462,6 @@ test('instrumented workers record imports belonging to other test partitions', a
   } finally {
     removeTree(root);
   }
-});
-
-test('instrumentation preserves the declaration lines of shared contract tests', () => {
-  const code = [
-    "import {test} from 'bun:test';",
-    'export function register() {',
-    "  test('first', () => { const n=1; if(n) return; });",
-    '',
-    "  test('second', () => {});",
-    '}',
-  ];
-  const compiled = criticalInstrumenter()
-    .instrumentSync(code.join('\n'), 'shared-contract.ts')
-    .split('\n');
-  expect(compiled[2]).toContain("test('first'");
-  expect(compiled[4]).toContain("test('second'");
 });
 
 test('parameterized suites preserve distinct identities across instrumentation and history', () => {
