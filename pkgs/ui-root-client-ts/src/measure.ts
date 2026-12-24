@@ -12,31 +12,78 @@ export type FrameScheduler = Pick<
   'requestAnimationFrame' | 'cancelAnimationFrame'
 >;
 
-type FrameBatch = { frame: number | null; readonly tasks: Set<() => void> };
+export type FrameBatchPhase = 'read' | 'write';
+
+type FrameBatch = {
+  frame: number | null;
+  reads: Set<() => void>;
+  writes: Set<() => void>;
+  activeReads?: Set<() => void> | undefined;
+  activeWrites?: Set<() => void> | undefined;
+  draining: 'none' | 'read' | 'write';
+  readonly drain: () => void;
+};
 const frameBatches = new WeakMap<object, FrameBatch>();
 
-function scheduleFrameBatch(view: FrameScheduler, run: () => void): void {
-  let batch = frameBatches.get(view);
-  if (batch === undefined) {
-    batch = { frame: null, tasks: new Set() };
-    frameBatches.set(view, batch);
-  }
-  batch.tasks.add(run);
-  if (batch.frame !== null) return;
-  const active = batch;
-  active.frame = view.requestAnimationFrame(() => {
-    active.frame = null;
-    const queued = [...active.tasks];
-    active.tasks.clear();
-    for (const task of queued) task();
-  });
+function createFrameBatch(): FrameBatch {
+  const batch: FrameBatch = {
+    frame: null,
+    reads: new Set(),
+    writes: new Set(),
+    draining: 'none',
+    drain: () => {
+      batch.frame = null;
+      const reads = batch.reads;
+      batch.reads = new Set();
+      batch.activeReads = reads;
+      batch.draining = 'read';
+      try {
+        for (const task of reads) task();
+        batch.activeReads = undefined;
+        batch.draining = 'write';
+        const writes = batch.writes;
+        batch.writes = new Set();
+        batch.activeWrites = writes;
+        for (const task of writes) task();
+      } finally {
+        batch.activeReads = undefined;
+        batch.activeWrites = undefined;
+        batch.draining = 'none';
+      }
+    },
+  };
+  return batch;
 }
 
-function cancelFrameBatch(view: FrameScheduler, run: () => void): void {
+export function scheduleFrameBatch(
+  view: FrameScheduler,
+  run: () => void,
+  phase: FrameBatchPhase = 'read'
+): void {
+  let batch = frameBatches.get(view);
+  if (batch === undefined) {
+    batch = createFrameBatch();
+    frameBatches.set(view, batch);
+  }
+  if (phase === 'read') batch.reads.add(run);
+  else batch.writes.add(run);
+  if (batch.frame !== null) return;
+  if (phase === 'write' && batch.draining === 'read') return;
+  batch.frame = view.requestAnimationFrame(batch.drain);
+}
+
+export function cancelFrameBatch(view: FrameScheduler, run: () => void): void {
   const batch = frameBatches.get(view);
   if (batch === undefined) return;
-  batch.tasks.delete(run);
-  if (batch.tasks.size === 0 && batch.frame !== null) {
+  batch.reads.delete(run);
+  batch.writes.delete(run);
+  batch.activeReads?.delete(run);
+  batch.activeWrites?.delete(run);
+  if (
+    batch.reads.size === 0 &&
+    batch.writes.size === 0 &&
+    batch.frame !== null
+  ) {
     view.cancelAnimationFrame(batch.frame);
     batch.frame = null;
   }
@@ -44,9 +91,11 @@ function cancelFrameBatch(view: FrameScheduler, run: () => void): void {
 
 export function createFrameResizeObserver(
   view: FrameScheduler,
-  apply: (entries: readonly ResizeObserverEntry[]) => void
+  apply: (entries: readonly ResizeObserverEntry[]) => void,
+  options?: { readonly phase?: FrameBatchPhase }
 ): ResizeObserverHandle | undefined {
   if (typeof ResizeObserver === 'undefined') return undefined;
+  const phase = options?.phase ?? 'read';
   let scheduled = false;
   const pending = new Map<Element, ResizeObserverEntry>();
   const flushEntries = (): void => {
@@ -59,7 +108,7 @@ export function createFrameResizeObserver(
     for (const entry of entries) pending.set(entry.target, entry);
     if (scheduled) return;
     scheduled = true;
-    scheduleFrameBatch(view, flushEntries);
+    scheduleFrameBatch(view, flushEntries, phase);
   });
   return {
     observe: (element, options) => observer.observe(element, options),

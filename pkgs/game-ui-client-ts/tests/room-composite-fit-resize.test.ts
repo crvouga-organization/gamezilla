@@ -166,3 +166,64 @@ test('composite fit settles after child self-fitting boards on mount so it never
     fixed.remove();
   }
 });
+
+test('fixed-cell room fit skips redundant style probes across resizes once narrowing fails to shrink board height', () => {
+  const fixed = document.createElement('div');
+  fixed.setAttribute('data-game-fixed', 'true');
+  const cell = document.createElement('div');
+  const stage = document.createElement('div');
+  const box = document.createElement('div');
+  const surface = document.createElement('div');
+  cell.style.setProperty('--game-stage-room', '1');
+  box.append(surface);
+  stage.append(box);
+  cell.append(stage);
+  fixed.append(cell);
+  document.body.append(fixed);
+  let width = 760;
+  let probes = 0;
+  const origSetProperty = stage.style.setProperty.bind(stage.style);
+  stage.style.setProperty = (prop, value, priority) => {
+    if (prop === '--game-board-room') probes += 1;
+    origSetProperty(prop, value, priority);
+  };
+  Object.defineProperties(box, {
+    clientWidth: { get: () => width },
+    clientHeight: { value: 400 },
+  });
+  Object.defineProperties(surface, {
+    offsetWidth: { get: () => width },
+    offsetHeight: { value: 520 },
+    scrollHeight: { value: 520 },
+  });
+  surface.getBoundingClientRect = () => new DOMRect(0, 0, width, 520);
+  const { limit, dispose } = createRoot((stop) => ({
+    limit: createStageRoomFit(
+      () => stage,
+      () => box,
+      () => surface
+    ),
+    dispose: stop,
+  }));
+  try {
+    const WindowEvent = eventConstructor(window);
+    flush();
+    window.dispatchEvent(new WindowEvent('resize'));
+    flush();
+    expect(limit()).toBeUndefined();
+    const afterFirstProbe = probes;
+    expect(afterFirstProbe).toBeGreaterThan(0);
+
+    width = 680;
+    window.dispatchEvent(new WindowEvent('resize'));
+    flush();
+    width = 600;
+    window.dispatchEvent(new WindowEvent('resize'));
+    flush();
+    expect(limit()).toBeUndefined();
+    expect(probes).toBe(afterFirstProbe);
+  } finally {
+    dispose();
+    fixed.remove();
+  }
+});

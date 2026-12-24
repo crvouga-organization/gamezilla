@@ -1,7 +1,9 @@
 import { expect, test } from 'bun:test';
 import {
+  cancelFrameBatch,
   createFitObserver,
   scheduleFitSettle,
+  scheduleFrameBatch,
 } from '@pkgs/ui-root-client-ts/observe-element-resize';
 
 function manualFrames() {
@@ -216,6 +218,91 @@ test('createFitObserver runs deferred readers after primary readers and ignores 
     await Promise.resolve();
     runFrames();
     expect(order).toEqual([]);
+  } finally {
+    primary?.disconnect();
+    deferred?.disconnect();
+    stage.remove();
+  }
+});
+
+test('scheduleFrameBatch drains read tasks before write tasks and fit settles, and runs write tasks queued during read in the same frame', () => {
+  const { view, runFrames } = manualFrames();
+  const stage = document.createElement('div');
+  document.body.append(stage);
+  const order: string[] = [];
+  const fit = createFitObserver(view, () => {
+    order.push('fit-settle');
+    return 400;
+  });
+  fit?.observe(stage, { mutations: false });
+  const cancelledWrite = () => {
+    order.push('cancelled-write');
+  };
+  try {
+    scheduleFitSettle(view);
+    scheduleFrameBatch(view, cancelledWrite, 'write');
+    scheduleFrameBatch(
+      view,
+      () => {
+        order.push('read-1');
+        cancelFrameBatch(view, cancelledWrite);
+        scheduleFrameBatch(view, () => order.push('same-frame-write'), 'write');
+      },
+      'read'
+    );
+    scheduleFrameBatch(view, () => order.push('read-2'), 'read');
+
+    runFrames();
+    expect(order).toEqual([
+      'read-1',
+      'read-2',
+      'fit-settle',
+      'same-frame-write',
+    ]);
+  } finally {
+    fit?.disconnect();
+    stage.remove();
+  }
+});
+
+test('scheduleFitSettle defers after readers to the next frame when a primary reader changes, and runs them same-frame when primary is unchanged', () => {
+  const { view, runFrames } = manualFrames();
+  const stage = document.createElement('div');
+  document.body.append(stage);
+  const order: string[] = [];
+  let room = 400;
+  const primary = createFitObserver(view, () => {
+    order.push(`room:${room}`);
+    return room;
+  });
+  const deferred = createFitObserver(
+    view,
+    () => {
+      order.push('composite');
+      return 1;
+    },
+    { after: true }
+  );
+  primary?.observe(stage, { mutations: false });
+  deferred?.observe(stage, { mutations: false });
+  try {
+    scheduleFitSettle(view);
+    runFrames();
+    expect(order).toEqual(['room:400', 'composite']);
+
+    order.length = 0;
+    scheduleFitSettle(view);
+    runFrames();
+    expect(order).toEqual(['room:400', 'composite']);
+
+    order.length = 0;
+    room = 360;
+    scheduleFitSettle(view);
+    runFrames();
+    expect(order).toEqual(['room:360']);
+
+    runFrames();
+    expect(order).toEqual(['room:360', 'composite']);
   } finally {
     primary?.disconnect();
     deferred?.disconnect();
