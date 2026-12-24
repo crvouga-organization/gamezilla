@@ -1,9 +1,15 @@
+import {
+  afterPaint,
+  useOptionalFramePort,
+  useOptionalTimers,
+} from '@pkgs/clock-client-ts/solid';
 import { dataAttrs } from '@pkgs/ui-root-shared-ts/component-id';
 import type { JSX } from '@solidjs/web';
-import { Show } from 'solid-js';
+import { createMemo, createSignal, onCleanup, Show, untrack } from 'solid-js';
 import { OutlineHeading } from '../heading/index';
 import { createScreenSlot } from '../screen-slot';
 import { SegmentedControl } from '../segmented-control/index';
+import { useOptionalThemeLayout } from '../theme-context/index';
 import styles from './paired-panels.module.css';
 
 export type PairedPanelsProps<K extends string> = {
@@ -57,13 +63,47 @@ function PanelTitle(props: {
   );
 }
 
+const SIDE_BY_SIDE_DEFAULT_PX = 704;
+const SIDE_BY_SIDE_WIDE_PX = 768;
+const STACKED_ARENA_HEIGHT_PX = 928;
+
+function hidesUnselectedPanel(
+  sideBySide: PairedPanelsProps<string>['sideBySide'],
+  theme: ReturnType<typeof useOptionalThemeLayout>
+): boolean {
+  if (theme === null) return false;
+  const { width, height } = theme.layout();
+  if (width <= 0) return false;
+  if (sideBySide === 'wide') {
+    return width < SIDE_BY_SIDE_WIDE_PX && height < STACKED_ARENA_HEIGHT_PX;
+  }
+  return width < SIDE_BY_SIDE_DEFAULT_PX;
+}
+
 function PanelSlot(props: {
   readonly panelKey: string;
   readonly label: string;
   readonly shown: boolean;
+  readonly deferHidden: boolean;
   readonly titled: boolean | undefined;
   readonly children: JSX.Element;
 }): JSX.Element {
+  const frame = useOptionalFramePort();
+  const timers = useOptionalTimers();
+  const shouldDefer = untrack(
+    () =>
+      !props.shown &&
+      props.deferHidden &&
+      frame?.synchronizedWithPaint === true &&
+      timers !== undefined
+  );
+  const [painted, setPainted] = createSignal(!shouldDefer);
+  if (shouldDefer && timers !== undefined) {
+    onCleanup(afterPaint(frame, timers, () => setPainted(true)));
+  }
+  const mounted = createMemo<boolean>(
+    (was) => was === true || props.shown || painted()
+  );
   return (
     <section
       class={styles['panel']}
@@ -72,8 +112,38 @@ function PanelSlot(props: {
       data-shown={String(props.shown)}
     >
       <PanelTitle titled={props.titled} label={props.label} />
-      {props.children}
+      <Show when={mounted()}>{props.children}</Show>
     </section>
+  );
+}
+
+function PanelSwitch<K extends string>(props: {
+  readonly label: string;
+  readonly testId: string;
+  readonly keys: readonly [K, K];
+  readonly labels: Readonly<Record<K, string>>;
+  readonly selected: K;
+  readonly onSelect: (key: K) => void;
+  readonly actions: ReturnType<typeof createScreenSlot>;
+}): JSX.Element {
+  return (
+    <div class={styles['switch']}>
+      <div class={styles['segments']}>
+        <SegmentedControl
+          segments={props.keys.map((key) => ({
+            key,
+            label: props.labels[key],
+          }))}
+          selected={props.selected}
+          onSelect={props.onSelect}
+          aria-label={props.label}
+          dataSet={{ testid: props.testId }}
+        />
+      </div>
+      <Show when={props.actions.present()}>
+        <div class={styles['actions']}>{props.actions.content()}</div>
+      </Show>
+    </div>
   );
 }
 
@@ -88,6 +158,10 @@ export function PairedPanels<K extends string>(
 ): JSX.Element {
   const shown = (index: 0 | 1): boolean => props.keys[index] === props.selected;
   const actions = createScreenSlot(() => props.actions);
+  const theme = useOptionalThemeLayout();
+  const deferHidden = untrack(() =>
+    hidesUnselectedPanel(props.sideBySide, theme)
+  );
   return (
     <div
       class={styles['frame']}
@@ -102,27 +176,20 @@ export function PairedPanels<K extends string>(
         data-side-by-side={props.sideBySide ?? 'default'}
         data-has-actions={actions.present() ? 'true' : undefined}
       >
-        <div class={styles['switch']}>
-          <div class={styles['segments']}>
-            <SegmentedControl
-              segments={props.keys.map((key) => ({
-                key,
-                label: props.labels[key],
-              }))}
-              selected={props.selected}
-              onSelect={props.onSelect}
-              aria-label={props.label}
-              dataSet={{ testid: props.testId }}
-            />
-          </div>
-          <Show when={actions.present()}>
-            <div class={styles['actions']}>{actions.content()}</div>
-          </Show>
-        </div>
+        <PanelSwitch
+          label={props.label}
+          testId={props.testId}
+          keys={props.keys}
+          labels={props.labels}
+          selected={props.selected}
+          onSelect={props.onSelect}
+          actions={actions}
+        />
         <PanelSlot
           panelKey={props.keys[0]}
           label={props.labels[props.keys[0]]}
           shown={shown(0)}
+          deferHidden={deferHidden}
           titled={props.titled}
         >
           {props.first}
@@ -131,6 +198,7 @@ export function PairedPanels<K extends string>(
           panelKey={props.keys[1]}
           label={props.labels[props.keys[1]]}
           shown={shown(1)}
+          deferHidden={deferHidden}
           titled={props.titled}
         >
           {props.second}

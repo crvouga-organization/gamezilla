@@ -371,7 +371,7 @@ function bindViewportSquareFit(
   let observer: ReturnType<typeof createFitObserver>;
   const attach = (): void => {
     if (observer !== undefined || cancelSettle !== undefined) return;
-    cancelSettle = settleBeforePaint(view, read);
+    cancelSettle = settleBeforePaint(view, read, { passes: 1 });
     observer = createFitObserver(view, read);
     for (const target of layoutTargets(stage)) {
       observer?.observe(target, { mutations: target === stage });

@@ -179,14 +179,21 @@ export class MultiplayerGameRepository {
   ): Promise<MultiplayerGame> {
     let game = await this.readOwned(gameId, ownerId);
     if (lockAt !== undefined) {
-      await lockOwners(
+      const inserted = await lockOwners(
         this.tx,
         multiplayerPeople(game),
         new Date(lockAt).toISOString()
       );
-      game = await this.readOwned(gameId, ownerId);
+      if (inserted) game = await this.readOwned(gameId, ownerId);
     }
     return game;
+  }
+
+  async lockParticipants(
+    owners: readonly string[],
+    lockAt: number
+  ): Promise<boolean> {
+    return lockOwners(this.tx, owners, new Date(lockAt).toISOString());
   }
 
   async byId(gameId: string): Promise<MultiplayerGame | null> {

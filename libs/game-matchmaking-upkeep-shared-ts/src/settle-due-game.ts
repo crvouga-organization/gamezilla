@@ -274,29 +274,60 @@ async function settleLockedGame(
   return settled === stored ? [] : multiplayerPeople(stored);
 }
 
+async function reloadAfterLock(
+  repository: MultiplayerGameRepository,
+  game: MultiplayerGame | null,
+  inserted: boolean
+): Promise<MultiplayerGame | null> {
+  if (game === null || game.outcome !== 'ongoing') return null;
+  const current = inserted ? await repository.byId(game.id) : game;
+  return current !== null && current.outcome === 'ongoing' ? current : null;
+}
+
+async function loadLockedDueGame(
+  tx: SqlTx,
+  deadline: DeadlineInput,
+  rules: TurnGames,
+  rooms?: RoomServicePort
+): Promise<MultiplayerGame | null> {
+  const { prepared, gameId, nowMs } = deadline;
+  const repository = new MultiplayerGameRepository(tx);
+  if (prepared?.kind === 'room-synced') {
+    const [initial, inserted] = await Promise.all([
+      repository.byId(gameId),
+      repository.lockParticipants(multiplayerPeople(prepared.accepted), nowMs),
+    ]);
+    return reloadAfterLock(repository, initial, inserted);
+  }
+  const found = await repository.byId(gameId);
+  if (found === null || found.outcome !== 'ongoing') return null;
+  if (
+    prepared === undefined &&
+    !(await mayBeOver(found, nowMs, rules, rooms))
+  ) {
+    await scheduleEarlyLook(tx, found, nowMs);
+    return null;
+  }
+  const inserted = await repository.lockParticipants(
+    multiplayerPeople(found),
+    nowMs
+  );
+  return reloadAfterLock(repository, found, inserted);
+}
+
 export async function settleDueGame(
   tx: SqlTx,
   deadline: DeadlineInput,
   rules: TurnGames,
   rooms?: RoomServicePort
 ): Promise<readonly string[]> {
-  const { prepared, gameId, nowMs } = deadline;
+  const { prepared, nowMs } = deadline;
   if (prepared?.kind === 'noop') return [];
   if (prepared?.kind === 'early-look') {
     await scheduleEarlyLook(tx, prepared.game, nowMs);
     return [];
   }
-  const repository = new MultiplayerGameRepository(tx);
-  const found = await repository.byId(gameId);
-  if (found === null || found.outcome !== 'ongoing') return [];
-  if (
-    prepared === undefined &&
-    !(await mayBeOver(found, nowMs, rules, rooms))
-  ) {
-    await scheduleEarlyLook(tx, found, nowMs);
-    return [];
-  }
-  const stored = await repository.owned(gameId, found.white_id, nowMs);
-  if (stored.outcome !== 'ongoing') return [];
+  const stored = await loadLockedDueGame(tx, deadline, rules, rooms);
+  if (stored === null) return [];
   return settleLockedGame(tx, { stored, deadline }, rules, rooms);
 }

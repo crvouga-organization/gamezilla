@@ -232,10 +232,17 @@ test('vertically stacked paired boards share one equal fit that fills a tall fix
   }
 });
 
-test('steadyFit stops settleBeforePaint on a 1px bounce instead of looping extra layout passes', async () => {
+test('BattleshipWholeBoard settles in one pass on mount and steadyFit stops a 1px bounce on mutation settle', async () => {
   const { cell, whole } = fixedStage();
   let owned: ReturnType<typeof createWholeBoardFit> | undefined;
   let dispose: (() => void) | undefined;
+  const frames: FrameRequestCallback[] = [];
+  const rafSpy = spyOn(window, 'requestAnimationFrame').mockImplementation(
+    (cb) => frames.push(cb)
+  );
+  const cancelSpy = spyOn(window, 'cancelAnimationFrame').mockImplementation(
+    () => undefined
+  );
   try {
     const content = whole.parentElement;
     if (!content) throw new Error('Missing board content');
@@ -256,10 +263,19 @@ test('steadyFit stops settleBeforePaint on a 1px bounce instead of looping extra
     flush();
     await Promise.resolve();
     expect(owned?.()).toBe(425);
+    expect(passes).toBe(1);
+
+    passes = 0;
+    whole.setAttribute('data-probe', 'changed');
+    await Promise.resolve();
+    for (const cb of frames.splice(0)) cb(0);
+    expect(owned?.()).toBe(425);
     expect(passes).toBe(2);
   } finally {
     dispose?.();
     cell.remove();
+    rafSpy.mockRestore();
+    cancelSpy.mockRestore();
   }
 });
 

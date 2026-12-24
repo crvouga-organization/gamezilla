@@ -1,6 +1,8 @@
 import { describe, expect, spyOn, test } from 'bun:test';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
+import { ClockProvider, type FramePort } from '@pkgs/clock-client-ts/solid';
+import { createHarnessClock } from '@pkgs/clock-shared-ts/harness-clock';
 import { AppFrame } from '@pkgs/ui-root-client-ts/app-frame';
 import { moveFocus } from '@pkgs/ui-root-client-ts/move-focus';
 import { ScreenBase } from '@pkgs/ui-root-client-ts/screen-base';
@@ -174,4 +176,56 @@ test('moveFocus skips redundant focus calls on already-focused and hidden or ine
     hiddenSpy.mockRestore();
     inertSpy.mockRestore();
   }
+});
+
+test('ScreenFocusProvider defers focus handover until afterPaint when synchronized with paint', async () => {
+  const harness = createHarnessClock();
+  const frames = new Map<number, (at: number) => void>();
+  let nextId = 0;
+  let beforePostPaint = 0;
+  const frame: FramePort = {
+    synchronizedWithPaint: true,
+    request: (cb) => {
+      nextId += 1;
+      frames.set(nextId, cb);
+      return nextId;
+    },
+    cancel: (id) => {
+      frames.delete(id);
+    },
+    beforePostPaint: () => {
+      beforePostPaint += 1;
+    },
+  };
+  const [at, setAt] = createSignal<At>('a');
+  renderUi(
+    () => (
+      <ClockProvider
+        clock={harness.clock}
+        timers={harness.timers}
+        frame={frame}
+      >
+        <AppFrame>
+          <Show
+            when={at() === 'a'}
+            fallback={<Screen id="b" controls={['B1', 'B2']} />}
+          >
+            <Screen id="a" controls={['A1', 'A2']} />
+          </Show>
+        </AppFrame>
+      </ClockProvider>
+    ),
+    COMPACT
+  );
+  focus('A2');
+  setAt('b');
+  await Promise.resolve();
+  expect(keyboardOn()).toBe('nothing');
+
+  const queued = [...frames.values()];
+  frames.clear();
+  for (const cb of queued) cb(0);
+  harness.clock.advance(0);
+  expect(beforePostPaint).toBeGreaterThan(0);
+  expect(keyboardOn()).toBe('h1 Screen b');
 });

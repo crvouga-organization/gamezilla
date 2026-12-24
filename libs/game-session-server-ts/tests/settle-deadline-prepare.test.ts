@@ -174,3 +174,79 @@ test('chess.settle-multiplayer-deadline prepares room RPCs outside the transacti
     await db.disconnect();
   }
 });
+
+function createWaveTracker() {
+  const queries: { readonly sql: string; readonly wave: number }[] = [];
+  let inFlight = 0;
+  let wave = 0;
+  const track = async <T>(
+    statement: string,
+    work: () => Promise<T>
+  ): Promise<T> => {
+    if (inFlight === 0) wave += 1;
+    const myWave = wave;
+    inFlight += 1;
+    queries.push({
+      sql: statement.replace(/\s+/g, ' ').trim(),
+      wave: myWave,
+    });
+    await Promise.resolve();
+    await Promise.resolve();
+    try {
+      return await work();
+    } finally {
+      inFlight -= 1;
+    }
+  };
+  return {
+    queries,
+    wrap: (tx: SqlTx): SqlTx => ({
+      query: (q) => track(q.sql, () => tx.query(q)),
+      run: (q) => track(q.sql, () => tx.run(q)),
+    }),
+  };
+}
+
+test('settleDueGame reads chess_multiplayer_games once per transaction and overlaps owner locking with the game load', async () => {
+  const db = await openDeadlineDb();
+  try {
+    const { rooms } = createTrackedRooms(() => false);
+    const nowMs = START_MS + 60_000;
+    let seq = 0;
+    const createId = () => `id-${String(++seq)}`;
+    const prepared = await prepareSettleDueGame(
+      db,
+      { gameId: GAME_ID, nowMs },
+      GAMES,
+      rooms
+    );
+    expect(prepared.kind).toBe('room-synced');
+
+    const tracker = createWaveTracker();
+    await db.transaction((tx) =>
+      settleDueGame(
+        tracker.wrap(tx),
+        { gameId: GAME_ID, nowMs, createId, prepared },
+        GAMES,
+        rooms
+      )
+    );
+
+    const gameSelects = tracker.queries.filter(
+      (entry) =>
+        entry.sql.startsWith('SELECT') &&
+        entry.sql.includes('FROM chess_multiplayer_games')
+    );
+    const ownerSelects = tracker.queries.filter(
+      (entry) =>
+        entry.sql.startsWith('SELECT') &&
+        entry.sql.includes('FROM matchmaking_owners')
+    );
+    expect(gameSelects).toHaveLength(1);
+    expect(ownerSelects).toHaveLength(1);
+    expect(gameSelects[0]?.wave).toBe(1);
+    expect(ownerSelects[0]?.wave).toBe(1);
+  } finally {
+    await db.disconnect();
+  }
+});

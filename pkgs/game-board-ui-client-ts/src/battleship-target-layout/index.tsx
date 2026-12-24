@@ -479,7 +479,7 @@ function watchWholeBoard(
   };
   const observer = createFitObserver(view, read);
   observer?.observe(whole);
-  const cancelSettle = settleBeforePaint(view, read);
+  const cancelSettle = settleBeforePaint(view, read, { passes: 1 });
   const onResize = (event: Event): void => {
     if (event.isTrusted && observer !== undefined) scheduleFitSettle(view);
     else read();
