@@ -4,6 +4,7 @@ import type { Finding } from '../naming/rewrite-references';
 import { categoryChanges, workspaceChanges } from './manifest-changes';
 import type { Plan } from './plan';
 import type { Problem } from './problems';
+import { parentDirectories } from './repository';
 import {
   type Change,
   exactChanges,
@@ -50,6 +51,8 @@ const TIERS = new Set([
   'platform',
 ]);
 
+const EMPTIED = new Set(['libs', 'pkgs']);
+const INSTALLED = /^node_modules(?:\/|$)/;
 const WORKSPACE_ROOT = /^(?:libs|pkgs|specs|apps)\/[^/]+/;
 
 interface Target {
@@ -148,7 +151,11 @@ function relative(
 ): Change | undefined {
   const token = literalPart(original);
   const target = resolveFrom(posix.dirname(file), token);
-  const hit = relativeTarget(plan, target, token.endsWith('/'));
+  if (EMPTIED.has(target))
+    return { start, token, replacement: token, kind: 'manual' };
+  const hit = INSTALLED.test(target)
+    ? { to: target, extension: '', heuristic: true }
+    : relativeTarget(plan, target, token.endsWith('/'));
   if (
     hit === undefined ||
     (hit.extension === '' && existsOnlyFromRoot(plan, target, token))
@@ -173,16 +180,24 @@ function alternatives(keys: Iterable<string>): string {
   );
 }
 
+function alreadyMoved(before: string, replacement: string): boolean {
+  return parentDirectories(replacement).some(
+    (directory) => directory.includes('/') && before.endsWith(`${directory}/`)
+  );
+}
+
 function resolveToken(
   plan: Plan,
   file: string,
-  token: string,
-  start: number
+  source: string,
+  { 0: token, index: start }: RegExpExecArray
 ): Change | undefined {
   if (token.startsWith('.')) return relative(plan, file, token, start);
   const replacement = plan.names.get(token) ?? plan.paths.get(token);
   if (replacement !== undefined)
-    return { start, token, replacement, kind: 'resolved' };
+    return alreadyMoved(source.slice(0, start), replacement)
+      ? undefined
+      : { start, token, replacement, kind: 'resolved' };
   if (!plan.targets.has(token.replace(/^@/, '')))
     return { start, token, replacement: token, kind: 'manual' };
   return undefined;
@@ -261,7 +276,7 @@ export function createRewriter(plan: Plan): Rewriter {
         )
       )
         continue;
-      const change = resolveToken(plan, file, match[0], start);
+      const change = resolveToken(plan, file, source, match);
       if (change) changes.push(change);
     }
     return { ...applyChanges(byStart(changes), file, source), problems };
