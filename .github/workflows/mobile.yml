@@ -238,6 +238,15 @@ jobs:
         run: |
           echo "epoch=$(date +%s)" >> "$GITHUB_OUTPUT"
           date -u '+%FT%TZ checkout' > "$RUNNER_TEMP/ios-phases.log"
+          # The simulator has starved this host before; sample its load and
+          # memory beside the phases so a stall shows when it began.
+          echo "host: $(sysctl -n hw.ncpu) cpu, $(( $(sysctl -n hw.memsize) / 1073741824 )) GiB" >> "$RUNNER_TEMP/ios-phases.log"
+          cat > "$RUNNER_TEMP/ios-sampler.sh" <<'SAMPLER'
+          while sleep 30; do
+            echo "$(date -u +%T) load $(sysctl -n vm.loadavg) $(vm_stat | grep -E 'Pages free|occupied by compressor' | tr -s ' ' | tr '\n' ';')" >> "$RUNNER_TEMP/ios-phases.log"
+          done
+          SAMPLER
+          nohup bash "$RUNNER_TEMP/ios-sampler.sh" >/dev/null 2>&1 &
       - *checkout
       - run: date -u '+%FT%TZ native preparation' >> "$RUNNER_TEMP/ios-phases.log"
       - uses: ./.github/actions/mobile-prepare
@@ -305,20 +314,24 @@ jobs:
           date -u '+%FT%TZ preparation complete' >> "$RUNNER_TEMP/ios-phases.log"
           # Leave five minutes of the 25-minute job for the runner to stop a
           # stuck xcodebuild, upload diagnostics and clean up.
-          minutes=$(( (20 * 60 - ($(date +%s) - STARTED)) / 60 ))
+          seconds=$(( 20 * 60 - ($(date +%s) - STARTED) ))
+          minutes=$(( seconds / 60 ))
           if (( minutes < 1 )); then
             echo "::error::Native preparation and build exhausted the iOS test budget"
             exit 1
           fi
           echo "minutes=$minutes" >> "$GITHUB_OUTPUT"
+          echo "seconds=$(( minutes * 60 ))" >> "$GITHUB_OUTPUT"
       - name: Test offline storage and Google sign-in on iOS Simulator
         id: simulator
         timeout-minutes: ${{ fromJSON(steps.ios_budget.outputs.minutes) }}
         working-directory: apps/product-client-ts/ios/App
         env:
           DEVELOPER_DIR: /Applications/Xcode_27.1.app/Contents/Developer
+          STEP_SECONDS: ${{ steps.ios_budget.outputs.seconds }}
         run: |
           set -euo pipefail
+          step_deadline=$(( $(date +%s) + STEP_SECONDS - 30 ))
           oauth_pid=""
           cleaned=0
           cleanup() {
@@ -351,6 +364,44 @@ jobs:
               xcrun simctl list devices | grep -E 'iPhone|Booted' | head -8 || true
             } >> "$RUNNER_TEMP/ios-phases.log" 2>&1
           }
+          # Run one phase with its own deadline, capped by what is left of the
+          # step, so a stuck simulator or xcodebuild is stopped here with its
+          # output and process list in the log instead of the runner cancelling
+          # the whole job with nothing to read.
+          bounded() {
+            local cap=$1 label=$2; shift 2
+            local log
+            log=$(mktemp "$RUNNER_TEMP/ios-phase.XXXXXX")
+            local left=$(( step_deadline - $(date +%s) ))
+            local limit=$(( left < cap ? left : cap ))
+            if (( limit < 1 )); then
+              phase "$label skipped, iOS step budget is spent"
+              return 124
+            fi
+            "$@" >"$log" 2>&1 &
+            local pid=$! waited=0 status=0
+            while kill -0 "$pid" 2>/dev/null; do
+              if (( waited >= limit )); then
+                phase "$label exceeded ${limit}s, stopping it"
+                { echo "--- $label stuck processes"; pgrep -fl 'xcodebuild|simctl|CoreSimulator|xctest|XCTRunner' | cut -c1-200; } >> "$RUNNER_TEMP/ios-phases.log" 2>&1 || true
+                pkill -TERM -P "$pid" 2>/dev/null || true
+                kill -TERM "$pid" 2>/dev/null || true
+                sleep 3
+                pkill -KILL -P "$pid" 2>/dev/null || true
+                kill -KILL "$pid" 2>/dev/null || true
+                status=124
+                break
+              fi
+              sleep 5
+              waited=$(( waited + 5 ))
+            done
+            if (( status != 124 )); then
+              wait "$pid" || status=$?
+            fi
+            cat "$log"
+            { echo "--- $label output tail (status $status)"; tail -n 80 "$log"; } >> "$RUNNER_TEMP/ios-phases.log" 2>&1 || true
+            return "$status"
+          }
           # CoreSimulator can drop devices under load, so pick it again after
           # restarting the service before each test suite.
           ensure_simulator() {
@@ -364,24 +415,25 @@ jobs:
               device=$(pick_device)
             fi
             xcrun simctl boot "$device" 2>/dev/null || true
-            xcrun simctl bootstatus "$device" -b
+            bounded 300 "boot simulator" xcrun simctl bootstatus "$device" -b
           }
           run_tests() {
-            xcodebuild -project App.xcodeproj -scheme mobile -configuration Release -destination "id=$device" -derivedDataPath "$HOME/Library/Caches/mobile-ios-derived" -parallel-testing-enabled NO test-without-building "$@"
+            local cap=$1; shift
+            bounded "$cap" "xcodebuild test" xcodebuild -project App.xcodeproj -scheme mobile -configuration Release -destination "id=$device" -derivedDataPath "$HOME/Library/Caches/mobile-ios-derived" -parallel-testing-enabled NO test-without-building "$@"
           }
           phase "select simulator"
           device=$(pick_device || true)
           phase "offline storage tests"
           ensure_simulator
           offline_status=0
-          run_tests -skip-testing:mobile-ui-tests/GoogleSignInTests -resultBundlePath "$RUNNER_TEMP/mobile.xcresult" || offline_status=$?
+          run_tests 420 -skip-testing:mobile-ui-tests/GoogleSignInTests -resultBundlePath "$RUNNER_TEMP/mobile.xcresult" || offline_status=$?
           diagnose "offline storage tests finished"
           phase "prepare Google sign-in"
           source "$GITHUB_WORKSPACE/.github/actions/mobile-prepare/ios-oauth.sh"
           trap cleanup EXIT
           phase "Google sign-in tests"
           ensure_simulator
-          run_tests -only-testing:mobile-ui-tests/GoogleSignInTests -resultBundlePath "$RUNNER_TEMP/oauth.xcresult"
+          run_tests 360 -only-testing:mobile-ui-tests/GoogleSignInTests -resultBundlePath "$RUNNER_TEMP/oauth.xcresult"
           phase "verify OAuth callback"
           curl -fsS --cacert "$tls/ca.pem" https://127.0.0.1:18443/verified
           cleanup
