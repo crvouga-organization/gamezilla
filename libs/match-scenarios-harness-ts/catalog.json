@@ -740,6 +740,12 @@
       "replays": "a474d65f155cebdf",
       "minimumSteps": 5
     },
+    "break-after-answer-in-four-seat-game": {
+      "target": "matches/groups",
+      "invariant": "matched-command.is-always-answered",
+      "replays": "88cd063cbdd416f3",
+      "minimumSteps": 4
+    },
     "break-after-answer-then-reconnect": {
       "target": "matches/pairs",
       "invariant": "matched-command.is-always-answered",
@@ -781,6 +787,12 @@
       "invariant": "matched-game.old-news-changes-nothing",
       "replays": "75b473bb3ebb8462",
       "minimumSteps": 6
+    },
+    "prepared-draw-older-than-record": {
+      "target": "matches/groups",
+      "invariant": "matched-game.record-keeps-what-the-room-decided",
+      "replays": "2b6c639039c87160",
+      "minimumSteps": 23
     },
     "resign-from-left-seat-before-play": {
       "target": "matches/groups",
