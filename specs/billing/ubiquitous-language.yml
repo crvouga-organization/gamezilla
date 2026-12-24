@@ -9,7 +9,7 @@ purpose: >-
 
 terms:
   - term: game
-    from: games
+    from: play
   - term: ad reward
     definition: >-
       Three extra matched game starts shared across a free account's devices

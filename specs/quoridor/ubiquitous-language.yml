@@ -141,20 +141,20 @@ terms:
       A person's preference to avoid decorative movement while keeping
       every pawn move and wall placement available.
   - term: game
-    from: games
+    from: play
   - term: game session
-    from: games
+    from: play
   - term: game session readiness
-    from: games
+    from: play
   - term: start a game session
-    from: games
+    from: play
   - term: space
     from: spaces
   - term: host
     from: spaces
   - term: keyboard
-    from: runtime
+    from: app-shell
   - term: control
-    from: runtime
+    from: app-shell
   - term: resume
     from: puzzles

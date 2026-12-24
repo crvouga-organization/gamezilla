@@ -108,7 +108,7 @@ A right-click marks a square and a right-drag draws an arrow, in four colours ch
 
 **Limits.** Drawing needs the secondary mouse button; no touch gesture was found in the pointer code.
 
-Proof: [source](../../pkgs/chess-board-root-client-ts/src/chess-board-user-shapes.ts), [source](../../pkgs/chess-board-root-client-ts/src/chess-board-pointer.ts), [source](../../pkgs/chess-board-core-shared-ts/src/board-shapes.ts), [source](../../libs/chess-puzzle-client-ts/src/study-mark-editor.tsx), [test](../../pkgs/chess-board-core-shared-ts/tests/board-shapes.test.ts), [spec](../../specs/chess-board/board-annotations.feature)
+Proof: [source](../../pkgs/chess-board-root-client-ts/src/chess-board-user-shapes.ts), [source](../../pkgs/chess-board-root-client-ts/src/chess-board-pointer.ts), [source](../../pkgs/chess-board-core-shared-ts/src/board-shapes.ts), [source](../../libs/chess-puzzle-client-ts/src/study-mark-editor.tsx), [test](../../pkgs/chess-board-core-shared-ts/tests/board-shapes.test.ts), [spec](../../specs/chess/board-annotations.feature)
 
 #### ours.board-annotation.quoridor
 
@@ -160,7 +160,7 @@ Pieces move by dragging, by tapping piece then square, or by keyboard, and the m
 
 **Why.** All three standard methods work and the move shows at once; there is no typed-notation entry.
 
-Proof: [source](../../pkgs/chess-board-root-client-ts/src/chess-board-pointer.ts), [source](../../pkgs/chess-board-root-client-ts/src/chess-board-keys.ts), [source](../../pkgs/chess-board-root-shared-ts/src/piece-drag.ts), [test](../../pkgs/chess-board-root-client-ts/tests/chess-board-input.test.tsx), [test](../../pkgs/chess-board-root-client-ts/tests/move-shown-before-parent.test.tsx), [spec](../../specs/chess-board/board-interaction.feature)
+Proof: [source](../../pkgs/chess-board-root-client-ts/src/chess-board-pointer.ts), [source](../../pkgs/chess-board-root-client-ts/src/chess-board-keys.ts), [source](../../pkgs/chess-board-root-shared-ts/src/piece-drag.ts), [test](../../pkgs/chess-board-root-client-ts/tests/chess-board-input.test.tsx), [test](../../pkgs/chess-board-root-client-ts/tests/move-shown-before-parent.test.tsx), [spec](../../specs/chess/board-interaction.feature)
 
 #### ours.board-direct-manipulation.connect-four
 
@@ -490,7 +490,7 @@ Matchmaking offers 1, 3 or 7 days per turn for games with a clock. A turn notice
 
 **Limits.** Guests get no notices because the inbox needs an account.
 
-Proof: [source](../../libs/game-matchmaking-search-shared-ts/src/search-config.ts), [source](../../libs/game-matchmaking-shared-ts/src/multiplayer-notices.ts), [source](../../libs/permissions-shared-ts/src/unfinished-games-permission.ts), [test](../../libs/game-session-server-ts/tests/turn-reminder-delivery.test.ts), [spec](../../specs/games/matched-game-daily.feature), [spec](../../specs/games/unfinished-game-limit.dmn)
+Proof: [source](../../libs/game-matchmaking-search-shared-ts/src/search-config.ts), [source](../../libs/game-matchmaking-shared-ts/src/multiplayer-notices.ts), [source](../../libs/permissions-shared-ts/src/unfinished-games-permission.ts), [test](../../libs/game-session-server-ts/tests/turn-reminder-delivery.test.ts), [spec](../../specs/play/matched-game-daily.feature), [spec](../../specs/play/unfinished-game-limit.dmn)
 
 #### ours.correspondence-play.hearts
 
@@ -502,7 +502,7 @@ Hearts offers no clocks, so no daily pace, reminder or deadline exists. A matche
 
 **Limits.** Searched the Hearts definition for clockChoices and daily and found neither.
 
-Proof: [source](../../libs/hearts-shared-ts/src/hearts-game.ts), [source](../../libs/game-matchmaking-search-shared-ts/src/search-config.ts), [spec](../../specs/games/finding-an-opponent-without-a-clock.feature)
+Proof: [source](../../libs/hearts-shared-ts/src/hearts-game.ts), [source](../../libs/game-matchmaking-search-shared-ts/src/search-config.ts), [spec](../../specs/play/finding-an-opponent-without-a-clock.feature)
 
 #### ours.cross-device-sync
 
@@ -514,7 +514,7 @@ Matched games, puzzle history, ratings, friends and profile live in a synced loc
 
 **Limits.** History of games with friends and bots is read from the current space, so it does not follow the account everywhere.
 
-Proof: [source](../../pkgs/sync-engine-client-ts/src/local-schema.ts), [source](../../pkgs/design-system-client-ts/src/preferences.tsx), [source](../../libs/game-matchmaking-client-ts/src/use-preferred-clock.ts), [source](../../libs/game-menu-client-ts/src/game-preferences.ts), [test](../../libs/spaces-client-ts/tests/space-device-takeover.test.ts), [spec](../../specs/games/game-session-devices.feature), [spec](../../specs/spaces/space-one-person-many-devices.feature)
+Proof: [source](../../pkgs/sync-engine-client-ts/src/local-schema.ts), [source](../../pkgs/design-system-client-ts/src/preferences.tsx), [source](../../libs/game-matchmaking-client-ts/src/use-preferred-clock.ts), [source](../../libs/game-menu-client-ts/src/game-preferences.ts), [test](../../libs/spaces-client-ts/tests/space-device-takeover.test.ts), [spec](../../specs/play/game-session-devices.feature), [spec](../../specs/spaces/space-one-person-many-devices.feature)
 
 #### ours.daily-puzzle.battleship
 
@@ -652,7 +652,7 @@ In a space, an opponent away for 60 seconds lets the other player claim the win,
 
 **Why.** Room games recover well, but in a matched game at 30 minutes you may have to sit out the whole clock of someone who left.
 
-Proof: [source](../../libs/game-session-shared-ts/src/game-session-refusal.ts), [source](../../libs/game-session-shared-ts/src/game-session-stand-in.ts), [test](../../libs/game-session-shared-ts/tests/game-session-away-claim.test.ts), [test](../../libs/game-session-client-ts/tests/frame-away-claim.test.tsx), [spec](../../specs/games/game-session-away.feature), [spec](../../specs/games/multi-seat-stand-ins.feature)
+Proof: [source](../../libs/game-session-shared-ts/src/game-session-refusal.ts), [source](../../libs/game-session-shared-ts/src/game-session-stand-in.ts), [test](../../libs/game-session-shared-ts/tests/game-session-away-claim.test.ts), [test](../../libs/game-session-client-ts/tests/frame-away-claim.test.tsx), [spec](../../specs/play/game-session-away.feature), [spec](../../specs/play/multi-seat-stand-ins.feature)
 
 #### ours.disconnect-handling.hearts
 
@@ -664,7 +664,7 @@ A matched Hearts game has no clock and no claim for absence, so one absent playe
 
 **Limits.** This comes from reading the clock and limit rules and was not reproduced in a running game.
 
-Proof: [source](../../libs/hearts-shared-ts/src/hearts-game.ts), [source](../../libs/permissions-shared-ts/src/unfinished-games-permission.ts), [source](../../libs/game-matchmaking-shared-ts/src/multiplayer-clock.ts), [source](../../libs/game-session-shared-ts/src/game-session-stand-in.ts), [spec](../../specs/games/multi-seat-stand-ins.feature)
+Proof: [source](../../libs/hearts-shared-ts/src/hearts-game.ts), [source](../../libs/permissions-shared-ts/src/unfinished-games-permission.ts), [source](../../libs/game-matchmaking-shared-ts/src/multiplayer-clock.ts), [source](../../libs/game-session-shared-ts/src/game-session-stand-in.ts), [spec](../../specs/play/multi-seat-stand-ins.feature)
 
 #### ours.disconnect-handling.light-cycles
 
@@ -696,7 +696,7 @@ A matched game can be aborted without rating change before play begins, and resi
 
 **Limits.** After resigning, a second dialog still titled Resign game says Game finished and has to be dismissed before the result appears. Resigning a Hearts game against the computer was reported as a draw with all four seats tied, while every other game reported a loss.
 
-Proof: [source](../../libs/game-matchmaking-shared-ts/src/abort-multiplayer-mutation.ts), [source](../../libs/game-matchmaking-shared-ts/src/resign-multiplayer-mutation.ts), [source](../../libs/game-matchmaking-shared-ts/src/multiplayer-draw-mutations.ts), [source](../../libs/game-matchmaking-shared-ts/src/multiplayer-clock.ts), [test](../../libs/game-session-client-ts/tests/resign-confirm-words.test.tsx), [spec](../../specs/games/matched-game-abort.feature), [spec](../../specs/games/matched-game-draw-offers.feature), [ours.chess-computer-desktop.resign-confirm](OURS.md#ourschess-computer-desktopresign-confirm), [ours.chess-computer-desktop.resign-done](OURS.md#ourschess-computer-desktopresign-done), [ours.hearts-result-desktop.result](OURS.md#ourshearts-result-desktopresult)
+Proof: [source](../../libs/game-matchmaking-shared-ts/src/abort-multiplayer-mutation.ts), [source](../../libs/game-matchmaking-shared-ts/src/resign-multiplayer-mutation.ts), [source](../../libs/game-matchmaking-shared-ts/src/multiplayer-draw-mutations.ts), [source](../../libs/game-matchmaking-shared-ts/src/multiplayer-clock.ts), [test](../../libs/game-session-client-ts/tests/resign-confirm-words.test.tsx), [spec](../../specs/play/matched-game-abort.feature), [spec](../../specs/play/matched-game-draw-offers.feature), [ours.chess-computer-desktop.resign-confirm](OURS.md#ourschess-computer-desktopresign-confirm), [ours.chess-computer-desktop.resign-done](OURS.md#ourschess-computer-desktopresign-done), [ours.hearts-result-desktop.result](OURS.md#ourshearts-result-desktopresult)
 
 #### ours.error-clarity
 
@@ -708,7 +708,7 @@ The app tells apart a device without internet, a server that cannot be reached a
 
 **Limits.** An unknown address shows a clear page but is served with HTTP status 200 and not 404.
 
-Proof: [source](../../libs/app-root-client-ts/src/connection-copy.tsx), [source](../../libs/app-root-client-ts/src/crash-screen-view.tsx), [source](../../libs/game-matchmaking-client-ts/src/multiplayer-refusals.tsx), [test](../../libs/app-root-client-ts/tests/connection-notice.test.tsx), [test](../../libs/app-root-client-ts/tests/crash-recovery.property.test.ts), [test](../../libs/permissions-client-ts/tests/denial-copy.test.ts), [spec](../../specs/games/puzzle-refusals.feature), [ours.bad-links-desktop.unknown-page](OURS.md#oursbad-links-desktopunknown-page), [ours.bad-links-desktop.unknown-space](OURS.md#oursbad-links-desktopunknown-space)
+Proof: [source](../../libs/app-root-client-ts/src/connection-copy.tsx), [source](../../libs/app-root-client-ts/src/crash-screen-view.tsx), [source](../../libs/game-matchmaking-client-ts/src/multiplayer-refusals.tsx), [test](../../libs/app-root-client-ts/tests/connection-notice.test.tsx), [test](../../libs/app-root-client-ts/tests/crash-recovery.property.test.ts), [test](../../libs/permissions-client-ts/tests/denial-copy.test.ts), [spec](../../specs/play/puzzle-refusals.feature), [ours.bad-links-desktop.unknown-page](OURS.md#oursbad-links-desktopunknown-page), [ours.bad-links-desktop.unknown-space](OURS.md#oursbad-links-desktopunknown-space)
 
 #### ours.fleet-placement.battleship
 
@@ -810,7 +810,7 @@ Inside a space the host sees ten game families grouped with their player counts 
 
 **Limits.** A prerendered landing page exists for search engines, but it is not an in-app catalogue.
 
-Proof: [source](../../libs/spaces-client-ts/src/games-main-menu.tsx), [source](../../libs/spaces-client-ts/src/space-home-screen-view.tsx), [source](../../libs/games-shared-ts/src/game-plugins.ts), [test](../../libs/spaces-client-ts/tests/game-setup-mode-chips.test.tsx), [spec](../../specs/games/game-choices.feature), [ours.first-visit-desktop.catalog](OURS.md#oursfirst-visit-desktopcatalog), [ours.first-visit-phone.catalog](OURS.md#oursfirst-visit-phonecatalog)
+Proof: [source](../../libs/spaces-client-ts/src/games-main-menu.tsx), [source](../../libs/spaces-client-ts/src/space-home-screen-view.tsx), [source](../../libs/games-shared-ts/src/game-plugins.ts), [test](../../libs/spaces-client-ts/tests/game-setup-mode-chips.test.tsx), [spec](../../specs/play/game-choices.feature), [ours.first-visit-desktop.catalog](OURS.md#oursfirst-visit-desktopcatalog), [ours.first-visit-phone.catalog](OURS.md#oursfirst-visit-phonecatalog)
 
 #### ours.game-history
 
@@ -820,7 +820,7 @@ Finished matched games are synced to the account in pages of 100 with search and
 
 **Why.** Matched history is complete and easy to search, yet games with friends, the core of the product, are the ones that get lost.
 
-Proof: [source](../../libs/game-session-client-ts/src/game-history.tsx), [source](../../libs/game-session-client-ts/src/use-game-records.ts), [test](../../libs/game-session-client-ts/tests/history-pagination.test.ts), [test](../../libs/game-session-client-ts/tests/history-search.test.tsx), [spec](../../specs/games/game-history.feature), [spec](../../specs/games/matched-game-record.feature), [ours.finished-games-desktop.history](OURS.md#oursfinished-games-desktophistory), [ours.finished-games-desktop.profile-matches](OURS.md#oursfinished-games-desktopprofile-matches)
+Proof: [source](../../libs/game-session-client-ts/src/game-history.tsx), [source](../../libs/game-session-client-ts/src/use-game-records.ts), [test](../../libs/game-session-client-ts/tests/history-pagination.test.ts), [test](../../libs/game-session-client-ts/tests/history-search.test.tsx), [spec](../../specs/play/game-history.feature), [spec](../../specs/play/matched-game-record.feature), [ours.finished-games-desktop.history](OURS.md#oursfinished-games-desktophistory), [ours.finished-games-desktop.profile-matches](OURS.md#oursfinished-games-desktopprofile-matches)
 
 #### ours.game-setup-options
 
@@ -832,7 +832,7 @@ Friend and bot games offer separate devices or one device, side choice, and a cl
 
 **Limits.** Friend games cannot use the 1, 3 or 7 day clocks.
 
-Proof: [source](../../libs/game-session-client-ts/src/play-setup-entry.tsx), [source](../../libs/game-session-client-ts/src/clock-choice.tsx), [source](../../libs/game-session-client-ts/src/clock-time-fields.tsx), [source](../../libs/game-matchmaking-search-shared-ts/src/search-config.ts), [test](../../libs/game-session-client-ts/tests/friend-clock.test.tsx), [spec](../../specs/games/finding-an-opponent-clock-choices.feature)
+Proof: [source](../../libs/game-session-client-ts/src/play-setup-entry.tsx), [source](../../libs/game-session-client-ts/src/clock-choice.tsx), [source](../../libs/game-session-client-ts/src/clock-time-fields.tsx), [source](../../libs/game-matchmaking-search-shared-ts/src/search-config.ts), [test](../../libs/game-session-client-ts/tests/friend-clock.test.tsx), [spec](../../specs/play/finding-an-opponent-clock-choices.feature)
 
 #### ours.game-setup-options.battleship
 
@@ -854,7 +854,7 @@ Chess offers colour choice, all 14 matchmaking clocks and a custom increment of 
 
 **Limits.** Searched chess source for chess960, fischer random, antichess and three-check; only study and puzzle tools matched.
 
-Proof: [source](../../libs/chess-game-shared-ts/src/chess-game.ts), [source](../../libs/chess-root-client-ts/src/chess-game-client.tsx), [source](../../libs/game-matchmaking-search-shared-ts/src/search-config.ts), [spec](../../specs/games/finding-an-opponent-clock-choices.feature)
+Proof: [source](../../libs/chess-game-shared-ts/src/chess-game.ts), [source](../../libs/chess-root-client-ts/src/chess-game-client.tsx), [source](../../libs/game-matchmaking-search-shared-ts/src/search-config.ts), [spec](../../specs/play/finding-an-opponent-clock-choices.feature)
 
 #### ours.game-setup-options.connect-four
 
@@ -942,7 +942,7 @@ A visitor gets an anonymous guest identity and can host one shared room, play bo
 
 **Limits.** Friends, people search and the notification inbox still need an account.
 
-Proof: [source](../../libs/permissions-shared-ts/src/permission-catalog.ts), [source](../../libs/permissions-shared-ts/src/permission-policy.ts), [source](../../libs/spaces-client-ts/src/spaces-screen-view.tsx), [test](../../libs/permissions-shared-ts/tests/policy-matrix.test.ts), [spec](../../specs/spaces/space-guest-host.feature), [spec](../../specs/games/puzzle-guest-play.feature), [ours.guest-record-desktop.limits](OURS.md#oursguest-record-desktoplimits), [ours.guest-record-desktop.profile](OURS.md#oursguest-record-desktopprofile), [ours.friend-link-desktop.mid-game](OURS.md#oursfriend-link-desktopmid-game)
+Proof: [source](../../libs/permissions-shared-ts/src/permission-catalog.ts), [source](../../libs/permissions-shared-ts/src/permission-policy.ts), [source](../../libs/spaces-client-ts/src/spaces-screen-view.tsx), [test](../../libs/permissions-shared-ts/tests/policy-matrix.test.ts), [spec](../../specs/spaces/space-guest-host.feature), [spec](../../specs/play/puzzle-guest-play.feature), [ours.guest-record-desktop.limits](OURS.md#oursguest-record-desktoplimits), [ours.guest-record-desktop.profile](OURS.md#oursguest-record-desktopprofile), [ours.friend-link-desktop.mid-game](OURS.md#oursfriend-link-desktopmid-game)
 
 #### ours.guest-to-account-carryover
 
@@ -954,7 +954,7 @@ The first sign-in turns the guest identity into the account in place, so profile
 
 **Limits.** No code was found that merges guest progress into an account that already existed; the existing account is simply used. The strongest evidence covers puzzles; games against bots live in the room state and do not become account history.
 
-Proof: [source](../../libs/auth-shared-ts/src/account-provisioning.ts), [source](../../libs/auth-shared-ts/src/anon-user-service.ts), [test](../../libs/auth-server-ts/tests/anon-user-service.test.ts), [test](../../libs/auth-server-ts/tests/account-provisioning.test.ts), [spec](../../specs/games/puzzle-guest-carryover.feature)
+Proof: [source](../../libs/auth-shared-ts/src/account-provisioning.ts), [source](../../libs/auth-shared-ts/src/anon-user-service.ts), [test](../../libs/auth-server-ts/tests/anon-user-service.test.ts), [test](../../libs/auth-server-ts/tests/account-provisioning.test.ts), [spec](../../specs/play/puzzle-guest-carryover.feature)
 
 #### ours.hearts-rule-options.hearts
 
@@ -1118,7 +1118,7 @@ The host copies or shares a space link; anyone who opens it joins the same room 
 
 **Limits.** The link opens a room and not a particular seat or game. The panel shows only a copy button: no visible address, code or scannable picture.
 
-Proof: [source](../../libs/spaces-client-ts/src/space-sharing-panel.tsx), [source](../../libs/spaces-client-ts/src/space-join-screen-view.tsx), [test](../../libs/spaces-client-ts/tests/space-sharing-copy-link.test.tsx), [spec](../../specs/spaces/space-links.feature), [spec](../../specs/games/game-session-invitations.feature), [ours.friend-link-desktop.invite-panel](OURS.md#oursfriend-link-desktopinvite-panel), [ours.friend-link-desktop.friend-arrives](OURS.md#oursfriend-link-desktopfriend-arrives)
+Proof: [source](../../libs/spaces-client-ts/src/space-sharing-panel.tsx), [source](../../libs/spaces-client-ts/src/space-join-screen-view.tsx), [test](../../libs/spaces-client-ts/tests/space-sharing-copy-link.test.tsx), [spec](../../specs/spaces/space-links.feature), [spec](../../specs/play/game-session-invitations.feature), [ours.friend-link-desktop.invite-panel](OURS.md#oursfriend-link-desktopinvite-panel), [ours.friend-link-desktop.friend-arrives](OURS.md#oursfriend-link-desktopfriend-arrives)
 
 #### ours.invite-without-account
 
@@ -1128,7 +1128,7 @@ A person who opens a space link gets a guest identity and can play on the web wi
 
 **Why.** No account is asked for, as in the best casual rivals, but joining, accepting and readying up are three separate confirmations before the first move.
 
-Proof: [source](../../libs/spaces-client-ts/src/space-join-screen-view.tsx), [source](../../libs/permissions-shared-ts/src/permission-policy.ts), [spec](../../specs/spaces/space-guest-link-join.feature), [spec](../../specs/games/game-session-access.feature), [ours.friend-link-desktop.friend-arrives](OURS.md#oursfriend-link-desktopfriend-arrives), [ours.friend-link-desktop.friend-invited](OURS.md#oursfriend-link-desktopfriend-invited), [ours.friend-link-desktop.ready-room](OURS.md#oursfriend-link-desktopready-room)
+Proof: [source](../../libs/spaces-client-ts/src/space-join-screen-view.tsx), [source](../../libs/permissions-shared-ts/src/permission-policy.ts), [spec](../../specs/spaces/space-guest-link-join.feature), [spec](../../specs/play/game-session-access.feature), [ours.friend-link-desktop.friend-arrives](OURS.md#oursfriend-link-desktopfriend-arrives), [ours.friend-link-desktop.friend-invited](OURS.md#oursfriend-link-desktopfriend-invited), [ours.friend-link-desktop.ready-room](OURS.md#oursfriend-link-desktopready-room)
 
 #### ours.keyboard-play
 
@@ -1140,7 +1140,7 @@ Every board takes arrow keys with Enter or Space, word tiles accepts typing, and
 
 **Limits.** Arrow keys do nothing in the review opened straight from a finished game until the board has focus.
 
-Proof: [source](../../pkgs/chess-board-root-client-ts/src/chess-board-keys.ts), [source](../../pkgs/game-board-ui-client-ts/src/tile-board/index.tsx), [source](../../pkgs/game-board-ui-client-ts/src/card-table/hand-focus.ts), [source](../../pkgs/game-board-ui-client-ts/src/paddle-court-input.ts), [test](../../pkgs/game-board-ui-client-ts/tests/cell-grid-focus.test.tsx), [test](../../libs/word-tiles-client-ts/tests/word-tiles-typing.test.tsx), [spec](../../specs/chess-board/board-accessibility.feature), [spec](../../specs/hearts/hearts-accessibility.feature), [spec](../../specs/battleship/battleship-accessibility.feature), [ours.light-cycles-computer-desktop.round-start](OURS.md#ourslight-cycles-computer-desktopround-start), [ours.pong-computer-desktop.kick-off](OURS.md#ourspong-computer-desktopkick-off)
+Proof: [source](../../pkgs/chess-board-root-client-ts/src/chess-board-keys.ts), [source](../../pkgs/game-board-ui-client-ts/src/tile-board/index.tsx), [source](../../pkgs/game-board-ui-client-ts/src/card-table/hand-focus.ts), [source](../../pkgs/game-board-ui-client-ts/src/paddle-court-input.ts), [test](../../pkgs/game-board-ui-client-ts/tests/cell-grid-focus.test.tsx), [test](../../libs/word-tiles-client-ts/tests/word-tiles-typing.test.tsx), [spec](../../specs/chess/board-accessibility.feature), [spec](../../specs/hearts/hearts-accessibility.feature), [spec](../../specs/battleship/battleship-accessibility.feature), [ours.light-cycles-computer-desktop.round-start](OURS.md#ourslight-cycles-computer-desktopround-start), [ours.pong-computer-desktop.kick-off](OURS.md#ourspong-computer-desktopkick-off)
 
 #### ours.language-support
 
@@ -1184,7 +1184,7 @@ Selecting a piece shows dots on legal squares and rings on captures; it can be s
 
 **Why.** Exactly the market standard.
 
-Proof: [source](../../pkgs/chess-board-root-client-ts/src/chess-board-overlays/index.tsx), [source](../../pkgs/chess-board-core-shared-ts/src/destinations.ts), [source](../../libs/chess-puzzle-client-ts/src/chess-board-preferences.tsx), [test](../../pkgs/chess-board-core-shared-ts/tests/destinations.test.ts), [spec](../../specs/chess-board/board-options.feature), [ours.chess-computer-desktop.selected-piece](OURS.md#ourschess-computer-desktopselected-piece)
+Proof: [source](../../pkgs/chess-board-root-client-ts/src/chess-board-overlays/index.tsx), [source](../../pkgs/chess-board-core-shared-ts/src/destinations.ts), [source](../../libs/chess-puzzle-client-ts/src/chess-board-preferences.tsx), [test](../../pkgs/chess-board-core-shared-ts/tests/destinations.test.ts), [spec](../../specs/chess/board-options.feature), [ours.chess-computer-desktop.selected-piece](OURS.md#ourschess-computer-desktopselected-piece)
 
 #### ours.legal-move-guidance.connect-four
 
@@ -1278,7 +1278,7 @@ Anyone in a space can watch the running game with seats, clocks and moves, and a
 
 **Limits.** During a watched game no label told the visitor that they were watching.
 
-Proof: [source](../../libs/game-matchmaking-shared-ts/src/multiplayer-space-query.ts), [source](../../libs/game-matchmaking-client-ts/src/use-multiplayer-viewer.ts), [source](../../libs/game-session-client-ts/src/game-frame-watchers.ts), [test](../../libs/game-session-client-ts/tests/game-frame-watcher-chip.test.tsx), [test](../../libs/game-session-client-ts/tests/play-bots-spectator.test.tsx), [spec](../../specs/games/matched-game-watchers.feature), [spec](../../specs/games/matched-game-watch-access.dmn), [ours.watch-game-desktop.watching](OURS.md#ourswatch-game-desktopwatching), [ours.watch-game-desktop.people](OURS.md#ourswatch-game-desktoppeople), [ours.watch-game-desktop.watched-result](OURS.md#ourswatch-game-desktopwatched-result)
+Proof: [source](../../libs/game-matchmaking-shared-ts/src/multiplayer-space-query.ts), [source](../../libs/game-matchmaking-client-ts/src/use-multiplayer-viewer.ts), [source](../../libs/game-session-client-ts/src/game-frame-watchers.ts), [test](../../libs/game-session-client-ts/tests/game-frame-watcher-chip.test.tsx), [test](../../libs/game-session-client-ts/tests/play-bots-spectator.test.tsx), [spec](../../specs/play/matched-game-watchers.feature), [spec](../../specs/play/matched-game-watch-access.dmn), [ours.watch-game-desktop.watching](OURS.md#ourswatch-game-desktopwatching), [ours.watch-game-desktop.people](OURS.md#ourswatch-game-desktoppeople), [ours.watch-game-desktop.watched-result](OURS.md#ourswatch-game-desktopwatched-result)
 
 #### ours.low-population-fallback
 
@@ -1310,7 +1310,7 @@ Pieces slide in about 150 ms with fast, normal or off settings, captured pieces 
 
 **Limits.** Quality was left unrated because motion can only be judged by watching it run.
 
-Proof: [source](../../pkgs/chess-board-root-shared-ts/src/piece-animator.ts), [source](../../pkgs/chess-board-root-shared-ts/src/board-motion.ts), [source](../../pkgs/chess-board-root-client-ts/src/chess-board-sounds.ts), [source](../../libs/chess-puzzle-client-ts/src/chess-board-style-preferences.tsx), [test](../../pkgs/chess-board-root-shared-ts/tests/piece-animator.test.ts), [spec](../../specs/chess-board/board-motion.feature)
+Proof: [source](../../pkgs/chess-board-root-shared-ts/src/piece-animator.ts), [source](../../pkgs/chess-board-root-shared-ts/src/board-motion.ts), [source](../../pkgs/chess-board-root-client-ts/src/chess-board-sounds.ts), [source](../../libs/chess-puzzle-client-ts/src/chess-board-style-preferences.tsx), [test](../../pkgs/chess-board-root-shared-ts/tests/piece-animator.test.ts), [spec](../../specs/chess/board-motion.feature)
 
 #### ours.motion-and-feedback.connect-four
 
@@ -1412,7 +1412,7 @@ Untimed casual games against the computer or on a shared board allow free takeba
 
 **Limits.** Searched confirm in the chess board, settings and matched game libraries: no confirm-move setting.
 
-Proof: [source](../../libs/game-session-shared-ts/src/game-session-takeback.ts), [source](../../libs/game-session-client-ts/src/game-frame-undo-view.tsx), [source](../../libs/chess-root-client-ts/src/chess-settings.tsx), [source](../../libs/chess-puzzle-client-ts/src/chess-board-preferences.tsx), [test](../../libs/game-session-shared-ts/tests/game-session-takeback.test.ts), [spec](../../specs/chess-board/board-promotion.feature)
+Proof: [source](../../libs/game-session-shared-ts/src/game-session-takeback.ts), [source](../../libs/game-session-client-ts/src/game-frame-undo-view.tsx), [source](../../libs/chess-root-client-ts/src/chess-settings.tsx), [source](../../libs/chess-puzzle-client-ts/src/chess-board-preferences.tsx), [test](../../libs/game-session-shared-ts/tests/game-session-takeback.test.ts), [spec](../../specs/chess/board-promotion.feature)
 
 #### ours.move-confirmation.connect-four
 
@@ -1596,7 +1596,7 @@ A service worker installs about 2 seconds after the first screen, after which bo
 
 **Why.** Full games against bots in eight titles, puzzles and later sync without a connection are not matched by the web rivals in this category.
 
-Proof: [source](../../libs/app-root-client-ts/src/wall-offline-play.ts), [source](../../libs/app-root-client-ts/src/settings-screen-view.tsx), [test](../../libs/app-root-client-ts/tests/offline-play-status.test.ts), [test](../../libs/game-session-client-ts/tests/zero-network-local-gameplay.contract.test.ts), [spec](../../specs/runtime/local-play.feature), [spec](../../specs/runtime/offline-open.feature), [spec](../../specs/games/game-session-offline.feature)
+Proof: [source](../../libs/app-root-client-ts/src/wall-offline-play.ts), [source](../../libs/app-root-client-ts/src/settings-screen-view.tsx), [test](../../libs/app-root-client-ts/tests/offline-play-status.test.ts), [test](../../libs/game-session-client-ts/tests/zero-network-local-gameplay.contract.test.ts), [spec](../../specs/app-shell/local-play.feature), [spec](../../specs/app-shell/offline-open.feature), [spec](../../specs/play/game-session-offline.feature)
 
 #### ours.onboarding-guidance
 
@@ -1700,7 +1700,7 @@ Limits reset at midnight UTC. A free account gets 15 matched games, 25 online ga
 
 **Limits.** An operator can change the limits, so the live values may differ from the defaults in source.
 
-Proof: [source](../../libs/permissions-shared-ts/src/permission-catalog.ts), [source](../../libs/permissions-shared-ts/src/permission-policy.ts), [source](../../libs/permissions-client-ts/src/usage-screen-view.tsx), [test](../../libs/permissions-shared-ts/tests/matched-games-left.test.ts), [test](../../libs/permissions-shared-ts/tests/usage-limits-config.test.ts), [spec](../../specs/games/daily-matched-game-limit.feature), [spec](../../specs/games/puzzle-limit-upgrade.feature), [ours.guest-record-desktop.limits](OURS.md#oursguest-record-desktoplimits), [ours.guest-record-desktop.second-space](OURS.md#oursguest-record-desktopsecond-space), [ours.chess-puzzle-desktop.puzzle](OURS.md#ourschess-puzzle-desktoppuzzle)
+Proof: [source](../../libs/permissions-shared-ts/src/permission-catalog.ts), [source](../../libs/permissions-shared-ts/src/permission-policy.ts), [source](../../libs/permissions-client-ts/src/usage-screen-view.tsx), [test](../../libs/permissions-shared-ts/tests/matched-games-left.test.ts), [test](../../libs/permissions-shared-ts/tests/usage-limits-config.test.ts), [spec](../../specs/play/daily-matched-game-limit.feature), [spec](../../specs/play/puzzle-limit-upgrade.feature), [ours.guest-record-desktop.limits](OURS.md#oursguest-record-desktoplimits), [ours.guest-record-desktop.second-space](OURS.md#oursguest-record-desktopsecond-space), [ours.chess-puzzle-desktop.puzzle](OURS.md#ourschess-puzzle-desktoppuzzle)
 
 #### ours.perceived-load-speed
 
@@ -1710,7 +1710,7 @@ The landing screen is prerendered, game code loads on demand and tests guard the
 
 **Limits.** The promise is a target; no measured result was read, so speed is not rated.
 
-Proof: [source](../../libs/app-root-client-ts/src/fresh-landing-shell.tsx), [source](../../libs/runtime-client-ts/src/fresh-landing-home.tsx), [source](../../apps/product-client-ts/scripts/client-critical-path-imports.ts), [test](../../apps/product-client-ts/scripts/perf-gates.test.ts), [test](../../libs/spaces-client-ts/tests/spaces-lobby-first-paint.test.tsx), [spec](../../specs/runtime/starting-the-app.openslo.yaml)
+Proof: [source](../../libs/app-root-client-ts/src/fresh-landing-shell.tsx), [source](../../libs/runtime-client-ts/src/fresh-landing-home.tsx), [source](../../apps/product-client-ts/scripts/client-critical-path-imports.ts), [test](../../apps/product-client-ts/scripts/perf-gates.test.ts), [test](../../libs/spaces-client-ts/tests/spaces-lobby-first-paint.test.tsx), [spec](../../specs/app-shell/starting-the-app.openslo.yaml)
 
 #### ours.personal-statistics
 
@@ -1720,7 +1720,7 @@ History shows rating trends, the latest 10 games compared with the 10 before, re
 
 **Why.** The breakdowns are unusually deep and free of charge, though dense and available mainly for matched games.
 
-Proof: [source](../../libs/game-session-client-ts/src/history-performance.tsx), [source](../../libs/game-session-client-ts/src/history-ratings.tsx), [source](../../libs/game-session-client-ts/src/history-explorer.tsx), [test](../../libs/game-session-client-ts/tests/history-performance.test.tsx), [test](../../libs/game-session-client-ts/tests/history-ratings.test.tsx), [test](../../libs/game-puzzle-client-ts/tests/puzzle-stats-places-layout.test.tsx), [spec](../../specs/games/puzzle-stats.feature)
+Proof: [source](../../libs/game-session-client-ts/src/history-performance.tsx), [source](../../libs/game-session-client-ts/src/history-ratings.tsx), [source](../../libs/game-session-client-ts/src/history-explorer.tsx), [test](../../libs/game-session-client-ts/tests/history-performance.test.tsx), [test](../../libs/game-session-client-ts/tests/history-ratings.test.tsx), [test](../../libs/game-puzzle-client-ts/tests/puzzle-stats-places-layout.test.tsx), [spec](../../specs/play/puzzle-stats.feature)
 
 #### ours.phone-layout
 
@@ -1868,7 +1868,7 @@ A profile shows the avatar, details, ratings per game and speed, finished matche
 
 **Why.** Ratings and games of ten titles in one place, with clear privacy per section, are better than most multi-game sites.
 
-Proof: [source](../../libs/profile-client-ts/src/social-privacy-screen.tsx), [source](../../libs/profile-client-ts/src/social-activity-feed-view.tsx), [source](../../libs/profile-shared-ts/src/social-types.ts), [test](../../libs/profile-client-ts/tests/social-profile-tabs-view.test.tsx), [test](../../libs/game-matchmaking-client-ts/tests/profile-match-activity-view.test.tsx), [spec](../../specs/games/matched-game-profile.feature), [ours.guest-record-desktop.profile](OURS.md#oursguest-record-desktopprofile)
+Proof: [source](../../libs/profile-client-ts/src/social-privacy-screen.tsx), [source](../../libs/profile-client-ts/src/social-activity-feed-view.tsx), [source](../../libs/profile-shared-ts/src/social-types.ts), [test](../../libs/profile-client-ts/tests/social-profile-tabs-view.test.tsx), [test](../../libs/game-matchmaking-client-ts/tests/profile-match-activity-view.test.tsx), [spec](../../specs/play/matched-game-profile.feature), [ours.guest-record-desktop.profile](OURS.md#oursguest-record-desktopprofile)
 
 #### ours.premove-or-queue.battleship
 
@@ -1892,7 +1892,7 @@ Up to five moves can be queued during the opponent's turn and are played or drop
 
 **Limits.** No conditional move lines for daily games were found.
 
-Proof: [source](../../pkgs/chess-board-core-shared-ts/src/premove-queue.ts), [source](../../pkgs/chess-board-core-shared-ts/src/premove-controller.ts), [source](../../libs/chess-puzzle-client-ts/src/chess-board-preferences.tsx), [test](../../pkgs/chess-board-core-shared-ts/tests/premove-queue.test.ts), [spec](../../specs/chess-board/board-premoves.feature)
+Proof: [source](../../pkgs/chess-board-core-shared-ts/src/premove-queue.ts), [source](../../pkgs/chess-board-core-shared-ts/src/premove-controller.ts), [source](../../libs/chess-puzzle-client-ts/src/chess-board-preferences.tsx), [test](../../pkgs/chess-board-core-shared-ts/tests/premove-queue.test.ts), [spec](../../specs/chess/board-premoves.feature)
 
 #### ours.premove-or-queue.connect-four
 
@@ -1942,7 +1942,7 @@ A persistent tab bar reaches Spaces, search, notifications and profile, and beco
 
 **Why.** The structure is consistent and small, but the two main activities, playing a stranger and solving puzzles, are two levels down behind the space concept.
 
-Proof: [source](../../libs/app-root-client-ts/src/app-tabs.tsx), [source](../../libs/app-root-client-ts/src/app-tab-bar-view.tsx), [source](../../libs/app-root-client-ts/src/app-commands.tsx), [test](../../libs/app-root-client-ts/tests/app-tab-bar.test.tsx), [test](../../libs/app-root-client-ts/tests/space-bar-destinations.test.tsx), [spec](../../specs/runtime/changing-places.feature), [ours.returning-guest-desktop.home](OURS.md#oursreturning-guest-desktophome), [ours.returning-guest-desktop.account-menu](OURS.md#oursreturning-guest-desktopaccount-menu), [ours.returning-guest-desktop.command-palette](OURS.md#oursreturning-guest-desktopcommand-palette)
+Proof: [source](../../libs/app-root-client-ts/src/app-tabs.tsx), [source](../../libs/app-root-client-ts/src/app-tab-bar-view.tsx), [source](../../libs/app-root-client-ts/src/app-commands.tsx), [test](../../libs/app-root-client-ts/tests/app-tab-bar.test.tsx), [test](../../libs/app-root-client-ts/tests/space-bar-destinations.test.tsx), [spec](../../specs/app-shell/changing-places.feature), [ours.returning-guest-desktop.home](OURS.md#oursreturning-guest-desktophome), [ours.returning-guest-desktop.account-menu](OURS.md#oursreturning-guest-desktopaccount-menu), [ours.returning-guest-desktop.command-palette](OURS.md#oursreturning-guest-desktopcommand-palette)
 
 #### ours.private-game
 
@@ -1952,7 +1952,7 @@ A space can be limited to people with the link or to invited friends, and matche
 
 **Why.** Privacy works at the level of the room, but a host who only wants to play a friend is listed to strangers and is not told so when the space opens.
 
-Proof: [source](../../libs/spaces-client-ts/src/space-sharing-panel.tsx), [source](../../libs/spaces-client-ts/src/space-share-add-people-view.tsx), [test](../../libs/spaces-client-ts/tests/space-share-remove-confirm.test.tsx), [spec](../../specs/games/game-session-privacy.feature), [spec](../../specs/spaces/space-remove-person.feature), [ours.open-spaces-desktop.discover-list](OURS.md#oursopen-spaces-desktopdiscover-list)
+Proof: [source](../../libs/spaces-client-ts/src/space-sharing-panel.tsx), [source](../../libs/spaces-client-ts/src/space-share-add-people-view.tsx), [test](../../libs/spaces-client-ts/tests/space-share-remove-confirm.test.tsx), [spec](../../specs/play/game-session-privacy.feature), [spec](../../specs/spaces/space-remove-person.feature), [ours.open-spaces-desktop.discover-list](OURS.md#oursopen-spaces-desktopdiscover-list)
 
 #### ours.public-open-games
 
@@ -1964,7 +1964,7 @@ The Discover tab shows up to 6 recommended joinable spaces out of at most 10 fou
 
 **Limits.** Searched for lobby, open challenge, seek and open games; only recommended spaces and matchmaking were found. A guest space appears in this list by default, without the name of a game.
 
-Proof: [source](../../libs/spaces-client-ts/src/recommended-spaces-section.tsx), [source](../../libs/spaces-client-ts/src/spaces-screen-view.tsx), [test](../../libs/spaces-client-ts/tests/recommended-spaces.test.tsx), [test](../../libs/spaces-harness-ts/tests/recommended-spaces-visibility.test.ts), [spec](../../specs/games/game-session-open-places.feature), [ours.open-spaces-desktop.discover-list](OURS.md#oursopen-spaces-desktopdiscover-list), [ours.returning-guest-desktop.discover](OURS.md#oursreturning-guest-desktopdiscover)
+Proof: [source](../../libs/spaces-client-ts/src/recommended-spaces-section.tsx), [source](../../libs/spaces-client-ts/src/spaces-screen-view.tsx), [test](../../libs/spaces-client-ts/tests/recommended-spaces.test.tsx), [test](../../libs/spaces-harness-ts/tests/recommended-spaces-visibility.test.ts), [spec](../../specs/play/game-session-open-places.feature), [ours.open-spaces-desktop.discover-list](OURS.md#oursopen-spaces-desktopdiscover-list), [ours.returning-guest-desktop.discover](OURS.md#oursreturning-guest-desktopdiscover)
 
 #### ours.puzzle-adaptive-difficulty.chess
 
@@ -2236,7 +2236,7 @@ Find rated match in the menu of a game opens a clock choice and then searches am
 
 **Limits.** No choice such as any clock from 3 to 10 minutes exists.
 
-Proof: [source](../../libs/game-matchmaking-search-shared-ts/src/search-config.ts), [source](../../libs/game-menu-client-ts/src/game-menu-choices.tsx), [source](../../libs/game-matchmaking-client-ts/src/multiplayer-searching-view.tsx), [test](../../libs/game-matchmaking-client-ts/tests/matchmaking-instant-ux.test.tsx), [spec](../../specs/games/finding-an-opponent.feature), [spec](../../specs/games/matched-game-watchers.feature), [ours.find-opponent-desktop.clock-choice](OURS.md#oursfind-opponent-desktopclock-choice)
+Proof: [source](../../libs/game-matchmaking-search-shared-ts/src/search-config.ts), [source](../../libs/game-menu-client-ts/src/game-menu-choices.tsx), [source](../../libs/game-matchmaking-client-ts/src/multiplayer-searching-view.tsx), [test](../../libs/game-matchmaking-client-ts/tests/matchmaking-instant-ux.test.tsx), [spec](../../specs/play/finding-an-opponent.feature), [spec](../../specs/play/matched-game-watchers.feature), [ours.find-opponent-desktop.clock-choice](OURS.md#oursfind-opponent-desktopclock-choice)
 
 #### ours.rack-tools.word-tiles
 
@@ -2276,7 +2276,7 @@ After a reload or dropped connection the app restores the accepted position, tur
 
 **Why.** The rules never invent or lose a move, and dedicated specifications cover the return; friends still depend on the host coming back.
 
-Proof: [source](../../libs/game-matchmaking-client-ts/src/use-multiplayer-viewer.ts), [test](../../libs/game-matchmaking-client-ts/tests/multiplayer-reconnect.test.tsx), [test](../../libs/game-matchmaking-client-ts/tests/live-result-recovery.test.tsx), [spec](../../specs/games/matched-game-recovery.feature), [spec](../../specs/spaces/space-disconnect-reconnect.feature), [spec](../../specs/runtime/session-return.feature), [ours.chess-computer-desktop.after-reload](OURS.md#ourschess-computer-desktopafter-reload)
+Proof: [source](../../libs/game-matchmaking-client-ts/src/use-multiplayer-viewer.ts), [test](../../libs/game-matchmaking-client-ts/tests/multiplayer-reconnect.test.tsx), [test](../../libs/game-matchmaking-client-ts/tests/live-result-recovery.test.tsx), [spec](../../specs/play/matched-game-recovery.feature), [spec](../../specs/spaces/space-disconnect-reconnect.feature), [spec](../../specs/app-shell/session-return.feature), [ours.chess-computer-desktop.after-reload](OURS.md#ourschess-computer-desktopafter-reload)
 
 #### ours.reduced-motion
 
@@ -2286,7 +2286,7 @@ The app follows the reduced-motion setting of the device and reacts when it chan
 
 **Why.** The system setting is respected down to a piece already sliding, which is more thorough than usual.
 
-Proof: [source](../../pkgs/device-client-ts/src/wall-web-motion-preference.ts), [source](../../pkgs/ui-root-client-ts/src/theme-context/index.tsx), [spec](../../specs/chess-board/board-motion.feature), [spec](../../specs/connect-four/connect-four-accessibility.feature), [test](../../pkgs/ui-root-client-ts/tests/media-query.test.ts)
+Proof: [source](../../pkgs/device-client-ts/src/wall-web-motion-preference.ts), [source](../../pkgs/ui-root-client-ts/src/theme-context/index.tsx), [spec](../../specs/chess/board-motion.feature), [spec](../../specs/connect-four/connect-four-accessibility.feature), [test](../../pkgs/ui-root-client-ts/tests/media-query.test.ts)
 
 #### ours.rematch
 
@@ -2296,7 +2296,7 @@ After a matched game both players can agree to a rematch with sides swapped or r
 
 **Why.** Swapping sides is fair, but outside matched games every rematch costs extra presses, and a friend who lost can only wait for the host.
 
-Proof: [source](../../libs/game-matchmaking-shared-ts/src/multiplayer-rematch.ts), [source](../../libs/game-session-shared-ts/src/game-session-choice.ts), [test](../../libs/game-session-shared-ts/tests/host-rematch.test.ts), [test](../../libs/game-matchmaking-client-ts/tests/multiplayer-rematch-connectivity.test.tsx), [spec](../../specs/games/matched-game-rematch.feature), [spec](../../specs/games/game-session-rematch.feature), [source](../../libs/game-session-client-ts/src/game-frame-result-place-view.tsx), [source](../../libs/game-session-client-ts/src/game-frame-rematch-readiness.tsx), [ours.friend-link-desktop.friend-result](OURS.md#oursfriend-link-desktopfriend-result), [ours.friend-link-desktop.rematch-ready-room](OURS.md#oursfriend-link-desktoprematch-ready-room), [ours.chess-computer-desktop.rematch-setup](OURS.md#ourschess-computer-desktoprematch-setup)
+Proof: [source](../../libs/game-matchmaking-shared-ts/src/multiplayer-rematch.ts), [source](../../libs/game-session-shared-ts/src/game-session-choice.ts), [test](../../libs/game-session-shared-ts/tests/host-rematch.test.ts), [test](../../libs/game-matchmaking-client-ts/tests/multiplayer-rematch-connectivity.test.tsx), [spec](../../specs/play/matched-game-rematch.feature), [spec](../../specs/play/game-session-rematch.feature), [source](../../libs/game-session-client-ts/src/game-frame-result-place-view.tsx), [source](../../libs/game-session-client-ts/src/game-frame-rematch-readiness.tsx), [ours.friend-link-desktop.friend-result](OURS.md#oursfriend-link-desktopfriend-result), [ours.friend-link-desktop.rematch-ready-room](OURS.md#oursfriend-link-desktoprematch-ready-room), [ours.chess-computer-desktop.rematch-setup](OURS.md#ourschess-computer-desktoprematch-setup)
 
 #### ours.replay-viewer
 
@@ -2306,7 +2306,7 @@ Finished turn games open from history and step move by move with keyboard and au
 
 **Why.** The history replay is deep across six turn games, but the review people reach first, right after a game, does not answer the arrow keys.
 
-Proof: [source](../../libs/game-session-client-ts/src/game-replay-screen-view.tsx), [source](../../libs/game-session-client-ts/src/game-history.tsx), [source](../../libs/game-session-client-ts/src/use-replay-moves.ts), [test](../../libs/game-session-client-ts/tests/replay-playback.test.tsx), [test](../../libs/game-session-client-ts/tests/replay-keyboard.test.tsx), [test](../../libs/game-session-client-ts/tests/companion-review.test.tsx), [spec](../../specs/games/matched-game-review.feature), [source](../../pkgs/game-ui-client-ts/src/game-move-steps/index.tsx), [ours.chess-computer-desktop.review-arrow-keys](OURS.md#ourschess-computer-desktopreview-arrow-keys), [ours.chess-computer-desktop.review-step](OURS.md#ourschess-computer-desktopreview-step), [ours.finished-games-desktop.review-summary](OURS.md#oursfinished-games-desktopreview-summary), [ours.finished-games-desktop.replay](OURS.md#oursfinished-games-desktopreplay)
+Proof: [source](../../libs/game-session-client-ts/src/game-replay-screen-view.tsx), [source](../../libs/game-session-client-ts/src/game-history.tsx), [source](../../libs/game-session-client-ts/src/use-replay-moves.ts), [test](../../libs/game-session-client-ts/tests/replay-playback.test.tsx), [test](../../libs/game-session-client-ts/tests/replay-keyboard.test.tsx), [test](../../libs/game-session-client-ts/tests/companion-review.test.tsx), [spec](../../specs/play/matched-game-review.feature), [source](../../pkgs/game-ui-client-ts/src/game-move-steps/index.tsx), [ours.chess-computer-desktop.review-arrow-keys](OURS.md#ourschess-computer-desktopreview-arrow-keys), [ours.chess-computer-desktop.review-step](OURS.md#ourschess-computer-desktopreview-step), [ours.finished-games-desktop.review-summary](OURS.md#oursfinished-games-desktopreview-summary), [ours.finished-games-desktop.replay](OURS.md#oursfinished-games-desktopreplay)
 
 #### ours.replay-viewer.light-cycles
 
@@ -2338,7 +2338,7 @@ Any open game, including one against the computer, is offered back from other pa
 
 **Why.** The offer follows the player across pages without an account and restores the position without a question, but the bar does not name the game or the turn.
 
-Proof: [source](../../libs/game-matchmaking-client-ts/src/return-to-active-game-dock.tsx), [source](../../libs/game-matchmaking-client-ts/src/return-to-game-offer.tsx), [source](../../libs/game-matchmaking-client-ts/src/use-unfinished-game.ts), [test](../../libs/game-matchmaking-client-ts/tests/daily-return-card.test.tsx), [spec](../../specs/games/unfinished-game-return.feature), [spec](../../specs/games/puzzle-attempt-resume.feature), [ours.resume-game-desktop.home-with-game](OURS.md#oursresume-game-desktophome-with-game), [ours.resume-game-desktop.return-button](OURS.md#oursresume-game-desktopreturn-button), [ours.resume-game-desktop.resumed](OURS.md#oursresume-game-desktopresumed)
+Proof: [source](../../libs/game-matchmaking-client-ts/src/return-to-active-game-dock.tsx), [source](../../libs/game-matchmaking-client-ts/src/return-to-game-offer.tsx), [source](../../libs/game-matchmaking-client-ts/src/use-unfinished-game.ts), [test](../../libs/game-matchmaking-client-ts/tests/daily-return-card.test.tsx), [spec](../../specs/play/unfinished-game-return.feature), [spec](../../specs/play/puzzle-attempt-resume.feature), [ours.resume-game-desktop.home-with-game](OURS.md#oursresume-game-desktophome-with-game), [ours.resume-game-desktop.return-button](OURS.md#oursresume-game-desktopreturn-button), [ours.resume-game-desktop.resumed](OURS.md#oursresume-game-desktopresumed)
 
 #### ours.room-presence
 
@@ -2578,7 +2578,7 @@ A person can block, or report and block, with reasons content, harassment or spa
 
 **Why.** The essentials are complete and tested; nothing in source shows how fast reports are handled, and cheating is not a reason to choose.
 
-Proof: [source](../../libs/friends-client-ts/src/friend-user-danger-modals.tsx), [source](../../libs/spaces-client-ts/src/report-content.tsx), [test](../../libs/friends-client-ts/tests/friend-user-danger-modals.test.tsx), [test](../../libs/friends-server-ts/tests/player-safety.test.ts), [test](../../libs/friends-server-ts/tests/report-review.test.ts), [spec](../../specs/friends/report-player.feature), [spec](../../specs/games/matched-game-blocking.feature)
+Proof: [source](../../libs/friends-client-ts/src/friend-user-danger-modals.tsx), [source](../../libs/spaces-client-ts/src/report-content.tsx), [test](../../libs/friends-client-ts/tests/friend-user-danger-modals.test.tsx), [test](../../libs/friends-server-ts/tests/player-safety.test.ts), [test](../../libs/friends-server-ts/tests/report-review.test.ts), [spec](../../specs/friends/report-player.feature), [spec](../../specs/play/matched-game-blocking.feature)
 
 #### ours.scheduled-tournaments
 
@@ -2602,7 +2602,7 @@ Board cells, cards and seats have spoken names, chess has a live region that ann
 
 **Limits.** Labels and specifications were read; no real screen reader was used in this audit. In spaces with fewer than five people the invite button is named without the person, because names are loaded only for larger groups.
 
-Proof: [source](../../pkgs/chess-board-root-client-ts/src/chess-board-live-region/index.tsx), [source](../../pkgs/game-board-ui-client-ts/src/card-table/index.tsx), [source](../../pkgs/game-board-ui-client-ts/src/paddle-court/index.tsx), [test](../../pkgs/game-board-ui-client-ts/tests/region-description.test.tsx), [test](../../libs/hearts-client-ts/tests/card-description.test.tsx), [spec](../../specs/battleship/battleship-accessibility.feature), [spec](../../specs/runtime/accessibility.feature), [spec](../../specs/games/game-session-accessibility.feature), [source](../../libs/game-session-client-ts/src/use-frame-seats.tsx)
+Proof: [source](../../pkgs/chess-board-root-client-ts/src/chess-board-live-region/index.tsx), [source](../../pkgs/game-board-ui-client-ts/src/card-table/index.tsx), [source](../../pkgs/game-board-ui-client-ts/src/paddle-court/index.tsx), [test](../../pkgs/game-board-ui-client-ts/tests/region-description.test.tsx), [test](../../libs/hearts-client-ts/tests/card-description.test.tsx), [spec](../../specs/battleship/battleship-accessibility.feature), [spec](../../specs/app-shell/accessibility.feature), [spec](../../specs/play/game-session-accessibility.feature), [source](../../libs/game-session-client-ts/src/use-frame-seats.tsx)
 
 #### ours.setup-presets
 
@@ -2638,7 +2638,7 @@ A puzzle has a link that opens the same puzzle, and the notation of a finished g
 
 **Limits.** Searched for result images, toBlob, og:image, share cards and clipboard use; only links and notation were found.
 
-Proof: [source](../../libs/game-puzzle-client-ts/src/use-puzzle-share.tsx), [source](../../libs/game-session-client-ts/src/game-replay-screen-view.tsx), [test](../../libs/game-puzzle-client-ts/tests/puzzle-share-says-so.test.tsx), [spec](../../specs/games/puzzle-link.feature)
+Proof: [source](../../libs/game-puzzle-client-ts/src/use-puzzle-share.tsx), [source](../../libs/game-session-client-ts/src/game-replay-screen-view.tsx), [test](../../libs/game-puzzle-client-ts/tests/puzzle-share-says-so.test.tsx), [spec](../../specs/play/puzzle-link.feature)
 
 #### ours.shared-room
 
@@ -2648,7 +2648,7 @@ A space keeps people together while the host switches among ten games without in
 
 **Why.** One room for ten different games with bots filling seats is a real distinction; depending on the host device being online is the weak point.
 
-Proof: [source](../../libs/spaces-client-ts/src/space-home-screen-view.tsx), [source](../../libs/spaces-client-ts/src/games-main-menu.tsx), [source](../../libs/spaces-shared-ts/src/space-module.ts), [test](../../libs/spaces-client-ts/tests/space-home-screen.test.tsx), [spec](../../specs/spaces/spaces.feature), [spec](../../specs/spaces/hosting-limit.dmn), [spec](../../specs/games/space-follows-the-host.feature), [ours.friend-link-desktop.host-sees-join](OURS.md#oursfriend-link-desktophost-sees-join)
+Proof: [source](../../libs/spaces-client-ts/src/space-home-screen-view.tsx), [source](../../libs/spaces-client-ts/src/games-main-menu.tsx), [source](../../libs/spaces-shared-ts/src/space-module.ts), [test](../../libs/spaces-client-ts/tests/space-home-screen.test.tsx), [spec](../../specs/spaces/spaces.feature), [spec](../../specs/spaces/hosting-limit.dmn), [spec](../../specs/play/space-follows-the-host.feature), [ours.friend-link-desktop.host-sees-join](OURS.md#oursfriend-link-desktophost-sees-join)
 
 #### ours.sign-in-methods
 
@@ -2670,7 +2670,7 @@ Pairing starts within 50 rating points of the player and widens by 10 points eac
 
 **Why.** The widening is quick, predictable and shown on screen; it never widens past 400 points, so an unusual rating can wait forever.
 
-Proof: [source](../../libs/game-matchmaking-search-shared-ts/src/search-config.ts), [source](../../libs/game-matchmaking-client-ts/src/multiplayer-waiting.tsx), [test](../../libs/game-matchmaking-shared-ts/tests/matchmaking-overhaul.test.ts), [spec](../../specs/games/finding-an-opponent.feature), [ours.find-opponent-desktop.searching](OURS.md#oursfind-opponent-desktopsearching)
+Proof: [source](../../libs/game-matchmaking-search-shared-ts/src/search-config.ts), [source](../../libs/game-matchmaking-client-ts/src/multiplayer-waiting.tsx), [test](../../libs/game-matchmaking-shared-ts/tests/matchmaking-overhaul.test.ts), [spec](../../specs/play/finding-an-opponent.feature), [ours.find-opponent-desktop.searching](OURS.md#oursfind-opponent-desktopsearching)
 
 #### ours.skill-rating
 
@@ -2680,7 +2680,7 @@ Matched games use Glicko-2 ratings per game and speed, starting at 1500 and kept
 
 **Why.** A modern method with separate pools in eight games is stronger than casual rivals; games against labelled synthetic players also count, which weakens the meaning.
 
-Proof: [source](../../libs/game-matchmaking-shared-ts/src/multiplayer-rating.ts), [test](../../libs/game-matchmaking-shared-ts/tests/multiplayer-rating.property.test.ts), [spec](../../specs/games/matched-game-ratings.feature), [spec](../../specs/games/puzzle-rating.feature)
+Proof: [source](../../libs/game-matchmaking-shared-ts/src/multiplayer-rating.ts), [test](../../libs/game-matchmaking-shared-ts/tests/multiplayer-rating.property.test.ts), [spec](../../specs/play/matched-game-ratings.feature), [spec](../../specs/play/puzzle-rating.feature)
 
 #### ours.sokoban-tap-to-move.sokoban
 
@@ -2740,7 +2740,7 @@ Moves, captures, turns, results and people joining have sounds, and phones give 
 
 **Limits.** Sound choices are kept on the device and do not follow the account.
 
-Proof: [source](../../pkgs/design-system-client-ts/src/sound-controls.tsx), [source](../../pkgs/design-system-client-ts/src/preferences.tsx), [source](../../pkgs/game-sensory-client-ts/src/game-sound-theme.tsx), [test](../../libs/app-root-client-ts/tests/settings-volume.test.tsx), [spec](../../specs/runtime/sound-volume.feature), [spec](../../specs/games/game-sound.feature), [ours.settings-desktop.dark-and-sound](OURS.md#ourssettings-desktopdark-and-sound)
+Proof: [source](../../pkgs/design-system-client-ts/src/sound-controls.tsx), [source](../../pkgs/design-system-client-ts/src/preferences.tsx), [source](../../pkgs/game-sensory-client-ts/src/game-sound-theme.tsx), [test](../../libs/app-root-client-ts/tests/settings-volume.test.tsx), [spec](../../specs/app-shell/sound-volume.feature), [spec](../../specs/play/game-sound.feature), [ours.settings-desktop.dark-and-sound](OURS.md#ourssettings-desktopdark-and-sound)
 
 #### ours.streaks
 
@@ -2912,7 +2912,7 @@ Turn, reminder and result notices for daily games appear only in the Notificatio
 
 **Limits.** Searched for PushManager, web-push, showNotification, requestPermission, push plugins, apns, firebase, UNUserNotificationCenter and mail sending beyond sign-in; nothing delivers a turn notice.
 
-Proof: [source](../../libs/game-matchmaking-shared-ts/src/multiplayer-notices.ts), [source](../../libs/notifications-client-ts/src/notifications-screen-view.tsx), [test](../../libs/game-session-server-ts/tests/turn-reminder-delivery.test.ts), [spec](../../specs/games/matched-game-turn-notices.feature)
+Proof: [source](../../libs/game-matchmaking-shared-ts/src/multiplayer-notices.ts), [source](../../libs/notifications-client-ts/src/notifications-screen-view.tsx), [test](../../libs/game-session-server-ts/tests/turn-reminder-delivery.test.ts), [spec](../../specs/play/matched-game-turn-notices.feature)
 
 #### ours.unrated-choice
 
@@ -2924,7 +2924,7 @@ Every matched game with a stranger is rated, and the menu says Find rated match.
 
 **Limits.** Searched matchmaking and setup source for casual, unrated and rated switches; only puzzles have an unrated mode.
 
-Proof: [source](../../libs/game-menu-client-ts/src/game-menu-choices.tsx), [source](../../libs/game-matchmaking-shared-ts/src/multiplayer-rating.ts), [source](../../libs/game-session-client-ts/src/play-friend-setup-view.tsx), [spec](../../specs/games/matched-game-ratings.feature)
+Proof: [source](../../libs/game-menu-client-ts/src/game-menu-choices.tsx), [source](../../libs/game-matchmaking-shared-ts/src/multiplayer-rating.ts), [source](../../libs/game-session-client-ts/src/play-friend-setup-view.tsx), [spec](../../specs/play/matched-game-ratings.feature)
 
 #### ours.voice-or-video
 
@@ -2968,7 +2968,7 @@ From 880 pixels the board fills the height with a rail beside it for players, mo
 
 **Why.** The extra width carries useful context and actions stay in view; there is no layout for several boards at once.
 
-Proof: [source](../../pkgs/game-ui-client-ts/src/game-session-layout/index.tsx), [source](../../pkgs/game-ui-client-ts/src/game-session-layout/side-rail.module.css), [test](../../libs/game-matchmaking-client-ts/tests/multiplayer-find-layout.test.tsx), [test](../../pkgs/ui-root-client-ts/tests/paired-panels-switch.test.ts), [spec](../../specs/runtime/device-layouts.feature)
+Proof: [source](../../pkgs/game-ui-client-ts/src/game-session-layout/index.tsx), [source](../../pkgs/game-ui-client-ts/src/game-session-layout/side-rail.module.css), [test](../../libs/game-matchmaking-client-ts/tests/multiplayer-find-layout.test.tsx), [test](../../pkgs/ui-root-client-ts/tests/paired-panels-switch.test.ts), [spec](../../specs/app-shell/device-layouts.feature)
 
 #### ours.word-validation.word-tiles
 

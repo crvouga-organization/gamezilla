@@ -17,11 +17,11 @@ terms:
     definition: Word Tiles for four players.
     published: true
   - term: game
-    from: games
+    from: play
   - term: game session
-    from: games
+    from: play
   - term: bot
-    from: games
+    from: play
   - term: puzzle
     from: puzzles
   - term: publish

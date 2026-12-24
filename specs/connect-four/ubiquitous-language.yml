@@ -33,17 +33,17 @@ terms:
   - term: host
     from: spaces
   - term: game
-    from: games
+    from: play
   - term: connection
     from: kernel
   - term: board
     definition: The seven-column, six-row playing area, with stable column numbers regardless of who is watching.
   - term: keyboard
-    from: runtime
+    from: app-shell
   - term: reduced motion
     definition: A person's preference to avoid decorative movement while keeping every game action available.
   - term: control
-    from: runtime
+    from: app-shell
   - term: end
     definition: Complete this game with its final result.
     forms: [ends, ended, ending]

@@ -9,32 +9,31 @@ The linked glossary owns the local meanings. Its `from` entries identify the voc
 |Context|Local terms|Uses terms from|
 |---|---|---|
 |[Auth](../specs/auth/ubiquitous-language.yml)|outside account, provider, email address|kernel, profile|
-|[Battleship](../specs/battleship/ubiquitous-language.yml)|Battleship, player, board|games, kernel, runtime, spaces|
+|[Battleship](../specs/battleship/ubiquitous-language.yml)|Battleship, player, board|app-shell, kernel, play, spaces|
 |[Billing](../specs/billing/ubiquitous-language.yml)|cancellation feedback, payment record, Plus|profile|
-|[Chess](../specs/chess/ubiquitous-language.yml)|game, chess, space view|billing, friends, games, kernel, matchmaking, profile, runtime, spaces|
-|[Chessboard](../specs/chess-board/ubiquitous-language.yml)|activity, chessboard, position|chess, runtime|
-|[Connect Four](../specs/connect-four/ubiquitous-language.yml)|Connect Four, disc, column|games, kernel, runtime, spaces|
-|[Database indexing](../specs/db-indexes/ubiquitous-language.yml)|database operator, database, migration|Shared kernel only|
-|[Developer tools](../specs/developer-tools/ubiquitous-language.yml)|spec, report part, UI quality check|friends, runtime, spaces|
-|[Bug reports](../specs/feedback/ubiquitous-language.yml)|bug, bug report, the team's list of work|kernel, profile, runtime|
-|[Friends](../specs/friends/ubiquitous-language.yml)|friend, friendship, stranger|kernel, profile, runtime, spaces|
-|[Games](../specs/games/ubiquitous-language.yml)|game, the game's choices, game session|billing, friends, kernel, matchmaking, numberlink, profile, puzzles, runtime, sokoban, spaces, word-tiles|
-|[Hearts](../specs/hearts/ubiquitous-language.yml)|Hearts, player, card|games, matchmaking, runtime, spaces|
-|[Journeys](../specs/journeys/ubiquitous-language.yml)|critical journey, opening screen, card|battleship, billing, chess, connect-four, friends, games, hearts, light-cycles, numberlink, pong, profile, puzzles, quoridor, runtime, sokoban, spaces, word-tiles|
-|[Light Cycles](../specs/light-cycles/ubiquitous-language.yml)|Light Cycles, Light Cycles Duel, Light Cycles Trio|games, kernel, matchmaking, profile, runtime, spaces|
+|[Chess](../specs/chess/ubiquitous-language.yml)|game, chess, space view, chessboard|app-shell, billing, friends, kernel, matchmaking, play, profile, spaces|
+|[Connect Four](../specs/connect-four/ubiquitous-language.yml)|Connect Four, disc, column|app-shell, kernel, play, spaces|
+|[Database indexing](../specs/db/ubiquitous-language.yml)|database operator, database, migration|Shared kernel only|
+|[Developer tools](../specs/developer-tools/ubiquitous-language.yml)|spec, report part, UI quality check|app-shell, friends, spaces|
+|[Bug reports](../specs/feedback/ubiquitous-language.yml)|bug, bug report, the team's list of work|app-shell, kernel, profile|
+|[Friends](../specs/friends/ubiquitous-language.yml)|friend, friendship, stranger|app-shell, kernel, profile, spaces|
+|[Play](../specs/play/ubiquitous-language.yml)|game, the game's choices, game session|app-shell, billing, friends, kernel, matchmaking, numberlink, profile, puzzles, sokoban, spaces, word-tiles|
+|[Hearts](../specs/hearts/ubiquitous-language.yml)|Hearts, player, card|app-shell, matchmaking, play, spaces|
+|[Journeys](../specs/journeys/ubiquitous-language.yml)|critical journey, opening screen, card|app-shell, battleship, billing, chess, connect-four, friends, hearts, light-cycles, numberlink, play, pong, profile, puzzles, quoridor, sokoban, spaces, word-tiles|
+|[Light Cycles](../specs/light-cycles/ubiquitous-language.yml)|Light Cycles, Light Cycles Duel, Light Cycles Trio|app-shell, kernel, matchmaking, play, profile, spaces|
 |[Matchmaking](../specs/matchmaking/ubiquitous-language.yml)|matchmaking, wait for a match, request for a match|kernel|
 |[Numberlink](../specs/numberlink/ubiquitous-language.yml)|Numberlink, puzzle, board|Shared kernel only|
-|[Observatory](../specs/observatory/ubiquitous-language.yml)|administration site, User Observatory, online now|auth, chess, connect-four, friends, games, kernel, profile, runtime|
-|[Pong](../specs/pong/ubiquitous-language.yml)|Pong, court, paddle|games, kernel, matchmaking, puzzles, spaces|
-|[Identity](../specs/profile/ubiquitous-language.yml)|personal data, account deletion, personal-data export|billing, runtime, spaces|
-|[Puzzles](../specs/puzzles/ubiquitous-language.yml)|puzzle, author, draft|billing, chess, games, profile, runtime, spaces|
-|[Quoridor](../specs/quoridor/ubiquitous-language.yml)|Quoridor, Classic Quoridor, Four-Player King of the Hill|games, puzzles, runtime, spaces|
+|[Observatory](../specs/observatory/ubiquitous-language.yml)|administration site, User Observatory, online now|app-shell, auth, chess, connect-four, friends, kernel, play, profile|
+|[Pong](../specs/pong/ubiquitous-language.yml)|Pong, court, paddle|kernel, matchmaking, play, puzzles, spaces|
+|[Identity](../specs/profile/ubiquitous-language.yml)|personal data, account deletion, personal-data export|app-shell, billing, spaces|
+|[Puzzles](../specs/puzzles/ubiquitous-language.yml)|puzzle, author, draft|app-shell, billing, chess, play, profile, spaces|
+|[Quoridor](../specs/quoridor/ubiquitous-language.yml)|Quoridor, Classic Quoridor, Four-Player King of the Hill|app-shell, play, puzzles, spaces|
 |[Room](../specs/room/ubiquitous-language.yml)|room, everyone, present|kernel|
-|[App](../specs/runtime/ubiquitous-language.yml)|recovery copy, Settings, work offline|billing, chess, connect-four, developer-tools, friends, games, profile, puzzles, sokoban, spaces|
+|[App](../specs/app-shell/ubiquitous-language.yml)|recovery copy, Settings, work offline|billing, chess, connect-four, developer-tools, friends, play, profile, puzzles, sokoban, spaces|
 |[Sokoban](../specs/sokoban/ubiquitous-language.yml)|Sokoban, board, board size|profile, puzzles|
-|[Spaces](../specs/spaces/ubiquitous-language.yml)|space, controlling device, Use this device|billing, chess, friends, games, kernel, profile, runtime|
+|[Spaces](../specs/spaces/ubiquitous-language.yml)|space, controlling device, Use this device|app-shell, billing, chess, friends, kernel, play, profile|
 |[Sync engine](../specs/sync-engine/ubiquitous-language.yml)|note, title, body|kernel|
-|[Word Tiles](../specs/word-tiles/ubiquitous-language.yml)|Word Tiles, Word Tiles for three, Word Tiles for four|games, puzzles|
+|[Word Tiles](../specs/word-tiles/ubiquitous-language.yml)|Word Tiles, Word Tiles for three, Word Tiles for four|play, puzzles|
 
 ## Product contract inventory
 
@@ -48,18 +47,18 @@ A deterministic simulation provides repeatable examples. A field objective requi
 
 The [chart](../specs/product.machine.json) and [routes](../specs/journeys.yaml) describe candidate paths. Each event must apply in an active region and the final states must hold. A feature fragment identifies a heading by its lower-case words joined with hyphens. The verifier checks those references. A route check establishes consistency of the chart. It does not establish product parity or turn assumptions into product requirements.
 
-* A [completed puzzle](../specs/games/puzzle-attempt-resume.feature) may wait for a manual request. The selected delay applies to automatic advancement. Having another puzzle available and showing it are distinct.
+* A [completed puzzle](../specs/play/puzzle-attempt-resume.feature) may wait for a manual request. The selected delay applies to automatic advancement. Having another puzzle available and showing it are distinct.
 * [Membership grace](../specs/billing/grace-ends.feature) and [refunds](../specs/billing/refunds.feature) have distinct triggers. The [billing decisions](../specs/billing/access.dmn) govern capabilities.
-* [Feed settings](../specs/games/puzzle-feed.feature) distinguish preview, saved choice and effect on the next puzzle. A choice displayed locally cannot demonstrate that another device received it.
+* [Feed settings](../specs/play/puzzle-feed.feature) distinguish preview, saved choice and effect on the next puzzle. A choice displayed locally cannot demonstrate that another device received it.
 * A [declined request](../specs/friends/friend-request-decline-cancel.feature) and a blocked person have different recovery paths.
-* The [game choices](../specs/games/game-choices.feature) vary by game. Check the supported mode before assuming a game has matchmaking. [Stand-ins](../specs/games/multi-seat-stand-ins.feature) depend on seats and elapsed time, separately from the connection status shown to a participant.
+* The [game choices](../specs/play/game-choices.feature) vary by game. Check the supported mode before assuming a game has matchmaking. [Stand-ins](../specs/play/multi-seat-stand-ins.feature) depend on seats and elapsed time, separately from the connection status shown to a participant.
 * Settings on the device, the testing tool and the administration site have different entry points. Entering the site still requires authorization before using the Observatory or importing puzzles.
 
 ## Decisions recorded during remediation
 
 On 2026-12-15 the requester confirmed two requirements.
 
-* [Puzzle ratings](../specs/games/puzzle-rating.feature) decrease equally for a wrong move and a hinted solve from equal settled ratings on an easier puzzle. The example uses 1500 for both people and 1300 for the puzzle. This example makes no claim that every puzzle has this direction of change.
+* [Puzzle ratings](../specs/play/puzzle-rating.feature) decrease equally for a wrong move and a hinted solve from equal settled ratings on an easier puzzle. The example uses 1500 for both people and 1300 for the puzzle. This example makes no claim that every puzzle has this direction of change.
 * Server coverage remains required. Keep actions that lack a server operation visible in a separate [owner review](audits/bdd/SERVER_REVIEW.md). Application or device checks cannot discharge an outstanding server comparison.
 
 On 2026-12-22 the rule reached harder puzzles: a wrong move and a hinted solve count equally and neither raises the rating. Only a clean solve does. Stored ratings stay.

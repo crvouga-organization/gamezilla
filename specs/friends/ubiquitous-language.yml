@@ -269,5 +269,5 @@ terms:
     from: spaces
 
   - term: sounds
-    from: runtime
+    from: app-shell
     forms: [sound, silent, turned sounds on, turned sounds off]

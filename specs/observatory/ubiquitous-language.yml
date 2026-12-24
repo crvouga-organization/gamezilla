@@ -41,9 +41,9 @@ terms:
 
   # Borrowed.
   - term: place in the app
-    from: runtime
+    from: app-shell
   - term: Settings
-    from: runtime
+    from: app-shell
   - term: people search
     from: friends
   - term: sign-in method
@@ -55,7 +55,7 @@ terms:
   - term: email address
     from: auth
   - term: game
-    from: games
+    from: play
   - term: chess
     from: chess
   - term: Connect Four

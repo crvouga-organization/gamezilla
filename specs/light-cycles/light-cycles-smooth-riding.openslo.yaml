@@ -30,7 +30,7 @@ spec:
     At least 99 in every 100 cells a rider is shown entering come less than
     one screen refresh (a sixtieth of a second) early or late, over four weeks: no
     rider is seen hurrying or stalling.
-  service: games
+  service: play
   indicatorRef: light-cycles-rider-pace
   timeWindow:
     - duration: 28d

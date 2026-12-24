@@ -212,38 +212,38 @@ terms:
       passed.
 
   - term: game
-    from: games
+    from: play
   - term: game session
-    from: games
+    from: play
   - term: game session readiness
-    from: games
+    from: play
   - term: start a game session
-    from: games
+    from: play
   - term: bot
-    from: games
+    from: play
   - term: stand-in
-    from: games
+    from: play
   - term: take back their side
-    from: games
+    from: play
   - term: secret choice
-    from: games
+    from: play
   - term: rematch
-    from: games
+    from: play
   - term: shared victory
-    from: games
+    from: play
   - term: pair people up
     from: matchmaking
     forms: [pairing people up]
   - term: the game's choices
-    from: games
+    from: play
   - term: space
     from: spaces
   - term: join
     from: spaces
   - term: keyboard
-    from: runtime
+    from: app-shell
   - term: control
-    from: runtime
+    from: app-shell
   - term: listen to the app
-    from: runtime
+    from: app-shell
     forms: [hears]

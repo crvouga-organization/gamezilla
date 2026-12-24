@@ -14,11 +14,11 @@ terms:
   - term: Plus member
     from: billing
   - term: game
-    from: games
+    from: play
   - term: control
-    from: runtime
+    from: app-shell
   - term: version of the app
-    from: runtime
+    from: app-shell
   - term: puzzle
     definition: >-
       A standalone challenge belonging to one game. It has a title,

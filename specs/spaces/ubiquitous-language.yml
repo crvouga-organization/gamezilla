@@ -318,11 +318,11 @@ terms:
     from: profile
 
   - term: game
-    from: games
+    from: play
   - term: board
     from: chess
   - term: keyboard
-    from: runtime
+    from: app-shell
   - term: avatar
     from: profile
   - term: guest
