@@ -188,6 +188,49 @@ test('rebases untracked declaration references inside a known workspace as heuri
   });
 });
 
+test('a token below its own destination directory is already in the new layout', () => {
+  const { git, run, write, read } = fixture();
+  write(
+    'layout.md',
+    'product/example/specs/root.yaml product/games/demo/specs/demo/a x/specs/demo/a'
+  );
+  git('add', '.');
+  expect(run('--write').code).toBe(0);
+  expect(read('layout.md')).toBe(
+    'product/example/specs/root.yaml product/games/demo/specs/demo/a x/product/games/demo/specs/a'
+  );
+});
+
+test('keeps pointing at the packages installed in the root', () => {
+  const { git, run, write, read } = fixture();
+  write('pkgs/x/src/bin.ts', "join(dir, '../../../node_modules/.bin/tool');");
+  git('add', '.');
+  const result = run('--write');
+  expect(result.code, result.stderr).toBe(0);
+  expect(read(`${newPackage}/src/bin.ts`)).toBe(
+    "join(dir, '../../../../../node_modules/.bin/tool');"
+  );
+});
+
+test('leaves a path to the folder of all old packages alone and reports it', () => {
+  const { git, run, write, read } = fixture();
+  const source = `resolve(packageDir, '${projectRoot}/'); at('${projectRoot}/' + name);`;
+  write('pkgs/x/src/root.ts', source);
+  git('add', '.');
+  const result = run('--write');
+  expect(result.code, result.stderr).toBe(0);
+  expect(read(`${newPackage}/src/root.ts`)).toBe(source);
+  const report: { edits: Edit[] } = JSON.parse(
+    read('.cache/reorg/report.json')
+  );
+  expect(report.edits).toContainEqual({
+    kind: 'manual',
+    file: 'pkgs/x/src/root.ts',
+    token: `${projectRoot}/`,
+    line: 1,
+  });
+});
+
 test('a relative specifier that still resolves after the move stays byte-identical', () => {
   const { git, read, run, write } = fixture();
   const kept = [
