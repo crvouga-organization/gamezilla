@@ -313,3 +313,53 @@ test('reuses cached natural command widths across resize observer updates withou
     env.restore();
   }
 });
+
+test('caches natural widths across multiple layout keys without re-measuring when toggling back and forth', () => {
+  const env = createManualResizeEnv();
+  let reads = 0;
+  let width = 300;
+  try {
+    commandRow();
+    const row = document.querySelector<HTMLElement>(
+      '[data-command-part="row"]'
+    );
+    if (row === null) throw new Error('Expected a command row');
+    row.style.flexWrap = 'nowrap';
+    row.style.columnGap = '4px';
+    Object.defineProperty(row, 'clientWidth', {
+      configurable: true,
+      get: () => width,
+    });
+    for (const command of row.querySelectorAll('.btn')) {
+      Object.defineProperty(command, 'offsetWidth', {
+        configurable: true,
+        get() {
+          reads += 1;
+          return 70;
+        },
+      });
+    }
+    env.flushFrames(16);
+    expect(reads).toBe(6);
+
+    row.style.columnGap = '0px';
+    width = 240;
+    env.resize();
+    env.flushFrames(32);
+    expect(reads).toBe(12);
+
+    row.style.columnGap = '4px';
+    width = 300;
+    env.resize();
+    env.flushFrames(48);
+    expect(reads).toBe(12);
+
+    row.style.columnGap = '0px';
+    width = 220;
+    env.resize();
+    env.flushFrames(64);
+    expect(reads).toBe(12);
+  } finally {
+    env.restore();
+  }
+});

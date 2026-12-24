@@ -20,6 +20,7 @@
   position: relative;
   width: 100%;
   overflow: hidden;
+  contain: layout style;
   border: var(--ui-space-hairline) solid var(--ui-color-game-pong-surface);
   border-radius: var(--ui-radius-card);
   color: var(--ui-color-text);
@@ -45,6 +46,7 @@
   display: block;
   width: 100%;
   height: auto;
+  contain: layout style;
 }
 .stage:active .court[data-interactive="true"] {
   cursor: grabbing;

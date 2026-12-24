@@ -42,3 +42,18 @@ test('quoridor and word-tile boards size cells from one board container rather t
     /\.cell[^{]*\{[^}]*container-type:\s*inline-size;/
   );
 });
+
+test('real-time SVG arenas contain layout and style inside their drawing surfaces', () => {
+  const paddleCss = readFileSync(
+    join(import.meta.dirname, '../src/paddle-court/paddle-court.module.css'),
+    'utf8'
+  );
+  const trailCss = readFileSync(
+    join(import.meta.dirname, '../src/trail-arena/trail-arena.module.css'),
+    'utf8'
+  );
+
+  expect(paddleCss).toMatch(/\.court\s*\{[^}]*contain:\s*layout style;/);
+  expect(paddleCss).toMatch(/\.drawing\s*\{[^}]*contain:\s*layout style;/);
+  expect(trailCss).toMatch(/\.drawing\s*\{[^}]*contain:\s*layout style;/);
+});
