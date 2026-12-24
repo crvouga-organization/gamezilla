@@ -1,13 +1,13 @@
 import { expect, setDefaultTimeout, test } from 'bun:test';
-import { SeedPlatformPacks } from '@libs/game-puzzle-server-ts/seed-platform-packs';
-import { platformEditions } from '@libs/game-puzzle-shared-ts/bundled-content';
+import { SeedBuiltInPacks } from '@libs/game-puzzle-server-ts/seed-built-in-packs';
+import { builtInEditions } from '@libs/game-puzzle-shared-ts/bundled-content';
 import {
   discoverContent,
   readContentLibrary,
 } from '@libs/game-puzzle-shared-ts/content-library';
 import {
-  PLATFORM_PACK_LIMIT,
-  puzzleContentPlatformPacks,
+  BUILT_IN_PACK_LIMIT,
+  puzzleContentBuiltInPacks,
   puzzleContentPublished,
 } from '@libs/game-puzzle-shared-ts/content-queries';
 import { PUBLISHED_PAGE_START } from '@libs/game-puzzle-shared-ts/content-query-scope';
@@ -73,7 +73,7 @@ async function withDb(run: (db: SqlClient) => Promise<void>): Promise<void> {
 }
 
 function seeder(db: SqlClient, at = 0) {
-  return new SeedPlatformPacks(db, {
+  return new SeedBuiltInPacks(db, {
     clock: { now: () => at },
     logger: createNoopLogger(),
     pubsub: null,
@@ -114,7 +114,7 @@ const env = {
 test('the first run writes every document, revision, publication and pack item', async () => {
   await withDb(async (db) => {
     const list = packs();
-    const editions = platformEditions('pile', { rulesVersion: 1 }, list);
+    const editions = builtInEditions('pile', { rulesVersion: 1 }, list);
     const summary = await seeder(db).run(SET(list));
     expect(summary).toEqual([
       { gameId: 'pile', packs: 2, puzzles: 3, replaced: 0 },
@@ -152,7 +152,7 @@ test('running again writes nothing', async () => {
 test('a changed puzzle moves its head to the new revision and keeps the old one', async () => {
   await withDb(async (db) => {
     await seeder(db).run(SET(packs()));
-    const old = platformEditions('pile', { rulesVersion: 1 }, packs());
+    const old = builtInEditions('pile', { rulesVersion: 1 }, packs());
     const oldRevision = old.revisions.find(
       (r) => storedText(r.title) === 'Puzzle a1'
     );
@@ -184,10 +184,10 @@ test('a changed puzzle moves its head to the new revision and keeps the old one'
   });
 });
 
-test('the platform packs query returns the packs in catalog order with their revisions', async () => {
+test('the built-in packs query returns the packs in catalog order with their revisions', async () => {
   await withDb(async (db) => {
     await seeder(db).run(SET(packs()));
-    const result = await puzzleContentPlatformPacks.run(
+    const result = await puzzleContentBuiltInPacks.run(
       { db: query(db), env },
       { gameId: 'pile' }
     );
@@ -201,7 +201,7 @@ test('the platform packs query returns the packs in catalog order with their rev
       publications.map((row) => String(row['published_revision_id'])).sort()
     );
     expect(revisions.every((row) => row['kind'] === 'pack')).toBe(true);
-    const other = await puzzleContentPlatformPacks.run(
+    const other = await puzzleContentBuiltInPacks.run(
       { db: query(db), env },
       { gameId: 'unrelated' }
     );
@@ -215,7 +215,7 @@ test('a pack appended later lists after the packs already published', async () =
     if (alpha === undefined || beta === undefined) throw new Error('packs');
     await seeder(db).run(SET([alpha]));
     await seeder(db, 60_000).run(SET([alpha, beta]));
-    const result = await puzzleContentPlatformPacks.run(
+    const result = await puzzleContentBuiltInPacks.run(
       { db: query(db), env },
       { gameId: 'pile' }
     );
@@ -225,7 +225,7 @@ test('a pack appended later lists after the packs already published', async () =
   });
 });
 
-test('Browse does not list the platform packs', async () => {
+test('Browse does not list the built-in packs', async () => {
   await withDb(async (db) => {
     await seeder(db).run(SET(packs()));
     const at = '2026-10-23T00:00:00.000Z';
@@ -248,7 +248,7 @@ test('reordering unchanged packs updates published_at without bumping publicatio
     if (alpha === undefined || beta === undefined) throw new Error('packs');
     await seeder(db).run(SET([alpha, beta]));
     await seeder(db, 60_000).run(SET([beta, alpha]));
-    const result = await puzzleContentPlatformPacks.run(
+    const result = await puzzleContentBuiltInPacks.run(
       { db: query(db), env },
       { gameId: 'pile' }
     );
@@ -278,11 +278,11 @@ test('more packs than a library lists are refused before anything is written', a
     const [alpha] = packs();
     if (alpha === undefined) throw new Error('packs');
     const many = Array.from(
-      { length: PLATFORM_PACK_LIMIT + 1 },
+      { length: BUILT_IN_PACK_LIMIT + 1 },
       (_, index) => ({ ...alpha, id: `pack-${String(index)}` })
     );
     await expect(seeder(db).run(SET(many))).rejects.toThrow(
-      `exceed the ${String(PLATFORM_PACK_LIMIT)}`
+      `exceed the ${String(BUILT_IN_PACK_LIMIT)}`
     );
     expect(Object.values(await counts(db)).every((n) => n === 0)).toBe(true);
   });
@@ -294,7 +294,7 @@ test('obsolete bundled packs absent from the catalog are withdrawn and republish
     if (alpha === undefined || beta === undefined) throw new Error('packs');
     await seeder(db).run(SET([alpha, beta]));
     await seeder(db, 60_000).run(SET([alpha]));
-    const active = await puzzleContentPlatformPacks.run(
+    const active = await puzzleContentBuiltInPacks.run(
       { db: query(db), env },
       { gameId: 'pile' }
     );
@@ -319,7 +319,7 @@ test('obsolete bundled packs absent from the catalog are withdrawn and republish
     expect(retired[0]?.['status']).toBe('withdrawn');
 
     await seeder(db, 120_000).run(SET([alpha, beta]));
-    const restored = await puzzleContentPlatformPacks.run(
+    const restored = await puzzleContentBuiltInPacks.run(
       { db: query(db), env },
       { gameId: 'pile' }
     );

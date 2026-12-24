@@ -1,7 +1,7 @@
 import {
-  type PlatformPackSet,
-  SeedPlatformPacks,
-} from '@libs/game-puzzle-server-ts/seed-platform-packs';
+  type BuiltInPackSet,
+  SeedBuiltInPacks,
+} from '@libs/game-puzzle-server-ts/seed-built-in-packs';
 import { GAME_DEFINITIONS } from '@libs/games-shared-ts/game-plugins';
 import { GAME_PUZZLE_PACKS } from '@libs/games-shared-ts/game-puzzle-packs';
 import { assert } from '@pkgs/assert-root-shared-ts/singleton';
@@ -9,7 +9,7 @@ import type { Clock } from '@pkgs/clock-shared-ts/types';
 import type { Logger } from '@pkgs/logger-shared-ts/logger';
 import type { SqlClient } from '@pkgs/sql-client-root-shared-ts/interface';
 
-export function platformPackSets(): readonly PlatformPackSet[] {
+export function builtInPackSets(): readonly BuiltInPackSet[] {
   return GAME_PUZZLE_PACKS.map(({ gameId, packs }) => {
     const game = GAME_DEFINITIONS.find((entry) => entry.id === gameId);
     const rulesVersion =
@@ -25,15 +25,15 @@ export function platformPackSets(): readonly PlatformPackSet[] {
   });
 }
 
-export async function seedPlatformPacks(args: {
+export async function seedBuiltInPacks(args: {
   readonly sqlClient: SqlClient;
   readonly logger: Logger;
   readonly clock: Clock;
 }): Promise<void> {
-  const summaries = await new SeedPlatformPacks(args.sqlClient, {
+  const summaries = await new SeedBuiltInPacks(args.sqlClient, {
     clock: args.clock,
     logger: args.logger,
     pubsub: null,
-  }).run(platformPackSets());
+  }).run(builtInPackSets());
   args.logger.info('platform puzzle packs seeded', { summaries });
 }

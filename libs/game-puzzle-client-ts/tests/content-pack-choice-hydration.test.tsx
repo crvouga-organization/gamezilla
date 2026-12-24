@@ -67,7 +67,7 @@ function cacheOnlyEngine(db: Database, listeners: Set<() => void>): SyncEngine {
 }
 
 // regression: published-pack-start-before-membership-hydration
-test('a published or platform pack uses its cached edition without derived membership rows', () => {
+test('a published or built-in pack uses its cached edition without derived membership rows', () => {
   using db = new Database(':memory:');
   db.run(`CREATE TABLE puzzle_content_revisions (
     id TEXT, definition TEXT, deleted_at TEXT

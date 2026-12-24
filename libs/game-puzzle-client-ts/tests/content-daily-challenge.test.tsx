@@ -11,7 +11,7 @@ import {
   dailyStanding,
 } from '@libs/game-puzzle-daily-shared-ts/daily-results';
 import type { AttemptLibrary } from '@libs/game-puzzle-shared-ts/attempt-library';
-import { platformEditions } from '@libs/game-puzzle-shared-ts/bundled-content';
+import { builtInEditions } from '@libs/game-puzzle-shared-ts/bundled-content';
 import { indexPacks } from '@libs/game-puzzle-shared-ts/pack-progress';
 import { ModerationProvider } from '@libs/moderation-client-ts/moderation-context';
 import { shippedModerationRules } from '@libs/moderation-shared-ts/moderation-rules';
@@ -49,7 +49,7 @@ const game: PuzzleContent = {
   },
 };
 const gameId = 'puzzle-game';
-const editions = platformEditions(gameId, game, [
+const editions = builtInEditions(gameId, game, [
   {
     id: 'count',
     title: 'Numbers',

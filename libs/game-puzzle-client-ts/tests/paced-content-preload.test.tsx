@@ -1,5 +1,5 @@
 import { afterEach, expect, test } from 'bun:test';
-import { usePlatformPacksReady } from '@libs/game-puzzle-client-ts/use-content-library';
+import { useBuiltInPacksReady } from '@libs/game-puzzle-client-ts/use-content-library';
 import {
   CONTENT_PRELOAD_OPTIONS,
   useContentSubscriptions,
@@ -236,7 +236,7 @@ function makePackLibraryFixtures(packRevId: string, dailyRevId: string) {
   };
 }
 
-test('usePlatformPacksReady waits until synced daily edition rows are reflected in library revisions', () => {
+test('useBuiltInPacksReady waits until synced daily edition rows are reflected in library revisions', () => {
   const packRevId = 'bundled:garden:pack-1:aaaaaaaa';
   const dailyRevId = 'bundled:garden:daily-1:bbbbbbbb';
   const { packDoc, packRev, dailyRev } = makePackLibraryFixtures(
@@ -268,7 +268,7 @@ test('usePlatformPacksReady waits until synced daily edition rows are reflected 
   let packsReady: () => boolean = () => false;
 
   function Probe() {
-    packsReady = usePlatformPacksReady(
+    packsReady = useBuiltInPacksReady(
       () => 'garden',
       () => true,
       library,

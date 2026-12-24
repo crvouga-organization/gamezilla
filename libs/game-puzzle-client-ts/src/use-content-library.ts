@@ -72,7 +72,7 @@ export function useContentLibrary(
   return { library, isLoading };
 }
 
-export function usePlatformPacksReady(
+export function useBuiltInPacksReady(
   gameId: Accessor<string>,
   ready: Accessor<boolean>,
   library: Accessor<ContentLibrary>,

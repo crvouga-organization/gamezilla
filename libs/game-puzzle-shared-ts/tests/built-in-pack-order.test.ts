@@ -1,8 +1,8 @@
 import { expect, test } from 'bun:test';
 import { BUNDLED_OWNER_ID } from '@libs/game-puzzle-shared-ts/bundled-content';
 import {
-  PLATFORM_PACK_LIMIT,
-  puzzleContentPlatformPacks,
+  BUILT_IN_PACK_LIMIT,
+  puzzleContentBuiltInPacks,
 } from '@libs/game-puzzle-shared-ts/content-queries';
 import { CONTENT_TABLES } from '@libs/game-puzzle-shared-ts/content-tables';
 import { uniqueTables } from '@libs/permissions-shared-ts/world';
@@ -30,7 +30,7 @@ const ENV = {
 
 async function seedPublications(db: SqlClient): Promise<void> {
   const datedIds = Array.from(
-    { length: PLATFORM_PACK_LIMIT },
+    { length: BUILT_IN_PACK_LIMIT },
     (_, index) => `dated-${String(index).padStart(4, '0')}`
   );
   const ids = ['missing-at-b', 'missing-at-a', ...datedIds];
@@ -57,7 +57,7 @@ async function seedPublications(db: SqlClient): Promise<void> {
   `);
 }
 
-test('capped platform packs keep the same prefix on Postgres and SQLite when published_at is null', async () => {
+test('capped built-in packs keep the same prefix on Postgres and SQLite when published_at is null', async () => {
   const sqlite = SqlClientImplBunSqlite.openMemory();
   const { sqlClient: postgres } = await createEmulatesPostgresTestClient(
     'platform_pack_published_at_order'
@@ -70,30 +70,30 @@ test('capped platform packs keep the same prefix on Postgres and SQLite when pub
     await seedPublications(postgres);
 
     const params = { gameId: GAME_ID };
-    const localRows = await puzzleContentPlatformPacks.run(
+    const localRows = await puzzleContentBuiltInPacks.run(
       { db: { query: rowsOf(sqlite) }, env: ENV },
       params
     );
-    const localPrefix = applyHardLimit(localRows, PLATFORM_PACK_LIMIT * 2);
+    const localPrefix = applyHardLimit(localRows, BUILT_IN_PACK_LIMIT * 2);
     const localIds = (localPrefix['puzzle_content_publications'] ?? []).map(
       (row) => String(row['id'])
     );
-    expect(localIds).toHaveLength(PLATFORM_PACK_LIMIT);
+    expect(localIds).toHaveLength(BUILT_IN_PACK_LIMIT);
 
     const result = await runQuery(
       {
         db: postgres,
         registry: {
-          [puzzleContentPlatformPacks.name]: puzzleContentPlatformPacks,
+          [puzzleContentBuiltInPacks.name]: puzzleContentBuiltInPacks,
         },
         auth: ENV,
         nextCheckpoint: () => '1',
       },
-      { name: puzzleContentPlatformPacks.name, params }
+      { name: puzzleContentBuiltInPacks.name, params }
     );
     if (!(result.status === 'ok' && 'tables' in result)) {
       throw new Error(
-        `platform pack query returned ${result.status} without entity tables`
+        `built-in pack query returned ${result.status} without entity tables`
       );
     }
     const remoteIds = (result.tables['puzzle_content_publications'] ?? []).map(

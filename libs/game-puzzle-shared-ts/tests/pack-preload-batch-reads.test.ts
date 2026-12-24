@@ -10,8 +10,8 @@ import {
   puzzleContentRevisions,
 } from '@libs/game-puzzle-shared-ts/content-tables';
 import {
+  puzzleBuiltInContentTopic,
   puzzleContentTopic,
-  puzzlePlatformContentTopic,
 } from '@libs/game-puzzle-shared-ts/content-topic-map';
 import { MANAGED_IMPLICIT_COLUMN_NAMES } from '@pkgs/db-schema-root-shared-ts/types';
 import { createPostgresDbScope } from '@pkgs/sql-client-root-shared-ts/postgres-db-scope';
@@ -215,7 +215,7 @@ function assertCatalogAnswer(
   ).toEqual([...expectedRevKeys]);
 }
 
-test('puzzleContentPlatformPacks and puzzleContentPublished read publications and revisions in one joined statement each', async () => {
+test('puzzleContentBuiltInPacks and puzzleContentPublished read publications and revisions in one joined statement each', async () => {
   await withContentQueryFixture(async (fixture) => {
     await seedCatalogEntries(fixture);
     const read = fixture.db.query.bind(fixture.db);
@@ -310,12 +310,12 @@ test('puzzleContentEditions chunks oversized Postgres IN batches in parallel wit
   });
 }, 30_000);
 
-test('bundled puzzleContentEditions and puzzleContentPackItems cache under puzzlePlatformContentTopic', () => {
+test('bundled puzzleContentEditions and puzzleContentPackItems cache under puzzleBuiltInContentTopic', () => {
   expect(
     puzzleContentEditions.sharedCacheTopicFor?.({
       ids: ['bundled:garden:p1:aaa', 'bundled:garden:p2:bbb'],
     })
-  ).toBe(puzzlePlatformContentTopic);
+  ).toBe(puzzleBuiltInContentTopic);
   expect(
     puzzleContentEditions.sharedCacheTopicFor?.({
       ids: ['bundled:garden:p1:aaa', 'user-edition-1'],
@@ -325,7 +325,7 @@ test('bundled puzzleContentEditions and puzzleContentPackItems cache under puzzl
     puzzleContentPackItems.sharedCacheTopicFor?.({
       revisionId: 'bundled:garden:pack-1:aaa',
     })
-  ).toBe(puzzlePlatformContentTopic);
+  ).toBe(puzzleBuiltInContentTopic);
   expect(
     puzzleContentPackItems.sharedCacheTopicFor?.({
       revisionId: 'user-pack-1',

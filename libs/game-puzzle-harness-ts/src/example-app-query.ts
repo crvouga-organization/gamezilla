@@ -5,8 +5,8 @@ import {
 } from '@libs/game-puzzle-shared-ts/attempt-query';
 import { puzzleContentDraftCopies } from '@libs/game-puzzle-shared-ts/content-detail-queries';
 import {
+  puzzleContentBuiltInPacks,
   puzzleContentOwned,
-  puzzleContentPlatformPacks,
   puzzleContentPublished,
 } from '@libs/game-puzzle-shared-ts/content-queries';
 import { PUBLISHED_PAGE_START } from '@libs/game-puzzle-shared-ts/content-query-scope';
@@ -40,7 +40,7 @@ export async function exampleContentSnapshot(
     gameIds.flatMap((gameId) => [
       puzzleContentOwned.run(ctx, { gameId, afterId: '' }),
       puzzleContentPublished.run(ctx, { gameId, ...PUBLISHED_PAGE_START }),
-      puzzleContentPlatformPacks.run(ctx, { gameId }),
+      puzzleContentBuiltInPacks.run(ctx, { gameId }),
       puzzleContentAttemptsOwned.run(ctx, {
         gameId,
         beforeAt: '9999-12-31T23:59:59.999Z',

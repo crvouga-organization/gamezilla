@@ -6602,7 +6602,7 @@
         },
         {
           "kind": "source",
-          "path": "libs/game-puzzle-server-ts/src/seed-platform-packs.ts"
+          "path": "libs/game-puzzle-server-ts/src/seed-built-in-packs.ts"
         },
         {
           "kind": "test",

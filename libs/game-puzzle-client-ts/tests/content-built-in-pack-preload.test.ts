@@ -73,8 +73,8 @@ const pack = revision(
   })
 );
 
-// regression: platform-pack-puzzles-not-preloaded
-test('the pack list preloads every platform pack and its puzzles before any pack is opened', () => {
+// regression: built-in-pack-puzzles-not-preloaded
+test('the pack list preloads every built-in pack and its puzzles before any pack is opened', () => {
   const plan = contentPreloadPlan({
     gameId: GAME_ID,
     subject: { kind: 'library' },
@@ -96,7 +96,7 @@ test('the pack list preloads every platform pack and its puzzles before any pack
   });
 });
 
-test('the pack list asks for no pack puzzles while no platform pack has arrived', () => {
+test('the pack list asks for no pack puzzles while no built-in pack has arrived', () => {
   const plan = contentSubscriptionPlan({
     gameId: GAME_ID,
     subject: { kind: 'library' },
@@ -109,8 +109,8 @@ test('the pack list asks for no pack puzzles while no platform pack has arrived'
   );
 });
 
-// regression: puzzle-screen-waits-on-every-platform-pack
-test('an open attempt waits only on its own pack, never on the other platform packs', () => {
+// regression: puzzle-screen-waits-on-every-built-in-pack
+test('an open attempt waits only on its own pack, never on the other built-in packs', () => {
   const otherPack = revision(
     'bundled:garden:other:cccccccc',
     'pack',
@@ -181,8 +181,8 @@ test('hydrated bundled packs skip static edition and item preloads while keeping
   ]);
 });
 
-// regression: platform-pack-progress-fanned-out-per-pack
-test('progress for every platform pack is one query, however many packs ship', () => {
+// regression: built-in-pack-progress-fanned-out-per-pack
+test('progress for every built-in pack is one query, however many packs ship', () => {
   const packs = Array.from({ length: 33 }, (_, index) =>
     revision(`bundled:garden:plots-${index}:aaaaaaaa`, 'pack', pack.definition)
   );
@@ -205,8 +205,8 @@ test('progress for every platform pack is one query, however many packs ship', (
   ]);
 });
 
-// regression: platform-pack-preload-scope-churn
-test('an incomplete platform pack keeps its edition batches while another pack loads and it opens', () => {
+// regression: built-in-pack-preload-scope-churn
+test('an incomplete built-in pack keeps its edition batches while another pack loads and it opens', () => {
   const otherId = 'bundled:garden:other:cccccccc';
   const otherPuzzleId = 'bundled:garden:other-0:dddddddd';
   const other = revision(
@@ -247,7 +247,7 @@ test('an incomplete platform pack keeps its edition batches while another pack l
   expect(contentSubscriptionPlan(opened)).toContainEqual(editions);
 });
 
-test('large platform pack catalogs preload progressively within bounded edition waves and advance as packs hydrate', () => {
+test('large built-in pack catalogs preload progressively within bounded edition waves and advance as packs hydrate', () => {
   const makePack = (packIndex: number, size: number) => {
     const id = `bundled:garden:pack-${String(packIndex).padStart(2, '0')}:aaaaaaaa`;
     const items = Array.from({ length: size }, (_, itemIndex) => {

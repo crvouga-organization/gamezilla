@@ -14,8 +14,8 @@ import {
   contentIds,
 } from './content-query-scope';
 import {
+  puzzleBuiltInContentTopic,
   puzzleContentTopic,
-  puzzlePlatformContentTopic,
 } from './content-topic-map';
 import { contentId } from './content-types';
 
@@ -202,7 +202,7 @@ export const puzzleContentEditions = defineQuery({
   sharedCacheTopic: puzzleContentTopic,
   sharedCacheTopicFor: ({ ids }) =>
     ids.length > 0 && ids.every(isBundledContent)
-      ? puzzlePlatformContentTopic
+      ? puzzleBuiltInContentTopic
       : puzzleContentTopic,
   runMany: editionTables,
   run: (ctx, params) => onlyTables(editionTables, ctx, params),
@@ -236,7 +236,7 @@ export const puzzleContentPackItems = defineQuery({
   sharedCacheTopic: puzzleContentTopic,
   sharedCacheTopicFor: ({ revisionId }) =>
     isBundledContent(revisionId)
-      ? puzzlePlatformContentTopic
+      ? puzzleBuiltInContentTopic
       : puzzleContentTopic,
   runMany: packItemTables,
   run: (ctx, params) => onlyTables(packItemTables, ctx, params),

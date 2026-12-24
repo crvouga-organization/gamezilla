@@ -109,16 +109,16 @@ function packEditions(
   ];
 }
 
-export type PlatformEditions = {
+export type BuiltInEditions = {
   readonly documents: readonly ContentDocument[];
   readonly revisions: readonly ContentRevision[];
 };
 
-export function platformEditions(
+export function builtInEditions(
   gameId: string,
   game: Pick<PuzzleContent, 'rulesVersion'>,
   packs: readonly BundledPuzzlePack[]
-): PlatformEditions {
+): BuiltInEditions {
   const editions = packs.flatMap((pack, ordinal) =>
     packEditions(gameId, game, pack, ordinal)
   );
@@ -131,8 +131,8 @@ export function platformEditions(
 export function starterEditions(
   gameId: string,
   game: PuzzleContent
-): PlatformEditions {
-  return platformEditions(gameId, game, game.starterPacks ?? []);
+): BuiltInEditions {
+  return builtInEditions(gameId, game, game.starterPacks ?? []);
 }
 
 export function bundledDocumentId(gameId: string, puzzleId: string): string {

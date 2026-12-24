@@ -1,4 +1,4 @@
-import { SeedPlatformPacks } from '@libs/game-puzzle-server-ts/seed-platform-packs';
+import { SeedBuiltInPacks } from '@libs/game-puzzle-server-ts/seed-built-in-packs';
 import { defineAction } from '@pkgs/harness-root-shared-ts/define-action';
 import { createNoopLogger } from '@pkgs/logger-shared-ts/logger';
 import {
@@ -87,7 +87,7 @@ export const offerDailyPuzzles = defineAction({
   name: 'offerDailyPuzzles',
   act: async (s: ContentHarness) => {
     moveTo(s, FIRST_DAY * UTC_DAY_MS + NOON_MS);
-    await new SeedPlatformPacks(s.server.db, {
+    await new SeedBuiltInPacks(s.server.db, {
       clock: s.session.ports.clock,
       logger: createNoopLogger(),
       pubsub: null,

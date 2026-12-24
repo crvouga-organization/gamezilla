@@ -1,12 +1,12 @@
 import {
   BUNDLED_PUBLISHED_EPOCH_MS,
-  platformEditions,
+  builtInEditions,
 } from '@libs/game-puzzle-shared-ts/bundled-content';
 import { decodePackDefinition } from '@libs/game-puzzle-shared-ts/content-pack';
-import { PLATFORM_PACK_LIMIT } from '@libs/game-puzzle-shared-ts/content-queries';
+import { BUILT_IN_PACK_LIMIT } from '@libs/game-puzzle-shared-ts/content-queries';
 import {
+  puzzleBuiltInContentTopic,
   puzzleContentTopic,
-  puzzlePlatformContentTopic,
 } from '@libs/game-puzzle-shared-ts/content-topic-map';
 import type {
   ContentDocument,
@@ -21,20 +21,20 @@ import sql, { bulk, join } from '@pkgs/sql-root-shared-ts/sql';
 import { notifyChannels } from '@pkgs/sync-engine-server-ts/notify-channels';
 import type { BundledPuzzlePack } from '@pkgs/turn-game-shared-ts/puzzle-content';
 
-export type PlatformPackSet = {
+export type BuiltInPackSet = {
   readonly gameId: string;
   readonly rulesVersion: number;
   readonly packs: readonly BundledPuzzlePack[];
 };
 
-export type PlatformPackPorts = {
+export type BuiltInPackPorts = {
   readonly clock: Clock;
   readonly logger: Logger;
 
   readonly pubsub: PubSub | null;
 };
 
-export type PlatformPackSummary = {
+export type BuiltInPackSummary = {
   readonly gameId: string;
   readonly packs: number;
   readonly puzzles: number;
@@ -44,7 +44,7 @@ export type PlatformPackSummary = {
 
 const PUBLISHED_EPOCH_MS = BUNDLED_PUBLISHED_EPOCH_MS;
 const ROWS_PER_STATEMENT = 400;
-const PLATFORM_TABLES = [
+const BUILT_IN_TABLES = [
   'puzzle_content_documents',
   'puzzle_content_revisions',
   'puzzle_content_publications',
@@ -96,7 +96,7 @@ function chunks<T>(rows: readonly T[]): readonly (readonly T[])[] {
   const chunkCount = Math.ceil(rows.length / ROWS_PER_STATEMENT);
   assert.nonNegativeInteger(
     chunkCount,
-    'platform pack seed chunk count must be a non-negative integer'
+    'built-in pack seed chunk count must be a non-negative integer'
   );
   return Array.from({ length: chunkCount }, (_, index) =>
     rows.slice(index * ROWS_PER_STATEMENT, (index + 1) * ROWS_PER_STATEMENT)
@@ -110,7 +110,7 @@ async function insertChunked<T>(
   for (const chunk of chunks(rows)) await insert(chunk);
 }
 
-function packOrder(set: PlatformPackSet): Map<string, number> {
+function packOrder(set: BuiltInPackSet): Map<string, number> {
   return new Map(
     set.packs.map((pack, index) => [`bundled:${set.gameId}:${pack.id}`, index])
   );
@@ -168,7 +168,7 @@ function addEdition(plan: PlanBuilder, candidate: Candidate): void {
 }
 
 function planEditions(
-  editions: ReturnType<typeof platformEditions>,
+  editions: ReturnType<typeof builtInEditions>,
   stored: ReadonlyMap<string, Stored>,
   order: ReadonlyMap<string, number>
 ): Plan {
@@ -203,22 +203,22 @@ function planEditions(
   return plan;
 }
 
-export class SeedPlatformPacks {
+export class SeedBuiltInPacks {
   constructor(
     private readonly db: SqlClient,
-    private readonly ports: PlatformPackPorts
+    private readonly ports: BuiltInPackPorts
   ) {}
 
   async run(
-    sets: readonly PlatformPackSet[]
-  ): Promise<readonly PlatformPackSummary[]> {
-    const summaries: PlatformPackSummary[] = [];
+    sets: readonly BuiltInPackSet[]
+  ): Promise<readonly BuiltInPackSummary[]> {
+    const summaries: BuiltInPackSummary[] = [];
     const at = new Date(this.ports.clock.now()).toISOString();
     let changed = false;
     for (const set of sets) {
-      if (set.packs.length > PLATFORM_PACK_LIMIT)
+      if (set.packs.length > BUILT_IN_PACK_LIMIT)
         throw new Error(
-          `${set.gameId}: ${set.packs.length} packs exceed the ${PLATFORM_PACK_LIMIT} a library lists`
+          `${set.gameId}: ${set.packs.length} packs exceed the ${BUILT_IN_PACK_LIMIT} a library lists`
         );
     }
     const storedByGame = await this.#storedAll(sets.map((set) => set.gameId));
@@ -249,8 +249,8 @@ export class SeedPlatformPacks {
       await notifyChannels({
         sql: this.db,
         pubsub: this.ports.pubsub,
-        topics: [puzzleContentTopic, puzzlePlatformContentTopic],
-        tables: PLATFORM_TABLES,
+        topics: [puzzleContentTopic, puzzleBuiltInContentTopic],
+        tables: BUILT_IN_TABLES,
         now: this.ports.clock.now,
         label: 'seed-platform-packs',
       });
@@ -282,8 +282,8 @@ export class SeedPlatformPacks {
     return byGame;
   }
 
-  #plan(set: PlatformPackSet, stored: ReadonlyMap<string, Stored>): Plan {
-    const editions = platformEditions(
+  #plan(set: BuiltInPackSet, stored: ReadonlyMap<string, Stored>): Plan {
+    const editions = builtInEditions(
       set.gameId,
       { rulesVersion: set.rulesVersion },
       set.packs

@@ -71,7 +71,7 @@ async function seedCompletion(
   `);
 }
 
-test("puzzleContentPackProgress returns one player's solves and unfinished platform pack attempts for one game", async () => {
+test("puzzleContentPackProgress returns one player's solves and unfinished built-in pack attempts for one game", async () => {
   await withContentQueryFixture(async (fixture) => {
     const pack = 'bundled:pile:plots:1';
     await seedAttempt(fixture, 'open', 'alice', pack);

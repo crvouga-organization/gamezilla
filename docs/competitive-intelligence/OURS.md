@@ -2160,7 +2160,7 @@ present · 3/5
 
 **Limits.** Counts come from evaluating the shipped pack modules.
 
-Proof: [source](../../libs/numberlink-shared-ts/src/numberlink-seed-packs.ts), [source](../../libs/numberlink-shared-ts/src/numberlink-catalog.ts), [source](../../libs/numberlink-shared-ts/src/tsunagi-sources.ts), [source](../../libs/game-puzzle-server-ts/src/seed-platform-packs.ts), [test](../../libs/numberlink-shared-ts/tests/catalog.test.ts), [ours.numberlink-puzzle-desktop.packs](OURS.md#oursnumberlink-puzzle-desktoppacks)
+Proof: [source](../../libs/numberlink-shared-ts/src/numberlink-seed-packs.ts), [source](../../libs/numberlink-shared-ts/src/numberlink-catalog.ts), [source](../../libs/numberlink-shared-ts/src/tsunagi-sources.ts), [source](../../libs/game-puzzle-server-ts/src/seed-built-in-packs.ts), [test](../../libs/numberlink-shared-ts/tests/catalog.test.ts), [ours.numberlink-puzzle-desktop.packs](OURS.md#oursnumberlink-puzzle-desktoppacks)
 
 #### ours.puzzle-library.quoridor
 

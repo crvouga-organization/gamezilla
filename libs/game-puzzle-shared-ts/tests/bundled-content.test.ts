@@ -2,8 +2,8 @@ import { expect, test } from 'bun:test';
 import { readAttemptLibrary } from '@libs/game-puzzle-shared-ts/attempt-library';
 import {
   BUNDLED_OWNER_ID,
+  builtInEditions,
   isBundledContent,
-  platformEditions,
 } from '@libs/game-puzzle-shared-ts/bundled-content';
 import { changePuzzleAttemptMutation } from '@libs/game-puzzle-shared-ts/change-attempt-mutation';
 import { discoverContent } from '@libs/game-puzzle-shared-ts/content-library';
@@ -46,14 +46,14 @@ const packs = (definition = 'pile:2:white'): readonly BundledPuzzlePack[] => [
 ];
 
 const rules = { rulesVersion: 1 };
-const editions = platformEditions('pile', rules, packs());
+const editions = builtInEditions('pile', rules, packs());
 const library = { ...editions, drafts: [] };
 const pack = editions.revisions.find((edition) => edition.kind === 'pack');
 const first = editions.revisions.find(
   (edition) => storedText(edition.title) === 'Two stones'
 );
 
-async function publishPlatformEditions(f: ContentFixture): Promise<void> {
+async function publishBuiltInEditions(f: ContentFixture): Promise<void> {
   const at = '2026-01-01T00:00:00.000Z';
   for (const r of editions.revisions)
     await f.db.run(sql`INSERT INTO puzzle_content_revisions
@@ -67,7 +67,7 @@ async function publishPlatformEditions(f: ContentFixture): Promise<void> {
 
 const withPublished = (run: (f: ContentFixture) => Promise<void>) =>
   withContentFixture(async (fixture) => {
-    await publishPlatformEditions(fixture);
+    await publishBuiltInEditions(fixture);
     await run(fixture);
   });
 
@@ -89,14 +89,14 @@ test('a game publishes editions in one ordered pack, owned by no person', () => 
 });
 
 test('editions keep their identity when built again and change it when the edition or rules change', () => {
-  const again = platformEditions('pile', rules, packs());
+  const again = builtInEditions('pile', rules, packs());
   expect(again).toEqual(editions);
-  const changed = platformEditions('pile', rules, packs('pile:4:white'));
+  const changed = builtInEditions('pile', rules, packs('pile:4:white'));
   expect(changed.revisions.map((entry) => entry.id)).not.toContain(first?.id);
   expect(changed.documents.map((doc) => doc.id)).toEqual(
     editions.documents.map((doc) => doc.id)
   );
-  const replayed = platformEditions('pile', { rulesVersion: 2 }, packs());
+  const replayed = builtInEditions('pile', { rulesVersion: 2 }, packs());
   expect(replayed.revisions.map((entry) => entry.id)).not.toContain(first?.id);
 });
 
@@ -170,7 +170,7 @@ test('a published puzzle starts, completes and counts toward pack progress', asy
   });
 });
 
-test('a platform puzzle is not started inside a pack that does not hold it', async () => {
+test('a built-in puzzle is not started inside a pack that does not hold it', async () => {
   await withPublished(async (f) => {
     if (first === undefined) throw new Error('missing editions');
     await expect(
