@@ -355,7 +355,7 @@ test('keeps deeper resolved-promise microtask chains inside the same 5-lane wave
   ).toBe(true);
 });
 
-test('dispatches large bulk-parameter queries directly instead of wrapping them into jsonb_agg statements', async () => {
+test('dispatches large bulk-parameter queries directly instead of wrapping them into json_agg statements', async () => {
   const seen: string[] = [];
   const rawClient = createMockPgClient(async (text) => {
     seen.push(text);

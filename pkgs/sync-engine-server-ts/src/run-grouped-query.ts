@@ -1,4 +1,5 @@
 import { assert } from '@pkgs/assert-root-shared-ts/singleton';
+import type { Topic } from '@pkgs/pubsub-root-shared-ts/topic';
 import { propagateRequestMeta } from '@pkgs/sql-client-root-shared-ts/statement-cache';
 import type { Sql } from '@pkgs/sql-root-shared-ts/sql';
 import type {
@@ -10,7 +11,7 @@ import { parseStandardSchema } from '@pkgs/sync-engine-shared-ts/standard-schema
 import type { QueryResponse } from '@pkgs/sync-engine-shared-ts/v2';
 import type {
   PreparedQuery,
-  QueryTables,
+  PreparedTablesResult,
   RunQueryDeps,
   RunQueryInput,
   SharedCacheResolution,
@@ -35,11 +36,17 @@ export function startSpeculativeRun<T>(
 
 export type GroupedQueryHelpers = {
   readonly authEnv: (auth: RunQueryDeps['auth']) => QueryCtx['env'];
-  readonly enforcedCtx: (
+  readonly snapshotEnforcedCtx: (
     deps: RunQueryDeps,
     env: QueryCtx['env'],
-    limit: number
-  ) => QueryCtx;
+    limit: number,
+    topic: Topic | undefined
+  ) => { readonly ctx: QueryCtx; readonly snapshotSeq: () => string | null };
+  readonly coldSnapshotTopic: (
+    deps: Pick<RunQueryDeps, 'db' | 'sharedQueryCache' | 'batchTopicSeqs'>,
+    def: QueryDef<unknown>,
+    params: unknown
+  ) => Topic | undefined;
   readonly isAuthorized: (
     deps: RunQueryDeps,
     def: QueryDef<unknown>,
@@ -62,11 +69,11 @@ export type GroupedQueryHelpers = {
     lastHash: string | undefined,
     checkpoint: string
   ) => QueryResponse;
-  readonly runPrepared: (
+  readonly runPreparedWithSnapshot: (
     deps: RunQueryDeps,
     def: QueryDef<unknown>,
     prepared: Pick<PreparedQuery, 'env' | 'limit' | 'params'>
-  ) => Promise<QueryTables>;
+  ) => Promise<PreparedTablesResult>;
 };
 
 type ParsedGroupItem =
@@ -84,17 +91,38 @@ type StartedItem = {
   readonly shared?: Promise<SharedCacheResolution | null> | undefined;
 };
 
+function singleColdGroupTopic(
+  helpers: GroupedQueryHelpers,
+  deps: RunQueryDeps,
+  def: QueryDef<unknown>,
+  requests: readonly Pick<PreparedQuery, 'params'>[]
+): Topic | undefined {
+  let shared: Topic | undefined;
+  for (const request of requests) {
+    const topic = helpers.coldSnapshotTopic(deps, def, request.params);
+    if (topic === undefined) return undefined;
+    if (shared === undefined) shared = topic;
+    else if (shared !== topic) return undefined;
+  }
+  return shared;
+}
+
 async function readTogetherUnlessClipped(
   helpers: GroupedQueryHelpers,
   deps: RunQueryDeps,
   def: QueryDef<unknown>,
   requests: readonly Pick<PreparedQuery, 'env' | 'limit' | 'params'>[]
-): Promise<readonly QueryTables[] | null> {
+): Promise<readonly PreparedTablesResult[] | null> {
   const [first] = requests;
   if (first === undefined) return [];
   assert.defined(def.runMany, `Query ${def.name}: runMany missing`);
   const limit = first.limit * requests.length;
-  const ctx = helpers.enforcedCtx(deps, first.env, limit);
+  const { ctx, snapshotSeq } = helpers.snapshotEnforcedCtx(
+    deps,
+    first.env,
+    limit,
+    singleColdGroupTopic(helpers, deps, def, requests)
+  );
   let clipped = false;
   const tables = await def.runMany(
     {
@@ -109,7 +137,9 @@ async function readTogetherUnlessClipped(
     },
     requests.map((request) => request.params)
   );
-  return clipped ? null : tables;
+  if (clipped) return null;
+  const seq = snapshotSeq();
+  return tables.map((entry) => ({ tables: entry, snapshotSeq: seq }));
 }
 
 function sameIndexList(a: readonly number[], b: readonly number[]): boolean {
@@ -208,9 +238,9 @@ async function resolveGroupTables(args: {
   readonly neededIndices: readonly number[];
   readonly requests: readonly PreparedQuery[];
   readonly speculative:
-    | Promise<SpeculativeRun<readonly QueryTables[] | null>>
+    | Promise<SpeculativeRun<readonly PreparedTablesResult[] | null>>
     | undefined;
-}): Promise<readonly QueryTables[]> {
+}): Promise<readonly PreparedTablesResult[]> {
   const {
     helpers,
     deps,
@@ -220,7 +250,7 @@ async function resolveGroupTables(args: {
     requests,
     speculative,
   } = args;
-  let batched: readonly QueryTables[] | null = null;
+  let batched: readonly PreparedTablesResult[] | null = null;
   if (speculative !== undefined && sameIndexList(neededIndices, coldIndices)) {
     const outcome = await speculative;
     if (!outcome.ok) throw outcome.error;
@@ -235,7 +265,9 @@ async function resolveGroupTables(args: {
   return (
     batched ??
     (await Promise.all(
-      requests.map((request) => helpers.runPrepared(deps, def, request))
+      requests.map((request) =>
+        helpers.runPreparedWithSnapshot(deps, def, request)
+      )
     ))
   );
 }
@@ -247,7 +279,7 @@ export async function runGroupedQueryWith(
   inputs: readonly RunQueryInput[]
 ): Promise<{
   readonly preparations: readonly Preparation[];
-  readonly together: readonly QueryTables[];
+  readonly together: readonly PreparedTablesResult[];
 }> {
   const paramsSchema = def.params;
   assert.defined(paramsSchema, `Query ${def.name}: params schema missing`);
