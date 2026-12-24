@@ -1,6 +1,9 @@
-import { expect, test } from 'bun:test';
+import { expect, spyOn, test } from 'bun:test';
 import { eventConstructor } from '@pkgs/bun-test-solid-client-ts/native-event';
-import { settleBeforePaint } from '@pkgs/ui-root-client-ts/observe-element-resize';
+import {
+  createFitObserver,
+  settleBeforePaint,
+} from '@pkgs/ui-root-client-ts/observe-element-resize';
 import { createRoot, flush } from 'solid-js';
 import { createStageRoomFit } from '../src/game-board-stage/room-fit';
 import { createCompositeFit } from '../src/game-board-stage/viewport-fit';
@@ -222,6 +225,182 @@ test('fixed-cell room fit skips redundant style probes across resizes once narro
     flush();
     expect(limit()).toBeUndefined();
     expect(probes).toBe(afterFirstProbe);
+  } finally {
+    dispose();
+    fixed.remove();
+  }
+});
+
+function createManualResizeHarness() {
+  const originalResizeObserver = globalThis.ResizeObserver;
+  const observers: { deliver: () => void }[] = [];
+  let disconnected = 0;
+  class ManualResizeObserver implements ResizeObserver {
+    private readonly callback: ResizeObserverCallback;
+    private active = false;
+    constructor(callback: ResizeObserverCallback) {
+      this.callback = callback;
+      observers.push({
+        deliver: () => {
+          if (this.active) this.callback([], this);
+        },
+      });
+    }
+    observe(): void {
+      this.active = true;
+    }
+    unobserve(): void {}
+    disconnect(): void {
+      this.active = false;
+      disconnected += 1;
+    }
+  }
+  globalThis.ResizeObserver = ManualResizeObserver;
+  const frames: FrameRequestCallback[] = [];
+  const rafSpy = spyOn(window, 'requestAnimationFrame').mockImplementation(
+    (cb) => frames.push(cb)
+  );
+  const cancelSpy = spyOn(window, 'cancelAnimationFrame').mockImplementation(
+    () => undefined
+  );
+  return {
+    disconnected: () => disconnected,
+    flushFramesAndResize: () => {
+      for (const cb of frames.splice(0)) cb(0);
+      for (const observer of observers) observer.deliver();
+    },
+    restore: () => {
+      rafSpy.mockRestore();
+      cancelSpy.mockRestore();
+      globalThis.ResizeObserver = originalResizeObserver;
+    },
+  };
+}
+
+function buildFixedStageElements(selfFitting: boolean) {
+  const fixed = document.createElement('div');
+  fixed.setAttribute('data-game-fixed', 'true');
+  const cell = document.createElement('div');
+  const stage = document.createElement('div');
+  const box = document.createElement('div');
+  const surface = document.createElement('div');
+  cell.style.setProperty('--game-stage-room', '1');
+  stage.setAttribute('data-game-board-stage', '');
+  const whole = selfFitting ? document.createElement('div') : null;
+  if (whole !== null) {
+    whole.setAttribute('data-board-fits', 'itself');
+    surface.append(whole);
+  }
+  box.append(surface);
+  stage.append(box);
+  cell.append(stage);
+  fixed.append(cell);
+  document.body.append(fixed);
+  return { fixed, stage, box, surface, whole };
+}
+
+test('self-fitting room fit syncs settled state so initial ResizeObserver and rAF do not re-settle sibling boards', async () => {
+  const harness = createManualResizeHarness();
+  const { fixed, stage, box, surface, whole } = buildFixedStageElements(true);
+  Object.defineProperties(box, {
+    clientWidth: { value: 390 },
+    clientHeight: { value: 480 },
+    scrollWidth: { value: 390 },
+    scrollHeight: { value: 480 },
+  });
+  Object.defineProperties(surface, {
+    scrollWidth: { value: 390 },
+    scrollHeight: { value: 480 },
+  });
+  let siblingReads = 0;
+  const siblingRead = () => {
+    siblingReads += 1;
+    return 374;
+  };
+  const siblingObserver = createFitObserver(window, siblingRead);
+  if (whole !== null) siblingObserver?.observe(whole);
+  const stopSibling = settleBeforePaint(window, siblingRead, { passes: 1 });
+  const dispose = createRoot((stop) => {
+    createStageRoomFit(
+      () => stage,
+      () => box,
+      () => surface
+    );
+    createCompositeFit(
+      () => box,
+      () => surface
+    );
+    return stop;
+  });
+  try {
+    flush();
+    await Promise.resolve();
+    expect(siblingReads).toBe(1);
+    expect(harness.disconnected()).toBeGreaterThanOrEqual(3);
+    harness.flushFramesAndResize();
+    expect(siblingReads).toBe(1);
+  } finally {
+    stopSibling();
+    siblingObserver?.disconnect();
+    dispose();
+    fixed.remove();
+    harness.restore();
+  }
+});
+
+test('createStageRoomFit and createCompositeFit settle in one initial pass on mount without redundant layout reads', async () => {
+  const { fixed, stage, box, surface } = buildFixedStageElements(false);
+  let surfaceReads = 0;
+  let compositeReads = 0;
+  Object.defineProperties(box, {
+    clientWidth: { value: 390 },
+    clientHeight: { value: 480 },
+    scrollWidth: { value: 390 },
+    scrollHeight: {
+      get: () => {
+        compositeReads += 1;
+        return 390;
+      },
+    },
+  });
+  Object.defineProperties(surface, {
+    offsetWidth: {
+      get: () => {
+        surfaceReads += 1;
+        return 390;
+      },
+    },
+    offsetHeight: { value: 390 },
+    scrollWidth: { value: 390 },
+    scrollHeight: { value: 390 },
+  });
+  surface.getBoundingClientRect = () => new DOMRect(0, 0, 390, 390);
+
+  const { limit, dispose } = createRoot((stop) => {
+    const room = createStageRoomFit(
+      () => stage,
+      () => box,
+      () => surface,
+      {
+        onLimit: (fit) => {
+          if (fit !== undefined)
+            stage.style.setProperty('--game-board-room', `${fit}px`);
+        },
+      }
+    );
+    createCompositeFit(
+      () => box,
+      () => surface,
+      room
+    );
+    return { limit: room, dispose: stop };
+  });
+  try {
+    flush();
+    await Promise.resolve();
+    expect(limit()).toBe(390);
+    expect(surfaceReads).toBe(1);
+    expect(compositeReads).toBe(1);
   } finally {
     dispose();
     fixed.remove();

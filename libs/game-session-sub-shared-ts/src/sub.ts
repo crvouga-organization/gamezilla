@@ -74,8 +74,17 @@ function withDeferredTurnGames(
   mutation: Mutation<unknown>,
   loadTurnGames: () => Promise<TurnGames>
 ): Mutation<unknown> {
+  const prepare = mutation.prepare;
   return {
     ...mutation,
+    ...(prepare === undefined
+      ? {}
+      : {
+          prepare: async (ctx, args) => {
+            const turnGames = await loadTurnGames();
+            return prepare({ ...ctx, env: { ...ctx.env, turnGames } }, args);
+          },
+        }),
     run: async (ctx, args) => {
       const turnGames = await loadTurnGames();
       return mutation.run({ ...ctx, env: { ...ctx.env, turnGames } }, args);
