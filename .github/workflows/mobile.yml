@@ -227,7 +227,7 @@ jobs:
   mobile-ios:
     name: mobile:ios
     if: github.event_name != 'pull_request'
-    runs-on: xcode-27
+    runs-on: macos-26
     timeout-minutes: 25
     concurrency:
       group: mobile-ios-${{ github.event_name == 'schedule' && 'nightly' || github.ref }}
@@ -262,23 +262,24 @@ jobs:
         timeout-minutes: 5
         with:
           path: ~/Library/Caches/mobile-ios-derived
-          key: ios-derived-v2-${{ runner.os }}-${{ hashFiles('apps/product-client-ts/ios/App/CapApp-SPM/Package.swift', 'apps/product-client-ts/ios/App/App.xcodeproj/project.pbxproj', 'bun.lock') }}
+          key: ios-derived-v3-macos26-${{ runner.os }}-${{ hashFiles('apps/product-client-ts/ios/App/CapApp-SPM/Package.swift', 'apps/product-client-ts/ios/App/App.xcodeproj/project.pbxproj', 'bun.lock') }}
           restore-keys: |
-            ios-derived-v2-${{ runner.os }}-
+            ios-derived-v3-macos26-${{ runner.os }}-
       - name: Build iOS app for testing
         id: ios_build
         timeout-minutes: 14
         working-directory: apps/product-client-ts/ios/App
         env:
-          DEVELOPER_DIR: /Applications/Xcode_27.1.app/Contents/Developer
+          DEVELOPER_DIR: /Applications/Xcode_26.6.app/Contents/Developer
         run: |
           set -euo pipefail
           date -u '+%FT%TZ build for testing' | tee -a "$RUNNER_TEMP/ios-phases.log"
           cat > App/public/sign-in-trace.js <<'JS'
           const trace = event => fetch('https://127.0.0.1:18443/trace/' + event, { mode: 'no-cors' }).catch(() => {})
+          const googleSelector = 'button[data-component="SocialSignInButton"][data-provider="google"], button[aria-label="Sign in with Google"]'
           let lastTarget
           setInterval(() => {
-            const button = document.querySelector('button[aria-label="Sign in with Google"]')
+            const button = document.querySelector(googleSelector)
             if (!button) return
             const rect = button.getBoundingClientRect()
             const x = rect.left + rect.width / 2
@@ -290,7 +291,7 @@ jobs:
             fetch('https://127.0.0.1:18443/google-target', { method: 'POST', body: target })
           }, 250)
           document.addEventListener('click', event => {
-            if (event.target.closest('button[aria-label="Sign in with Google"]')) trace('click-google')
+            if (event.target.closest(googleSelector)) trace('click-google')
           }, true)
           window.addEventListener('error', () => trace('error'))
           window.addEventListener('unhandledrejection', () => trace('rejection'))
@@ -305,7 +306,7 @@ jobs:
         timeout-minutes: 3
         with:
           path: ~/Library/Caches/mobile-ios-derived
-          key: ios-derived-v2-${{ runner.os }}-${{ hashFiles('apps/product-client-ts/ios/App/CapApp-SPM/Package.swift', 'apps/product-client-ts/ios/App/App.xcodeproj/project.pbxproj', 'bun.lock') }}
+          key: ios-derived-v3-macos26-${{ runner.os }}-${{ hashFiles('apps/product-client-ts/ios/App/CapApp-SPM/Package.swift', 'apps/product-client-ts/ios/App/App.xcodeproj/project.pbxproj', 'bun.lock') }}
       - name: Reserve time for iOS result upload
         id: ios_budget
         env:
@@ -327,7 +328,7 @@ jobs:
         timeout-minutes: ${{ fromJSON(steps.ios_budget.outputs.minutes) }}
         working-directory: apps/product-client-ts/ios/App
         env:
-          DEVELOPER_DIR: /Applications/Xcode_27.1.app/Contents/Developer
+          DEVELOPER_DIR: /Applications/Xcode_26.6.app/Contents/Developer
           STEP_SECONDS: ${{ steps.ios_budget.outputs.seconds }}
         run: |
           set -euo pipefail
@@ -353,7 +354,7 @@ jobs:
             date -u "+%FT%TZ $1" | tee -a "$RUNNER_TEMP/ios-phases.log"
           }
           pick_device() {
-            xcrun simctl list devices available -j | jq -er '[.devices | to_entries[] | select(.key | contains("iOS-27")) | .value[] | select(.name | startswith("iPhone"))][0].udid'
+            xcrun simctl list devices available -j | jq -er '[.devices | to_entries[] | select(.key | test("iOS-26-"))] | sort_by(.key | capture("iOS-26-(?<v>[0-9-]+)$").v | split("-") | map(tonumber)) | reverse | [.[] | .value[] | select(.name | startswith("iPhone"))][0].udid'
           }
           diagnose() {
             {
@@ -415,7 +416,7 @@ jobs:
               device=$(pick_device)
             fi
             xcrun simctl boot "$device" 2>/dev/null || true
-            bounded 300 "boot simulator" xcrun simctl bootstatus "$device" -b
+            bounded 480 "boot simulator" xcrun simctl bootstatus "$device" -b
           }
           run_tests() {
             local cap=$1; shift

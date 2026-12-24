@@ -62,6 +62,10 @@ test('only GitHub Actions owns the Verify, Release, Infra and Health triggers', 
     EXPECTED_WORKFLOW_FILES
   );
   const allowedReusable = new Set<string>();
+  const mobileMacRunners: Record<string, string> = {
+    'mobile-ios': 'macos-26',
+    'mobile-testflight': 'xcode-27',
+  };
   const runners: unknown[] = [];
   for (const file of readdirSync(join(ROOT, '.github/workflows')).filter(
     (entry) => /\.ya?ml$/.test(entry)
@@ -75,11 +79,10 @@ test('only GitHub Actions owns the Verify, Release, Infra and Health triggers', 
         expect(allowedReusable.has(String(uses)), String(uses)).toBe(true);
         continue;
       }
-      if (
-        file === 'mobile.yml' &&
-        (id === 'mobile-ios' || id === 'mobile-testflight')
-      ) {
-        expect(jsonField(job, 'runs-on')).toBe('xcode-27');
+      const expectedMacRunner =
+        file === 'mobile.yml' ? mobileMacRunners[id] : undefined;
+      if (expectedMacRunner !== undefined) {
+        expect(jsonField(job, 'runs-on')).toBe(expectedMacRunner);
       } else {
         runners.push(jsonField(job, 'runs-on') ?? '');
       }
