@@ -1,0 +1,59 @@
+{
+  "schema": "regression-case",
+  "version": 1,
+  "id": "break-after-answer-then-reconnect",
+  "summary": "matches/pairs breaks matched-command.is-always-answered: move in the room is never answered: {\"waits\":{\"id\":\"frame-6\",\"request\":\"frame-6\",\"…",
+  "invariant": "matched-command.is-always-answered",
+  "issue": 3745,
+  "failedAt": "16167359349b5c64882b82bd978baacf8919efd4",
+  "minimumSteps": 4,
+  "supersededBy": null,
+  "replay": {
+    "schema": "scenario-replay",
+    "version": 1,
+    "fingerprint": "1666c8f92ece4e75",
+    "scenario": {
+      "target": "matches/pairs",
+      "fidelity": "in-process",
+      "seed": 2147483637,
+      "input": {
+        "begins": "played",
+        "choices": ["quoridor/3+2"],
+        "opening": {
+          "from": null,
+          "line": 0,
+          "played": 0
+        }
+      },
+      "network": null,
+      "steps": [
+        {
+          "action": "nextRoomCallIsLate",
+          "args": [1]
+        },
+        {
+          "action": "connectionBreaksAfterNextAnswer",
+          "args": ["ann-phone"]
+        },
+        {
+          "action": "abortMultiplayer",
+          "args": ["ann-phone"]
+        },
+        {
+          "action": "moveInMatchRoom",
+          "args": ["ann-phone", "d7h", 0]
+        }
+      ],
+      "decisions": {
+        "schedule": {
+          "rest": "first",
+          "picks": []
+        },
+        "network": {
+          "rest": "reliable",
+          "picks": []
+        }
+      }
+    }
+  }
+}
