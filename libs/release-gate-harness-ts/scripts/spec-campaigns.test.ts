@@ -4,22 +4,22 @@ import {
   campaignTaskProblems,
 } from './spec-campaigns';
 
-describe('Quint spec campaigns', () => {
-  const campaign = {
-    dir: 'apps/product-ts',
-    domain: 'system',
-    folder: 'specs/system',
-  };
-  const scripts = {
-    test: 'bun test tests/quint/simulation.test.ts tests/quint/effectiveness.test.ts',
-    'test:contract': 'bun test tests/quint/model-checks.test.ts',
-  };
-  const inputs = [
-    '$TURBO_ROOT$/specs/system/**',
-    '$TURBO_ROOT$/specs/friends/**',
-  ];
-  const tasks = { test: { inputs }, 'test:contract': { inputs } };
+const campaign = {
+  dir: 'apps/product-ts',
+  domain: 'system',
+  folder: 'specs/system',
+};
+const scripts = {
+  test: 'bun test tests/quint/simulation.test.ts tests/quint/effectiveness.test.ts',
+  'test:contract': 'bun test tests/quint/model-checks.test.ts',
+};
+const inputs = [
+  '$TURBO_ROOT$/specs/system/**',
+  '$TURBO_ROOT$/specs/friends/**',
+];
+const tasks = { test: { inputs }, 'test:contract': { inputs } };
 
+describe('Quint spec campaigns', () => {
   test('both Verify leaves hash the composed models and their authority', () => {
     expect(
       campaignTaskProblems({

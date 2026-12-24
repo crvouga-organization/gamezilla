@@ -260,6 +260,17 @@ function stepsEntryOf(dir: string): string | null {
   return existsSync(join(REPO_ROOT, entryPath)) ? entryPath : null;
 }
 
+function linkedSteps(
+  dir: string,
+  entry: string | null,
+  byName: ReadonlyMap<string, string>,
+  problems: string[]
+) {
+  if (entry !== null) return stepImports(entry, byName, problems);
+  problems.push(`${dir}: runs spec domains but has no tests/steps/index.ts`);
+  return { imports: [], sharedSteps: false };
+}
+
 function specPackageOf(
   dir: string,
   context: PackageContext
@@ -294,13 +305,7 @@ function specPackageOf(
       )
     ),
   ];
-  const linked =
-    stepsEntry === null
-      ? { imports: [], sharedSteps: false }
-      : stepImports(stepsEntry, context.byName, problems);
-  if (stepsEntry === null) {
-    problems.push(`${dir}: runs spec domains but has no tests/steps/index.ts`);
-  }
+  const linked = linkedSteps(dir, stepsEntry, context.byName, problems);
   return {
     name: manifest.name ?? dir,
     dir,
