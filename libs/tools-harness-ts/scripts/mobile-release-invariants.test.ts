@@ -329,13 +329,18 @@ test('iOS stops a stuck simulator phase itself and keeps its output', () => {
   const script = String(valueAt(simulator, 'run'));
   expect(script).toContain('step_deadline=');
   expect(script).toContain('bounded()');
-  // Every simulator wait and xcodebuild run goes through the watchdog.
-  expect(script).toContain('bounded 300 "boot simulator" xcrun simctl bootstatus');
+  expect(script).toContain(
+    'bounded 300 "boot simulator" xcrun simctl bootstatus'
+  );
   expect(script).toContain('bounded "$cap" "xcodebuild test" xcodebuild');
   expect(script).not.toMatch(/^\s*xcrun simctl bootstatus/m);
   expect(script).toMatch(/^\s*run_tests \d+ -skip-testing/m);
   expect(script).toMatch(/^\s*run_tests \d+ -only-testing/m);
   expect(script).toContain('output tail');
+  const start = steps.find(
+    (step: unknown) => valueAt(step, 'id') === 'ios_start'
+  );
+  expect(String(valueAt(start, 'run'))).toContain('vm.loadavg');
 });
 
 test('mobile:play skips cleanly when unconfigured and fails on partial Play credentials', () => {
