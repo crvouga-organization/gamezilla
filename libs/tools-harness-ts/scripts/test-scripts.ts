@@ -171,6 +171,13 @@ function runsSpecs(script: string, specDomains: readonly string[]): boolean {
   return script.includes(SPEC_RUNNER) && specDomains.length > 0;
 }
 
+function rootRelativeRunner(script: string, dir: string): string {
+  return script.replace(
+    /^(bun run )((?:\.\.\/)+\S+)/,
+    (_, command: string, runner: string) => command + posix.join(dir, runner)
+  );
+}
+
 const UNIT_SHARDS = [
   'test',
   'test:unit:1',
@@ -225,6 +232,7 @@ function suitesMissingFromPullRequests(
 
 function gateViolations(
   input: {
+    readonly dir?: string;
     readonly scripts: Readonly<Record<string, string>>;
     readonly specDomains?: readonly string[];
   },
@@ -235,14 +243,15 @@ function gateViolations(
   for (const name of gateScriptNames(input.scripts)) {
     const script = input.scripts[name];
     if (script === undefined) continue;
-    const files = filesRunBy(script, testFiles);
+    const runner = input.dir ? rootRelativeRunner(script, input.dir) : script;
+    const files = filesRunBy(runner, testFiles);
     if (files === null) {
       problems.push(
         `"${name}" is not \`bun test …\`, the harness spec runner or a native test runner, so which tests it runs cannot be verified`
       );
       continue;
     }
-    if (files.length === 0 && !runsSpecs(script, input.specDomains ?? [])) {
+    if (files.length === 0 && !runsSpecs(runner, input.specDomains ?? [])) {
       problems.push(
         `"${name}" runs no test files — delete the script, or fix its path filter`
       );
