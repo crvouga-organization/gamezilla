@@ -3,6 +3,7 @@ import { execFileSync } from 'node:child_process';
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { renameReplacing } from '@pkgs/fs-server-ts/rename-replacing';
+import { findWorkspaceRoot } from '@pkgs/fs-server-ts/workspaces';
 import { feedbackMetrics } from './factory-feedback';
 import { count, list, record, text } from './factory-samples';
 
@@ -288,7 +289,10 @@ function collect(repo: string) {
 if (import.meta.main) {
   const observation = collect(process.argv[2] ?? '');
   const metrics = feedbackMetrics(observation);
-  const dir = join(import.meta.dirname, '../../../.cache/factory-metrics');
+  const dir = join(
+    findWorkspaceRoot(import.meta.dirname),
+    '.cache/factory-metrics'
+  );
   mkdirSync(dir, { recursive: true });
   const path = join(dir, 'feedback.json');
   const temporary = path + '.' + String(process.pid);
