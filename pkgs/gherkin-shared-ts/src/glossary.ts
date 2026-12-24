@@ -336,7 +336,7 @@ function lendingProblem(
   const from = term.from ?? '';
   if (from === domain) return 'borrows from itself';
   if (!input.glossaries.has(from)) {
-    return `borrows from "${from}", which is not a specs/<domain>/`;
+    return `borrows from "${from}", which is not a context with specs`;
   }
   const owner = ownerTerm(term, input.glossaries);
   if (owner === null) {
@@ -477,7 +477,7 @@ function foreignHits(
       const found = firstPhraseMatch(term, masked);
       if (found === null) continue;
       out.push(
-        `${where}: "${found[0].trim()}" is ${owner}'s term; borrow it in specs/${domain}/ubiquitous-language.yml (term: ${term.term}, from: ${owner}) or define this context's own`
+        `${where}: "${found[0].trim()}" is ${owner}'s term; borrow it in the ubiquitous-language.yml of ${domain} (term: ${term.term}, from: ${owner}) or define this context's own`
       );
     }
   }

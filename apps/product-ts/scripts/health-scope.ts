@@ -1,6 +1,10 @@
 // @io-wall-ok filesystem
-import { existsSync, readdirSync, readFileSync } from 'node:fs';
+import { readFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
+import {
+  contextSpecPaths,
+  specFolders,
+} from '@pkgs/conformance-server-ts/spec-locations';
 import { isSyntheticFeatureSource } from '@pkgs/gherkin-shared-ts/tags';
 import { isLiveObjectiveSource } from '@pkgs/openslo-shared-ts/live';
 import {
@@ -124,27 +128,19 @@ function specsWhere(
   suffix: string,
   take: (text: string) => boolean
 ): readonly string[] {
-  const root = join(REPO_ROOT, 'specs');
-  return readdirSync(root, { withFileTypes: true })
-    .filter((entry) => entry.isDirectory())
-    .flatMap((domain) => {
-      const dir = join(root, domain.name);
-      return readdirSync(dir, { withFileTypes: true })
-        .filter((entry) => entry.isFile() && entry.name.endsWith(suffix))
-        .map((entry) => join(dir, entry.name))
-        .filter((path) => take(readFileSync(path, 'utf8')));
-    })
+  return specFolders(REPO_ROOT)
+    .flatMap(({ context }) => contextSpecPaths(REPO_ROOT, context, suffix))
+    .map((path) => join(REPO_ROOT, path))
+    .filter((path) => take(readFileSync(path, 'utf8')))
     .sort();
 }
 
 export function allSpecs(): readonly string[] {
-  const fromDomains = liveDomains().flatMap((domain) => {
-    const dir = join(REPO_ROOT, 'specs', domain);
-    if (!existsSync(dir)) return [];
-    return [`*${FEATURE_SUFFIX}`, `*${SLO_SUFFIX}`]
-      .flatMap((glob) => [...new Bun.Glob(glob).scanSync({ cwd: dir })])
-      .map((file) => join(dir, file));
-  });
+  const fromDomains = liveDomains().flatMap((domain) =>
+    [FEATURE_SUFFIX, SLO_SUFFIX]
+      .flatMap((suffix) => contextSpecPaths(REPO_ROOT, domain, suffix))
+      .map((path) => join(REPO_ROOT, path))
+  );
   return [
     ...new Set([
       ...fromDomains,
@@ -163,10 +159,10 @@ export const RELEASE_JOURNEYS: readonly string[] = [
 const RELEASE_PROBES = [
   'specs/auth/sign-in.feature',
   'specs/billing/payments.feature',
-  'specs/runtime/connected-services.feature',
-  'specs/runtime/reaching-the-app.feature',
-  'specs/runtime/serving-people.feature',
-  'specs/runtime/stored-files.feature',
+  'specs/app-shell/connected-services.feature',
+  'specs/app-shell/reaching-the-app.feature',
+  'specs/app-shell/serving-people.feature',
+  'specs/app-shell/stored-files.feature',
   'specs/spaces/live-updates.feature',
   'specs/spaces/spaces.feature',
 ];

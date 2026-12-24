@@ -224,7 +224,7 @@ const ROOM: readonly SystemInvariant<SpaceWorld>[] = [
     scope: 'commands that reached the room since somebody last acted',
     severity: 'high',
     evidence: 'the commands nobody asked for, by kind',
-    basis: 'specs/runtime/cost-efficiency.openslo.yaml',
+    basis: 'specs/app-shell/cost-efficiency.openslo.yaml',
     trust: 'proven',
     check: ({ surface: { traffic } }) => {
       const sent = traffic.unprompted();

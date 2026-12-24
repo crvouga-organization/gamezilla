@@ -24,7 +24,7 @@ import { bindDecisions } from '@pkgs/dmn-shared-ts/registry';
 import sql from '@pkgs/sql-root-shared-ts/sql';
 import { gamesHeldTo } from '../conformance-world';
 
-const GAMES = gamesHeldTo('specs/games/matched-game-watch-access.dmn');
+const GAMES = gamesHeldTo('specs/play/matched-game-watch-access.dmn');
 
 const watchedGame = (game: HarnessGame) => `watched-${game.shared.id}`;
 

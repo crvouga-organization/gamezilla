@@ -16,16 +16,16 @@ describe('spec ownership', () => {
       sha: 'e0d7afbda3',
       subject: 'spec(games): allow puzzles without opponents',
       files: [
-        'specs/games/puzzle-attempt.qnt',
-        'specs/games/puzzle-opponent.feature',
-        'specs/games/puzzle-refusals.feature',
-        'specs/games/puzzle-review.feature',
-        'specs/games/puzzle-sound.feature',
-        'specs/games/puzzle-sound.qnt',
-        'specs/games/solve-flow.feature',
-        'specs/games/solve-move-rules.feature',
-        'specs/games/solve-show-solution.feature',
-        'specs/games/ubiquitous-language.yml',
+        'specs/play/puzzle-attempt.qnt',
+        'specs/play/puzzle-opponent.feature',
+        'specs/play/puzzle-refusals.feature',
+        'specs/play/puzzle-review.feature',
+        'specs/play/puzzle-sound.feature',
+        'specs/play/puzzle-sound.qnt',
+        'specs/play/solve-flow.feature',
+        'specs/play/solve-move-rules.feature',
+        'specs/play/solve-show-solution.feature',
+        'specs/play/ubiquitous-language.yml',
         'libs/games-shared-ts/docs/PUZZLE_LAYOUT_SPEC_AUDIT.md',
       ],
     };
@@ -276,7 +276,7 @@ describe('spec ownership: docs commits', () => {
     expect(isSpecFile('specs/conformance.yaml')).toBe(true);
     expect(isSpecFile('specs/billing/access.dmn')).toBe(true);
     expect(isSpecFile('specs/spaces/spaces.als')).toBe(true);
-    expect(isSpecFile('specs/runtime/availability.openslo.yaml')).toBe(true);
+    expect(isSpecFile('specs/app-shell/availability.openslo.yaml')).toBe(true);
     expect(isSpecFile('pkgs/dmn-server-ts/tests/fixtures/access.dmn')).toBe(
       false
     );

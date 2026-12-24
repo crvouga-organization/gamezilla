@@ -1,7 +1,11 @@
 // @io-wall-ok filesystem
-import { type Dirent, existsSync, readdirSync, readFileSync } from 'node:fs';
+import { existsSync, readFileSync } from 'node:fs';
 import { join, posix, relative } from 'node:path';
 import { stepRegistrationGlobs } from '@libs/tools-harness-ts/step-registration-globs';
+import {
+  type SpecFolder,
+  specFolders,
+} from '@pkgs/conformance-server-ts/spec-locations';
 import type { PackageSpecs } from '@pkgs/gherkin-shared-ts/check';
 import type { ExtractedStep } from '@pkgs/gherkin-shared-ts/extract';
 import { extractStepImports } from '@pkgs/gherkin-shared-ts/extract';
@@ -9,7 +13,7 @@ import type { SpecFeature } from '@pkgs/gherkin-shared-ts/parse';
 import { parseFeature } from '@pkgs/gherkin-shared-ts/parse';
 import { slashPath } from '@pkgs/os-shared-ts/slash-path';
 import { campaignOwnershipProblems, specCampaigns } from './spec-campaigns';
-import { REPO_ROOT, SPECS_DIR } from './spec-constants';
+import { REPO_ROOT } from './spec-constants';
 import {
   domainFeaturePaths,
   domainModelPaths,
@@ -18,13 +22,15 @@ import {
   readSteps,
   stepFiles,
 } from './spec-files';
-import type { BindingKind } from './spec-kinds';
 import {
-  BINDING_KINDS,
-  bindingProblems,
-  contextEntryProblem,
-  specsRootEntryProblem,
-} from './spec-kinds';
+  claimedPaths,
+  contextEntryProblems,
+  fileOwnerProblems,
+  ownerProblems,
+  specsRootProblems,
+} from './spec-folder-problems';
+import type { BindingKind } from './spec-kinds';
+import { BINDING_KINDS, bindingProblems } from './spec-kinds';
 import {
   featuresFor,
   liveObjectivePaths,
@@ -47,6 +53,7 @@ export type SpecPackage = PackageSpecs & {
   readonly dir: string;
   readonly specDomains: readonly string[];
   readonly liveDomains: readonly string[];
+  readonly specFiles: readonly string[] | undefined;
   readonly stepsEntry: string | null;
   readonly models: readonly string[];
   readonly decisions: readonly string[];
@@ -114,7 +121,7 @@ function strayBindingProblems(
     existsSync(join(REPO_ROOT, quintDir, `${model}.qnt`)) || stems.has(model)
       ? []
       : [
-          `${files.join(', ')}: binds model "${model}", which is not a specs/<domain>/${model}.qnt of this package's specDomains`,
+          `${files.join(', ')}: binds model "${model}", which is not a ${model}.qnt of this package's specDomains`,
         ]
   );
 }
@@ -168,9 +175,12 @@ function kindProblems(
   });
 }
 
-function readFeatures(domains: readonly string[]): readonly SpecFeature[] {
+function readFeatures(
+  domains: readonly string[],
+  specFiles: readonly string[] | undefined
+): readonly SpecFeature[] {
   return domains.flatMap((domain) =>
-    domainFeaturePaths(domain).map((uri) =>
+    claimedPaths(domainFeaturePaths(domain), specFiles).map((uri) =>
       parseFeature(readFileSync(join(REPO_ROOT, uri), 'utf8'), uri)
     )
   );
@@ -192,12 +202,13 @@ function resolveStepImport(
 
 function bindingPaths(
   specDomains: readonly string[],
-  liveDomains: readonly string[]
+  liveDomains: readonly string[],
+  specFiles: readonly string[] | undefined
 ): BindingPaths {
   return new Map(
     BINDING_KINDS.map((kind): [BindingKind['field'], readonly string[]] => [
       kind.field,
-      kindSpecs(kind, specDomains, liveDomains),
+      claimedPaths(kindSpecs(kind, specDomains, liveDomains), specFiles),
     ])
   );
 }
@@ -263,8 +274,9 @@ function specPackageOf(
     ...stepFiles(`${dir}/tests/steps`),
     ...stepFiles(`${dir}/src`).filter((file) => file.endsWith('.steps.ts')),
   ]);
-  const models = domains.flatMap(domainModelPaths);
-  const kinds = bindingPaths(specDomains, liveDomains);
+  const { specFiles } = manifest;
+  const models = claimedPaths(domains.flatMap(domainModelPaths), specFiles);
+  const kinds = bindingPaths(specDomains, liveDomains, specFiles);
   const live = liveDomains.length > 0;
   const objectives = objectivesFor(
     pathsOf(kinds, 'objectives'),
@@ -295,7 +307,12 @@ function specPackageOf(
     domains,
     specDomains,
     liveDomains,
-    features: featuresFor(readFeatures(domains), context.synthetic, live),
+    specFiles,
+    features: featuresFor(
+      readFeatures(domains, specFiles),
+      context.synthetic,
+      live
+    ),
     definitions: own.steps,
     imports: linked.imports,
     sharedSteps: linked.sharedSteps,
@@ -346,57 +363,29 @@ function domainRunners(packages: readonly SpecPackage[]) {
   return { campaigns, runners };
 }
 
-function contextEntryProblems(domain: string): string[] {
-  const inner = readdirSync(join(REPO_ROOT, SPECS_DIR, domain), {
-    withFileTypes: true,
-  });
-  return inner.flatMap((entry) => {
-    const problem = contextEntryProblem(
-      domain,
-      entry.name,
-      entry.isDirectory()
-    );
-    return problem === null ? [] : [problem];
-  });
-}
-
-function ownerProblems(
-  path: string,
-  field: string,
-  owners: readonly string[]
-): string[] {
-  return owners.length > 1
-    ? [`${path}/: run by several packages' ${field} (${owners.join(', ')})`]
-    : [];
-}
-
 type DomainOwners = {
+  readonly packages: readonly SpecPackage[];
   readonly runners: ReadonlyMap<string, readonly string[]>;
   readonly harnessRunners: ReadonlyMap<string, readonly string[]>;
   readonly liveRunners: ReadonlyMap<string, readonly string[]>;
 };
 
-function entryLayoutProblems(
-  entry: { readonly name: string; readonly directory: boolean },
+function folderLayoutProblems(
+  { context: name, path }: SpecFolder,
   owners: DomainOwners
 ): string[] {
-  const { name } = entry;
   const { harnessRunners, liveRunners, runners } = owners;
-  const path = `${SPECS_DIR}/${name}`;
-  const rootProblem = specsRootEntryProblem(name, entry.directory);
-  const out = rootProblem === null ? [] : [rootProblem];
-  if (!entry.directory) return out;
-  out.push(
-    ...contextEntryProblems(name),
-    ...unrunKindProblems(name, harnessRunners)
-  );
+  const out = [
+    ...contextEntryProblems(path),
+    ...unrunKindProblems(name, harnessRunners),
+  ];
   if ((runners.get(name) ?? []).length === 0) {
     out.push(
       `${path}/: no package lists "${name}" in its package.json specDomains or liveDomains`
     );
   }
   out.push(
-    ...ownerProblems(path, 'specDomains', harnessRunners.get(name) ?? []),
+    ...fileOwnerProblems(name, owners.packages),
     ...ownerProblems(path, 'liveDomains', liveRunners.get(name) ?? [])
   );
   return out;
@@ -410,7 +399,7 @@ function danglingDomainProblems(
     names.has(domain)
       ? []
       : [
-          `${owners.join(', ')}: lists "${domain}" but ${SPECS_DIR}/${domain}/ does not exist`,
+          `${owners.join(', ')}: lists "${domain}" but no context has that specs folder`,
         ]
   );
 }
@@ -437,7 +426,7 @@ function featureDirProblems(): string[] {
   return packageDirs().flatMap((dir) =>
     existsSync(join(REPO_ROOT, dir, 'features'))
       ? [
-          `${dir}/features: features live in ${SPECS_DIR}/<domain>/ — move them and list the domain in specDomains`,
+          `${dir}/features: features live in a context's specs folder — move them and list the domain in specDomains`,
         ]
       : []
   );
@@ -449,20 +438,18 @@ export function specsLayoutProblems(
   const { campaigns, runners } = domainRunners(packages);
   const harnessRunners = runnersBy(packages, (pkg) => pkg.specDomains);
   const liveRunners = runnersBy(packages, (pkg) => pkg.liveDomains);
-  const root = join(REPO_ROOT, SPECS_DIR);
-  const present: readonly Dirent[] = existsSync(root)
-    ? readdirSync(root, { withFileTypes: true })
-    : [];
-  const names = new Set(
-    present.filter((entry) => entry.isDirectory()).map((entry) => entry.name)
-  );
+  const folders = specFolders(REPO_ROOT);
+  const names = new Set(folders.map(({ context }) => context));
   return [
     ...campaignOwnershipProblems(campaigns, runners),
-    ...present.flatMap((entry) =>
-      entryLayoutProblems(
-        { name: entry.name, directory: entry.isDirectory() },
-        { runners, harnessRunners, liveRunners }
-      )
+    ...specsRootProblems(),
+    ...folders.flatMap((folder) =>
+      folderLayoutProblems(folder, {
+        packages,
+        runners,
+        harnessRunners,
+        liveRunners,
+      })
     ),
     ...danglingDomainProblems(runners, names),
     ...specPartLayoutProblems(packages),

@@ -147,7 +147,7 @@ describe('a planned model that overfills one file', () => {
       determinism: false,
       variants: 1,
     };
-    const units = plannedModelUnits('specs/games/secret-choices.qnt', wide);
+    const units = plannedModelUnits('specs/play/secret-choices.qnt', wide);
     expect(sum(units, 'pr')).toBe(2);
     expect(sum(units, 'nightly')).toBe(128);
     expect(units.length).toBe(2);
@@ -175,8 +175,8 @@ describe('a planned model measured heavier', () => {
       variants: 1,
     };
     const heavy: PlannedModel = { ...wide, nightlyReplayCost: 4 };
-    const light = plannedModelUnits('specs/games/secret-choices.qnt', wide);
-    const units = plannedModelUnits('specs/games/secret-choices.qnt', heavy);
+    const light = plannedModelUnits('specs/play/secret-choices.qnt', wide);
+    const units = plannedModelUnits('specs/play/secret-choices.qnt', heavy);
     expect(light.length).toBe(3);
     expect(units.length).toBe(9);
     expect(sum(units, 'pr')).toBe(sum(light, 'pr'));
@@ -239,7 +239,7 @@ function sliceIndexesOf(parts: readonly (readonly SpecUnit[])[]): unknown[][] {
 describe('partOf', () => {
   // regression: github-chess-spec-trace-batch-timeout
   test('sixty-four parts preserve all 256 matched-game traces in smaller batches', () => {
-    const units = specUnits('specs/games/matched-game.qnt', '', 64);
+    const units = specUnits('specs/play/matched-game.qnt', '', 64);
     const parts = Array.from({ length: 64 }, (_, index) =>
       partOf(units, { index, count: 64 })
     );
@@ -270,7 +270,7 @@ describe('partOf board parts', () => {
   test('eight board parts retain every unit of the original seven-model suite', () => {
     const original = Array.from(
       { length: 7 },
-      (_, i) => `specs/chess-board/model-${i}.qnt`
+      (_, i) => `specs/chess/model-${i}.qnt`
     ).flatMap((path) => specUnits(path, '', 1));
     const split = [...new Set(original.map((u) => u.path))].flatMap((path) =>
       specUnits(path, '', 8)

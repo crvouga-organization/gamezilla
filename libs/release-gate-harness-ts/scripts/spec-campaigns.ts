@@ -9,6 +9,10 @@ import {
   parseJson,
   recordOf,
 } from '@libs/tools-harness-ts/json-narrow';
+import {
+  contextSpecPaths,
+  specFolder,
+} from '@pkgs/conformance-server-ts/spec-locations';
 import { slashPath } from '@pkgs/os-shared-ts/slash-path';
 
 export type SpecCampaign = {
@@ -22,10 +26,7 @@ export function campaignOwnershipProblems(
 ): readonly string[] {
   return [...new Set(campaigns.map((campaign) => campaign.domain))]
     .filter((domain) => owners.get(domain)?.length !== 1)
-    .map(
-      (domain) =>
-        `specs/${domain}/: a Quint campaign must have exactly one owner`
-    );
+    .map((domain) => `${domain}: a Quint campaign must have exactly one owner`);
 }
 
 type CampaignTasks = SpecCampaign & {
@@ -33,6 +34,7 @@ type CampaignTasks = SpecCampaign & {
   readonly tasks: Readonly<
     Record<string, { readonly inputs?: readonly string[] }>
   >;
+  readonly folder: string;
   readonly sources: readonly string[];
 };
 
@@ -127,7 +129,7 @@ export function campaignTaskProblems(input: CampaignTasks): readonly string[] {
         problems.push(`${input.dir}/package.json: ${task} must run ${path}`);
       }
     }
-    for (const source of new Set([`specs/${input.domain}`, ...input.sources])) {
+    for (const source of new Set([input.folder, ...input.sources])) {
       const glob = `$TURBO_ROOT$/${source}/**`;
       const missing = campaignInputLists(input.tasks, task).some(
         (inputs) => !inputs?.includes(glob)
@@ -174,10 +176,7 @@ function readCampaignTasks(turboPath: string): CampaignTasks['tasks'] {
 }
 
 function nonQuintProblems(root: string, domain: string): string[] {
-  return Array.from(
-    new Bun.Glob(`specs/${domain}/*`).scanSync({ cwd: root }),
-    slashPath
-  )
+  return contextSpecPaths(root, domain)
     .filter(
       (file) =>
         !file.endsWith('.qnt') && !file.endsWith('/ubiquitous-language.yml')
@@ -214,23 +213,22 @@ function campaignProblemsFor(
     `${dir}/package.json`
   );
   const tasks = readCampaignTasks(join(root, dir, 'turbo.json'));
-  const moduleFiles = Array.from(
-    new Bun.Glob(`specs/${domain}/*.qnt`).scanSync({ cwd: root }),
-    slashPath
-  );
+  const moduleFiles = contextSpecPaths(root, domain, '.qnt');
+  const folder = specFolder(root, domain) ?? domain;
   const modules = quintModuleProblems(root, moduleFiles);
   return [
     ...nonQuintProblems(root, domain),
     ...(moduleFiles.length === 0
-      ? [`specs/${domain}/: campaign has no Quint modules`]
+      ? [`${folder}/: campaign has no Quint modules`]
       : []),
     ...modules.problems,
     ...(modules.sources.length === 0
-      ? [`specs/${domain}/: campaign must compose declared source domains`]
+      ? [`${folder}/: campaign must compose declared source domains`]
       : []),
     ...campaignTaskProblems({
       dir,
       domain,
+      folder,
       scripts: manifest.scripts ?? {},
       tasks,
       sources: modules.sources,

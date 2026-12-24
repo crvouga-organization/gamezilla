@@ -1,0 +1,103 @@
+import { basename, resolve } from 'node:path';
+import {
+  contextSpecPaths,
+  specFolders,
+} from '@pkgs/conformance-server-ts/spec-locations';
+import {
+  claimsSpecFile,
+  contextSpecAt,
+  specKey,
+} from '@pkgs/conformance-shared-ts/spec-paths';
+import type {
+  Feedback,
+  Manifest,
+  Scenario,
+  SpecFeature,
+  Version,
+} from '@pkgs/experience-harness-ts/contracts';
+import * as experience from '@pkgs/experience-harness-ts/coverage';
+import {
+  journeysOf,
+  select as selectScenarios,
+} from '@pkgs/experience-harness-ts/select';
+import { readWorkspaces } from '@pkgs/fs-server-ts/workspaces';
+
+const REPO_ROOT = resolve(import.meta.dir, '../../../..');
+const FEATURE = '.feature';
+
+function strings(value: unknown): readonly string[] | undefined {
+  return Array.isArray(value)
+    ? value.filter((entry) => typeof entry === 'string')
+    : undefined;
+}
+
+function runsSpecs(manifest: Readonly<Record<string, unknown>>): boolean {
+  const scripts = manifest['scripts'];
+  return (
+    typeof scripts === 'object' && scripts !== null && 'test:spec' in scripts
+  );
+}
+
+function featureKeyOf(path: string): string {
+  return specKey(path).slice(0, -FEATURE.length);
+}
+
+function specFeatures(): readonly SpecFeature[] {
+  const runners = readWorkspaces(REPO_ROOT)
+    .filter(({ manifest }) => runsSpecs(manifest))
+    .map(({ manifest, name }) => ({
+      name,
+      contexts: strings(manifest['specDomains']) ?? [],
+      files: strings(manifest['specFiles']),
+    }));
+  return specFolders(REPO_ROOT).flatMap(({ context }) =>
+    contextSpecPaths(REPO_ROOT, context, FEATURE).map((path) => {
+      const owner = runners.find(
+        ({ contexts, files }) =>
+          contexts.includes(context) && claimsSpecFile(files, basename(path))
+      )?.name;
+      return {
+        context,
+        path,
+        key: featureKeyOf(path),
+        ...(owner === undefined ? {} : { owner }),
+      };
+    })
+  );
+}
+
+function featureKey(id: string): string | null {
+  const path = id.replace(/^\.\//, '');
+  return path.endsWith(FEATURE) && contextSpecAt(path) !== null
+    ? featureKeyOf(path)
+    : null;
+}
+
+export function discover(specs: Scenario[]) {
+  return experience.discover(specs, specFeatures());
+}
+
+export function coverage(
+  specs: Scenario[],
+  runs: Manifest[],
+  version: Version,
+  notes: Feedback[] = []
+) {
+  return experience.coverage(specs, runs, version, {
+    features: specFeatures(),
+    notes,
+  });
+}
+
+export function select(
+  specs: Scenario[],
+  command: string,
+  ids: string[],
+  paths: string[]
+) {
+  const journeys = ids.flatMap((id) => {
+    const key = featureKey(id);
+    return key === null ? [id] : journeysOf(specs, id, key);
+  });
+  return selectScenarios(specs, command, journeys, paths);
+}

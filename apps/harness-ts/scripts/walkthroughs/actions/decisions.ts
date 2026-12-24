@@ -105,7 +105,7 @@ export const decisions: Plan[] = [
       roles: ['Five-minute host', 'Three-minute host'],
       states: ['eligible', 'waiting', 'incompatible', 'cancelled'],
       routes: spaceRoutes,
-      sources: ['games/finding-an-opponent-clock-choices'],
+      sources: ['play/finding-an-opponent-clock-choices'],
     }),
     async perform(d) {
       await hosting(d);
@@ -155,7 +155,7 @@ export const decisions: Plan[] = [
       roles: ['Reader'],
       states: ['about', 'privacy', 'terms'],
       routes: ['/more', '/more/about', '/privacy', '/terms'],
-      sources: ['runtime/legal-documents'],
+      sources: ['app-shell/legal-documents'],
       device: 'mobile',
     }),
     async perform(d) {
@@ -233,7 +233,7 @@ decisions.push({
     roles: ['Guest'],
     states: ['metrics', 'synchronizing', 'connected', 'redirect', 'not found'],
     routes: [...diagnosticsPages.map((p) => p[2]), '/more/client-config'],
-    sources: ['runtime/app-addresses', 'runtime/app-shell'],
+    sources: ['app-shell/app-addresses', 'app-shell/app-shell'],
   }),
   async perform(d) {
     await open(d);
@@ -309,7 +309,7 @@ decisions.push({
       'auth/sign-in-methods',
       'profile/sessions',
       'profile/profile-edit',
-      'runtime/account-closure',
+      'app-shell/account-closure',
     ],
   }),
   async perform(d) {

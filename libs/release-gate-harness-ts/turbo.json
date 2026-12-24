@@ -303,6 +303,7 @@
         "$TURBO_ROOT$/libs/release-gate-harness-ts/scripts/spec-glossary.ts",
         "$TURBO_ROOT$/libs/release-gate-harness-ts/scripts/spec-kinds.ts",
         "$TURBO_ROOT$/libs/release-gate-harness-ts/scripts/spec-location.ts",
+        "$TURBO_ROOT$/libs/release-gate-harness-ts/scripts/spec-folder-problems.ts",
         "$TURBO_ROOT$/libs/release-gate-harness-ts/scripts/spec-packages.ts",
         "$TURBO_ROOT$/libs/release-gate-harness-ts/goal/**",
         "$TURBO_ROOT$/apps/*/.cache/spec-inputs/**",
@@ -359,12 +360,14 @@
         "$TURBO_ROOT$/libs/release-gate-harness-ts/conformance/**",
         "$TURBO_ROOT$/libs/release-gate-harness-ts/scripts/verify-conformance.ts",
         "$TURBO_ROOT$/libs/release-gate-harness-ts/scripts/spec-kinds.ts",
+        "$TURBO_ROOT$/libs/release-gate-harness-ts/scripts/spec-folder-problems.ts",
         "$TURBO_ROOT$/libs/release-gate-harness-ts/scripts/spec-packages.ts"
       ],
       "outputs": [],
       "outputLogs": "errors-only"
     },
     "ci:spec-ownership": {
+      "dependsOn": ["@pkgs/conformance-shared-ts#src"],
       "env": ["PR_BASE", "PR_HEAD", "VERIFY_SECRETS_RANGE"],
       "inputs": [
         "$TURBO_DEFAULT$",

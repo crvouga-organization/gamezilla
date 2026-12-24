@@ -382,7 +382,7 @@ plans.push(
       roles: ['First-time guest'],
       routes: ['/', '/search'],
       states: ['loading', 'ready', 'guest search'],
-      sources: ['journeys/first-opening', 'runtime/app-shell'],
+      sources: ['journeys/first-opening', 'app-shell/app-shell'],
     }),
     async perform(d) {
       const a = d.actor('A');

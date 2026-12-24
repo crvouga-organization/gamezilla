@@ -4,6 +4,10 @@ import { spawn } from 'node:child_process';
 import { readFileSync } from 'node:fs';
 import { join, relative, resolve } from 'node:path';
 import {
+  claimsSpecFile,
+  contextSpecAt,
+} from '@pkgs/conformance-shared-ts/spec-paths';
+import {
   findWorkspaceRoot,
   readWorkspaces,
 } from '@pkgs/fs-server-ts/workspaces';
@@ -67,15 +71,21 @@ function owningPackage(
 ): string | undefined {
   if (!path.endsWith('.feature'))
     return dirs.find((dir) => path.startsWith(`${dir}/`));
-  const domain = slashPath(
-    relative(join(REPO_ROOT, 'specs'), resolve(REPO_ROOT, path))
-  ).split('/')[0];
+  const spec = contextSpecAt(
+    slashPath(relative(REPO_ROOT, resolve(REPO_ROOT, path)))
+  );
+  if (spec === null) return undefined;
   const owners = dirs.filter((dir) => {
     const manifest = readManifest(dir);
-    const domains = isJsonRecord(manifest)
-      ? stringsOf(manifest['specDomains'])
-      : [];
-    return domain !== undefined && domains.includes(domain);
+    if (!isJsonRecord(manifest)) return false;
+    const { specDomains, specFiles } = manifest;
+    return (
+      stringsOf(specDomains).includes(spec.context) &&
+      claimsSpecFile(
+        specFiles === undefined ? undefined : stringsOf(specFiles),
+        spec.file
+      )
+    );
   });
   return owners.length === 1 ? owners[0] : undefined;
 }

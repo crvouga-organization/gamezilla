@@ -10,13 +10,16 @@ import {
   readEvidence,
   readVariantRequirements,
 } from '@pkgs/conformance-server-ts/evidence-store';
+import {
+  productSpecFile,
+  specTreeFiles,
+} from '@pkgs/conformance-server-ts/spec-locations';
 import { closureProblems } from '@pkgs/conformance-shared-ts/closure';
 import type { EvidenceRecord } from '@pkgs/conformance-shared-ts/evidence';
 import { sha256 } from '@pkgs/conformance-shared-ts/evidence';
 import type { VariantRequirements } from '@pkgs/conformance-shared-ts/variants';
 import { specVariants } from '@pkgs/conformance-shared-ts/variants';
 import { parseOpenSlo } from '@pkgs/openslo-shared-ts/parse';
-import { slashPath } from '@pkgs/os-shared-ts/slash-path';
 import { modelTemporalProperties } from '@pkgs/quint-server-ts/temporal';
 import type { ReportInput, ReportSpec } from '../conformance/evaluate';
 import { evaluateLines, evaluateVariantCells } from '../conformance/evaluate';
@@ -32,7 +35,7 @@ import {
 } from '../conformance/verdict';
 import { readConformanceWorld } from '../conformance/world';
 import { reportBuckets } from './conformance-report-buckets';
-import { REPO_ROOT, SPECS_DIR } from './spec-constants';
+import { REPO_ROOT } from './spec-constants';
 
 function printLine(text: string): void {
   process.stdout.write(`${text}\n`);
@@ -45,13 +48,11 @@ function git(args: readonly string[]): string {
   return result.status === 0 ? result.stdout.trim() : '';
 }
 
-function specTreeFiles(): readonly { path: string; sha256: string }[] {
-  return [...new Bun.Glob('**/*').scanSync({ cwd: join(REPO_ROOT, SPECS_DIR) })]
-    .map(slashPath)
-    .map((file) => ({
-      path: `${SPECS_DIR}/${file}`,
-      sha256: sha256(readFileSync(join(REPO_ROOT, SPECS_DIR, file), 'utf8')),
-    }));
+function specTreeHashes(): readonly { path: string; sha256: string }[] {
+  return specTreeFiles(REPO_ROOT).map((path) => ({
+    path,
+    sha256: sha256(readFileSync(join(REPO_ROOT, path), 'utf8')),
+  }));
 }
 
 const { world, manifest, packages, specs, problems } = readConformanceWorld();
@@ -107,8 +108,14 @@ const decisionSpec = new Map(
 const input: ReportInput = {
   specs: reportSpecs,
   routes: requiredRoutes(
-    readFileSync(join(REPO_ROOT, 'specs/product.machine.json'), 'utf8'),
-    readFileSync(join(REPO_ROOT, 'specs/journeys.yaml'), 'utf8')
+    readFileSync(
+      join(REPO_ROOT, productSpecFile(REPO_ROOT, 'product.machine.json')),
+      'utf8'
+    ),
+    readFileSync(
+      join(REPO_ROOT, productSpecFile(REPO_ROOT, 'journeys.yaml')),
+      'utf8'
+    )
   ),
   records,
   malformed,
@@ -135,7 +142,7 @@ const cells = evaluateVariantCells(input);
 const current = new Map(reportSpecs.map((spec) => [spec.path, spec.sha256]));
 const report: ConformanceReport = {
   ...verdict,
-  specRevision: specRevision(specTreeFiles(), sha256),
+  specRevision: specRevision(specTreeHashes(), sha256),
   artifact: {
     commit: edition,
     dirty: git(['status', '--porcelain']) !== '',

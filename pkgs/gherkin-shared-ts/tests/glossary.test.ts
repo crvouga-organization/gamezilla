@@ -10,11 +10,13 @@ import {
   parseGlossary,
 } from '@pkgs/gherkin-shared-ts/glossary';
 
+const SPECS = 'specs';
+
 function glossary(domain: string | null, data: unknown): Glossary {
   const uri =
     domain === null
       ? 'specs/ubiquitous-language.yml'
-      : `specs/${domain}/ubiquitous-language.yml`;
+      : `${SPECS}/${domain}/ubiquitous-language.yml`;
   const parsed = parseGlossary(data, uri, domain);
   expect(parsed.problems).toEqual([]);
   return parsed.glossary;
@@ -90,7 +92,7 @@ function quint(
   };
 }
 
-const PLAY_MODEL = quint('specs/play/game.qnt', [
+const PLAY_MODEL = quint(`${SPECS}/play/game.qnt`, [
   ['type', 'Game'],
   ['type', 'Person'],
   ['var', 'games'],
@@ -102,7 +104,7 @@ const PLAY_MODEL = quint('specs/play/game.qnt', [
   ['def', '_bookkeeping'],
 ]);
 const PLAY_EVENTS = quint(
-  'specs/play/events.qnt',
+  `${SPECS}/play/events.qnt`,
   [
     ['type', 'Event'],
     ['variant', 'GameEnded'],
@@ -111,7 +113,7 @@ const PLAY_EVENTS = quint(
   'events'
 );
 const RATINGS_MODEL = quint(
-  'specs/ratings/updates.qnt',
+  `${SPECS}/ratings/updates.qnt`,
   [
     ['var', 'ratings'],
     ['var', 'ratedGames'],
@@ -151,24 +153,24 @@ describe('glossary files', () => {
     const parse = (profile?: string) =>
       parseGlossary(
         { ...data, ...(profile === undefined ? {} : { profile }) },
-        'specs/indexing/ubiquitous-language.yml',
+        `${SPECS}/indexing/ubiquitous-language.yml`,
         'indexing'
       );
     expect(parse().glossary.profile).toBe('app');
     expect(parse('maintenance').glossary.profile).toBe('maintenance');
     expect(parse('maintenance').problems).toEqual([]);
     expect(parse('anything').problems).toEqual([
-      'specs/indexing/ubiquitous-language.yml: profile must be app or maintenance',
+      `${SPECS}/indexing/ubiquitous-language.yml: profile must be app or maintenance`,
     ]);
   });
   test('a term needs a definition, an outside source, or a lender', () => {
     const parsed = parseGlossary(
       { context: 'X', purpose: 'Y', terms: [{ term: 'widget' }] },
-      'specs/x/ubiquitous-language.yml',
+      `${SPECS}/x/ubiquitous-language.yml`,
       'x'
     );
     expect(parsed.problems).toEqual([
-      'specs/x/ubiquitous-language.yml: terms[0] (widget): needs a "definition", an outside "source", or "from: <domain>"',
+      `${SPECS}/x/ubiquitous-language.yml: terms[0] (widget): needs a "definition", an outside "source", or "from: <domain>"`,
     ]);
   });
 
@@ -181,7 +183,7 @@ describe('glossary files', () => {
           { term: 'game', from: 'play', definition: 'Mine.', avoid: 'g' },
         ],
       },
-      'specs/x/ubiquitous-language.yml',
+      `${SPECS}/x/ubiquitous-language.yml`,
       'x'
     );
     expect(parsed.problems).toHaveLength(2);
@@ -201,7 +203,7 @@ test('overlapping approved phrases cover every word while a bare avoided word st
   });
   const features = [
     prose(
-      'specs/play/creation.feature',
+      `${SPECS}/play/creation.feature`,
       `Feature: Creating games
   Rule: Creating another game session keeps an unfinished one
   Rule: A bare session is refused
@@ -209,7 +211,7 @@ test('overlapping approved phrases cover every word while a bare avoided word st
     ),
     // regression: glossary-wrapped-approved-phrase
     prose(
-      'specs/play/wrapped.feature',
+      `${SPECS}/play/wrapped.feature`,
       `Feature: Keeping a rating
   It holds for every game that offers puzzles as well as game
   sessions.
@@ -229,9 +231,9 @@ test('overlapping approved phrases cover every word while a bare avoided word st
       quint: [],
     })
   ).toEqual([
-    'specs/play/creation.feature:3: "session" — say "attempt" (the glossary avoids "session")',
-    'specs/play/wrapped.feature:5: "session" — say "attempt" (the glossary avoids "session")',
-    'specs/play/wrapped.feature:8: "session" — say "attempt" (the glossary avoids "session")',
+    `${SPECS}/play/creation.feature:3: "session" — say "attempt" (the glossary avoids "session")`,
+    `${SPECS}/play/wrapped.feature:5: "session" — say "attempt" (the glossary avoids "session")`,
+    `${SPECS}/play/wrapped.feature:8: "session" — say "attempt" (the glossary avoids "session")`,
   ]);
 });
 
@@ -259,13 +261,13 @@ test('blanking an approved word never joins its neighbours into a foreign term',
   });
   const features = [
     prose(
-      'specs/auth/sign-in.feature',
+      `${SPECS}/auth/sign-in.feature`,
       `Feature: Signing in
   Rule: Google lets the app sign people in
 `
     ),
     prose(
-      'specs/runtime/reach.feature',
+      `${SPECS}/app-shell/reach.feature`,
       `Feature: Reaching the app
   Rule: The app can sign people in
   Rule: The app can sign in
@@ -284,14 +286,14 @@ test('blanking an approved word never joins its neighbours into a foreign term',
       quint: [],
     })
   ).toEqual([
-    'specs/runtime/reach.feature:3: "sign in" is identity\'s term; borrow it in specs/runtime/ubiquitous-language.yml (term: sign in, from: identity) or define this context\'s own',
+    `${SPECS}/app-shell/reach.feature:3: "sign in" is identity's term; borrow it in the ubiquitous-language.yml of app-shell (term: sign in, from: identity) or define this context's own`,
   ]);
 });
 
 test('specs in their own language, with a borrowed term, pass', () => {
   const features = [
     prose(
-      'specs/ratings/updates.feature',
+      `${SPECS}/ratings/updates.feature`,
       `Feature: Rating updates
   A game changes each person's rating once.
 
@@ -310,7 +312,7 @@ test('specs in their own language, with a borrowed term, pass', () => {
 test('an avoided synonym is refused, even a kernel one', () => {
   const features = [
     prose(
-      'specs/play/ending.feature',
+      `${SPECS}/play/ending.feature`,
       `Feature: Ending
   Scenario: The user runs out of time
     Then the game ends on timeout
@@ -318,15 +320,15 @@ test('an avoided synonym is refused, even a kernel one', () => {
     ),
   ];
   expect(checkLanguage(input({ features }))).toEqual([
-    'specs/play/ending.feature:2: "user" — say "person" (the glossary avoids "user")',
-    'specs/play/ending.feature:3: "timeout" — say "flag" (the glossary avoids "timeout")',
+    `${SPECS}/play/ending.feature:2: "user" — say "person" (the glossary avoids "user")`,
+    `${SPECS}/play/ending.feature:3: "timeout" — say "flag" (the glossary avoids "timeout")`,
   ]);
 });
 
 test('internal terms and quoted example data bind nobody else', () => {
   const features = [
     prose(
-      'specs/ratings/clock.feature',
+      `${SPECS}/ratings/clock.feature`,
       `Feature: Ratings on the clock
   Scenario: A rating named "Flag day"
     Then the rating shows "Flag day"
@@ -356,7 +358,7 @@ test('only a published term can be borrowed', () => {
       })
     )
   ).toEqual([
-    'specs/ratings/ubiquitous-language.yml: "clock" borrows from play, which does not publish it (published: true there)',
+    `${SPECS}/ratings/ubiquitous-language.yml: "clock" borrows from play, which does not publish it (published: true there)`,
   ]);
 });
 
@@ -368,7 +370,7 @@ test('a capitalized term is a name and matches only as written', () => {
   });
   const features = [
     prose(
-      'specs/play/about.feature',
+      `${SPECS}/play/about.feature`,
       `Feature: A game about time
   Scenario: A flag is about time
     Then the game ends
@@ -392,7 +394,7 @@ test('a capitalized term is a name and matches only as written', () => {
 test("another context's term must be borrowed", () => {
   const features = [
     prose(
-      'specs/ratings/flags.feature',
+      `${SPECS}/ratings/flags.feature`,
       `Feature: Ratings after a game
   Scenario: A flag moves ratings
     Then the ratings move
@@ -400,12 +402,12 @@ test("another context's term must be borrowed", () => {
     ),
   ];
   expect(checkLanguage(input({ features }))).toEqual([
-    'specs/ratings/flags.feature:2: "flag" is play\'s term; borrow it in specs/ratings/ubiquitous-language.yml (term: flag, from: play) or define this context\'s own',
+    `${SPECS}/ratings/flags.feature:2: "flag" is play's term; borrow it in the ubiquitous-language.yml of ratings (term: flag, from: play) or define this context's own`,
   ]);
 });
 
 test('every product-facing Quint name is a glossary model name', () => {
-  const stray = quint('specs/play/game.qnt', [
+  const stray = quint(`${SPECS}/play/game.qnt`, [
     ['type', 'Person'],
     ['action', 'finish'],
     ['var', 'status'],
@@ -413,11 +415,11 @@ test('every product-facing Quint name is a glossary model name', () => {
   expect(
     checkLanguage(input({ quint: [stray, PLAY_EVENTS, RATINGS_MODEL] }))
   ).toEqual([
-    'specs/play/game.qnt:3: action "finish" is not in the ubiquitous language — list it as a term\'s "model" in specs/play/ubiquitous-language.yml, or prefix a model helper with "_"',
-    'specs/play/game.qnt:4: var "status" is not in the ubiquitous language — list it as a term\'s "model" in specs/play/ubiquitous-language.yml, or prefix a model helper with "_"',
-    'specs/play/ubiquitous-language.yml: "game" names model "Game", which no Quint spec in specs/play/ declares',
-    'specs/play/ubiquitous-language.yml: "game" names model "games", which no Quint spec in specs/play/ declares',
-    'specs/play/ubiquitous-language.yml: "flag" names model "flag", which no Quint spec in specs/play/ declares',
+    `${SPECS}/play/game.qnt:3: action "finish" is not in the ubiquitous language — list it as a term's "model" in the ubiquitous-language.yml of play, or prefix a model helper with "_"`,
+    `${SPECS}/play/game.qnt:4: var "status" is not in the ubiquitous language — list it as a term's "model" in the ubiquitous-language.yml of play, or prefix a model helper with "_"`,
+    `${SPECS}/play/ubiquitous-language.yml: "game" names model "Game", which no Quint spec of play declares`,
+    `${SPECS}/play/ubiquitous-language.yml: "game" names model "games", which no Quint spec of play declares`,
+    `${SPECS}/play/ubiquitous-language.yml: "flag" names model "flag", which no Quint spec of play declares`,
   ]);
 });
 
@@ -431,7 +433,7 @@ test('a context names a kernel term in its own models with from: kernel', () => 
       { term: 'person', from: 'kernel', model: 'rated' },
     ],
   });
-  const model = quint('specs/ratings/updates.qnt', [
+  const model = quint(`${SPECS}/ratings/updates.qnt`, [
     ['var', 'ratings'],
     ['var', 'ratedGames'],
     ['var', 'rated'],
@@ -451,7 +453,7 @@ test('a context names a kernel term in its own models with from: kernel', () => 
 
 test('only published events cross a context boundary', () => {
   const peeking = quint(
-    'specs/ratings/updates.qnt',
+    `${SPECS}/ratings/updates.qnt`,
     [
       ['type', 'Person'],
       ['var', 'ratings'],
@@ -462,13 +464,13 @@ test('only published events cross a context boundary', () => {
   expect(
     checkLanguage(input({ quint: [PLAY_MODEL, PLAY_EVENTS, peeking] }))
   ).toEqual([
-    'specs/ratings/updates.qnt:1: imports "../play/game"; a context imports only published language — "./events" or "../<domain>/events"',
+    `${SPECS}/ratings/updates.qnt:1: imports "../play/game"; a context imports only published language — "./events" or "../<domain>/events"`,
   ]);
 });
 
 test('the published language declares no state or actions', () => {
   const events = quint(
-    'specs/play/events.qnt',
+    `${SPECS}/play/events.qnt`,
     [
       ['type', 'Event'],
       ['variant', 'GameEnded'],
@@ -480,6 +482,6 @@ test('the published language declares no state or actions', () => {
   expect(
     checkLanguage(input({ quint: [PLAY_MODEL, events, RATINGS_MODEL] }))
   ).toEqual([
-    'specs/play/events.qnt:4: var games — the published language declares types and values only',
+    `${SPECS}/play/events.qnt:4: var games — the published language declares types and values only`,
   ]);
 });

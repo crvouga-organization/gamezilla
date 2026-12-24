@@ -19,6 +19,7 @@
     "@cucumber/gherkin": "catalog:",
     "@cucumber/messages": "catalog:",
     "@cucumber/tag-expressions": "catalog:",
+    "@pkgs/conformance-shared-ts": "workspace:*",
     "@pkgs/os-shared-ts": "workspace:*"
   },
   "devDependencies": {

@@ -10,6 +10,7 @@ import {
 } from 'node:fs';
 import { dirname, join, relative, resolve } from 'node:path';
 import { present } from '@pkgs/assert-root-shared-ts/present';
+import { productSpecFile } from '@pkgs/conformance-server-ts/spec-locations';
 import { renameReplacing } from '@pkgs/fs-server-ts/rename-replacing';
 import { readWorkspaces } from '@pkgs/fs-server-ts/workspaces';
 import { slashPath } from '@pkgs/os-shared-ts/slash-path';
@@ -50,7 +51,10 @@ export function specInputManifest(
   if (
     Object.values(productRouteFeatures).some((feature) => files.has(feature))
   ) {
-    const sources = ['specs/journeys.yaml', 'specs/product.machine.json'];
+    const sources = [
+      productSpecFile(root, 'journeys.yaml'),
+      productSpecFile(root, 'product.machine.json'),
+    ];
     if (
       files.has(
         productRouteFeatures[

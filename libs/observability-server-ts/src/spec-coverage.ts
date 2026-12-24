@@ -1,3 +1,4 @@
+import { storedContextId } from '@pkgs/conformance-server-ts/stored-contexts';
 import type { SyntheticCheck } from './synthetic-checks';
 import { SYNTHETIC_CHECKS } from './synthetic-checks';
 
@@ -40,13 +41,7 @@ const SPEC_COVERAGE: Readonly<Record<string, ContextCoverage>> = {
     'journeys.multiplayer-game',
     'journeys.game-session'
   ),
-  'chess-board': watched(
-    'journeys.chess-puzzle-history',
-    'journeys.critical-journeys',
-    'journeys.multiplayer-game',
-    'journeys.game-session'
-  ),
-  'db-indexes': {
+  db: {
     kind: 'exempt',
     why: 'Index reconciliation runs inside Release, never on behalf of a person; a failed run fails Release, which alerts as an important CI workflow failing on main.',
   },
@@ -56,7 +51,7 @@ const SPEC_COVERAGE: Readonly<Record<string, ContextCoverage>> = {
   },
   feedback: watched('feedback.receiving-bug-reports'),
   friends: watched('friends.friends-health'),
-  games: watched(...GAME_JOURNEYS),
+  play: watched(...GAME_JOURNEYS),
   journeys: watched(...GAME_JOURNEYS, 'journeys.join-and-offline'),
   matchmaking: watched('journeys.multiplayer-game'),
   observatory: watched('observatory.observatory-health'),
@@ -74,7 +69,7 @@ const SPEC_COVERAGE: Readonly<Record<string, ContextCoverage>> = {
     'journeys.pong-game',
     'journeys.quoridor-game'
   ),
-  runtime: watched(
+  'app-shell': watched(
     'runtime.reaching-the-app',
     'runtime.serving-people',
     'runtime.connected-services',
@@ -95,10 +90,10 @@ const SPEC_COVERAGE: Readonly<Record<string, ContextCoverage>> = {
 };
 
 function derivedChecks(context: string): readonly SyntheticCheck[] {
+  const stored = storedContextId(context);
   return SYNTHETIC_CHECKS.filter(
     (check) =>
-      check.startsWith(`${context}.`) ||
-      check.startsWith(`journeys.${context}-`)
+      check.startsWith(`${stored}.`) || check.startsWith(`journeys.${stored}-`)
   );
 }
 
@@ -144,7 +139,7 @@ function contextIssues(
   const issues: string[] = [];
   if (SPEC_COVERAGE[context] === undefined && derived.length === 0) {
     issues.push(
-      `specs/${context} has behavior but no live check is named after it and it has no entry in SPEC_COVERAGE (libs/observability-server-ts/src/spec-coverage.ts): name the live checks that exercise it in production`
+      `${context} has behavior but no live check is named after it and it has no entry in SPEC_COVERAGE (libs/observability-server-ts/src/spec-coverage.ts): name the live checks that exercise it in production`
     );
   }
   issues.push(...uncountedIssues(context, derived, input.countedChecks));
@@ -158,7 +153,9 @@ function coverageIssues(
 ): readonly string[] {
   const issues: string[] = [];
   if (!input.contexts.includes(context)) {
-    issues.push(`SPEC_COVERAGE names ${context}, which specs/ does not have`);
+    issues.push(
+      `SPEC_COVERAGE names ${context}, which no specs folder matches`
+    );
   }
   if (coverage.kind === 'watched') {
     if (coverage.checks.length === 0)

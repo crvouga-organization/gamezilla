@@ -8,11 +8,14 @@ import {
   scenario,
   type Version,
 } from '@pkgs/experience-harness-ts/contracts';
-import { coverage, discover } from '@pkgs/experience-harness-ts/coverage';
 import { alignment, grid } from '@pkgs/experience-harness-ts/media';
-import { select } from '@pkgs/experience-harness-ts/select';
 import { productPath } from '@pkgs/experience-harness-ts/version';
 import { plans } from '../../scripts/walkthroughs/plans';
+import {
+  coverage,
+  discover,
+  select,
+} from '../../scripts/walkthroughs/spec-coverage';
 
 const mark = { first: 900, last: 5900, fallback: 200 };
 const v: Version = {
@@ -101,7 +104,7 @@ test('a typo must not silently skip requested recordings', () => {
 });
 test('coverage keeps product gaps independent of recorded journeys', () => {
   const rows = discover(specs);
-  const source = 'specs/games/shared-victories.feature';
+  const source = 'specs/play/shared-victories.feature';
   const incomplete = discover(specs.filter((s) => s.id !== 'shared-hearts'));
   expect(incomplete.find((r) => r.source === source)?.status).toBe('missing');
   expect(rows.find((r) => r.source === source)?.related).toContain(
@@ -205,7 +208,7 @@ test('responsive recordings reuse device-independent journeys with distinct meta
     expect(responsive?.perform).toBe(base?.perform);
     expect(responsive?.spec.actors).toEqual(base?.spec.actors);
     expect(responsive?.spec).toMatchObject({ device, theme: 'dark' });
-    expect(responsive?.spec.sources).toContain('runtime/device-layouts');
+    expect(responsive?.spec.sources).toContain('app-shell/device-layouts');
   }
 });
 

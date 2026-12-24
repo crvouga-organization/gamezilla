@@ -170,7 +170,7 @@ test('the root manifest depends on no workspace package', () => {
 // regression: tools-test-unhashed-model-bindings
 test.each([
   'libs/games-harness-ts/tests/quint/matched-game.binding.ts',
-  'specs/games/matched-game.qnt',
+  'specs/play/matched-game.qnt',
   'libs/chess-root-harness-ts/package.json',
   'libs/chess-root-harness-ts/turbo.json',
   'libs/profile-harness-ts/src/username.steps.ts',

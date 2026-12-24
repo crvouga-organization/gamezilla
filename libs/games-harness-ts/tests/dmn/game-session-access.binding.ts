@@ -22,7 +22,7 @@ import {
   seedGameSessionDecision,
 } from './game-session-decision-operations';
 
-const GAMES = gamesHeldTo('specs/games/game-session-access.dmn');
+const GAMES = gamesHeldTo('specs/play/game-session-access.dmn');
 
 function creatorOf(input: CaseInput, actorId: string): string {
   return spacePresenceOf(input) === 'host' ? actorId : 'someone-else';

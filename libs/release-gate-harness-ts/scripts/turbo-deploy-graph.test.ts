@@ -4,6 +4,7 @@ import { join, relative } from 'node:path';
 import { packageSpecs } from '@libs/harness-ts/spec-sources';
 import { parseChecked } from '@libs/tools-harness-ts/checked-shape';
 import { SECRETS_RANGE_ENV } from '@libs/tools-harness-ts/secrets-scan-range';
+import { contextSpecAt } from '@pkgs/conformance-shared-ts/spec-paths';
 import { slashPath } from '@pkgs/os-shared-ts/slash-path';
 import { MAX_CONTRACT_PARTS, REPO_ROOT } from './spec-constants';
 import { packageDirs, readManifest } from './spec-manifests';
@@ -43,7 +44,7 @@ test('slow spec suites split into independently cached parts that all gate Verif
   // regression: chess-spec-task-budget
   expectSpecParts('libs/chess-root-harness-ts', 10, ['chess']);
   // regression: games-spec-parts-exceed-capacity-pole
-  expectSpecParts('libs/games-harness-ts', 173, ['games']);
+  expectSpecParts('libs/games-harness-ts', 173, ['play']);
 });
 
 // regression: ci-chess-board-omits-inherited-spec-inputs
@@ -113,7 +114,7 @@ function expectSpecParts(
   }
   for (const domain of domains)
     expect(
-      [...covered].some((path) => path.startsWith(`specs/${domain}/`))
+      [...covered].some((path) => contextSpecAt(path)?.context === domain)
     ).toBe(true);
 }
 

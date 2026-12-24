@@ -4,10 +4,10 @@ import { dmnStubFileName, dmnStubSource } from '@pkgs/dmn-shared-ts/stubs';
 
 describe('stubs', () => {
   test('one stub file per spec, named after its path', () => {
-    expect(dmnStubFileName('specs/billing/access.dmn')).toBe(
+    expect(dmnStubFileName('billing/access.dmn')).toBe(
       'billing-access.dmn.test.ts'
     );
-    expect(dmnStubFileName('specs/chess/move-limits.dmn')).toBe(
+    expect(dmnStubFileName('chess/move-limits.dmn')).toBe(
       'chess-move-limits.dmn.test.ts'
     );
   });

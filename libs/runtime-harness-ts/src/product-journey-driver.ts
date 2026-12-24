@@ -1,9 +1,12 @@
 // @io-wall-ok filesystem
+import { join, resolve } from 'node:path';
 import {
   type DrivenRoute,
   productTrace,
 } from '@libs/harness-ts/product-journey';
 
+import { productSpecFile } from '@pkgs/conformance-server-ts/spec-locations';
+import type { ProductSpecFile } from '@pkgs/conformance-shared-ts/spec-paths';
 import { observeCase } from '@pkgs/gherkin-shared-ts/observed-cases';
 
 type Actions = Readonly<Record<string, () => Promise<void>>>;
@@ -15,17 +18,24 @@ function required(actions: Actions, label: string) {
   return action;
 }
 
+const REPO_ROOT = resolve(import.meta.dir, '../../..');
+
+export async function readProductTrace(name: DrivenRoute) {
+  const text = (file: ProductSpecFile) =>
+    Bun.file(join(REPO_ROOT, productSpecFile(REPO_ROOT, file))).text();
+  return productTrace(
+    await text('product.machine.json'),
+    await text('journeys.yaml'),
+    name
+  );
+}
+
 export async function playProductRoute(
   world: object,
   name: DrivenRoute,
   driver: Driver
 ) {
-  const root = import.meta.dir + '/../../../specs/';
-  const trace = productTrace(
-    await Bun.file(root + 'product.machine.json').text(),
-    await Bun.file(root + 'journeys.yaml').text(),
-    name
-  );
+  const trace = await readProductTrace(name);
   for (const step of trace.steps) {
     await required(driver.events, step.event)();
     for (const target of step.targets)

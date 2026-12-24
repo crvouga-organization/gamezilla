@@ -235,7 +235,7 @@
       "timing": "step",
       "severity": "high",
       "evidence": "the commands nobody asked for, by kind",
-      "basis": "specs/runtime/cost-efficiency.openslo.yaml",
+      "basis": "specs/app-shell/cost-efficiency.openslo.yaml",
       "needs": ["virtualTime"],
       "trust": "proven"
     },

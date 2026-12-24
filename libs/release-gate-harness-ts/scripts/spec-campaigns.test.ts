@@ -5,7 +5,11 @@ import {
 } from './spec-campaigns';
 
 describe('Quint spec campaigns', () => {
-  const campaign = { dir: 'apps/product-ts', domain: 'system' };
+  const campaign = {
+    dir: 'apps/product-ts',
+    domain: 'system',
+    folder: 'specs/system',
+  };
   const scripts = {
     test: 'bun test tests/quint/simulation.test.ts tests/quint/effectiveness.test.ts',
     'test:contract': 'bun test tests/quint/model-checks.test.ts',
@@ -64,6 +68,6 @@ describe('Quint spec campaigns', () => {
         [campaign],
         new Map([['system', ['apps/product-ts', 'libs/example']]])
       )
-    ).toEqual(['specs/system/: a Quint campaign must have exactly one owner']);
+    ).toEqual(['system: a Quint campaign must have exactly one owner']);
   });
 });

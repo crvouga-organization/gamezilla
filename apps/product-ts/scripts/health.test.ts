@@ -57,7 +57,7 @@ test('the release bundle checks every health journey the localhost stack can run
   const paths = releaseSpecs().map((path) =>
     slashPath(relative(REPO_ROOT, path))
   );
-  expect(paths).toContain('specs/runtime/reopen-sokoban-position.feature');
+  expect(paths).toContain('specs/app-shell/reopen-sokoban-position.feature');
   expect(paths).toContain('specs/journeys/chess-puzzle-history.feature');
   expect(paths).toContain('specs/journeys/connect-four-game.feature');
   expect(paths).toContain('specs/journeys/multiplayer-game.feature');
@@ -266,7 +266,7 @@ describe('the live objectives', () => {
     for (const name of names) delete process.env[name];
     try {
       for (const stem of ['request-success', 'request-speed']) {
-        const path = join(REPO_ROOT, `specs/runtime/${stem}.openslo.yaml`);
+        const path = join(REPO_ROOT, `specs/app-shell/${stem}.openslo.yaml`);
         const checked = await checkObjectiveSpec({
           text: readFileSync(path, 'utf8'),
           binding: objectivesBinding(stem),

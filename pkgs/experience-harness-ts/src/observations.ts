@@ -1,12 +1,12 @@
 import { additionalPoints, type Point, point } from './focus';
 export const checkpoints: Readonly<Record<string, Point>> = {
   ...additionalPoints,
-  'games/matched-game-watchers': point(
+  'play/matched-game-watchers': point(
     'watchers',
     'caught-up',
     'A guest misses Black’s reply while offline. Both players and both guests show the same game, two moves and position after reconnection.'
   ),
-  'games/matched-game-review': point(
+  'play/matched-game-review': point(
     'watchers',
     'review',
     'One guest reviews e4 while the other three boards stay on e5. The live position remains the same on every device.'
@@ -61,12 +61,12 @@ export const checkpoints: Readonly<Record<string, Point>> = {
     'checkout',
     'Entry to the provider checkout'
   ),
-  'chess-board/board-annotations': point(
+  'chess/board-annotations': point(
     'knight-keys',
     'select',
     'Accessible legal destinations for the selected knight'
   ),
-  'chess-board/board-options': point(
+  'chess/board-options': point(
     'review-board',
     'flip',
     'Board orientation on one device'
@@ -186,132 +186,132 @@ export const checkpoints: Readonly<Record<string, Point>> = {
     'sync',
     'Removal reaches the returning friend'
   ),
-  'games/game-session-identity': point(
+  'play/game-session-identity': point(
     'table-return',
     'online',
     'Returning participant retains the turn after a disconnect'
   ),
-  'games/matched-game-ownership': point(
+  'play/matched-game-ownership': point(
     'shared-pool',
     'mirror',
     'Same search appears on both signed-in devices'
   ),
-  'games/puzzle-accessibility': point(
+  'play/puzzle-accessibility': point(
     'puzzle-mistake',
     'error',
     'Wrong move announced to the solver'
   ),
-  'games/puzzle-adding-game-choice': point(
+  'play/puzzle-adding-game-choice': point(
     'catalogue-load',
     'editor',
     'Chess appears among the available catalogues'
   ),
-  'games/puzzle-adding': point(
+  'play/puzzle-adding': point(
     'catalogue-load',
     'process',
     'Load and validate the source'
   ),
-  'games/puzzle-attempt-resume': point(
+  'play/puzzle-attempt-resume': point(
     'puzzle-resume',
     'reload',
     'Same public puzzle identifier after reload'
   ),
-  'games/puzzle-custom-play': point(
+  'play/puzzle-custom-play': point(
     'puzzle-feed',
     'target',
     'Adjust the custom target'
   ),
-  'games/puzzle-feed-gates': point(
+  'play/puzzle-feed-gates': point(
     'puzzle-gate',
     'locked',
     'Guest feed settings restriction'
   ),
-  'games/puzzle-feed-sticks': point(
+  'play/puzzle-feed-sticks': point(
     'puzzle-feed',
     'restore',
     'Custom target after reload'
   ),
-  'games/puzzle-feed': point(
+  'play/puzzle-feed': point(
     'puzzle-feed',
     'select',
     'Automatic and custom rating modes'
   ),
-  'games/puzzle-file-checking': point(
+  'play/puzzle-file-checking': point(
     'catalogue-load',
     'available',
     'Saved source offered after rechecking'
   ),
-  'games/puzzle-file-leaving': point(
+  'play/puzzle-file-leaving': point(
     'catalogue-stay',
     'leave',
     'Navigation during an active upload'
   ),
-  'games/puzzle-file-reuse': point(
+  'play/puzzle-file-reuse': point(
     'catalogue-load',
     'available',
     'Previously saved source in the same environment'
   ),
-  'games/puzzle-file-saving': point(
+  'play/puzzle-file-saving': point(
     'catalogue-load',
     'choose',
     'File choice is separate from saving'
   ),
-  'games/puzzle-interruption-recovery': point(
+  'play/puzzle-interruption-recovery': point(
     'puzzle-offline',
     'solve',
     'Finish an open puzzle offline'
   ),
-  'games/puzzle-link': point(
+  'play/puzzle-link': point(
     'puzzle-link',
     'follow',
     'Independent device opens the copied link'
   ),
-  'games/puzzle-load-progress': point(
+  'play/puzzle-load-progress': point(
     'catalogue-load',
     'process',
     'Added and broken totals'
   ),
-  'games/puzzle-load-updates': point(
+  'play/puzzle-load-updates': point(
     'catalogue-load',
     'replace',
     'Repeat import updates existing records'
   ),
-  'games/puzzle-loading-return': point(
+  'play/puzzle-loading-return': point(
     'catalogue-load',
     'reload',
     'Reopen a completed load'
   ),
-  'games/puzzle-offline': point(
+  'play/puzzle-offline': point(
     'puzzle-offline',
     'lose',
     'Existing board remains usable during connection loss'
   ),
-  'games/puzzle-opponent': point(
+  'play/puzzle-opponent': point(
     'puzzle-mistake',
     'setup-move',
     'Setup move visible on entry'
   ),
-  'games/puzzle-outcome-sync': point(
+  'play/puzzle-outcome-sync': point(
     'puzzle-offline',
     'restore',
     'Local result survives reconnection'
   ),
-  'games/puzzle-refusals': point(
+  'play/puzzle-refusals': point(
     'puzzle-mistake',
     'choices',
     'Second hint identifies the continuation'
   ),
-  'games/puzzle-review': point(
+  'play/puzzle-review': point(
     'puzzle-review',
     'begin',
     'Start of solution history'
   ),
-  'games/puzzle-stats-summary': point(
+  'play/puzzle-stats-summary': point(
     'puzzle-stats',
     'summary',
     'New solver rating and total'
   ),
-  'games/solve-move-rules': point(
+  'play/solve-move-rules': point(
     'puzzle',
     'solve',
     'Follow the hinted continuation through completion'
@@ -376,47 +376,47 @@ export const checkpoints: Readonly<Record<string, Point>> = {
     'advance-14',
     'North reaches the opposite row'
   ),
-  'runtime/accessibility': point(
+  'app-shell/accessibility': point(
     'knight-keys',
     'select',
     'Keyboard navigation and announced destinations'
   ),
-  'runtime/connection-continuity': point(
+  'app-shell/connection-continuity': point(
     'work-offline',
     'reload',
     'Settings usable with sync paused'
   ),
-  'runtime/interrupted-preference': point(
+  'app-shell/interrupted-preference': point(
     'volume',
     'restore',
     'Device preferences after reopening'
   ),
-  'runtime/interruption-return': point(
+  'app-shell/interruption-return': point(
     'queued-report',
     'online',
     'Feedback reaches the API after connection loss'
   ),
-  'runtime/manage': point(
+  'app-shell/manage': point(
     'logout-all',
     'logout',
     'Local identity after signing out everywhere'
   ),
-  'runtime/puzzle-return': point(
+  'app-shell/puzzle-return': point(
     'puzzle-mistake',
     'restore',
     'Wrong answer and retry survive reopening'
   ),
-  'runtime/serving-people': point(
+  'app-shell/serving-people': point(
     'diagnostics',
     'connection',
     'Visible connection diagnostics only'
   ),
-  'runtime/social-return': point(
+  'app-shell/social-return': point(
     'remove',
     'removed',
     'Former friends can send another request'
   ),
-  'runtime/stored-files': point(
+  'app-shell/stored-files': point(
     'catalogue-stay',
     'complete',
     'Upload and recovery in the isolated file store'

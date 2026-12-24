@@ -60,7 +60,7 @@ function expectGatedCampaigns(root: string): void {
 function expectUngatedCampaigns(root: string): void {
   const ungated = campaignBindings(new Set(), root);
   expect(ungated.problems).toContain(
-    'specs/system/: the release gate does not run @apps/product-ts#test:contract'
+    'system: the release gate does not run @apps/product-ts#test:contract'
   );
   expect(ungated.specs[0]?.bound).toBe(false);
 }

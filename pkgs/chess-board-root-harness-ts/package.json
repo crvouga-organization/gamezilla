@@ -70,7 +70,10 @@
   "game": "chess",
   "language": "typescript",
   "specDomains": [
-    "chess-board"
+    "chess"
+  ],
+  "specFiles": [
+    "board-*"
   ],
   "specParts": 8
 }

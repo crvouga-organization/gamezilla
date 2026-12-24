@@ -3,7 +3,7 @@ export function point(scenario: string, step: string, scope: string): Point {
   return { scenario, step, scope };
 }
 export const additionalPoints: Readonly<Record<string, Point>> = {
-  'games/shared-victories': point(
+  'play/shared-victories': point(
     'shared-hearts',
     'result',
     'Four players complete one live Hearts deal. All four boards must agree on the scores and the two winners.'
@@ -18,27 +18,27 @@ export const additionalPoints: Readonly<Record<string, Point>> = {
     'held',
     'A service fixture changes Alice’s active range and retries an older request. Both players stay queued 50 points apart until the range widens. No manual client control exists.'
   ),
-  'chess-board/board-premoves': point(
+  'chess/board-premoves': point(
     'no-premove',
     'destination',
     'With premoves disabled in a live match, selecting d2 then d4 while waiting yields no preview or automatic move. Queues with premoves enabled remain standalone board cases.'
   ),
-  'chess-board/board-feedback': point(
+  'chess/board-feedback': point(
     'puzzle-mistake',
     'choices',
     'The live puzzle draws a solid primary green arrow between the hinted squares and a red cross at the wrong destination. Fixed e2–e4 examples, configurable colors, dashed lines and custom badge placement are component cases.'
   ),
-  'games/matched-game-turn-reminders': point(
+  'play/matched-game-turn-reminders': point(
     'silent-bullet',
     'no-reminder',
     'A signed-in player in a 1+0 game gets no turn notice through the low-time warning and the next 15 seconds. Positive reminders for 1, 3 and 7 days require a separate server clock.'
   ),
-  'runtime/reopen-sokoban-position': point(
+  'app-shell/reopen-sokoban-position': point(
     'retry-step',
     'reopen',
     'A temporary write refusal in the guest database leaves the old position intact. One retry and reopening the same attempt show one move and zero pushes.'
   ),
-  'runtime/app-updates': point(
+  'app-shell/app-updates': point(
     'app-update',
     'update',
     'The existing harness sends an obsolete sync version to the local server. The user accepts the update and reopens a saved profile on the current client. This does not install an older bundle.'
@@ -58,7 +58,7 @@ export const additionalPoints: Readonly<Record<string, Point>> = {
     'options',
     'Sign-in choices on the no-mail local stack exclude an email link. Mail delivery, use and expiry remain separate.'
   ),
-  'games/puzzle-selection': point(
+  'play/puzzle-selection': point(
     'puzzle-handoff',
     'next',
     'A solver takes over on another device and receives a different puzzle after a solve. Pool quality cutoffs and rating windows remain service checks.'
@@ -73,7 +73,7 @@ export const additionalPoints: Readonly<Record<string, Point>> = {
     'match',
     'Both players receive one match with the same identifier and opposite sides. The result keeps that identity across a minute offline. Day-long waits remain separate.'
   ),
-  'games/matched-game-interruption': point(
+  'play/matched-game-interruption': point(
     'offline-flag',
     'return',
     'After e4 and e5 both devices go offline for 60 seconds. The same game times out with both people away. A server-side pause and exact rating totals are separate.'
@@ -83,12 +83,12 @@ export const additionalPoints: Readonly<Record<string, Point>> = {
     'flag',
     'Black has a king and a knight when White runs out of time in a 1+0 matched game.'
   ),
-  'games/matched-game-cannot-win': point(
+  'play/matched-game-cannot-win': point(
     'flag-bare',
     'flag',
     'A matched one-minute timeout against a lone king. Daily play and the opposite timeout are separate.'
   ),
-  'games/game-session-cannot-win': point(
+  'play/game-session-cannot-win': point(
     'flag-table',
     'flag',
     'The private table offers 3+2 as its fastest clock. This game reaches a bare king and a timeout. Resigning, claiming a win and other games are separate.'
@@ -138,7 +138,7 @@ export const additionalPoints: Readonly<Record<string, Point>> = {
     'knight',
     'Black chooses a knight. Also covers alternative mate, castling, en passant, escaping check and a faster mate. Transpositions and capture promotion are separate.'
   ),
-  'games/puzzle-objective': point(
+  'play/puzzle-objective': point(
     'puzzle-rules',
     'alternate',
     'The chess puzzle accepts a winning move outside the supplied line. Link play can be unrated, so rated totals and offline propagation remain separate.'
@@ -148,7 +148,7 @@ export const additionalPoints: Readonly<Record<string, Point>> = {
     'alternate',
     'A second legal mating move in the two-rook position. The invalid and incorrect lines are separate cases.'
   ),
-  'games/puzzle-offline-days': point(
+  'play/puzzle-offline-days': point(
     'offline-restart',
     'repeat',
     'A downloaded solve through an offline restart and two reconnects across two devices. The thirty-puzzle, three-day workload is separate.'
@@ -158,17 +158,17 @@ export const additionalPoints: Readonly<Record<string, Point>> = {
     'audit',
     'Every path from the live opening suite on a warmed guest browser, with sample link parameters. Signed-in content is separate.'
   ),
-  'games/daily-matched-game-limit': point(
+  'play/daily-matched-game-limit': point(
     'guest-searches',
     'restart-10',
     'Ten canceled searches still permit a guest to wait again. The cap after ten played matches and its sign-in invitation remain separate.'
   ),
-  'games/puzzle-matched-play': point(
+  'play/puzzle-matched-play': point(
     'separate-ratings',
     'unchanged',
     'A player resigns a 5+0 match after the opening and checks their provisional puzzle rating. The settled 1700 example and returning to a shared puzzle need separate runs.'
   ),
-  'games/game-session-blocking': point(
+  'play/game-session-blocking': point(
     'unrelated-block',
     'invite',
     'A block against someone else leaves a guest eligible for a private invitation. A direct invitation between blocked users is separate.'
@@ -183,17 +183,17 @@ export const additionalPoints: Readonly<Record<string, Point>> = {
     'stand-in',
     'West disconnects before the first pass. The other players see the stand-in finish passing. Suit choice is separate.'
   ),
-  'games/multi-seat-stand-ins': point(
+  'play/multi-seat-stand-ins': point(
     'away-pass',
     'stand-in',
     'The host is present while West is offline. The three connected players see the replacement during passing.'
   ),
-  'runtime/unusable-device-data': point(
+  'app-shell/unusable-device-data': point(
     'storage-recovery',
     'reopen',
     'The guest tabs, Spaces and Settings reopen after the local SQLite files become unreadable. No offline fault is injected.'
   ),
-  'games/deleted-account-progress': point(
+  'play/deleted-account-progress': point(
     'withdraw-progress',
     'removed',
     'After two solves, an open log on another device disappears on deletion. New account feed defaults are separate.'
@@ -203,12 +203,12 @@ export const additionalPoints: Readonly<Record<string, Point>> = {
     'finish',
     'Four riders play to the target under the normal rules or reach the round cap. Other score lines are separate cases.'
   ),
-  'games/game-session-clock': point(
+  'play/game-session-clock': point(
     'timed-table',
     'opponent',
     'With the 3+2 preset White stops spending time after moving. Maximum custom values and deadline races need separate fixtures.'
   ),
-  'games/game-session-privacy': point(
+  'play/game-session-privacy': point(
     'game-withdrawal',
     'stopped',
     'The guest loses the active board and sees the space stop after host deletion. New account history is separate.'
@@ -218,12 +218,12 @@ export const additionalPoints: Readonly<Record<string, Point>> = {
     'confirm',
     'Interval selection in the trial portal. Post-trial dates require billing clock control.'
   ),
-  'chess-board/board-motion': point(
+  'chess/board-motion': point(
     'capture-knight',
     'take',
     'Both boards after a capture. The timing of individual animation frames is not asserted.'
   ),
-  'chess-board/board-sound': point(
+  'chess/board-sound': point(
     'capture-knight',
     'ply-3',
     'Browser audio activity on a legal move. Playback is silent.'
@@ -243,72 +243,72 @@ export const additionalPoints: Readonly<Record<string, Point>> = {
     'live',
     'Going live while a friend watches the list. Silent video with Web Audio diagnostics.'
   ),
-  'games/game-session-devices': point(
+  'play/game-session-devices': point(
     'game-mirror',
     'handoff',
     'Transfer a chess position against the computer between two devices.'
   ),
-  'games/game-sound': point(
+  'play/game-sound': point(
     'capture-knight',
     'ply-4',
     'Web Audio source creation on the moving and receiving devices.'
   ),
-  'games/matched-game-low-on-time': point(
+  'play/matched-game-low-on-time': point(
     'bullet-warning',
     'warning',
     'Both clocks at the bullet threshold. Other time controls are separate cases.'
   ),
-  'games/matched-game-ratings': point(
+  'play/matched-game-ratings': point(
     'bullet-warning',
     'flag',
     'Provisional ratings after one result. Settlement is outside this recording.'
   ),
-  'games/multi-seat-recovery': point(
+  'play/multi-seat-recovery': point(
     'offline-hand',
     'connect',
     'Recover a local four-seat table with three bots.'
   ),
-  'games/puzzle-exhaust': point(
+  'play/puzzle-exhaust': point(
     'guest-limit',
     'skip-3',
     'Distinct rated puzzle identifiers at the beginning of the guest feed.'
   ),
-  'games/puzzle-guest-carryover': point(
+  'play/puzzle-guest-carryover': point(
     'guest-carry',
     'history',
     'One offline result in the log after a guest reconnects.'
   ),
-  'games/puzzle-limit-upgrade': point(
+  'play/puzzle-limit-upgrade': point(
     'guest-limit',
     'limit',
     'Sign-in invitation after twenty rated attempts.'
   ),
-  'games/puzzle-limits-by-kind': point(
+  'play/puzzle-limits-by-kind': point(
     'guest-allowance',
     'started',
     'Guest allowance for one rated chess attempt.'
   ),
-  'games/puzzle-load-controls': point(
+  'play/puzzle-load-controls': point(
     'catalogue-stop',
     'stop',
     'Team confirmation and the stopped import state.'
   ),
-  'games/puzzle-quota': point(
+  'play/puzzle-quota': point(
     'guest-allowance',
     'reopen',
     'A reloaded attempt consumes no additional rated allowance.'
   ),
-  'games/puzzle-rating': point(
+  'play/puzzle-rating': point(
     'solved-log',
     'score',
     'First rating after a solve.'
   ),
-  'games/puzzle-sound': point(
+  'play/puzzle-sound': point(
     'solve-sound',
     'source',
     'Chromium audio activity during puzzle completion. Audio is not included in video.'
   ),
-  'games/puzzle-stats': point(
+  'play/puzzle-stats': point(
     'solved-log',
     'history',
     'One solved attempt in the rating log.'
@@ -343,17 +343,17 @@ export const additionalPoints: Readonly<Record<string, Point>> = {
     'wall',
     'Correction of a sideways move unlocks the wall lesson.'
   ),
-  'runtime/heard-moments': point(
+  'app-shell/heard-moments': point(
     'friend-sound',
     'inbox',
     'Web Audio during a new friendship exchange. Replay suppression is not measured.'
   ),
-  'runtime/membership-return': point(
+  'app-shell/membership-return': point(
     'plus-spaces',
     'both',
     'Trial started from the one-space limit. Both spaces remain available.'
   ),
-  'runtime/offline-open': point(
+  'app-shell/offline-open': point(
     'offline-open',
     'preferences',
     'Reach Settings after an offline guest reopening.'

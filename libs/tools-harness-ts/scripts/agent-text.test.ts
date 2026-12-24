@@ -81,7 +81,7 @@ const ALLOWED_SAMPLE_PATHS = [
   'docs/competitive-intelligence/images/ours-0123456789abcdef.webp',
   'docs/competitive-intelligence/images/chess-com-0123456789abcdef.mp4',
   'pkgs/a/src/index.ts',
-  'specs/runtime/open.feature',
+  'specs/app-shell/open.feature',
 ] as const;
 
 test('unstructured text, docs, skills and instruction files are forbidden by default', () => {

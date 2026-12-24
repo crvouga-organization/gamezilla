@@ -116,7 +116,7 @@ describe('modelVerifications: short-circuit and solver bounds', () => {
 describe('modelVerifications: induction and encodings', () => {
   test('only the matching binding opts into separate induction', () => {
     const verifications = modelVerificationsFromBindings(
-      ['specs/games/matched-game.qnt', 'specs/games/game-session.qnt'],
+      ['specs/play/matched-game.qnt', 'specs/play/game-session.qnt'],
       new Map([
         [
           'matched-game',
@@ -129,10 +129,10 @@ describe('modelVerifications: induction and encodings', () => {
       verifications
         .filter((verify) => verify.separateInduction)
         .map((verify) => verify.specUri)
-    ).toEqual(['specs/games/matched-game.qnt']);
+    ).toEqual(['specs/play/matched-game.qnt']);
     expect(
       verifications.find(
-        (verify) => verify.specUri === 'specs/games/game-session.qnt'
+        (verify) => verify.specUri === 'specs/play/game-session.qnt'
       )?.separateInduction
     ).toBeUndefined();
   });

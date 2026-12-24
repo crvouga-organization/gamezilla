@@ -8,8 +8,8 @@
     "test": {
       "inputs": [
         "$TURBO_EXTENDS$",
-        "$TURBO_ROOT$/specs/db-indexes/*.qnt",
-        "$TURBO_ROOT$/specs/db-indexes/*.feature"
+        "$TURBO_ROOT$/specs/db/*.qnt",
+        "$TURBO_ROOT$/specs/db/*.feature"
       ]
     },
     "src": {

@@ -80,7 +80,7 @@ describe('composed product models', () => {
         domains
       )
     ).toEqual([
-      'apps/product-ts/tests/quint/system/whole-system.qnt: product Quint interpretations live in specs/<domain>/',
+      "apps/product-ts/tests/quint/system/whole-system.qnt: product Quint interpretations live in a context's specs folder",
     ]);
   });
 });
@@ -110,7 +110,7 @@ describe('product specs outside specs/', () => {
         domains
       )
     ).toEqual([
-      'libs/friends-harness-ts/tests/friend.feature: Gherkin product specifications live in specs/<domain>/',
+      "libs/friends-harness-ts/tests/friend.feature: Gherkin product specifications live in a context's specs folder",
       'libs/friends-harness-ts/src/friendship.qnt: Quint outside specs/ is allowed only as test machinery under tests/',
       'libs/friends-harness-ts/tests/friendship.qnt: begin with exactly one of "// @spec-meta" or "// @spec-interpretation"',
       'libs/friends-harness-ts/tests/both.qnt: begin with exactly one of "// @spec-meta" or "// @spec-interpretation"',

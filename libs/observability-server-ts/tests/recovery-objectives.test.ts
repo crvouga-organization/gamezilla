@@ -22,7 +22,7 @@ const START = Date.UTC(2026, 10, 1);
 const ENV = 'prd';
 
 const RECOVERY = readRepoFile('specs/billing/membership-recovery.openslo.yaml');
-const BACKGROUND = readRepoFile('specs/runtime/background-work.openslo.yaml');
+const BACKGROUND = readRepoFile('specs/app-shell/background-work.openslo.yaml');
 
 const GAUGE_SLIS = [
   'minutes-with-no-membership-change-waiting-over-fifteen-minutes',

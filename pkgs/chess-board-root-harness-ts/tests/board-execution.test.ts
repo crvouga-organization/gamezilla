@@ -22,7 +22,7 @@ import { runFeature } from '@pkgs/gherkin-server-ts/bun-test';
 import { setWorld } from '@pkgs/gherkin-shared-ts/registry';
 import './steps/index';
 
-const FEATURE = 'specs/chess-board/board-motion.feature';
+const FEATURE = 'specs/chess/board-motion.feature';
 const CAPTURE = 'A capture settles on the destination';
 const cases = new Map<string, () => Promise<void>>();
 runFeature(

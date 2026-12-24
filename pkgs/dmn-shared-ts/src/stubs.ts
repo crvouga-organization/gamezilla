@@ -7,9 +7,8 @@ export type DmnStubInput = {
   readonly reportDir: string;
 };
 
-export function dmnStubFileName(specUri: string): string {
-  return `${specUri
-    .replace(/^specs\//, '')
+export function dmnStubFileName(specKey: string): string {
+  return `${specKey
     .replace(/\.dmn$/, '')
     .replace(/[^a-zA-Z0-9]+/g, '-')}.dmn.test.ts`;
 }

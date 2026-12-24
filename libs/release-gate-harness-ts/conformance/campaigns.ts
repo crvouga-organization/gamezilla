@@ -1,5 +1,5 @@
 // @io-wall-ok filesystem
-import { readdirSync, readFileSync } from 'node:fs';
+import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import {
   asRecord,
@@ -8,6 +8,7 @@ import {
   optionalField,
   requiredField,
 } from '@libs/tools-harness-ts/json-checks';
+import { contextSpecPaths } from '@pkgs/conformance-server-ts/spec-locations';
 import type { SpecFile } from '@pkgs/conformance-shared-ts/proofs';
 import {
   campaignProblems,
@@ -44,7 +45,7 @@ function gateProblems(
         ? gatingTasks.has(id)
         : contractGateCovered(manifest.name, manifest.scripts, gatingTasks);
     if (!covered)
-      problems.push(`specs/${domain}/: the release gate does not run ${id}`);
+      problems.push(`${domain}: the release gate does not run ${id}`);
   }
   return problems;
 }
@@ -54,19 +55,16 @@ function dynamicSpecs(
   domain: string,
   bound: boolean
 ): SpecFile[] {
-  return readdirSync(join(root, 'specs', domain))
-    .filter((name) => name.endsWith('.qnt'))
-    .sort()
-    .map(
-      (name): SpecFile => ({
-        path: `specs/${domain}/${name}`,
-        context: domain,
-        kind: 'dynamics',
-        bound,
-        harness: false,
-        live: false,
-      })
-    );
+  return contextSpecPaths(root, domain, '.qnt').map(
+    (path): SpecFile => ({
+      path,
+      context: domain,
+      kind: 'dynamics',
+      bound,
+      harness: false,
+      live: false,
+    })
+  );
 }
 
 export function campaignBindings(
@@ -85,9 +83,7 @@ export function campaignBindings(
     const owners = campaigns.filter((campaign) => campaign.domain === domain);
     const before = problems.length;
     if (owners.length !== 1)
-      problems.push(
-        `specs/${domain}/: a Quint campaign must have exactly one owner`
-      );
+      problems.push(`${domain}: a Quint campaign must have exactly one owner`);
     for (const owner of owners)
       problems.push(...gateProblems(root, domain, owner, gatingTasks));
     const bound = problems.length === before && before === 0;

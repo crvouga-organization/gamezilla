@@ -40,7 +40,7 @@ test('product edits and unwatched governance files stay eligible', () => {
       labels: ['agentic-workflow'],
       changedPaths: [
         'libs/chess-client-ts/src/board.ts',
-        'specs/runtime/settings.feature',
+        'specs/app-shell/settings.feature',
       ],
     })
   ).toEqual([]);
@@ -79,7 +79,7 @@ test('allows Tier 2 review-protected paths through verify:end for independent cr
     'pkgs/billing-stripe-server-ts/src/webhook.ts',
     'pkgs/openslo-shared-ts/src/parse.ts',
     'pkgs/permissions-shared-ts/src/rules.ts',
-    'specs/runtime/request-success.openslo.yaml',
+    'specs/app-shell/request-success.openslo.yaml',
   ];
   expect(
     agentScopeViolations({

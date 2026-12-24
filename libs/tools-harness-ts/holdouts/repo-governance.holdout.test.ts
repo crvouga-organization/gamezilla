@@ -1,6 +1,7 @@
 import { expect, test } from 'bun:test';
-import { readdirSync, readFileSync } from 'node:fs';
+import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
+import { specTreeFiles } from '@pkgs/conformance-server-ts/spec-locations';
 import {
   BLOCKING_WORKFLOWS,
   biomeViolations,
@@ -26,13 +27,6 @@ const FORBIDDEN_AI_SDKS = [
 
 function readRootText(relativePath: string): string {
   return readFileSync(join(ROOT, relativePath), 'utf8');
-}
-
-function collectFiles(directory: string, suffix: string): readonly string[] {
-  return readdirSync(directory, { recursive: true, encoding: 'utf8' })
-    .filter((entry) => entry.endsWith(suffix))
-    .map((entry) => join(directory, entry))
-    .sort();
 }
 
 function packageDepNames(relativePath: string): readonly string[] {
@@ -157,7 +151,9 @@ test('holdout: manual factory-paused kill switch guards automated deploys and in
 });
 
 test('holdout: OpenSLO specs, wrangler production bindings, and compiler/linter policies stay unweakened', () => {
-  const opensloFiles = collectFiles(join(ROOT, 'specs'), '.openslo.yaml');
+  const opensloFiles = specTreeFiles(ROOT)
+    .filter((path) => path.endsWith('.openslo.yaml'))
+    .map((path) => join(ROOT, path));
   expect(opensloFiles.length).toBeGreaterThan(0);
   let totalSlos = 0;
   for (const file of opensloFiles) {

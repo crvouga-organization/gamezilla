@@ -23,7 +23,7 @@ const RUN = {
 function failure(slo: string, environment = 'prd'): ObjectiveFailure {
   return {
     environment,
-    specUri: `specs/runtime/${slo}.openslo.yaml`,
+    specUri: `specs/app-shell/${slo}.openslo.yaml`,
     slo,
     sloDisplayName: `Display ${slo}`,
     sloDescription: null,
@@ -339,7 +339,7 @@ function sampleAlertWorkItem(
     environment: 'prd',
     slo: id.replace(/^prd:/, ''),
     title: id,
-    specUri: 'specs/runtime/healthy-devices.openslo.yaml',
+    specUri: 'specs/app-shell/healthy-devices.openslo.yaml',
     whatIsBroken: 'broken',
     owner: 'runtime',
     runbook: null,

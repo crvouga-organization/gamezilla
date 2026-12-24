@@ -107,7 +107,7 @@ async function nextPuzzleReadyTimes(
 
 async function readyTimes(context: MeasureContext) {
   const samples: Sample[] = [];
-  for (const game of turnGamesHeldTo('specs/games/puzzle-ready.openslo.yaml'))
+  for (const game of turnGamesHeldTo('specs/play/puzzle-ready.openslo.yaml'))
     samples.push(...(await nextPuzzleReadyTimes(game, context.endMs)));
   return { kind: 'samples' as const, samples };
 }

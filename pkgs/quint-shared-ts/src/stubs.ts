@@ -12,15 +12,14 @@ export type ModelStubInput = {
 export type ModelStubSlice = { readonly index: number; readonly count: number };
 
 export function modelStubFileName(
-  specUri: string,
+  specKey: string,
   slice?: ModelStubSlice
 ): string {
   const suffix =
     slice === undefined
       ? ''
       : `-s${String(slice.index)}of${String(slice.count)}`;
-  return `${specUri
-    .replace(/^specs\//, '')
+  return `${specKey
     .replace(/\.qnt$/, '')
     .replace(/[^a-zA-Z0-9]+/g, '-')}${suffix}.qnt.test.ts`;
 }

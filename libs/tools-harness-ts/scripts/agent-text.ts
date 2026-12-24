@@ -1,3 +1,4 @@
+import { isSpecPath } from '@pkgs/conformance-shared-ts/spec-paths';
 import { workspace } from './workspace-tools';
 
 const UNSTRUCTURED_EXTENSION =
@@ -165,10 +166,7 @@ const HARNESS_CONFIG_SPECS: Readonly<Record<string, ConfigSpec>> = {
 export const HARNESS_CONFIG_PATHS: readonly string[] =
   Object.keys(HARNESS_CONFIG_SPECS);
 
-const DANGLING_DOC_SKIP_PATHS: readonly RegExp[] = [
-  /\.test\.[cm]?[jt]sx?$/,
-  /(?:^|\/)specs\//,
-];
+const DANGLING_DOC_SKIP_PATHS: readonly RegExp[] = [/\.test\.[cm]?[jt]sx?$/];
 
 const DANGLING_DOC_EXACT_SKIP: ReadonlySet<string> = new Set([
   'libs/release-gate-harness-ts/scripts/verify-spec-ownership.ts',
@@ -305,6 +303,7 @@ function shouldSkipDanglingDocFile(path: string): boolean {
   return (
     path.startsWith(workspace.knownBugsDir + '/') ||
     DANGLING_DOC_EXACT_SKIP.has(path) ||
+    isSpecPath(path) ||
     DANGLING_DOC_SKIP_PATHS.some((pattern) => pattern.test(path))
   );
 }

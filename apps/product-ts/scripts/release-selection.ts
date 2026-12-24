@@ -1,6 +1,9 @@
-import { resolve, sep } from 'node:path';
+import { join, relative } from 'node:path';
+import { specKeyPath } from '@pkgs/conformance-server-ts/spec-locations';
+import { slashPath } from '@pkgs/os-shared-ts/slash-path';
 import type { Environment } from './health-hosts';
 import { hostSkips } from './health-hosts';
+import { REPO_ROOT } from './health-paths';
 import { allSpecs } from './health-scope';
 
 export const RELEASE_ENVIRONMENT: Environment = {
@@ -11,15 +14,12 @@ export const RELEASE_ENVIRONMENT: Environment = {
 
 export function releaseSpecs(): readonly string[] {
   const disposable = [
-    'runtime/reopen-sokoban-position',
+    'app-shell/reopen-sokoban-position',
     'billing/open-provider-pages',
-  ].map((name) => resolve(import.meta.dir, `../../../specs/${name}.feature`));
+  ].map((name) => join(REPO_ROOT, specKeyPath(REPO_ROOT, `${name}.feature`)));
   return [...allSpecs(), ...disposable].filter((path) => {
     if (!path.endsWith('.feature')) return false;
-    const uri = path
-      .slice(path.indexOf(`${sep}specs${sep}`) + 1)
-      .split(sep)
-      .join('/');
+    const uri = slashPath(relative(REPO_ROOT, path));
     return !hostSkips(RELEASE_ENVIRONMENT, uri).wholeFeature;
   });
 }

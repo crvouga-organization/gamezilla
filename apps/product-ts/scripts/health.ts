@@ -7,6 +7,7 @@ import { isProductionEnv } from '@libs/infra-shared-ts/env-file';
 import { LOCAL_SECRETS_ENV, secretsEnv } from '@libs/infra-shared-ts/envs';
 import { exportSecretsMapLive } from '@libs/secrets-server-ts/secrets-io';
 import { wallTimers } from '@pkgs/clock-shared-ts/wall';
+import { contextSpecAt } from '@pkgs/conformance-shared-ts/spec-paths';
 import { slashPath } from '@pkgs/os-shared-ts/slash-path';
 import type { Environment, HealthLanes } from './health-hosts';
 import { ENVIRONMENT_NEEDS, healthLanes, hostSkips } from './health-hosts';
@@ -145,7 +146,7 @@ export type LaneRun = {
 
 function isGameJourney(featureUri: string): boolean {
   return (
-    featureUri.startsWith('specs/journeys/') ||
+    contextSpecAt(featureUri)?.context === 'journeys' ||
     featureUri.endsWith('-health.feature')
   );
 }

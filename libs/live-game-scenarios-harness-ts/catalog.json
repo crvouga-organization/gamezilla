@@ -112,7 +112,7 @@
       "timing": "step",
       "severity": "critical",
       "evidence": "the two moments that contradict each other",
-      "basis": "specs/games/game-sessions.feature",
+      "basis": "specs/play/game-sessions.feature",
       "needs": ["virtualTime"],
       "trust": "proven"
     },
@@ -136,7 +136,7 @@
       "timing": "step",
       "severity": "critical",
       "evidence": "the first result and the later one",
-      "basis": "specs/games/game-session-connection.feature",
+      "basis": "specs/play/game-session-connection.feature",
       "needs": ["virtualTime"],
       "trust": "proven"
     },
@@ -148,7 +148,7 @@
       "timing": "step",
       "severity": "high",
       "evidence": "the input that counted without being sent once more",
-      "basis": "specs/games/game-session-connection.feature",
+      "basis": "specs/play/game-session-connection.feature",
       "needs": ["virtualTime"],
       "trust": "proven"
     },

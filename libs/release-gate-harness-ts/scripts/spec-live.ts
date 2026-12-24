@@ -1,29 +1,21 @@
 // @io-wall-ok filesystem
-import { readdirSync, readFileSync } from 'node:fs';
+import { readFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
+import {
+  contextSpecPaths,
+  specFolders,
+} from '@pkgs/conformance-server-ts/spec-locations';
 import type { SpecFeature } from '@pkgs/gherkin-shared-ts/parse';
 import { parseFeature } from '@pkgs/gherkin-shared-ts/parse';
 import { SYNTHETIC_TAG } from '@pkgs/gherkin-shared-ts/tags';
 import { isLiveObjectiveSource } from '@pkgs/openslo-shared-ts/live';
 
 const REPO_ROOT = resolve(import.meta.dir, '../../..');
-const SPECS_DIR = join(REPO_ROOT, 'specs');
-
-function specDirs(): readonly string[] {
-  return readdirSync(SPECS_DIR, { withFileTypes: true })
-    .filter((entry) => entry.isDirectory())
-    .map((entry) => entry.name)
-    .sort();
-}
 
 function filesEnding(suffix: string): readonly string[] {
-  return specDirs().flatMap((domain) => {
-    const dir = join(SPECS_DIR, domain);
-    return readdirSync(dir, { withFileTypes: true })
-      .filter((entry) => entry.isFile() && entry.name.endsWith(suffix))
-      .map((entry) => `specs/${domain}/${entry.name}`)
-      .sort();
-  });
+  return specFolders(REPO_ROOT).flatMap(({ context }) =>
+    contextSpecPaths(REPO_ROOT, context, suffix)
+  );
 }
 
 export function syntheticFeatures(): readonly SpecFeature[] {

@@ -360,7 +360,7 @@ describe('tags and catalogs', () => {
 
 describe('test stubs', () => {
   test('generates stable test stubs', () => {
-    expect(stubFileName('specs/spaces/live-presence.feature')).toBe(
+    expect(stubFileName('spaces/live-presence.feature')).toBe(
       'spaces-live-presence.feature.test.ts'
     );
     const source = stubSource({

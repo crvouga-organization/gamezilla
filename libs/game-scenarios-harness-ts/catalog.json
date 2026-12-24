@@ -523,7 +523,7 @@
       "timing": "step",
       "severity": "high",
       "evidence": "the pieces derived from each position, DOM squares and attached board roots",
-      "basis": "specs/chess-board/board-independence.feature",
+      "basis": "specs/chess/board-independence.feature",
       "needs": [],
       "trust": "proven"
     },
@@ -535,7 +535,7 @@
       "timing": "step",
       "severity": "high",
       "evidence": "the current position, painted squares and accessibility violations",
-      "basis": "specs/chess-board/board-accessibility.feature",
+      "basis": "specs/chess/board-accessibility.feature",
       "needs": [],
       "trust": "proven"
     },
@@ -547,7 +547,7 @@
       "timing": "step",
       "severity": "high",
       "evidence": "the bot action and why it was refused",
-      "basis": "specs/games/game-turns.feature",
+      "basis": "specs/play/game-turns.feature",
       "needs": [],
       "trust": "proven"
     },
@@ -559,7 +559,7 @@
       "timing": "step",
       "severity": "high",
       "evidence": "who said what and the answer, or the offer shown and the one the rules give",
-      "basis": "specs/games/game-session-draw-offers.feature",
+      "basis": "specs/play/game-session-draw-offers.feature",
       "needs": [],
       "trust": "proven"
     },
@@ -571,7 +571,7 @@
       "timing": "step",
       "severity": "critical",
       "evidence": "the listed moves and the accepted ones",
-      "basis": "specs/games/game-turns.feature",
+      "basis": "specs/play/game-turns.feature",
       "needs": [],
       "trust": "proven"
     },
@@ -583,7 +583,7 @@
       "timing": "step",
       "severity": "critical",
       "evidence": "the result before and after, or the move still offered",
-      "basis": "specs/games/game-session-completion.feature",
+      "basis": "specs/play/game-session-completion.feature",
       "needs": [],
       "trust": "proven"
     },
@@ -595,7 +595,7 @@
       "timing": "step",
       "severity": "critical",
       "evidence": "the moves and both positions",
-      "basis": "specs/games/game-history.feature: reviewing a move shows the board after that move",
+      "basis": "specs/play/game-history.feature: reviewing a move shows the board after that move",
       "needs": [],
       "trust": "proven"
     },
@@ -607,7 +607,7 @@
       "timing": "step",
       "severity": "critical",
       "evidence": "the offered action and why it was refused",
-      "basis": "specs/games/game-turns.feature",
+      "basis": "specs/play/game-turns.feature",
       "needs": [],
       "trust": "proven"
     },
@@ -619,7 +619,7 @@
       "timing": "step",
       "severity": "critical",
       "evidence": "the action that was accepted",
-      "basis": "specs/games/game-turns.feature",
+      "basis": "specs/play/game-turns.feature",
       "needs": [],
       "trust": "proven"
     },
@@ -631,7 +631,7 @@
       "timing": "step",
       "severity": "critical",
       "evidence": "who tried what, and that it was accepted",
-      "basis": "specs/games/game-turns.feature",
+      "basis": "specs/play/game-turns.feature",
       "needs": [],
       "trust": "proven"
     },
@@ -667,7 +667,7 @@
       "timing": "step",
       "severity": "critical",
       "evidence": "the reader and both versions of the game",
-      "basis": "specs/games/game-turns.feature",
+      "basis": "specs/play/game-turns.feature",
       "needs": [],
       "trust": "proven"
     },
@@ -679,7 +679,7 @@
       "timing": "step",
       "severity": "critical",
       "evidence": "the refused action and what changed",
-      "basis": "specs/games/game-turns.feature",
+      "basis": "specs/play/game-turns.feature",
       "needs": [],
       "trust": "proven"
     },
@@ -691,7 +691,7 @@
       "timing": "step",
       "severity": "high",
       "evidence": "the position with nothing to play",
-      "basis": "specs/games/game-turns.feature",
+      "basis": "specs/play/game-turns.feature",
       "needs": [],
       "trust": "proven"
     },
@@ -715,7 +715,7 @@
       "timing": "step",
       "severity": "critical",
       "evidence": "the reader and what they were sent",
-      "basis": "specs/games/secret-choices.feature",
+      "basis": "specs/play/secret-choices.feature",
       "needs": [],
       "trust": "proven"
     },

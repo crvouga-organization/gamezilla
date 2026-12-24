@@ -298,7 +298,7 @@
       "timing": "step",
       "severity": "high",
       "evidence": "the new results, the rating before and after, and our own calculation",
-      "basis": "specs/games/puzzle-rating.feature",
+      "basis": "specs/play/puzzle-rating.feature",
       "needs": ["virtualTime"],
       "trust": "proven"
     },
@@ -310,7 +310,7 @@
       "timing": "step",
       "severity": "high",
       "evidence": "the moves, the kept attempt and the answer",
-      "basis": "specs/games/puzzle-rating.feature",
+      "basis": "specs/play/puzzle-rating.feature",
       "needs": ["virtualTime"],
       "trust": "proven"
     },
@@ -322,7 +322,7 @@
       "timing": "settled",
       "severity": "high",
       "evidence": "the unfinished work",
-      "basis": "specs/runtime/background-work.openslo.yaml",
+      "basis": "specs/app-shell/background-work.openslo.yaml",
       "needs": ["virtualTime"],
       "trust": "proven"
     },
@@ -370,7 +370,7 @@
       "timing": "step",
       "severity": "high",
       "evidence": "the answer after four tries",
-      "basis": "specs/runtime/request-success.openslo.yaml",
+      "basis": "specs/app-shell/request-success.openslo.yaml",
       "needs": ["virtualTime"],
       "trust": "proven"
     },
@@ -394,7 +394,7 @@
       "timing": "step",
       "severity": "high",
       "evidence": "the errors",
-      "basis": "specs/runtime/background-work.openslo.yaml",
+      "basis": "specs/app-shell/background-work.openslo.yaml",
       "needs": ["virtualTime"],
       "trust": "proven"
     },
@@ -406,7 +406,7 @@
       "timing": "step",
       "severity": "low",
       "evidence": "the failures nobody waited for",
-      "basis": "specs/runtime/request-success.openslo.yaml",
+      "basis": "specs/app-shell/request-success.openslo.yaml",
       "needs": ["virtualTime"],
       "trust": "provisional"
     },

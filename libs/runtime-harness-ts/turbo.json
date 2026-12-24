@@ -105,6 +105,8 @@
         "@pkgs/a11y-shared-ts#src",
         "@pkgs/assert-root-shared-ts#src",
         "@pkgs/chess-board-core-shared-ts#src",
+        "@pkgs/conformance-server-ts#src",
+        "@pkgs/conformance-shared-ts#src",
         "@pkgs/feedback-harness-ts#src",
         "@pkgs/gherkin-shared-ts#src",
         "@pkgs/sql-root-shared-ts#src",

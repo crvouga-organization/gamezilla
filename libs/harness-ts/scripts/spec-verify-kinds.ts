@@ -19,7 +19,7 @@ export type VerifyKind = {
   readonly dir: string;
   readonly bridge: string;
   readonly what: string;
-  readonly fileName: (specUri: string) => string;
+  readonly fileName: (specKey: string) => string;
   readonly source: (input: VerifyStubInput) => string;
 };
 

@@ -9,6 +9,7 @@ import type {
   Feedback,
   Manifest,
   Scenario,
+  SpecFeature,
   Step,
   Version,
 } from './contracts';
@@ -72,53 +73,32 @@ function routesToReview(specs: Scenario[]) {
   }
   return rows;
 }
-function specificationOwners() {
-  const owners = new Map<string, string>();
-  for (const path of new Glob('{apps,libs,pkgs}/*/package.json').scanSync(
-    root
-  )) {
-    const pkg = JSON.parse(readSource(path));
-    if (!Array.isArray(pkg.specDomains) || !pkg.scripts?.['test:spec'])
-      continue;
-    for (const domain of pkg.specDomains) owners.set(domain, pkg.name);
-  }
-  return owners;
-}
 function specificationStatus(kind: Coverage['gapKind']): Coverage['status'] {
   return kind === 'deployment' || kind === 'security' || kind === 'service'
     ? 'unsupported'
     : 'missing';
 }
-function specifications(specs: Scenario[]) {
-  const owners = specificationOwners();
-  const rows: Coverage[] = [];
-  for (const path of [...new Glob('specs/*/*.feature').scanSync(root)].sort()) {
-    const domain = path.split('/')[1] ?? '';
-    if (
-      [
-        'db-indexes',
-        'sync-engine',
-        'developer-tools',
-        'observatory',
-        'room',
-      ].includes(domain)
-    )
-      continue;
-    const file = path.slice(6, -8);
-    const related = specs
-      .filter((s) => s.sources.includes(file))
-      .map((s) => s.id);
-    rows.push(specificationRow(path, domain, owners.get(domain), related));
-  }
-  return rows;
+const UNREVIEWED_CONTEXTS: ReadonlySet<string> = new Set([
+  'db',
+  'sync-engine',
+  'developer-tools',
+  'observatory',
+  'room',
+]);
+function specifications(specs: Scenario[], features: readonly SpecFeature[]) {
+  return features
+    .filter(({ context }) => !UNREVIEWED_CONTEXTS.has(context))
+    .map((feature) =>
+      specificationRow(
+        feature,
+        specs.filter((s) => s.sources.includes(feature.key)).map((s) => s.id)
+      )
+    );
 }
 function specificationRow(
-  path: string,
-  domain: string,
-  owner: string | undefined,
+  { context: domain, key: file, owner, path }: SpecFeature,
   related: string[]
 ): Coverage {
-  const file = path.slice(6, -8);
   const target = checkpoints[file];
   const gapInfo = limitations[file];
   const cases = [
@@ -145,8 +125,8 @@ function specificationRow(
     related,
   };
 }
-export function discover(specs: Scenario[]) {
-  const rows = [...routesToReview(specs), ...specifications(specs)];
+export function discover(specs: Scenario[], features: readonly SpecFeature[]) {
+  const rows = [...routesToReview(specs), ...specifications(specs, features)];
   for (const [id, why] of Object.entries({
     'party-queue': 'Only hosts seek. Guests in a space watch the match.',
     'match-prompt':
@@ -161,7 +141,13 @@ export function coverage(
   specs: Scenario[],
   runs: Manifest[],
   v: Version,
-  notes: Feedback[] = []
+  {
+    features,
+    notes = [],
+  }: {
+    readonly features: readonly SpecFeature[];
+    readonly notes?: Feedback[];
+  }
 ): Coverage[] {
   const items = specs.map((s): Coverage => {
     const m = runs.find((r) => r.scenario.id === s.id);
@@ -179,7 +165,7 @@ export function coverage(
       reason: reasonFor(m, changed),
     };
   });
-  const inventory = discover(specs);
+  const inventory = discover(specs, features);
   for (const row of inventory) {
     const target = row.focus;
     if (!target) continue;

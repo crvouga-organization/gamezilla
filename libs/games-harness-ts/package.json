@@ -303,7 +303,7 @@
   "gameRegistry": true,
   "language": "typescript",
   "specDomains": [
-    "games"
+    "play"
   ],
   "specParts": 173
 }

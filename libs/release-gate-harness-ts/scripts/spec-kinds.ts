@@ -1,9 +1,7 @@
-export const SPECS_ROOT_FILES: readonly string[] = [
-  'ubiquitous-language.yml',
-  'conformance.yaml',
-  'product.machine.json',
-  'journeys.yaml',
-];
+import {
+  PRODUCT_SPEC_FILE_NAMES,
+  productSpecFileAt,
+} from '@pkgs/conformance-shared-ts/spec-paths';
 
 export type BindingKind = {
   readonly field: 'decisions' | 'structures' | 'objectives';
@@ -38,18 +36,19 @@ export function specsRootEntryProblem(
   name: string,
   isDirectory: boolean
 ): string | null {
-  if (isDirectory || SPECS_ROOT_FILES.includes(name)) return null;
-  return `specs/${name}: specs/ holds only <context>/ directories, ${SPECS_ROOT_FILES.join(', ')}`;
+  const path = `specs/${name}`;
+  if (isDirectory || productSpecFileAt(path) !== null) return null;
+  return `${path}: specs/ holds only <context>/ directories, ${PRODUCT_SPEC_FILE_NAMES.join(', ')}`;
 }
 
 export function contextEntryProblem(
-  context: string,
+  folder: string,
   name: string,
   isDirectory: boolean
 ): string | null {
-  const path = `specs/${context}/${name}`;
+  const path = `${folder}/${name}`;
   if (isDirectory) {
-    return `${path}/: specs/${context}/ is flat — no nested directories`;
+    return `${path}/: ${folder}/ is flat — no nested directories`;
   }
   const unrun = UNRUN_SUFFIXES.find((suffix) => name.endsWith(suffix));
   if (unrun !== undefined) {
@@ -57,6 +56,7 @@ export function contextEntryProblem(
   }
   if (
     name === 'ubiquitous-language.yml' ||
+    productSpecFileAt(path) !== null ||
     CONTEXT_SUFFIXES.some((suffix) => name.endsWith(suffix))
   ) {
     return null;
@@ -149,7 +149,7 @@ function orphanBindingProblems(
     .filter(([stem]) => !stems.has(stem))
     .map(
       ([stem, files]) =>
-        `${files.join(', ')}: binds ${kind.noun} "${stem}", which is not a specs/<domain>/${stem}${kind.suffix} this package runs`
+        `${files.join(', ')}: binds ${kind.noun} "${stem}", which is not a ${stem}${kind.suffix} of a context this package runs`
     );
 }
 

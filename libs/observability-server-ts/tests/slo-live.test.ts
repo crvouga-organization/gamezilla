@@ -23,8 +23,8 @@ const WEEK_AND_A_DAY: Range = {
   stepMs: 5 * MINUTE,
 };
 
-const SUCCESS = readRepoFile('specs/runtime/request-success.openslo.yaml');
-const SPEED = readRepoFile('specs/runtime/request-speed.openslo.yaml');
+const SUCCESS = readRepoFile('specs/app-shell/request-success.openslo.yaml');
+const SPEED = readRepoFile('specs/app-shell/request-speed.openslo.yaml');
 
 const healthyTraffic: readonly Traffic[] = [
   ...PEOPLE.map((group) => ({

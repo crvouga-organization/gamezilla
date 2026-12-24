@@ -417,7 +417,7 @@ const CLAIMS: readonly Claim[] = [
     scope: 'every device that shows a space with a game',
     severity: 'critical',
     evidence: 'the game each device shows',
-    basis: 'specs/games/game-turns.feature',
+    basis: 'specs/play/game-turns.feature',
     broken: ({ world, views }) =>
       firstOf(world.model.spaces, (space) => {
         const visits = visitsTo(space, views).filter(
@@ -448,7 +448,7 @@ const CLAIMS: readonly Claim[] = [
     scope: 'every game that was started',
     severity: 'critical',
     evidence: 'the game a device shows and the games the moves lead to',
-    basis: 'specs/games/game-turns.feature',
+    basis: 'specs/play/game-turns.feature',
     broken: ({ world, views }) =>
       firstOf(world.model.spaces, (space) => {
         const facts = space.table.game;

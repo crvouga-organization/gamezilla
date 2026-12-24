@@ -40,12 +40,12 @@ export const HOST_LIMITS: readonly HostLimit[] = [
     why: 'only production has a registered video player and signed callbacks',
   },
   {
-    feature: 'specs/runtime/request-records.feature',
+    feature: 'specs/app-shell/request-records.feature',
     needs: 'observability',
     why: 'with OBSERVABILITY_ENABLED=0 the environment keeps no request records',
   },
   {
-    feature: 'specs/runtime/serving-people.feature',
+    feature: 'specs/app-shell/serving-people.feature',
     scenario:
       'The app brings up what people saved without keeping them waiting',
     needs: 'observability',
@@ -73,32 +73,32 @@ export const HOST_LIMITS: readonly HostLimit[] = [
     why: "it reads the deployed environment's billing mode from its secret store",
   },
   {
-    feature: 'specs/runtime/declared-environment.feature',
+    feature: 'specs/app-shell/declared-environment.feature',
     needs: 'deployment',
     why: "it compares the deployed environment's infrastructure with what the team declared",
   },
   {
-    feature: 'specs/runtime/serving-people.feature',
+    feature: 'specs/app-shell/serving-people.feature',
     needs: 'deployment',
     why: "it checks the deployed environment's database and settings through its secret store",
   },
   {
-    feature: 'specs/runtime/stored-files.feature',
+    feature: 'specs/app-shell/stored-files.feature',
     needs: 'deployment',
     why: "it reads the deployed environment's bucket from its secret store",
   },
   {
-    feature: 'specs/runtime/reaching-the-app.feature',
+    feature: 'specs/app-shell/reaching-the-app.feature',
     needs: 'deployment',
     why: "it checks the deployed environment's addresses and certificates",
   },
   {
-    feature: 'specs/runtime/connected-services.feature',
+    feature: 'specs/app-shell/connected-services.feature',
     needs: 'deployment',
     why: "it checks the deployed environment's credentials with each outside service",
   },
   {
-    feature: 'specs/runtime/data-copies.feature',
+    feature: 'specs/app-shell/data-copies.feature',
     needs: 'deployment',
     why: "it asks PlanetScale for the deployed environment's database backups",
   },
@@ -136,12 +136,12 @@ export const BROWSER_FREE_FEATURES: readonly string[] = [
   'specs/observatory/observatory-health.feature',
   'specs/profile/finding-a-person.feature',
   'specs/profile/profile-health.feature',
-  'specs/runtime/connected-services.feature',
-  'specs/runtime/data-copies.feature',
-  'specs/runtime/declared-environment.feature',
-  'specs/runtime/request-records.feature',
-  'specs/runtime/serving-people.feature',
-  'specs/runtime/stored-files.feature',
+  'specs/app-shell/connected-services.feature',
+  'specs/app-shell/data-copies.feature',
+  'specs/app-shell/declared-environment.feature',
+  'specs/app-shell/request-records.feature',
+  'specs/app-shell/serving-people.feature',
+  'specs/app-shell/stored-files.feature',
 ];
 
 export type HealthLanes = {

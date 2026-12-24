@@ -7,9 +7,8 @@ export type AlloyStubInput = {
   readonly reportDir: string;
 };
 
-export function alloyStubFileName(specUri: string): string {
-  return `${specUri
-    .replace(/^specs\//, '')
+export function alloyStubFileName(specKey: string): string {
+  return `${specKey
     .replace(/\.als$/, '')
     .replace(/[^a-zA-Z0-9]+/g, '-')}.als.test.ts`;
 }

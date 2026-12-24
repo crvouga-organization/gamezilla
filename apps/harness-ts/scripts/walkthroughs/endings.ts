@@ -4,6 +4,7 @@ import type {
   Plan,
   Player,
 } from '@libs/walkthrough-harness-ts/director';
+import { storedContextId } from '@pkgs/conformance-server-ts/stored-contexts';
 import { journey, spaceRoutes } from '@pkgs/experience-harness-ts/catalog';
 import { expect } from '@playwright/test';
 import { deal, fleets, hand, mover, turn } from './actions/arcade';
@@ -283,7 +284,7 @@ function ending(
       features: [
         'games',
         'matchmaking',
-        details.sources[0]?.split('/')[0] ?? 'games',
+        storedContextId(details.sources[0]?.split('/')[0] ?? 'play'),
       ],
       routes: spaceRoutes,
       roles:

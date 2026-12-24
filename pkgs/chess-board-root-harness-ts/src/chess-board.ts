@@ -259,7 +259,7 @@ export const CHESS_BOARD: SystemDefinition<BoardWorld> = {
       severity: 'high',
       trust: 'proven',
       needs: [],
-      basis: 'specs/chess-board/board-accessibility.feature',
+      basis: 'specs/chess/board-accessibility.feature',
       evidence:
         'the current position, painted squares and accessibility violations',
     },
@@ -275,7 +275,7 @@ export const CHESS_BOARD: SystemDefinition<BoardWorld> = {
       severity: 'high',
       trust: 'proven',
       needs: [],
-      basis: 'specs/chess-board/board-independence.feature',
+      basis: 'specs/chess/board-independence.feature',
       evidence:
         'the pieces derived from each position, DOM squares and attached board roots',
     },

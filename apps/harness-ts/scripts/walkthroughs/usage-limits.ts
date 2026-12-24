@@ -174,7 +174,7 @@ export const usageLimitsPlans: Plan[] = [
         'hosting-limit',
         'usage-overview',
       ],
-      sources: ['billing/free-trial', 'games/puzzle-refusals'],
+      sources: ['billing/free-trial', 'play/puzzle-refusals'],
     }),
     env: { USAGE_LIMITS_JSON: TIGHT_USAGE_LIMITS },
     perform: exerciseUsageLimits,

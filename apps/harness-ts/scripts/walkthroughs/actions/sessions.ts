@@ -337,11 +337,11 @@ export const sessions = [
       roles: ['Player'],
       states: ['playing', 'bot reply', 'resigned', 'review', 'result'],
       sources: [
-        'games/game-turns',
-        'games/game-session-completion',
+        'play/game-turns',
+        'play/game-session-completion',
         'chess/game-session-board',
         'chess/game-session-play',
-        'runtime/session-return',
+        'app-shell/session-return',
       ],
     },
     reviewBot
@@ -355,10 +355,10 @@ export const sessions = [
       roles: ['Player'],
       states: ['playing', 'interrupted', 'restored'],
       sources: [
-        'games/game-session-interruption',
-        'games/unfinished-game-return',
+        'play/game-session-interruption',
+        'play/unfinished-game-return',
         'journeys/recover-game-session',
-        'runtime/session-return',
+        'app-shell/session-return',
       ],
     },
     reopen
@@ -372,11 +372,11 @@ export const sessions = [
       roles: ['White', 'Black', 'Watcher'],
       states: ['invited', 'ready', 'watching', 'offered', 'drawn'],
       sources: [
-        'games/game-session-invitations',
-        'games/game-session-readiness',
-        'games/game-session-draw-offers',
-        'games/game-session-completion',
-        'games/space-follows-the-host',
+        'play/game-session-invitations',
+        'play/game-session-readiness',
+        'play/game-session-draw-offers',
+        'play/game-session-completion',
+        'play/space-follows-the-host',
       ],
     },
     (d) => seats(d, agreed)
@@ -389,8 +389,8 @@ export const sessions = [
       roles: ['White', 'Black'],
       states: ['ready', 'offered', 'declined', 'playing'],
       sources: [
-        'games/game-session-draw-offers',
-        'games/game-session-readiness',
+        'play/game-session-draw-offers',
+        'play/game-session-readiness',
         'chess/game-session-play',
       ],
     },
@@ -405,10 +405,10 @@ export const sessions = [
       roles: ['Solver', 'Watcher'],
       states: ['playing', 'watching', 'solved', 'closed'],
       sources: [
-        'games/puzzle-late-watcher',
-        'games/puzzle-spectator',
-        'games/puzzle-play',
-        'games/space-follows-the-host',
+        'play/puzzle-late-watcher',
+        'play/puzzle-spectator',
+        'play/puzzle-play',
+        'play/space-follows-the-host',
       ],
     },
     spectator
@@ -423,8 +423,8 @@ export const sessions = [
       states: ['first hint', 'second hint', 'revealed', 'summary'],
       sources: [
         'chess/puzzle-controls',
-        'games/puzzle-controls',
-        'games/solve-show-solution',
+        'play/puzzle-controls',
+        'play/solve-show-solution',
         'chess/solve-show-solution',
       ],
     },
@@ -491,9 +491,9 @@ sessions.push(
       roles: ['Host'],
       states: ['ready', 'disconnected', 'local play', 'bot reply', 'restored'],
       sources: [
-        'games/game-session-offline',
-        'games/game-session-connection',
-        'runtime/local-play',
+        'play/game-session-offline',
+        'play/game-session-connection',
+        'app-shell/local-play',
       ],
     },
     offlineBot

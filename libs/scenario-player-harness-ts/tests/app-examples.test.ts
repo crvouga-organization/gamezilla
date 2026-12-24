@@ -13,7 +13,7 @@ import { featureExamples } from '@pkgs/gherkin-server-ts/bun-test';
 import { playReplays } from '../src/play-replays';
 import { withScratchFolder } from '../src/scratch-folder';
 
-const featureUri = 'specs/runtime/app-shell.feature';
+const featureUri = 'specs/app-shell/app-shell.feature';
 const { ctx, steps } = present(
   featureExamples(readFileSync(join(REPOSITORY, featureUri), 'utf8'), {
     packageName: '@libs/runtime-harness-ts',

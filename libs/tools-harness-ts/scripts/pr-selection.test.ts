@@ -216,7 +216,7 @@ test('root configuration, global inputs and deletions outside every package reac
     { path: 'turbo.json', deleted: false },
     { path: 'bunfig.toml', deleted: false },
     { path: 'tsconfig.base.json', deleted: false },
-    { path: 'specs/games/old.feature', deleted: true },
+    { path: 'specs/play/old.feature', deleted: true },
     { path: 'libs/removed/src/index.ts', deleted: true },
   ]) {
     const selection = select([change]);
@@ -248,7 +248,7 @@ test('more changes never verify less', () => {
     '.github/workflows/verify-pr.yml',
     'README.md',
     'bun.lock',
-    'specs/games/old.feature',
+    'specs/play/old.feature',
   ];
   const change = fc.record({
     path: fc.constantFrom(...paths),

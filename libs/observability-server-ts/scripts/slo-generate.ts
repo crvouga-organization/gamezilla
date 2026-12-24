@@ -1,10 +1,14 @@
 #!/usr/bin/env bun
 // @io-wall-ok filesystem locale process
 
-import { readdirSync, readFileSync, writeFileSync } from 'node:fs';
-import { join, relative, resolve } from 'node:path';
+import { readFileSync, writeFileSync } from 'node:fs';
+import { join, resolve } from 'node:path';
+import {
+  contextSpecPaths,
+  specFolders,
+} from '@pkgs/conformance-server-ts/spec-locations';
+import { storedSpecKey } from '@pkgs/conformance-server-ts/stored-contexts';
 import { renderAlertDocuments } from '@pkgs/openslo-shared-ts/alert-yaml';
-import { slashPath } from '@pkgs/os-shared-ts/slash-path';
 import { parseObjectiveFiles } from '../src/objective-files';
 import { sloAlertBundle } from '../src/slo-alerts';
 
@@ -13,20 +17,15 @@ export const POLICIES_FILE =
   'libs/observability-server-ts/slo-alert-policies.openslo.yaml';
 
 function objectiveTexts(): { path: string; text: string }[] {
-  const specs = join(REPO_ROOT, 'specs');
-  const out: { path: string; text: string }[] = [];
-  for (const context of readdirSync(specs, { withFileTypes: true })) {
-    if (!context.isDirectory()) continue;
-    for (const file of readdirSync(join(specs, context.name))) {
-      if (!file.endsWith('.openslo.yaml')) continue;
-      const full = join(specs, context.name, file);
-      out.push({
-        path: slashPath(relative(REPO_ROOT, full)),
-        text: readFileSync(full, 'utf8'),
-      });
-    }
-  }
-  return out.sort((a, b) => a.path.localeCompare(b.path));
+  return specFolders(REPO_ROOT)
+    .flatMap(({ context }) =>
+      contextSpecPaths(REPO_ROOT, context, '.openslo.yaml')
+    )
+    .map((path) => ({
+      path,
+      text: readFileSync(join(REPO_ROOT, path), 'utf8'),
+    }))
+    .sort((a, b) => storedSpecKey(a.path).localeCompare(storedSpecKey(b.path)));
 }
 
 if (import.meta.main) {

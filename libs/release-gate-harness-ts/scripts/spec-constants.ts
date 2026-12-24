@@ -1,7 +1,6 @@
 import { resolve } from 'node:path';
 
 export const REPO_ROOT = resolve(import.meta.dir, '../../..');
-export const SPECS_DIR = 'specs';
 export const MODELS_RUNNER =
   'bun run ../../libs/release-gate-harness-ts/scripts/verify-models.ts';
 export {

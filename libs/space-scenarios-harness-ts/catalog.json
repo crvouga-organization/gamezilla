@@ -125,7 +125,7 @@
       "timing": "settled",
       "severity": "critical",
       "evidence": "the changes that still wait",
-      "basis": "specs/runtime/background-work.openslo.yaml",
+      "basis": "specs/app-shell/background-work.openslo.yaml",
       "needs": ["virtualTime"],
       "trust": "provisional"
     },
@@ -161,7 +161,7 @@
       "timing": "step",
       "severity": "critical",
       "evidence": "how the game ended and who played it",
-      "basis": "specs/games/game-session-completion.feature",
+      "basis": "specs/play/game-session-completion.feature",
       "needs": ["virtualTime"],
       "trust": "proven"
     },

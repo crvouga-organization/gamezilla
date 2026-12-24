@@ -71,7 +71,7 @@ describe('the live objective files and the indicator catalog', () => {
 
 const unbound = parseObjectiveFiles([
   {
-    path: 'specs/runtime/new-promise.openslo.yaml',
+    path: 'specs/app-shell/new-promise.openslo.yaml',
     text: `# live
 apiVersion: openslo/v1
 kind: SLI
@@ -108,7 +108,7 @@ describe('a live objective with no instrument behind it', () => {
     const issues = catalogIssues([...objectiveFiles(), ...unbound]);
     expect(issues).toHaveLength(1);
     expect(issues[0]).toContain(
-      'specs/runtime/new-promise.openslo.yaml: SLO new-promise uses indicator new-promise-kept'
+      'specs/app-shell/new-promise.openslo.yaml: SLO new-promise uses indicator new-promise-kept'
     );
     expect(issues[0]).toContain('slo-indicators.ts');
   });

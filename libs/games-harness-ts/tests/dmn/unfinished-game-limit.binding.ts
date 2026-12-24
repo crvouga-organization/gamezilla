@@ -41,7 +41,7 @@ import {
   UNFINISHED_INPUT,
 } from './unfinished-game-limit-world';
 
-const GAMES = gamesHeldTo('specs/games/unfinished-game-limit.dmn');
+const GAMES = gamesHeldTo('specs/play/unfinished-game-limit.dmn');
 
 const REASONS = {
   limit_reached: 'finish the current matched game',

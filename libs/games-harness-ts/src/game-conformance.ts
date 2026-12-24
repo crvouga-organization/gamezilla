@@ -306,7 +306,7 @@ export function specificationTableProblems(
     const entry = `SHARED_SPECIFICATIONS["${stem}"]`;
     if (!stems.has(stem))
       out.push(
-        `${entry} names no specification in specs/games — remove it, or restore the specification`
+        `${entry} names no specification in specs/play — remove it, or restore the specification`
       );
     if (needs.length === 0)
       out.push(`${entry} lists nothing — list the capabilities it shows`);
@@ -350,7 +350,7 @@ function missingEvidenceProblems(
     ).map((area) =>
       area === 'rules'
         ? `${row.game} is held to no rules suite — every game is; add one under tests/conformance/rules/`
-        : `${row.game} offers ${area} but no shared suite or specification requires a case of it — add a suite under tests/conformance/${area}/ or list a specs/games specification showing it in SHARED_SPECIFICATIONS`
+        : `${row.game} offers ${area} but no shared suite or specification requires a case of it — add a suite under tests/conformance/${area}/ or list a specs/play specification showing it in SHARED_SPECIFICATIONS`
     )
   );
 }
