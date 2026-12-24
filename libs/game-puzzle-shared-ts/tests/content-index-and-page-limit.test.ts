@@ -1,5 +1,5 @@
 import { expect, test } from 'bun:test';
-import { PLATFORM_PACK_LIMIT } from '@libs/game-puzzle-shared-ts/content-queries';
+import { BUILT_IN_PACK_LIMIT } from '@libs/game-puzzle-shared-ts/content-queries';
 import { CONTENT_PAGE_SIZE } from '@libs/game-puzzle-shared-ts/content-query-scope';
 import sql, { bulk } from '@pkgs/sql-root-shared-ts/sql';
 import type { ContentFixture } from './content-fixture';
@@ -12,7 +12,7 @@ import {
 
 const PACK_STAMP = '2026-01-01T00:00:00.000Z';
 
-async function seedPlatformPackPublications(
+async function seedBuiltInPackPublications(
   fixture: ContentFixture,
   packIds: readonly string[]
 ): Promise<void> {
@@ -40,14 +40,14 @@ async function seedPlatformPackPublications(
   );
 }
 
-test('puzzleContentPublished and puzzleContentPlatformPacks cap publications inside pubs CTE before joining revisions', async () => {
+test('puzzleContentPublished and puzzleContentBuiltInPacks cap publications inside pubs CTE before joining revisions', async () => {
   await withContentQueryFixture(async (fixture) => {
     await seedLargeContentCatalogue(fixture);
     const packIds = Array.from(
-      { length: PLATFORM_PACK_LIMIT + 10 },
+      { length: BUILT_IN_PACK_LIMIT + 10 },
       (_, i) => `pack-${String(i).padStart(4, '0')}`
     );
-    await seedPlatformPackPublications(fixture, packIds);
+    await seedBuiltInPackPublications(fixture, packIds);
 
     const statements: string[] = [];
     const baseQuery = fixture.db.query.bind(fixture.db);
@@ -74,7 +74,7 @@ test('puzzleContentPublished and puzzleContentPlatformPacks cap publications ins
     expect(
       (await run('puzzleContentPlatformPacks', { gameId: 'pile' })).status
     ).toBe('ok');
-    expect(Math.max(...reads)).toBe(PLATFORM_PACK_LIMIT);
+    expect(Math.max(...reads)).toBe(BUILT_IN_PACK_LIMIT);
     const packSql = statements.find((s) =>
       s.includes('puzzle_content_publications')
     );

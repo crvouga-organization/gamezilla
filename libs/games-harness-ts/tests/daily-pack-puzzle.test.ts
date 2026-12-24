@@ -3,7 +3,7 @@ import {
   dailyPackPuzzle,
   dailyPackResumes,
 } from '@libs/game-puzzle-client-ts/content-daily-puzzle';
-import { platformEditions } from '@libs/game-puzzle-shared-ts/bundled-content';
+import { builtInEditions } from '@libs/game-puzzle-shared-ts/bundled-content';
 import type { ContentLibrary } from '@libs/game-puzzle-shared-ts/content-library';
 import { GAME_DEFINITIONS } from '@libs/games-shared-ts/game-plugins';
 import { GAME_PUZZLE_PACKS } from '@libs/games-shared-ts/game-puzzle-packs';
@@ -24,7 +24,7 @@ async function shippedDaily(
   const game = present(definition?.puzzleContent, gameId);
   const at = (library: Omit<ContentLibrary, 'drafts'>, now = MIDNIGHT) =>
     dailyPackPuzzle({ ...library, drafts: [] }, gameId, game, utcDayOf(now));
-  const shipped = platformEditions(gameId, game, packs);
+  const shipped = builtInEditions(gameId, game, packs);
   return { game, at, shipped, daily: present(at(shipped), 'daily puzzle') };
 }
 
@@ -52,7 +52,7 @@ for (const { gameId, packs } of GAME_PUZZLE_PACKS) {
       packs.toReversed(),
       [...packs, added],
     ])
-      expect(at(platformEditions(gameId, game, release))?.puzzle.id).toBe(
+      expect(at(builtInEditions(gameId, game, release))?.puzzle.id).toBe(
         daily.puzzle.id
       );
     expect(

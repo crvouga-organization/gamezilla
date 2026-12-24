@@ -6,7 +6,7 @@ import {
 import type { ContentCompletion } from '@libs/game-puzzle-shared-ts/attempt-types';
 import {
   BUNDLED_PUBLISHED_EPOCH_MS,
-  platformEditions,
+  builtInEditions,
 } from '@libs/game-puzzle-shared-ts/bundled-content';
 import { storedText } from '@libs/moderation-shared-ts/user-written';
 
@@ -28,7 +28,7 @@ const shipped = (id: string) => ({
   ],
 });
 
-const { documents, revisions } = platformEditions(GAME, { rulesVersion: 1 }, [
+const { documents, revisions } = builtInEditions(GAME, { rulesVersion: 1 }, [
   shipped('a'),
   shipped('b'),
   shipped('c'),
@@ -82,7 +82,7 @@ test('a finished pack leads to the next unfinished one, and never to itself', ()
 
 test('local fallback starter packs keep the exact authored published_at order before and after server sync', () => {
   const ordered = ['first-links', 'corners', 'bridges', 'twists'];
-  const local = platformEditions(
+  const local = builtInEditions(
     GAME,
     { rulesVersion: 1 },
     ordered.map(shipped)

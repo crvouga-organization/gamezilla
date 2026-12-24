@@ -47,7 +47,7 @@ import {
   reconcileWorkloadIndexesWhenDue,
 } from './reconcile-postgres';
 import { type ClaimOutcome, claimDataRelease } from './release-order';
-import { seedPlatformPacks } from './seed-platform-packs';
+import { seedBuiltInPacks } from './seed-built-in-packs';
 
 const REPO_ROOT = join(import.meta.dirname, '../../..');
 const configStore = createRepoTreeObjectStore({ rootDir: REPO_ROOT });
@@ -230,7 +230,7 @@ async function executeMigratePhase(
     return;
   }
   if (phase === 'packs') {
-    await seedPlatformPacks({
+    await seedBuiltInPacks({
       sqlClient: deps.sqlClient,
       logger: deps.logger,
       clock: deps.clock,

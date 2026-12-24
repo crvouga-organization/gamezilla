@@ -7,7 +7,7 @@ import { useLibraryLists } from '@libs/game-puzzle-client-ts/content-library-scr
 import { packPractice } from '@libs/game-puzzle-client-ts/content-pack-practice';
 import type { AttemptLibrary } from '@libs/game-puzzle-shared-ts/attempt-library';
 import type { ContentAttempt } from '@libs/game-puzzle-shared-ts/attempt-types';
-import { platformEditions } from '@libs/game-puzzle-shared-ts/bundled-content';
+import { builtInEditions } from '@libs/game-puzzle-shared-ts/bundled-content';
 import type { ContentRevision } from '@libs/game-puzzle-shared-ts/content-types';
 import { indexPacks } from '@libs/game-puzzle-shared-ts/pack-progress';
 import { storedText } from '@libs/moderation-shared-ts/user-written';
@@ -32,7 +32,7 @@ const game: PuzzleContent = {
 const gameId = 'counting';
 const content = {
   drafts: [],
-  ...platformEditions(
+  ...builtInEditions(
     gameId,
     game,
     ['A', 'B'].map((pack) => ({

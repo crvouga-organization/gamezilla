@@ -11,7 +11,7 @@ import { createNodeFsObjectStore } from '@pkgs/object-store-node-fs-server-ts/im
 import { wallNodeFs } from '@pkgs/object-store-node-fs-server-ts/wall-node-fs';
 import { LOCAL_DATABASE_URL } from '@pkgs/postgres-local-shared-ts/ports';
 import { createPgPool } from '@pkgs/sql-client-postgres-server-ts/connect';
-import { PlatformPackSeeder } from './platform-pack-seeder';
+import { BuiltInPackSeeder } from './built-in-pack-seeder';
 
 const fs = wallNodeFs();
 
@@ -29,7 +29,7 @@ export function localSeeders(): readonly DatabaseSeeder[] {
       }),
       now: wallClock.now,
     }),
-    new PlatformPackSeeder(wallClock),
+    new BuiltInPackSeeder(wallClock),
   ];
 }
 

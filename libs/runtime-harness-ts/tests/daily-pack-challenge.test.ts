@@ -9,7 +9,7 @@ import { GAME_PUZZLE_PACKS } from '@libs/games-shared-ts/game-puzzle-packs';
 import { actorUi } from '@libs/harness-ts/actor-ui';
 import { signInWithGoogle } from '@libs/harness-ts/auth-actions';
 import type { ProductHarness } from '@libs/harness-ts/harness';
-import { seedPlatformPacks } from '@libs/runtime-server-ts/seed-platform-packs';
+import { seedBuiltInPacks } from '@libs/runtime-server-ts/seed-built-in-packs';
 import { startSpace } from '@libs/spaces-harness-ts/space-actions';
 import { Handles } from '@libs/test-ids-shared-ts/handles';
 import { defineAction } from '@pkgs/harness-root-shared-ts/define-action';
@@ -26,7 +26,7 @@ const reachDailyPuzzles = defineAction({
 const deployPuzzlePacks = defineAction({
   name: 'deployPuzzlePacks',
   act: (s: ProductHarness) =>
-    seedPlatformPacks({
+    seedBuiltInPacks({
       sqlClient: s.harness.serverSql.sqlClient,
       logger: createNoopLogger(),
       clock: s.harness.clock,
