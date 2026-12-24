@@ -282,7 +282,7 @@ function recordClientError(tracer: OtelTracer): void {
       durationMs: 12,
       attributes: {
         [ATTR.CODE_FILE_PATH]:
-          'libs/chess/src/root/client/puzzle-screen.tsx:87',
+          'product/play/chess/src/root/client/puzzle-screen.tsx:87',
         [ATTR.CODE_FUNCTION_NAME]: 'submitMove',
       },
     },
@@ -322,7 +322,7 @@ function recordFailingTest(tracer: OtelTracer): void {
       attributes: {
         [ATTR.APP_TEST_ID]: GYM_TEST_ID,
         [ATTR.CODE_FILE_PATH]:
-          'libs/spaces/tests/harness/offline-edits.test.tsx:144',
+          'product/play/spaces/tests/harness/offline-edits.test.tsx:144',
       },
     },
     (span) => {

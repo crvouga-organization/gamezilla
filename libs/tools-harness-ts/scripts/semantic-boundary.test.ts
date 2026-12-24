@@ -500,7 +500,7 @@ test('code outside a package cannot carry a private renderer or styling', () => 
 });
 
 test('shared modules cannot disguise the renderer as computed data', () => {
-  const shared = 'pkgs/logic-shared-ts';
+  const shared = 'platform/db/logic-shared';
   const path = 'src/operation.ts';
   expect(
     contractViolations(shared, [

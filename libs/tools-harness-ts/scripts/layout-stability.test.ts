@@ -2,7 +2,7 @@ import { expect, test } from 'bun:test';
 import { layoutStabilityViolations } from './layout-stability';
 
 const screen = (body: string) => [
-  { path: 'libs/x-client-ts/src/x-screen.tsx', text: body },
+  { path: 'product/play/x-client/src/x-screen.tsx', text: body },
 ];
 
 test('a Show that draws nothing until the data settles is refused', () => {
@@ -88,7 +88,7 @@ test('stories and tests are not product screens', () => {
   expect(
     layoutStabilityViolations([
       {
-        path: 'libs/x-client-ts/src/x.stories.tsx',
+        path: 'product/play/x-client/src/x.stories.tsx',
         text: 'export const A = () => <Show when={!loading()}><List /></Show>;',
       },
     ])

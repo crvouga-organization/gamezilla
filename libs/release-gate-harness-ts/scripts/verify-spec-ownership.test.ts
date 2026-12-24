@@ -207,7 +207,10 @@ describe('spec ownership: spec commit forms', () => {
       'spec commit ownership remains isolated',
       fc.property(
         fc.constantFrom('spec:', 'spec(db):', 'docs(specs):', 'docs(specs)!:'),
-        fc.constantFrom('libs/db/src/index.ts', 'pkgs/db-schema/package.json'),
+        fc.constantFrom(
+          'product/play/db/src/index.ts',
+          'platform/db/db-schema/package.json'
+        ),
         (prefix, implementation) => {
           const commit = {
             sha: '1234567890',

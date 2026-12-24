@@ -105,10 +105,10 @@ test('an unmeasured spec part is estimated from its own suite before the family'
   expect(
     estimateScheduledTask('@libs/chess-root-harness-ts#test:spec:0', costs)
   ).toEqual({ seconds: 300, durationSource: 'history' });
-  expect(estimateScheduledTask('@libs/new-harness#test:spec:0', costs)).toEqual(
-    estimateTask('@libs/new-harness#test:spec:0', costs)
-  );
-  expect(estimateScheduledTask('@libs/new-harness#lint', costs)).toEqual({
+  expect(
+    estimateScheduledTask('@product/new-harness#test:spec:0', costs)
+  ).toEqual(estimateTask('@product/new-harness#test:spec:0', costs));
+  expect(estimateScheduledTask('@product/new-harness#lint', costs)).toEqual({
     seconds: 60,
     durationSource: 'fallback',
   });
@@ -131,7 +131,7 @@ test('four runners take a corpus that fits their deadline in four shards instead
 test('proof lanes do not widen a small pool beyond what its deadline needs', () => {
   const tasks = [
     ...Array.from({ length: 90 }, (_, i) =>
-      task(`@libs/p${i}-harness-ts#verify:models:${i}`, 30)
+      task(`@product/p${i}-harness-ts#verify:models:${i}`, 30)
     ),
     ...Array.from({ length: 20 }, (_, i) => task(`pkg-${i}#test`, 30)),
   ];

@@ -295,10 +295,10 @@ describe('importing a wall module is itself a read', () => {
   const files = new Map([
     ['pkgs/clock-shared-ts/src/wall.ts', '// @io-wall-ok clock timers\n'],
     ['pkgs/clock-shared-ts/src/types.ts', '// @io-wall-ok clock\n'],
-    ['pkgs/app-shared-ts/src/local.ts', '// @io-wall-ok build\n'],
+    ['platform/db/app-shared/src/local.ts', '// @io-wall-ok build\n'],
   ]);
   const imports = importedWallCapabilities({
-    pkgDir: 'pkgs/app-shared-ts',
+    pkgDir: 'platform/db/app-shared',
     workspace,
     read: (path) => files.get(path),
   });

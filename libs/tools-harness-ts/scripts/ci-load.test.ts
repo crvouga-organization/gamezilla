@@ -19,15 +19,15 @@ describe('loadReport', () => {
   test('a dependency cone includes dependents and a leaf stays itself', () => {
     const report = loadReport({
       packages: [
-        { name: '@pkgs/root', dependencies: [], tasks: ['test'] },
+        { name: '@platform/root', dependencies: [], tasks: ['test'] },
         {
           name: '@apps/leaf',
-          dependencies: ['@pkgs/root'],
+          dependencies: ['@platform/root'],
           tasks: ['test:spec:0'],
         },
       ],
       costs: {
-        '@pkgs/root#test': 10,
+        '@platform/root#test': 10,
         '@apps/leaf#test:spec:0': 20,
         '@old/gone#test': 99,
       },
@@ -36,7 +36,7 @@ describe('loadReport', () => {
     expect(report.measuredTasks).toBe(2);
     expect(report.staleCostKeys).toBe(1);
     expect(report.cones[0]).toMatchObject({
-      name: '@pkgs/root',
+      name: '@platform/root',
       packages: 2,
       seconds: 30,
     });
@@ -46,7 +46,7 @@ describe('loadReport', () => {
 
   test('an unmeasured script uses the family median, stale samples included', () => {
     const report = loadReport({
-      packages: [{ name: '@pkgs/a', dependencies: [], tasks: ['test'] }],
+      packages: [{ name: '@platform/a', dependencies: [], tasks: ['test'] }],
       costs: { '@old/a#test': 4, '@old/b#test': 10 },
     });
     expect(report.estimatedTasks).toBe(1);
@@ -55,8 +55,8 @@ describe('loadReport', () => {
 
   test('a measured script keeps its own seconds', () => {
     const report = loadReport({
-      packages: [{ name: '@pkgs/a', dependencies: [], tasks: ['test'] }],
-      costs: { '@pkgs/a#test': 4, '@old/b#test': 10 },
+      packages: [{ name: '@platform/a', dependencies: [], tasks: ['test'] }],
+      costs: { '@platform/a#test': 4, '@old/b#test': 10 },
     });
     expect(report.measuredTasks).toBe(1);
     expect(report.coldSeconds).toBe(4);

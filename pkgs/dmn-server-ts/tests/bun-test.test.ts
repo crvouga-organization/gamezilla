@@ -10,7 +10,7 @@ const REPORT = join(import.meta.dir, '../.cache/test-reports/bun-test');
 removeTree(REPORT, { whenLocked: 'leave' });
 
 runDecisionSpec({
-  packageName: '@pkgs/dmn',
+  packageName: '@platform/dmn',
   specPath: join(import.meta.dir, 'fixtures/access.dmn'),
   specUri: 'pkgs/dmn-server-ts/tests/fixtures/access.dmn',
   reportDir: REPORT,

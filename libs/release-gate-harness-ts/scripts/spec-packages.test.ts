@@ -11,7 +11,7 @@ const RUNNER = 'bun run ../../libs/harness-ts/scripts/test-spec.ts';
 describe('specPartProblems', () => {
   test('a suite split into exactly its parts is clean', () => {
     expect(
-      specPartProblems('libs/a', {
+      specPartProblems('product/play/a', {
         specParts: 2,
         scripts: {
           'test:spec': RUNNER,
@@ -24,21 +24,21 @@ describe('specPartProblems', () => {
 
   test('a package without test:spec needs no parts', () => {
     expect(
-      specPartProblems('libs/a', { scripts: { test: 'bun test' } })
+      specPartProblems('product/play/a', { scripts: { test: 'bun test' } })
     ).toEqual([]);
   });
 
   test('a suite without specParts would never gate', () => {
     expect(
-      specPartProblems('libs/a', { scripts: { 'test:spec': RUNNER } })
+      specPartProblems('product/play/a', { scripts: { 'test:spec': RUNNER } })
     ).toEqual([
-      `libs/a/package.json: specParts must be an integer from 1 to ${String(MAX_SPEC_PARTS)} — bun verify runs the suite as test:spec:0 … test:spec:<specParts - 1>`,
+      `product/play/a/package.json: specParts must be an integer from 1 to ${String(MAX_SPEC_PARTS)} — bun verify runs the suite as test:spec:0 … test:spec:<specParts - 1>`,
     ]);
   });
 
   test('missing, stray and mis-numbered parts are named', () => {
     expect(
-      specPartProblems('libs/a', {
+      specPartProblems('product/play/a', {
         specParts: 2,
         scripts: {
           'test:spec': RUNNER,
@@ -47,16 +47,16 @@ describe('specPartProblems', () => {
         },
       })
     ).toEqual([
-      `libs/a/package.json: "test:spec:0" must be "${RUNNER} --part 0/2"`,
-      'libs/a/package.json: "test:spec:2" is past specParts (2) — delete it',
-      `libs/a/package.json: "test:spec:1" is missing — "${RUNNER} --part 1/2"`,
+      `product/play/a/package.json: "test:spec:0" must be "${RUNNER} --part 0/2"`,
+      'product/play/a/package.json: "test:spec:2" is past specParts (2) — delete it',
+      `product/play/a/package.json: "test:spec:1" is missing — "${RUNNER} --part 1/2"`,
     ]);
   });
 });
 
 const MODEL_PKG = {
-  dir: 'libs/a',
-  name: '@libs/a',
+  dir: 'product/play/a',
+  name: '@product/a',
   models: ['specs/a/door.qnt', 'specs/b/lock.qnt'],
 };
 const MODEL_SCRIPTS = { 'verify:models': MODELS_RUNNER };
@@ -75,7 +75,7 @@ describe('modelTaskProblems', () => {
 
   test('a package with models must verify them', () => {
     expect(modelTaskProblems(MODEL_PKG, {}, MODEL_INPUTS)).toEqual([
-      `libs/a/package.json: "verify:models" must be "${MODELS_RUNNER}" — it has Quint models to verify`,
+      `product/play/a/package.json: "verify:models" must be "${MODELS_RUNNER}" — it has Quint models to verify`,
     ]);
   });
 
@@ -83,7 +83,7 @@ describe('modelTaskProblems', () => {
     expect(
       modelTaskProblems({ ...MODEL_PKG, models: [] }, MODEL_SCRIPTS, undefined)
     ).toEqual([
-      'libs/a/package.json: "verify:models" verifies no Quint models — delete it',
+      'product/play/a/package.json: "verify:models" verifies no Quint models — delete it',
     ]);
     expect(
       modelTaskProblems({ ...MODEL_PKG, models: [] }, {}, undefined)
@@ -110,8 +110,8 @@ describe('modelTaskProblems', () => {
         parts
       )
     ).toEqual([
-      'libs/a/package.json: "verify:models" would verify every model again — the 2 parts replace it; delete it',
-      'libs/a/package.json: "verify:models:2" is past modelParts (2) — delete it',
+      'product/play/a/package.json: "verify:models" would verify every model again — the 2 parts replace it; delete it',
+      'product/play/a/package.json: "verify:models:2" is past modelParts (2) — delete it',
     ]);
     expect(
       modelTaskProblems(MODEL_PKG, { 'verify:models:0': part(0) }, undefined, {
@@ -120,13 +120,13 @@ describe('modelTaskProblems', () => {
           task === 'verify:models:0' ? MODEL_INPUTS : MODEL_INPUTS.slice(0, 2),
       })
     ).toEqual([
-      `libs/a/package.json: "verify:models:1" must be "${part(1)}"`,
-      'libs/a/turbo.json: verify:models:1 inputs must include "$TURBO_ROOT$/specs/b/*.qnt" so a model change re-verifies @libs/a',
+      `product/play/a/package.json: "verify:models:1" must be "${part(1)}"`,
+      'product/play/a/turbo.json: verify:models:1 inputs must include "$TURBO_ROOT$/specs/b/*.qnt" so a model change re-verifies @product/a',
     ]);
     expect(
       modelTaskProblems(MODEL_PKG, split, undefined, { ...parts, count: 3 })
     ).toEqual([
-      "libs/a/package.json: modelParts must be an integer from 2 to 2 — a part holds at least one of the package's 2 models",
+      "product/play/a/package.json: modelParts must be an integer from 2 to 2 — a part holds at least one of the package's 2 models",
     ]);
     expect(
       modelTaskProblems(
@@ -136,7 +136,7 @@ describe('modelTaskProblems', () => {
         { count: undefined, inputsOf: () => MODEL_INPUTS }
       )
     ).toEqual([
-      'libs/a/package.json: "verify:models:0" is a part of no split — declare modelParts or delete it',
+      'product/play/a/package.json: "verify:models:0" is a part of no split — declare modelParts or delete it',
     ]);
   });
 });
@@ -181,9 +181,9 @@ describe('modelTaskProblems', () => {
         }
       )
     ).toEqual([
-      'libs/a/package.json: "verify:models:1:0" is a phase of no split — declare phaseParts or delete it',
-      `libs/a/package.json: "verify:models:0" must be "${MODELS_RUNNER} --part 0/2"`,
-      `libs/a/package.json: "verify:models:1" must be "${MODELS_RUNNER} --part 1/2"`,
+      'product/play/a/package.json: "verify:models:1:0" is a phase of no split — declare phaseParts or delete it',
+      `product/play/a/package.json: "verify:models:0" must be "${MODELS_RUNNER} --part 0/2"`,
+      `product/play/a/package.json: "verify:models:1" must be "${MODELS_RUNNER} --part 1/2"`,
     ]);
   });
 
@@ -191,7 +191,7 @@ describe('modelTaskProblems', () => {
     expect(
       modelTaskProblems(MODEL_PKG, MODEL_SCRIPTS, MODEL_INPUTS.slice(0, 2))
     ).toEqual([
-      'libs/a/turbo.json: verify:models inputs must include "$TURBO_ROOT$/specs/b/*.qnt" so a model change re-verifies @libs/a',
+      'product/play/a/turbo.json: verify:models inputs must include "$TURBO_ROOT$/specs/b/*.qnt" so a model change re-verifies @product/a',
     ]);
   });
 });

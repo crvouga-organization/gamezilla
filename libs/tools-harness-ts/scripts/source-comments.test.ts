@@ -70,7 +70,7 @@ test('root configuration and package modules share the rule', () => {
     '.syncpackrc.cjs',
     'oxlint.config.mts',
     'scripts/tool.cts',
-    'libs/ui/src/example.jsx',
+    'product/play/ui/src/example.jsx',
   ])
     expect(isSourceModule(file)).toBe(true);
   expect(isSourceModule('README.md')).toBe(false);

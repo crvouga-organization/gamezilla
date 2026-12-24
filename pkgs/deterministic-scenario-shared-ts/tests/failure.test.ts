@@ -69,12 +69,12 @@ describe('the fingerprint of a failure', () => {
       failed(new Error('letters missing'), 'invariant', 'mailbox.other'),
       failed(new Error('letters torn')),
       failed(
-        thrownAt('letters missing', 'post (/r/pkgs/mail-server-ts/src/a.ts:1)'),
+        thrownAt('letters missing', 'post (/r/platform/db/mail/src/a.ts:1)'),
         'crash',
         null
       ),
       failed(
-        thrownAt('letters missing', 'post (/r/pkgs/mail-server-ts/src/b.ts:1)'),
+        thrownAt('letters missing', 'post (/r/platform/db/mail/src/b.ts:1)'),
         'crash',
         null
       ),
@@ -85,7 +85,7 @@ describe('the fingerprint of a failure', () => {
   test('does not change when a crash moves to another line', () => {
     const at = (line: number) =>
       failed(
-        thrownAt('jammed', `post (/r/pkgs/mail-server-ts/src/a.ts:${line}:3)`),
+        thrownAt('jammed', `post (/r/platform/db/mail/src/a.ts:${line}:3)`),
         'crash',
         null
       ).fingerprint;

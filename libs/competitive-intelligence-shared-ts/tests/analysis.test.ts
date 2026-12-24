@@ -223,14 +223,14 @@ test('an audit whose source file moved asks for another look', () => {
         {
           ...capability,
           proof: [
-            { kind: 'source', path: 'libs/gone.ts' },
-            { kind: 'source', path: 'libs/kept.ts' },
+            { kind: 'source', path: 'product/play/gone.ts' },
+            { kind: 'source', path: 'product/play/kept.ts' },
           ],
         },
       ],
     },
   });
-  const found = movedProofs(moved, (path) => path === 'libs/kept.ts');
+  const found = movedProofs(moved, (path) => path === 'product/play/kept.ts');
   expect(found).toHaveLength(1);
-  expect(found[0]?.detail).toContain('libs/gone.ts');
+  expect(found[0]?.detail).toContain('product/play/gone.ts');
 });

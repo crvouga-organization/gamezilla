@@ -76,24 +76,33 @@ function codedParts(
   );
 }
 
-const light = spec('pkgs/light', features('light', [6, 6, 4]), 0.5);
+const light = spec('platform/db/light', features('light', [6, 6, 4]), 0.5);
 const heavy = spec(
-  'libs/heavy',
+  'product/play/heavy',
   features(
     'heavy',
     Array.from({ length: 60 }, (_, index) => 2 + (index % 5))
   ),
   60
 );
-const serial = spec('libs/serial', features('serial', [6, 6, 6, 6]), 20, {
-  workers: 1,
-});
+const serial = spec(
+  'product/play/serial',
+  features('serial', [6, 6, 6, 6]),
+  20,
+  {
+    workers: 1,
+  }
+);
 const PACKAGES = [light, heavy, serial];
 
 describe('the browser partitions', () => {
   test('a light suite runs whole on one runner', () => {
     expect(packageRuns(light)).toEqual([
-      { dir: 'pkgs/light', part: null, seconds: RUN_OVERHEAD_SECONDS + 4 },
+      {
+        dir: 'platform/db/light',
+        part: null,
+        seconds: RUN_OVERHEAD_SECONDS + 4,
+      },
     ]);
     expect(runArgs(present(packageRuns(light)[0], 'the light run'))).toEqual(
       []
@@ -126,7 +135,7 @@ describe('the browser partitions', () => {
 describe('the browser partitions: planning', () => {
   test('part 0 keeps the code tests even when it holds no spec', () => {
     const units = features('coded', [6, 6, 6]);
-    const coded = spec('libs/coded', units, 300, {
+    const coded = spec('product/play/coded', units, 300, {
       partsAt: (count) => codedParts(units, count),
       codeTests: true,
     });
@@ -137,11 +146,19 @@ describe('the browser partitions: planning', () => {
 
   test('a unit runs its scenarios in order, so it bounds its part', () => {
     expect(packageRuns(serial)).toEqual([
-      { dir: 'libs/serial', part: null, seconds: RUN_OVERHEAD_SECONDS + 480 },
+      {
+        dir: 'product/play/serial',
+        part: null,
+        seconds: RUN_OVERHEAD_SECONDS + 480,
+      },
     ]);
-    const single = spec('libs/single', features('single', [40]), 60);
+    const single = spec('product/play/single', features('single', [40]), 60);
     expect(packageRuns(single)).toEqual([
-      { dir: 'libs/single', part: null, seconds: RUN_OVERHEAD_SECONDS + 2400 },
+      {
+        dir: 'product/play/single',
+        part: null,
+        seconds: RUN_OVERHEAD_SECONDS + 2400,
+      },
     ]);
   });
 
@@ -168,7 +185,7 @@ describe('the browser partitions: planning', () => {
     expect(fullest(count)).toBeLessThanOrEqual(SHARD_SECONDS);
     expect(fullest(count - 1)).toBeGreaterThan(SHARD_SECONDS);
     const single = stackRuns([
-      spec('libs/single', features('single', [40]), 60),
+      spec('product/play/single', features('single', [40]), 60),
     ]);
     expect(partitionCount(single)).toBe(1);
   });

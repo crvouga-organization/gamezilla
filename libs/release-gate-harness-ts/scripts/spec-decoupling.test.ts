@@ -162,7 +162,7 @@ describe('decouplingProblems (D1): kinds and product map', () => {
     expect(
       problems(
         'specs/product.machine.json',
-        '{ "description": "implemented in libs/chess/src/puzzles.ts" }'
+        '{ "description": "implemented in product/play/chess/src/puzzles.ts" }'
       )
     ).toHaveLength(1);
   });

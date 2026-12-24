@@ -6,7 +6,7 @@ const UUID_URN =
   /^urn:uuid:[0-9a-f]{8}-[0-9a-f]{4}-8[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/;
 
 test('release SBOM emits a deterministic CycloneDX serialNumber accepted by actions/attest', () => {
-  const local = ['@scope/local@workspace:libs/local'];
+  const local = ['@scope/local@workspace:product/play/local'];
   const dependency = [
     'pkg@1.0.0',
     '',

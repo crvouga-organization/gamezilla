@@ -93,9 +93,9 @@ function makeSnapshotWithModal(): GeometrySnapshot {
 
 const fixtures = [
   'libs/auth-client-ts',
-  'libs/chess-client-ts',
-  'libs/game-client-ts',
-  'libs/other-client-ts',
+  'product/play/chess-client',
+  'product/play/game-client',
+  'product/play/other-client',
   'libs/pong-client-ts',
   'pkgs/ui-root-client-ts',
 ];
@@ -310,7 +310,7 @@ describe('changed story selection', () => {
         },
         {
           id: 'other',
-          importPath: '../../libs/other-client-ts/src/account.stories.tsx',
+          importPath: '../../product/play/other-client/src/account.stories.tsx',
         },
       ]
     );
@@ -328,7 +328,7 @@ describe('changed story selection', () => {
         },
         {
           id: 'screens-chess--board',
-          importPath: './libs/chess-client-ts/src/board.example.tsx',
+          importPath: './product/play/chess-client/src/board.example.tsx',
         },
       ]
     );

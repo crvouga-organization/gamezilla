@@ -131,7 +131,7 @@ function renderStatusWithoutProvider(): void {
   render(() => <Status />);
 }
 
-describe('@pkgs/sync-engine/solid', () => {
+describe('@platform/sync-engine/solid', () => {
   test('createQuery tracks the watch, re-subscribes when params change', () => {
     const fake = createFakeEngine();
     const [owner, setOwner] = createSignal('alice');

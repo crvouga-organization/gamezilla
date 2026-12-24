@@ -64,7 +64,7 @@ test('indexed estimates preserve exact samples, medians, invalid samples and fal
 
 test('classifying a heavily shared file stops once it cannot be light', () => {
   // regression: cache-hygiene-expands-heavy-file-cones
-  const file = (i: number) => `libs/p${i}/src/index.ts`;
+  const file = (i: number) => `product/play/p${i}/src/index.ts`;
   let reads = 0;
   const importersOf = new Map(
     Array.from({ length: 500 }, (_, i) => [file(i), new Set([file(i + 1)])])
@@ -93,7 +93,7 @@ test('bounded reach preserves exact light counts across cycles and test leaves',
       fc.integer({ min: 0, max: 8 }),
       (edges, maximum) => {
         const file = (i: number) =>
-          `libs/p${Math.floor(i / 2)}/src/${i}${i % 3 === 0 ? '.test' : ''}.ts`;
+          `product/play/p${Math.floor(i / 2)}/src/${i}${i % 3 === 0 ? '.test' : ''}.ts`;
         const importersOf = new Map<string, Set<string>>();
         for (const [from, to] of edges) {
           const importers = importersOf.get(file(from)) ?? new Set<string>();

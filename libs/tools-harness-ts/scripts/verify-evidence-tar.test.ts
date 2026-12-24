@@ -14,8 +14,10 @@ test('shard evidence packs, lists and extracts its exact bytes without a system 
     const files: Record<string, string> = {
       '.cache/verify-ci/results/shard-0.json': '{"verdict":"pass"}',
       '.cache/verify-ci/plan.payload': 'plan',
-      'libs/a/.cache/harness-report/[spec] {part}/trace.ndjson': 'trace',
-      'libs/a/.cache/harness-report/[spec] {part}/nested/shot.txt': 'shot',
+      'product/play/a/.cache/harness-report/[spec] {part}/trace.ndjson':
+        'trace',
+      'product/play/a/.cache/harness-report/[spec] {part}/nested/shot.txt':
+        'shot',
     };
     for (const [path, content] of Object.entries(files)) {
       mkdirSync(dirname(join(root, path)), { recursive: true });
@@ -24,7 +26,7 @@ test('shard evidence packs, lists and extracts its exact bytes without a system 
     packShardEvidence(root, 0, [
       '.cache/verify-ci/results/shard-0.json',
       '.cache/verify-ci/plan.payload',
-      'libs/a/.cache/harness-report/[spec] {part}',
+      'product/play/a/.cache/harness-report/[spec] {part}',
     ]);
     const evidence = join(root, '.cache/verify-ci/evidence-0.tar.gz');
     expect(

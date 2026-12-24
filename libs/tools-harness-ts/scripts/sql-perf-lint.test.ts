@@ -4,7 +4,7 @@ import { sqlPerfViolations } from './sql-perf-lint';
 test('sql-perf-lint flags await SQL .query and .run inside loops in src/', () => {
   const violations = sqlPerfViolations([
     {
-      path: 'libs/example-shared-ts/src/n-plus-one.ts',
+      path: 'product/play/example-shared/src/n-plus-one.ts',
       text: `
         export async function load(tx: any, ids: string[]) {
           for (const id of ids) {
@@ -21,7 +21,7 @@ test('sql-perf-lint flags await SQL .query and .run inside loops in src/', () =>
 test('sql-perf-lint allows batched chunk helpers and ignores nested arrow callbacks', () => {
   const violations = sqlPerfViolations([
     {
-      path: 'libs/example-shared-ts/src/batched.ts',
+      path: 'product/play/example-shared/src/batched.ts',
       text: `
         export async function load(tx: any, ids: string[]) {
           await runSqlChunks(ids, 100, async (chunk) => {
@@ -37,7 +37,7 @@ test('sql-perf-lint allows batched chunk helpers and ignores nested arrow callba
 test('sql-perf-lint flags LOWER/UPPER, SELECT-list subqueries, and >3-branch constant UNION ALL', () => {
   const violations = sqlPerfViolations([
     {
-      path: 'libs/example-shared-ts/src/bad-sql.ts',
+      path: 'product/play/example-shared/src/bad-sql.ts',
       text: `
         const a = sql\`SELECT id FROM users WHERE LOWER(email) = \${email}\`;
         const b = sql\`SELECT u.id, (SELECT COUNT(*) FROM notes n WHERE n.owner_id = u.id) AS c FROM users u\`;
@@ -54,7 +54,7 @@ test('sql-perf-lint flags LOWER/UPPER, SELECT-list subqueries, and >3-branch con
 test('sql-perf-lint allows CTEs, WHERE subqueries, INSERT VALUES subqueries, and FROM-less SELECT EXISTS', () => {
   const violations = sqlPerfViolations([
     {
-      path: 'libs/example-shared-ts/src/good-sql.ts',
+      path: 'product/play/example-shared/src/good-sql.ts',
       text: `
         const a = sql\`
           WITH counts AS (SELECT owner_id, COUNT(*) AS c FROM notes GROUP BY owner_id)

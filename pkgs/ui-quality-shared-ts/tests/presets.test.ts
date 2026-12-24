@@ -8,9 +8,9 @@ import {
 
 const fixtures = [
   'libs/auth-client-ts',
-  'libs/chess-client-ts',
-  'libs/game-client-ts',
-  'libs/other-client-ts',
+  'product/play/chess-client',
+  'product/play/game-client',
+  'product/play/other-client',
   'libs/pong-client-ts',
   'pkgs/ui-root-client-ts',
 ];
@@ -75,7 +75,7 @@ test('Storybook import paths resolve from the harness when selecting local chang
   const stories = [
     { id: 'a', importPath: '../../libs/pong-client-ts/src/view.stories.tsx' },
     { id: 'b', importPath: '../ui-root-client-ts/src/form/form.stories.tsx' },
-    { id: 'c', importPath: './libs/game-client-ts/src/game.stories.tsx' },
+    { id: 'c', importPath: './product/play/game-client/src/game.stories.tsx' },
   ];
   expect([
     ...matchChangedStoryIds(['libs/pong-client-ts/src/view.tsx'], stories),
@@ -87,6 +87,6 @@ test('Storybook import paths resolve from the harness when selecting local chang
     ),
   ]).toEqual(['b']);
   expect([
-    ...matchChangedStoryIds(['libs/game-client-ts/src/game.tsx'], stories),
+    ...matchChangedStoryIds(['product/play/game-client/src/game.tsx'], stories),
   ]).toEqual(['c']);
 });

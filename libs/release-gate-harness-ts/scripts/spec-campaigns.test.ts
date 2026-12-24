@@ -66,7 +66,7 @@ describe('Quint spec campaigns', () => {
     expect(
       campaignOwnershipProblems(
         [campaign],
-        new Map([['system', ['apps/product-ts', 'libs/example']]])
+        new Map([['system', ['apps/product-ts', 'product/play/example']]])
       )
     ).toEqual(['system: a Quint campaign must have exactly one owner']);
   });

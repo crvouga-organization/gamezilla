@@ -6,7 +6,7 @@ import ts from 'typescript';
 import { analyzePackageTypes } from './dbc-program';
 import { asksForTypes } from './dbc-type-check';
 
-const PACKAGE = 'libs/demo-shared-ts';
+const PACKAGE = 'product/play/demo-shared';
 const SOURCE = `${PACKAGE}/src/sample.ts`;
 
 const OUTCOME = "export type Outcome = 'win' | 'loss';\n";

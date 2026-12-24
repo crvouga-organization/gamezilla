@@ -20,8 +20,8 @@ function planted(name: string): PlantedDefect {
   return {
     id: `purse/${name}`,
     kind: 'wrong rule',
-    package: 'libs/purse-shared-ts',
-    file: 'libs/purse-shared-ts/src/purse.ts',
+    package: 'product/play/purse-shared',
+    file: 'product/play/purse-shared/src/purse.ts',
     breaks: 'specs/purse.feature: spending takes money',
   };
 }

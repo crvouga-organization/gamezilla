@@ -24,7 +24,7 @@ export function purseTarget(options: PurseOptions = {}): ScenarioTarget {
     id: options.id ?? 'services/room',
     title: 'A purse holds what was put in it',
     domain: 'persistence',
-    sources: ['pkgs/purse-shared-ts'],
+    sources: ['platform/db/purse-shared'],
     mechanisms: ['property-based', 'differential'],
     input: fc.nat({ max: 10_000 }),
     isInput: (value): value is number => typeof value === 'number',

@@ -4,7 +4,7 @@ import {
   intlFormatterViolations,
 } from './intl-formatters';
 
-const file = (text: string, path = 'libs/x-client-ts/src/view.tsx') => [
+const file = (text: string, path = 'product/play/x-client/src/view.tsx') => [
   { path, text },
 ];
 
@@ -21,7 +21,7 @@ test('a formatter built inside a component or callback is refused', () => {
     )
   );
   expect(violations).toHaveLength(2);
-  expect(violations[0]).toStartWith('libs/x-client-ts/src/view.tsx:2:');
+  expect(violations[0]).toStartWith('product/play/x-client/src/view.tsx:2:');
   expect(violations[0]).toContain('@pkgs/intl-format-client-ts/intl-format');
   expect(violations[1]).toContain('Intl.NumberFormat');
 });
@@ -65,7 +65,9 @@ test('types and non-formatter members of Intl are not constructions', () => {
 });
 
 test('an exception silences its file and is reported once it goes stale', () => {
-  const exceptions = [{ path: 'libs/x-client-ts/src/view.tsx', reason: 'r' }];
+  const exceptions = [
+    { path: 'product/play/x-client/src/view.tsx', reason: 'r' },
+  ];
   expect(
     intlFormatterViolations(
       file('const f = () => new Intl.Collator("en");'),

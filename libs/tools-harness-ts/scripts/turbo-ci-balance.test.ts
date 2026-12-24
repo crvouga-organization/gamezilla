@@ -17,7 +17,7 @@ test('the product type check and slow suites get separate runners before lighter
     taskId,
     hash: taskId,
     command: 'bun run',
-    directory: 'libs/x',
+    directory: 'product/play/x',
     dependencies: [],
   }));
   const shards = heavy.map((_, i) =>
@@ -40,7 +40,7 @@ test('a workspace lint cache miss spreads expensive checks and the remaining lin
     ...expensive,
     ...Array.from(
       { length: 13 },
-      (_, i) => '@libs/ui-' + String(i) + '-client-ts#lint'
+      (_, i) => '@product/ui-' + String(i) + '-client-ts#lint'
     ),
     '@libs/chess-root-harness-ts#test',
     '@apps/product-ts#tc',
@@ -48,7 +48,7 @@ test('a workspace lint cache miss spreads expensive checks and the remaining lin
     taskId,
     hash: taskId,
     command: 'bun run',
-    directory: 'libs/x',
+    directory: 'product/play/x',
     dependencies: [],
   }));
   const shards = expensive.map((_, i) =>
@@ -91,7 +91,7 @@ test('the shared build is scheduled as one job before long suites take the remai
     taskId,
     hash: taskId,
     command: 'bun run',
-    directory: 'libs/x',
+    directory: 'product/play/x',
     dependencies: taskId.includes('#verify:') ? [build] : [],
   }));
   const plan = (input: typeof tasks) =>
@@ -124,7 +124,7 @@ test('a heavy two-shard PR balances load evenly across both shards now that cont
     taskId,
     hash: taskId,
     command: 'bun run',
-    directory: 'libs/x',
+    directory: 'product/play/x',
     dependencies: [],
   }));
   const [shard1, shard2] = [1, 2].map((index) =>
@@ -160,7 +160,7 @@ test('slow harness lints and tools tests are spread across shards', () => {
     taskId,
     hash: taskId,
     command: 'bun run',
-    directory: 'libs/x',
+    directory: 'product/play/x',
     dependencies: [],
   }));
   const [shard1, shard2] = [1, 2].map((index) =>
@@ -210,7 +210,7 @@ test('two-shard server PRs spread scenario and runtime suites across both shards
     taskId,
     hash: taskId,
     command: 'bun run',
-    directory: 'libs/x',
+    directory: 'product/play/x',
     dependencies: taskId.includes('#verify:') ? [build] : [],
   }));
   const [shard1, shard2] = [1, 2].map((index) =>
@@ -251,14 +251,14 @@ test('twelve-shard PR plans keep shard 1 busy, spread heavy suites, and group we
   ];
   const filler = Array.from(
     { length: 24 },
-    (_, i) => `@libs/filler-${String(i)}-shared-ts#lint`
+    (_, i) => `@product/filler-${String(i)}-shared-ts#lint`
   );
   const allIds = [...webChecks, ...heavySuites, ...filler];
   const tasks = allIds.map((taskId) => ({
     taskId,
     hash: taskId,
     command: 'bun run',
-    directory: 'libs/x',
+    directory: 'product/play/x',
     dependencies: webChecks.includes(taskId) ? [build] : [],
   }));
   const shards = Array.from({ length: 12 }, (_, i) =>
@@ -312,14 +312,14 @@ test('twelve-shard PR plans isolate heavy lint from heavy suites and send cheap 
   ];
   const cheapLints = Array.from(
     { length: 60 },
-    (_, i) => `@libs/cheap-${String(i)}-shared-ts#lint`
+    (_, i) => `@product/cheap-${String(i)}-shared-ts#lint`
   );
   const allIds = [...heavy, ...cheapLints];
   const tasks = allIds.map((taskId) => ({
     taskId,
     hash: taskId,
     command: 'bun run',
-    directory: 'libs/x',
+    directory: 'product/play/x',
     dependencies: [],
   }));
   const shards = Array.from({ length: 12 }, (_, i) =>

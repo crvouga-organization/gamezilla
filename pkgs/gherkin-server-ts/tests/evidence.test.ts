@@ -39,7 +39,7 @@ const feature = `Feature: Evidence
 runFeature(
   feature,
   {
-    packageName: '@pkgs/gherkin',
+    packageName: '@platform/gherkin',
     featureUri: 'specs/gherkin/evidence.feature',
     reportDir,
     layer: 'release',
@@ -73,7 +73,7 @@ test('successful and interrupted scenarios have distinct recorded verdicts', () 
       specUri: 'specs/gherkin/evidence.feature',
       kind: 'behavior',
       specSha256: sha256(feature),
-      packageName: '@pkgs/gherkin',
+      packageName: '@platform/gherkin',
       obligations: [
         {
           id: 'scenario:A scenario that passes',
@@ -90,7 +90,7 @@ test('successful and interrupted scenarios have distinct recorded verdicts', () 
 test('a failed scenario is recorded as failing, beside the others', () => {
   recordScenario({
     reportDir,
-    packageName: '@pkgs/gherkin',
+    packageName: '@platform/gherkin',
     featureUri: 'specs/gherkin/evidence.feature',
     featureSource: feature,
     layer: 'release',
@@ -122,7 +122,7 @@ test('corrupted evidence JSON is reported as malformed instead of throwing', () 
     const dir = evidenceDir(brokenDir);
     recordScenario({
       reportDir: brokenDir,
-      packageName: '@pkgs/gherkin',
+      packageName: '@platform/gherkin',
       featureUri: 'specs/gherkin/evidence.feature',
       featureSource: feature,
       layer: 'release',

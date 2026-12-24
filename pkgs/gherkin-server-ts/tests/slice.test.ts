@@ -26,7 +26,7 @@ ${['a', 'b', 'c', 'd', 'e']
 
 for (const index of [0, 1]) {
   runFeature(feature, {
-    packageName: '@pkgs/gherkin',
+    packageName: '@platform/gherkin',
     featureUri: 'specs/gherkin/slice.feature',
     slice: { index, count: 2 },
   });

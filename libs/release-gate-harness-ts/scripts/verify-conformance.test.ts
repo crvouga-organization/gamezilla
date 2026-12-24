@@ -18,7 +18,7 @@ describe('reachableTasks', () => {
   const scripts = new Map([
     ['@apps/web', new Set(['lint', 'tc', 'verify:bundle'])],
     ['@libs/tools-harness-ts', new Set(['lint', 'tc'])],
-    ['@libs/ui', new Set(['tc'])],
+    ['@product/ui', new Set(['tc'])],
   ]);
 
   test('expands bare names to every package that has the script, and follows deps', () => {
@@ -95,7 +95,7 @@ describe('verdictsFromPlan', () => {
   const run = plan([
     ['@libs/tools-harness-ts#ci:audit', true],
     ['@apps/web#tc', true],
-    ['@libs/ui#tc', false],
+    ['@product/ui#tc', false],
     ['@apps/web#lint', true],
   ]);
 
@@ -116,7 +116,7 @@ describe('verdictsFromPlan', () => {
     expect(verdicts.get('tc')).toEqual({
       status: 'fail',
       detail:
-        'not run for these inputs — 1 of 2 not passed in the build cache (@libs/ui#tc)',
+        'not run for these inputs — 1 of 2 not passed in the build cache (@product/ui#tc)',
     });
     expect(verdicts.get('@libs/infra-server-ts#lint')).toEqual({
       status: 'fail',

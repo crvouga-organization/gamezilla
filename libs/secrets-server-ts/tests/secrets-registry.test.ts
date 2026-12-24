@@ -4,7 +4,7 @@ import { SECRETS } from '@libs/secrets-server-ts/registry';
 
 const byName = new Map(SECRETS.map((s) => [s.name, s]));
 
-describe('OpenTofu secrets ↔ @libs/secrets registry', () => {
+describe('OpenTofu secrets ↔ @product/secrets registry', () => {
   test('the secrets OpenTofu writes are exactly the registry secrets marked managedBy tofu', () => {
     const written = [
       ...FOUNDATION_SECRETS.generated,

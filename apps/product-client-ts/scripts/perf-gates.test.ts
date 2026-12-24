@@ -26,7 +26,7 @@ describe('critical-path dynamic imports', () => {
 import './side';
 void import('./top');
 export function load() {
-  return import('@libs/games/game-plugins.client');
+  return import('@product/games/game-plugins.client');
 }
 const deferred = () => import('./lazy');
 type X = typeof import('./types');
@@ -35,7 +35,8 @@ function f(): import('./types').Foo { return null as never; }
     expect(hits.some((h) => h.specifier === './top' && h.topLevel)).toBe(true);
     expect(
       hits.some(
-        (h) => h.specifier === '@libs/games/game-plugins.client' && !h.topLevel
+        (h) =>
+          h.specifier === '@product/games/game-plugins.client' && !h.topLevel
       )
     ).toBe(true);
     expect(hits.some((h) => h.specifier === './lazy' && !h.topLevel)).toBe(

@@ -10,7 +10,7 @@ test('the hosted Vite cue and its harness file name the same complete asset', ()
   expect(soundSourceKey(browser)).toBe(soundSourceKey(harness));
   expect(soundSourceKey(browser)).not.toBe(
     soundSourceKey(
-      'file:///home/chris-vouga/source-core/pkgs/other-shared-ts/assets/chess/move.mp3'
+      'file:///home/chris-vouga/source-core/platform/db/other-shared/assets/chess/move.mp3'
     )
   );
   expect(soundSourceKey(browser)).not.toBe(
