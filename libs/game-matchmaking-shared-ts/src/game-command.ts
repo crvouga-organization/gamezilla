@@ -14,30 +14,10 @@ import {
 } from '@pkgs/turn-game-shared-ts/game-rules';
 import * as z from 'zod';
 import {
-  type CommandDecision,
-  commandKind,
-  type DeviceControlCheck,
-  decideInLiveRoom,
-  type GameCommandInput,
-  type GameDecision,
-  isDoTurnCommand,
-  isRoomAuthoritativeGame,
-  isSimulationCommand,
-  liveIntent,
-  requirePlayableSeat,
-  roomAuthoritativeGame,
-  startDeviceControlCheck,
-} from './game-command-live';
-import {
   MultiplayerGameRepository,
   readMultiplayerCommandReceipt,
 } from './game-repository';
 import type { MultiplayerGame } from './game-state';
-import {
-  tryReplayEndedLiveMatchCommand,
-  tryRunLiveMatchCommand,
-} from './live-match-command';
-import { isMatchIntentKind } from './match-intent';
 import { matchTurnLimit } from './match-turn-limit';
 import { encodeTurnTime, settleMultiplayerClock } from './multiplayer-clock';
 import { multiplayerSpaceControl } from './multiplayer-device-control';
@@ -49,8 +29,15 @@ import {
 } from './multiplayer-space-access';
 import { prefetchMultiplayerTopics } from './multiplayer-topics';
 import {
+  type CommandDecision,
+  type DeviceControlCheck,
+  decideLiveRoomCommand,
+  type GameCommandInput,
+  type GameDecision,
   readPreparedGameCommand,
+  requirePlayableSeat,
   resolvePreparedDecision,
+  startDeviceControlCheck,
 } from './prepare-game-command';
 
 export const gameCommandArgs = z.object({
@@ -127,47 +114,9 @@ async function decideCommand(
   stored: MultiplayerGame,
   deciding: Deciding
 ): Promise<CommandDecision> {
-  const { rules } = deciding;
   requirePlayableSeat(stored, args.kind, ctx.env.actorId);
-  const kind = commandKind(args);
-  if (isSimulationCommand(stored, rules, kind))
-    return decideInLiveRoom(ctx, args, stored);
-  if (ctx.env.rooms !== undefined && isDoTurnCommand(stored, rules, kind)) {
-    const intent = await liveIntent(ctx, args, stored);
-    const decided =
-      stored.outcome === 'ongoing'
-        ? await tryRunLiveMatchCommand(
-            ctx.env.rooms,
-            stored,
-            intent,
-            args.requestId
-          )
-        : await tryReplayEndedLiveMatchCommand(
-            ctx.env.rooms,
-            stored,
-            intent,
-            args.requestId
-          );
-    if (decided !== null)
-      return {
-        game: stored.outcome === 'ongoing' ? decided : stored,
-        decidedInRoom: true,
-      };
-  }
-  if (!isMatchIntentKind(kind) && isRoomAuthoritativeGame(stored, rules)) {
-    const current = await roomAuthoritativeGame(ctx, stored, deciding);
-    if (current !== null) {
-      return {
-        game: await deciding.decide(
-          current,
-          ctx.env.actorId,
-          deciding.nowMs,
-          ctx.tx
-        ),
-        decidedInRoom: false,
-      };
-    }
-  }
+  const live = await decideLiveRoomCommand(ctx, args, stored, deciding);
+  if (live !== null) return live;
   return {
     game: await decideInRecord(ctx, args, stored, deciding),
     decidedInRoom: false,
