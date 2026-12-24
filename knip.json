@@ -53,7 +53,7 @@
       "entry": ["scripts/replay-player.ts", "tests/loud-player.ts"]
     },
     "libs/tools-harness-ts": {
-      "entry": ["scripts/generation-identity.ts"]
+      "entry": ["scripts/generation-identity.ts", "scripts/verify-consumers.ts"]
     },
     "pkgs/*-harness-ts": {
       "entry": ["tests/steps/index.ts", "tests/steps/*.steps.ts"]

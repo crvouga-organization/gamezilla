@@ -122,7 +122,7 @@ export async function runProbe(
   };
 }
 
-export const PROBE_SERVICE_NAME = technicalName(['outside-probes']);
+const PROBE_SERVICE_NAME = technicalName(['outside-probes']);
 
 type Reading = { readonly probe: ProbeCheck; readonly value: number };
 

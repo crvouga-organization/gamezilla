@@ -94,9 +94,7 @@
       "feedback feedback"
       "rack actions";
     column-gap: var(--ui-space-2);
-    &
-      [data-panel-id="word-moves"]:not(:has([data-action="exchange-confirm"]))
-      > * {
+    & [data-panel-id="word-moves"] > [data-panel-id="word-moves-row"] {
       gap: var(--ui-space-1);
       flex-wrap: nowrap;
     }

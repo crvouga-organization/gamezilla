@@ -74,7 +74,7 @@ function anyValueText(value: unknown): string | null {
   return number === null ? null : String(number);
 }
 
-export function otlpAttributes(value: unknown): Record<string, string> {
+function otlpAttributes(value: unknown): Record<string, string> {
   const out: Record<string, string> = {};
   for (const entry of Array.isArray(value) ? value : []) {
     if (!isJson(entry) || typeof entry['key'] !== 'string') continue;

@@ -12,7 +12,7 @@ import type { PubSub } from '@pkgs/pubsub-root-shared-ts/interface';
 import type { SecretStore } from '@pkgs/secret-store-shared-ts/interface';
 import type { DeploymentProtection } from './env';
 
-export type TelemetryExport = {
+type TelemetryExport = {
   readonly urls: Readonly<Record<'traces' | 'logs' | 'metrics', string>>;
   readonly fetch: (
     input: RequestInfo | URL,

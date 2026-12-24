@@ -1,4 +1,4 @@
-// @io-wall-ok process environment
+// @io-wall-ok process
 import { execFileSync } from 'node:child_process';
 import {
   attemptReporting,
@@ -53,17 +53,6 @@ export function registerDevSimulator(root: string, udid: string): void {
     root,
     boot: ownership.id,
   });
-}
-export function registerDevContainer(id: string): void {
-  const root = process.env['DEV_OWNER_ROOT'];
-  const boot = process.env['DEV_OWNER_BOOT'];
-  if (root && boot)
-    writeOwnerRecord(root, `resource-${id}.json`, {
-      kind: 'container',
-      id,
-      root,
-      boot,
-    });
 }
 
 function stopEligibleContainers(

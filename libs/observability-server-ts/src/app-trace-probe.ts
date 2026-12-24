@@ -70,7 +70,7 @@ export type AppTraceRead = {
   readonly nowMs: number;
 };
 
-export const PROBE_LOOKBACK_MS = 30 * 60 * 1000;
+const PROBE_LOOKBACK_MS = 30 * 60 * 1000;
 
 function probeSpans(args: AppTraceRead) {
   const traces = new ArchiveTraceStore({

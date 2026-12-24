@@ -26,7 +26,9 @@ test('the full runtime is prepared across turns before it is painted', async () 
   const runtime = await Bun.file(
     join(import.meta.dir, '../src/full-browser-runtime.tsx')
   ).text();
-  const prepared = main.indexOf('await mod.prepareFullBrowserRuntime(http)');
+  const prepared = main.indexOf(
+    'await mod.prepareFullBrowserRuntime(http, args.frame)'
+  );
   const painted = main.indexOf(
     'args.onLoaded({ component: mod.FullBrowserApp })'
   );

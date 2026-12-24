@@ -76,7 +76,7 @@ export const SOURCE_MUTANTS: readonly Mutant[] = [
     id: 'retry-keeps-post-commit-work',
     file: 'drain.ts',
     search:
-      '    args.notifyUserIds.clear();\n    args.afterCommit.length = 0;\n',
+      '      args.notifyUserIds.clear();\n      args.afterCommit.length = 0;\n',
     replace: '',
     model: 'delivery-finding-commit-retry-replays-post-commit.cfg',
     killedBy: {

@@ -92,8 +92,9 @@ const MUTANTS: readonly Mutant[] = [
     id: 'drop-an-index-without-looking-again',
     package: 'db-schema-postgres-shared-ts',
     file: 'driver.ts',
-    search: '!(await isAbandonedPostgresIndex(client, op.name))',
-    replace: 'Boolean(0)',
+    search:
+      '      await isAbandonedPostgresIndex(\n        { query: (q) => tx.query(q), dbScope: client.dbScope },\n        op.name\n      )',
+    replace: '      true',
     killedBy: [indexRaces],
   },
   {

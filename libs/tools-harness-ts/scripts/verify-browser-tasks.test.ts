@@ -36,6 +36,7 @@ test('browser checks request setup exactly when an assigned check must run', () 
       fc.array(
         fc.record({
           taskId: fc.constantFrom(
+            '@pkgs/experience-coverage-harness-ts#test',
             '@pkgs/ui-root-harness-ts#ci:storybook:0',
             '@pkgs/ui-root-harness-ts#ci:storybook:3',
             '@pkgs/ui-root-harness-ts#storybook:test',
@@ -74,6 +75,11 @@ test('an uncached Storybook gate installs the renderer used to plan its task has
   };
   expect(needsBrowser([storybook])).toBe(true);
   expect(needsBrowser([{ ...storybook, hit: true, source: 'REMOTE' }])).toBe(
+    false
+  );
+  const experience = task('@pkgs/experience-coverage-harness-ts#test');
+  expect(needsBrowser([experience])).toBe(true);
+  expect(needsBrowser([{ ...experience, hit: true, source: 'REMOTE' }])).toBe(
     false
   );
 });
