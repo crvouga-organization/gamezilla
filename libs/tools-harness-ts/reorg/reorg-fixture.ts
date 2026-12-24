@@ -131,13 +131,14 @@ function installEngine(root: string, write: WriteFile) {
         oldTool + '/reorg/' + name,
         readFileSync(join(import.meta.dirname, name), 'utf8')
       );
-  write(
-    oldTool + '/scripts/checked-shape.ts',
-    readFileSync(
-      join(import.meta.dirname, '../scripts/checked-shape.ts'),
-      'utf8'
-    )
-  );
+  for (const name of ['argument-batches', 'checked-shape'])
+    write(
+      oldTool + '/scripts/' + name + '.ts',
+      readFileSync(
+        join(import.meta.dirname, '../scripts', name + '.ts'),
+        'utf8'
+      )
+    );
   for (const name of ['rename-plan', 'naming-rules'])
     write(
       oldTool + '/naming/' + name + '.ts',

@@ -49,6 +49,7 @@ function fixture() {
   );
   for (const tool of [
     'reorg/completeness-check.ts',
+    'reorg/format.ts',
     'reorg/types-rest.ts',
     'scripts/type-batch.ts',
   ])
@@ -108,6 +109,7 @@ test('runs every gate after a failing one and leaves the lead worktree alone', (
     'reinstall PASS',
     'generate FAIL',
     'cache-sync PASS',
+    'format PASS',
     'completeness PASS',
     'lint-naming PASS',
     'lint-root PASS',
@@ -119,6 +121,7 @@ test('runs every gate after a failing one and leaves the lead worktree alone', (
     `reorg --write --purge-ignored --no-install --no-generate --no-format --registry ${registry} CI=`,
     'generate CI=',
     'cache:sync CI=true',
+    'format.ts CI=',
     `completeness-check.ts --base HEAD --registry ${registry} CI=`,
     'lint:naming CI=true',
     'lint:root CI=true pr',
@@ -157,11 +160,11 @@ test('--only repeats one step on a kept rehearsal and a full run resets it', () 
   const { code, stdout } = run('', '--only', 'types');
   expect(code).toBe(0);
   expect(results(stdout)).toEqual(['types PASS']);
-  expect(calls()).toHaveLength(10);
+  expect(calls()).toHaveLength(11);
   expect(run('', '--only', 'nonsense').stderr).toContain('Unknown step');
   expect(run('', '--keep').code).toBe(0);
   expect(existsSync(join(scratch, 'stale.ts'))).toBe(false);
-  expect(calls()).toHaveLength(9);
+  expect(calls()).toHaveLength(10);
 });
 
 test('refuses a directory it did not create or one inside the repository', () => {
