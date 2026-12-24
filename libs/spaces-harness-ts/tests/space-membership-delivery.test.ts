@@ -139,6 +139,48 @@ test('deliveries someone is waiting on write nothing to the database', async () 
   }
 });
 
+test('founding a space room runs outside a database transaction', async () => {
+  const world = await openDeliveryWorld();
+  let openTx = 0;
+  const openDuringSend: number[] = [];
+  const trackedDb: typeof world.db = {
+    connect: () => world.db.connect(),
+    disconnect: () => world.db.disconnect(),
+    query: (query) => world.db.query(query),
+    run: (query) => world.db.run(query),
+    prepare: (query) => world.db.prepare(query),
+    transaction: async (run, mode) => {
+      openTx += 1;
+      try {
+        return await world.db.transaction(run, mode);
+      } finally {
+        openTx -= 1;
+      }
+    },
+  };
+  try {
+    const registry = new OutboxConsumerRegistry();
+    registerSpaceWithdrawal(registry, {
+      ...world.node.services,
+      send: (topic, id, command) => {
+        openDuringSend.push(openTx);
+        return world.node.services.send(topic, id, command);
+      },
+    });
+    expect(registry.get('spaces-room-founding')?.writesNothing).toBe(true);
+    const result = await drainOutbox({
+      db: trackedDb,
+      clock: { now: () => 1_000 },
+      createId: world.env.createId,
+      registry,
+    });
+    expect(result.processed).toBe(1);
+    expect(openDuringSend).toEqual([0]);
+  } finally {
+    await world.close();
+  }
+});
+
 // regression: space-membership-wrong-room-topic
 test('membership deliveries update the room devices connect to', async () => {
   const world = await openDeliveryWorld();
