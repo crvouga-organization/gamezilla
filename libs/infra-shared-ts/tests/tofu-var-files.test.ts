@@ -20,7 +20,6 @@ import { IDENTITY_PLACEHOLDERS } from '@libs/product-identity-shared-ts/identity
 import {
   NAMESPACE,
   PRODUCT,
-  PRODUCT_NAME,
 } from '@libs/product-identity-shared-ts/product-identity';
 import { technicalName } from '@libs/product-identity-shared-ts/technical-names';
 import * as z from 'zod';
@@ -42,7 +41,6 @@ describe('resolved OpenTofu var files', () => {
   test('global: names follow the namespace, hosts the domain, accounts the external ids', () => {
     expect(parsed(FILES, 'global.tfvars.json')).toMatchObject({
       project: NAMESPACE,
-      brand_name: PRODUCT_NAME,
       state: { account_id: ACCOUNT, bucket: technicalName(['tofu', 'state']) },
       planetscale: {
         organization: PRODUCT.external.planetscaleOrganization,
@@ -208,7 +206,7 @@ function changedLeaves(
 }
 
 describe('a rebrand', () => {
-  test('changes only hostnames, the zone and the display name; every namespace-derived name stays', () => {
+  test('changes only hostnames and the zone; every namespace-derived name stays', () => {
     const synthetic = syntheticIdentity();
     const changed = changedLeaves(FILES, resolvedVarFiles(synthetic));
     const hostsOf = (env: string, prefix: string) =>
@@ -218,17 +216,13 @@ describe('a rebrand', () => {
       ].map((path) => `${prefix}${path}`);
     expect([...changed.keys()].sort()).toEqual(
       [
-        'global.tfvars.json:brand_name',
         ...Object.keys(ENV_FILES).flatMap((env) => [
           ...hostsOf(env, `envs/${env}.tfvars.json:`),
           ...hostsOf(env, `envs.tfvars.json:envs.${env}.`),
         ]),
       ].sort()
     );
-    for (const [path, value] of changed) {
-      if (path.endsWith(':brand_name'))
-        expect(value).toBe(synthetic.brand.name);
-      else expect(String(value)).toEndWith(synthetic.brand.domain);
-    }
+    for (const value of changed.values())
+      expect(String(value)).toEndWith(synthetic.brand.domain);
   });
 });

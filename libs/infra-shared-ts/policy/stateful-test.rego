@@ -54,11 +54,11 @@ test_production_mass_delete_denied if {
 	count(deny) == 1 with input as plan(changes, "production")
 }
 
-test_production_active_slo_mass_delete_denied if {
+test_production_variable_mass_delete_denied if {
 	changes := [
-		change("grafana_slo", ["delete"]),
-		change("grafana_slo", ["delete"]),
-		change("grafana_slo", ["delete"]),
+		change("github_actions_environment_variable", ["delete"]),
+		change("github_actions_environment_variable", ["delete"]),
+		change("github_actions_environment_variable", ["delete"]),
 	]
 	count(deny) == 1 with input as plan(changes, "production")
 }
@@ -134,18 +134,18 @@ test_production_branch_delete_denied if {
 	)
 }
 
-importing(type, actions) := object.union(change(type, actions), {"change": {"actions": actions, "importing": {"id": "prod-us-west-0:kept"}}})
+importing(type, actions) := object.union(change(type, actions), {"change": {"actions": actions, "importing": {"id": "kept"}}})
 
 test_import_in_place_allowed if {
 	changes := [
-		importing("grafana_cloud_access_policy", ["no-op"]),
-		importing("grafana_cloud_access_policy", ["update"]),
+		importing("cloudflare_account_token", ["no-op"]),
+		importing("cloudflare_account_token", ["update"]),
 	]
 	count(deny) == 0 with input as plan(changes, "production")
 }
 
 test_import_replace_denied_even_for_deletable_type if {
-	count(deny) == 1 with input as plan([importing("grafana_cloud_access_policy", ["delete", "create"])], "standard")
+	count(deny) == 1 with input as plan([importing("cloudflare_account_token", ["delete", "create"])], "standard")
 }
 
 test_missing_protection_defaults_to_production_mass_delete_denied if {
@@ -174,19 +174,47 @@ test_fleet_version_marker_mass_delete_denied if {
 	count(deny) == 1 with input as plan(changes, "production")
 }
 
-retired_probe(key) := {
-	"address": sprintf("module.synthetic_monitoring.grafana_synthetic_monitoring_check.http[%q]", [key]),
-	"mode": "managed",
-	"type": "grafana_synthetic_monitoring_check",
-	"change": {"actions": ["delete"]},
-}
+environment_value(kind, name, actions) := at(
+	sprintf("module.secrets.github_actions_environment_%s.managed[%q]", [kind, name]),
+	sprintf("github_actions_environment_%s", [kind]),
+	actions,
+)
 
-test_retired_dev_probes_delete_allowed if {
-	changes := [retired_probe("dev-api-ready"), retired_probe("dev-app-shell"), retired_probe("dev-broker")]
+kept_variables := ["API_URL", "HYPERDRIVE_ID", "S3_BUCKET", "S3_ENDPOINT", "S3_REGION", "VITE_API_URL"]
+
+retired_variables := [
+	"OBSERVABILITY_COLLECTOR_URL", "OBSERVABILITY_COLLECTOR_USER", "OBSERVABILITY_LOGS_URL",
+	"OBSERVABILITY_METRICS_URL", "OBS_LOKI_URL", "OBS_LOKI_USER", "OBS_PROMETHEUS_URL",
+	"OBS_PROMETHEUS_USER", "OBS_TEMPO_URL", "OBS_TEMPO_USER",
+]
+
+test_retired_observability_settings_delete_allowed if {
+	changes := array.concat(
+		array.concat(
+			[environment_value("variable", name, ["delete"]) | some name in retired_variables],
+			[environment_value("variable", name, ["no-op"]) | some name in kept_variables],
+		),
+		[
+			environment_value("secret", "OBSERVABILITY_COLLECTOR_TOKEN", ["delete"]),
+			environment_value("secret", "OBS_TEMPO_TOKEN", ["delete"]),
+			environment_value("secret", "DATABASE_URL", ["no-op"]),
+		],
+	)
 	count(deny) == 0 with input as plan(changes, "production")
 }
 
-test_production_probe_mass_delete_denied if {
-	changes := [retired_probe("prd-api-ready"), retired_probe("prd-app-shell"), retired_probe("prd-broker")]
+test_kept_variables_mass_delete_still_denied if {
+	changes := array.concat(
+		[environment_value("variable", name, ["delete"]) | some name in retired_variables],
+		[environment_value("variable", name, ["delete"]) | some name in kept_variables],
+	)
+	count(deny) == 1 with input as plan(changes, "production")
+}
+
+test_readonly_database_url_is_not_retired if {
+	changes := [
+		environment_value("secret", "OBS_READONLY_DATABASE_URL", ["delete"]),
+		environment_value("secret", "DATABASE_URL", ["delete"]),
+	]
 	count(deny) == 1 with input as plan(changes, "production")
 }
