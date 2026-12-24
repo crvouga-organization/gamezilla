@@ -12,7 +12,6 @@ const meta = {
 } satisfies Meta<typeof Observation>;
 export default meta;
 
-/** Exercise a counting turn and report when the result should be recorded. */
 function CountingMatch(props: { readonly record: () => void }) {
   return (
     <div
