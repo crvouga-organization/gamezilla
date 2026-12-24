@@ -48,6 +48,7 @@ export type Devices = {
 type Line = {
   readonly device: Device;
   online: boolean;
+  connections: number;
   trouble: RequestTrouble | null;
   tail: Promise<void>;
   seq: number;
@@ -102,7 +103,7 @@ async function attempt(
   sending: Sending
 ): Promise<Reply> {
   const { travel, background } = ports;
-  const { trouble } = line;
+  const { trouble, connections } = line;
   line.trouble = null;
   await travel.turn();
   if (trouble?.kind === 'request is lost') return LOST;
@@ -112,7 +113,10 @@ async function attempt(
   const reply = await sending.arrive();
   await travel.turn();
   if (!line.online || trouble?.kind === 'answer is lost') return LOST;
-  if (trouble?.kind === 'connection breaks after the answer')
+  if (
+    trouble?.kind === 'connection breaks after the answer' &&
+    line.connections === connections
+  )
     line.online = false;
   return reply;
 }
@@ -193,6 +197,7 @@ function openLines(): ReadonlyMap<string, Line> {
       {
         device,
         online: true,
+        connections: 0,
         trouble: null,
         tail: Promise.resolve(),
         seq: 0,
@@ -323,6 +328,7 @@ export function createDevices(ports: Ports): Devices {
     reconnect: (device) => {
       const line = lineOf(device);
       line.online = true;
+      line.connections += 1;
       for (const resolve of line.back.splice(0)) resolve();
     },
     calm: () => {
