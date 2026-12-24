@@ -1,0 +1,103 @@
+{
+  "contexts": [
+    {
+      "id": "billing",
+      "tier": "product",
+      "test": "Owns subscriptions and access.",
+      "specsFrom": "specs/billing",
+      "game": false
+    },
+    {
+      "id": "games",
+      "tier": "product",
+      "test": "Individual games.",
+      "game": false
+    },
+    {
+      "id": "pong",
+      "tier": "product",
+      "test": "Pong game.",
+      "specsFrom": "specs/pong",
+      "game": true
+    },
+    {
+      "id": "game-catalog",
+      "tier": "product",
+      "test": "Cross-game plugins and catalog.",
+      "game": false
+    },
+    {
+      "id": "payments",
+      "tier": "platform",
+      "test": "Payment providers.",
+      "game": false
+    },
+    {
+      "id": "std",
+      "tier": "platform",
+      "test": "Standard utilities.",
+      "game": false
+    }
+  ],
+  "packages": [
+    {
+      "oldPath": "libs/billing-server-ts",
+      "oldName": "@libs/billing-server-ts",
+      "tier": "product",
+      "context": "billing",
+      "newName": "billing-server"
+    },
+    {
+      "oldPath": "libs/pong-client-ts",
+      "oldName": "@libs/pong-client-ts",
+      "tier": "product",
+      "context": "games",
+      "game": "pong",
+      "newName": "pong-client"
+    },
+    {
+      "oldPath": "libs/chess-client-ts",
+      "oldName": "@libs/chess-client-ts",
+      "tier": "product",
+      "context": "games",
+      "game": "chess",
+      "newName": "chess-client"
+    },
+    {
+      "oldPath": "libs/game-plugins-shared-ts",
+      "oldName": "@libs/game-plugins-shared-ts",
+      "tier": "product",
+      "context": "game-catalog",
+      "newName": "game-plugins-shared"
+    },
+    {
+      "oldPath": "pkgs/payments-root-shared-ts",
+      "oldName": "@pkgs/payments-root-shared-ts",
+      "tier": "platform",
+      "context": "payments",
+      "newName": "payments-shared"
+    },
+    {
+      "oldPath": "pkgs/clock-shared-swift",
+      "oldName": "@pkgs/clock-shared-swift",
+      "tier": "platform",
+      "context": "std",
+      "newName": "clock-shared-swift"
+    }
+  ],
+  "apps": [
+    {
+      "oldPath": "apps/product-api-ts",
+      "oldName": "@apps/product-api-ts",
+      "newName": "api"
+    }
+  ],
+  "specFiles": [
+    {
+      "from": "specs/journeys.yaml",
+      "to": "product/journeys/specs/journeys.yaml"
+    }
+  ],
+  "deleted": ["libs/removed-pkg-ts", "specs/removed-spec"],
+  "removeAfterMove": ["libs/tsconfig.json"]
+}

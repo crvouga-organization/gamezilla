@@ -1,0 +1,7 @@
+{
+  "name": "@libs/removed-pkg-ts",
+  "version": "0.0.0",
+  "private": true,
+  "category": "shared",
+  "language": "typescript"
+}

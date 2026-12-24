@@ -1,0 +1,7 @@
+{
+  "name": "@pkgs/payments-root-shared-ts",
+  "version": "0.0.0",
+  "private": true,
+  "category": "isomorphic",
+  "language": "typescript"
+}
