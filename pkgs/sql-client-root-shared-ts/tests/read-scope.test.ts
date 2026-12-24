@@ -1,6 +1,10 @@
 import { expect, test } from 'bun:test';
 import {
   attachPipelinedCommit,
+  attachSnapshotCompanion,
+  copySnapshotCompanion,
+  getSnapshotCompanion,
+  type SnapshotCompanionReader,
   schedulePipelinedCommit,
 } from '@pkgs/sql-client-root-shared-ts/interface';
 import { createPostgresDbScope } from '@pkgs/sql-client-root-shared-ts/postgres-db-scope';
@@ -126,4 +130,41 @@ test('request wrappers preserve metadata while isolating real reads across indep
   expect(schedulePipelinedCommit(propagateRequestMeta(a, {}))).toBe(true);
   expect(commits).toBe(1);
   await b.disconnect();
+});
+
+test('snapshot companion attaches, propagates across wrappers, and never overwrites an existing companion', async () => {
+  const first: SnapshotCompanionReader = async () => ({
+    rows: [],
+    companion: [],
+  });
+  const second: SnapshotCompanionReader = async () => ({
+    rows: [],
+    companion: null,
+  });
+
+  const plain = {};
+  expect(getSnapshotCompanion(plain)).toBeUndefined();
+  copySnapshotCompanion(plain, {});
+  const emptyTarget = propagateRequestMeta(plain, {});
+  expect(getSnapshotCompanion(emptyTarget)).toBeUndefined();
+
+  const source = attachSnapshotCompanion({}, first);
+  expect(getSnapshotCompanion(source)).toBe(first);
+
+  const propagated = propagateRequestMeta(source, {});
+  expect(getSnapshotCompanion(propagated)).toBe(first);
+
+  const own = attachSnapshotCompanion({}, second);
+  propagateRequestMeta(source, own);
+  expect(getSnapshotCompanion(own)).toBe(second);
+
+  const probe = sql<Record<string, unknown>>`SELECT 1`;
+  expect(await getSnapshotCompanion(propagated)?.(probe, probe)).toEqual({
+    rows: [],
+    companion: [],
+  });
+  expect(await getSnapshotCompanion(own)?.(probe, probe)).toEqual({
+    rows: [],
+    companion: null,
+  });
 });
