@@ -1,3 +1,9 @@
+@property --word-tile-gutter-y {
+  syntax: "<length>";
+  inherits: false;
+  initial-value: 0px;
+}
+
 .frame {
   display: flex;
   flex-direction: column;
@@ -187,6 +193,7 @@
   );
 }
 .viewport[data-enlarged="true"] {
+  contain: layout size style;
   --word-tile-edge-y: calc(var(--word-tile-gutter-y, 0px) + var(--ui-space-6));
   width: 100%;
   --word-tile-seven-rows: calc(var(--word-tile-pitch) * 7 + var(--ui-space-6));
@@ -213,6 +220,7 @@
 }
 .board[data-enlarged="true"] {
   container-type: normal;
+  contain: layout style;
   --word-tile-cell-inline: var(
     --word-tile-cell-size,
     var(--ui-control-size-md)
