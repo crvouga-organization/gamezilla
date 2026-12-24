@@ -222,21 +222,16 @@ test('populated chessPuzzlePool batches stay within 4 statements and hit sharedQ
     { name: 'chessMultiplayerSpace', params: { spaceId: SPACE_ID } },
     ...PUZZLE_POOL_ITEMS,
   ] as const;
-  const filled = await measureBatch(server, metrics, spacePuzzlesBatch);
-  expect(filled.statuses).toEqual(['ok', 'ok', 'ok', 'ok', 'ok']);
-  expect(filled.waves).toBe(1);
-  expect(filled.statements.length).toBeLessThanOrEqual(2);
-
-  const warmPuzzles = await measureBatch(server, metrics, spacePuzzlesBatch);
-  expect(warmPuzzles.statuses).toEqual(['ok', 'ok', 'ok', 'ok', 'ok']);
-  expect(warmPuzzles.waves).toBe(1);
-  expect(warmPuzzles.statements.length).toBeLessThanOrEqual(2);
-  expect(
-    warmPuzzles.statements.some((stmt) => stmt.includes('chess_puzzles'))
-  ).toBe(false);
+  const second = await measureBatch(server, metrics, spacePuzzlesBatch);
+  expect(second.statuses).toEqual(['ok', 'ok', 'ok', 'ok', 'ok']);
+  expect(second.waves).toBe(1);
+  expect(second.statements.length).toBeLessThanOrEqual(2);
+  expect(second.statements.some((stmt) => stmt.includes('chess_puzzles'))).toBe(
+    false
+  );
 
   const hashedPuzzles = spacePuzzlesBatch.map((item, idx) => {
-    const hash = filled.responses[idx]?.['hash'];
+    const hash = second.responses[idx]?.['hash'];
     return idx >= 1 && typeof hash === 'string'
       ? { ...item, lastHash: hash }
       : item;
@@ -258,5 +253,36 @@ test('populated chessPuzzlePool batches stay within 4 statements and hit sharedQ
   expect(warmFull.statements.length).toBeLessThanOrEqual(4);
   expect(
     warmFull.statements.some((stmt) => stmt.includes('chess_puzzles'))
+  ).toBe(false);
+});
+
+test('cold puzzle-only batch balances chessPuzzlePool scans across lanes and caches on the first request', async () => {
+  const metrics = createMetrics();
+  const server = await bootServer(metrics);
+  await measureBatch(server, metrics, [{ name: 'ownUser', params: {} }]);
+
+  const coldPoolOnly = await measureBatch(server, metrics, PUZZLE_POOL_ITEMS);
+  expect(coldPoolOnly.statuses).toEqual(['ok', 'ok', 'ok', 'ok']);
+  expect(coldPoolOnly.waves).toBe(1);
+  expect(coldPoolOnly.statements).toHaveLength(2);
+  expect(
+    coldPoolOnly.statements.every((stmt) => stmt.includes('chess_puzzles'))
+  ).toBe(true);
+
+  const hashedPoolOnly = PUZZLE_POOL_ITEMS.map((item, idx) => {
+    const hash = coldPoolOnly.responses[idx]?.['hash'];
+    return typeof hash === 'string' ? { ...item, lastHash: hash } : item;
+  });
+  const secondPoolOnly = await measureBatch(server, metrics, hashedPoolOnly);
+  expect(secondPoolOnly.statuses).toEqual([
+    'not_modified',
+    'not_modified',
+    'not_modified',
+    'not_modified',
+  ]);
+  expect(secondPoolOnly.waves).toBe(1);
+  expect(secondPoolOnly.statements).toHaveLength(1);
+  expect(
+    secondPoolOnly.statements.some((stmt) => stmt.includes('chess_puzzles'))
   ).toBe(false);
 });
