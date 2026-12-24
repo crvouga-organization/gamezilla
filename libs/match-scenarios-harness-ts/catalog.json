@@ -740,6 +740,12 @@
       "replays": "a474d65f155cebdf",
       "minimumSteps": 5
     },
+    "break-after-answer-in-four-seat-game": {
+      "target": "matches/groups",
+      "invariant": "matched-command.is-always-answered",
+      "replays": "88cd063cbdd416f3",
+      "minimumSteps": 4
+    },
     "break-after-answer-then-reconnect": {
       "target": "matches/pairs",
       "invariant": "matched-command.is-always-answered",
