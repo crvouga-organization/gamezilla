@@ -270,8 +270,7 @@ function isComponentSlice(
   componentSlices: ReadonlySet<string | undefined>
 ): boolean {
   return (
-    /^src\/[^/]+\/[^/]+$/.test(path) &&
-    componentSlices.has(path.split('/')[1])
+    /^src\/[^/]+\/[^/]+$/.test(path) && componentSlices.has(path.split('/')[1])
   );
 }
 
