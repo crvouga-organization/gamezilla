@@ -70,7 +70,10 @@ final class GoogleSignInTests: XCTestCase {
             if next.count == 2 && next == point { break }
             point = next
         }
-        XCTAssertEqual(point.count, 2, "Google button center is obscured or outside the viewport")
+        guard point.count == 2 else {
+            XCTFail("Google button center is obscured or outside the viewport (point=\(point))")
+            return
+        }
         let center = CGVector(dx: point[0], dy: point[1])
         print("Google sign-in frame: \(google.frame), viewport: \(viewport.frame), rendered center: \(center)")
         viewport.coordinate(withNormalizedOffset: center).tap()

@@ -276,9 +276,23 @@ jobs:
           date -u '+%FT%TZ build for testing' | tee -a "$RUNNER_TEMP/ios-phases.log"
           cat > App/public/sign-in-trace.js <<'JS'
           const trace = event => fetch('https://127.0.0.1:18443/trace/' + event, { mode: 'no-cors' }).catch(() => {})
+          const googleSelector = 'button[data-component="SocialSignInButton"][data-provider="google"], button[aria-label="Sign in with Google"]'
+          const events = []
+          const note = msg => {
+            events.push(String(msg).slice(0, 120))
+            if (events.length > 12) events.shift()
+            let el = document.getElementById('ios-diag')
+            if (!el && document.body) {
+              el = document.createElement('div')
+              el.id = 'ios-diag'
+              el.style.cssText = 'position:fixed;top:0;left:0;font-size:1px;pointer-events:none;opacity:0.01'
+              document.body.appendChild(el)
+            }
+            if (el) el.textContent = 'IOS_DIAG:' + events.join(' | ')
+          }
           let lastTarget
           setInterval(() => {
-            const button = document.querySelector('button[aria-label="Sign in with Google"]')
+            const button = document.querySelector(googleSelector)
             if (!button) return
             const rect = button.getBoundingClientRect()
             const x = rect.left + rect.width / 2
@@ -290,10 +304,14 @@ jobs:
             fetch('https://127.0.0.1:18443/google-target', { method: 'POST', body: target })
           }, 250)
           document.addEventListener('click', event => {
-            if (event.target.closest('button[aria-label="Sign in with Google"]')) trace('click-google')
+            const btn = event.target?.closest?.('button')
+            note('click:' + (btn?.getAttribute('data-testid') || btn?.textContent?.trim() || event.target?.tagName) + '@' + location.pathname)
+            if (event.target.closest(googleSelector)) trace('click-google')
           }, true)
-          window.addEventListener('error', () => trace('error'))
-          window.addEventListener('unhandledrejection', () => trace('rejection'))
+          window.addEventListener('error', event => { note('err:' + (event.message || event.error)); trace('error') })
+          window.addEventListener('unhandledrejection', event => { note('rej:' + (event.reason?.message || event.reason)); trace('rejection') })
+          const origError = console.error.bind(console)
+          console.error = (...args) => { note('ce:' + args.map(String).join(' ')); origError(...args) }
           trace('ready')
           JS
           sed -i '' 's|</head>|<script src="/sign-in-trace.js"></script></head>|' App/public/index.html
