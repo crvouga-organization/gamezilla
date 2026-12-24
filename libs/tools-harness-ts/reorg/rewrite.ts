@@ -82,12 +82,25 @@ function relativeTarget(
   };
 }
 
+function withoutDots(token: string): string {
+  return token.replace(/^(?:\.\.?\/)+/, '');
+}
+
+function existsOnlyFromRoot(plan: Plan, target: string, token: string) {
+  const path = withoutDots(token).replace(/\/$/, '');
+  return (
+    !plan.targets.has(target) &&
+    plan.targets.has(path) &&
+    mapPath(plan.moves, path) !== path
+  );
+}
+
 function repositoryRooted(
   plan: Plan,
   token: string,
   start: number
 ): Change | undefined {
-  const path = token.replace(/^(?:\.\.?\/)+/, '');
+  const path = withoutDots(token);
   const mapped = mapPath(plan.moves, path);
   if (mapped !== path)
     return {
@@ -136,7 +149,11 @@ function relative(
   const token = literalPart(original);
   const target = resolveFrom(posix.dirname(file), token);
   const hit = relativeTarget(plan, target, token.endsWith('/'));
-  if (hit === undefined) return repositoryRooted(plan, token, start);
+  if (
+    hit === undefined ||
+    (hit.extension === '' && existsOnlyFromRoot(plan, target, token))
+  )
+    return repositoryRooted(plan, token, start);
   const newDir = posix.dirname(mapPath(plan.moves, file));
   if (resolveFrom(newDir, token) === withoutExtension(hit)) return undefined;
   return {
