@@ -376,7 +376,7 @@ function checkEdge(from: Node, to: Node, errors: ValidationIssue[]): void {
       'tier-violation',
       `platform/${from.newName} -> product/${to.newName}`
     );
-  } else if (to.tier === 'apps') {
+  } else if (to.tier === 'apps' && from.tier !== 'apps') {
     add(
       errors,
       'tier-violation',
