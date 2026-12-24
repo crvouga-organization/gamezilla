@@ -13,7 +13,11 @@ import type { OutboxConsumerRegistry } from '@pkgs/outbox-shared-ts/define-consu
 import type { PubSub } from '@pkgs/pubsub-root-shared-ts/interface';
 import { PubSubNotSupportedError } from '@pkgs/pubsub-root-shared-ts/pubsub-not-supported-error';
 import type { RoomServicePort } from '@pkgs/room-root-shared-ts/room-service';
-import { withPostgresReadBatching } from '@pkgs/sql-client-postgres-server-ts/coalesce-postgres-reads';
+import { withPostgresWriteBatching } from '@pkgs/sql-client-postgres-server-ts/batch-postgres-writes';
+import {
+  isCoalescableRead,
+  withPostgresReadBatching,
+} from '@pkgs/sql-client-postgres-server-ts/coalesce-postgres-reads';
 import type { SqlClient } from '@pkgs/sql-client-root-shared-ts/interface';
 import { propagateRequestMeta } from '@pkgs/sql-client-root-shared-ts/statement-cache';
 import type { MutationExecutorRegistry } from '@pkgs/sync-engine-results-shared-ts/mutation-executor';
@@ -242,7 +246,8 @@ function wrapMutationBatchClient(
   timestampColumns: ReadonlySet<string>
 ): SqlClient {
   deferredPopulationOwnershipLock.defer(db);
-  const batched = withPostgresReadBatching(db, {
+  const writeBatched = withPostgresWriteBatching(db, { timestampColumns });
+  const batched = withPostgresReadBatching(writeBatched, {
     timestampColumns,
     lanes: 1,
     fallbackIndividually: false,
@@ -254,7 +259,13 @@ function wrapMutationBatchClient(
     connect: () => batched.connect(),
     disconnect: () => batched.disconnect(),
     prepare: (query) => batched.prepare(query),
-    query: (query) => batched.query(query),
+    query: (query) => {
+      const result = batched.query(query);
+      if (!isCoalescableRead(query)) {
+        deferredPopulationOwnershipLock.flush(batched);
+      }
+      return result;
+    },
     run: (query) => {
       const result = batched.run(query);
       deferredPopulationOwnershipLock.flush(batched);

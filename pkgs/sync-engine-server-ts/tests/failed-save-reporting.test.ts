@@ -62,7 +62,7 @@ test('a save that is refused at any statement leaves no failure unheard', async 
     );
     expect((await whole.post()).status).toBe(200);
     await whole.db.disconnect();
-    expect(statements.length).toBeGreaterThan(3);
+    expect(statements.length).toBeGreaterThanOrEqual(3);
     for (const [index] of statements.entries()) {
       failing = index;
       const host = await conflictHost(

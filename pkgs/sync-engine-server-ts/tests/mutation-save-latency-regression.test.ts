@@ -420,3 +420,110 @@ test('notifyChannels uses publishBatch when publishing multiple topics', async (
     await raw.disconnect();
   }
 });
+
+function openSingleMutationHarness(trackerDb: SqlClient, now: () => number) {
+  const writeAndFail = defineMutation({
+    name: 'writeAndFail',
+    args: z.object({ id: z.string(), fail: z.boolean() }),
+    async run(ctx, args) {
+      await ctx.tx.run(
+        sql`INSERT INTO items (id, title) VALUES (${args.id}, ${'draft'})`
+      );
+      if (args.fail) {
+        const { MutationError } = await import(
+          '@pkgs/sync-engine-shared-ts/mutations-types'
+        );
+        throw new MutationError('REJECTED_AFTER_WRITE', 'not allowed');
+      }
+    },
+  });
+  let seqId = 0;
+  const app = createSyncApp({
+    resolveAuth: async () => ({
+      actorId: 'alice',
+      deviceId: 'dev-1',
+      accountId: 'alice',
+      isAnon: false,
+    }),
+    getSql: () => trackerDb,
+    queries: queryRegistry([]),
+    mutations: mutationRegistry([writeAndFail]),
+    now,
+    createId: () => `gen-${++seqId}`,
+    topicMap: defineTopicMap({
+      items: { topics: () => ['user:alice'] },
+    }),
+  });
+  return (id: string, itemId: string, fail: boolean, seq: number) =>
+    app.request('http://test/mutations', {
+      method: 'POST',
+      headers: {
+        'content-type': 'application/json',
+        [SYNC_PROTOCOL_HEADER]: String(SYNC_PROTOCOL_VERSION),
+      },
+      body: JSON.stringify({
+        mutations: [
+          {
+            id,
+            name: 'writeAndFail',
+            args: JSON.stringify({ id: itemId, fail }),
+            clientId: 'c-1',
+            seq,
+            createdAt: '2026-12-09T00:00:00.000Z',
+            originTraceparent: null,
+          },
+        ],
+      }),
+    });
+}
+
+test('mountMutationsRoute skips SAVEPOINT on single-mutation saves and rolls back partial writes cleanly on rejection or duplicate', async () => {
+  const raw = await openSyncDb();
+  const tracker = wrapWaveTracker(raw);
+  const clock = createHarnessClock({ startMs: Date.UTC(2026, 11, 9) });
+  const postOne = openSingleMutationHarness(tracker.db, clock.clock.now);
+  try {
+    tracker.reset();
+    const ok = await postOne('m-single-1', 'i-ok', false, 1);
+    expect(ok.status).toBe(200);
+    expect(
+      tracker.waveOf.filter((entry) => entry.sql.includes('SAVEPOINT'))
+    ).toEqual([]);
+
+    const verdictResponseSchema = z.object({
+      repeated: z.boolean().optional(),
+      verdicts: z.array(
+        z.object({
+          status: z.string(),
+          code: z.string().optional(),
+        })
+      ),
+    });
+
+    const dupe = await postOne('m-single-1', 'i-ok', false, 1);
+    expect(dupe.status).toBe(200);
+    const dupeBody = verdictResponseSchema.parse(await dupe.json());
+    expect(dupeBody.repeated).toBe(true);
+    expect(dupeBody.verdicts[0]?.status).toBe('applied');
+
+    const rejected = await postOne('m-single-2', 'i-rolled-back', true, 2);
+    expect(rejected.status).toBe(200);
+    const rejectedBody = verdictResponseSchema.parse(await rejected.json());
+    expect(rejectedBody.verdicts[0]).toMatchObject({
+      status: 'rejected',
+      code: 'REJECTED_AFTER_WRITE',
+    });
+    expect(
+      await raw.query(sql<{ id: string }>`SELECT id FROM items ORDER BY id`)
+    ).toEqual([{ id: 'i-ok' }]);
+    expect(
+      await raw.query(
+        sql<{ mutation_id: string; code: string }>`
+          SELECT mutation_id, code FROM sync_engine_write_rejections
+        `
+      )
+    ).toEqual([{ mutation_id: 'm-single-2', code: 'REJECTED_AFTER_WRITE' }]);
+  } finally {
+    await raw.disconnect();
+  }
+});

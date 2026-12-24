@@ -1,4 +1,3 @@
-import { present } from '@pkgs/assert-root-shared-ts/present';
 import type { SqlClient } from '@pkgs/sql-client-root-shared-ts/interface';
 import sql from '@pkgs/sql-root-shared-ts/sql';
 import { forgetReads } from '@pkgs/sync-engine-shared-ts/define-mutation';
@@ -17,10 +16,6 @@ import type {
   MutationRegistry,
 } from '@pkgs/sync-engine-shared-ts/mutations-types';
 import { isServerMutation } from '@pkgs/sync-engine-shared-ts/mutations-types';
-import {
-  parseStandardSchema,
-  schemaIssuesToFailures,
-} from '@pkgs/sync-engine-shared-ts/standard-schema';
 import { mutationAppliedId } from '@pkgs/sync-engine-shared-ts/tables';
 import { topicMapCtxFromEnv } from '@pkgs/sync-engine-shared-ts/topic-map';
 import type { WrappedMutationDb } from '@pkgs/sync-engine-shared-ts/wrap-mutation-db';
@@ -39,12 +34,20 @@ import type {
 } from './replay-mutation';
 import { buildReplayMutationEnv } from './replay-mutation-env';
 import {
+  type PreparedMutationInput,
+  preparseMutationInput,
+  SingleMutationRollback,
+} from './replay-mutation-input';
+import {
   armSaveWave,
   invalidateSaveWavePrefetch,
   prefetchSaveWaveTopics,
   resetSaveWaveMutation,
 } from './save-wave';
 import { storedReplayVerdict } from './stored-replay-verdict';
+
+export type { PreparedMutationInput };
+export { preparseMutationInput, SingleMutationRollback };
 
 type SettledReplayDeps = Omit<ReplayMutationDeps, 'auth'> & {
   readonly auth: ReplayAuth;
@@ -269,7 +272,7 @@ async function applyReplayMutationInTxn(args: {
   const authorizeP = startAuthorize({ deps, m, parsedValue, tx, env });
   if (!(await claimP)) {
     await authorizeP.catch(() => undefined);
-    await deps.rewind();
+    await deps.rewind(auth);
     return duplicateVerdict(txc, deps, m);
   }
   await authorizeP;
@@ -311,12 +314,12 @@ async function applyOrAccept(args: {
   return args.wrapped.getCapture();
 }
 
-async function duplicateVerdict(
+export async function readDuplicateVerdict(
   txc: Pick<SqlClient, 'query' | 'run'>,
-  deps: ReplayMutationDeps,
+  registry: MutationRegistry,
   m: MutationRow
 ): Promise<ReplayOutcome> {
-  const contract = deps.registry[m.name];
+  const contract = registry[m.name];
   if (
     contract !== undefined &&
     isServerMutation(contract) &&
@@ -333,6 +336,14 @@ async function duplicateVerdict(
         'This request identity was already used for a different request.',
     };
   return storedReplayVerdict(txc, m.id);
+}
+
+async function duplicateVerdict(
+  txc: Pick<SqlClient, 'query' | 'run'>,
+  deps: ReplayMutationDeps,
+  m: MutationRow
+): Promise<ReplayOutcome> {
+  return readDuplicateVerdict(txc, deps.registry, m);
 }
 
 function rejectedOutcome(failure: MutationFailure): ReplayOutcome {
@@ -360,84 +371,6 @@ async function rejectInTxn(args: {
     appendRejected: args.hooks.appendRejected,
   });
   return rejectedOutcome(args.failure);
-}
-
-type ParsedArgsJson =
-  | { readonly ok: true; readonly value: unknown }
-  | { readonly ok: false };
-
-const MAY_HOLD_UNSTORABLE_ESCAPE = /\\u(?:0000|[dD][89a-fA-F][0-9a-fA-F]{2})/;
-
-const isUnstorableString = (text: string): boolean =>
-  text.includes('\0') || !text.isWellFormed();
-
-function parseArgsJson(args: string): ParsedArgsJson {
-  try {
-    if (!args.isWellFormed() || MAY_HOLD_UNSTORABLE_ESCAPE.test(args)) {
-      let unstorable = false;
-      const value: unknown = JSON.parse(args, (key, entry: unknown) => {
-        if (
-          isUnstorableString(key) ||
-          (typeof entry === 'string' && isUnstorableString(entry))
-        )
-          unstorable = true;
-        return entry;
-      });
-      return unstorable ? { ok: false } : { ok: true, value };
-    }
-    return { ok: true, value: JSON.parse(args) as unknown };
-  } catch (e) {
-    if (e instanceof SyntaxError) return { ok: false };
-    throw e;
-  }
-}
-
-export type PreparedMutationInput =
-  | {
-      readonly ok: true;
-      readonly mutation: NonNullable<MutationRegistry[string]>;
-      readonly parsedValue: unknown;
-    }
-  | { readonly ok: false; readonly failure: MutationFailure };
-
-export async function preparseMutationInput(
-  registry: MutationRegistry,
-  m: MutationRow
-): Promise<PreparedMutationInput> {
-  const mutation = registry[m.name];
-  if (mutation === undefined) {
-    return {
-      ok: false,
-      failure: {
-        rule: m.name,
-        code: 'UNKNOWN_MUTATION',
-        message: 'Unknown operation.',
-      },
-    };
-  }
-
-  const rawArgs = parseArgsJson(m.args);
-  if (!rawArgs.ok) {
-    return {
-      ok: false,
-      failure: {
-        rule: m.name,
-        code: 'INVALID_ARGS',
-        message: 'Malformed mutation args.',
-      },
-    };
-  }
-
-  const parsed = await parseStandardSchema(mutation.args, rawArgs.value);
-  if (!parsed.ok) {
-    const failure = present(
-      schemaIssuesToFailures(parsed.issues, m.name)[0],
-      'the first schema issue of a rejected mutation'
-    );
-    return { ok: false, failure };
-  }
-
-  return { ok: true, mutation, parsedValue: parsed.value };
 }
 
 type PreparedMutationReads = {
@@ -513,14 +446,29 @@ async function rejectThrownError(
   e: unknown,
   hooks: ReplayTxnHooks
 ): Promise<ReplayOutcome> {
+  if (e instanceof SingleMutationRollback) {
+    throw e;
+  }
   const mutation = deps.registry[m.name];
   const mapped = mapConstraintError(e, mutation?.constraintErrors);
   if (mapped !== undefined) {
+    if (deps.rejectOutsideTransaction === true) {
+      throw new SingleMutationRollback(m, await hooks.settleAuth(deps.auth), {
+        kind: 'rejected',
+        failure: mapped,
+      });
+    }
     await hooks.recordMutationRejection(deps, m, mapped);
     return rejectedOutcome(mapped);
   }
   if (isMutationError(e)) {
     const failure = mutationErrorToFailure(e, m.name);
+    if (deps.rejectOutsideTransaction === true) {
+      throw new SingleMutationRollback(m, await hooks.settleAuth(deps.auth), {
+        kind: 'rejected',
+        failure,
+      });
+    }
     await hooks.recordMutationRejection(deps, m, failure);
     return rejectedOutcome(failure);
   }

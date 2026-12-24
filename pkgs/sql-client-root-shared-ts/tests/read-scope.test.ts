@@ -4,6 +4,7 @@ import {
   attachSnapshotCompanion,
   copySnapshotCompanion,
   getSnapshotCompanion,
+  hasPipelinedCommit,
   type SnapshotCompanionReader,
   schedulePipelinedCommit,
 } from '@pkgs/sql-client-root-shared-ts/interface';
@@ -127,7 +128,11 @@ test('request wrappers preserve metadata while isolating real reads across indep
   expect(await b.prepare(read).query()).toEqual([{ balance: 501 }]);
   expect(await a.query(read)).toEqual([{ balance: 501 }]);
   expect(store.modes).toEqual(['read-only-snapshot']);
-  expect(schedulePipelinedCommit(propagateRequestMeta(a, {}))).toBe(true);
+  const propagatedCommit = propagateRequestMeta(a, {});
+  expect(hasPipelinedCommit({})).toBe(false);
+  expect(hasPipelinedCommit(a)).toBe(true);
+  expect(hasPipelinedCommit(propagatedCommit)).toBe(true);
+  expect(schedulePipelinedCommit(propagatedCommit)).toBe(true);
   expect(commits).toBe(1);
   await b.disconnect();
 });

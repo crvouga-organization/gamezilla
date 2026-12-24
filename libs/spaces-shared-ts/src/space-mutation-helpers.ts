@@ -169,17 +169,13 @@ export async function stopSpace(
   const pending = settleAll([
     announced,
     tx.run(sql`
-    UPDATE spaces SET stopped_at = ended_at
-    WHERE id = ${spaceId} AND stopped_at IS NULL AND ended_at IS NOT NULL
-  `),
-    tx.run(sql`
     UPDATE spaces
-    SET stopped_at = ${now},
-        ended_at = ${now},
-        host_id = ${env.deviceId},
-        host_member_id = ${memberId(env)},
-        host_account_id = ${env.accountId}
-    WHERE id = ${spaceId} AND (stopped_at IS NULL AND ended_at IS NULL)
+    SET stopped_at = CASE WHEN ended_at IS NOT NULL THEN ended_at ELSE ${now} END,
+        ended_at = CASE WHEN ended_at IS NOT NULL THEN ended_at ELSE ${now} END,
+        host_id = CASE WHEN ended_at IS NOT NULL THEN host_id ELSE ${env.deviceId} END,
+        host_member_id = CASE WHEN ended_at IS NOT NULL THEN host_member_id ELSE ${memberId(env)} END,
+        host_account_id = CASE WHEN ended_at IS NOT NULL THEN host_account_id ELSE ${env.accountId} END
+    WHERE id = ${spaceId} AND stopped_at IS NULL
   `),
     closeSessions,
   ]);

@@ -24,7 +24,7 @@ import type {
   ReplayMutationDeps,
   ReplayOutcome,
 } from './replay-mutation';
-import { replayMutation } from './replay-mutation';
+import { replayMutation, SingleMutationRollback } from './replay-mutation';
 
 type MutationVerdict =
   | { readonly mutationId: string; readonly status: 'applied' }
@@ -67,6 +67,7 @@ export type ProcessMutationsBatchDeps = {
   readonly contentRulesAt?: (atMs: number) => ContentRules;
   readonly executors?: MutationExecutorRegistry;
   readonly onAfterMutation?: (index: number) => void;
+  readonly singleMutationOuterTx?: boolean;
 };
 
 type AlongsideLastRecord<T> = (
@@ -99,6 +100,8 @@ export async function processMutationsBatch<T = undefined>(
     );
   }
 
+  const useOuterTxWithoutSavepoint =
+    sorted.length === 1 && deps.singleMutationOuterTx === true;
   for (const [index, row] of sorted.entries()) {
     const writes = heldWrites();
     const preparsedInput = deps.preparsedInputs?.get(row);
@@ -109,7 +112,9 @@ export async function processMutationsBatch<T = undefined>(
           {
             final: index === sorted.length - 1,
             hold: writes.hold,
+            withoutSavepoint: useOuterTxWithoutSavepoint,
           },
+          row,
           preparsedInput
         ),
         row
@@ -164,20 +169,49 @@ async function replayBehind(
 type HeldMutation = {
   readonly final: boolean;
   readonly hold: HeldWrites['hold'];
+  readonly withoutSavepoint: boolean;
 };
 
-function replayDeps(
+function savepointHooks(
   deps: ProcessMutationsBatchDeps,
   held: HeldMutation,
-  preparsedInput: PreparedMutationInput | undefined
-): ReplayMutationDeps {
+  row: MutationRow
+): Pick<
+  ReplayMutationDeps,
+  'serverDb' | 'runInSavepoint' | 'rewind' | 'rejectOutsideTransaction'
+> {
+  if (held.withoutSavepoint) {
+    return {
+      serverDb: deps.transaction,
+      runInSavepoint: (prepare, body) => {
+        prepare(deps.transaction);
+        return body(deps.transaction);
+      },
+      rewind: async (auth) => {
+        const settled = auth ?? (await deps.auth);
+        throw new SingleMutationRollback(row, settled, { kind: 'duplicate' });
+      },
+      rejectOutsideTransaction: true,
+    };
+  }
   return {
     serverDb: replaySavepoint(deps.transaction, held),
     runInSavepoint: (prepare, body) =>
       runWithSavepoint(deps.transaction, held, prepare, body),
-    ...(preparsedInput === undefined ? {} : { preparsedInput }),
     rewind: () =>
       deps.transaction.run(raw('ROLLBACK TO SAVEPOINT sync_engine_mutation')),
+  };
+}
+
+function replayDeps(
+  deps: ProcessMutationsBatchDeps,
+  held: HeldMutation,
+  row: MutationRow,
+  preparsedInput: PreparedMutationInput | undefined
+): ReplayMutationDeps {
+  return {
+    ...savepointHooks(deps, held, row),
+    ...(preparsedInput === undefined ? {} : { preparsedInput }),
     holdRecord: held.hold,
     registry: deps.registry,
     auth: deps.auth,
