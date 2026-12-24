@@ -1,4 +1,5 @@
 import { createHash } from 'node:crypto';
+import { PRUNE_EVERY_MINUTES } from '@libs/app-root-server-ts/scheduled-outbox-round';
 import { present } from '@pkgs/assert-root-shared-ts/present';
 import type { SqlClient } from '@pkgs/sql-client-root-shared-ts/interface';
 import sql from '@pkgs/sql-root-shared-ts/sql';
@@ -347,13 +348,27 @@ type Course = {
   readonly judgesRooms: boolean;
 };
 
+const RETENTION_CADENCE_MS = PRUNE_EVERY_MINUTES * 60_000;
+
+function advanceToNextRetentionMinute(stage: Stage): Promise<void> {
+  const nowMs = stage.session.ports.clock.now();
+  return stage.session.advanceTime(
+    RETENTION_CADENCE_MS - (nowMs % RETENTION_CADENCE_MS)
+  );
+}
+
 async function catchUp(world: World, stage: Stage): Promise<void> {
-  for (const passes of CATCHES_UP_AFTER_MS) {
-    await stage.session.advanceTime(passes);
+  const runsARound = async (): Promise<void> => {
     await onStage(world, { stage, trouble: NO_TROUBLE }, (service) =>
       service.background()
     );
+  };
+  for (const passes of CATCHES_UP_AFTER_MS) {
+    await stage.session.advanceTime(passes);
+    await runsARound();
   }
+  await advanceToNextRetentionMinute(stage);
+  await runsARound();
 }
 
 export function afterCatchingUp(

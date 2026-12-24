@@ -1,0 +1,45 @@
+{
+  "schema": "regression-case",
+  "version": 1,
+  "id": "stopped-round-retention-window",
+  "summary": "commands/everybody breaks commands.trouble-changes-no-outcome: trouble changed what a save or a background round does: friends_reports: mis…",
+  "invariant": "commands.trouble-changes-no-outcome",
+  "issue": 3729,
+  "failedAt": "6bcc4a584373824863e02d177ad299e9ceefee3c",
+  "minimumSteps": 2,
+  "supersededBy": null,
+  "replay": {
+    "schema": "scenario-replay",
+    "version": 1,
+    "fingerprint": "799420d0cc33b4b4",
+    "scenario": {
+      "target": "commands/everybody",
+      "fidelity": "in-process",
+      "seed": 1214903551,
+      "input": {
+        "leaver": "moderator"
+      },
+      "network": null,
+      "steps": [
+        {
+          "action": "elapse",
+          "args": [1505000]
+        },
+        {
+          "action": "backgroundRoundStops",
+          "args": [2]
+        }
+      ],
+      "decisions": {
+        "schedule": {
+          "rest": "first",
+          "picks": []
+        },
+        "network": {
+          "rest": "reliable",
+          "picks": []
+        }
+      }
+    }
+  }
+}
