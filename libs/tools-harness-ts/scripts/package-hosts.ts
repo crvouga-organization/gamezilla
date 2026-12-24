@@ -1,6 +1,7 @@
 // @io-wall-ok filesystem platform
-import { existsSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
+import { workspaceDirectories } from './ci-workspace-path';
 
 export const PLATFORMS = {
   linux: { host: 'linux' },
@@ -58,17 +59,30 @@ function optionalName(value: unknown, what: string): string | undefined {
 }
 
 export function workspaceManifests(root: string): readonly Manifest[] {
-  const out: Manifest[] = [];
-  for (const tier of ['apps', 'libs', 'pkgs']) {
-    const dir = join(root, tier);
-    if (!existsSync(dir)) continue;
-    for (const entry of readdirSync(dir).sort()) {
-      const file = join(dir, entry, 'package.json');
-      if (existsSync(file))
-        out.push(manifestOf(JSON.parse(readFileSync(file, 'utf8')), file));
-    }
-  }
-  return out;
+  return [...workspaceDirectories(root)].sort().map((dir) => {
+    const file = join(root, dir, 'package.json');
+    return manifestOf(JSON.parse(readFileSync(file, 'utf8')), file);
+  });
+}
+
+function workspaceFilters(manifests: readonly Manifest[]): string[] {
+  const relocated = manifests.some(
+    ({ name }) =>
+      name?.startsWith('@product/') || name?.startsWith('@platform/')
+  );
+  const legacy = manifests.some(
+    ({ name }) => name?.startsWith('@libs/') || name?.startsWith('@pkgs/')
+  );
+  const filters = ['--filter=./apps/*'];
+  if (legacy || !relocated)
+    filters.push('--filter=./libs/*', '--filter=./pkgs/*');
+  if (relocated)
+    filters.push(
+      '--filter=./product/*/*',
+      '--filter=./product/games/*/*',
+      '--filter=./platform/*/*'
+    );
+  return filters;
 }
 
 export function hostFilters(
@@ -80,9 +94,7 @@ export function hostFilters(
   const off = manifests.filter((m) => named(m) && !hostsOf(m).includes(host));
   if (DEFAULT_HOSTS.includes(host))
     return [
-      '--filter=./apps/*',
-      '--filter=./libs/*',
-      '--filter=./pkgs/*',
+      ...workspaceFilters(manifests),
       ...off.map((manifest) => `--filter=!${manifest.name}`),
     ];
   return on.map((manifest) => `--filter=${manifest.name}`);
@@ -94,9 +106,7 @@ function hasDeclaredPlatforms(manifest: Manifest): boolean {
 
 export function ciFilters(manifests: readonly Manifest[]): readonly string[] {
   return [
-    '--filter=./apps/*',
-    '--filter=./libs/*',
-    '--filter=./pkgs/*',
+    ...workspaceFilters(manifests),
     ...manifests
       .filter(
         (manifest) =>

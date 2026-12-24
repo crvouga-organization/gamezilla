@@ -39,3 +39,16 @@ describe('ciFilters', () => {
     ]);
   });
 });
+
+test('CI filters include both package depths during the workspace move', () => {
+  const moved = { name: '@product/pong-client' };
+  const native = { name: '@platform/clock-shared-swift', platforms: ['ios'] };
+  expect(ciFilters([moved, native])).toEqual([
+    '--filter=./apps/*',
+    '--filter=./product/*/*',
+    '--filter=./product/games/*/*',
+    '--filter=./platform/*/*',
+    '--filter=!@platform/clock-shared-swift',
+  ]);
+  expect(ciFilters([portable, moved])).toContain('--filter=./pkgs/*');
+});

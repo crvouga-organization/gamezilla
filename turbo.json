@@ -295,6 +295,7 @@
         "$TURBO_ROOT$/libs/tools-harness-ts/scripts/language-boundaries.ts",
         "$TURBO_ROOT$/libs/tools-harness-ts/scripts/package-names.ts",
         "$TURBO_ROOT$/libs/tools-harness-ts/scripts/package-hosts.ts",
+        "$TURBO_ROOT$/libs/tools-harness-ts/scripts/ci-workspace-path.ts",
         "$TURBO_ROOT$/libs/tools-harness-ts/scripts/swift-format.ts",
         "$TURBO_ROOT$/libs/tools-harness-ts/scripts/native-toolchain.ts",
         "$TURBO_ROOT$/libs/tools-harness-ts/scripts/swift-task.ts",

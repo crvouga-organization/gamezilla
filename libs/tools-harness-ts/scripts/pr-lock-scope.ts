@@ -1,5 +1,6 @@
 import { isDeepStrictEqual } from 'node:util';
 import { capture } from '@pkgs/os-server-ts/command';
+import { isWorkspaceDirectory } from './ci-workspace-path';
 import { jsonObject } from './json-shape';
 
 export function workspaceLockChanges(
@@ -22,8 +23,7 @@ export function workspaceLockChanges(
     const changed = Object.keys(newWorkspaces).filter(
       (path) => !isDeepStrictEqual(oldWorkspaces[path], newWorkspaces[path])
     );
-    if (changed.some((path) => !/^(apps|libs|pkgs)\/[^/]+$/.test(path)))
-      return null;
+    if (changed.some((path) => !isWorkspaceDirectory(path))) return null;
     const oldPackages = jsonObject(bp, 'base packages');
     const newPackages = jsonObject(hp, 'head packages');
     if (

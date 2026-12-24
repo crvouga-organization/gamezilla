@@ -1,0 +1,146 @@
+[
+  {
+    "file": ".github/actions/setup/action.yml",
+    "find": "libs/infra-shared-ts/tofu/stacks/*/.terraform.lock.hcl",
+    "replace": "product/infrastructure/*/tofu/stacks/*/.terraform.lock.hcl",
+    "count": 1
+  },
+  {
+    "file": ".github/workflows/factory-scope.yml",
+    "find": "              'libs/infra-', 'libs/secrets-', 'libs/srp-lint-harness-ts/', 'libs/tools-harness-ts/',\n              'pkgs/secret-', 'pkgs/secrets-'",
+    "replace": "              'libs/infra-', 'libs/secrets-', 'libs/srp-lint-harness-ts/', 'libs/tools-harness-ts/',\n              'pkgs/secret-', 'pkgs/secrets-',\n              'product/infrastructure/', 'product/secrets/', 'platform/secrets/',\n              'platform/build/srp-lint-harness/', 'platform/build/workspace-cli-harness/',\n              'product/developer-tools/release-gate-harness/'",
+    "count": 1
+  },
+  {
+    "file": ".github/workflows/factory-scope.yml",
+    "find": "commands.some(line => new RegExp('^(?:ex' + 'ec\\\\s+)?bun(?:\\\\s+run)?\\\\s+libs/tools-harness-ts/scripts/verify-coverage\\\\.ts\\\\s+--critical$').test(line));",
+    "replace": "commands.some(line => new RegExp('^(?:ex' + 'ec\\\\s+)?bun(?:\\\\s+run)?\\\\s+platform/build/workspace-cli-harness/scripts/verify-coverage\\\\.ts\\\\s+--critical$').test(line));",
+    "count": 1
+  },
+  {
+    "file": ".github/workflows/mobile.yml",
+    "find": "apps/product-client-ts/android/**",
+    "replace": "apps/client/android/**",
+    "count": 2
+  },
+  {
+    "file": ".github/workflows/mobile.yml",
+    "find": "apps/product-client-ts/ios/**",
+    "replace": "apps/client/ios/**",
+    "count": 1
+  },
+  {
+    "file": ".github/workflows/mobile.yml",
+    "find": "apps/product-client-ts/android/app/build/outputs/androidTest-results/**/TEST-*.xml",
+    "replace": "apps/client/android/app/build/outputs/androidTest-results/**/TEST-*.xml",
+    "count": 1
+  },
+  {
+    "file": ".github/workflows/monitors.yml",
+    "find": "            libs/*-harness-ts/.cache/tc.tsbuildinfo",
+    "replace": "            product/*/*-harness/.cache/tc.tsbuildinfo\n            product/games/*/*-harness/.cache/tc.tsbuildinfo",
+    "count": 1
+  },
+  {
+    "file": ".github/workflows/monitors.yml",
+    "find": "            libs/*-client-ts/.cache/tc.tsbuildinfo",
+    "replace": "            product/*/*-client/.cache/tc.tsbuildinfo\n            product/games/*/*-client/.cache/tc.tsbuildinfo",
+    "count": 1
+  },
+  {
+    "file": ".github/workflows/monitors.yml",
+    "find": "--filter='@libs/*-harness-ts' --filter='@libs/*-client-ts'",
+    "replace": "--filter='@product/*-harness' --filter='@product/*-client'",
+    "count": 1
+  },
+  {
+    "file": ".github/workflows/ui-quality.yml",
+    "find": "      - 'libs/*-client-ts/src/**'",
+    "replace": "      - 'product/*/*-client/src/**'\n      - 'product/games/*/*-client/src/**'",
+    "count": 1
+  },
+  {
+    "file": ".github/workflows/ui-quality.yml",
+    "find": "pkgs/*-client-ts/",
+    "replace": "platform/*/*-client/",
+    "count": 2
+  },
+  {
+    "file": ".github/workflows/ui-quality.yml",
+    "find": "'apps/*-client-ts/src/**'",
+    "replace": "'apps/client/src/**'",
+    "count": 1
+  },
+  {
+    "file": ".github/workflows/verify-nightly.yml",
+    "find": "            libs/*/.cache/harness-report/*/traces/*.ndjson\n            pkgs/*/.cache/harness-report/*/traces/*.ndjson",
+    "replace": "            product/*/*/.cache/harness-report/*/traces/*.ndjson\n            product/games/*/*/.cache/harness-report/*/traces/*.ndjson\n            platform/*/*/.cache/harness-report/*/traces/*.ndjson",
+    "count": 2
+  },
+  {
+    "file": ".github/workflows/verify-nightly.yml",
+    "find": "^specs/[a-z0-9-]+/[a-z0-9-]+\\.feature$",
+    "replace": "^(product/[a-z0-9-]+|product/games/[a-z0-9-]+|platform/[a-z0-9-]+)/specs/[a-z0-9-]+\\.feature$",
+    "count": 1
+  },
+  {
+    "file": ".github/workflows/verify-nightly.yml",
+    "find": "^specs/(journeys/[a-z0-9-]+|billing/open-provider-pages)\\.feature$",
+    "replace": "^product/(journeys/specs/[a-z0-9-]+|billing/specs/open-provider-pages)\\.feature$",
+    "count": 1
+  },
+  {
+    "file": ".github/workflows/verify-nightly.yml",
+    "find": "            libs/*/.cache/harness-report\n            pkgs/*/.cache/harness-report",
+    "replace": "            product/*/*/.cache/harness-report\n            product/games/*/*/.cache/harness-report\n            platform/*/*/.cache/harness-report",
+    "count": 1
+  },
+  {
+    "file": ".github/workflows/verify-pr.yml",
+    "find": "          function expand(sources, workspaces) {",
+    "replace": "          function workspaceOwner(path, workspaces) {\n            for (let slash = path.lastIndexOf('/'); slash > 0; slash = path.lastIndexOf('/', slash - 1)) {\n              const dir = path.slice(0, slash);\n              if (Object.hasOwn(workspaces, dir)) return dir;\n            }\n          }\n\n          let workspacesPromise;\n          function readWorkspaces() {\n            return workspacesPromise ??= prefetched('pr-lock', 'contents/bun.lock?ref=' + PR_HEAD)\n              .then(lock => JSON.parse(lock.replace(/,(?=\\s*[}\\]])/g, '')).workspaces);\n          }\n\n          function expand(sources, workspaces) {",
+    "count": 1
+  },
+  {
+    "file": ".github/workflows/verify-pr.yml",
+    "find": "            if (files.length !== count) return 12;\n            const direct = new Set(), sources = new Set();",
+    "replace": "            if (files.length !== count) return 12;\n            const workspaces = await readWorkspaces();\n            const direct = new Set(), sources = new Set();",
+    "count": 1
+  },
+  {
+    "file": ".github/workflows/verify-pr.yml",
+    "find": "                const match = /^((?:apps|libs|pkgs)\\/[^/]+)\\/(.*)$/.exec(path);\n                if (!match) {\n                  if (path === previous_filename || fileStatus === 'removed') return 12;\n                  continue;\n                }\n                direct.add(match[1]);\n                if (path === previous_filename || fileStatus === 'removed' ||\n                    /^(src\\/|scripts\\/|tofu\\/(?!modules\\/repository\\/)|(?:package|turbo)\\.json$)/.test(match[2])) sources.add(match[1]);",
+    "replace": "                const dir = workspaceOwner(path, workspaces);\n                if (!dir) {\n                  if (path === previous_filename || fileStatus === 'removed') return 12;\n                  continue;\n                }\n                direct.add(dir);\n                if (path === previous_filename || fileStatus === 'removed' ||\n                    /^(src\\/|scripts\\/|tofu\\/(?!modules\\/repository\\/)|(?:package|turbo)\\.json$)/.test(path.slice(dir.length + 1))) sources.add(dir);",
+    "count": 1
+  },
+  {
+    "file": ".github/workflows/verify-pr.yml",
+    "find": "            const lock = await prefetched('pr-lock', 'contents/bun.lock?ref=' + PR_HEAD);\n            expand(sources, JSON.parse(lock.replace(/,(?=\\s*[}\\]])/g, '')).workspaces);",
+    "replace": "            expand(sources, workspaces);",
+    "count": 1
+  },
+  {
+    "file": ".github/workflows/verify-pr.yml",
+    "find": "dir.endsWith('-harness-ts')",
+    "replace": "/-harness(?:-ts)?$/.test(workspaces[dir].name)",
+    "count": 1
+  },
+  {
+    "file": ".github/workflows/verify-pr.yml",
+    "find": "            const narrow = /^(?:mise-tasks\\/ci-contracts$|[.]github\\/workflows\\/verify-pr[.]yml$|libs\\/tools-harness-ts\\/scripts\\/|(?:apps|libs|pkgs)\\/[^/]+\\/tests\\/)/;\n            if (!delta.files.every(file => narrow.test(file.filename) &&\n                (!file.previous_filename || narrow.test(file.previous_filename)))) return Infinity;",
+    "replace": "            const narrow = path =>\n              path === 'mise-tasks/ci-contracts' || path === '.github/workflows/verify-pr.yml' ||\n              ['libs/tools-harness-ts/scripts/', 'platform/build/workspace-cli-harness/scripts/',\n                'product/developer-tools/release-gate-harness/scripts/'].some(prefix => path.startsWith(prefix)) ||\n              /^(?:(?:apps|libs|pkgs)\\/[^/]+|product\\/(?:games\\/[^/]+|(?!games\\/)[^/]+)\\/[^/]+|platform\\/[^/]+\\/[^/]+)\\/tests\\//.test(path);\n            if (!delta.files.every(file => narrow(file.filename) &&\n                (!file.previous_filename || narrow(file.previous_filename)))) return Infinity;",
+    "count": 1
+  },
+  {
+    "file": ".github/workflows/verify-pr.yml",
+    "find": "            libs/*-harness-ts/.cache/tc.tsbuildinfo",
+    "replace": "            product/*/*-harness/.cache/tc.tsbuildinfo\n            product/games/*/*-harness/.cache/tc.tsbuildinfo",
+    "count": 1
+  },
+  {
+    "file": ".github/workflows/verify-pr.yml",
+    "find": "            libs/*-client-ts/.cache/tc.tsbuildinfo",
+    "replace": "            product/*/*-client/.cache/tc.tsbuildinfo\n            product/games/*/*-client/.cache/tc.tsbuildinfo",
+    "count": 1
+  }
+]
