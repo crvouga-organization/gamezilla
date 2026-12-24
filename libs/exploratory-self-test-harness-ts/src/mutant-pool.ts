@@ -50,12 +50,9 @@ function listed(value: unknown): readonly unknown[] {
   return Array.isArray(value.mutants) ? value.mutants : [];
 }
 
-export function scriptedMutants(
-  path: string,
-  module: Record<string, unknown>
-): MutantPool {
+export function scriptedMutants(path: string, module: object): MutantPool {
   const workspace = path.slice(0, -('/' + SCRIPTED).length);
-  const poolId = module['poolId'];
+  const poolId = 'poolId' in module ? module.poolId : undefined;
   const entries = Object.values(module).flatMap(listed);
   if (entries.length === 0)
     return { mutants: [], problems: [`${path} exports no mutants`] };
@@ -125,9 +122,7 @@ export async function mutantPool(): Promise<MutantPool> {
     SCRIPTED
   ).sort();
   for (const path of files) {
-    const module: Record<string, unknown> = await import(
-      join(REPOSITORY, path)
-    );
+    const module: object = await import(join(REPOSITORY, path));
     scripted.push(scriptedMutants(path, module));
   }
   const { mutants, problems } = usablePool(

@@ -6,8 +6,8 @@ import { coverage as row } from '@pkgs/experience-harness-ts/contracts';
 import { stepEvidence } from '@pkgs/experience-harness-ts/coverage';
 import { limitations } from '@pkgs/experience-harness-ts/limitations';
 import { checkpoints } from '@pkgs/experience-harness-ts/observations';
-import { productPath } from '../../scripts/walkthroughs/repository';
 import { plans } from '../../scripts/walkthroughs/plans';
+import { productPath } from '../../scripts/walkthroughs/repository';
 import { discover, select } from '../../scripts/walkthroughs/spec-coverage';
 
 const REPO_ROOT = resolve(import.meta.dir, '../../../..');

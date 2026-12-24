@@ -28,6 +28,18 @@ function inputsFor(workspaces: readonly Workspace[], suffix: string): string[] {
   });
 }
 
+function gameManifestInputs(workspaces: readonly Workspace[]): string[] {
+  const marked = workspaces.filter(({ manifest }) => {
+    const api = manifest['gameApi'];
+    return (
+      'game' in manifest ||
+      'gameRegistry' in manifest ||
+      (Array.isArray(api) && api.includes('game'))
+    );
+  });
+  return inputsFor(marked, MANIFEST);
+}
+
 function storyInputs(workspaces: readonly Workspace[]): string[] {
   const clients = workspaces.filter(
     (pkg) =>
@@ -82,13 +94,13 @@ const RULES: readonly InputRule[] = [
     name: '@apps/product-client-ts',
     task: /^test$/,
     suffixes: [MANIFEST],
-    inputs: (packages) => inputsFor(packages, MANIFEST),
+    inputs: gameManifestInputs,
   },
   {
     name: '@libs/games-harness-ts',
     task: /^test(?:$|:contract(?:$|:))/,
     suffixes: [MANIFEST],
-    inputs: (packages) => inputsFor(packages, MANIFEST),
+    inputs: gameManifestInputs,
   },
   {
     name: '@pkgs/ui-root-harness-ts',
