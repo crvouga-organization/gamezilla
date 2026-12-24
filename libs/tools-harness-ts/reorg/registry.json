@@ -678,10 +678,9 @@
     {
       "oldPath": "libs/exploratory-findings-server-ts",
       "oldName": "@libs/exploratory-findings-server-ts",
-      "tier": "platform",
-      "context": "testing",
-      "newName": "exploratory-findings-server",
-      "note": "tier change"
+      "tier": "product",
+      "context": "developer-tools",
+      "newName": "exploratory-findings-server"
     },
     {
       "oldPath": "libs/exploratory-operations-harness-ts",
