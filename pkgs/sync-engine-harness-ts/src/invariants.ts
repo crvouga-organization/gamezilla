@@ -20,6 +20,18 @@ export function isClosedDatabaseError(error: unknown): boolean {
   );
 }
 
+export async function readOrElseWhenClosed<T>(
+  read: () => Promise<T>,
+  whenClosed: T
+): Promise<T> {
+  try {
+    return await read();
+  } catch (error) {
+    if (isClosedDatabaseError(error)) return whenClosed;
+    throw error;
+  }
+}
+
 export async function isDbOpen(db: SqlClient): Promise<boolean> {
   try {
     await db.query(sql<{ ok: number }>`SELECT 1 AS ok`);

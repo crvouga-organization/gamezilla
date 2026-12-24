@@ -1,6 +1,7 @@
 import type { JsonValue } from '@pkgs/harness-root-shared-ts/json';
 import sql, { type Sql } from '@pkgs/sql-root-shared-ts/sql';
 
+import { readOrElseWhenClosed } from './invariants';
 import type { SyncHarness } from './scenario-system';
 
 async function rows<T extends Record<string, unknown>>(
@@ -12,7 +13,8 @@ async function rows<T extends Record<string, unknown>>(
   const db =
     nodeId === 'server' ? s.server.db : (s.clients.get(nodeId)?.db ?? null);
   if (db === null) return [];
-  return db.query(statement);
+  if (nodeId === 'server') return db.query(statement);
+  return readOrElseWhenClosed(() => db.query(statement), []);
 }
 
 export type LiveNoteRow = {
