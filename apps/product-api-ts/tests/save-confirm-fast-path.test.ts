@@ -39,6 +39,21 @@ test('cold-isolate saves skip blocking client_config materialization and seal en
   );
 });
 
+function assertStopSpaceCoalesced(saveTxStatements: readonly string[]): void {
+  expect(saveTxStatements.filter((s) => s.includes('SAVEPOINT'))).toEqual([]);
+  const coalescedWrites = saveTxStatements.filter((s) =>
+    s.startsWith('WITH _w0 AS')
+  );
+  expect(coalescedWrites).toHaveLength(1);
+  const stopWrite = coalescedWrites[0] ?? '';
+  expect(stopWrite).toContain('UPDATE spaces');
+  expect(stopWrite).toContain('UPDATE spaces_open_sessions');
+  expect(stopWrite).toContain('INSERT INTO sync_engine_observability_events');
+  expect(stopWrite).toContain('INSERT INTO sync_engine_topic_seq');
+  expect(stopWrite.match(/UPDATE spaces\b/g)).toHaveLength(1);
+  expect(saveTxStatements.length).toBeLessThanOrEqual(4);
+}
+
 // regression: storage-never-lags-mutation-pipeline-and-cron-spans
 test('warm-isolate signed-in saves confirm profile, multiplayer commands, and space start/stop in 2 waves', async () => {
   const meter = createMeter();
@@ -76,7 +91,10 @@ test('warm-isolate signed-in saves confirm profile, multiplayer commands, and sp
         s.startsWith('WITH _b0 AS MATERIALIZED')
       );
       expect(coalesced).toHaveLength(1);
-      expect(res.saveTxStatements.length).toBeLessThanOrEqual(9);
+      expect(res.saveTxStatements.length).toBeLessThanOrEqual(4);
+      expect(
+        res.saveTxStatements.filter((s) => s.includes('SAVEPOINT'))
+      ).toEqual([]);
       expect(
         coalesced.some(
           (s) =>
@@ -86,6 +104,7 @@ test('warm-isolate signed-in saves confirm profile, multiplayer commands, and sp
         )
       ).toBe(true);
     }
+    if (name === 'stopSpace') assertStopSpaceCoalesced(res.saveTxStatements);
   }
 });
 

@@ -125,9 +125,8 @@ function assertPipelinedDeliveryWaves(
   expect(lockEntry).toBeDefined();
   expect(loadEntry).toBeDefined();
   expect(loadEntry?.wave).toBe(lockEntry?.wave);
-  expect(savepointEntry).toBeDefined();
+  expect(savepointEntry).toBeUndefined();
   expect(handlerEntry).toBeDefined();
-  expect(handlerEntry?.wave).toBe(savepointEntry?.wave);
 }
 
 test('drainOutbox skips opening a materialize transaction when no deliveries are missing and pipelines claim lock with event load', async () => {
@@ -338,6 +337,49 @@ test('drainOutbox uses serializable-pipelined-begin and pipelines commit after m
     });
     expect(failed.processed).toBe(0);
     expect(spy.pipelinedCommits()).toBe(1);
+  } finally {
+    await raw.disconnect();
+  }
+});
+
+test('single-claim outbox delivery rolls back partial handler writes without SAVEPOINT outbox_delivery', async () => {
+  const clock = { now: () => Date.UTC(2026, 11, 9) };
+  const registry = new OutboxConsumerRegistry();
+  registry.register({
+    id: 'partial-writer',
+    on: Ping,
+    handler: async (ctx) => {
+      await ctx.tx.run(sql`INSERT INTO outbox_notes (id) VALUES (${'leaked'})`);
+      throw new Error('boom after write');
+    },
+  });
+  const { raw, createId } = await announcedWithItsDelivery(registry, clock);
+  try {
+    await raw.run(sql`CREATE TABLE outbox_notes (id TEXT PRIMARY KEY)`);
+    const tracker = wrapTracker(raw);
+    const result = await drainOutbox({
+      db: tracker.db,
+      clock,
+      createId,
+      registry,
+      eventIds: ['evt-1'],
+    });
+    expect(result.processed).toBe(0);
+    expect(
+      tracker.waveOf.filter((entry) =>
+        entry.sql.includes('SAVEPOINT outbox_delivery')
+      )
+    ).toEqual([]);
+    expect(
+      await raw.query(sql<{ id: string }>`SELECT id FROM outbox_notes`)
+    ).toEqual([]);
+    const [delivery] = await raw.query(
+      sql<{ attempts: number; last_error: string | null }>`
+        SELECT attempts, last_error FROM outbox_deliveries WHERE consumer_id = ${'partial-writer'}
+      `
+    );
+    expect(delivery?.attempts).toBe(1);
+    expect(delivery?.last_error).toContain('boom after write');
   } finally {
     await raw.disconnect();
   }

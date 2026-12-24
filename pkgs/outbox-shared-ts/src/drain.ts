@@ -12,7 +12,6 @@ import type { OutboxConsumerRegistry } from './define-consumer';
 import {
   type ClaimRow,
   completeHeldClaim,
-  markDeliveryProcessed,
   type PendingEventRow,
   releaseLeases,
 } from './delivery-claim';
@@ -25,7 +24,7 @@ import {
 } from './remembered-pass-on';
 import {
   dispatchPostCommitObservers,
-  loadOutboxEvent,
+  failDelivery,
   lockAndLoadClaim,
   prepareClaimOutsideTx,
   rescheduleConflict,
@@ -36,13 +35,16 @@ import {
   type DeliveryResult,
   deliveryInfo,
   type ObserveDelivery,
-  observeDelivery,
+  OutboxDeliveryRollback,
+  type ProcessClaimsArgs,
+  processClaims,
   sideBySide,
 } from './run-delivery';
 import type {
   OutboxAfterCommit,
   OutboxConsumerDef,
   OutboxPreparedHandler,
+  OutboxRetryPolicy,
 } from './types';
 
 export type ObserveOutboxPhase = <T>(
@@ -270,28 +272,57 @@ async function commitLockedTx(
   onLocked: () => void,
   extra: Pick<ProcessClaimsArgs, 'preparedHandler' | 'preloadedEvent'> = {}
 ): Promise<{ processed: number; exhausted: number }> {
-  return args.deps.db.transaction(async (tx) => {
+  try {
+    return await args.deps.db.transaction(async (tx) => {
+      args.notifyUserIds.clear();
+      args.afterCommit.length = 0;
+      const nowIso = new Date(args.deps.clock.now()).toISOString();
+      const state = await lockAndLoadClaim(
+        tx,
+        args.claim,
+        nowIso,
+        extra.preloadedEvent
+      );
+      if (!state.locked) return { processed: 0, exhausted: 0 };
+      onLocked();
+      let handlerFailure:
+        | { readonly error: string; readonly policy: OutboxRetryPolicy }
+        | undefined;
+      const outcome = await processClaims({
+        ...args,
+        ...extra,
+        ...(state.event === null
+          ? { preloadedMissingEventId: args.claim.event_id }
+          : { preloadedEvent: state.event }),
+        tx,
+        claims: [args.claim],
+        useSavepoint: false,
+        onHandlerFailure: (failure) => {
+          handlerFailure = failure;
+        },
+      });
+      if (handlerFailure !== undefined) {
+        throw new OutboxDeliveryRollback(handlerFailure);
+      }
+      return outcome;
+    }, 'serializable-pipelined-begin');
+  } catch (error: unknown) {
+    if (!(error instanceof OutboxDeliveryRollback)) throw error;
     args.notifyUserIds.clear();
     args.afterCommit.length = 0;
-    const nowIso = new Date(args.deps.clock.now()).toISOString();
-    const state = await lockAndLoadClaim(
-      tx,
-      args.claim,
-      nowIso,
-      extra.preloadedEvent
+    const parked = await args.deps.db.transaction((tx) =>
+      failDelivery({
+        tx,
+        clock: args.deps.clock,
+        claim: args.claim,
+        policy: error.failure.policy,
+        error: error.failure.error,
+        log: args.log,
+        permanent: false,
+      })
     );
-    if (!state.locked) return { processed: 0, exhausted: 0 };
-    onLocked();
-    return processClaims({
-      ...args,
-      ...extra,
-      ...(state.event === null
-        ? { preloadedMissingEventId: args.claim.event_id }
-        : { preloadedEvent: state.event }),
-      tx,
-      claims: [args.claim],
-    });
-  }, 'serializable-pipelined-begin');
+    return { processed: 0, exhausted: parked ? 1 : 0 };
+  }
 }
 
 async function commitUnpreparedClaim(
@@ -402,118 +433,6 @@ async function commitClaim(
     return commitPreparedClaim(args, consumer);
   }
   return commitUnpreparedClaim(args);
-}
-
-type ProcessClaimsArgs = {
-  deps: DrainOutboxDeps;
-  tx: SqlTx;
-  claims: readonly ClaimRow[];
-  log: ReturnType<typeof createLogger>;
-  notifyUserIds: Set<string>;
-  readonly afterCommit: OutboxAfterCommit[];
-  preparedHandler?: OutboxPreparedHandler;
-  preloadedEvent?: PendingEventRow;
-  preloadedMissingEventId?: string;
-};
-
-type ClaimOutcome = {
-  readonly processed: number;
-  readonly exhausted: number;
-  readonly notifyUserIds: readonly string[];
-  readonly afterCommit?: OutboxAfterCommit;
-};
-
-function buildDeliveryContext(input: {
-  readonly args: ProcessClaimsArgs;
-  readonly consumer: OutboxConsumerDef;
-  readonly event: PendingEventRow;
-  readonly claim: ClaimRow;
-  readonly pipelineCommit: boolean;
-}) {
-  const { args, consumer, event, claim, pipelineCommit } = input;
-  const { deps, tx, log, preparedHandler } = args;
-  const wrappedTx =
-    deps.wrapConsumerTx === undefined ? tx : deps.wrapConsumerTx(tx, consumer);
-  return {
-    tx: wrappedTx,
-    transaction: tx,
-    clock: deps.clock,
-    createId: deps.createId,
-    ...(deps.objectStore === undefined
-      ? {}
-      : { objectStore: deps.objectStore }),
-    consumer,
-    event,
-    claim,
-    log,
-    ...(pipelineCommit ? { pipelineCommit: true } : {}),
-    ...(preparedHandler === undefined ? {} : { preparedHandler }),
-  };
-}
-
-async function processSingleClaim(
-  args: ProcessClaimsArgs,
-  claim: ClaimRow,
-  pipelineCommit: boolean
-): Promise<ClaimOutcome> {
-  const { deps, tx, log } = args;
-  const consumer = deps.registry.get(claim.consumer_id);
-  if (consumer === undefined) {
-    log.warn('missing consumer for delivery', {
-      consumerId: claim.consumer_id,
-      eventId: claim.event_id,
-    });
-    return { processed: 0, exhausted: 0, notifyUserIds: [] };
-  }
-  const event =
-    args.preloadedEvent?.id === claim.event_id
-      ? args.preloadedEvent
-      : args.preloadedMissingEventId === claim.event_id
-        ? null
-        : await loadOutboxEvent(tx, claim.event_id);
-  if (event === null) {
-    await markDeliveryProcessed(tx, claim, deps.clock);
-    return { processed: 1, exhausted: 0, notifyUserIds: [] };
-  }
-  const result = await observeDelivery(
-    buildDeliveryContext({ args, consumer, event, claim, pipelineCommit }),
-    deps.observeDelivery
-  );
-  if (result.ok) {
-    return {
-      processed: 1,
-      exhausted: 0,
-      notifyUserIds: result.notifyUserIds,
-      ...(result.afterCommit === undefined
-        ? {}
-        : { afterCommit: result.afterCommit }),
-    };
-  }
-  return { processed: 0, exhausted: result.parked ? 1 : 0, notifyUserIds: [] };
-}
-
-async function processClaims(
-  args: ProcessClaimsArgs
-): Promise<{ processed: number; exhausted: number }> {
-  let count = 0;
-  let exhausted = 0;
-  const lastIndex = args.claims.length - 1;
-  for (const [index, claim] of args.claims.entries()) {
-    const outcome = await processSingleClaim(args, claim, index === lastIndex);
-    count += outcome.processed;
-    exhausted += outcome.exhausted;
-    addNotifyUserIds(args.notifyUserIds, outcome.notifyUserIds);
-    if (outcome.afterCommit !== undefined) {
-      args.afterCommit.push(outcome.afterCommit);
-    }
-  }
-  return { processed: count, exhausted };
-}
-
-function addNotifyUserIds(target: Set<string>, ids: readonly string[]): void {
-  for (const id of ids) {
-    if (id.length > 0) target.add(id);
-  }
 }
 
 export type { DeliveryInfo, DeliveryResult, ObserveDelivery };

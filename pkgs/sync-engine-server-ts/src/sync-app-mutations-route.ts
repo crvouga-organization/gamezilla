@@ -44,6 +44,10 @@ import {
   type MutationRow,
   type PreparedMutationInput,
   preparseMutationInput,
+  type ReplayOutcome,
+  readDuplicateVerdict,
+  recordMutationRejection,
+  SingleMutationRollback,
 } from './replay-mutation';
 import type { SyncSqlVariables } from './resolve-request-sql';
 import { resolveRequestSql } from './resolve-request-sql';
@@ -63,41 +67,50 @@ class SaveAuthRejected extends Error {
   }
 }
 
-async function prepareMutationNotifyIn(args: {
+type PrepareNotifyArgs = {
   readonly deps: MountMutationsRouteDeps;
   readonly auth: SyncAppAuth | Promise<SyncAppAuth>;
   readonly authHint: SyncAppAuth | undefined;
   readonly mutationRows: readonly MutationRow[];
   readonly preparsedInputs: ReadonlyMap<MutationRow, PreparedMutationInput>;
   readonly tx: SqlClient;
-}) {
+  readonly singleMutationOuterTx: boolean;
+};
+
+function batchReplayOptions(args: PrepareNotifyArgs) {
   const { deps, auth, authHint, mutationRows, preparsedInputs, tx } = args;
+  return {
+    transaction: tx,
+    registry: deps.mutations,
+    auth,
+    ...(authHint === undefined ? {} : { authHint }),
+    mutations: mutationRows,
+    preparsedInputs,
+    singleMutationOuterTx: args.singleMutationOuterTx,
+    now: deps.now,
+    createId: deps.createId,
+    ...(deps.authorize !== undefined ? { authorize: deps.authorize } : {}),
+    ...(deps.wrapMutationTx === undefined
+      ? {}
+      : { wrapMutationTx: deps.wrapMutationTx }),
+    ...(deps.turnGames === undefined ? {} : { turnGames: deps.turnGames }),
+    ...(deps.rooms === undefined ? {} : { rooms: deps.rooms }),
+    ...(deps.contentRulesAt !== undefined
+      ? { contentRulesAt: deps.contentRulesAt }
+      : {}),
+    ...(deps.executors === undefined ? {} : { executors: deps.executors }),
+  };
+}
+
+async function prepareMutationNotifyIn(args: PrepareNotifyArgs) {
+  const { deps, auth, tx } = args;
   openSaveWave(tx, {
     topicMap: deps.topicMap,
     now: deps.now,
     onFinalQuerySent: () => schedulePipelinedCommit(tx),
   });
   const result = await processMutationsBatch(
-    {
-      transaction: tx,
-      registry: deps.mutations,
-      auth,
-      ...(authHint === undefined ? {} : { authHint }),
-      mutations: mutationRows,
-      preparsedInputs,
-      now: deps.now,
-      createId: deps.createId,
-      ...(deps.authorize !== undefined ? { authorize: deps.authorize } : {}),
-      ...(deps.wrapMutationTx === undefined
-        ? {}
-        : { wrapMutationTx: deps.wrapMutationTx }),
-      ...(deps.turnGames === undefined ? {} : { turnGames: deps.turnGames }),
-      ...(deps.rooms === undefined ? {} : { rooms: deps.rooms }),
-      ...(deps.contentRulesAt !== undefined
-        ? { contentRulesAt: deps.contentRulesAt }
-        : {}),
-      ...(deps.executors === undefined ? {} : { executors: deps.executors }),
-    },
+    batchReplayOptions(args),
     async ({ applied }) => {
       const settled = await auth;
       if (deps.pubsub === undefined || applied.length === 0) {
@@ -217,6 +230,78 @@ function unreplayedBatch(): MutationNotification {
   };
 }
 
+function singleOutcomeNotification(
+  mutation: MutationRow,
+  outcome: ReplayOutcome
+): MutationNotification {
+  if (outcome.status === 'rejected') {
+    return {
+      result: {
+        ok: true,
+        verdicts: [
+          {
+            mutationId: mutation.id,
+            status: 'rejected',
+            code: outcome.code,
+            message: outcome.message,
+            ...(outcome.meta === undefined ? {} : { meta: outcome.meta }),
+          },
+        ],
+        applied: [],
+        ackSeq: mutation.seq,
+        accepted: 0,
+        repeated: false,
+      },
+      push: undefined,
+    };
+  }
+  return {
+    result: {
+      ok: true,
+      verdicts: [{ mutationId: mutation.id, status: 'applied' }],
+      applied: [],
+      ackSeq: mutation.seq,
+      accepted: 0,
+      repeated: outcome.status === 'duplicate',
+    },
+    push: undefined,
+  };
+}
+
+async function handleSingleMutationRollback(
+  db: SqlClient,
+  deps: MountMutationsRouteDeps,
+  error: SingleMutationRollback,
+  rememberAuth: (auth: SyncAppAuth) => void
+): Promise<MutationNotification> {
+  rememberAuth(error.auth);
+  if (error.outcome.kind === 'rejected') {
+    const { failure } = error.outcome;
+    await recordMutationRejection(
+      {
+        serverDb: db,
+        now: deps.now,
+        createId: deps.createId,
+        auth: error.auth,
+      },
+      error.mutation,
+      failure
+    );
+    return singleOutcomeNotification(error.mutation, {
+      status: 'rejected',
+      code: failure.code,
+      message: failure.message,
+      ...(failure.meta === undefined ? {} : { meta: failure.meta }),
+    });
+  }
+  const outcome = await readDuplicateVerdict(
+    db,
+    deps.mutations,
+    error.mutation
+  );
+  return singleOutcomeNotification(error.mutation, outcome);
+}
+
 async function replayMutationsOnce(input: {
   readonly c: MutationsContext;
   readonly deps: MountMutationsRouteDeps;
@@ -234,35 +319,44 @@ async function replayMutationsOnce(input: {
   const preparsedInputs = new Map<MutationRow, PreparedMutationInput>(
     preparsedEntries
   );
+  const singleMutationOuterTx = parsed.mutations.length === 1;
   let attempt = 0;
-  return retryMutationTransaction(db, async (tx) => {
-    attempt += 1;
-    const scoped = withScopedRequestCache(
-      tx,
-      attempt === 1 ? getRequestReadScope(db) : undefined
-    );
-    const batched = deps.wrapMutationBatchDb?.(scoped) ?? scoped;
-    const authHint =
-      attempt === 1 ? deps.resolveAuthHint?.(c.req.raw) : undefined;
-    const mutationNames = parsed.mutations.map((row) => row.name);
-    const authP = deps
-      .resolveAuth(c.req.raw, batched, mutationNames)
-      .then((auth) => {
-        if (isAuthErrorBody(auth)) throw new SaveAuthRejected(auth);
-        return auth;
+  try {
+    return await retryMutationTransaction(db, async (tx) => {
+      attempt += 1;
+      const scoped = withScopedRequestCache(
+        tx,
+        attempt === 1 ? getRequestReadScope(db) : undefined
+      );
+      const batched = deps.wrapMutationBatchDb?.(scoped) ?? scoped;
+      const authHint =
+        attempt === 1 ? deps.resolveAuthHint?.(c.req.raw) : undefined;
+      const mutationNames = parsed.mutations.map((row) => row.name);
+      const authP = deps
+        .resolveAuth(c.req.raw, batched, mutationNames)
+        .then((auth) => {
+          if (isAuthErrorBody(auth)) throw new SaveAuthRejected(auth);
+          return auth;
+        });
+      void authP.catch(() => undefined);
+      const notified = await prepareMutationNotifyIn({
+        deps,
+        auth: authP,
+        authHint,
+        mutationRows: parsed.mutations,
+        preparsedInputs,
+        tx: batched,
+        singleMutationOuterTx,
       });
-    void authP.catch(() => undefined);
-    const notified = await prepareMutationNotifyIn({
-      deps,
-      auth: authP,
-      authHint,
-      mutationRows: parsed.mutations,
-      preparsedInputs,
-      tx: batched,
+      rememberAuth(await authP);
+      return notified;
     });
-    rememberAuth(await authP);
-    return notified;
-  });
+  } catch (error: unknown) {
+    if (error instanceof SingleMutationRollback) {
+      return handleSingleMutationRollback(db, deps, error, rememberAuth);
+    }
+    throw error;
+  }
 }
 
 async function runMutationBatch(

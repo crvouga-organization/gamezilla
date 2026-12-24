@@ -1,3 +1,4 @@
+import { assert } from '@pkgs/assert-root-shared-ts/singleton';
 import type { Clock } from '@pkgs/clock-shared-ts/types';
 import type { createLogger } from '@pkgs/logger-shared-ts/logger';
 import type { ObjectStore } from '@pkgs/object-store-root-shared-ts/interface';
@@ -18,7 +19,11 @@ import {
   markDeliveryProcessed,
   type PendingEventRow,
 } from './delivery-claim';
-import { failDelivery, parseEventPayload } from './reschedule-conflict';
+import {
+  failDelivery,
+  loadOutboxEvent,
+  parseEventPayload,
+} from './reschedule-conflict';
 import type {
   OutboxAfterCommit,
   OutboxConsumerDef,
@@ -85,6 +90,11 @@ export type DeliveryArgs = {
   readonly log: ReturnType<typeof createLogger>;
   readonly pipelineCommit?: boolean;
   readonly preparedHandler?: OutboxPreparedHandler;
+  readonly useSavepoint?: boolean;
+  readonly onHandlerFailure?: (failure: {
+    readonly error: string;
+    readonly policy: OutboxRetryPolicy;
+  }) => void;
 };
 
 const DELIVERY_SAVEPOINT = 'outbox_delivery';
@@ -176,11 +186,176 @@ function successfulDelivery(
   };
 }
 
+async function invokeWithoutSavepoint(
+  args: DeliveryArgs,
+  policy: OutboxRetryPolicy,
+  payload: unknown
+): Promise<DeliveryResult> {
+  const { tx, transaction, clock, claim } = args;
+  try {
+    const result = await runHandler(args, payload);
+    const marked = markDeliveryProcessed(tx, claim, clock);
+    if (args.pipelineCommit === true) {
+      if (!schedulePipelinedCommit(tx)) schedulePipelinedCommit(transaction);
+    }
+    await marked;
+    return successfulDelivery(result);
+  } catch (error: unknown) {
+    if (isTransientConflict(error)) throw error;
+    const message = error instanceof Error ? error.message : String(error);
+    const parked = claim.attempts + 1 >= policy.maxAttempts;
+    args.onHandlerFailure?.({ error: message, policy });
+    return { ok: false, parked, notifyUserIds: [], failure: message };
+  }
+}
+
+export class OutboxDeliveryRollback extends Error {
+  constructor(
+    readonly failure: {
+      readonly error: string;
+      readonly policy: OutboxRetryPolicy;
+    }
+  ) {
+    assert.ok(failure.error.length > 0, 'outbox delivery rollback error');
+    super(failure.error);
+    this.name = 'OutboxDeliveryRollback';
+  }
+}
+
+export type ProcessClaimsArgs = {
+  readonly deps: {
+    readonly clock: Clock;
+    readonly createId: CreateId;
+    readonly registry: OutboxConsumerRegistry;
+    readonly objectStore?: ObjectStore;
+    readonly observeDelivery?: ObserveDelivery;
+    readonly wrapConsumerTx?: (tx: SqlTx, consumer: OutboxConsumerDef) => SqlTx;
+  };
+  readonly tx: SqlTx;
+  readonly claims: readonly ClaimRow[];
+  readonly log: ReturnType<typeof createLogger>;
+  readonly notifyUserIds: Set<string>;
+  readonly afterCommit: OutboxAfterCommit[];
+  readonly preparedHandler?: OutboxPreparedHandler;
+  readonly preloadedEvent?: PendingEventRow;
+  readonly preloadedMissingEventId?: string;
+  readonly useSavepoint?: boolean;
+  readonly onHandlerFailure?: (failure: {
+    readonly error: string;
+    readonly policy: OutboxRetryPolicy;
+  }) => void;
+};
+
+type ClaimOutcome = {
+  readonly processed: number;
+  readonly exhausted: number;
+  readonly notifyUserIds: readonly string[];
+  readonly afterCommit?: OutboxAfterCommit;
+};
+
+function buildDeliveryContext(input: {
+  readonly args: ProcessClaimsArgs;
+  readonly consumer: OutboxConsumerDef;
+  readonly event: PendingEventRow;
+  readonly claim: ClaimRow;
+  readonly pipelineCommit: boolean;
+}) {
+  const { args, consumer, event, claim, pipelineCommit } = input;
+  const { deps, tx, log, preparedHandler } = args;
+  const wrappedTx =
+    deps.wrapConsumerTx === undefined ? tx : deps.wrapConsumerTx(tx, consumer);
+  return {
+    tx: wrappedTx,
+    transaction: tx,
+    clock: deps.clock,
+    createId: deps.createId,
+    ...(deps.objectStore === undefined
+      ? {}
+      : { objectStore: deps.objectStore }),
+    consumer,
+    event,
+    claim,
+    log,
+    ...(pipelineCommit ? { pipelineCommit: true } : {}),
+    ...(preparedHandler === undefined ? {} : { preparedHandler }),
+    ...(args.useSavepoint === undefined
+      ? {}
+      : { useSavepoint: args.useSavepoint }),
+    ...(args.onHandlerFailure === undefined
+      ? {}
+      : { onHandlerFailure: args.onHandlerFailure }),
+  };
+}
+
+async function processSingleClaim(
+  args: ProcessClaimsArgs,
+  claim: ClaimRow,
+  pipelineCommit: boolean
+): Promise<ClaimOutcome> {
+  const { deps, tx, log } = args;
+  const consumer = deps.registry.get(claim.consumer_id);
+  if (consumer === undefined) {
+    log.warn('missing consumer for delivery', {
+      consumerId: claim.consumer_id,
+      eventId: claim.event_id,
+    });
+    return { processed: 0, exhausted: 0, notifyUserIds: [] };
+  }
+  const event =
+    args.preloadedEvent?.id === claim.event_id
+      ? args.preloadedEvent
+      : args.preloadedMissingEventId === claim.event_id
+        ? null
+        : await loadOutboxEvent(tx, claim.event_id);
+  if (event === null) {
+    await markDeliveryProcessed(tx, claim, deps.clock);
+    return { processed: 1, exhausted: 0, notifyUserIds: [] };
+  }
+  const result = await observeDelivery(
+    buildDeliveryContext({ args, consumer, event, claim, pipelineCommit }),
+    deps.observeDelivery
+  );
+  if (result.ok) {
+    return {
+      processed: 1,
+      exhausted: 0,
+      notifyUserIds: result.notifyUserIds,
+      ...(result.afterCommit === undefined
+        ? {}
+        : { afterCommit: result.afterCommit }),
+    };
+  }
+  return { processed: 0, exhausted: result.parked ? 1 : 0, notifyUserIds: [] };
+}
+
+export async function processClaims(
+  args: ProcessClaimsArgs
+): Promise<{ processed: number; exhausted: number }> {
+  let count = 0;
+  let exhausted = 0;
+  const lastIndex = args.claims.length - 1;
+  for (const [index, claim] of args.claims.entries()) {
+    const outcome = await processSingleClaim(args, claim, index === lastIndex);
+    count += outcome.processed;
+    exhausted += outcome.exhausted;
+    for (const id of outcome.notifyUserIds) {
+      if (id.length > 0) args.notifyUserIds.add(id);
+    }
+    if (outcome.afterCommit !== undefined) {
+      args.afterCommit.push(outcome.afterCommit);
+    }
+  }
+  return { processed: count, exhausted };
+}
+
 async function invokeConsumerHandler(
   args: DeliveryArgs,
   policy: OutboxRetryPolicy,
   payload: unknown
 ): Promise<DeliveryResult> {
+  if (args.useSavepoint === false) {
+    return invokeWithoutSavepoint(args, policy, payload);
+  }
   const { tx, transaction, clock, claim, log } = args;
   let savepointFailed = false;
   let savepointError: unknown;
@@ -194,7 +369,9 @@ async function invokeConsumerHandler(
     const result = await runHandler(args, payload);
     if (savepointFailed) throw savepointError;
     const marked = markDeliveryProcessed(tx, claim, clock);
-    if (args.pipelineCommit === true) schedulePipelinedCommit(transaction);
+    if (args.pipelineCommit === true) {
+      if (!schedulePipelinedCommit(tx)) schedulePipelinedCommit(transaction);
+    }
     await Promise.all([savepoint, marked]);
     if (savepointFailed) throw savepointError;
     return successfulDelivery(result);

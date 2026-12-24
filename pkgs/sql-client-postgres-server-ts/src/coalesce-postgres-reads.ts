@@ -1,7 +1,10 @@
 import {
+  attachPipelinedCommit,
   attachSnapshotCompanion,
+  hasPipelinedCommit,
   type SnapshotCompanionResult,
   type SqlClient,
+  schedulePipelinedCommit,
 } from '@pkgs/sql-client-root-shared-ts/interface';
 import { propagateRequestMeta } from '@pkgs/sql-client-root-shared-ts/statement-cache';
 import { isTransientConflict } from '@pkgs/sql-client-root-shared-ts/transient-conflict';
@@ -450,24 +453,31 @@ export function withPostgresReadBatching(
     timestampColumns: options.timestampColumns ?? DEFAULT_TIMESTAMP_COLUMNS,
     fallbackIndividually: options.fallbackIndividually ?? true,
   });
+  const wrapper: SqlClient = {
+    ...('dbScope' in db && db.dbScope !== undefined
+      ? { dbScope: db.dbScope }
+      : {}),
+    connect: () => db.connect(),
+    disconnect: () => db.disconnect(),
+    query: enqueue,
+    run: (query) => {
+      flush();
+      return db.run(query);
+    },
+    prepare: (query) => db.prepare(query),
+    transaction: (fn, mode) => {
+      flush();
+      return db.transaction(fn, mode);
+    },
+  };
+  if (hasPipelinedCommit(db)) {
+    attachPipelinedCommit(wrapper, () => {
+      flush();
+      schedulePipelinedCommit(db);
+    });
+  }
   return attachSnapshotCompanion(
-    propagateRequestMeta(db, {
-      ...('dbScope' in db && db.dbScope !== undefined
-        ? { dbScope: db.dbScope }
-        : {}),
-      connect: () => db.connect(),
-      disconnect: () => db.disconnect(),
-      query: enqueue,
-      run: (query) => {
-        flush();
-        return db.run(query);
-      },
-      prepare: (query) => db.prepare(query),
-      transaction: (fn, mode) => {
-        flush();
-        return db.transaction(fn, mode);
-      },
-    }),
+    propagateRequestMeta(db, wrapper),
     enqueueWithCompanion
   );
 }
