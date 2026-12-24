@@ -74,3 +74,8 @@ test('a prepared decision that changes nothing is kept', async () => {
 test('a prepared decision of another game is dropped', async () => {
   expect(await resolved({ ...game, id: 'match-2' }, game)).toBeUndefined();
 });
+
+test('a prepared decision that ends the game is kept', async () => {
+  const decided = { ...game, outcome: 'draw' as const, draw_votes: null };
+  expect((await resolved(decided, game))?.game).toBe(decided);
+});
