@@ -1,6 +1,8 @@
 import { describe, expect, test } from 'bun:test';
 import { findOpponentMutation } from '@libs/game-matchmaking-shared-ts/find-opponent-mutation';
+import { MULTIPLAYER_MUTATIONS } from '@libs/game-matchmaking-shared-ts/multiplayer-mutations';
 import { noteGameSessionSeatsMutation } from '@libs/game-session-sub-shared-ts/game-session-seats';
+import { createDeferredGameSessionSub } from '@libs/game-session-sub-shared-ts/sub';
 import { performNotificationAction } from '@libs/notifications-shared-ts/perform-notification-action';
 import { APP as FULL_APP } from '@libs/runtime-shared-ts/app-subs';
 import {
@@ -9,6 +11,8 @@ import {
   SURFACED_MUTATION_NAMES,
   uploadCatalogueSource,
 } from '@libs/runtime-shared-ts/app-subs-boot';
+import { createInMemorySqlClient } from '@pkgs/sql-client-root-shared-ts/impl-in-memory';
+import type { MutationEnv } from '@pkgs/sync-engine-shared-ts/mutations-types';
 
 describe('app-subs-boot parity with app-subs', () => {
   test('declares the exact same subs, tables, domains, queries, sessionQueries, and topicMap', () => {
@@ -51,4 +55,53 @@ describe('app-subs-boot parity with app-subs', () => {
       ].sort()
     );
   });
+});
+
+function coldPrepareEnv(): MutationEnv {
+  const nowMs = Date.UTC(2026, 11, 24, 8, 30, 0);
+  return {
+    actorId: 'alice',
+    accountId: 'alice',
+    deviceId: 'device-1',
+    isAnon: false,
+    now: () => new Date(nowMs),
+    createId: () => 'id-1',
+    turnGames: {
+      ...FULL_APP.turnGames,
+      games: [],
+      forPosition: () => {
+        throw new Error('Unknown or ambiguous game rules');
+      },
+    },
+  };
+}
+
+test('deferred game-session mutations load turnGames before running prepare on a cold worker', async () => {
+  let loads = 0;
+  const sub = createDeferredGameSessionSub(async () => {
+    loads += 1;
+    return FULL_APP.turnGames;
+  });
+  const mutations = await sub.mutations();
+  const expectedPrepared = MULTIPLAYER_MUTATIONS.filter(
+    (mutation) => mutation.prepare !== undefined
+  ).map((mutation) => mutation.name);
+  expect(expectedPrepared.length).toBeGreaterThan(0);
+
+  const tx = createInMemorySqlClient();
+  const env = coldPrepareEnv();
+  const args = {
+    spaceId: 'space-1',
+    gameId: 'game-1',
+    requestId: 'req-1',
+    revision: 0,
+    uci: 'e2e4',
+    setup: 'fleet',
+  };
+  for (const name of expectedPrepared) {
+    const mutation = mutations.find((entry) => entry.name === name);
+    expect(mutation?.prepare).toBeDefined();
+    await mutation?.prepare?.({ tx, env }, args);
+  }
+  expect(loads).toBe(expectedPrepared.length);
 });
