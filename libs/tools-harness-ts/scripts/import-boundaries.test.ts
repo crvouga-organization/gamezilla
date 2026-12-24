@@ -7,6 +7,7 @@ import { removeTree } from '@pkgs/fs-server-ts/remove-tree';
 import { slashPath } from '@pkgs/os-shared-ts/slash-path';
 import { LAYER_PROBES, type Probe } from './import-boundary-layer-probes';
 import { POLICY_PROBES } from './import-boundary-policy-probes';
+import { repositoryWorkspace } from './workspace-model';
 
 const REPO_ROOT = join(import.meta.dirname, '../../..');
 
@@ -65,11 +66,22 @@ const VENDOR_PROBES: readonly Probe[] = [
   },
 ];
 
+function modernProbePath(path: string): string {
+  return path
+    .replace(/^libs\//, 'product/probe/')
+    .replace(/^pkgs\//, 'platform/probe/')
+    .replace(/-ts(?=\/src\/|\/tests\/)/, '');
+}
+
 const PROBES: readonly Probe[] = [
   ...LAYER_PROBES,
   ...POLICY_PROBES,
   ...VENDOR_PROBES,
-];
+].map((probe) =>
+  repositoryWorkspace(REPO_ROOT).modern
+    ? { ...probe, path: modernProbePath(probe.path) }
+    : probe
+);
 
 type Diagnostic = {
   readonly category: string;
