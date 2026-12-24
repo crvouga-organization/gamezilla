@@ -1,4 +1,3 @@
-// Renderer packages that publish explicit subpaths only.
 export const DESIGN_SYSTEM_PACKAGES: ReadonlySet<string> = new Set([
   'libs/infra-report-shared-ts',
   'pkgs/tailwind-shared-ts',

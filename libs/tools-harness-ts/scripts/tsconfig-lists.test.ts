@@ -78,71 +78,68 @@ describe('pathAliases', () => {
   });
 });
 
-describe('tierProject', () => {
-  const client = { category: 'client' };
-  const ambient = (dirs: readonly [string, string, string, string, string]) => [
-    pkg(dirs[0], '@pkgs/ts-reset-shared-ts'),
-    pkg(dirs[1], '@pkgs/ui-root-client-ts', client),
-    pkg(dirs[2], '@libs/app-root-shared-ts'),
-    pkg(dirs[3], '@pkgs/bun-test-solid-client-ts', client),
-    pkg(dirs[4], '@apps/client', client),
+const client = { category: 'client' };
+const ambient = (dirs: readonly [string, string, string, string, string]) => [
+  pkg(dirs[0], '@pkgs/ts-reset-shared-ts'),
+  pkg(dirs[1], '@pkgs/ui-root-client-ts', client),
+  pkg(dirs[2], '@libs/app-root-shared-ts'),
+  pkg(dirs[3], '@pkgs/bun-test-solid-client-ts', client),
+  pkg(dirs[4], '@apps/client', client),
+];
+
+test('derives the client globs from the manifests in the flat layout', () => {
+  const packages = ambient([
+    'pkgs/demo-reset',
+    'pkgs/demo-ui-client',
+    'libs/demo-shell',
+    'pkgs/demo-testing-client',
+    'apps/demo-client',
+  ]);
+  const project = tierProject('pkgs', ['apps/*', 'pkgs/*'], packages);
+  expect(project['include']).toEqual([
+    'demo-reset/src/ts-reset.ts',
+    'demo-testing-client/src/jest-dom.d.ts',
+    '*-client/src/**/*.ts',
+    '*-client/src/**/*.tsx',
+  ]);
+  expect(project['exclude']).toEqual(['*/node_modules/**']);
+});
+
+test('covers both package depths under a context tier', () => {
+  const packages = [
+    ...ambient([
+      'platform/std/ts-reset-shared',
+      'platform/ui/ui-client',
+      'product/app-shell/app-shell-shared',
+      'platform/testing/bun-test-solid-client',
+      'apps/client',
+    ]),
+    pkg('product/games/pong/pong-client', '@product/pong-client', client),
+    pkg('product/auth/auth-client', '@product/auth-client', client),
   ];
+  const globs = ['product/*/*', 'product/games/*/*', 'platform/*/*'];
+  const project = tierProject('product', globs, packages);
+  expect(project['include']).toEqual([
+    '../platform/std/ts-reset-shared/src/ts-reset.ts',
+    '../platform/ui/ui-client/src/css-modules.d.ts',
+    '../platform/ui/ui-client/src/lucide-icons.d.ts',
+    '../platform/ui/ui-client/src/lingui-augmentation.ts',
+    'app-shell/app-shell-shared/src/vite-env.d.ts',
+    '*/*-client/src/**/*.ts',
+    '*/*-client/src/**/*.tsx',
+    'games/*/*-client/src/**/*.ts',
+    'games/*/*-client/src/**/*.tsx',
+  ]);
+  expect(project['exclude']).toEqual([
+    '*/*/node_modules/**',
+    'games/*/*/node_modules/**',
+  ]);
+});
 
-  test('derives the client globs from the manifests in the flat layout', () => {
-    // Made-up folders, so the mover leaves this layout as it is.
-    const packages = ambient([
-      'pkgs/demo-reset',
-      'pkgs/demo-ui-client',
-      'libs/demo-shell',
-      'pkgs/demo-testing-client',
-      'apps/demo-client',
-    ]);
-    const project = tierProject('pkgs', ['apps/*', 'pkgs/*'], packages);
-    expect(project['include']).toEqual([
-      'demo-reset/src/ts-reset.ts',
-      'demo-testing-client/src/jest-dom.d.ts',
-      '*-client/src/**/*.ts',
-      '*-client/src/**/*.tsx',
-    ]);
-    expect(project['exclude']).toEqual(['*/node_modules/**']);
-  });
-
-  test('covers both package depths under a context tier', () => {
-    const packages = [
-      ...ambient([
-        'platform/std/ts-reset-shared',
-        'platform/ui/ui-client',
-        'product/app-shell/app-shell-shared',
-        'platform/testing/bun-test-solid-client',
-        'apps/client',
-      ]),
-      pkg('product/games/pong/pong-client', '@product/pong-client', client),
-      pkg('product/auth/auth-client', '@product/auth-client', client),
-    ];
-    const globs = ['product/*/*', 'product/games/*/*', 'platform/*/*'];
-    const project = tierProject('product', globs, packages);
-    expect(project['include']).toEqual([
-      '../platform/std/ts-reset-shared/src/ts-reset.ts',
-      '../platform/ui/ui-client/src/css-modules.d.ts',
-      '../platform/ui/ui-client/src/lucide-icons.d.ts',
-      '../platform/ui/ui-client/src/lingui-augmentation.ts',
-      'app-shell/app-shell-shared/src/vite-env.d.ts',
-      '*/*-client/src/**/*.ts',
-      '*/*-client/src/**/*.tsx',
-      'games/*/*-client/src/**/*.ts',
-      'games/*/*-client/src/**/*.tsx',
-    ]);
-    expect(project['exclude']).toEqual([
-      '*/*/node_modules/**',
-      'games/*/*/node_modules/**',
-    ]);
-  });
-
-  test('every tier but apps gets a project', () => {
-    expect(
-      tiers(['apps/*', 'product/*/*', 'product/games/*/*', 'platform/*/*'])
-    ).toEqual(['product', 'platform']);
-  });
+test('every tier but apps gets a project', () => {
+  expect(
+    tiers(['apps/*', 'product/*/*', 'product/games/*/*', 'platform/*/*'])
+  ).toEqual(['product', 'platform']);
 });
 
 describe('a workspace with folders that hold no manifest', () => {
