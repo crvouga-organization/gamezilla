@@ -89,11 +89,7 @@ function writeFakeTools(dir: string): void {
   );
 }
 
-export function checkout(prefix = 'workspace-run-') {
-  mkdirSync(join(import.meta.dirname, '../.cache'), { recursive: true });
-  const dir = mkdtempSync(join(import.meta.dirname, '../.cache', prefix));
-  checkouts.push(dir);
-  const calls = join(dir, '.calls');
+function copyHooks(dir: string) {
   cpSync(hooks, join(dir, 'libs/tools-harness-ts/workspace'), {
     recursive: true,
   });
@@ -102,6 +98,14 @@ export function checkout(prefix = 'workspace-run-') {
     join(import.meta.dirname, 'workspace-globs.ts'),
     join(dir, 'libs/tools-harness-ts/scripts/workspace-globs.ts')
   );
+}
+
+export function checkout(prefix = 'workspace-run-') {
+  mkdirSync(join(import.meta.dirname, '../.cache'), { recursive: true });
+  const dir = mkdtempSync(join(import.meta.dirname, '../.cache', prefix));
+  checkouts.push(dir);
+  const calls = join(dir, '.calls');
+  copyHooks(dir);
   writeFakeTools(dir);
   mkdirSync(join(dir, 'apps/product-ts'), { recursive: true });
   mkdirSync(join(dir, '.cache'), { recursive: true });

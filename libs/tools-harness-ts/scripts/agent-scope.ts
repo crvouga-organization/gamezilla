@@ -1,4 +1,4 @@
-// @io-wall-ok process filesystem
+// @io-wall-ok process
 import { spawnSync } from 'node:child_process';
 import { git, owner, workspaces } from './agent-files';
 import type { Report } from './agent-output';

@@ -1,5 +1,3 @@
-// @io-wall-ok filesystem
-
 import { capture } from '@pkgs/os-server-ts/command';
 import { isBlockingCiTask, PR_TASKS } from './ci-stage';
 import { isProductInfrastructure } from './ci-workspace-path';

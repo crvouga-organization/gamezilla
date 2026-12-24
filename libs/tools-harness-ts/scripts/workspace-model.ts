@@ -131,10 +131,18 @@ export function readWorkspaceModel(root: string) {
   };
 }
 
-let current: WorkspaceModel | undefined;
-export function repositoryWorkspace(): WorkspaceModel {
-  return (current ??= readWorkspaceModel(ROOT));
+function workspaceReader() {
+  const models = new Map<string, WorkspaceModel>();
+  return (root = ROOT): WorkspaceModel => {
+    const prior = models.get(root);
+    if (prior) return prior;
+    const model = readWorkspaceModel(root);
+    models.set(root, model);
+    return model;
+  };
 }
+
+export const repositoryWorkspace = workspaceReader();
 
 export function sourceOwner(path: string) {
   return repositoryWorkspace().owner(path);

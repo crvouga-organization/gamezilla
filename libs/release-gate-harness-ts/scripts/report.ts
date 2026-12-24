@@ -86,7 +86,7 @@ export function summarize(
   const packages = plans.map((plan) => summarizePackage(plan, index));
   const zero = emptyCounts();
   const totals = { name: 'all', tier: 'all', ...zero };
-  const tiers = [...new Set(plans.map(plan=>plan.tier))].map((tier) => ({
+  const tiers = [...new Set(plans.map((plan) => plan.tier))].map((tier) => ({
     name: tier,
     tier,
     ...zero,

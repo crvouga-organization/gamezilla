@@ -171,29 +171,19 @@ describe('which type checks run together', () => {
   test('the assignment carries every package and its content hash', () => {
     const env: NodeJS.ProcessEnv = {};
     const tasks = [check(packages.page, 'one'), check(packages.report, 'two')];
-    expect(
-      configureTypeBatch(
-        tasks,
-        [edit(packages.card)],
-        env,
-        readWorkspaceModel(root)
-      )
-    ).toEqual([TYPE_BATCH_TASK]);
+    const model = readWorkspaceModel(root);
+    const assignment = configureTypeBatch(
+      tasks,
+      [edit(packages.card)],
+      env,
+      model
+    );
+    expect(assignment).toEqual([TYPE_BATCH_TASK]);
     expect(env[TYPE_BATCH_ENV]).toContain('"hashes":["one","two"]');
-    expect(readTypeBatch(env, readWorkspaceModel(root))).toEqual({
+    expect(readTypeBatch(env, model)).toEqual({
       packages: [packages.page, packages.report],
       edited: [packages.card],
     });
-    for (const invalid of [
-      undefined,
-      '{}',
-      '{"packages":[],"hashes":[],"edited":[]}',
-      '{"packages":["pkgs/a"],"hashes":[],"edited":[]}',
-      '{"packages":["../a"],"hashes":["one"],"edited":[]}',
-    ])
-      expect(() => readTypeBatch({ [TYPE_BATCH_ENV]: invalid })).toThrow(
-        'Invalid type batch assignment'
-      );
   });
 
   test('Turbo hashes the assignment and the scripts that run it', () => {
@@ -208,6 +198,19 @@ describe('which type checks run together', () => {
         `scripts/type-batch${script}.ts`
       );
   });
+});
+
+test('invalid type batch assignments are rejected', () => {
+  for (const invalid of [
+    undefined,
+    '{}',
+    '{"packages":[],"hashes":[],"edited":[]}',
+    '{"packages":["pkgs/a"],"hashes":[],"edited":[]}',
+    '{"packages":["../a"],"hashes":["one"],"edited":[]}',
+  ])
+    expect(() => readTypeBatch({ [TYPE_BATCH_ENV]: invalid })).toThrow(
+      'Invalid type batch assignment'
+    );
 });
 
 describe('global declarations stay visible only where a package lists them', () => {

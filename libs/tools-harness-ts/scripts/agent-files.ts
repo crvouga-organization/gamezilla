@@ -8,7 +8,7 @@ import type { Options, Report } from './agent-output';
 import { run } from './agent-output';
 import { isRecord, parseJson } from './json-narrow';
 import { isPackageManifest } from './lint-package-shapes';
-import { readWorkspaceModel, type WorkspaceModel } from './workspace-model';
+import { repositoryWorkspace } from './workspace-model';
 
 export function git(...args: string[]) {
   return execFileSync('git', args, {
@@ -57,11 +57,8 @@ export function inventory(scope?: string) {
 export function isSource(p: string) {
   return /\.[cm]?tsx?$/.test(p) && !p.endsWith('.d.ts');
 }
-let current: WorkspaceModel | undefined;
 export function agentWorkspace() {
-  const root = resolve('.');
-  if (current?.root !== root) current = readWorkspaceModel(root);
-  return current;
+  return repositoryWorkspace(resolve('.'));
 }
 export function owner(p: string) {
   return agentWorkspace().owner(p)?.dir ?? '';
