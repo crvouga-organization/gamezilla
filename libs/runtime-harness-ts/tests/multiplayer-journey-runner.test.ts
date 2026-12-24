@@ -9,7 +9,7 @@ import { scripts, specParts } from '../package.json';
 import './steps/index';
 
 const packageDir = resolve(import.meta.dirname, '..');
-const root = resolve(packageDir, '../..');
+const root = resolve(import.meta.dirname, '../../..');
 const uri = 'specs/journeys/multiplayer-game.feature';
 const path = resolve(root, uri);
 

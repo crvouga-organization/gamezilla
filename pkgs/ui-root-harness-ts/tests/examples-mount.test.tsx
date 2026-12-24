@@ -3,11 +3,11 @@ import { readdirSync } from 'node:fs';
 import { slashPath } from '@pkgs/os-shared-ts/slash-path';
 
 const sourceRoots = [
-  'ui-root-client-ts',
-  'game-ui-client-ts',
-  'game-board-ui-client-ts',
-  'space-ui-client-ts',
-].map((name) => new URL(`../../${name}/src/`, import.meta.url));
+  '../../ui-root-client-ts/src/',
+  '../../game-ui-client-ts/src/',
+  '../../game-board-ui-client-ts/src/',
+  '../../space-ui-client-ts/src/',
+].map((path) => new URL(path, import.meta.url));
 const fixtures = sourceRoots
   .flatMap((root) =>
     readdirSync(root, { recursive: true })

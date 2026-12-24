@@ -6,11 +6,11 @@ import { ChessBoardFrame } from '@pkgs/chess-board-root-client-ts/testing';
 
 const SRC = join(import.meta.dirname, '../../chess-board-root-client-ts/src');
 const UI_SOURCE_ROOTS = [
-  'ui-root-client-ts',
-  'game-ui-client-ts',
-  'game-board-ui-client-ts',
-  'space-ui-client-ts',
-].map((name) => join(import.meta.dirname, '../../' + name + '/src'));
+  '../../ui-root-client-ts/src',
+  '../../game-ui-client-ts/src',
+  '../../game-board-ui-client-ts/src',
+  '../../space-ui-client-ts/src',
+].map((path) => join(import.meta.dirname, path));
 const uiPath = (file: string): string =>
   UI_SOURCE_ROOTS.map((dir) => join(dir, file)).find((path) =>
     existsSync(path)
