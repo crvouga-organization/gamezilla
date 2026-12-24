@@ -67,11 +67,7 @@ export type BrandCheckSummary = {
   readonly errors: readonly string[];
 };
 
-export function collectBrandPolicyErrors(
-  targetPaths: readonly string[],
-  configuredIdentity = process.env['VERIFY_BRAND_IDENTITY_JSON'],
-  shownLimit = Number.POSITIVE_INFINITY
-): BrandCheckSummary {
+function registeredArtifacts(): readonly GeneratedArtifact[] {
   const registry = asRecord(
     JSON.parse(
       readFileSync(
@@ -81,10 +77,17 @@ export function collectBrandPolicyErrors(
     ),
     'generated-artifacts.json'
   );
-  const registered = asArrayOf(generatedArtifactOf)(
+  return asArrayOf(generatedArtifactOf)(
     registry['artifacts'],
     'generated-artifacts.json artifacts'
   );
+}
+
+export function collectBrandPolicyErrors(
+  targetPaths: readonly string[],
+  configuredIdentity = process.env['VERIFY_BRAND_IDENTITY_JSON'],
+  shownLimit = Number.POSITIVE_INFINITY
+): BrandCheckSummary {
   const brandArtifacts: GeneratedArtifact[] = BRAND_ARTIFACTS.map(
     (artifact) => ({
       path: artifact.path,
@@ -95,7 +98,7 @@ export function collectBrandPolicyErrors(
     })
   );
   const { exempt, problems } = verifiedArtifacts(
-    [...registered, ...brandArtifacts],
+    [...registeredArtifacts(), ...brandArtifacts],
     (path) =>
       existsSync(join(ROOT, path))
         ? readFileSync(join(ROOT, path), 'utf8')

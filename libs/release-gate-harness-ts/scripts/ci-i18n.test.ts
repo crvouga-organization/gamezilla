@@ -51,7 +51,9 @@ describe('lingui catalog scope', () => {
       `$TURBO_ROOT$/${source}/**/*.{ts,tsx}`
     );
   });
+});
 
+describe('lingui catalog scope', () => {
   for (const task of [
     '//#task:i18n:compile',
     '@libs/release-gate-harness-ts#ci:i18n',

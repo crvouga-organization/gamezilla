@@ -63,12 +63,12 @@ describe('specs/ layout', () => {
   });
 });
 
-describe('bindingProblems', () => {
-  const binding = (path: string, stem: string) => ({
-    path,
-    text: `bindDecision({ spec: '${stem}', decide: () => 'yes' });`,
-  });
+const binding = (path: string, stem: string) => ({
+  path,
+  text: `bindDecision({ spec: '${stem}', decide: () => 'yes' });`,
+});
 
+describe('bindingProblems', () => {
   test('one binding per spec with an entry is clean', () => {
     expect(
       bindingProblems({
@@ -89,7 +89,9 @@ describe('bindingProblems', () => {
       })
     ).toEqual([]);
   });
+});
 
+describe('bindingProblems', () => {
   test('a missing entry, a missing, doubled or stray binding are named', () => {
     const problems = bindingProblems({
       dir: 'libs/billing-harness-ts',
