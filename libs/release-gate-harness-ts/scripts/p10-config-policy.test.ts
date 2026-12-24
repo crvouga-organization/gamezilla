@@ -1,4 +1,5 @@
 // @io-wall-ok clock
+
 import { expect, test } from 'bun:test';
 import { execFileSync } from 'node:child_process';
 import {
@@ -31,6 +32,10 @@ import {
   P10_EXCEPTIONS,
 } from '@libs/tools-harness-ts/p10-policy';
 import { trackedPaths } from '@libs/tools-harness-ts/sync-agent-commands';
+import {
+  sourceOwner,
+  workspaceSource,
+} from '@libs/tools-harness-ts/workspace-model';
 import { removeTree } from '@pkgs/fs-server-ts/remove-tree';
 import ts from 'typescript';
 import { impactReport } from './verify-pr-preflight';
@@ -91,13 +96,12 @@ test('no tsconfig in the repository weakens the base', () => {
 
 test('every workspace TypeScript input belongs to its own compiler project', () => {
   const paths = new Set(files);
-  const sources = files.filter((path) =>
-    /^(apps|libs|pkgs)\/[^/]+\/.+\.[cm]?tsx?$/.test(path)
-  );
+  const sources = files.filter((path) => /\.[cm]?tsx?$/.test(path));
   const projects = new Map<string, Set<string>>();
   const missing: string[] = [];
   for (const source of sources) {
-    const dir = source.split('/').slice(0, 2).join('/');
+    const dir = sourceOwner(source)?.dir;
+    if (dir === undefined) continue;
     if (!projects.has(dir)) {
       const preferred = dir + '/tsconfig.tc.json';
       const config = paths.has(preferred) ? preferred : dir + '/tsconfig.json';
@@ -153,7 +157,9 @@ test('a package configuration may not weaken the base in any known way', () => {
       extends: '../../tsconfig.base.json',
       compilerOptions: weaker,
     });
-    expect(tsconfigViolations('pkgs/a/tsconfig.tc.json', text).length).toBe(1);
+    expect(
+      tsconfigViolations('platform/db/a/tsconfig.tc.json', text).length
+    ).toBe(1);
   }
   for (const text of [
     '{}',
@@ -162,14 +168,16 @@ test('a package configuration may not weaken the base in any known way', () => {
     '{"extends":["../../tsconfig.base.json","./override.json"]}',
   ]) {
     expect(
-      tsconfigViolations('pkgs/a/tsconfig.tc.json', text).length
+      tsconfigViolations('platform/db/a/tsconfig.tc.json', text).length
     ).toBeGreaterThan(0);
   }
   const harmless = JSON.stringify({
     extends: '../../tsconfig.base.json',
     compilerOptions: { strict: true, types: [] },
   });
-  expect(tsconfigViolations('pkgs/a/tsconfig.tc.json', harmless)).toEqual([]);
+  expect(
+    tsconfigViolations('platform/db/a/tsconfig.tc.json', harmless)
+  ).toEqual([]);
 });
 
 test('biome.json keeps its guards at error and its caps at or below the standard', () => {
@@ -342,8 +350,7 @@ function diagnostics(paths: readonly string[]): string[] {
 test('root tools, configuration and audit scripts receive strict TypeScript checks', () => {
   const inputs = files
     .filter(
-      (path) =>
-        /\.[cm]?tsx?$/.test(path) && !/^(apps|libs|pkgs)\/[^/]+\//.test(path)
+      (path) => /\.[cm]?tsx?$/.test(path) && sourceOwner(path) === undefined
     )
     .map((path) => join(ROOT, path));
   expect(inputs).toContain(join(ROOT, 'oxlint.config.mts'));
@@ -384,9 +391,10 @@ test('source selection and analyzer switches are enforced', () => {
 });
 
 test('nonliteral loading is confined to owned harness globs and two browser loaders', () => {
-  const source = files.filter((path) =>
-    /^(?:apps|libs|pkgs)\/[^/]+\/src\/.+\.[cm]?[jt]sx?$/.test(path)
+  const source = files.filter(
+    (path) => /\.[cm]?[jt]sx?$/.test(path) && workspaceSource(path)
   );
+  expect(source.length).toBeGreaterThan(1_000);
   expect(
     source.flatMap((path) => dynamicLoads(path, read(path))).sort()
   ).toEqual([
@@ -448,7 +456,7 @@ test('reviewed source exceptions expire and cannot be duplicated or moved', () =
 test('impact discovery follows cyclic imports to dependent tests and stops', async () => {
   const root = mkdtempSync(join(tmpdir(), 'impact-'));
   try {
-    const pkg = 'libs/a-shared-ts';
+    const pkg = 'product/play/a-shared';
     for (const base of ['apps', 'pkgs', pkg + '/src', pkg + '/tests'])
       mkdirSync(join(root, base), { recursive: true });
     writeFileSync(
@@ -458,15 +466,15 @@ test('impact discovery follows cyclic imports to dependent tests and stops', asy
     writeFileSync(
       join(root, pkg, 'package.json'),
       JSON.stringify({
-        name: '@libs/a-shared-ts',
+        name: '@product/a-shared',
         language: 'typescript',
         category: 'shared',
       })
     );
-    const file = 'libs/a-shared-ts/src/value.ts';
+    const file = 'product/play/a-shared/src/value.ts';
     writeFileSync(join(root, file), "export * from './cycle';");
-    const cycle = 'libs/a-shared-ts/src/cycle.ts';
-    const spec = 'libs/a-shared-ts/tests/value.test.ts';
+    const cycle = 'product/play/a-shared/src/cycle.ts';
+    const spec = 'product/play/a-shared/tests/value.test.ts';
     writeFileSync(join(root, cycle), "export * from './value';");
     writeFileSync(join(root, spec), "import {value} from '../src/cycle';");
     const result = await impactReport([file], root);

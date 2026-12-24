@@ -368,7 +368,7 @@ test('hardening ledger covers every requirement with local evidence and explicit
     const path = fieldOf(row, 'evidence');
     if (
       typeof path !== 'string' ||
-      !/^(?:[.]github|apps|libs|pkgs)\//.test(path) ||
+      !/^(?:[.]github|apps|libs|pkgs|product|platform)\//.test(path) ||
       path.includes('..')
     )
       throw new Error('Missing local evidence path');

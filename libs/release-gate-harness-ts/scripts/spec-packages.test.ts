@@ -1,12 +1,35 @@
 import { describe, expect, test } from 'bun:test';
+import { existsSync } from 'node:fs';
+import { join, posix } from 'node:path';
 import { contextSpecAt } from '@pkgs/conformance-shared-ts/spec-paths';
-import { MAX_SPEC_PARTS, MODELS_RUNNER } from './spec-constants';
+import {
+  MAX_SPEC_PARTS,
+  modelsRunner,
+  REPO_ROOT,
+  runsScript,
+  specRunner,
+} from './spec-constants';
 import { liveObjectivePaths } from './spec-live';
 import { modelTaskProblems } from './spec-model-tasks';
 import { importedSteps, specPackages } from './spec-packages';
 import { specPartProblems } from './spec-part-problems';
 
-const RUNNER = 'bun run ../../libs/harness-ts/scripts/test-spec.ts';
+const DIR = 'product/play/a';
+const RUNNER = specRunner(DIR);
+const MODELS_RUNNER = modelsRunner(DIR);
+
+test('a runner is named from the package that runs it', () => {
+  for (const runner of [RUNNER, MODELS_RUNNER]) {
+    const script = runner.slice('bun run '.length);
+    const target = posix.join(DIR, script);
+    expect(existsSync(join(REPO_ROOT, target))).toBe(true);
+    const longer = `bun run ../../../${target}`;
+    expect(runsScript(DIR, longer, runner)).toBe(true);
+    expect(runsScript(DIR, `bun run ../${target}`, runner)).toBe(false);
+    expect(runsScript(DIR, `${longer} --part 0/2`, runner)).toBe(false);
+    expect(runsScript(DIR, undefined, runner)).toBe(false);
+  }
+});
 
 describe('specPartProblems', () => {
   test('a suite split into exactly its parts is clean', () => {

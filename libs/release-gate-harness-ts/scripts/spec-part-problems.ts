@@ -1,10 +1,13 @@
 import { join } from 'node:path';
 import { specInputProblems } from '@libs/harness-ts/spec-inputs';
 import { resolvePackageTask } from '@libs/tools-harness-ts/turbo-config';
-import { MAX_SPEC_PARTS, REPO_ROOT } from './spec-constants';
+import {
+  MAX_SPEC_PARTS,
+  REPO_ROOT,
+  runsScript,
+  specRunner,
+} from './spec-constants';
 import { type Manifest, readManifest, turboTasks } from './spec-manifests';
-
-const SPEC_RUNNER = 'bun run ../../libs/harness-ts/scripts/test-spec.ts';
 
 export function specPartProblems(
   dir: string,
@@ -39,12 +42,12 @@ function partScriptProblems(
     const match = /^test:spec:(\d+)$/.exec(name);
     if (match === null) continue;
     const index = Number(match[1]);
-    const want = `${SPEC_RUNNER} --part ${String(index)}/${String(count)}`;
+    const want = `${specRunner(dir)} --part ${String(index)}/${String(count)}`;
     if (index >= count) {
       out.push(
         `${dir}/package.json: "${name}" is past specParts (${String(count)}) — delete it`
       );
-    } else if (script !== want) {
+    } else if (!runsScript(dir, script, want)) {
       out.push(`${dir}/package.json: "${name}" must be "${want}"`);
     }
   }
@@ -60,7 +63,7 @@ function missingPartProblems(
   for (let index = 0; index < count; index++) {
     if (scripts[`test:spec:${String(index)}`] === undefined) {
       out.push(
-        `${dir}/package.json: "test:spec:${String(index)}" is missing — "${SPEC_RUNNER} --part ${String(index)}/${String(count)}"`
+        `${dir}/package.json: "test:spec:${String(index)}" is missing — "${specRunner(dir)} --part ${String(index)}/${String(count)}"`
       );
     }
   }

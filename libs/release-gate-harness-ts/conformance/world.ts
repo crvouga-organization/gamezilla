@@ -1,6 +1,6 @@
 // @io-wall-ok filesystem
 
-import { existsSync, readdirSync, readFileSync } from 'node:fs';
+import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import {
   asRecord,
@@ -11,6 +11,7 @@ import {
 import type { JsonRecord } from '@libs/tools-harness-ts/json-fields';
 import { MAIN_VERIFY_TASKS } from '@libs/tools-harness-ts/turbo-ci-run';
 import { readTurboTasks } from '@libs/tools-harness-ts/turbo-config';
+import { workspaceDirectories } from '@libs/tools-harness-ts/workspace-globs';
 import {
   contextSpecPaths,
   productSpecFile,
@@ -252,22 +253,12 @@ export function turboTasks(): TurboTasks {
 
 export function packageScripts(): PackageScripts {
   const out = new Map<string, ReadonlySet<string>>();
-  for (const tier of ['apps', 'libs', 'pkgs']) {
-    for (const entry of readdirSync(join(REPO_ROOT, tier), {
-      withFileTypes: true,
-    })) {
-      const dir = `${tier}/${entry.name}`;
-      if (
-        !entry.isDirectory() ||
-        !existsSync(join(REPO_ROOT, dir, 'package.json'))
-      )
-        continue;
-      const manifest = manifestAt(dir);
-      out.set(
-        optionalField(manifest, 'name', asString, dir) ?? dir,
-        new Set(Object.keys(scriptsField(manifest, dir)))
-      );
-    }
+  for (const dir of workspaceDirectories(REPO_ROOT)) {
+    const manifest = manifestAt(dir);
+    out.set(
+      optionalField(manifest, 'name', asString, dir) ?? dir,
+      new Set(Object.keys(scriptsField(manifest, dir)))
+    );
   }
   return out;
 }

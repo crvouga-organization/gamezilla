@@ -1,4 +1,5 @@
 // @io-wall-ok filesystem
+
 import { existsSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import {
@@ -9,11 +10,11 @@ import {
   parseJson,
   recordOf,
 } from '@libs/tools-harness-ts/json-narrow';
+import { workspaceDirectories } from '@libs/tools-harness-ts/workspace-globs';
 import {
   contextSpecPaths,
   specFolder,
 } from '@pkgs/conformance-server-ts/spec-locations';
-import { slashPath } from '@pkgs/os-shared-ts/slash-path';
 
 export type SpecCampaign = {
   readonly dir: string;
@@ -145,24 +146,18 @@ export function campaignTaskProblems(input: CampaignTasks): readonly string[] {
 }
 
 export function specCampaigns(root: string): readonly SpecCampaign[] {
-  return ['apps', 'libs', 'pkgs'].flatMap((tier) =>
-    Array.from(
-      new Bun.Glob(`${tier}/*/package.json`).scanSync({ cwd: root }),
-      slashPath
-    )
-      .sort()
-      .flatMap((path) => {
-        const manifest = parseJson(
-          readFileSync(join(root, path), 'utf8'),
-          isCampaignManifest,
-          path
-        );
-        return (manifest.quintCampaignDomains ?? []).map((domain: string) => ({
-          dir: path.slice(0, -'/package.json'.length),
-          domain,
-        }));
-      })
-  );
+  return workspaceDirectories(root).flatMap((dir) => {
+    const path = `${dir}/package.json`;
+    const manifest = parseJson(
+      readFileSync(join(root, path), 'utf8'),
+      isCampaignManifest,
+      path
+    );
+    return (manifest.quintCampaignDomains ?? []).map((domain: string) => ({
+      dir,
+      domain,
+    }));
+  });
 }
 
 function readCampaignTasks(turboPath: string): CampaignTasks['tasks'] {

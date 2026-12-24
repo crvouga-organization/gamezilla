@@ -31,7 +31,7 @@ const SOURCE_EXTENSIONS =
 const RULES: readonly Rule[] = [
   {
     what: 'a workspace package',
-    pattern: /@(?:pkgs|libs|apps)\/[\w./-]*/g,
+    pattern: /@(?:pkgs|libs|apps|product|platform)\/[\w./-]*/g,
   },
   {
     what: 'a repo directory',

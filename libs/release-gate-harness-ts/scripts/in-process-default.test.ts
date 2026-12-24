@@ -4,6 +4,7 @@ import { join } from 'node:path';
 import { harnessHost, resolveHarnessMode } from '@libs/harness-ts/mode';
 import { jsonRecordField } from '@libs/tools-harness-ts/json-fields';
 import { GATE_TEST_SCRIPTS } from '@libs/tools-harness-ts/test-scripts';
+import { workspaceDirectories } from '@libs/tools-harness-ts/workspace-globs';
 
 const root = join(import.meta.dirname, '../../..');
 
@@ -47,9 +48,12 @@ const liveCommand =
 const ordinary = new Set<string>(GATE_TEST_SCRIPTS);
 
 test('ordinary test scripts leave browser integration to explicit live suites', () => {
-  const packages = new Bun.Glob('{apps,libs,pkgs}/*/package.json');
+  const packages = workspaceDirectories(root);
+  expect(packages.length).toBeGreaterThan(300);
   const violations: string[] = [];
-  for (const file of ['package.json', ...packages.scanSync({ cwd: root })]) {
+  for (const file of ['', ...packages].map((dir) =>
+    join(dir, 'package.json')
+  )) {
     const manifest: unknown = JSON.parse(
       readFileSync(join(root, file), 'utf8')
     );

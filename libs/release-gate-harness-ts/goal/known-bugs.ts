@@ -1,13 +1,15 @@
 // @io-wall-ok filesystem
+
 import { readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { isObjectValue, isString } from '@libs/tools-harness-ts/checked-shape';
+import { workspaceDirectories } from '@libs/tools-harness-ts/workspace-globs';
 import { workspace } from '@libs/tools-harness-ts/workspace-tools';
+import { slashPath } from '@pkgs/os-shared-ts/slash-path';
 import type { KnownBug } from './goal-manifest';
 export const KNOWN_BUGS_DIR = workspace.knownBugsDir;
-const REGRESSION_CASES = new Bun.Glob(
-  'libs/*-scenarios-harness-ts/regressions/*.json'
-);
+const REGRESSION_CASES = new Bun.Glob('regressions/*.json');
+const SCENARIO_PACKAGE = /-scenarios-harness(?:-ts)?$/;
 
 function textField(body: unknown, key: string): string {
   if (!isObjectValue(body)) return '';
@@ -25,7 +27,15 @@ function knownBugOf(id: string, text: string): KnownBug {
 }
 
 function regressionCases(root: string): readonly KnownBug[] {
-  return [...REGRESSION_CASES.scanSync(root)].sort().map((path) => {
+  const cases = workspaceDirectories(root)
+    .filter((dir) => SCENARIO_PACKAGE.test(dir))
+    .flatMap((dir) =>
+      Array.from(
+        REGRESSION_CASES.scanSync({ cwd: join(root, dir) }),
+        (file) => `${dir}/${slashPath(file)}`
+      )
+    );
+  return cases.sort().map((path) => {
     const body: unknown = JSON.parse(readFileSync(join(root, path), 'utf8'));
     return {
       id: textField(body, 'id'),

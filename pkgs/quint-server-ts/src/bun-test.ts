@@ -53,6 +53,11 @@ export type RunModelOptions = {
   readonly replayPlan?: ReplayPlan | null;
 };
 
+const REPLAYS_WRITER = join(
+  import.meta.dirname,
+  '../../../libs/harness-ts/scripts/model-replays.ts'
+);
+
 type Binding = QuintBinding<unknown>;
 type Drawn = SimulateResult;
 
@@ -273,7 +278,7 @@ function registerPlanCheck(options: RunModelOptions, actual: ReplayPlan): void {
     if (Bun.deepEquals(planned, actual)) return;
     const model = basename(options.specPath, '.qnt');
     throw new Error(
-      `${options.specUri}: tests/quint/replays.json plans ${JSON.stringify(planned)} but the draw replays ${JSON.stringify(actual)} — run \`bun run --conditions=browser --conditions=development --preload=@pkgs/bun-test-solid-client-ts/register ../../libs/harness-ts/scripts/model-replays.ts --write\` in the package (it sets "${model}"), then re-plan its specParts`
+      `${options.specUri}: tests/quint/replays.json plans ${JSON.stringify(planned)} but the draw replays ${JSON.stringify(actual)} — run \`bun run --conditions=browser --conditions=development --preload=@pkgs/bun-test-solid-client-ts/register ${REPLAYS_WRITER} --write\` in the package (it sets "${model}"), then re-plan its specParts`
     );
   });
 }

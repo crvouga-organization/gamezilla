@@ -96,6 +96,9 @@ test('a failed checker still publishes its diagnostics and releases scratch', as
   }
 });
 
+const DOOR = 'specs/chess/door.qnt';
+const DOOR_OUTPUT = DOOR.replace(/\W+/g, '-');
+
 test("a part replaces its own models' evidence and leaves the other parts'", async () => {
   const root = mkdtempSync(join(tmpdir(), 'model-part-workspace-'));
   const report = join(root, '.cache/harness-report/models');
@@ -108,9 +111,9 @@ test("a part replaces its own models' evidence and leaves the other parts'", asy
       root,
       async (workspace) => {
         write(workspace, 'evidence/chess-door-qnt.aaaa.json', 'door, first');
-        write(workspace, 'tlc/specs-chess-door-qnt/tlc-output.txt', 'door');
+        write(workspace, `tlc/${DOOR_OUTPUT}/tlc-output.txt`, 'door');
       },
-      ['specs/chess/door.qnt']
+      [DOOR]
     );
     await withModelWorkspace(
       root,
@@ -124,13 +127,13 @@ test("a part replaces its own models' evidence and leaves the other parts'", asy
       async (workspace) => {
         write(workspace, 'evidence/chess-door-qnt.bbbb.json', 'door, second');
       },
-      ['specs/chess/door.qnt']
+      [DOOR]
     );
     expect(readdirSync(join(report, 'evidence')).sort()).toEqual([
       'chess-door-lock-qnt.cccc.json',
       'chess-door-qnt.bbbb.json',
     ]);
-    expect(existsSync(join(report, 'tlc/specs-chess-door-qnt'))).toBe(false);
+    expect(existsSync(join(report, `tlc/${DOOR_OUTPUT}`))).toBe(false);
     await withModelWorkspace(
       root,
       async (workspace) => {

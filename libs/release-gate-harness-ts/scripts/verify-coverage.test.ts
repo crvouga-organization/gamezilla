@@ -1,5 +1,6 @@
 import { describe, expect, test } from 'bun:test';
-import { join } from 'node:path';
+import { join, relative } from 'node:path';
+import { slashPath } from '@pkgs/os-shared-ts/slash-path';
 import { assertProperty } from '@pkgs/property-shared-ts/assert-property';
 import fc from 'fast-check';
 import { coverageFailures } from './coverage-thresholds';
@@ -110,7 +111,7 @@ describe('parseLcov', () => {
       'LH:1',
       'end_of_record',
       'TN:',
-      'SF:../assert-root-shared-ts/src/assert.ts',
+      `SF:${slashPath(relative(EQUAL_DIR, ASSERT_SOURCE))}`,
       'DA:5,1',
       'LF:1',
       'LH:1',
@@ -203,7 +204,7 @@ describe('formatLcov', () => {
   test('writes repo-relative paths that reparse to the same files', () => {
     const index = indexOf(
       firstRecord(
-        'TN:\nSF:../assert-root-shared-ts/src/assert.ts\nDA:5,1\nend_of_record\n',
+        `TN:\nSF:${slashPath(relative(EQUAL_DIR, ASSERT_SOURCE))}\nDA:5,1\nend_of_record\n`,
         EQUAL_DIR
       )
     );

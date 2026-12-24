@@ -176,6 +176,8 @@ function expectManifest(bundle: ProofBundle): void {
   expect(JSON.stringify(bundle)).not.toContain('RAW-DIFF-MUST-STAY-OUT');
 }
 
+const INFRA_MAP = 'libs/infra-report-shared-ts/.cache/infra-map.html';
+
 function expectRenderedProof(html: string): void {
   for (const text of [
     'Gate evidence missing',
@@ -196,7 +198,7 @@ function expectRenderedProof(html: string): void {
     'Story &lt;missing&gt;',
     'href="../architecture/dependency-graph.svg"',
     'href="../../tmp/package-deps-graph.html"',
-    'href="../../libs/infra-report-shared-ts/.cache/infra-map.html"',
+    `href="../../${INFRA_MAP}"`,
   ])
     expect(html).toContain(text);
   expect(html).not.toContain('<script>');

@@ -17,7 +17,7 @@ export { isSpecFile };
 const SPEC_SUBJECT = /^(?:spec(\([^)]*\))?|docs\(specs\))!?:/;
 const SPEC_SIDE_FILES = [
   /^docs\/.*\.md$/,
-  /^(?:apps|libs|pkgs)\/[^/]+\/docs\/.*\.md$/,
+  /^(?:(?:apps|libs|pkgs)|platform\/[^/]+|product\/(?:games\/[^/]+|(?!games\/)[^/]+))\/[^/]+\/docs\/.*\.md$/,
   /(?:^|\/)STEPS_CATALOG\.md$/,
 ];
 

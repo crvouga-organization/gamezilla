@@ -8,7 +8,7 @@ test('payment retention ages a deleted account without creating fresh subscripti
     'bun',
     [
       'run',
-      '../../libs/harness-ts/scripts/test-spec.ts',
+      resolve(import.meta.dirname, '../../harness-ts/scripts/test-spec.ts'),
       'specs/billing/deleted-account-payments.feature',
       '-t',
       'Ordinary payment retention expires after seven years',

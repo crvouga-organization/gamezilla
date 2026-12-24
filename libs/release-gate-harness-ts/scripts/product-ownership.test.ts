@@ -3,8 +3,9 @@ import { readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { parseCssRules } from '@libs/tools-harness-ts/design-materials';
 import { designProfile } from '@libs/tools-harness-ts/design-vocabulary';
+import { workspaceDirectories } from '@libs/tools-harness-ts/workspace-globs';
 
-const ROOT = join(import.meta.dir, '..', '..', '..');
+const ROOT = join(import.meta.dir, '../../..');
 const ASSET = /\.(svg|png|webp|jpe?g|gif|woff2?)$/;
 const LAYOUT_ONLY = new Set([
   'display',
@@ -25,12 +26,9 @@ const LAYOUT_ONLY = new Set([
 ]);
 
 function productPackages(): string[] {
-  const candidates = [
-    ...readdirSync(join(ROOT, 'libs')).map((name) => `libs/${name}`),
-    ...readdirSync(join(ROOT, 'apps')).map((name) => `apps/${name}`),
-    ...readdirSync(join(ROOT, 'pkgs')).map((name) => `pkgs/${name}`),
-  ];
-  return candidates.filter((pkg) => designProfile(pkg) === 'product');
+  return workspaceDirectories(ROOT).filter(
+    (pkg) => designProfile(pkg) === 'product'
+  );
 }
 
 function sourceFiles(pkg: string): string[] {
