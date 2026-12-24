@@ -17,17 +17,24 @@ import { backupState } from './state-backup';
 import { writeLine } from './stdout-line';
 import { fail, spawnTool, tofuInit } from './tofu-process';
 
+export function snapshotLockedProviders(
+  paths: TofuPaths,
+  target: Target
+): ReadonlySet<string> {
+  return lockedProviders(
+    readFileSync(`${stackDir(paths, target.stack)}/.terraform.lock.hcl`, 'utf8')
+  );
+}
+
 export async function forgetRetiredProviderState(input: {
   paths: TofuPaths;
   target: Target;
   env: Record<string, string>;
   apply: boolean;
   local: boolean;
+  locked: ReadonlySet<string>;
 }): Promise<boolean> {
-  const { paths, target, env } = input;
-  const locked = lockedProviders(
-    readFileSync(`${stackDir(paths, target.stack)}/.terraform.lock.hcl`, 'utf8')
-  );
+  const { paths, target, env, locked } = input;
   if ((await tofuInit(initArgs(paths, target), env)) !== 0)
     fail(`${target.stack}: tofu init failed`);
   const pulled = spawnTool('tofu', statePullArgs(paths, target), {

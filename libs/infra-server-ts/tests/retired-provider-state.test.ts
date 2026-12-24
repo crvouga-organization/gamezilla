@@ -13,6 +13,7 @@ import {
   varFileArgs,
 } from '@libs/infra-shared-ts/tofu-command';
 import { removeTree } from '@pkgs/fs-server-ts/remove-tree';
+import { snapshotLockedProviders } from '../scripts/retired-provider-state';
 import { pinnedTool } from '../scripts/tofu-process';
 
 const target: Target = { stack: 'foundation', env: 'prd' };
@@ -186,6 +187,38 @@ test('OpenTofu forgets retired provider state without the provider and without d
     const plan = tofu('plan', '-no-color', '-detailed-exitcode');
     expect(plan.stderr.toString()).toBe('');
     expect(plan.exitCode).toBe(0);
+  } finally {
+    removeTree(dir, { whenLocked: 'leave' });
+  }
+});
+
+test('the lock snapshot taken before init (which re-adds state-required providers to the lock file) still counts a provider that init later re-adds for the state as retired', () => {
+  const dir = mkdtempSync(join(tmpdir(), 'retired-lock-snapshot-'));
+  const paths = { tofuDir: dir, cacheDir: dir };
+  const lockFile = join(stackDir(paths, target.stack), '.terraform.lock.hcl');
+  const state = JSON.stringify({
+    version: 4,
+    resources: [
+      resource(
+        { module: 'module.old', type: 'retired_policy', name: 'p' },
+        RETIRED
+      ),
+    ],
+  });
+  try {
+    mkdirSync(stackDir(paths, target.stack), { recursive: true });
+    writeFileSync(lockFile, LOCK);
+    const snapshot = snapshotLockedProviders(paths, target);
+    writeFileSync(
+      lockFile,
+      `${LOCK}provider "registry.opentofu.org/example/retired" {\n  version = "1.0.0"\n}\n`
+    );
+    expect(retiredProviderAddresses(state, snapshot)).toEqual([
+      'module.old.retired_policy.p',
+    ]);
+    expect(
+      retiredProviderAddresses(state, snapshotLockedProviders(paths, target))
+    ).toEqual([]);
   } finally {
     removeTree(dir, { whenLocked: 'leave' });
   }
