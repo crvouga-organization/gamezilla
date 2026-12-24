@@ -2,7 +2,7 @@ import { assert } from '@pkgs/assert-root-shared-ts/singleton';
 
 export type TelemetrySignal = 'traces' | 'logs' | 'metrics';
 
-export const TELEMETRY_PREFIX = 'telemetry/';
+const TELEMETRY_PREFIX = 'telemetry/';
 
 const METRIC_ROLLUP_SIGNAL = 'metrics-hourly';
 
@@ -33,7 +33,7 @@ export function signalOfPath(pathname: string): TelemetrySignal | null {
   return null;
 }
 
-export function hourStart(atMs: number): number {
+function hourStart(atMs: number): number {
   assert.ok(Number.isFinite(atMs), 'telemetry time must be finite');
   return Math.floor(atMs / HOUR_MS) * HOUR_MS;
 }

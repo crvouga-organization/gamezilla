@@ -16,7 +16,7 @@ export type LabeledValue = {
   readonly value: number;
 };
 
-export type SeriesPoint = { readonly atMs: number; readonly value: number };
+type SeriesPoint = { readonly atMs: number; readonly value: number };
 
 export type LabeledSeries = {
   readonly labels: MetricAttributes;

@@ -230,8 +230,14 @@ const forgetsWhoBeganBefore = duringDeliveries(FORMING, ({ tx, ...ctx }) => ({
 const forgetsWhatWasWithdrawn = running(
   ['stopFindingChessOpponent'],
   (run) =>
-    (ctx, { pendingFind: _, ...args }) =>
-      run(ctx, args)
+    (ctx, { pendingFind, ...args }) =>
+      run(ctx, args).catch(
+        pendingFind === undefined
+          ? (error: unknown) => {
+              throw error;
+            }
+          : swallowing('CHESS_NO_SEARCH')
+      )
 );
 
 const ratesTwice = afterCommands(['resignMultiplayer'], ({ tx }) =>

@@ -1,7 +1,6 @@
 import { ObjectStoreImplInMemory } from '@pkgs/object-store-root-shared-ts/impl-in-memory';
 import type { ObjectStore } from '@pkgs/object-store-root-shared-ts/interface';
 import { writeTelemetryDocument } from '@pkgs/observability-archive-shared-ts/telemetry-archive';
-import { NdjsonTraceStore } from '@pkgs/observability-root-shared-ts/ndjson';
 
 export type FixtureSpan = {
   readonly atMs: number;
@@ -29,27 +28,6 @@ function generatedSpanIds(): () => string {
     counter += 1;
     return counter.toString(16).padStart(16, '0');
   };
-}
-
-function line(span: FixtureSpan, generatedSpanId: string): string {
-  return JSON.stringify({
-    timestamp: new Date(span.atMs).toISOString(),
-    traceId: traceIdOf(span.trace),
-    spanId: span.spanId ?? generatedSpanId,
-    ...(span.parent === undefined ? {} : { parentSpanId: span.parent }),
-    name: span.name,
-    durationMs: span.durationMs ?? 5,
-    status: span.status ?? 'ok',
-    ...(span.statusMessage === undefined
-      ? {}
-      : { statusMessage: span.statusMessage }),
-    attributes: span.attributes ?? {},
-    events: (span.events ?? []).map((event) => ({
-      name: event.name,
-      timestamp: new Date(span.atMs).toISOString(),
-      attributes: event.attributes ?? {},
-    })),
-  });
 }
 
 export function objectStoreOf(text: string): ObjectStore {
@@ -80,14 +58,6 @@ export function objectStoreOf(text: string): ObjectStore {
   };
 }
 
-export function storeOf(spans: readonly FixtureSpan[]): NdjsonTraceStore {
-  const nextSpanId = generatedSpanIds();
-  return new NdjsonTraceStore(
-    objectStoreOf(spans.map((span) => line(span, nextSpanId())).join('\n')),
-    'fixture'
-  );
-}
-
 type OtlpValue =
   | { readonly stringValue: string }
   | { readonly intValue: string };
@@ -108,7 +78,7 @@ function nanos(ms: number): string {
   return `${String(Math.round(ms))}000000`;
 }
 
-export function otlpSpan(span: FixtureSpan, spanId: string) {
+function otlpSpan(span: FixtureSpan, spanId: string) {
   return {
     traceId: traceIdOf(span.trace),
     spanId: span.spanId ?? spanId,

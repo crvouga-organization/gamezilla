@@ -61,7 +61,7 @@ export function deliveryInfo(
   };
 }
 
-export function observeDelivery(
+function observeDelivery(
   args: DeliveryArgs,
   observe: ObserveDelivery | undefined
 ): Promise<DeliveryResult> {
@@ -78,7 +78,7 @@ export type DeliveryResult = {
   readonly failure?: string;
 };
 
-export type DeliveryArgs = {
+type DeliveryArgs = {
   readonly tx: SqlTx;
   readonly transaction: SqlTx;
   readonly clock: Clock;

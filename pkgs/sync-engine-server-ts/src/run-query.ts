@@ -47,7 +47,6 @@ export {
   createSharedQueryCache,
   hasWarmSharedCacheEntry,
   prefetchSharedTopicSeqs,
-  type QueryTables,
   type SharedQueryCache,
   type SharedQueryCacheEntry,
 };

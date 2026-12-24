@@ -21,7 +21,7 @@ import {
   sharedTopicForParams,
 } from './shared-topic-collect';
 
-export type SharedTopicDb = Pick<SqlClient, 'query'> & {
+type SharedTopicDb = Pick<SqlClient, 'query'> & {
   readonly dbScope?: { readonly schema: string };
 };
 

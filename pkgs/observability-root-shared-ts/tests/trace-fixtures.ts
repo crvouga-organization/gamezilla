@@ -50,7 +50,7 @@ function line(span: FixtureSpan, generatedSpanId: string): string {
   });
 }
 
-export function objectStoreOf(text: string): ObjectStore {
+function objectStoreOf(text: string): ObjectStore {
   const bytes = new TextEncoder().encode(text);
   return {
     async get() {

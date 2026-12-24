@@ -144,7 +144,7 @@ function readBrowserOrigin(): string | undefined {
   return trimmed.length > 0 ? trimmed : undefined;
 }
 
-export function wallWebAnimationFramePort(): AnimationFramePort {
+function wallWebAnimationFramePort(): AnimationFramePort {
   const fallback = createTimerAnimationFramePort(wallClock, wallTimers);
   const beforePostPaintListeners = new Set<() => void>();
   return {

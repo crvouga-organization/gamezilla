@@ -22,11 +22,11 @@ import type { TimeRange } from '@pkgs/observability-root-shared-ts/types';
 
 export const ARCHIVE_LOOKBACK_MS = 24 * HOUR_MS;
 
-export const ARCHIVE_RETENTION_MS = 14 * 24 * HOUR_MS;
+const ARCHIVE_RETENTION_MS = 14 * 24 * HOUR_MS;
 
-export const ARCHIVE_EXPORT_LAG_MS = HOUR_MS;
+const ARCHIVE_EXPORT_LAG_MS = HOUR_MS;
 
-export const ARCHIVE_MAX_OBJECTS = 5_000;
+const ARCHIVE_MAX_OBJECTS = 5_000;
 
 const READ_CONCURRENCY = 16;
 

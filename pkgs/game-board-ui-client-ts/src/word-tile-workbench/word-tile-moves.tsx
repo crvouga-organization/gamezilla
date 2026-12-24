@@ -208,8 +208,17 @@ function MoveRow(props: {
 }): JSX.Element {
   const { t } = useLingui();
   const tool = (action: () => MoveChoice) => <MoveTool action={action()} />;
+  const hasExchangeConfirm = () =>
+    props.actions.some((action) => action.id === 'exchange-confirm');
   return (
-    <Section purpose="heading">
+    <Section
+      purpose="heading"
+      dataSet={{
+        'panel-id': hasExchangeConfirm()
+          ? 'word-moves-exchange-row'
+          : 'word-moves-row',
+      }}
+    >
       <ActionList
         actions={props.actions}
         ids={leadingIds(props.actions)}

@@ -7,6 +7,7 @@ import { verifyPlanOf } from './verify-plan-json';
 import type { VerifyPlan } from './verify-shards';
 
 const BROWSER_TASKS = new Set([
+  '@pkgs/experience-coverage-harness-ts#test',
   '@pkgs/ui-testing-bun-webview-server-ts#test',
   '@pkgs/ui-root-harness-ts#storybook:test',
   '@pkgs/ui-root-harness-ts#storybook:partition',

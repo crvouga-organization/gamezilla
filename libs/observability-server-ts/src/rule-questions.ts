@@ -21,7 +21,7 @@ import type { SliceCounts } from './indicator-counts';
 import { indicatorCounts, sliceDimensions } from './indicator-counts';
 import type { MetricIndicator } from './slo-indicators';
 
-export function durationMs(duration: string): number {
+function durationMs(duration: string): number {
   const ms = parseDuration(duration);
   assert.ok(
     ms !== null && ms > 0,
@@ -30,10 +30,7 @@ export function durationMs(duration: string): number {
   return ms ?? 0;
 }
 
-export function lastWindow(
-  question: RuleQuestion,
-  duration: string
-): TimeWindow {
+function lastWindow(question: RuleQuestion, duration: string): TimeWindow {
   return windowEnding(question.nowMs, durationMs(duration));
 }
 

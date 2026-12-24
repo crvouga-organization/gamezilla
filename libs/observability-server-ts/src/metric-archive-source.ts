@@ -9,7 +9,7 @@ import { createArchiveMetricSource } from '@pkgs/observability-archive-shared-ts
 import type { TelemetryStore } from '@pkgs/observability-archive-shared-ts/telemetry-archive';
 import { cachedMetricSource } from './metric-cache';
 
-export class TelemetryArchiveSettingsError extends Error {
+class TelemetryArchiveSettingsError extends Error {
   override readonly name = 'TelemetryArchiveSettingsError';
 }
 

@@ -31,7 +31,7 @@ import {
 import { readMultiplayerSetups } from './multiplayer-setup';
 import { requireMultiplayerParticipantGame } from './multiplayer-space-access';
 
-export type GameCommandBaseArgs = {
+type GameCommandBaseArgs = {
   readonly spaceId: string;
   readonly gameId: string;
   readonly requestId: string;
@@ -67,7 +67,7 @@ export type CommandDecision = {
   readonly decidedInRoom: boolean;
 };
 
-export type DeviceControlResult =
+type DeviceControlResult =
   | { readonly ok: true }
   | { readonly ok: false; readonly error: unknown };
 

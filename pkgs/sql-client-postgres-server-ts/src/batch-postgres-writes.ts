@@ -18,13 +18,7 @@ import {
   writeConflictsWithState,
 } from './postgres-write-parse';
 
-export {
-  isCoalescableWrite,
-  type ParsedWrite,
-  parseCoalescableWrite,
-  parseRowsCell,
-  readLastInsertRowid,
-};
+export { isCoalescableWrite };
 
 const DEFAULT_MAX_WRITES_PER_STATEMENT = 16;
 const MAX_COMBINED_VALUES = 2_000;

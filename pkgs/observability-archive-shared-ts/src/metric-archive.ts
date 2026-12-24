@@ -26,9 +26,9 @@ export type MetricSource = {
   ): Promise<readonly MetricPoint[]>;
 };
 
-export const ROLLUP_AFTER_MS = 2 * HOUR_MS;
+const ROLLUP_AFTER_MS = 2 * HOUR_MS;
 
-export const LOOKBACK_MS = HOUR_MS;
+const LOOKBACK_MS = HOUR_MS;
 
 export const ROLLUP_SCOPE_VERSION = '2';
 

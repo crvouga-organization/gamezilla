@@ -34,7 +34,7 @@ export type PrepareSingleMutationDeps = {
   readonly contentRulesAt?: (atMs: number) => ContentRules;
 };
 
-export type PrepareSingleMutationResult =
+type PrepareSingleMutationResult =
   | { readonly kind: 'none' }
   | { readonly kind: 'auth-error'; readonly body: AuthErrorBody }
   | { readonly kind: 'prepared'; readonly value: unknown };
@@ -89,7 +89,7 @@ function shouldPrepareMutation(
   );
 }
 
-export async function prepareSingleMutation(input: {
+async function prepareSingleMutation(input: {
   readonly request: Request;
   readonly db: SqlClient;
   readonly deps: PrepareSingleMutationDeps;
