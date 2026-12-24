@@ -74,7 +74,11 @@ const STEPS: readonly Step[] = [
   },
   { name: 'reinstall', command: () => ['install'] },
   { name: 'generate', command: () => ['run', 'generate'] },
-  { name: 'cache-sync', command: () => ['run', 'cache:sync'] },
+  {
+    name: 'cache-sync',
+    env: UNQUEUED,
+    command: () => ['run', 'cache:sync'],
+  },
   {
     name: 'completeness',
     command: (run) =>

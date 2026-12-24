@@ -118,7 +118,7 @@ test('runs every gate after a failing one and leaves the lead worktree alone', (
     `reorg --check --registry ${registry} CI=`,
     `reorg --write --purge-ignored --no-install --no-generate --no-format --registry ${registry} CI=`,
     'generate CI=',
-    'cache:sync CI=',
+    'cache:sync CI=true',
     `completeness-check.ts --base HEAD --registry ${registry} CI=`,
     'lint:naming CI=true',
     'lint:root CI=true pr',
