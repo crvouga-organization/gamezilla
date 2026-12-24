@@ -1,5 +1,6 @@
 import { describe, expect, test } from 'bun:test';
 import { join } from 'node:path';
+import { findWorkspaceRoot } from '@pkgs/fs-server-ts/workspaces';
 import { matchesLaunchPalette } from '@pkgs/ui-root-shared-ts/testing';
 import {
   designSystemViteSetup,
@@ -33,7 +34,7 @@ describe('designSystemViteSetup', () => {
 
 test('installed keeps the display font without the browser recovery endpoint', () => {
   const { policy, render } = openingDocument(
-    import.meta.dirname + '/../../..',
+    findWorkspaceRoot(import.meta.dirname),
     'installed'
   );
   expect(policy.recovery).toBeNull();
@@ -47,7 +48,7 @@ test('installed keeps the display font without the browser recovery endpoint', (
 
 test('site keeps the display font and emits the browser recovery endpoint', () => {
   const { policy, render } = openingDocument(
-    import.meta.dirname + '/../../..',
+    findWorkspaceRoot(import.meta.dirname),
     'site'
   );
   expect(policy.recovery).toEqual({
