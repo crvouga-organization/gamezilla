@@ -1,4 +1,5 @@
 import { type Accessor, createSignal, onSettled } from 'solid-js';
+import { cancelFrameBatch, scheduleFrameBatch } from './measure';
 import { bodyScrolledPastTop } from './screen-base-logic';
 
 export function useBodyScrolled(
@@ -25,16 +26,16 @@ export function useBodyScrolled(
     const initial = host.querySelector<HTMLElement>(
       '.scroll, [data-component="VirtualList"]'
     );
-    let frame: number | null = null;
+    const readInitial = (): void => {
+      if (initial !== null && initial.isConnected) updateFromTarget(initial);
+    };
     if (initial !== null && view !== null) {
-      frame = view.requestAnimationFrame(() => {
-        frame = null;
-        if (initial.isConnected) updateFromTarget(initial);
-      });
+      scheduleFrameBatch(view, readInitial, 'read');
     }
     host.addEventListener('scroll', onScroll, { capture: true, passive: true });
     return () => {
-      if (frame !== null && view !== null) view.cancelAnimationFrame(frame);
+      if (initial !== null && view !== null)
+        cancelFrameBatch(view, readInitial);
       host.removeEventListener('scroll', onScroll, { capture: true });
     };
   });

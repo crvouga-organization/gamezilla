@@ -1,4 +1,9 @@
 import { Handles } from '@libs/test-ids-shared-ts/handles';
+import {
+  afterPaint,
+  useOptionalFramePort,
+  useOptionalTimers,
+} from '@pkgs/clock-client-ts/solid';
 import { Preferences } from '@pkgs/design-system-client-ts/preferences';
 import { Trans, useLingui } from '@pkgs/lingui-solid-client-ts/macro';
 import type { CompanionDownload } from '@pkgs/tts-root-client-ts/companion-download';
@@ -12,7 +17,7 @@ import { Page } from '@pkgs/ui-semantic-client-ts/semantic-page';
 import type { Availability } from '@pkgs/ui-semantic-client-ts/semantic-status';
 import { ValueExplanation } from '@pkgs/ui-semantic-client-ts/semantic-status';
 import type { JSX } from '@solidjs/web';
-import { createSignal, Show } from 'solid-js';
+import { createSignal, onCleanup, Show } from 'solid-js';
 import { useConnectivityStatusLabel } from './connection-copy';
 
 export type SettingsScreenViewProps = {
@@ -238,10 +243,27 @@ function HelpSection(props: {
   );
 }
 
+function useStagedSettingsMount(): () => number {
+  const frame = useOptionalFramePort();
+  const timers = useOptionalTimers();
+  if (!frame?.synchronizedWithPaint || timers === undefined) return () => 2;
+  const [stage, setStage] = createSignal(0);
+  let stop = (): void => undefined;
+  stop = afterPaint(frame, timers, () => {
+    setStage(1);
+    stop = afterPaint(frame, timers, () => {
+      setStage(2);
+    });
+  });
+  onCleanup(() => stop());
+  return stage;
+}
+
 /** Presentational Settings screen: account, device preferences, sound, connection, then help and about. */
 export function SettingsScreenView(
   props: SettingsScreenViewProps
 ): JSX.Element {
+  const stage = useStagedSettingsMount();
   return (
     <Page
       purpose="settings"
@@ -252,9 +274,13 @@ export function SettingsScreenView(
       ]}
     >
       <AccountSection settings={props} />
-      <PreferencesSection settings={props} />
-      <ConnectionSection settings={props} />
-      <HelpSection settings={props} />
+      <Show when={stage() >= 1}>
+        <PreferencesSection settings={props} />
+      </Show>
+      <Show when={stage() >= 2}>
+        <ConnectionSection settings={props} />
+        <HelpSection settings={props} />
+      </Show>
     </Page>
   );
 }
