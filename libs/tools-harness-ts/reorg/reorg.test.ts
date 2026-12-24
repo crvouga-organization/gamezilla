@@ -179,3 +179,30 @@ test('rebases untracked declaration references inside a known workspace as heuri
     replacement: '../../../../platform/build/cli/generated.d.ts',
   });
 });
+
+test('a relative specifier that still resolves after the move stays byte-identical', () => {
+  const { git, read, run, write } = fixture();
+  const kept = [
+    '../recording',
+    './../recording/index',
+    '../recording/',
+    './sub/../deep',
+    '..',
+    '.',
+  ];
+  const imports = kept.map((path) => `import '${path}';`).join('\n');
+  write('pkgs/x/tests/recording.ts', 'export {};');
+  write('pkgs/x/tests/recording/index.ts', 'export {};');
+  write('pkgs/x/tests/recording/deep.ts', 'export {};');
+  write('pkgs/x/tests/recording/checks.ts', imports);
+  write(
+    'pkgs/x/tests/recording/named.ts',
+    "import '../../../x/tests/recording'; import '../../../x/tests/recording/';"
+  );
+  git('add', '.');
+  const { code, stderr } = run('--write');
+  expect(code, stderr).toBe(0);
+  const moved = newPackage + '/tests/recording';
+  expect(read(moved + '/checks.ts')).toBe(imports);
+  expect(read(moved + '/named.ts')).toBe("import '../recording'; import './';");
+});

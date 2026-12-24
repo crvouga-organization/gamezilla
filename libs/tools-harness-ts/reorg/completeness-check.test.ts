@@ -247,17 +247,19 @@ function onDisk(
 }
 
 test('evaluates tier and games rules from disk manifests', () => {
-  const app = {
-    relDir: 'apps/api',
-    tier: 'apps',
-    context: null,
-    game: null,
-    dirName: 'api',
-    name: '@apps/api',
-    deps: ['@apps/api', '@product/ledger-server'],
-  } as const;
+  const app = (dirName: string, ...deps: readonly string[]) =>
+    ({
+      relDir: `apps/${dirName}`,
+      tier: 'apps',
+      context: null,
+      game: null,
+      dirName,
+      name: `@apps/${dirName}`,
+      deps,
+    }) as const;
   const manifests = [
-    app,
+    app('api', '@product/ledger-server'),
+    app('stack', '@apps/api'),
     onDisk('platform/payments/payments-shared', '@product/ledger-server'),
     onDisk('product/ledger/ledger-server', '@apps/api'),
     onDisk(
@@ -430,7 +432,9 @@ test('old references honour allowances written with old paths', () => {
   const fixture = 'product/ledger/ledger-server/tests/names.test.ts';
   writeText(join(dir, fixture), "'@pkgs/zz'");
   execFileSync('git', ['add', '.'], { cwd: dir });
+  writeText(join(dir, 'libs/leftover/untracked.po'), '#: libs/leftover/a.ts');
   const cli = () => runCli(dir, '--only', 'old-references').stdout;
+  expect(cli()).not.toContain('untracked.po');
   expect(cli()).toContain(`${fixture}: 1`);
   writeJson(join(dir, ENGINE, 'manual-allow.json'), [
     { file: 'libs/*/tests/**', reason: 'invented names' },
