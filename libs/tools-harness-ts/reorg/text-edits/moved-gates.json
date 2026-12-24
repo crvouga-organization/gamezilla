@@ -1,0 +1,8 @@
+[
+  {
+    "file": "libs/srp-lint-harness-ts/srp-ratchet.json",
+    "find": "    \"SRP-PKG-NAME\": 1,\n",
+    "replace": "",
+    "count": 1
+  }
+]
