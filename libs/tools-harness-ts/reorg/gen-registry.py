@@ -68,9 +68,9 @@ def pk(ctx, names, tier=P, rename=None):
         PKGS[n] = (tier, ctx, (rename or {}).get(n))
 
 pk("std", rename={"dialogue-root-shared": "response-rules-shared"}, names="assert-root-shared async-local-harness async-local-shared async-root-client async-root-shared attribute-shared cache-shared clock-client clock-shared-swift clock-shared equal-shared glob-match-shared keyword-shared message-shared dialogue-root-shared polyfill-shared ts-reset-shared uuid-client uuid-shared")
-pk("system", "fs-server os-server os-shared git-shared http-client-client http-client-shared ndjson-client ndjson-harness ndjson-server ndjson-shared browser-client browser-contract-harness browser-model-harness browser-root-shared")
-pk("db", "database-url-policy-server database-url-policy-shared db-indexes-formal-harness db-indexes-postgres-harness db-indexes-postgres-shared db-indexes-root-harness db-indexes-root-shared db-indexes-sqlite-harness db-indexes-sqlite-shared db-migrate-shared db-schema-postgres-server db-schema-postgres-shared db-schema-root-harness db-schema-root-shared db-schema-sqlite-harness db-schema-sqlite-shared entity-store-harness entity-store-shared")
-pk("sql", "sql-cli-harness sql-cli-prod-server sql-cli-prod-shared sql-cli-shared sql-client-contract-harness sql-client-postgres-server sql-client-postgres-shared sql-client-root-client sql-client-root-harness sql-client-root-shared sql-client-sqlite-root-client sql-client-sqlite-root-server sql-client-sqlite-root-shared sql-client-sqlite-web-client sql-client-sqlite-web-server sql-client-sqlite-web-shared sql-root-harness sql-root-shared postgres-emulates-server postgres-local-shared postgres-sqlite-compat-shared")
+pk("system", rename={"http-client-client": "http-context-client"}, names="notification-adapter-shared fs-server os-server os-shared git-shared http-client-client http-client-shared ndjson-client ndjson-harness ndjson-server ndjson-shared browser-client browser-contract-harness browser-model-harness browser-root-shared")
+pk("db", rename={"db-migrate-shared": "db-seed-shared"}, names="db-indexes-formal-harness db-indexes-postgres-harness db-indexes-postgres-shared db-indexes-root-harness db-indexes-root-shared db-indexes-sqlite-harness db-indexes-sqlite-shared db-migrate-shared db-schema-postgres-server db-schema-postgres-shared db-schema-root-harness db-schema-root-shared db-schema-sqlite-harness db-schema-sqlite-shared entity-store-harness entity-store-shared")
+pk("sql", rename={"sql-client-root-client": "sql-context-client"}, names="database-url-policy-server database-url-policy-shared sql-cli-harness sql-cli-prod-server sql-cli-prod-shared sql-cli-shared sql-client-contract-harness sql-client-postgres-server sql-client-postgres-shared sql-client-root-client sql-client-root-harness sql-client-root-shared sql-client-sqlite-root-client sql-client-sqlite-root-server sql-client-sqlite-root-shared sql-client-sqlite-web-client sql-client-sqlite-web-server sql-client-sqlite-web-shared sql-root-harness sql-root-shared postgres-emulates-server postgres-local-shared postgres-sqlite-compat-shared")
 pk("kv", "kv-postgres-harness kv-postgres-shared kv-root-client kv-root-shared kv-web-client")
 pk("object-store", "object-store-node-fs-server object-store-node-fs-shared object-store-opfs-client object-store-opfs-shared object-store-root-client object-store-root-shared object-store-s3-server object-store-s3-shared s3-server")
 pk("secrets", "secret-store-shared secret-string-harness secret-string-shared secrets-config-server secrets-config-shared secure-storage-root-client secure-storage-root-shared secure-storage-web-client")
@@ -80,7 +80,7 @@ pk("payments", "billing-paddle-harness billing-paddle-shared billing-providers-s
     "billing-paddle-harness": "payments-paddle-harness", "billing-paddle-shared": "payments-paddle-shared", "billing-providers-server": "payments-providers-server",
     "billing-root-harness": "payments-harness", "billing-root-shared": "payments-shared", "billing-store-server": "payments-app-stores-server",
     "billing-stripe-harness": "payments-stripe-harness", "billing-stripe-server": "payments-stripe-server", "billing-stripe-shared": "payments-stripe-shared"})
-pk("sign-in", "auth-inhouse-client auth-inhouse-harness auth-inhouse-server auth-inhouse-shared auth-root-client auth-root-harness auth-root-shared notification-adapter-shared", rename={
+pk("sign-in", "auth-inhouse-client auth-inhouse-harness auth-inhouse-server auth-inhouse-shared auth-root-client auth-root-harness auth-root-shared", rename={
     "auth-inhouse-client": "sign-in-inhouse-client", "auth-inhouse-harness": "sign-in-inhouse-harness", "auth-inhouse-server": "sign-in-inhouse-server", "auth-inhouse-shared": "sign-in-inhouse-shared",
     "auth-root-client": "sign-in-client", "auth-root-harness": "sign-in-harness", "auth-root-shared": "sign-in-shared"})
 pk("room", "room-adapter-bun-harness room-adapter-bun-server room-adapter-durable-object-harness room-adapter-durable-object-server room-adapter-durable-object-shared room-adapter-memory-shared room-adapter-web-shared room-formal-harness room-root-client room-root-harness room-root-server room-root-shared collab-root-shared")
@@ -88,17 +88,21 @@ pk("pubsub", "pubsub-contract-harness pubsub-root-shared pubsub-websocket-harnes
 pk("outbox", "outbox-formal-harness outbox-harness outbox-shared")
 pk("sync-engine", "sync-engine-client sync-engine-harness sync-engine-results-shared sync-engine-server sync-engine-shared sync-engine-snapshots-client")
 pk("matchmaking", "matchmaking-formal-harness matchmaking-root-harness matchmaking-root-server matchmaking-root-shared matchmaking-sql-server matchmaking-sql-shared glicko2-shared")
-pk("turn-game", "turn-game-client turn-game-shared")
-pk("observability", "observability-archive-shared observability-cli-server observability-cli-shared observability-mcp-shared observability-root-client observability-root-harness observability-root-server observability-root-shared observability-runtime-shared logger-client logger-shared layout-stability-shared")
-pk("ui", "a11y-harness a11y-shared colors-shared design-system-client solid-context-client tailwind-harness tailwind-shared ui-audit-harness ui-catalog-client ui-devtools-client ui-devtools-shared ui-evidence-client ui-evidence-server ui-evidence-shared ui-quality-harness ui-quality-shared ui-records-client ui-recovery-client ui-root-client ui-root-shared ui-semantic-client-swift ui-semantic-client ui-tools-server experience-coverage-harness experience-harness")
+pk("turn-game", "turn-game-shared")
+pk("observability", "observability-archive-shared observability-cli-shared observability-mcp-shared observability-root-client observability-root-harness observability-root-server observability-root-shared observability-runtime-shared logger-client logger-shared layout-stability-shared")
+pk("ui", "a11y-harness a11y-shared colors-shared design-system-client solid-context-client tailwind-harness tailwind-shared ui-catalog-client ui-devtools-client ui-devtools-shared ui-evidence-client ui-evidence-server ui-evidence-shared ui-recovery-client ui-root-client ui-root-shared ui-semantic-client ui-tools-server")
 pk("i18n", "i18n-shared intl-format-client lingui-solid-client")
-pk("tts", "tts-elevenlabs-server tts-elevenlabs-shared tts-root-client tts-root-server tts-root-shared")
-pk("sounds", "sounds-client sounds-server sounds-shared")
+pk("tts", "tts-elevenlabs-shared tts-root-client tts-root-server tts-root-shared")
+pk("sounds", "sounds-client sounds-shared")
 pk("device", "device-capacitor-client device-client device-shared")
 pk("spec-languages", "alloy-server alloy-shared conformance-server conformance-shared dmn-server dmn-shared gherkin-server gherkin-shared openslo-server openslo-shared quint-server quint-shared")
 pk("testing", "bun-test-solid-client deterministic-scenario-shared exploratory-testing-shared regression-testing-harness harness-root-shared property-shared ui-testing-bun-webview-harness ui-testing-bun-webview-server ui-testing-bun-webview-shared ui-testing-root-shared ui-testing-solid-dom-client ui-testing-solid-dom-shared", rename={"harness-root-shared": "test-runtime-shared"})
-pk("build", "dev-owner-server vite-exports-server vite-workspace-resolver-server resource-naming-shared")
+pk("build", "dev-owner-server vite-exports-server resource-naming-shared")
 # pkgs that are product
+pk("developer-tools", "experience-harness experience-coverage-harness ui-audit-harness ui-quality-shared ui-quality-harness", tier=R)
+pk("app-shell", "ui-records-client ui-semantic-client-swift vite-workspace-resolver-server", tier=R, rename={"vite-workspace-resolver-server": "app-shell-vite-server"})
+pk("play", "turn-game-client tts-elevenlabs-server sounds-server", tier=R, rename={"tts-elevenlabs-server": "companion-audio-server", "sounds-server": "sounds-catalog-server"})
+pk("infrastructure", "observability-cli-server", tier=R)
 pk("play", "game-board-ui-client game-companion-client game-companion-shared game-sensory-client game-ui-client assistant-shared", tier=R, rename={"assistant-shared": "game-assistant-shared"})
 pk("spaces", "space-ui-client collab-ui-client", tier=R)
 pk("feedback", "feedback-client feedback-harness feedback-server feedback-shared", tier=R)
@@ -115,7 +119,7 @@ def lb(ctx, names, tier=R, rename=None):
 
 lb("profile", "account-privacy-client account-privacy-harness account-privacy-server account-privacy-shared profile-client profile-harness profile-shared")
 lb("auth", "auth-client auth-server auth-shared")
-lb("sign-in", "account-scenarios-harness", tier=P)
+lb("sign-in", "account-scenarios-harness", tier=P, rename={"account-scenarios-harness": "sign-in-scenarios-harness"})
 lb("app-shell", "app-config-client app-config-server app-config-shared app-env-client app-root-client app-root-server app-root-shared runtime-client runtime-harness runtime-server runtime-shared sub-client sub-shared pubsub-server room-app-server room-app-shared browser-device-scenarios-harness command-scenarios-harness command-server-harness test-ids-shared", rename={
     "runtime-client": "app-shell-client", "runtime-harness": "app-shell-harness", "runtime-server": "app-shell-server", "runtime-shared": "app-shell-shared",
     "sub-client": "app-module-client", "sub-shared": "app-module-shared",

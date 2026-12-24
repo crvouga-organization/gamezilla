@@ -387,8 +387,8 @@
       "oldName": "@libs/account-scenarios-harness-ts",
       "tier": "platform",
       "context": "sign-in",
-      "newName": "account-scenarios-harness",
-      "note": "tier change"
+      "newName": "sign-in-scenarios-harness",
+      "note": "tier change; renamed from account-scenarios-harness"
     },
     {
       "oldPath": "libs/app-config-client-ts",
@@ -2024,14 +2024,14 @@
       "oldPath": "pkgs/database-url-policy-server-ts",
       "oldName": "@pkgs/database-url-policy-server-ts",
       "tier": "platform",
-      "context": "db",
+      "context": "sql",
       "newName": "database-url-policy-server"
     },
     {
       "oldPath": "pkgs/database-url-policy-shared-ts",
       "oldName": "@pkgs/database-url-policy-shared-ts",
       "tier": "platform",
-      "context": "db",
+      "context": "sql",
       "newName": "database-url-policy-shared"
     },
     {
@@ -2090,7 +2090,8 @@
       "oldName": "@pkgs/db-migrate-shared-ts",
       "tier": "platform",
       "context": "db",
-      "newName": "db-migrate-shared"
+      "newName": "db-seed-shared",
+      "note": "renamed from db-migrate-shared"
     },
     {
       "oldPath": "pkgs/db-schema-postgres-server-ts",
@@ -2224,16 +2225,18 @@
     {
       "oldPath": "pkgs/experience-coverage-harness-ts",
       "oldName": "@pkgs/experience-coverage-harness-ts",
-      "tier": "platform",
-      "context": "ui",
-      "newName": "experience-coverage-harness"
+      "tier": "product",
+      "context": "developer-tools",
+      "newName": "experience-coverage-harness",
+      "note": "tier change"
     },
     {
       "oldPath": "pkgs/experience-harness-ts",
       "oldName": "@pkgs/experience-harness-ts",
-      "tier": "platform",
-      "context": "ui",
-      "newName": "experience-harness"
+      "tier": "product",
+      "context": "developer-tools",
+      "newName": "experience-harness",
+      "note": "tier change"
     },
     {
       "oldPath": "pkgs/exploratory-testing-shared-ts",
@@ -2394,7 +2397,8 @@
       "oldName": "@pkgs/http-client-client-ts",
       "tier": "platform",
       "context": "system",
-      "newName": "http-client-client"
+      "newName": "http-context-client",
+      "note": "renamed from http-client-client"
     },
     {
       "oldPath": "pkgs/http-client-shared-ts",
@@ -2581,7 +2585,7 @@
       "oldPath": "pkgs/notification-adapter-shared-ts",
       "oldName": "@pkgs/notification-adapter-shared-ts",
       "tier": "platform",
-      "context": "sign-in",
+      "context": "system",
       "newName": "notification-adapter-shared"
     },
     {
@@ -2652,9 +2656,10 @@
     {
       "oldPath": "pkgs/observability-cli-server-ts",
       "oldName": "@pkgs/observability-cli-server-ts",
-      "tier": "platform",
-      "context": "observability",
-      "newName": "observability-cli-server"
+      "tier": "product",
+      "context": "infrastructure",
+      "newName": "observability-cli-server",
+      "note": "tier change"
     },
     {
       "oldPath": "pkgs/observability-cli-shared-ts",
@@ -3053,9 +3058,10 @@
     {
       "oldPath": "pkgs/sounds-server-ts",
       "oldName": "@pkgs/sounds-server-ts",
-      "tier": "platform",
-      "context": "sounds",
-      "newName": "sounds-server"
+      "tier": "product",
+      "context": "play",
+      "newName": "sounds-catalog-server",
+      "note": "tier change; renamed from sounds-server"
     },
     {
       "oldPath": "pkgs/sounds-shared-ts",
@@ -3126,7 +3132,7 @@
       "oldName": "@pkgs/sql-client-root-client-ts",
       "tier": "platform",
       "context": "sql",
-      "newName": "sql-client-client",
+      "newName": "sql-context-client",
       "note": "renamed from sql-client-root-client"
     },
     {
@@ -3272,9 +3278,10 @@
     {
       "oldPath": "pkgs/tts-elevenlabs-server-ts",
       "oldName": "@pkgs/tts-elevenlabs-server-ts",
-      "tier": "platform",
-      "context": "tts",
-      "newName": "tts-elevenlabs-server"
+      "tier": "product",
+      "context": "play",
+      "newName": "companion-audio-server",
+      "note": "tier change; renamed from tts-elevenlabs-server"
     },
     {
       "oldPath": "pkgs/tts-elevenlabs-shared-ts",
@@ -3310,9 +3317,10 @@
     {
       "oldPath": "pkgs/turn-game-client-ts",
       "oldName": "@pkgs/turn-game-client-ts",
-      "tier": "platform",
-      "context": "turn-game",
-      "newName": "turn-game-client"
+      "tier": "product",
+      "context": "play",
+      "newName": "turn-game-client",
+      "note": "tier change"
     },
     {
       "oldPath": "pkgs/turn-game-shared-ts",
@@ -3324,9 +3332,10 @@
     {
       "oldPath": "pkgs/ui-audit-harness-ts",
       "oldName": "@pkgs/ui-audit-harness-ts",
-      "tier": "platform",
-      "context": "ui",
-      "newName": "ui-audit-harness"
+      "tier": "product",
+      "context": "developer-tools",
+      "newName": "ui-audit-harness",
+      "note": "tier change"
     },
     {
       "oldPath": "pkgs/ui-catalog-client-ts",
@@ -3373,23 +3382,26 @@
     {
       "oldPath": "pkgs/ui-quality-harness-ts",
       "oldName": "@pkgs/ui-quality-harness-ts",
-      "tier": "platform",
-      "context": "ui",
-      "newName": "ui-quality-harness"
+      "tier": "product",
+      "context": "developer-tools",
+      "newName": "ui-quality-harness",
+      "note": "tier change"
     },
     {
       "oldPath": "pkgs/ui-quality-shared-ts",
       "oldName": "@pkgs/ui-quality-shared-ts",
-      "tier": "platform",
-      "context": "ui",
-      "newName": "ui-quality-shared"
+      "tier": "product",
+      "context": "developer-tools",
+      "newName": "ui-quality-shared",
+      "note": "tier change"
     },
     {
       "oldPath": "pkgs/ui-records-client-ts",
       "oldName": "@pkgs/ui-records-client-ts",
-      "tier": "platform",
-      "context": "ui",
-      "newName": "ui-records-client"
+      "tier": "product",
+      "context": "app-shell",
+      "newName": "ui-records-client",
+      "note": "tier change"
     },
     {
       "oldPath": "pkgs/ui-recovery-client-ts",
@@ -3425,9 +3437,10 @@
     {
       "oldPath": "pkgs/ui-semantic-client-swift",
       "oldName": "@pkgs/ui-semantic-client-swift",
-      "tier": "platform",
-      "context": "ui",
-      "newName": "ui-semantic-client-swift"
+      "tier": "product",
+      "context": "app-shell",
+      "newName": "ui-semantic-client-swift",
+      "note": "tier change"
     },
     {
       "oldPath": "pkgs/ui-semantic-client-ts",
@@ -3518,9 +3531,10 @@
     {
       "oldPath": "pkgs/vite-workspace-resolver-server-ts",
       "oldName": "@pkgs/vite-workspace-resolver-server-ts",
-      "tier": "platform",
-      "context": "build",
-      "newName": "vite-workspace-resolver-server"
+      "tier": "product",
+      "context": "app-shell",
+      "newName": "app-shell-vite-server",
+      "note": "tier change; renamed from vite-workspace-resolver-server"
     },
     {
       "oldPath": "pkgs/word-filter-shared-ts",
