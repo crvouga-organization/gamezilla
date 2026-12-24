@@ -110,6 +110,15 @@ test('reports each edit with its kind, line and replacement', () => {
   });
 });
 
+test('rewrites a dotted path that exists only from the repository root', () => {
+  const { read, run } = fixture();
+  const write = run('--write');
+  expect(write.code, write.stderr).toBe(0);
+  expect(read(`${newTool}/command.ts`)).toBe(
+    `'bun ./${newPackage}/src/local.ts ./absent.ts'`
+  );
+});
+
 test('rewrites a path that follows a negation mark', () => {
   const { read, run } = fixture();
   const write = run('--write');

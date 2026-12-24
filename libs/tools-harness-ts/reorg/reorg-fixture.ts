@@ -195,5 +195,9 @@ function writeProject(write: WriteFile) {
   write(planDocument.path, '@pkgs/x');
   write('bun.lock', '@pkgs/x');
   write('binary', '@pkgs/x\0');
+  write(
+    'libs/fixture-cli/command.ts',
+    "'bun ./pkgs/x/src/local.ts ./absent.ts'"
+  );
   write('ignores.json', '["!pkgs/x/gen/**", "!!pkgs/x/.cache"]');
 }
