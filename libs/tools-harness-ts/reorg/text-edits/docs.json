@@ -1,0 +1,182 @@
+[
+  {
+    "file": "AGENTS.md",
+    "find": "- Apps compose features in libs and reusable pkgs. Follow the owning manifest, category and neighboring tests. Use declared package exports across workspaces. Keep generated outputs derived from their sources. Check specs and docs/BDD.md for behavior changes.",
+    "replace": "- Roots: `apps`, `product`, `platform` (`platform` never imports `product`; games never import other games or `game-catalog`). Contexts hold `specs/` and layer packages (`-shared`, `-server`, `-client`, `-harness`); scope=root, name=dir. Follow manifests, exports, derived outputs and docs/BDD.md.",
+    "count": 1
+  },
+  {
+    "file": "AGENTS.md",
+    "find": "- Use the existing strict types, Bun tests, Biome and Oxlint. Enforce Design by Contract via `@pkgs/assert-root-shared-ts/singleton` (`assert`), `present`, or `crash` (for cold workers); check `bun run dbc:coverage` and never remove/weaken contracts without matching `specs/**` and test/mutant updates. Fix the smallest reproducible case. Run `bun agent check` for changed files and owners, then affected consumers and broader checks for shared contracts or tooling. Use `bun verify` for release validation. Inspect `bun agent diff` and the relevant patch before reporting.",
+    "replace": "- Use strict types, Bun tests, Biome and Oxlint. Enforce Design by Contract via `@platform/assert-shared/singleton` (`assert`), `present` or `crash` (cold workers); check `bun run dbc:coverage` and never weaken contracts without matching context `specs/` and test/mutant updates. Fix the smallest case. Run `bun agent check` for changed files/owners, then affected consumers and broader checks for shared contracts/tooling. Use `bun verify` for release. Inspect `bun agent diff` and patch before reporting.",
+    "count": 1
+  },
+  {
+    "file": "CONTRIBUTING.md",
+    "find": "Use `apps` for entry points, `libs` for product domains and `pkgs` for\nreusable code. Check the package manifest and tests before editing.",
+    "replace": "Use `apps` for entry points, `product` for product code and `platform` for\nproduct-agnostic code (`platform` never imports `product`). Check manifest\nand tests.",
+    "count": 1
+  },
+  {
+    "file": ".agents/skills/workspace-change/SKILL.md",
+    "find": "Check matching features under specs for behavior changes.",
+    "replace": "Check matching features in the context's `specs/` folder for behavior changes.",
+    "count": 1
+  },
+  {
+    "file": ".agents/skills/workspace-change/SKILL.md",
+    "find": "4. Edit the owner and verified consumers. Keep shared code independent of platform APIs. Follow existing I/O declarations and test fixtures.",
+    "replace": "4. Edit the owner and verified consumers. Respect tier and game rules (`platform` never imports `product`; a game imports no other game or `game-catalog`). Keep `-shared` code independent of host runtime APIs. Follow existing I/O declarations and test fixtures.",
+    "count": 1
+  },
+  {
+    "file": ".agents/skills/workspace-review/SKILL.md",
+    "find": "Compare failure paths and changed tests against the behavior in specs.",
+    "replace": "Compare failure paths and changed tests against the behavior in each context's `specs/` folder.",
+    "count": 1
+  },
+  {
+    "file": ".agents/skills/workspace-review/SKILL.md",
+    "find": "Use owner checks and the repository cycle and unused dependency gates when edges change.",
+    "replace": "Use owner checks, tier and game boundary lints, and the repository cycle and unused dependency gates when edges change.",
+    "count": 1
+  },
+  {
+    "file": "docs/AGENT.md",
+    "find": "Apps compose production and harness entry points. The root workspace globs also cover libs (features, platform services and tooling) and pkgs (reusable modules). A package's category and exports determine its role and entry points. Use the public subpath, e.g. `@libs/pong-shared-ts/pong-state`. Client, server, shared and harness edges are checked by workspace lint. Follow the existing import rules and explicit I/O declarations. Keep simulation changes deterministic. For specs see [BDD](BDD.md).",
+    "replace": "Three roots: `apps/` (entry points), `product/<context>/` (plus `product/games/<game>/`) and `platform/<context>/` (product-agnostic). `platform` never imports `product`; a game imports no other game or `game-catalog`. Context folders hold `specs/` and layer packages (`-shared`, `-server`, `-client`, `-harness`); scope=root, name=directory and `category` matches the layer (`shared`, `server`, `client`, `harness`). Contexts and membership tests live in `platform/build/workspace-cli-harness/reorg/registry.json`. Use public subpaths (e.g. `@product/pong-shared/pong-state`), declared exports and explicit I/O declarations. Keep simulations deterministic. See [BDD](BDD.md).",
+    "count": 1
+  },
+  {
+    "file": "docs/AGENT.md",
+    "find": "`scope` reads manifests and compares up to 16 local worktree tips on `factory/issue-N` or `t3/fix-issue-N-…` branches against their merge base with HEAD. A committed change anywhere in the owner is a hint. Branches may be stale. Uncommitted edits, other branches and remote work are invisible. Check the issue or PR for the factory’s `claimed` lease before starting duplicate work.",
+    "replace": "`scope` reads manifests and compares up to 16 local worktree tips on `factory/issue-N` or `t3/fix-issue-N-…` branches against their merge base with HEAD. Any committed change in the owner is a hint; branches may be stale, and uncommitted, other-branch and remote work are invisible. Check the issue or PR for a `claimed` lease before starting.",
+    "count": 1
+  },
+  {
+    "file": "docs/AGENT.md",
+    "find": "Impact follows resolved static workspace and relative imports including types, re-exports and literal dynamic imports. d0 is the input and d1 a direct edge. The first two levels include declared exports. Owners show package crossings. Match manifest exports to verify external visibility. Unresolved aliases, computed imports, callbacks, ambient types, runtime registration and indirect calls can escape detection. A test path is a candidate, never coverage evidence. Context prioritizes exact declarations, then path and text matches. It previews eight declaration lines and follows the top file. Optional docs match root guides, top-level docs and feature specs.",
+    "replace": "Impact follows static workspace and relative imports (types, re-exports, literal dynamic imports). d0 is input, d1 direct; the first two levels list exports and owners show package crossings. Verify external visibility against manifest exports. Dynamic/computed imports, callbacks, ambient types and runtime wiring can escape detection. Test paths are candidates, not coverage. Context prioritizes exact declarations, then path/text matches, previews eight lines and follows the top file; `--docs` matches root guides, top-level docs and feature specs.",
+    "count": 1
+  },
+  {
+    "file": "docs/AGENT.md",
+    "find": "Use `rg` for known names. For structural matches use `bun agent search --ast 'function $F($$$ARGS) { $$$BODY }' --path libs`. Preview matches before editing. Lint is authoritative for import and platform rules.",
+    "replace": "Use `rg` for known names. For structural matches use `bun agent search --ast 'function $F($$$ARGS) { $$$BODY }' --path product`. Preview matches before editing. Lint is authoritative for import, tier and layer rules.",
+    "count": 1
+  },
+  {
+    "file": "docs/AGENT.md",
+    "find": "`bun run storybook:states --build --path libs/<lib>` lists undrawn UI;",
+    "replace": "`bun run storybook:states --build --path product/<context>/<pkg>` lists undrawn UI;",
+    "count": 1
+  },
+  {
+    "file": "docs/AGENT.md",
+    "find": "Other Storybook platforms use the pinned mise renderer.",
+    "replace": "Other hosts use the pinned mise renderer.",
+    "count": 1
+  },
+  {
+    "file": "docs/AGENT.md",
+    "find": "The Knip gate compares .cache/architecture/unused.json with the findings inherited from main in libs/tools-harness-ts/knip-baseline.json. File, category, name and multiplicity must match. Line shifts are harmless. After fixing debt, run the gate and then `bun libs/tools-harness-ts/scripts/verify-knip.ts --prune` on its fresh report. Review the deletions. Package lint separately enforces unused dependencies. Run `bun test libs/tools-harness-ts/scripts/agent.test.ts` for the toolkit.",
+    "replace": "Knip compares `.cache/architecture/unused.json` with `platform/build/workspace-cli-harness/knip-baseline.json` (file, category, name, multiplicity; line shifts are harmless). After fixing debt, run the gate then `bun platform/build/workspace-cli-harness/scripts/verify-knip.ts --prune` and review deletions. Package lint checks unused deps. Run `bun test platform/build/workspace-cli-harness/scripts/agent.test.ts` for the toolkit.",
+    "count": 1
+  },
+  {
+    "file": "docs/AGENT.md",
+    "find": "Defaults are 30 rows, 8,192 UTF-8 bytes, three graph hops and 120,000 ms per child (two hours for full verification). Override with `--limit`, zero-based `--offset`, `--bytes`, `--tokens` (four bytes each), `--depth`, `--timeout`. Raise bytes for oversized rows. `--json` returns code, total, offset, rows and optional note/more. `--verbose` retains routine lines with larger defaults. `--raw` bypasses pagination and redaction for child streams. Captured children have a 32 MiB buffer guard. Narrow the command or send raw output to a private local file. Avoid rerunning side effects to retrieve another page. Wrapped exit codes propagate. Timeout is 124, invalid requests 2, missing symbols 1.",
+    "replace": "Defaults: 30 rows, 8,192 UTF-8 bytes, depth 3, 120,000 ms/child (2 h for `--full`). Override via `--limit`, 0-based `--offset`, `--bytes`, `--tokens` (4 B each), `--depth`, `--timeout`. `--json` returns code, total, offset, rows, note/more; `--verbose` keeps routine lines; `--raw` bypasses pagination/redaction. Child capture caps at 32 MiB; narrow commands or write raw output to a private file, and don't rerun side effects to paginate. Exit codes propagate (timeout 124, invalid 2, missing symbol 1).",
+    "count": 1
+  },
+  {
+    "file": "docs/BDD.md",
+    "find": "The linked glossary owns the local meanings. Its `from` entries identify the vocabulary it imports. Ownership here identifies a subject area. Ask product owners to resolve questions of value and scope.",
+    "replace": "Each context folder holds its `specs/` and packages. Its glossary owns local meanings and borrows shared terms via `from`. Ask product owners to resolve value and scope.",
+    "count": 1
+  },
+  {
+    "file": "docs/BDD.md",
+    "find": "|[Auth](../specs/auth/ubiquitous-language.yml)|outside account, provider, email address|kernel, profile|\n|[Battleship](../specs/battleship/ubiquitous-language.yml)|Battleship, player, board|games, kernel, runtime, spaces|\n|[Billing](../specs/billing/ubiquitous-language.yml)|cancellation feedback, payment record, Plus|profile|\n|[Chess](../specs/chess/ubiquitous-language.yml)|game, chess, space view|billing, friends, games, kernel, matchmaking, profile, runtime, spaces|\n|[Chessboard](../specs/chess-board/ubiquitous-language.yml)|activity, chessboard, position|chess, runtime|\n|[Connect Four](../specs/connect-four/ubiquitous-language.yml)|Connect Four, disc, column|games, kernel, runtime, spaces|\n|[Database indexing](../specs/db-indexes/ubiquitous-language.yml)|database operator, database, migration|Shared kernel only|\n|[Developer tools](../specs/developer-tools/ubiquitous-language.yml)|spec, report part, UI quality check|friends, runtime, spaces|\n|[Bug reports](../specs/feedback/ubiquitous-language.yml)|bug, bug report, the team's list of work|kernel, profile, runtime|\n|[Friends](../specs/friends/ubiquitous-language.yml)|friend, friendship, stranger|kernel, profile, runtime, spaces|\n|[Games](../specs/games/ubiquitous-language.yml)|game, the game's choices, game session|billing, friends, kernel, matchmaking, numberlink, profile, puzzles, runtime, sokoban, spaces, word-tiles|\n|[Hearts](../specs/hearts/ubiquitous-language.yml)|Hearts, player, card|games, matchmaking, runtime, spaces|\n|[Journeys](../specs/journeys/ubiquitous-language.yml)|critical journey, opening screen, card|battleship, billing, chess, connect-four, friends, games, hearts, light-cycles, numberlink, pong, profile, puzzles, quoridor, runtime, sokoban, spaces, word-tiles|\n|[Light Cycles](../specs/light-cycles/ubiquitous-language.yml)|Light Cycles, Light Cycles Duel, Light Cycles Trio|games, kernel, matchmaking, profile, runtime, spaces|\n|[Matchmaking](../specs/matchmaking/ubiquitous-language.yml)|matchmaking, wait for a match, request for a match|kernel|\n|[Numberlink](../specs/numberlink/ubiquitous-language.yml)|Numberlink, puzzle, board|Shared kernel only|\n|[Observatory](../specs/observatory/ubiquitous-language.yml)|administration site, User Observatory, online now|auth, chess, connect-four, friends, games, kernel, profile, runtime|\n|[Pong](../specs/pong/ubiquitous-language.yml)|Pong, court, paddle|games, kernel, matchmaking, puzzles, spaces|\n|[Identity](../specs/profile/ubiquitous-language.yml)|personal data, account deletion, personal-data export|billing, runtime, spaces|\n|[Puzzles](../specs/puzzles/ubiquitous-language.yml)|puzzle, author, draft|billing, chess, games, profile, runtime, spaces|\n|[Quoridor](../specs/quoridor/ubiquitous-language.yml)|Quoridor, Classic Quoridor, Four-Player King of the Hill|games, puzzles, runtime, spaces|\n|[Room](../specs/room/ubiquitous-language.yml)|room, everyone, present|kernel|\n|[App](../specs/runtime/ubiquitous-language.yml)|recovery copy, Settings, work offline|billing, chess, connect-four, developer-tools, friends, games, profile, puzzles, sokoban, spaces|\n|[Sokoban](../specs/sokoban/ubiquitous-language.yml)|Sokoban, board, board size|profile, puzzles|\n|[Spaces](../specs/spaces/ubiquitous-language.yml)|space, controlling device, Use this device|billing, chess, friends, games, kernel, profile, runtime|\n|[Sync engine](../specs/sync-engine/ubiquitous-language.yml)|note, title, body|kernel|\n|[Word Tiles](../specs/word-tiles/ubiquitous-language.yml)|Word Tiles, Word Tiles for three, Word Tiles for four|games, puzzles|",
+    "replace": "|[App shell](../product/app-shell/specs/ubiquitous-language.yml)|recovery copy, Settings, work offline|billing, chess, connect-four, developer-tools, friends, play, profile, puzzles, sokoban, spaces|\n|[Auth](../product/auth/specs/ubiquitous-language.yml)|outside account, provider, email address|kernel, profile|\n|[Battleship](../product/games/battleship/specs/ubiquitous-language.yml)|Battleship, player, board|play, kernel, app-shell, spaces|\n|[Billing](../product/billing/specs/ubiquitous-language.yml)|cancellation feedback, payment record, Plus|profile|\n|[Chess](../product/games/chess/specs/ubiquitous-language.yml)|game, chess, chessboard, space view|billing, friends, play, kernel, matchmaking, profile, app-shell, spaces|\n|[Connect Four](../product/games/connect-four/specs/ubiquitous-language.yml)|Connect Four, disc, column|play, kernel, app-shell, spaces|\n|[Database](../platform/db/specs/ubiquitous-language.yml)|database operator, database, migration|Shared kernel only|\n|[Developer tools](../product/developer-tools/specs/ubiquitous-language.yml)|spec, report part, UI quality check|friends, app-shell, spaces|\n|[Bug reports](../product/feedback/specs/ubiquitous-language.yml)|bug, bug report, the team's list of work|kernel, profile, app-shell|\n|[Friends](../product/friends/specs/ubiquitous-language.yml)|friend, friendship, stranger|kernel, profile, app-shell, spaces|\n|[Hearts](../product/games/hearts/specs/ubiquitous-language.yml)|Hearts, player, card|play, matchmaking, app-shell, spaces|\n|[Journeys](../product/journeys/specs/ubiquitous-language.yml)|critical journey, opening screen, card|battleship, billing, chess, connect-four, friends, play, hearts, light-cycles, numberlink, pong, profile, puzzles, quoridor, app-shell, sokoban, spaces, word-tiles|\n|[Light Cycles](../product/games/light-cycles/specs/ubiquitous-language.yml)|Light Cycles, Light Cycles Duel, Light Cycles Trio|play, kernel, matchmaking, profile, app-shell, spaces|\n|[Matchmaking](../platform/matchmaking/specs/ubiquitous-language.yml)|matchmaking, wait for a match, request for a match|kernel|\n|[Numberlink](../product/games/numberlink/specs/ubiquitous-language.yml)|Numberlink, puzzle, board|Shared kernel only|\n|[Observatory](../product/observatory/specs/ubiquitous-language.yml)|administration site, User Observatory, online now|auth, chess, connect-four, friends, play, kernel, profile, app-shell|\n|[Play](../product/play/specs/ubiquitous-language.yml)|game, the game's choices, game session|billing, friends, kernel, matchmaking, numberlink, profile, puzzles, app-shell, sokoban, spaces, word-tiles|\n|[Pong](../product/games/pong/specs/ubiquitous-language.yml)|Pong, court, paddle|play, kernel, matchmaking, puzzles, spaces|\n|[Identity](../product/profile/specs/ubiquitous-language.yml)|personal data, account deletion, personal-data export|billing, app-shell, spaces|\n|[Puzzles](../product/puzzles/specs/ubiquitous-language.yml)|puzzle, author, draft|billing, chess, play, profile, app-shell, spaces|\n|[Quoridor](../product/games/quoridor/specs/ubiquitous-language.yml)|Quoridor, Classic Quoridor, Four-Player King of the Hill|play, puzzles, app-shell, spaces|\n|[Room](../platform/room/specs/ubiquitous-language.yml)|room, everyone, present|kernel|\n|[Sokoban](../product/games/sokoban/specs/ubiquitous-language.yml)|Sokoban, board, board size|profile, puzzles|\n|[Spaces](../product/spaces/specs/ubiquitous-language.yml)|space, controlling device, Use this device|billing, chess, friends, play, kernel, profile, app-shell|\n|[Sync engine](../platform/sync-engine/specs/ubiquitous-language.yml)|note, title, body|kernel|\n|[Word Tiles](../product/games/word-tiles/specs/ubiquitous-language.yml)|Word Tiles, Word Tiles for three, Word Tiles for four|play, puzzles|",
+    "count": 1
+  },
+  {
+    "file": "docs/BDD.md",
+    "find": "* A [completed puzzle](../specs/games/puzzle-attempt-resume.feature) may wait for a manual request. The selected delay applies to automatic advancement. Having another puzzle available and showing it are distinct.\n* [Membership grace](../specs/billing/grace-ends.feature) and [refunds](../specs/billing/refunds.feature) have distinct triggers. The [billing decisions](../specs/billing/access.dmn) govern capabilities.\n* [Feed settings](../specs/games/puzzle-feed.feature) distinguish preview, saved choice and effect on the next puzzle. A choice displayed locally cannot demonstrate that another device received it.\n* A [declined request](../specs/friends/friend-request-decline-cancel.feature) and a blocked person have different recovery paths.\n* The [game choices](../specs/games/game-choices.feature) vary by game. Check the supported mode before assuming a game has matchmaking. [Stand-ins](../specs/games/multi-seat-stand-ins.feature) depend on seats and elapsed time, separately from the connection status shown to a participant.",
+    "replace": "* A [completed puzzle](../product/play/specs/puzzle-attempt-resume.feature) may wait for a manual request. Selected delay governs automatic advancement; having another puzzle and showing it differ.\n* [Membership grace](../product/billing/specs/grace-ends.feature) and [refunds](../product/billing/specs/refunds.feature) have distinct triggers; [billing decisions](../product/billing/specs/access.dmn) govern capabilities.\n* [Feed settings](../product/play/specs/puzzle-feed.feature) separate preview, saved choice and next-puzzle effect. A local choice does not prove another device received it.\n* A [declined request](../product/friends/specs/friend-request-decline-cancel.feature) and a blocked person have different recovery paths.\n* [Game choices](../product/play/specs/game-choices.feature) vary by game; check supported modes before assuming matchmaking. [Stand-ins](../product/play/specs/multi-seat-stand-ins.feature) depend on seats and elapsed time, separately from shown connection status.",
+    "count": 1
+  },
+  {
+    "file": "docs/BDD.md",
+    "find": "* [Puzzle ratings](../specs/games/puzzle-rating.feature) decrease equally for a wrong move and a hinted solve from equal settled ratings on an easier puzzle. The example uses 1500 for both people and 1300 for the puzzle. This example makes no claim that every puzzle has this direction of change.",
+    "replace": "* [Puzzle ratings](../product/play/specs/puzzle-rating.feature) decrease equally for a wrong move and a hinted solve from equal settled ratings on an easier puzzle (example: 1500 vs 1300; makes no claim for every puzzle).",
+    "count": 1
+  },
+  {
+    "file": "docs/EXPLORATORY_AND_REGRESSION_TESTING.md",
+    "find": "    kernel[harness-root: clock, scheduler, decisions] --> scenario[deterministic-scenario: targets, invariants, faults, replays]",
+    "replace": "    runtime[test-runtime-shared: clock, scheduler, decisions] --> scenario[deterministic-scenario: targets, invariants, faults, replays]",
+    "count": 1
+  },
+  {
+    "file": "docs/EXPLORATORY_AND_REGRESSION_TESTING.md",
+    "find": "Only `exploratory-findings-server-ts` writes findings to GitHub.",
+    "replace": "Only `exploratory-findings-server` writes findings to GitHub.",
+    "count": 1
+  },
+  {
+    "file": "docs/EXPLORATORY_AND_REGRESSION_TESTING.md",
+    "find": "every infrastructure boundary (`*-root-shared-ts`)",
+    "replace": "every infrastructure boundary (`\"scenarioBoundary\": true`)",
+    "count": 1
+  },
+  {
+    "file": "docs/EXPLORATORY_AND_REGRESSION_TESTING.md",
+    "find": "Add an independent referee for its rules next to the others in `turn-game-scenarios-harness-ts`, `arcade-scenarios-harness-ts` or `puzzle-scenarios-harness-ts`;",
+    "replace": "Add an independent referee for its rules next to the others in `turn-game-scenarios-harness`, `arcade-scenarios-harness` or `puzzle-scenarios-harness`;",
+    "count": 1
+  },
+  {
+    "file": "docs/EXPLORATORY_AND_REGRESSION_TESTING.md",
+    "find": "bun run --silent exploratory detection --mutant quoridor-shared-ts/land-on-occupied-pawn --findings found.json",
+    "replace": "bun run --silent exploratory detection --mutant quoridor-shared/land-on-occupied-pawn --findings found.json",
+    "count": 1
+  },
+  {
+    "file": "libs/tools-harness-ts/scripts/agent-scope.ts",
+    "find": "Use scope --path inside apps, libs or pkgs",
+    "replace": "Use scope --path inside apps, product or platform",
+    "count": 1
+  },
+  {
+    "file": "pkgs/ui-quality-harness-ts/scripts/experience.ts",
+    "find": "Register game openings in experience-coverage-harness-ts/src/inventory.ts.\nKeep game and role matrices in ui-quality-shared-ts/src/presets.ts.",
+    "replace": "Register game openings in product/developer-tools/experience-coverage-harness/src/inventory.ts.\nKeep game and role matrices in product/developer-tools/ui-quality-shared/src/presets.ts.",
+    "count": 1
+  },
+  {
+    "file": "pkgs/experience-harness-ts/src/guide.ts",
+    "find": "walkthrough:run specs/runtime/app-updates.feature --list",
+    "replace": "walkthrough:run product/app-shell/specs/app-updates.feature --list",
+    "count": 1
+  },
+  {
+    "file": "pkgs/experience-harness-ts/src/guide.ts",
+    "find": "literal shell and sub-client routes",
+    "replace": "literal shell and app-module client routes",
+    "count": 1
+  },
+  {
+    "file": "pkgs/experience-harness-ts/src/guide.ts",
+    "find": "Run bun run spec specs/games/game-session-clock.feature to check",
+    "replace": "Run bun run spec product/play/specs/game-session-clock.feature to check",
+    "count": 1
+  },
+  {
+    "file": "pkgs/experience-harness-ts/src/guide.ts",
+    "find": "bun run task:spec --keep-going specs/games/shared-victories.feature",
+    "replace": "bun run task:spec --keep-going product/play/specs/shared-victories.feature",
+    "count": 1
+  }
+]
