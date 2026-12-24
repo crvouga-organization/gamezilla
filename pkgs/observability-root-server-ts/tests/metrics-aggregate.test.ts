@@ -382,3 +382,103 @@ test('a flush posts one cumulative OTLP export to the metrics URL', async () => 
   expect(posts[0]?.body).toContain('"resourceMetrics"');
   expect(posts[0]?.body).toContain('"service.instance.id"');
 });
+
+function exportedMetricStarts(
+  exported: ReturnType<typeof buildAggregateOtlpExport>
+) {
+  const firstResource = exported.resourceMetrics[0];
+  const scopeMetrics = Array.isArray(firstResource?.['scopeMetrics'])
+    ? firstResource['scopeMetrics']
+    : [];
+  const firstScope = isRecord(scopeMetrics[0]) ? scopeMetrics[0] : {};
+  const metrics = Array.isArray(firstScope['metrics'])
+    ? firstScope['metrics']
+    : [];
+  return metrics.map((metric) => {
+    if (!isRecord(metric)) return null;
+    const block = isRecord(metric['sum'])
+      ? metric['sum']
+      : isRecord(metric['histogram'])
+        ? metric['histogram']
+        : undefined;
+    const point = Array.isArray(block?.['dataPoints'])
+      ? block['dataPoints'][0]
+      : undefined;
+    const attrs =
+      isRecord(point) && Array.isArray(point['attributes'])
+        ? point['attributes']
+        : [];
+    const route = attrs.find(
+      (entry) => isRecord(entry) && entry['key'] === 'app.http.route_group'
+    );
+    const routeVal =
+      isRecord(route) && isRecord(route['value'])
+        ? route['value']['stringValue']
+        : undefined;
+    return {
+      name: metric['name'],
+      route: routeVal,
+      start: isRecord(point) ? point['startTimeUnixNano'] : undefined,
+    };
+  });
+}
+
+test('new cumulative series stamp their own creation start time while legacy stored series keep state start time', () => {
+  const state = createEmptyAggregateState(1_000_000);
+  const highWater: PageHighWaters = new Map();
+  const createdAtMs = 1_000_000 + 14 * 24 * 3_600_000;
+  for (const [payload, nowMs] of [
+    [deltaSumPayload(5, 'sync'), createdAtMs],
+    [deltaHistogramPayload('sync'), createdAtMs],
+    [deltaSumPayload(2, 'sync'), createdAtMs + 60_000],
+  ] as const) {
+    ingestOtlpMetricsPayload({
+      state,
+      highWater,
+      payload,
+      nowMs,
+      defaultServiceName: 'test-server',
+    });
+  }
+  const reloaded = parseStoredAggregateState(
+    {
+      ...structuredClone(state),
+      series: {
+        ...structuredClone(state.series),
+        legacy: {
+          kind: 'sum',
+          serviceName: 'test-server',
+          name: 'http.server.requests',
+          description: '',
+          unit: '{request}',
+          attributes: { 'app.http.route_group': 'legacy' },
+          value: 9,
+        },
+      },
+    },
+    createdAtMs + 120_000
+  );
+  const starts = exportedMetricStarts(
+    buildAggregateOtlpExport({
+      state: reloaded,
+      environment: 'prd',
+      nowMs: createdAtMs + 120_000,
+    })
+  );
+  const expectedNewStart = `${String(createdAtMs)}000000`;
+  expect(starts).toContainEqual({
+    name: 'http.server.requests',
+    route: 'sync',
+    start: expectedNewStart,
+  });
+  expect(starts).toContainEqual({
+    name: 'http.server.request.duration',
+    route: 'sync',
+    start: expectedNewStart,
+  });
+  expect(starts).toContainEqual({
+    name: 'http.server.requests',
+    route: 'legacy',
+    start: state.startTimeUnixNano,
+  });
+});

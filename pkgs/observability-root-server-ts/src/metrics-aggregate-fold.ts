@@ -12,6 +12,7 @@ export type AggregatedSumSeries = {
   readonly description: string;
   readonly unit: string;
   readonly attributes: Readonly<Record<string, string>>;
+  readonly startTimeUnixNano?: string;
   value: number;
 };
 
@@ -22,6 +23,7 @@ export type AggregatedHistogramSeries = {
   readonly description: string;
   readonly unit: string;
   readonly attributes: Readonly<Record<string, string>>;
+  readonly startTimeUnixNano?: string;
   readonly explicitBounds: readonly number[];
   readonly bucketCounts: number[];
   count: number;
@@ -182,9 +184,11 @@ function foldSum(input: {
   readonly pageId: string | undefined;
   readonly meta: ReturnType<typeof readMeta>;
   readonly sumBlock: JsonRecord;
+  readonly nowMs: number;
   readonly onSeriesDropped: () => void;
 }): void {
-  const { state, highWater, serviceName, pageId, meta, sumBlock } = input;
+  const { state, highWater, serviceName, pageId, meta, sumBlock, nowMs } =
+    input;
   const points = sumBlock['dataPoints'];
   if (!Array.isArray(points)) return;
   const temporality = sumBlock['aggregationTemporality'];
@@ -214,6 +218,7 @@ function foldSum(input: {
         serviceName,
         ...meta,
         attributes,
+        startTimeUnixNano: nanoString(nowMs),
         value: delta,
       };
     }
@@ -295,6 +300,7 @@ function mergeHistogramSeries(
     readonly unit: string;
     readonly attributes: Readonly<Record<string, string>>;
     readonly explicitBounds: readonly number[];
+    readonly startTimeUnixNano: string;
   },
   delta: {
     readonly count: number;
@@ -333,9 +339,11 @@ function foldHistogram(input: {
   readonly pageId: string | undefined;
   readonly meta: ReturnType<typeof readMeta>;
   readonly histBlock: JsonRecord;
+  readonly nowMs: number;
   readonly onSeriesDropped: () => void;
 }): void {
-  const { state, highWater, serviceName, pageId, meta, histBlock } = input;
+  const { state, highWater, serviceName, pageId, meta, histBlock, nowMs } =
+    input;
   const points = histBlock['dataPoints'];
   if (!Array.isArray(points)) return;
   const temporality = histBlock['aggregationTemporality'];
@@ -364,6 +372,7 @@ function foldHistogram(input: {
         ...meta,
         attributes,
         explicitBounds: parsed.explicitBounds,
+        startTimeUnixNano: nanoString(nowMs),
       },
       delta
     );
