@@ -49,7 +49,7 @@ export type PostgresWriteBatchOptions = {
   readonly timestampColumns?: ReadonlySet<string> | undefined;
 };
 
-type ParsedWrite = {
+export type ParsedWrite = {
   readonly writeTable: string;
   readonly allTables: ReadonlySet<string>;
   readonly hasReturning: boolean;
@@ -114,7 +114,7 @@ function collectReferencedTables(
   return allTables;
 }
 
-function parseCoalescableWrite(
+export function parseCoalescableWrite(
   query: Sql<unknown>,
   mode: 'query' | 'run'
 ): ParsedWrite | null {
@@ -180,7 +180,7 @@ function hydrateRow<T extends Record<string, unknown>>(
   return overrides === null ? row : { ...row, ...overrides };
 }
 
-function parseRowsCell<T extends Record<string, unknown>>(
+export function parseRowsCell<T extends Record<string, unknown>>(
   cell: unknown,
   timestampColumns: ReadonlySet<string>
 ): T[] {
@@ -343,7 +343,9 @@ function createQueuedWriteQuery<T extends Record<string, unknown>>(
   };
 }
 
-function readLastInsertRowid(rows: readonly Record<string, unknown>[]): number {
+export function readLastInsertRowid(
+  rows: readonly Record<string, unknown>[]
+): number {
   const id = rows[0]?.['id'];
   if (typeof id === 'string' && !/^-?\d+$/.test(id)) return 0;
   if (

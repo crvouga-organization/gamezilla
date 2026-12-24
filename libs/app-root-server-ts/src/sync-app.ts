@@ -13,7 +13,7 @@ import type { OutboxConsumerRegistry } from '@pkgs/outbox-shared-ts/define-consu
 import type { PubSub } from '@pkgs/pubsub-root-shared-ts/interface';
 import { PubSubNotSupportedError } from '@pkgs/pubsub-root-shared-ts/pubsub-not-supported-error';
 import type { RoomServicePort } from '@pkgs/room-root-shared-ts/room-service';
-import { withPostgresWriteBatching } from '@pkgs/sql-client-postgres-server-ts/batch-postgres-writes';
+import { withPostgresTransactionBatching } from '@pkgs/sql-client-postgres-server-ts/batch-postgres-tx';
 import {
   isCoalescableRead,
   withPostgresReadBatching,
@@ -246,12 +246,7 @@ function wrapMutationBatchClient(
   timestampColumns: ReadonlySet<string>
 ): SqlClient {
   deferredPopulationOwnershipLock.defer(db);
-  const writeBatched = withPostgresWriteBatching(db, { timestampColumns });
-  const batched = withPostgresReadBatching(writeBatched, {
-    timestampColumns,
-    lanes: 1,
-    fallbackIndividually: false,
-  });
+  const batched = withPostgresTransactionBatching(db, { timestampColumns });
   return propagateRequestMeta(batched, {
     ...('dbScope' in batched && batched.dbScope !== undefined
       ? { dbScope: batched.dbScope }

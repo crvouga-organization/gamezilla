@@ -1,16 +1,43 @@
 import { apiRequestAsyncLocalStorage } from '@libs/app-root-shared-ts/request-scope';
 import type { ServerEnv } from '@libs/app-root-shared-ts/server-env';
 import { AuthApiRoutes } from '@libs/auth-server-ts/auth-routes';
+import type { ApiHonoEnv } from '@libs/auth-shared-ts/api-hono-env';
+import type { AuthContext } from '@libs/auth-shared-ts/types';
+import { withPostgresTransactionBatching } from '@pkgs/sql-client-postgres-server-ts/batch-postgres-tx';
+import { withPostgresReadBatching } from '@pkgs/sql-client-postgres-server-ts/coalesce-postgres-reads';
+import type { SqlClient } from '@pkgs/sql-client-root-shared-ts/interface';
+import { propagateRequestMeta } from '@pkgs/sql-client-root-shared-ts/statement-cache';
+import { Hono } from 'hono';
 import { settleAfterResponse } from './after-response';
 import { notifyUserChannels } from './notify-user-channels';
 import type { SaveAuthHintCache } from './resolve-save-auth';
+
+function wrapIdentitySqlClient(sqlClient: SqlClient): SqlClient {
+  const readBatched = withPostgresReadBatching(sqlClient, { lanes: 1 });
+  if (readBatched === sqlClient) return sqlClient;
+  return propagateRequestMeta(readBatched, {
+    ...('dbScope' in readBatched && readBatched.dbScope !== undefined
+      ? { dbScope: readBatched.dbScope }
+      : {}),
+    connect: () => readBatched.connect(),
+    disconnect: () => readBatched.disconnect(),
+    prepare: (query) => readBatched.prepare(query),
+    query: (query) => readBatched.query(query),
+    run: (query) => readBatched.run(query),
+    transaction: (fn, mode) =>
+      readBatched.transaction(
+        (tx) => fn(withPostgresTransactionBatching(tx)),
+        mode
+      ),
+  });
+}
 
 export function buildAuthApiRoutes(
   env: Pick<ServerEnv, 'clock' | 'createId' | 'events'>,
   nextCheckpoint: () => string,
   authHintCache?: SaveAuthHintCache
 ) {
-  return new AuthApiRoutes(
+  const routes = new AuthApiRoutes(
     env.clock,
     env.createId,
     (userIds, tables, readRows) => {
@@ -43,4 +70,25 @@ export function buildAuthApiRoutes(
           }),
     }
   ).build();
+
+  return new Hono<ApiHonoEnv<AuthContext>>()
+    .use('/identity/*', async (c, next) => {
+      const sqlClient = c.get('sqlClient');
+      const batched = wrapIdentitySqlClient(sqlClient);
+      if (batched === sqlClient) {
+        await next();
+        return;
+      }
+      c.set('sqlClient', batched);
+      const store = apiRequestAsyncLocalStorage.getStore();
+      if (store === undefined) {
+        await next();
+        return;
+      }
+      await apiRequestAsyncLocalStorage.run(
+        { ...store, sqlClient: batched },
+        next
+      );
+    })
+    .route('/', routes);
 }

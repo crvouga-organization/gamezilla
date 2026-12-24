@@ -258,6 +258,53 @@ test('cold and warm /api/pubsub handshakes avoid billing_subscriptions and overl
   ).toHaveLength(0);
   expect(metrics.openCalls).toEqual([{ connections: 2, expectedReads: 1 }]);
   expect(metrics.waves).toBe(2);
+  expect(
+    metrics.statements.some(
+      (stmt) =>
+        stmt.startsWith('WITH _b0 AS MATERIALIZED') &&
+        stmt.includes('client_config') &&
+        stmt.includes('idp_sessions')
+    )
+  ).toBe(true);
+}, 30_000);
+
+test('POST /api/identity/refresh coalesces concurrent outer, transaction, and push-row queries', async () => {
+  const metrics: RequestMetrics = { statements: [], openCalls: [], waves: 0 };
+  const server = await bootServer(metrics);
+
+  const res = await server.request(
+    'https://api.example.test/api/identity/refresh',
+    {
+      method: 'POST',
+      headers: {
+        'content-type': 'application/json',
+        'x-anon-id': DEVICE_ID,
+        authorization: `Bearer ${SESSION_TOKEN}`,
+      },
+      body: JSON.stringify({ device: {} }),
+    }
+  );
+  expect(res.status).toBe(200);
+  const coalesced = metrics.statements.filter((stmt) =>
+    stmt.startsWith('WITH _b0 AS MATERIALIZED')
+  );
+  expect(
+    coalesced.some(
+      (stmt) =>
+        stmt.includes('FROM auth_external_accounts') &&
+        stmt.includes('FROM auth_devices')
+    )
+  ).toBe(true);
+  expect(
+    coalesced.some(
+      (stmt) =>
+        stmt.includes('FROM auth_users') &&
+        stmt.includes('FROM auth_devices') &&
+        stmt.includes('FROM auth_account_devices') &&
+        stmt.includes('FROM auth_external_accounts')
+    )
+  ).toBe(true);
+  expect(metrics.statements.length).toBeLessThanOrEqual(8);
 }, 30_000);
 
 test('cold signed-in admin /api/pubsub grants operator topics without querying billing_subscriptions', async () => {

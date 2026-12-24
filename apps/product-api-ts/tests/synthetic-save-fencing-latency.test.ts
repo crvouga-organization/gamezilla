@@ -365,7 +365,7 @@ test('synthetic monitor saves lock population_users once in wave 1, expired popu
 });
 
 // regression: storage-answers-quickly-wave1-split-and-extra-tx
-test('cold unhinted synthetic startSpace coalesces Wave-1 reads into one statement and Wave-1 writes into one statement without SAVEPOINT', async () => {
+test('cold unhinted synthetic startSpace coalesces Wave-1 reads and Wave-1 writes into one statement without SAVEPOINT', async () => {
   const coldMetrics: SaveMetrics = { statements: [], waves: 0 };
   const coldServer = await bootServer(coldMetrics);
   const started = await postMutationsRaw(coldServer, {
@@ -380,28 +380,21 @@ test('cold unhinted synthetic startSpace coalesces Wave-1 reads into one stateme
   });
   expect(started.status).toBe(200);
   const wave1 = coldMetrics.statements.filter((s) => s.wave === 1);
-  const coalesced = wave1.filter((s) =>
-    s.sql.startsWith('WITH _b0 AS MATERIALIZED')
-  );
-  expect(coalesced).toHaveLength(1);
-  const combined = coalesced[0]?.sql ?? '';
+  expect(wave1).toHaveLength(1);
+  const combined = wave1[0]?.sql ?? '';
+  expect(combined).toStartWith('WITH _b0 AS MATERIALIZED');
   expect(combined).toContain('FROM client_config');
   expect(combined).toContain('FROM billing_subscriptions');
   expect(combined).toContain('FROM idp_sessions');
   expect(combined).toContain('FROM profile_account_privacy');
   expect(combined).toContain('FROM spaces');
+  expect(combined).toContain('INSERT INTO sync_engine_mutations_applied');
+  expect(combined).toContain('UPDATE population_users');
   expect(
     coldMetrics.statements.filter((s) =>
       s.sql.includes('SAVEPOINT sync_engine_mutation')
     )
   ).toEqual([]);
-  const wave1Write = wave1.find((s) => s.sql.startsWith('WITH _w0 AS'));
-  expect(wave1Write).toBeDefined();
-  expect(wave1Write?.sql).toContain(
-    'INSERT INTO sync_engine_mutations_applied'
-  );
-  expect(wave1Write?.sql).toContain('UPDATE population_users');
-  expect(wave1).toHaveLength(2);
 });
 
 test('markSpaceJoinAnnounced seals at write and confirms in 2 waves without post-write topic queries', async () => {
