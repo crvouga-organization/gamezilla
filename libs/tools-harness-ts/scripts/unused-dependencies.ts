@@ -2,7 +2,7 @@
 
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { workspaceName } from './workspace-model';
+import { moduleOwner, workspaceName } from './workspace-model';
 
 type Manifest = {
   readonly dependencies?: Readonly<Record<string, string>> | undefined;
@@ -56,6 +56,14 @@ function escapeRegExp(text: string): string {
   return text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 }
 
+function commandNames(name: string): string[] {
+  const bin = moduleOwner(name)?.raw['bin'];
+  return [
+    name.slice(name.indexOf('/') + 1),
+    ...(isObject(bin) ? Object.keys(bin) : []),
+  ];
+}
+
 export function unusedWorkspaceDependencies(
   pkgDir: string,
   files: readonly string[]
@@ -74,9 +82,9 @@ export function unusedWorkspaceDependencies(
     ...Object.keys(manifest.devDependencies ?? {}),
   ].filter((name) => workspaceName(name) !== undefined);
   return declared.filter((name) => {
-    const unscoped = name.slice(name.indexOf('/') + 1);
+    const commands = commandNames(name).map(escapeRegExp).join('|');
     const pattern = new RegExp(
-      `(?:${escapeRegExp(name)}|bunx --no-install ${escapeRegExp(unscoped)})['"\`/\\s]`
+      `(?:${escapeRegExp(name)}|bunx --no-install (?:${commands}))['"\`/\\s]`
     );
     return !pattern.test(corpus);
   });
