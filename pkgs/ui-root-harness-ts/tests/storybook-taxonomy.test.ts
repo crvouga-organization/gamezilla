@@ -73,13 +73,22 @@ function isProductScreenPackage(path: string): boolean {
   return (
     workspace !== undefined &&
     workspaceTier(workspace) === 'product' &&
-    !BOARD_COMPONENT_PACKAGES.has(workspace.name)
+    !COMPONENT_PACKAGES.has(workspace.name)
   );
 }
 
-const BOARD_COMPONENT_PACKAGES = new Set([
+// Renderer packages whose stories are components, wherever the layout puts them.
+const COMPONENT_PACKAGES = new Set([
   '@pkgs/chess-board-root-client-ts',
   '@pkgs/battleship-board-client-ts',
+  '@pkgs/collab-ui-client-ts',
+  '@pkgs/feedback-client-ts',
+  '@pkgs/game-board-ui-client-ts',
+  '@pkgs/game-companion-client-ts',
+  '@pkgs/game-sensory-client-ts',
+  '@pkgs/game-ui-client-ts',
+  '@pkgs/space-ui-client-ts',
+  '@pkgs/ui-shell-client-ts',
 ]);
 
 test('product screen stories use Screens/<Area>/<Screen>', () => {
