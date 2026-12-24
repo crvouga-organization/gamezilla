@@ -61,6 +61,7 @@ function countingRoundTrips(db: SqlClient) {
   };
 }
 
+// regression: signed-in-load-queues-population-lookup-behind-account-lookup
 // regression: signed-in-load-waits-on-sequential-auth-lookups
 test('a signed-in request reads its account in one database round trip', async () => {
   const db = SqlClientImplBunSqlite.open(':memory:');
