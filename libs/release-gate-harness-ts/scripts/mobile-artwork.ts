@@ -8,8 +8,9 @@ import {
   LAUNCH_CANVAS_COLORS,
   renderBrandImage,
 } from '@libs/ui-identity-harness-ts/artwork';
+import { findWorkspaceRoot } from '@pkgs/fs-server-ts/workspaces';
 
-const root = join(import.meta.dirname, '../../..');
+const root = findWorkspaceRoot(import.meta.dirname);
 const client = 'apps/product-client-ts';
 const ios = client + '/ios/App/App/Assets.xcassets';
 const swift = 'apps/product-client-swift/src/assets.xcassets';

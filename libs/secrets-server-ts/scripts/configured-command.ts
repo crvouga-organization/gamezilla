@@ -1,11 +1,10 @@
 // @io-wall-ok process environment
 import { spawnSync } from 'node:child_process';
-import { join } from 'node:path';
 import { configuredIdentity } from '@libs/product-brand-shared-ts/identity-input';
 import { configuredCommandInput } from '@libs/secrets-server-ts/configured-command-input';
 import { fieldOf } from '@libs/secrets-server-ts/json-shape';
+import { REPO_ROOT } from '../src/paths';
 
-const root = join(import.meta.dirname, '../../..');
 const input = configuredCommandInput(
   process.argv.slice(2),
   process.env['PRODUCT_IDENTITY_MODE'],
@@ -18,7 +17,7 @@ function repositoryIdentity(): string | undefined {
     'gh',
     ['api', 'repos/{owner}/{repo}/actions/variables/PRODUCT_IDENTITY_JSON'],
     {
-      cwd: root,
+      cwd: REPO_ROOT,
       env: process.env,
       encoding: 'utf8',
     }
@@ -63,7 +62,7 @@ if (input.prepareIdentity) {
   const configured = spawnSync(
     process.execPath,
     ['x', 'turbo', 'run', ...tasks],
-    { cwd: root, env: configuredEnv, stdio: 'inherit' }
+    { cwd: REPO_ROOT, env: configuredEnv, stdio: 'inherit' }
   );
   if (configured.status !== 0) process.exit(configured.status ?? 1);
 }
@@ -73,7 +72,7 @@ const childEnv: NodeJS.ProcessEnv = input.prepareIdentity
   : configuredEnv;
 
 const result = spawnSync(requested[0] ?? '', requested.slice(1), {
-  cwd: root,
+  cwd: REPO_ROOT,
   env: childEnv,
   stdio: 'inherit',
   shell: requested.length === 1,
