@@ -2,7 +2,6 @@
 
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
-import { Glob } from 'bun';
 import { changedFiles } from './compare';
 import type {
   Coverage,
@@ -89,7 +88,11 @@ const UNREVIEWED_CONTEXTS: ReadonlySet<string> = new Set([
   'observatory',
   'room',
 ]);
-function specifications(root: string, specs: Scenario[], features: readonly SpecFeature[]) {
+function specifications(
+  root: string,
+  specs: Scenario[],
+  features: readonly SpecFeature[]
+) {
   return features
     .filter(({ context }) => !UNREVIEWED_CONTEXTS.has(context))
     .map((feature) =>
@@ -131,7 +134,11 @@ function specificationRow(
     related,
   };
 }
-export function discover(repository: WalkthroughRepository, specs: Scenario[], features: readonly SpecFeature[]) {
+export function discover(
+  repository: WalkthroughRepository,
+  specs: Scenario[],
+  features: readonly SpecFeature[]
+) {
   const rows = [
     ...routesToReview(repository, specs),
     ...specifications(repository.root, specs, features),
@@ -150,7 +157,11 @@ export function coverage(
   repository: WalkthroughRepository,
   specs: Scenario[],
   runs: Manifest[],
-  { version, notes = [], features }: { version: Version; notes?: Feedback[]; features: readonly SpecFeature[] }
+  {
+    version,
+    notes = [],
+    features,
+  }: { version: Version; notes?: Feedback[]; features: readonly SpecFeature[] }
 ): Coverage[] {
   const items = specs.map((s): Coverage => {
     const m = runs.find((r) => r.scenario.id === s.id);
