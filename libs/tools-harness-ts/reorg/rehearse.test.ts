@@ -22,7 +22,7 @@ import { appendFileSync } from 'node:fs';
 import { basename } from 'node:path';
 const [, script = '', ...words] = process.argv;
 const args = basename(script) === 'stub.ts' ? words : [basename(script), ...words];
-appendFileSync('calls.txt', [...args, 'CI=' + (process.env.CI ?? '')].join(' ') + '\\n');
+appendFileSync('calls.txt', [...args, 'CI=' + (process.env.CI ?? ''), process.env.VERIFY_CI_STAGE ?? ''].join(' ').trimEnd() + '\\n');
 process.stdout.write('ran ' + args[0]);
 if (process.env.FAILING?.split(',').includes(args.slice(0, 2).join(' '))) process.exitCode = 1;
 `;
@@ -121,7 +121,7 @@ test('runs every gate after a failing one and leaves the lead worktree alone', (
     'cache:sync CI=',
     `completeness-check.ts --base HEAD --registry ${registry} CI=`,
     'lint:naming CI=true',
-    'lint:root CI=true',
+    'lint:root CI=true pr',
     'type-batch.ts --all CI=true',
     'types-rest.ts CI=true',
   ]);
