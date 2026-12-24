@@ -86,6 +86,7 @@ function createAfterRevealLoader() {
 }
 
 function createBrowserAnimationFramePort(): ColdSpacesShellProps['frame'] {
+  const beforePostPaintListeners = new Set<() => void>();
   return {
     synchronizedWithPaint:
       typeof globalThis.requestAnimationFrame === 'function',
@@ -101,6 +102,15 @@ function createBrowserAnimationFramePort(): ColdSpacesShellProps['frame'] {
         globalThis.cancelAnimationFrame(handle);
       }
       wallTimers.clearTimeout(handle);
+    },
+    beforePostPaint: () => {
+      for (const run of beforePostPaintListeners) run();
+    },
+    onBeforePostPaint: (run) => {
+      beforePostPaintListeners.add(run);
+      return () => {
+        beforePostPaintListeners.delete(run);
+      };
     },
   };
 }
@@ -157,6 +167,7 @@ function coldIntentSelectors(
 }
 
 function createColdRuntimeBridge(args: {
+  readonly frame: ColdSpacesShellProps['frame'];
   readonly onLoaded: (slot: FullRuntimeSlot) => void;
 }) {
   let pendingIntent: ColdSpacesIntent | null = null;
@@ -181,7 +192,7 @@ function createColdRuntimeBridge(args: {
           if (disposed) return;
           for (const act of coldActions) act();
         };
-        await mod.prepareFullBrowserRuntime(http);
+        await mod.prepareFullBrowserRuntime(http, args.frame);
         if (disposed) return;
         args.onLoaded({ component: mod.FullBrowserApp });
         if (coldActions.length > 0) wallTimers.setTimeout(replay, 0);
@@ -226,6 +237,7 @@ function AppBoot(props: {
     window.location.pathname === '/' && !hasAnyPriorLocalDatabase();
   const [full, setFull] = createSignal<FullRuntimeSlot | null>(null);
   const bridge = createColdRuntimeBridge({
+    frame: props.frame,
     onLoaded: (slot) => setFull(slot),
   });
   if (!coldEntry) bridge.activate();

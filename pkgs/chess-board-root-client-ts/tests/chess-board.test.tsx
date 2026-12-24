@@ -1,4 +1,4 @@
-import { describe, expect, it } from 'bun:test';
+import { describe, expect, it, spyOn } from 'bun:test';
 import { renderWithI18n } from '@pkgs/bun-test-solid-client-ts/render';
 import {
   chessBoardProbeTestId,
@@ -10,9 +10,35 @@ import { createHarnessClock } from '@pkgs/clock-shared-ts/harness-clock';
 import { AudioPlaybackProvider } from '@pkgs/sounds-client-ts/solid';
 import { ThemeProvider } from '@pkgs/ui-root-client-ts/theme-context';
 import { screen } from '@solidjs/testing-library';
+import { flush } from 'solid-js';
 import { ChessBoard } from '../src/chess-board';
+import { useBoardPx } from '../src/chess-board-controller';
 
 import { noopAudio } from './board-fixture';
+
+function stubResizeObserver(): {
+  readonly observed: () => boolean;
+  readonly restore: () => void;
+} {
+  const had = typeof globalThis.ResizeObserver === 'function';
+  const previous = globalThis.ResizeObserver;
+  let seen = false;
+  globalThis.ResizeObserver = class {
+    constructor() {
+      seen = true;
+    }
+    observe(): void {}
+    unobserve(): void {}
+    disconnect(): void {}
+  };
+  return {
+    observed: () => seen,
+    restore: () => {
+      if (had) globalThis.ResizeObserver = previous;
+      else Reflect.deleteProperty(globalThis, 'ResizeObserver');
+    },
+  };
+}
 
 describe('ChessBoard', () => {
   it('mounts squares and a probe', () => {
@@ -35,4 +61,37 @@ describe('ChessBoard', () => {
       screen.getByTestId(chessBoardProbeTestId(DEFAULT_CHESS_BOARD_TEST_ID))
     ).toBeTruthy();
   });
+});
+
+it('useBoardPx defers responsive board width reads to ResizeObserver instead of forcing layout on mount', () => {
+  const observer = stubResizeObserver();
+  const host = document.createElement('div');
+  document.body.appendChild(host);
+  let offsetReads = 0;
+  Object.defineProperty(host, 'offsetWidth', {
+    configurable: true,
+    get: () => {
+      offsetReads += 1;
+      return 320;
+    },
+  });
+  const rectSpy = spyOn(host, 'getBoundingClientRect');
+  const readHost = () => host;
+  const noFixedSize = () => undefined;
+  try {
+    let readPx: (() => number) | undefined;
+    renderWithI18n(() => {
+      readPx = useBoardPx(readHost, noFixedSize);
+      return <div />;
+    });
+    flush();
+    expect(offsetReads).toBe(0);
+    expect(rectSpy).not.toHaveBeenCalled();
+    expect(observer.observed()).toBe(true);
+    expect(readPx?.()).toBe(0);
+  } finally {
+    rectSpy.mockRestore();
+    host.remove();
+    observer.restore();
+  }
 });

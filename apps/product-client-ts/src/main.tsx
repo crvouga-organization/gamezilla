@@ -5,10 +5,7 @@ import {
   createClient,
   deferredModule,
 } from '@libs/app-root-client-ts/create-client';
-import {
-  wallClientEnv,
-  wallWebAnimationFramePort,
-} from '@libs/app-root-client-ts/wall-client-env';
+import { wallClientEnv } from '@libs/app-root-client-ts/wall-client-env';
 import { wallOfflineNetworkController } from '@libs/app-root-client-ts/wall-offline-network';
 import { prepareOfflinePlay } from '@libs/app-root-client-ts/wall-offline-play';
 import { technicalKey } from '@libs/product-identity-shared-ts/technical-names';
@@ -203,11 +200,7 @@ function AppBoot(props: {
 const uiAgent = createAfterRevealLoader();
 const dispose = renderApplication(
   () => (
-    <BrowserOpening
-      root={root}
-      timers={wallTimers}
-      frames={wallWebAnimationFramePort()}
-    >
+    <BrowserOpening root={root} timers={wallTimers} frames={clientEnv.frame}>
       <AppBoot
         scheduleAgentReveal={uiAgent.scheduleReveal}
         onDisposeAgent={uiAgent.dispose}
