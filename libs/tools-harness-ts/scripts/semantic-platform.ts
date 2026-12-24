@@ -3,12 +3,17 @@ import {
   OBSERVATION_SUBJECTS,
 } from '@pkgs/ui-root-shared-ts/component-id';
 import ts from 'typescript';
+import { sourceOwner } from './workspace-model';
 
 export type Report = (node: ts.Node, kind: string, detail: string) => void;
 
 export function testDriver(path: string) {
-  return /^(?:libs|pkgs)\/(?:harness-ts|[^/]+-harness-ts|ui-testing-[a-z-]+-ts)\//.test(
-    path
+  const pkg = sourceOwner(path);
+  return (
+    !!pkg &&
+    pkg.tier !== 'apps' &&
+    (pkg.layer === 'harness' ||
+      pkg.name.split('/')[1]?.startsWith('ui-testing-') === true)
   );
 }
 

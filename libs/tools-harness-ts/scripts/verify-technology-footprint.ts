@@ -1,5 +1,7 @@
 #!/usr/bin/env bun
+
 // @io-wall-ok filesystem process
+
 import { spawnSync } from 'node:child_process';
 import { existsSync, lstatSync, readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
@@ -9,10 +11,10 @@ import {
   footprintViolations,
   staleExceptions,
 } from './technology-footprint';
+import { workspaceDirectories } from './workspace-globs';
 
 const ROOT = join(import.meta.dirname, '../../..');
 const POLICY_FILE = 'libs/tools-harness-ts/technology-footprint.json';
-const TIERS = ['apps', 'libs', 'pkgs'] as const;
 const MANIFEST_SECTIONS = [
   'dependencies',
   'devDependencies',
@@ -85,18 +87,10 @@ function dependencyNames(manifest: unknown): string[] {
 }
 
 function declaredDependencies() {
-  const manifests = [
-    '.',
-    ...TIERS.flatMap((tier) =>
-      readdirSync(join(ROOT, tier)).map((entry) => `${tier}/${entry}`)
-    ),
-  ];
-  return manifests
-    .filter((dir) => existsSync(join(ROOT, dir, 'package.json')))
-    .map((dir) => ({
-      dir,
-      names: dependencyNames(JSON.parse(read(`${dir}/package.json`))),
-    }));
+  return ['.', ...workspaceDirectories(ROOT)].map((dir) => ({
+    dir,
+    names: dependencyNames(JSON.parse(read(`${dir}/package.json`))),
+  }));
 }
 
 function directoryBytes(directory: string): number {

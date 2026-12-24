@@ -161,6 +161,7 @@
         "$TURBO_ROOT$/pkgs/ui-root-shared-ts/src/component-id.ts",
         "$TURBO_ROOT$/libs/tools-harness-ts/port/*.json",
         "$TURBO_ROOT$/libs/tools-harness-ts/scripts/lint-package.ts",
+        "$TURBO_ROOT$/libs/tools-harness-ts/scripts/workspace-{edges,globs,layout,model}.ts",
         "$TURBO_ROOT$/libs/srp-lint-harness-ts/src/evaluate.ts",
         "$TURBO_ROOT$/libs/srp-lint-harness-ts/src/module-cohesion.ts",
         "$TURBO_ROOT$/libs/srp-lint-harness-ts/src/package-cohesion.ts",

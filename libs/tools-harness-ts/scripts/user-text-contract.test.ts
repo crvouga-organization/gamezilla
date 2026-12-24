@@ -1,7 +1,7 @@
 import { expect, test } from 'bun:test';
 import { userTextViolations } from './user-text-contract';
 
-const CLIENT = 'libs/example-client-ts/src/rows.ts';
+const CLIENT = 'libs/friends-client-ts/src/rows.ts';
 
 function errors(text: string, path = CLIENT) {
   return userTextViolations([{ path, text }], {}, {});
@@ -46,9 +46,9 @@ test('an exception that no longer applies is reported', () => {
 test('server code, stories and harnesses are outside the rule', () => {
   const raw = 'sql<{ username: string }>`SELECT 1`';
   for (const path of [
-    'libs/example-server-ts/src/rows.ts',
-    'libs/example-harness-ts/src/rows.ts',
-    'libs/example-client-ts/src/rows.stories.tsx',
+    'libs/friends-server-ts/src/rows.ts',
+    'libs/friends-harness-ts/src/rows.ts',
+    'libs/friends-client-ts/src/rows.stories.tsx',
   ])
     expect(errors(raw, path)).toEqual([]);
 });

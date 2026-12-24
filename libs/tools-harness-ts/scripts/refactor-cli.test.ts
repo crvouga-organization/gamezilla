@@ -6,6 +6,10 @@ import { options } from './agent-output';
 import { fix } from './refactor-cli';
 
 function setupDemoPackage(root: string): string {
+  writeFileSync(
+    join(root, 'package.json'),
+    JSON.stringify({ workspaces: ['libs/*'] })
+  );
   const pkgDir = join(root, 'libs/demo-shared-ts');
   mkdirSync(join(pkgDir, 'src'), { recursive: true });
   writeFileSync(

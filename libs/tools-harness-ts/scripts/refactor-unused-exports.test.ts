@@ -113,7 +113,18 @@ test('protects exports referenced by another file such as a story or step file',
     path: 'libs/demo-shared-ts/src/widget.steps.ts',
     text: "import * as widget from '@libs/demo-shared-ts/widget';\nexport const s = widget.ns;\n",
   };
-  const nsIndex = buildRepoReferenceIndex([{ path: file, text }, nsStory]);
+  const nsIndex = buildRepoReferenceIndex(
+    [{ path: file, text }, nsStory],
+    new Map([
+      [
+        '@libs/demo-shared-ts',
+        {
+          dir: 'libs/demo-shared-ts',
+          entries: new Map([['./*', ['./src/*.ts']]]),
+        },
+      ],
+    ])
+  );
   const nsRes = refactorUnusedExportsInText({
     file,
     text,
@@ -271,6 +282,10 @@ test('protects Durable Object class names declared in wrangler.toml', () => {
 
 test('skips generated files and macro surfaces in runUnusedExportsRefactor', () => {
   const root = mkdtempSync(join(tmpdir(), 'refactor-skip-'));
+  writeFileSync(
+    join(root, 'package.json'),
+    JSON.stringify({ workspaces: ['pkgs/*'] })
+  );
   try {
     mkdirSync(join(root, 'pkgs/demo-shared-ts/src/generated'), {
       recursive: true,

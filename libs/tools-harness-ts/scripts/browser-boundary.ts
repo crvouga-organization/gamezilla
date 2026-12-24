@@ -19,6 +19,7 @@ export const BROWSER_EXCEPTIONS: Readonly<Record<string, string>> = {
 const CLIENT_CATEGORIES: ReadonlySet<string | undefined> = new Set([
   'client',
   'isomorphic',
+  'shared',
 ]);
 
 function reachesBrowser({ path, text }: PolicyFile): readonly Capability[] {

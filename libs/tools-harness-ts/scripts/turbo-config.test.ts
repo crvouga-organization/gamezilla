@@ -14,6 +14,10 @@ function workspace(
   packages: Record<string, object | undefined>
 ): string {
   const dir = mkdtempSync(join(tmpdir(), 'turbo-config-'));
+  writeFileSync(
+    join(dir, 'package.json'),
+    JSON.stringify({ workspaces: ['libs/*'] })
+  );
   writeFileSync(join(dir, 'turbo.json'), JSON.stringify(root));
   for (const [name, turbo] of Object.entries(packages)) {
     const pkg = join(dir, 'libs', name);

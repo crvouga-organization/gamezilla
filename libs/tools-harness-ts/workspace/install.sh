@@ -7,11 +7,19 @@ workspace_needs_full_generation() {
   [ "${WORKSPACE_RUNTIME_INSTALL:-0}" != 1 ] && [ -f "$WORKSPACE_RUNTIME_MARKER" ]
 }
 
+workspace_package_dirs() {
+  bun "$(dirname "${BASH_SOURCE[0]}")/../scripts/workspace-globs.ts"
+}
+
 workspace_install_fingerprint() {
-  local manifests
+  local manifests packages
+  packages="$(workspace_package_dirs)" || return 1
   manifests="$(
     shopt -s nullglob
-    set -- package.json apps/*/package.json libs/*/package.json pkgs/*/package.json patches/*.patch
+    set -- package.json patches/*.patch
+    while IFS= read -r dir; do
+      [ -z "$dir" ] || set -- "$@" "$dir/package.json"
+    done <<< "$packages"
     [ "$#" -gt 0 ] && printf '%s\n' "$@" | LC_ALL=C sort || true
   )"
   {
@@ -56,7 +64,12 @@ workspace_install_locked() {
     fi
     echo "==> rebuilding conflicting Bun dependency links"
     local links=()
-    for dir in node_modules/.bun node_modules/.bin {apps,libs,pkgs}/*/node_modules/.bin; do
+    local packages candidates=(node_modules/.bun node_modules/.bin)
+    packages="$(workspace_package_dirs)" || return 1
+    while IFS= read -r dir; do
+      [ -z "$dir" ] || candidates+=("$dir/node_modules/.bin")
+    done <<< "$packages"
+    for dir in "${candidates[@]}"; do
       [ -e "$dir" ] || [ -L "$dir" ] || continue
       if [ -L "$(dirname "$dir")" ]; then
         echo "!!! cannot repair linked dependency directory $(dirname "$dir")" >&2

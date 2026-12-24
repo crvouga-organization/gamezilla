@@ -1,5 +1,6 @@
 #!/usr/bin/env bun
 // @io-wall-ok process environment filesystem
+
 import { spawnSync } from 'node:child_process';
 import { existsSync, lstatSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
@@ -14,6 +15,7 @@ import { syncAgentCommands, trackedPaths } from './sync-agent-commands';
 import { syncAgentMcp } from './sync-agent-mcp';
 import { typecheckViolations } from './toolchain-policy';
 import { agentScopeViolations, parseLabelList } from './verify-agent-pr-scope';
+import { readWorkspaceModel, repositoryWorkspace } from './workspace-model';
 
 const ROOT = join(import.meta.dirname, '../../..');
 
@@ -229,13 +231,20 @@ async function dbcRegressionErrors(
   });
 }
 
-const SCENARIO_CATALOG = /^libs\/[^/]+-scenarios-harness-ts\/catalog\.json$/;
+function scenarioCatalog(path: string) {
+  const pkg = repositoryWorkspace().owner(path);
+  return (
+    pkg?.tier === 'product' &&
+    pkg.layer === 'harness' &&
+    path === pkg.dir + '/catalog.json'
+  );
+}
 
 function lostScenarioCoverageErrors(
   base: string | undefined,
   paths: readonly string[]
 ): readonly string[] {
-  if (!base || !paths.some((path) => SCENARIO_CATALOG.test(path))) return [];
+  if (!base || !paths.some(scenarioCatalog)) return [];
   const compared = spawnSync(
     process.execPath,
     [
@@ -325,8 +334,11 @@ function manifestDependencies(
 
 function checkTypecheckCommands(paths: readonly string[]): readonly string[] {
   return paths
-    .filter((path) =>
-      /^(?:apps|libs|pkgs)\/[^/]+-ts\/package\.json$/.test(path)
+    .filter(
+      (path) =>
+        path.endsWith('/package.json') &&
+        repositoryWorkspace().byDir.get(path.slice(0, -'/package.json'.length))
+          ?.language === 'typescript'
     )
     .flatMap((path) =>
       manifestTypecheckErrors(path, readFileSync(join(ROOT, path), 'utf8'))
@@ -381,6 +393,7 @@ function declarations(path: string, ts: typeof import('typescript')): string[] {
 
 export async function impactReport(paths: readonly string[], root: string) {
   const { readImportGraph } = await import('./cache-file-reach');
+  const model = readWorkspaceModel(root);
   const graph = readImportGraph(root);
   const affected = new Set(paths);
   for (const file of affected) {
@@ -388,32 +401,27 @@ export async function impactReport(paths: readonly string[], root: string) {
       affected.add(parent);
   }
   const groups = new Map<string, string[]>();
-  const owners = new Set(
-    paths.map((file) => file.split('/').slice(0, 2).join('/'))
-  );
+  const owners = new Set(paths.map((file) => model.owner(file)?.name));
   for (const file of affected) {
-    const dir = file.split('/').slice(0, 2).join('/');
-    if (!/^(apps|pkgs|libs)\/[^/]+-ts$/.test(dir)) continue;
-    const tests = groups.get(dir) ?? [];
+    const pkg = model.owner(file);
+    if (pkg?.language !== 'typescript') continue;
+    const tests = groups.get(pkg.name) ?? [];
     if (/\.(test|spec)\.[cm]?[jt]sx?$/.test(file)) tests.push(file);
-    groups.set(dir, tests);
+    groups.set(pkg.name, tests);
   }
   return {
     files: affected.size,
     affectedPackages: groups.size,
     packages: [...groups.entries()]
-      .filter(([dir]) => owners.has(dir))
+      .filter(([name]) => owners.has(name))
       .sort(([a], [b]) => a.localeCompare(b, 'en'))
-      .map(([dir, tests]) => ({
-        owner: '@' + dir,
+      .map(([owner, tests]) => ({
+        owner,
         testCount: tests.length,
         tests: tests.sort().slice(0, 12),
-        check: 'mise run check -- @' + dir,
+        check: 'mise run check -- ' + owner,
       })),
-    consumers: [...groups.keys()]
-      .filter((dir) => !owners.has(dir))
-      .sort()
-      .map((dir) => '@' + dir),
+    consumers: [...groups.keys()].filter((name) => !owners.has(name)).sort(),
     verification: 'mise run verify-pr',
     scope:
       'Static import paths for navigation only. Dynamic consumers and deployment gates require full verification.',

@@ -1,6 +1,7 @@
 import { posix } from 'node:path';
 import type { Manifest, ModuleFile } from './package-manifest';
 import { sourceImports } from './source-imports';
+import { repositoryWorkspace, workspaceName } from './workspace-model';
 
 const contracts = '@pkgs/experience-harness-ts';
 const review = '@apps/review-harness-ts';
@@ -16,9 +17,9 @@ function touchesReview(owner: string, text: string) {
     [
       'scripts/walkthroughs',
       '.cache/walkthroughs',
-      'review-harness-ts',
-      'walkthrough-harness-ts',
-      'experience-harness-ts',
+      ...[review, director, contracts].map(
+        (name) => name.split('/')[1] ?? name
+      ),
     ].some((path) => text.includes(path))
   );
 }
@@ -39,17 +40,20 @@ function dependencies(file: ModuleFile) {
 
 export function reviewBoundaryViolations(
   manifest: Manifest,
-  modules: readonly ModuleFile[]
+  modules: readonly ModuleFile[],
+  model = repositoryWorkspace()
 ) {
   const owner = manifest.name ?? '';
   const violations: string[] = [];
   function check(source: string, specifier: string) {
-    const path = specifier.startsWith('.')
-      ? '@' +
-        posix.normalize(
-          posix.join(owner.slice(1), posix.dirname(source), specifier)
-        )
-      : specifier;
+    const dir = model.byName.get(owner)?.dir ?? '';
+    const resolved = posix.join(dir, posix.dirname(source), specifier);
+    const target = model.owner(resolved);
+    const path = !specifier.startsWith('.')
+      ? specifier
+      : target
+        ? target.name + resolved.slice(target.dir.length)
+        : resolved;
     if (
       forbidden(
         manifest,
@@ -89,7 +93,7 @@ function forbidden(
   escaped: boolean
 ) {
   const owner = manifest.name ?? '';
-  const workspace = path.match(/^@(?:apps|pkgs|libs)\/[^/]+/)?.[0];
+  const workspace = workspaceName(path);
   if (owner === review) return escaped || blockedReviewImport(path, workspace);
   if (owner === contracts)
     return (

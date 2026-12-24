@@ -12,6 +12,8 @@ const WORKSPACE = new Map<string, LanguageManifest>([
     '@pkgs/clock-shared-swift',
     { language: 'swift', platforms: ['linux', 'macos', 'ios'] },
   ],
+  ['@libs/b-shared-swift', { tier: 'product' }],
+  ['@apps/c-client-swift', { tier: 'apps' }],
   ['@pkgs/apple-only-client-swift', { language: 'swift', platforms: ['ios'] }],
   ['@pkgs/value-shared', { language: 'typescript' }],
   ['@pkgs/game-protocol', { language: 'neutral' }],

@@ -10,9 +10,9 @@ import {
 } from './generated-conflicts';
 import {
   generateCommitMessage,
+  isSpecFile,
   validateCommitMessage,
 } from './git-sync-commit-message';
-import { isSpecFile } from './verify-spec-ownership';
 
 const BASE = 'main';
 const OTHER_TRUNKS: ReadonlySet<string> = new Set(['master', 'dev']);

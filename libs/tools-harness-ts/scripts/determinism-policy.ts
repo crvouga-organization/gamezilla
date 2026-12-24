@@ -5,6 +5,7 @@ import {
   isCapability,
 } from './determinism-catalog';
 import { capabilityUses } from './determinism-uses';
+import { layerOf } from './package-names';
 
 export type PolicyFile = { readonly path: string; readonly text: string };
 
@@ -76,7 +77,7 @@ export function isCoreSource(
   path: string
 ): boolean {
   return (
-    category === 'isomorphic' &&
+    layerOf(category) === 'shared' &&
     fileKind(path) === 'production' &&
     !/(?:^|\/)scripts\//.test(path)
   );
@@ -178,7 +179,7 @@ function wallModuleListing(input: PolicyInput): string[] {
   const present = new Set(input.files.map((file) => file.path));
   const messages: string[] = [];
   for (const [path, reason] of Object.entries(input.wallModules)) {
-    if (input.category !== 'isomorphic')
+    if (layerOf(input.category) !== 'shared')
       messages.push(
         `package.json "wallModules" ${path}: only isomorphic packages list wall modules; ${input.category ?? 'this package'} may declare "// @io-wall-ok" in any file.`
       );
@@ -199,7 +200,7 @@ function externalListing(input: PolicyInput): string[] {
     input.externalDeclarations ?? {}
   )) {
     const where = `package.json "externalDeclarations" ${path}`;
-    if (input.category === 'isomorphic')
+    if (layerOf(input.category) === 'shared')
       messages.push(
         `${where}: a deterministic (isomorphic) package lists wall modules, not external declarations.`
       );

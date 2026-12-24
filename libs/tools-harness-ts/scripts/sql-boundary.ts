@@ -1,3 +1,5 @@
+import { sourceOwner } from './workspace-model';
+
 const ENGINE_PREFIXES = [
   'pkgs/db-schema-',
   'pkgs/db-indexes-',
@@ -72,7 +74,7 @@ export function isFixtureSqlPath(path: string): boolean {
   const normalized = path.replaceAll('\\', '/');
   if (normalized.includes('/tests/')) return true;
   if (/\.(test|stories|example)\.[cm]?[jt]sx?$/.test(normalized)) return true;
-  return normalized.split('/').some((part) => part.includes('harness'));
+  return sourceOwner(normalized)?.layer === 'harness';
 }
 
 export const SQL_ENGINE_PREFIXES: readonly string[] = ENGINE_PREFIXES;

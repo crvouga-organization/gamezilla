@@ -1,10 +1,12 @@
 // @io-wall-ok filesystem process
+
 import { existsSync, readFileSync } from 'node:fs';
 import { dirname, join, relative } from 'node:path';
 import { slashPath } from '@pkgs/os-shared-ts/slash-path';
 import { type PathConditions, resolveExports } from 'resolve-pkg-maps';
 import { isJsonRecord, jsonField } from './json-fields';
 import type { WorkspaceExports } from './private-package-imports';
+import { readWorkspaceModel, type WorkspaceModel } from './workspace-model';
 import {
   cycleGroups,
   type FileImports,
@@ -75,11 +77,18 @@ function moduleTarget(
   return path === undefined ? undefined : slashPath(relative(root, path));
 }
 
-function packageModuleEdges(root: string, owner: string, imports: FileImports) {
+function packageModuleEdges(
+  root: string,
+  owner: string,
+  imports: FileImports,
+  model: WorkspaceModel
+) {
   const edges = new Map<string, string[]>();
   const unresolved = new Set<string>();
   if (imports.size === 0) return { edges, unresolved };
-  const dir = join(root, owner.slice(1));
+  const pkgDir = model.byName.get(owner)?.dir;
+  if (!pkgDir) throw new Error('Unknown workspace ' + owner);
+  const dir = join(root, pkgDir);
   const pkg: PackageRef = {
     name: owner,
     dir,
@@ -99,8 +108,9 @@ function packageModuleEdges(root: string, owner: string, imports: FileImports) {
 }
 
 export function verifyRuntimeCycles(root: string): string {
-  const workspace = workspaceImports(root, 'all');
-  const packages = packageImportEdges(workspace);
+  const model = readWorkspaceModel(root);
+  const workspace = workspaceImports(root, 'all', model);
+  const packages = packageImportEdges(workspace, model);
   const packageCycles = cycleGroups(packages);
   const moduleCycles: string[][] = [];
   const missing: string[] = [];
@@ -110,7 +120,8 @@ export function verifyRuntimeCycles(root: string): string {
     const { edges: graph, unresolved } = packageModuleEdges(
       root,
       owner,
-      imports
+      imports,
+      model
     );
     missing.push(...unresolved);
     files += graph.size;

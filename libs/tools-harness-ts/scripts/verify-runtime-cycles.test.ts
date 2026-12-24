@@ -13,6 +13,7 @@ function check(files: Record<string, string>): string {
   try {
     mkdirSync(join(root, 'pkgs'));
     for (const [path, text] of Object.entries({
+      'package.json': '{"workspaces":["apps/*","libs/*","pkgs/*"]}',
       'apps/a/package.json': JSON.stringify({
         name: '@apps/a',
         exports: { './*': ['./src/*.ts', './src/*/index.ts'] },

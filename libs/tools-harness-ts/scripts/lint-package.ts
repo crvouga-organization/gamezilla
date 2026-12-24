@@ -1,5 +1,6 @@
 #!/usr/bin/env bun
 // @io-wall-ok filesystem process
+
 import { existsSync, readFileSync, statSync } from 'node:fs';
 import { join, relative } from 'node:path';
 import { evaluatePackageSrp } from '@libs/srp-lint-harness-ts/evaluate';
@@ -29,6 +30,7 @@ import {
 import { dbcOk, dbcTypesOk } from './dbc-lint';
 import { isSourceOf } from './languages';
 import {
+  commandFile,
   listFiles,
   REPO_ROOT,
   readChecked,
@@ -72,11 +74,7 @@ import {
 } from './p10-config-policy';
 import { p10Violations } from './p10-lint';
 import { packageBoundaryViolations } from './package-boundaries';
-import {
-  contractViolations,
-  sourcePackage,
-  UI_ASSET,
-} from './semantic-boundary';
+import { contractViolations, UI_ASSET } from './semantic-boundary';
 import { spawnedCliViolations } from './spawned-clis';
 import { swiftFormatOk } from './swift-format';
 import {
@@ -89,8 +87,8 @@ import { terminalViolations } from './terminal-input';
 import { testScriptViolations } from './test-scripts';
 import { rootToolchainViolations } from './toolchain-policy';
 import { readTurboTasks } from './turbo-config';
-
-const PACKAGE_TIER = /^(apps|libs|pkgs)\//;
+import { workspaceLayoutViolations } from './workspace-layout';
+import { repositoryWorkspace } from './workspace-model';
 
 function dataBoundaryOk(
   pkg: string,
@@ -328,6 +326,7 @@ function sourceRules(input: PackageInput): boolean[] {
       pkg,
       'test scripts must run every test the package owns, once, with no escape hatch',
       testScriptViolations({
+        dir: pkg,
         scripts,
         files: pkgFiles,
         specDomains: manifest.specDomains ?? [],
@@ -418,11 +417,6 @@ async function lintPackage(pkg: string): Promise<boolean> {
 const TASK_RUNNER_RULE =
   'Turborepo is the only task runner (libs/tools-harness-ts/scripts/task-runner-policy.ts)';
 
-const COMMAND_FILE =
-  /^(\.github\/(?:workflows\/(?!.+\.lock\.yml$).+|actions\/.+)\.ya?ml|mise-tasks\/[^/]+|libs\/tools-harness-ts\/workspace\/[^/]+\.sh)$/;
-
-const GENERATED_WORKFLOW_LOCK = /^\.github\/workflows\/[^/]+\.lock\.yml$/;
-
 function rootToolchainOk(files: readonly string[]): boolean {
   const mise: unknown = Bun.TOML.parse(
     readFileSync(join(REPO_ROOT, 'mise.toml'), 'utf8')
@@ -440,10 +434,7 @@ function rootToolchainOk(files: readonly string[]): boolean {
       turboSchema: schemaOf(readJsonValue('turbo.json')),
       paths: files,
       commandFiles: files
-        .filter(
-          (path) =>
-            COMMAND_FILE.test(path) && !GENERATED_WORKFLOW_LOCK.test(path)
-        )
+        .filter(commandFile)
         .map((path) => ({ path, text: text(path) })),
     })
   );
@@ -476,7 +467,8 @@ function inputViolations(pkg: string, files: readonly string[]) {
 function lintRoot(): Promise<boolean> {
   const all = listFiles([]);
   if (all === null) return Promise.resolve(false);
-  const files = all.filter((path) => !PACKAGE_TIER.test(path));
+  const model = repositoryWorkspace();
+  const files = all.filter((path) => !model.owner(path));
   const biomeFiles = files.filter((path) => BIOME_ROOT_FILE.test(path));
   const biomePromise = biomeOk({
     scope: 'root',
@@ -497,9 +489,10 @@ function lintRoot(): Promise<boolean> {
     files.filter((path) => /\.(?:[cm]?[jt]sx?|css|ya?ml)$/.test(path))
   );
   const rules = [
+    clean('(root)', 'workspace layout', workspaceLayoutViolations(model, all)),
     clean('(root)', 'Browser-only human input', inputViolations('', files)),
     namingOk(files),
-    rootContractsOk(all.filter((path) => !sourcePackage(path))),
+    rootContractsOk(files),
     unstructuredTextOk('(root)', files, true),
     wordsOk('(root)', files),
     rootToolchainOk(files),

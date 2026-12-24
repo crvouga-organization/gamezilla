@@ -5,6 +5,7 @@ import {
   scriptedPaintViolations,
   svgPaintViolations,
 } from './design-materials';
+import { sourceOwner } from './workspace-model';
 
 export type DesignSource = { readonly path: string; readonly text: string };
 
@@ -400,11 +401,12 @@ export function designVocabularyViolations(
   return out;
 }
 
-const PRODUCT_PACKAGES = [
-  /^libs\/[a-z0-9-]+-client-ts$/,
-  /^apps\/(product-client|product)-ts$/,
-  /^pkgs\/(feedback|harness-console)-client-ts$/,
-];
+const PRODUCT_PACKAGES = new Set([
+  'apps/product-client-ts',
+  'apps/product-ts',
+  'pkgs/feedback-client-ts',
+  'pkgs/harness-console-client-ts',
+]);
 
 export const DESIGN_SYSTEM_PACKAGES: ReadonlySet<string> = new Set([
   'libs/infra-report-shared-ts',
@@ -441,9 +443,14 @@ export const DESIGN_SYSTEM_PACKAGES: ReadonlySet<string> = new Set([
 
 export function designProfile(pkg: string): DesignProfile | null {
   if (DESIGN_SYSTEM_PACKAGES.has(pkg)) return 'design-system';
-  if (PRODUCT_PACKAGES.some((pattern) => pattern.test(pkg))) return 'product';
-  if (/^pkgs\/[a-z0-9-]+-client-ts$/.test(pkg)) return 'component';
-  if (/^pkgs\/[a-z0-9-]*board[a-z0-9-]*-shared-ts$/.test(pkg))
+  if (PRODUCT_PACKAGES.has(pkg)) return 'product';
+  const owner = sourceOwner(pkg);
+  if (owner?.language !== 'typescript') return null;
+  if (owner.tier === 'product' && owner.layer === 'client') return 'product';
+  if (
+    owner.tier === 'platform' &&
+    (owner.layer === 'client' || pkg === 'pkgs/chess-board-core-shared-ts')
+  )
     return 'component';
   return null;
 }

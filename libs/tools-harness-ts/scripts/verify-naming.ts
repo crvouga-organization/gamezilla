@@ -1,10 +1,12 @@
 #!/usr/bin/env bun
 // @io-wall-ok filesystem process
+
 import { execFileSync } from 'node:child_process';
 import { existsSync } from 'node:fs';
 import { join } from 'node:path';
-
 import { findNamingViolations } from '../naming/naming-rules';
+import { workspaceLayoutViolations } from './workspace-layout';
+import { repositoryWorkspace } from './workspace-model';
 
 const ROOT = join(import.meta.dirname, '../../..');
 
@@ -14,11 +16,10 @@ const listing = execFileSync(
   { cwd: ROOT, encoding: 'utf8', maxBuffer: 64 * 1024 * 1024 }
 );
 
-const violations = findNamingViolations(
-  listing
-    .split('\0')
-    .filter((path) => path.length > 0 && existsSync(join(ROOT, path)))
-);
+const files = listing
+  .split('\0')
+  .filter((path) => path.length > 0 && existsSync(join(ROOT, path)));
+const violations = findNamingViolations(files);
 
 if (violations.length > 0) {
   const lines = violations.map((v) => {
@@ -34,4 +35,13 @@ if (violations.length > 0) {
       'Preview the fix with `bun run naming:fix`, apply with `bun run naming:fix --write`.'
   );
   process.exit(1);
+}
+
+const workspace = repositoryWorkspace();
+if (workspace.modern) {
+  const problems = workspaceLayoutViolations(workspace, files);
+  if (problems.length) {
+    console.error(problems.join('\n'));
+    process.exit(1);
+  }
 }

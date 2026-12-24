@@ -79,6 +79,19 @@ type PluginCase = {
 
 const PLUGIN_CASES: readonly PluginCase[] = [
   {
+    name: 'import-pkgs-tier.grit',
+    filename: 'tier.ts',
+    source: [
+      "import '@libs/example-shared-ts';",
+      "import '@product/example-shared';",
+      "const app = import('@apps/stack');",
+      "require('../../../../product/play/example-shared');",
+      "import '@platform/example-shared';",
+      "import '@pkgs/example-shared-ts';",
+    ].join('\n'),
+    expectedLines: [1, 2, 3, 4],
+  },
+  {
     name: 'no-zod-in-pkgs.grit',
     filename: 'index.ts',
     source: [

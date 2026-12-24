@@ -2,6 +2,7 @@
 
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
+import { workspaceName } from './workspace-model';
 
 type Manifest = {
   readonly dependencies?: Readonly<Record<string, string>> | undefined;
@@ -49,7 +50,6 @@ function manifestOf(value: unknown): Manifest {
   };
 }
 
-const WORKSPACE_SCOPE = /^@(apps|libs|pkgs)\//;
 const TEXT_FILE = /\.(ts|tsx|js|mjs|cjs|mts|cts|json|jsonc|toml|html|css)$/;
 
 function escapeRegExp(text: string): string {
@@ -72,7 +72,7 @@ export function unusedWorkspaceDependencies(
   const declared = [
     ...Object.keys(manifest.dependencies ?? {}),
     ...Object.keys(manifest.devDependencies ?? {}),
-  ].filter((name) => WORKSPACE_SCOPE.test(name));
+  ].filter((name) => workspaceName(name) !== undefined);
   return declared.filter((name) => {
     const unscoped = name.slice(name.indexOf('/') + 1);
     const pattern = new RegExp(

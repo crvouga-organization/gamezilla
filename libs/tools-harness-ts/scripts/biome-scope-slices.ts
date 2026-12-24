@@ -1,15 +1,12 @@
 #!/usr/bin/env bun
 // @io-wall-ok filesystem process
+
 import { spawnSync } from 'node:child_process';
-import {
-  existsSync,
-  readdirSync,
-  readFileSync,
-  rmSync,
-  writeFileSync,
-} from 'node:fs';
+import { existsSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { isArrayValue, isObjectValue, isString } from './checked-shape';
+import { workspaceDirectories } from './workspace-globs';
+import { ownerDirectory } from './workspace-model';
 
 function printLine(text: string): void {
   process.stdout.write(`${text}\n`);
@@ -26,11 +23,8 @@ type BiomeConfig = {
 export type Slice = Record<string, string[]>;
 
 const ROOT = join(import.meta.dirname, '../../..');
-const TIERS = ['apps', 'libs', 'pkgs'] as const;
 export const SLICE_FILE = 'biome-scope.json';
 export const SHARED_FILE = 'biome.shared.json';
-
-const OWNER = /^!{0,2}(?:\*\*\/)?((?:apps|libs|pkgs)\/[a-z0-9-]+)\//;
 
 function includeLists(config: BiomeConfig): Map<string, string[]> {
   const lists = new Map<string, string[]>();
@@ -61,7 +55,10 @@ export function splitBiomeConfig(
   for (const [key, list] of lists) {
     const kept: string[] = [];
     for (const entry of list) {
-      const owner = OWNER.exec(entry)?.[1];
+      const owner = ownerDirectory(
+        entry.replace(/^!{0,2}(?:\*\*\/)?/, ''),
+        workspaceDirs
+      );
       if (owner === undefined || !workspaceDirs.has(owner)) {
         kept.push(entry);
         continue;
@@ -96,15 +93,6 @@ export function sortedLists(config: BiomeConfig): Map<string, string[]> {
   return new Map(
     [...includeLists(config)].map(([key, list]) => [key, [...list].sort()])
   );
-}
-
-function workspaceDirectories(): Set<string> {
-  const dirs = new Set<string>();
-  for (const tier of TIERS)
-    for (const entry of readdirSync(join(ROOT, tier)))
-      if (existsSync(join(ROOT, tier, entry, 'package.json')))
-        dirs.add(`${tier}/${entry}`);
-  return dirs;
 }
 
 function readJson(path: string): unknown {
@@ -147,7 +135,7 @@ function isBiomeConfig(value: unknown): value is BiomeConfig {
 }
 
 export function deriveFromBiomeJson(): Derived {
-  const dirs = workspaceDirectories();
+  const dirs = new Set(workspaceDirectories(ROOT));
   const config: unknown = readJson(join(ROOT, 'biome.json'));
   if (!isBiomeConfig(config))
     throw new TypeError('biome.json is not a Biome configuration');

@@ -57,7 +57,7 @@ function exportsOf(value: unknown): WorkspaceExports['exports'] {
   return isExportsShape(value) ? value : undefined;
 }
 
-function manifestOf(value: Record<string, unknown>): Manifest {
+export function manifestOf(value: Record<string, unknown>): Manifest {
   const pathConditions = exportsOf(value['exports']);
   return {
     name: optionalString(value['name']),

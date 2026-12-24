@@ -2,7 +2,7 @@ import { expect, test } from 'bun:test';
 import { contractViolations } from './semantic-boundary';
 import { stateContractViolations, stateFindings } from './state-contract';
 
-const SCREEN = 'libs/example-client-ts/src/screen-view.tsx';
+const SCREEN = 'libs/friends-client-ts/src/screen-view.tsx';
 
 function rules(text: string, path = SCREEN): readonly string[] {
   return stateFindings({ path, text }).map((finding) => finding.rule);
@@ -65,15 +65,15 @@ test('private content uses the shared words', () => {
 
 test('stories, tests and other packages are out of scope', () => {
   const text = 'const a = <Change title="Leave?" />;';
-  expect(rules(text, 'libs/example-client-ts/src/a.stories.tsx')).toEqual([]);
-  expect(rules(text, 'pkgs/example-client-ts/src/a.tsx')).toEqual([]);
+  expect(rules(text, 'libs/friends-client-ts/src/a.stories.tsx')).toEqual([]);
+  expect(rules(text, 'pkgs/device-client-ts/src/a.tsx')).toEqual([]);
 });
 
 test('an exception covers its own rule and fails once it is stale', () => {
   const sources = [
     { path: 'src/screen-view.tsx', text: 'const a = <Change title="x" />;' },
   ];
-  const pkg = 'libs/example-client-ts';
+  const pkg = 'libs/friends-client-ts';
   const allowed = { [SCREEN]: { change: 'why' } };
   expect(stateContractViolations(pkg, sources, {})).toHaveLength(1);
   expect(stateContractViolations(pkg, sources, allowed)).toEqual([]);
@@ -88,7 +88,7 @@ test('the package lint reports it', () => {
     path: 'src/screen-view.tsx',
     text: 'const a = <Change title="x" />;',
   };
-  expect(contractViolations('libs/example-client-ts', [file]).join()).toContain(
+  expect(contractViolations('libs/friends-client-ts', [file]).join()).toContain(
     'errorBody'
   );
 });

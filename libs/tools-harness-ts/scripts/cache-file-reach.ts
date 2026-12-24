@@ -1,8 +1,10 @@
 // @io-wall-ok filesystem
+
 import { readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { dirname, join as joinPosix, normalize } from 'node:path/posix';
 import { present } from '@pkgs/assert-root-shared-ts/present';
+import { readWorkspaceModel } from './workspace-model';
 
 const GRAPH_FILE = /\.(?:[cm]?[jt]sx?|css|svg|png|jpe?g|webp|woff2?|ttf)$/;
 const TEXT_FILE = /\.(?:[cm]?[jt]sx?|css)$/;
@@ -10,8 +12,7 @@ const CSS_URL = /url\(\s*['"]?([^'"\s)]+)['"]?\s*\)/g;
 const TEST_FILE = /\.test\.[cm]?[jt]sx?$/;
 const SPECIFIER =
   /(?:from\s*|import\s*\(\s*|require\(\s*|import\s+|new\s+URL\s*\(\s*|@import\s+)['"]([^'"]+)['"]/g;
-const WORKSPACE_SPECIFIER = /^@(apps|libs|pkgs)\/([^/]+)\/(.+)$/;
-const TIERS = ['apps', 'libs', 'pkgs'] as const;
+const WORKSPACE_SPECIFIER = /^(@[^/]+\/[^/]+)\/(.+)$/;
 const MAX_DIRECTORY_VISITS = Number.MAX_SAFE_INTEGER;
 const MAX_REACH_POPS = Number.MAX_SAFE_INTEGER;
 
@@ -44,9 +45,9 @@ function collectDirectory(
   }
 }
 
-function sourceFiles(root: string): Set<string> {
+function sourceFiles(root: string, dirs: Iterable<string>): Set<string> {
   const files = new Set<string>();
-  const pending: string[] = [...TIERS];
+  const pending: string[] = [...dirs];
   for (let visit = 0; visit < MAX_DIRECTORY_VISITS; visit++) {
     const dir = pending.pop();
     if (dir === undefined) return files;
@@ -58,20 +59,23 @@ function sourceFiles(root: string): Set<string> {
 function resolveSpecifier(
   from: string,
   specifier: string,
-  resolveBase: (base: string) => string | undefined
+  resolveBase: (base: string) => string | undefined,
+  byName: ReadonlyMap<string, { dir: string }>
 ): string | undefined {
   if (specifier.startsWith('.'))
     return resolveBase(normalize(joinPosix(dirname(from), specifier)));
   const match = WORKSPACE_SPECIFIER.exec(specifier);
   if (match === null) return undefined;
-  const dir = `${match[1]}/${match[2]}`;
+  const dir = byName.get(match[1] ?? '')?.dir;
+  if (!dir) return undefined;
   return (
-    resolveBase(`${dir}/src/${match[3]}`) ??
-    resolveBase(`${dir}/scripts/${match[3]}`)
+    resolveBase(`${dir}/src/${match[2]}`) ??
+    resolveBase(`${dir}/scripts/${match[2]}`)
   );
 }
 
 export type ImportGraph = {
+  readonly owner: (file: string) => string;
   readonly importersOf: ReadonlyMap<string, ReadonlySet<string>>;
 };
 
@@ -102,7 +106,8 @@ function moduleResolver(files: ReadonlySet<string>) {
 function importedTargets(
   file: string,
   content: string,
-  resolveBase: (base: string) => string | undefined
+  resolveBase: (base: string) => string | undefined,
+  byName: ReadonlyMap<string, { dir: string }>
 ): string[] {
   const specifiers = [
     ...content.matchAll(SPECIFIER),
@@ -112,7 +117,8 @@ function importedTargets(
     const target = resolveSpecifier(
       file,
       present(specifier, 'specifier'),
-      resolveBase
+      resolveBase,
+      byName
     );
     return target === undefined || target === file ? [] : [target];
   });
@@ -120,29 +126,36 @@ function importedTargets(
 
 export function buildImportGraph(
   files: ReadonlySet<string>,
-  read: (file: string) => string
+  read: (file: string) => string,
+  byName: ReadonlyMap<string, { dir: string }>,
+  owner: (file: string) => string
 ): ImportGraph {
   const resolveBase = moduleResolver(files);
   const importersOf = new Map<string, Set<string>>();
   for (const file of files) {
     if (!TEXT_FILE.test(file)) continue;
-    for (const target of importedTargets(file, read(file), resolveBase)) {
+    for (const target of importedTargets(
+      file,
+      read(file),
+      resolveBase,
+      byName
+    )) {
       const importers = importersOf.get(target) ?? new Set<string>();
       importers.add(file);
       importersOf.set(target, importers);
     }
   }
-  return { importersOf };
+  return { importersOf, owner };
 }
 
 export function readImportGraph(root: string): ImportGraph {
-  return buildImportGraph(sourceFiles(root), (file) =>
-    readFileSync(join(root, file), 'utf8')
+  const model = readWorkspaceModel(root);
+  return buildImportGraph(
+    sourceFiles(root, model.byDir.keys()),
+    (file) => readFileSync(join(root, file), 'utf8'),
+    model.byName,
+    (file) => model.owner(file)?.dir ?? file
   );
-}
-
-function packageOf(file: string): string {
-  return file.split('/').slice(0, 2).join('/');
 }
 
 export function fileReach(graph: ImportGraph, file: string): FileReach {
@@ -154,6 +167,7 @@ export function fileReach(graph: ImportGraph, file: string): FileReach {
 
 type Reach = {
   readonly reached: Set<string>;
+  readonly owner: (file: string) => string;
   readonly packages: Set<string>;
   readonly queue: string[];
 };
@@ -165,7 +179,7 @@ function admitImporter(
 ): boolean {
   if (reach.reached.has(importer)) return true;
   reach.reached.add(importer);
-  reach.packages.add(packageOf(importer));
+  reach.packages.add(reach.owner(importer));
   if (reach.packages.size > maximum) return false;
   if (!TEST_FILE.test(importer)) reach.queue.push(importer);
   return true;
@@ -188,7 +202,8 @@ export function fileReachWithin(
 ): FileReach | null {
   const reach: Reach = {
     reached: new Set([file]),
-    packages: new Set([packageOf(file)]),
+    packages: new Set([graph.owner(file)]),
+    owner: graph.owner,
     queue: [file],
   };
   if (reach.packages.size > maximum) return null;

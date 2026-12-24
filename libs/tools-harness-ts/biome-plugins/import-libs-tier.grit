@@ -8,6 +8,6 @@ file($body) where {
     JsCallExpression() as $call where { $call <: `require($src)` }
   } where {
     $src <: r"^['\"](?:@apps/|(?:\.\./)+apps/)[^'\"]*['\"]$",
-    register_diagnostic(span=$src, message="libs/ must not import apps/ (tier boundary). Apps compose libs; not the reverse.", severity="error")
+    register_diagnostic(span=$src, message="libs/ must not import apps/ (tier boundary). Product packages cannot import apps.", severity="error")
   }
 }
