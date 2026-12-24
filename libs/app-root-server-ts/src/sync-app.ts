@@ -258,7 +258,10 @@ function wrapMutationBatchClient(
   timestampColumns: ReadonlySet<string>
 ): SqlClient {
   deferredPopulationOwnershipLock.defer(db);
-  const batched = withPostgresTransactionBatching(db, { timestampColumns });
+  const batched = withPostgresTransactionBatching(db, {
+    timestampColumns,
+    inTransaction: true,
+  });
   return propagateRequestMeta(batched, {
     ...('dbScope' in batched && batched.dbScope !== undefined
       ? { dbScope: batched.dbScope }

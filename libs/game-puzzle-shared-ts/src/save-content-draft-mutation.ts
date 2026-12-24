@@ -96,12 +96,17 @@ function queueDraftSaveWrites(input: {
   readonly ctx: MutationCtx;
   readonly draftId: string;
   readonly parentId: string;
-  readonly doc: { readonly id: string; readonly owner_id: string };
+  readonly doc: {
+    readonly id: string;
+    readonly owner_id: string;
+    readonly working_draft_id: string | null;
+  };
   readonly body: ContentBody;
   readonly evidence: string | null;
   readonly insert: boolean;
 }): Promise<unknown>[] {
   const { ctx, draftId, parentId, doc, body, evidence, insert } = input;
+  const conflicted = doc.working_draft_id !== parentId;
   const writes: Promise<unknown>[] = [];
   if (insert) {
     writes.push(
@@ -110,29 +115,17 @@ function queueDraftSaveWrites(input: {
         (id, document_id, owner_id, parent_id, title, description, difficulty, definition, conflicted,
           validation_status, validation_issues, validation_solution)
       VALUES (${draftId}, ${doc.id}, ${doc.owner_id}, ${parentId},
-        ${body.title}, ${body.description}, ${body.difficulty}, ${body.definition}, ${false},
+        ${body.title}, ${body.description}, ${body.difficulty}, ${body.definition}, ${conflicted},
         ${'unchecked'}, ${'[]'}, ${evidence})
     `)
     );
   }
-  writes.push(
-    ctx.tx.run(sql`
-      UPDATE puzzle_content_documents SET working_draft_id = ${draftId}
-      WHERE id = ${doc.id} AND working_draft_id = ${parentId} AND deleted_at IS NULL
-    `)
-  );
-  if (insert) {
+  if (!conflicted) {
     writes.push(
       ctx.tx.run(sql`
-      UPDATE puzzle_content_drafts SET conflicted = ${true}
-      WHERE id = ${draftId}
-        AND NOT EXISTS (
-          SELECT 1 FROM puzzle_content_documents
-          WHERE id = ${doc.id}
-            AND working_draft_id = ${draftId}
-            AND deleted_at IS NULL
-        )
-    `)
+        UPDATE puzzle_content_documents SET working_draft_id = ${draftId}
+        WHERE id = ${doc.id} AND working_draft_id = ${parentId} AND deleted_at IS NULL
+      `)
     );
   }
   return writes;
@@ -140,7 +133,11 @@ function queueDraftSaveWrites(input: {
 
 export async function writeSavedDraft(input: {
   readonly ctx: MutationCtx;
-  readonly doc: { readonly id: string; readonly owner_id: string };
+  readonly doc: {
+    readonly id: string;
+    readonly owner_id: string;
+    readonly working_draft_id: string | null;
+  };
   readonly parent: ContentDraft;
   readonly existing: ContentDraft | null;
   readonly draftId: string;

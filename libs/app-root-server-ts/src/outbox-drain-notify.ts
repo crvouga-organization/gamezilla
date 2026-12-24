@@ -54,7 +54,9 @@ export function wrapConsumerTxWith(
   onWrap: (wrapped: ReturnType<typeof wrapMutationDb>) => void
 ): NonNullable<DrainOutboxDeps['wrapConsumerTx']> {
   return (tx, consumer) => {
-    const batched = withPostgresTransactionBatching(tx);
+    const batched = withPostgresTransactionBatching(tx, {
+      inTransaction: true,
+    });
     const wrapped = wrapMutationDb(batched, accountMutationEnv('', args), {
       hardDeletable: new Set(consumer.erases ?? []),
     });

@@ -298,7 +298,6 @@ async function runWithSavepoint<T>(
   prepare: (tx: SqlClient) => void,
   body: (tx: SqlClient) => Promise<T>
 ): Promise<T> {
-  prepare(tx);
   let savepointFailed = false;
   let savepointError: unknown;
   const savepoint = tx
@@ -307,6 +306,7 @@ async function runWithSavepoint<T>(
       savepointFailed = true;
       savepointError = error;
     });
+  prepare(tx);
   try {
     const result = await body(tx);
     await savepoint;
