@@ -54,7 +54,6 @@ export function run(
   }
 }
 
-/** Output limit for one captured command: a repository-wide `git diff` lists every path. */
 const CAPTURE_MAX_BYTES = 256 * 1024 * 1024;
 
 export function capture(
