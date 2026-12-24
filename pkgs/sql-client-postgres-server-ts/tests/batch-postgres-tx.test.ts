@@ -4,7 +4,10 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { freePostgresPort } from '@pkgs/postgres-emulates-server-ts/free-port';
 import { startEmulatesPostgres } from '@pkgs/postgres-emulates-server-ts/start';
-import { withPostgresTransactionBatching } from '@pkgs/sql-client-postgres-server-ts/batch-postgres-tx';
+import {
+  isPostgresTransactionBatched,
+  withPostgresTransactionBatching,
+} from '@pkgs/sql-client-postgres-server-ts/batch-postgres-tx';
 import { openPgClient } from '@pkgs/sql-client-postgres-server-ts/connect';
 import {
   attachPipelinedCommit,
@@ -321,6 +324,174 @@ test('errors in a combined transaction batch reject all waiters without retrying
       expect(settled[1]?.status).toBe('rejected');
       await txBatched.run(raw('ROLLBACK TO SAVEPOINT txb_sp'));
     });
+  } finally {
+    await sqlClient.disconnect();
+  }
+});
+
+async function seedOutboxLikeTables(sqlClient: SqlClient): Promise<void> {
+  await sqlClient.run(
+    sql`CREATE TABLE txb_games (id TEXT PRIMARY KEY, rev INT NOT NULL)`
+  );
+  await sqlClient.run(
+    sql`CREATE TABLE txb_events (id TEXT PRIMARY KEY, kind TEXT NOT NULL)`
+  );
+  await sqlClient.run(
+    sql`CREATE TABLE txb_subs (id TEXT NOT NULL, kind TEXT NOT NULL)`
+  );
+  await sqlClient.run(
+    sql`CREATE TABLE txb_deliveries (id TEXT PRIMARY KEY, event_id TEXT NOT NULL, consumer_id TEXT NOT NULL, UNIQUE (event_id, consumer_id))`
+  );
+  await sqlClient.run(
+    sql`INSERT INTO txb_games (id, rev) VALUES (${'g1'}, ${1})`
+  );
+  await sqlClient.run(
+    sql`INSERT INTO txb_subs (id, kind) VALUES (${'c1'}, ${'move'}), (${'c2'}, ${'notice'})`
+  );
+}
+
+function sendOutboxLikeEvent(tx: SqlClient, id: string, kind: string) {
+  return Promise.all([
+    tx.run(sql`
+      INSERT INTO txb_events (id, kind)
+      VALUES (${id}, ${kind})
+      ON CONFLICT (id) DO NOTHING
+    `),
+    tx.query(sql<{ id: string }>`
+      INSERT INTO txb_deliveries (id, event_id, consumer_id)
+      WITH consumers AS (
+        SELECT id AS consumer FROM txb_subs WHERE kind = ${kind}
+      )
+      SELECT ${`${id}:`} || s.consumer, ${id}, s.consumer
+        FROM consumers s
+      ON CONFLICT (event_id, consumer_id) DO NOTHING
+      RETURNING id
+    `),
+  ]);
+}
+
+test('multiple INSERT ON CONFLICT DO NOTHING writes to the same table coalesce with disjoint writes and preserve duplicate-key semantics', async () => {
+  const { sqlClient } = await openPgClient({
+    connectionString: pg.url,
+    dbScope: createPostgresDbScope('public'),
+  });
+  try {
+    await seedOutboxLikeTables(sqlClient);
+    const rec = recordingClient(sqlClient);
+    await rec.client.transaction(async (tx) => {
+      const batched = withPostgresTransactionBatching(tx);
+      expect(isPostgresTransactionBatched(batched)).toBe(true);
+      expect(withPostgresTransactionBatching(batched)).toBe(batched);
+      const [upd, first, second, duplicate] = await Promise.all([
+        batched.run(sql`UPDATE txb_games SET rev = rev + 1 WHERE id = ${'g1'}`),
+        sendOutboxLikeEvent(batched, 'e1', 'move'),
+        sendOutboxLikeEvent(batched, 'e2', 'notice'),
+        sendOutboxLikeEvent(batched, 'e1', 'move'),
+      ]);
+      expect(upd.changes).toBe(1);
+      expect(first[0].changes).toBe(1);
+      expect(first[1]).toEqual([{ id: 'e1:c1' }]);
+      expect(second[0].changes).toBe(1);
+      expect(second[1]).toEqual([{ id: 'e2:c2' }]);
+      expect(duplicate[0].changes).toBe(0);
+      expect(duplicate[1]).toEqual([]);
+    });
+
+    expect(rec.sent).toHaveLength(1);
+    expect(rec.sent[0]).toContain('UPDATE txb_games');
+    expect(rec.sent[0]).toContain('INSERT INTO txb_events');
+    expect(rec.sent[0]).toContain('INSERT INTO txb_deliveries');
+  } finally {
+    await sqlClient.disconnect();
+  }
+});
+
+test('ON CONFLICT DO UPDATE, self-reading INSERT, and post-insert SELECT still split across statements', async () => {
+  const { sqlClient } = await openPgClient({
+    connectionString: pg.url,
+    dbScope: createPostgresDbScope('public'),
+  });
+  try {
+    await sqlClient.run(
+      sql`CREATE TABLE txb_upsert (id TEXT PRIMARY KEY, val INT NOT NULL)`
+    );
+    const rec = recordingClient(sqlClient);
+    await rec.client.transaction(async (tx) => {
+      const batched = withPostgresTransactionBatching(tx);
+      await Promise.all([
+        batched.run(sql`
+          INSERT INTO txb_upsert (id, val) VALUES (${'u1'}, ${1})
+          ON CONFLICT (id) DO UPDATE SET val = excluded.val
+        `),
+        batched.run(sql`
+          INSERT INTO txb_upsert (id, val) VALUES (${'u1'}, ${2})
+          ON CONFLICT (id) DO UPDATE SET val = excluded.val
+        `),
+      ]);
+    });
+    expect(rec.sent).toHaveLength(2);
+
+    rec.sent.length = 0;
+    await rec.client.transaction(async (tx) => {
+      const batched = withPostgresTransactionBatching(tx);
+      const [inserted, readAfter] = await Promise.all([
+        batched.run(sql`
+          INSERT INTO txb_upsert (id, val) VALUES (${'u2'}, ${9})
+          ON CONFLICT (id) DO NOTHING
+        `),
+        batched.query(
+          sql<{ val: number }>`SELECT val FROM txb_upsert WHERE id = ${'u2'}`
+        ),
+      ]);
+      expect(inserted.changes).toBe(1);
+      expect(readAfter).toEqual([{ val: 9 }]);
+    });
+    expect(rec.sent).toHaveLength(2);
+  } finally {
+    await sqlClient.disconnect();
+  }
+});
+
+test('self-reading INSERT splits while 10 append-only INSERTs coalesce into one statement', async () => {
+  const { sqlClient } = await openPgClient({
+    connectionString: pg.url,
+    dbScope: createPostgresDbScope('public'),
+  });
+  try {
+    const rec = recordingClient(sqlClient);
+    await rec.client.transaction(async (tx) => {
+      const batched = withPostgresTransactionBatching(tx);
+      const [inserted, copied] = await Promise.all([
+        batched.run(sql`
+          INSERT INTO txb_upsert (id, val) VALUES (${'u3'}, ${15})
+          ON CONFLICT (id) DO NOTHING
+        `),
+        batched.run(sql`
+          INSERT INTO txb_upsert (id, val)
+          SELECT ${'u3-copy'}, val FROM txb_upsert WHERE id = ${'u3'}
+          ON CONFLICT (id) DO NOTHING
+        `),
+      ]);
+      expect(inserted.changes).toBe(1);
+      expect(copied.changes).toBe(1);
+    });
+    expect(rec.sent).toHaveLength(2);
+
+    rec.sent.length = 0;
+    await rec.client.transaction(async (tx) => {
+      const batched = withPostgresTransactionBatching(tx);
+      const results = await Promise.all(
+        Array.from({ length: 10 }, (_, idx) =>
+          batched.run(sql`
+            INSERT INTO txb_upsert (id, val)
+            VALUES (${`bulk-${String(idx)}`}, ${idx})
+            ON CONFLICT (id) DO NOTHING
+          `)
+        )
+      );
+      expect(results.every((r) => r.changes === 1)).toBe(true);
+    });
+    expect(rec.sent).toHaveLength(1);
   } finally {
     await sqlClient.disconnect();
   }

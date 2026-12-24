@@ -9,34 +9,29 @@ import {
 import { propagateRequestMeta } from '@pkgs/sql-client-root-shared-ts/statement-cache';
 import type { Sql } from '@pkgs/sql-root-shared-ts/sql';
 import sql, { join, raw, retypeSql } from '@pkgs/sql-root-shared-ts/sql';
+import { isCoalescableRead } from './coalesce-postgres-reads';
+import { partitionTxWave } from './partition-postgres-tx-wave';
 import {
+  collectReadTables,
   type ParsedWrite,
   parseCoalescableWrite,
   parseRowsCell,
   readLastInsertRowid,
-} from './batch-postgres-writes';
-import { isCoalescableRead } from './coalesce-postgres-reads';
-import { MAX_COMBINED_SQL_WEIGHT, readSqlWeight } from './read-weight';
+} from './postgres-write-parse';
+import { readSqlWeight } from './read-weight';
 
 const DEFAULT_MAX_PER_STATEMENT = 16;
-const DEFAULT_MAX_WRITES_PER_STATEMENT = 8;
-const MAX_COMBINED_VALUES = 2_000;
+const DEFAULT_MAX_WRITES_PER_STATEMENT = 16;
 const QUIET_MICROTASK_TICKS = 8;
 const MAX_SETTLE_TICKS = 24;
 
-const TABLE_REF_RE =
-  /\b(?:from|join|into|update)\s+(?:only\s+)?(?:"?([a-z_][a-z0-9_]*)"?\.)?"?([a-z_][a-z0-9_]*)"?\b/gi;
-const COMMA_JOIN_RE =
-  /\bfrom\s+(?:only\s+)?(?:"?[a-z_][a-z0-9_]*"?\.)?"?[a-z_][a-z0-9_]*"?(?:\s+(?:as\s+)?[a-z_][a-z0-9_]*)?\s*,/i;
-const SKIPPED_TABLE_KEYWORDS: ReadonlySet<string> = new Set([
-  'only',
-  'lateral',
-  'select',
-  'values',
-  'set',
-  'default',
-  'nothing',
-]);
+const TX_BATCHED_SYMBOL = Symbol.for(
+  '@pkgs/sql-client-postgres-server-ts/tx-batched'
+);
+
+export function isPostgresTransactionBatched(db: object): boolean {
+  return Reflect.get(db, TX_BATCHED_SYMBOL) === true;
+}
 
 const DEFAULT_TIMESTAMP_COLUMNS: ReadonlySet<string> = new Set([
   'created_at',
@@ -67,8 +62,10 @@ type QueuedTxWrite = {
   readonly kind: 'write';
   readonly query: Sql<Record<string, unknown>>;
   readonly writeTable: string;
+  readonly readTables: ReadonlySet<string>;
   readonly allTables: ReadonlySet<string>;
   readonly hasReturning: boolean;
+  readonly appendOnlyInsert: boolean;
   readonly parseCell: (
     cell: unknown,
     timestampColumns: ReadonlySet<string>
@@ -85,19 +82,6 @@ type TxBatchLimits = {
   readonly timestampColumns: ReadonlySet<string>;
 };
 
-function collectReadTables(querySql: string): ReadonlySet<string> | null {
-  const stripped = querySql.replace(/'(?:''|[^'])*'/g, "''");
-  if (COMMA_JOIN_RE.test(stripped)) return null;
-  const tables = new Set<string>();
-  for (const match of stripped.matchAll(TABLE_REF_RE)) {
-    const table = match[2]?.toLowerCase();
-    if (table !== undefined && !SKIPPED_TABLE_KEYWORDS.has(table)) {
-      tables.add(table);
-    }
-  }
-  return tables;
-}
-
 function isPostgresSqlTx(db: SqlTx): boolean {
   return 'dbScope' in db && db.dbScope !== undefined;
 }
@@ -113,113 +97,6 @@ function isFullSqlClient(db: SqlTx): db is SqlClient {
     'transaction' in db &&
     typeof db.transaction === 'function'
   );
-}
-
-function readConflictsWithWrites(
-  item: QueuedTxRead,
-  writeTables: ReadonlySet<string>
-): boolean {
-  if (writeTables.size === 0) return false;
-  if (item.readTables === null) return true;
-  for (const table of item.readTables) {
-    if (writeTables.has(table)) return true;
-  }
-  return false;
-}
-
-function writeConflictsWithWrites(
-  item: QueuedTxWrite,
-  writeTables: ReadonlySet<string>,
-  allWriteTables: ReadonlySet<string>
-): boolean {
-  if (allWriteTables.has(item.writeTable)) return true;
-  for (const table of item.allTables) {
-    if (writeTables.has(table)) return true;
-  }
-  return false;
-}
-
-type BatchAccumulator = {
-  items: QueuedTxItem[];
-  writeTables: Set<string>;
-  allWriteTables: Set<string>;
-  writeCount: number;
-  boundValues: number;
-  readWeight: number;
-};
-
-function emptyBatchAccumulator(): BatchAccumulator {
-  return {
-    items: [],
-    writeTables: new Set<string>(),
-    allWriteTables: new Set<string>(),
-    writeCount: 0,
-    boundValues: 0,
-    readWeight: 0,
-  };
-}
-
-function itemConflictsWithAccumulator(
-  acc: BatchAccumulator,
-  item: QueuedTxItem
-): boolean {
-  if (item.kind === 'read') {
-    return readConflictsWithWrites(item, acc.writeTables);
-  }
-  return writeConflictsWithWrites(item, acc.writeTables, acc.allWriteTables);
-}
-
-function itemExceedsAccumulatorLimits(
-  acc: BatchAccumulator,
-  item: QueuedTxItem,
-  limits: Pick<TxBatchLimits, 'maxPerStatement' | 'maxWritesPerStatement'>
-): boolean {
-  if (acc.items.length >= limits.maxPerStatement) return true;
-  if (item.kind === 'write' && acc.writeCount >= limits.maxWritesPerStatement) {
-    return true;
-  }
-  if (acc.boundValues + item.query.values.length > MAX_COMBINED_VALUES) {
-    return true;
-  }
-  return (
-    item.kind === 'read' &&
-    acc.readWeight > 0 &&
-    acc.readWeight + item.sqlWeight > MAX_COMBINED_SQL_WEIGHT
-  );
-}
-
-function appendToAccumulator(acc: BatchAccumulator, item: QueuedTxItem): void {
-  acc.items.push(item);
-  acc.boundValues += item.query.values.length;
-  if (item.kind === 'read') {
-    acc.readWeight += item.sqlWeight;
-    return;
-  }
-  acc.writeCount += 1;
-  acc.writeTables.add(item.writeTable);
-  for (const table of item.allTables) acc.allWriteTables.add(table);
-}
-
-function partitionTxWave(
-  wave: readonly QueuedTxItem[],
-  limits: Pick<TxBatchLimits, 'maxPerStatement' | 'maxWritesPerStatement'>
-): QueuedTxItem[][] {
-  const batches: QueuedTxItem[][] = [];
-  let acc = emptyBatchAccumulator();
-
-  for (const item of wave) {
-    if (
-      acc.items.length > 0 &&
-      (itemConflictsWithAccumulator(acc, item) ||
-        itemExceedsAccumulatorLimits(acc, item, limits))
-    ) {
-      batches.push(acc.items);
-      acc = emptyBatchAccumulator();
-    }
-    appendToAccumulator(acc, item);
-  }
-  if (acc.items.length > 0) batches.push(acc.items);
-  return batches;
 }
 
 function cteForItem(item: QueuedTxItem, index: number): Sql<unknown> {
@@ -349,8 +226,10 @@ function createQueuedTxWriteQuery<T extends Record<string, unknown>>(
     kind: 'write',
     query: retypeSql<Record<string, unknown>>(query),
     writeTable: parsed.writeTable,
+    readTables: parsed.readTables,
     allTables: parsed.allTables,
     hasReturning: parsed.hasReturning,
+    appendOnlyInsert: parsed.appendOnlyInsert,
     parseCell: (cell, tsCols) => {
       const rows = parseRowsCell<T>(cell, tsCols);
       return () => resolve(rows);
@@ -372,8 +251,10 @@ function createQueuedTxWriteRun(
     kind: 'write',
     query: retypeSql<Record<string, unknown>>(query),
     writeTable: parsed.writeTable,
+    readTables: parsed.readTables,
     allTables: parsed.allTables,
     hasReturning: parsed.hasReturning,
+    appendOnlyInsert: parsed.appendOnlyInsert,
     parseCell: (cell, tsCols) => {
       if (parsed.hasReturning) {
         const rows = parseRowsCell<Record<string, unknown>>(cell, tsCols);
@@ -478,6 +359,60 @@ function createTxQueue(db: SqlTx, limits: TxBatchLimits) {
   return { flush, query, run };
 }
 
+function resolveTxBatchLimits(
+  options: PostgresTransactionBatchOptions
+): TxBatchLimits {
+  return {
+    maxPerStatement: Math.max(
+      1,
+      options.maxPerStatement ?? DEFAULT_MAX_PER_STATEMENT
+    ),
+    maxWritesPerStatement: Math.max(
+      1,
+      options.maxWritesPerStatement ?? DEFAULT_MAX_WRITES_PER_STATEMENT
+    ),
+    timestampColumns: options.timestampColumns ?? DEFAULT_TIMESTAMP_COLUMNS,
+  };
+}
+
+function hasDefaultBatchOptions(
+  options: PostgresTransactionBatchOptions
+): boolean {
+  return (
+    options.maxPerStatement === undefined &&
+    options.maxWritesPerStatement === undefined &&
+    options.timestampColumns === undefined
+  );
+}
+
+function buildTxWrapper(
+  db: SqlTx,
+  queue: ReturnType<typeof createTxQueue>
+): SqlTx {
+  const base: SqlTx = {
+    ...('dbScope' in db && db.dbScope !== undefined
+      ? { dbScope: db.dbScope }
+      : {}),
+    query: queue.query,
+    run: queue.run,
+  };
+  if (!isFullSqlClient(db)) return base;
+  const full: SqlClient = {
+    ...base,
+    connect: () => db.connect(),
+    disconnect: () => db.disconnect(),
+    prepare: (q) => {
+      queue.flush();
+      return db.prepare(q);
+    },
+    transaction: (fn, mode) => {
+      queue.flush();
+      return db.transaction(fn, mode);
+    },
+  };
+  return full;
+}
+
 export function withPostgresTransactionBatching(
   db: SqlClient,
   options?: PostgresTransactionBatchOptions
@@ -491,43 +426,17 @@ export function withPostgresTransactionBatching(
   options: PostgresTransactionBatchOptions = {}
 ): SqlTx {
   if (!isPostgresSqlTx(db)) return db;
-  const { flush, query, run } = createTxQueue(db, {
-    maxPerStatement: Math.max(
-      1,
-      options.maxPerStatement ?? DEFAULT_MAX_PER_STATEMENT
-    ),
-    maxWritesPerStatement: Math.max(
-      1,
-      options.maxWritesPerStatement ?? DEFAULT_MAX_WRITES_PER_STATEMENT
-    ),
-    timestampColumns: options.timestampColumns ?? DEFAULT_TIMESTAMP_COLUMNS,
-  });
-  const base: SqlTx = {
-    ...('dbScope' in db && db.dbScope !== undefined
-      ? { dbScope: db.dbScope }
-      : {}),
-    query,
-    run,
-  };
-  const fullClient = (client: SqlClient): SqlClient => ({
-    ...base,
-    connect: () => client.connect(),
-    disconnect: () => client.disconnect(),
-    prepare: (q) => {
-      flush();
-      return client.prepare(q);
-    },
-    transaction: (fn, mode) => {
-      flush();
-      return client.transaction(fn, mode);
-    },
-  });
-  const wrapper: SqlTx = isFullSqlClient(db) ? fullClient(db) : base;
+  if (isPostgresTransactionBatched(db) && hasDefaultBatchOptions(options)) {
+    return db;
+  }
+  const queue = createTxQueue(db, resolveTxBatchLimits(options));
+  const wrapper = buildTxWrapper(db, queue);
   if (hasPipelinedCommit(db)) {
     attachPipelinedCommit(wrapper, () => {
-      flush();
+      queue.flush();
       schedulePipelinedCommit(db);
     });
   }
+  Reflect.set(wrapper, TX_BATCHED_SYMBOL, true);
   return propagateRequestMeta(db, wrapper);
 }

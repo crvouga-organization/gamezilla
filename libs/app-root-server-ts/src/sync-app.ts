@@ -175,11 +175,15 @@ function composeAuthorize(deps: SyncAppDeps): MutationAuthorize {
 
 function committedMutationsDrain(
   deps: SyncAppDeps,
-  nextCheckpoint: () => string
+  nextCheckpoint: () => string,
+  timestampColumns: ReadonlySet<string>
 ): NonNullable<CreateSyncAppDeps['onCommittedMutations']> {
   return async (batch) => {
     const store = apiRequestAsyncLocalStorage.getStore();
     assert.defined(store, 'sync outbox: request store missing');
+    const drainDb = withPostgresTransactionBatching(batch.db, {
+      timestampColumns,
+    });
     if (batch.captures !== undefined) {
       const due = capturedOutboxScope(batch.captures, store.clock.now());
       if (due.eventIds.length === 0) return;
@@ -190,7 +194,7 @@ function committedMutationsDrain(
           : consumersForEvents(eager, new Set(due.eventTypes));
       if (due.eventIds.length * matching.all().length <= 50) {
         kickRequestPassOns({
-          db: batch.db,
+          db: drainDb,
           clock: store.clock,
           createId: store.createId,
           objectStore: store.objectStore,
@@ -207,7 +211,15 @@ function committedMutationsDrain(
       openFreshSqlClient: store.openFreshSqlClient,
       run: (freshDb, onLeaseReleaseFailed) =>
         drainCommittedMutationOutbox({
-          batch: freshDb === undefined ? batch : { ...batch, db: freshDb },
+          batch:
+            freshDb === undefined
+              ? { ...batch, db: drainDb }
+              : {
+                  ...batch,
+                  db: withPostgresTransactionBatching(freshDb, {
+                    timestampColumns,
+                  }),
+                },
           consumerRegistry,
           topicMap: deps.app.topicMap,
           ...(deps.pubsub === undefined ? {} : { pubsub: deps.pubsub }),
@@ -270,13 +282,14 @@ function wrapMutationBatchClient(
   });
 }
 
-function syncEngineRequestSettings(
-  deps: SyncAppDeps,
-  mutations: SyncEngineRequestSettings['mutations'],
-  authorize: MutationAuthorize,
-  nextCheckpoint: () => string
-): SyncEngineRequestSettings {
-  const timestampColumns = collectTimestampColumns(deps.app.tables);
+function syncEngineRequestSettings(args: {
+  readonly deps: SyncAppDeps;
+  readonly mutations: SyncEngineRequestSettings['mutations'];
+  readonly authorize: MutationAuthorize;
+  readonly nextCheckpoint: () => string;
+  readonly timestampColumns: ReadonlySet<string>;
+}): SyncEngineRequestSettings {
+  const { deps, mutations, authorize, nextCheckpoint, timestampColumns } = args;
   const prefetchAccountPrivacy = deps.app.tableNames.includes(
     'profile_account_privacy'
   );
@@ -342,8 +355,15 @@ export async function createSyncApp(deps: SyncAppDeps) {
   deps.hosts.operations.install(operations);
   const external = createExternalReads({ now: deps.now, timers: deps.timers });
   deps.hosts.externalReads.install(external);
+  const timestampColumns = collectTimestampColumns(deps.app.tables);
   return createSyncEngineApp({
-    ...syncEngineRequestSettings(deps, mutations, authorize, nextCheckpoint),
+    ...syncEngineRequestSettings({
+      deps,
+      mutations,
+      authorize,
+      nextCheckpoint,
+      timestampColumns,
+    }),
     executors,
     composed: { external, timers: deps.timers },
     onOperationsAccepted: async () => {
@@ -364,7 +384,11 @@ export async function createSyncApp(deps: SyncAppDeps) {
         deps
       );
     },
-    onCommittedMutations: committedMutationsDrain(deps, nextCheckpoint),
+    onCommittedMutations: committedMutationsDrain(
+      deps,
+      nextCheckpoint,
+      timestampColumns
+    ),
     settleCommitted: settleAfterResponse,
   });
 }

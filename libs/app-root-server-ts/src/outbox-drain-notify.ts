@@ -5,7 +5,10 @@ import type { Clock } from '@pkgs/clock-shared-ts/types';
 import type { OutboxConsumerRegistry } from '@pkgs/outbox-shared-ts/define-consumer';
 import type { DrainOutboxDeps } from '@pkgs/outbox-shared-ts/drain';
 import type { PubSub } from '@pkgs/pubsub-root-shared-ts/interface';
-import { withPostgresTransactionBatching } from '@pkgs/sql-client-postgres-server-ts/batch-postgres-tx';
+import {
+  isPostgresTransactionBatched,
+  withPostgresTransactionBatching,
+} from '@pkgs/sql-client-postgres-server-ts/batch-postgres-tx';
 import { withPostgresReadBatching } from '@pkgs/sql-client-postgres-server-ts/coalesce-postgres-reads';
 import type { SqlClient } from '@pkgs/sql-client-root-shared-ts/interface';
 import { notifyChannels } from '@pkgs/sync-engine-server-ts/notify-channels';
@@ -60,6 +63,29 @@ export function wrapConsumerTxWith(
   };
 }
 
+export async function settleDrainWithPostCommits(
+  run: () => Promise<number>,
+  settle: () => readonly Promise<unknown>[]
+): Promise<number> {
+  let result = 0;
+  let drainError: { readonly value: unknown } | undefined;
+  let postCommitError: { readonly value: unknown } | undefined;
+  try {
+    result = await run();
+  } catch (error: unknown) {
+    drainError = { value: error };
+  } finally {
+    const settled = await Promise.allSettled(settle());
+    const rejected = settled.find((item) => item.status === 'rejected');
+    if (rejected?.status === 'rejected') {
+      postCommitError = { value: rejected.reason };
+    }
+  }
+  if (drainError !== undefined) throw drainError.value;
+  if (postCommitError !== undefined) throw postCommitError.value;
+  return result;
+}
+
 export function orderedPublishes(): PublishQueue {
   let tail = Promise.resolve();
   return {
@@ -102,7 +128,9 @@ export async function notifyCommittedPass(
     topicMap: args.topicMap ?? topicMapForRegistry(consumers),
     captures: captures.map((capture) => capture.getCapture()),
     notifyUserIds,
-    db: withPostgresReadBatching(args.db, { lanes: 1 }),
+    db: isPostgresTransactionBatched(args.db)
+      ? args.db
+      : withPostgresReadBatching(args.db, { lanes: 1 }),
     ctx: topicMapCtxFromEnv(
       accountMutationEnv(notifyUserIds[0] ?? 'system', args)
     ),
