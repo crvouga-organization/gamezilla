@@ -9,6 +9,7 @@ import type {
 import {
   metricPointsOf,
   metricsDocumentOf,
+  rollupScopeVersion,
   seriesKey,
 } from './otlp-metric-points';
 import {
@@ -29,11 +30,47 @@ export const ROLLUP_AFTER_MS = 2 * HOUR_MS;
 
 export const LOOKBACK_MS = HOUR_MS;
 
+export const ROLLUP_SCOPE_VERSION = '2';
+
+type CumulativeSpan = {
+  first: CounterPoint | HistogramPoint;
+  last: CounterPoint | HistogramPoint;
+};
+
+function cumulativeTotal(point: CounterPoint | HistogramPoint): number {
+  return point.kind === 'counter' ? point.value : point.count;
+}
+
+function recordCumulative(
+  cumulative: Map<string, CumulativeSpan>,
+  point: CounterPoint | HistogramPoint
+): void {
+  const key = `${seriesKey(point)}\u0000${String(point.startMs)}`;
+  const found = cumulative.get(key);
+  if (found === undefined) {
+    cumulative.set(key, { first: point, last: point });
+    return;
+  }
+  const total = cumulativeTotal(point);
+  if (
+    point.atMs < found.first.atMs ||
+    (point.atMs === found.first.atMs && total < cumulativeTotal(found.first))
+  ) {
+    found.first = point;
+  }
+  if (
+    point.atMs > found.last.atMs ||
+    (point.atMs === found.last.atMs && total > cumulativeTotal(found.last))
+  ) {
+    found.last = point;
+  }
+}
+
 export function rollUpHour(
   points: readonly MetricPoint[]
 ): readonly MetricPoint[] {
   const out: MetricPoint[] = [];
-  const cumulative = new Map<string, CounterPoint | HistogramPoint>();
+  const cumulative = new Map<string, CumulativeSpan>();
   const delta = new Map<string, CounterPoint | HistogramPoint>();
   for (const point of points) {
     if (point.kind === 'gauge') {
@@ -41,17 +78,19 @@ export function rollUpHour(
       continue;
     }
     if (point.temporality === 'cumulative') {
-      const key = `${seriesKey(point)}\u0000${String(point.startMs)}`;
-      const found = cumulative.get(key);
-      if (found === undefined || found.atMs <= point.atMs)
-        cumulative.set(key, point);
+      recordCumulative(cumulative, point);
       continue;
     }
     const key = seriesKey(point);
     const found = delta.get(key);
     delta.set(key, found === undefined ? point : addDelta(found, point));
   }
-  return [...out, ...cumulative.values(), ...delta.values()];
+  const cumulativePoints: (CounterPoint | HistogramPoint)[] = [];
+  for (const { first, last } of cumulative.values()) {
+    cumulativePoints.push(first);
+    if (first !== last) cumulativePoints.push(last);
+  }
+  return [...out, ...cumulativePoints, ...delta.values()];
 }
 
 function addDelta<P extends CounterPoint | HistogramPoint>(a: P, b: P): P {
@@ -102,12 +141,23 @@ export function createArchiveMetricSource(
   const closedHour = async (atMs: number): Promise<readonly MetricPoint[]> => {
     const key = rollupKey(options.environment, atMs);
     const rolled = await readJsonObject(options.store, key);
-    if (rolled !== null) return metricPointsOf(rolled);
-    const points = rollUpHour(await rawHour(atMs));
+    if (
+      rolled !== null &&
+      rollupScopeVersion(rolled) === ROLLUP_SCOPE_VERSION
+    ) {
+      return metricPointsOf(rolled);
+    }
+    const raw = await rawHour(atMs);
+    if (raw.length === 0 && rolled !== null) return metricPointsOf(rolled);
+    const points = rollUpHour(raw);
     if (options.compact && points.length > 0) {
       await options.store.put(
         key,
-        new TextEncoder().encode(JSON.stringify(metricsDocumentOf(points))),
+        new TextEncoder().encode(
+          JSON.stringify(
+            metricsDocumentOf(points, { scopeVersion: ROLLUP_SCOPE_VERSION })
+          )
+        ),
         'application/json'
       );
     }

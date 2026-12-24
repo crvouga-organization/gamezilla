@@ -1003,6 +1003,12 @@
       "invariant": "sync.shown-text-never-goes-back",
       "replays": "8edddb3d379d3267",
       "minimumSteps": 7
+    },
+    "revoked-device-database-closed": {
+      "target": "services/sync",
+      "invariant": null,
+      "replays": "389fa1e66ab171ef",
+      "minimumSteps": 6
     }
   }
 }
