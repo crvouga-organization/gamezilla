@@ -66,3 +66,33 @@ test('renaming a space on a phone replaces the settings icon node instead of shi
   expect(nextSvg).not.toBeNull();
   expect(nextSvg).not.toBe(firstSvg);
 });
+
+test('a loading space name omits the settings icon until the name resolves so it never shifts beside the fallback label', () => {
+  const [name, setName] = createSignal('');
+  renderUi(
+    () => (
+      <SurfaceStackProvider>
+        <SpaceShell
+          spaceName={name()}
+          title="Quoridor"
+          onBack={() => {}}
+          onSettings={() => {}}
+          onMembers={() => {}}
+          onMinimize={() => {}}
+          testIds={{ settings: 'space-settings' }}
+        >
+          <div />
+        </SpaceShell>
+      </SurfaceStackProvider>
+    ),
+    { width: 390, height: 757 }
+  );
+  const button = screen.getByTestId('space-settings');
+  expect(button.querySelector('svg')).toBeNull();
+
+  setName('Space');
+  flush();
+
+  expect(screen.getByTestId('space-settings')).toBe(button);
+  expect(button.querySelector('svg')).not.toBeNull();
+});

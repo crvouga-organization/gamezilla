@@ -1,4 +1,9 @@
 import {
+  afterPaint,
+  useOptionalFramePort,
+  useOptionalTimers,
+} from '@pkgs/clock-client-ts/solid';
+import {
   createFrameResizeObserver,
   settleBeforePaint,
 } from '@pkgs/ui-root-client-ts/observe-element-resize';
@@ -9,6 +14,7 @@ import {
   type Accessor,
   children,
   createSignal,
+  onCleanup,
   onSettled,
   Show,
 } from 'solid-js';
@@ -248,6 +254,27 @@ function WordTileRegions(props: {
   );
 }
 
+function useBoardStageReady(
+  root: () => HTMLElement | undefined
+): Accessor<boolean> {
+  const frame = useOptionalFramePort();
+  const timers = useOptionalTimers();
+  if (!frame?.synchronizedWithPaint || timers === undefined) return () => true;
+  const [ready, setReady] = createSignal(false);
+  let stop = (): void => undefined;
+  onCleanup(() => stop());
+  onSettled(() => {
+    const element = root();
+    if (!element?.closest('[data-game-fixed]')) {
+      setReady(true);
+      return;
+    }
+    stop();
+    stop = afterPaint(frame, timers, () => setReady(true));
+  });
+  return ready;
+}
+
 /**
  * One seat's word workspace, in reading order for its layout: the notice,
  * the board, then under it the feedback, the rack and the actions (when
@@ -273,6 +300,7 @@ export function WordTileWorkspace(props: {
 }): JSX.Element {
   let root: HTMLDivElement | undefined;
   const { wide, room } = createWorkspaceMeasure(() => root);
+  const boardReady = useBoardStageReady(() => root);
   const noticeSlot = createScreenSlot(() => props.notice);
   const notice = children(() => (
     <div class={styles['notice']}>{noticeSlot.content()}</div>
@@ -288,7 +316,9 @@ export function WordTileWorkspace(props: {
     <div class={styles['feedback']}>{props.feedback}</div>
   ));
   const board = children(() => (
-    <div class={styles['board']}>{props.board}</div>
+    <div class={styles['board']}>
+      <Show when={boardReady()}>{props.board}</Show>
+    </div>
   ));
   return (
     <div
