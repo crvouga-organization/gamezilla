@@ -1,0 +1,6 @@
+{
+  "plugin:./libs/tools-harness-ts/biome-plugins/import-no-ui-framework.grit": [
+    "**/platform/room/collab-shared/src/**/*.{ts,tsx}",
+    "**/platform/room/collab-shared/tests/**/*.{ts,tsx}"
+  ]
+}

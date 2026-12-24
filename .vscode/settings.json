@@ -324,8 +324,8 @@
     "xyflow"
   ],
   "yaml.schemas": {
-    "./pkgs/sounds-shared-ts/sounds.schema.json": [
-      "pkgs/sounds-shared-ts/sounds.yaml"
+    "./platform/sounds/sounds-shared/sounds.schema.json": [
+      "platform/sounds/sounds-shared/sounds.yaml"
     ],
     "https://json.schemastore.org/github-workflow.json": [
       ".github/workflows/*.{yml,yaml}"

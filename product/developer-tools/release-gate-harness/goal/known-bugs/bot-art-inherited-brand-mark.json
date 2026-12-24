@@ -1,0 +1,4 @@
+{
+  "summary": "Bots and companions inherited dinosaur app branding instead of using robot artwork.",
+  "regressionTest": "product/developer-tools/storybook-harness/tests/identity-and-counts.test.tsx"
+}

@@ -1,0 +1,10 @@
+{
+  "plugin:./libs/tools-harness-ts/biome-plugins/no-direct-pg-imports.grit": [
+    "!**/platform/sql/sql-client-postgres-server/src/connect.ts",
+    "!**/platform/sql/sql-client-postgres-server/src/ping.ts"
+  ],
+  "plugin:./libs/tools-harness-ts/biome-plugins/import-no-ui-framework.grit": [
+    "**/platform/sql/sql-client-postgres-server/src/**/*.{ts,tsx}",
+    "**/platform/sql/sql-client-postgres-server/tests/**/*.{ts,tsx}"
+  ]
+}

@@ -1,5 +1,0 @@
-{
-  "plugin:./libs/tools-harness-ts/biome-plugins/import-auth-vendor.grit": [
-    "**/pkgs/auth-root-shared-ts/src/**/*.{ts,tsx}"
-  ]
-}

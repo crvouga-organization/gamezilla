@@ -1,0 +1,4 @@
+{
+  "summary": "A 100% integrity target generated burn expressions dividing by zero and an unsupported hosted error-budget objective.",
+  "regressionTest": "product/infrastructure/infra-observability-server/tests/slo-integrity.test.ts"
+}

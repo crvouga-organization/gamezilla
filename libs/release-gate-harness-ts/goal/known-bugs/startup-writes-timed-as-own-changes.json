@@ -1,4 +1,0 @@
-{
-  "summary": "Changes the app made by itself, such as registering the device and profile while it opens, were timed as changes a person made. They run while the app is busiest, so people's own changes were reported as lagging. A mutation the app makes on its own is now marked and not timed.",
-  "regressionTest": "pkgs/sync-engine-client-ts/tests/automatic-write-measurement.test.ts"
-}

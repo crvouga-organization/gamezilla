@@ -1,0 +1,191 @@
+import { afterEach, expect, mock, test } from 'bun:test';
+import { GlobalMenuIdentityRoot } from '@product/app-env-client/global-menu-identity-context';
+import { AppHeaderGlobalMenu } from '@product/app-root-client/app-header-global-menu';
+import { AppHeaderGlobalMenuView } from '@product/app-root-client/app-header-global-menu-view';
+import { DevicePortsProvider } from '@product/app-root-client/device-ports-context';
+import { OfflinePreferenceProvider } from '@product/app-root-client/offline-preference';
+import { waitsForOpening } from '@product/app-root-client/opening-route';
+import { SyncStatusRoot } from '@product/app-root-client/sync-status-context';
+import { Handles } from '@product/test-ids-shared/handles';
+import { auditTree, formatFailure } from '@platform/a11y-shared/audit';
+import { labelInName } from '@platform/a11y-shared/name-rules';
+import { Journey } from '@platform/ui-semantic-client/semantic-page';
+import { createRouter, memoryHistory } from '@solidjs/router';
+import { cleanup, fireEvent, screen, waitFor } from '@solidjs/testing-library';
+import { flush } from 'solid-js';
+import { renderChrome } from './render-chrome';
+
+afterEach(cleanup);
+
+test('in the app bar the trigger is the face alone, named as the account menu', () => {
+  renderChrome(() => (
+    <AppHeaderGlobalMenuView
+      identity={{
+        usernameLabel: '@avery',
+        email: 'avery@example.test',
+        avatar: null,
+      }}
+      connectivity="online"
+      onNavigate={() => undefined}
+    />
+  ));
+  expect(screen.queryByText('@avery')).toBeNull();
+  expect(screen.getByRole('button', { name: 'Account menu' })).toBeTruthy();
+  expect(auditTree(document.body, [labelInName]).map(formatFailure)).toEqual(
+    []
+  );
+});
+
+test('the account menu mutes and unmutes sound in place', () => {
+  const navigate = mock();
+  renderChrome(() => (
+    <AppHeaderGlobalMenuView
+      identity={{ usernameLabel: '@avery', email: null, avatar: null }}
+      connectivity="online"
+      onNavigate={navigate}
+    />
+  ));
+  const trigger = screen.getByRole('button', { name: 'Account menu' });
+  for (const action of ['Mute sound', 'Unmute sound']) {
+    fireEvent.click(trigger);
+    fireEvent.click(screen.getByRole('menuitem', { name: action }));
+    expect(trigger.getAttribute('aria-expanded')).toBe('false');
+  }
+  fireEvent.click(trigger);
+  expect(screen.getByRole('menuitem', { name: 'Mute sound' })).toBeTruthy();
+  expect(navigate).not.toHaveBeenCalled();
+});
+
+test('a guest is told so and offered Sign in where an account has Account', () => {
+  const navigate = mock();
+  renderChrome(() => (
+    <AppHeaderGlobalMenuView
+      identity={{ usernameLabel: '@QuietOtter482', email: null, avatar: null }}
+      connectivity="online"
+      onNavigate={navigate}
+    />
+  ));
+  fireEvent.click(screen.getByRole('button', { name: 'Account menu' }));
+  expect(screen.getByText('Guest on this device')).toBeTruthy();
+  expect(screen.queryByRole('menuitem', { name: 'Account' })).toBeNull();
+  fireEvent.click(screen.getByRole('menuitem', { name: 'Sign in' }));
+  expect(navigate).toHaveBeenCalledWith('/more/account');
+});
+
+test('a signed-in account opens Account from its menu', () => {
+  const navigate = mock();
+  renderChrome(() => (
+    <AppHeaderGlobalMenuView
+      identity={{
+        usernameLabel: '@avery',
+        email: 'avery@example.test',
+        avatar: null,
+      }}
+      connectivity="online"
+      onNavigate={navigate}
+    />
+  ));
+  fireEvent.click(screen.getByRole('button', { name: 'Account menu' }));
+  expect(screen.queryByText('Guest on this device')).toBeNull();
+  expect(screen.queryByRole('menuitem', { name: 'Sign in' })).toBeNull();
+  fireEvent.click(screen.getByRole('menuitem', { name: 'Account' }));
+  expect(navigate).toHaveBeenCalledWith('/more/account');
+});
+
+test('shows a Billing menu item navigating to /more/billing when canViewBilling is true', () => {
+  const navigate = mock();
+  renderChrome(() => (
+    <AppHeaderGlobalMenuView
+      identity={{
+        usernameLabel: '@avery',
+        email: 'avery@example.test',
+        avatar: null,
+      }}
+      connectivity="online"
+      canViewBilling
+      onNavigate={navigate}
+    />
+  ));
+  fireEvent.click(screen.getByRole('button', { name: 'Account menu' }));
+  fireEvent.click(screen.getByRole('menuitem', { name: 'Billing' }));
+  expect(navigate).toHaveBeenCalledWith('/more/billing');
+  expect(waitsForOpening('/more/billing')).toBe(true);
+  expect(waitsForOpening('/profile/billing')).toBe(false);
+});
+
+function mountGlobalMenu(): void {
+  const history = memoryHistory();
+  const Router = createRouter({
+    routes: [
+      {
+        path: '/',
+        component: () => (
+          <DevicePortsProvider
+            network={{
+              getState: () =>
+                Promise.resolve({
+                  type: 'WIFI',
+                  isConnected: true,
+                  isInternetReachable: true,
+                }),
+              subscribe: () => () => undefined,
+            }}
+            devMenu={{ registerItems: () => Promise.resolve() }}
+          >
+            <OfflinePreferenceProvider
+              controller={{
+                isOffline: () => false,
+                setOffline: () => undefined,
+                subscribe: () => () => undefined,
+                ready: () => Promise.resolve(),
+                persisted: () => Promise.resolve(),
+              }}
+            >
+              <SyncStatusRoot>
+                <GlobalMenuIdentityRoot>
+                  <AppHeaderGlobalMenu />
+                </GlobalMenuIdentityRoot>
+              </SyncStatusRoot>
+            </OfflinePreferenceProvider>
+          </DevicePortsProvider>
+        ),
+      },
+    ],
+    history: {
+      get: history.get,
+      set: history.set,
+      init: history.listen,
+      utils: { go: history.go },
+    },
+  });
+  renderChrome(() => (
+    <Router>
+      {(route) => <Journey history="local">{route.children}</Journey>}
+    </Router>
+  ));
+}
+
+test('hover preload keeps the trigger mounted across click and subsequent mounts', async () => {
+  mountGlobalMenu();
+  const trigger = screen.getByTestId(Handles.statusCurrentUser);
+  fireEvent.pointerEnter(trigger);
+  await Promise.resolve();
+  await Promise.resolve();
+  expect(trigger.isConnected).toBe(true);
+  fireEvent.click(trigger);
+  flush();
+  await waitFor(() =>
+    expect(screen.getByTestId(Handles.globalMenuAccount)).toBeTruthy()
+  );
+
+  cleanup();
+  mountGlobalMenu();
+  const secondTrigger = screen.getByTestId(Handles.statusCurrentUser);
+  fireEvent.pointerEnter(secondTrigger);
+  await Promise.resolve();
+  fireEvent.click(secondTrigger);
+  flush();
+  await waitFor(() =>
+    expect(screen.getByTestId(Handles.globalMenuAccount)).toBeTruthy()
+  );
+});

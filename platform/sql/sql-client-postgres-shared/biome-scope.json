@@ -1,0 +1,9 @@
+{
+  "plugin:./libs/tools-harness-ts/biome-plugins/import-no-ui-framework.grit": [
+    "**/platform/sql/sql-client-postgres-shared/src/**/*.{ts,tsx}",
+    "**/platform/sql/sql-client-postgres-shared/tests/impl-pg-shared.test.ts",
+    "**/platform/sql/sql-client-postgres-shared/tests/normalize-pg-int8.test.ts",
+    "**/platform/sql/sql-client-postgres-shared/tests/sanitize-url-for-bun-sql.test.ts",
+    "**/platform/sql/sql-client-postgres-shared/tests/sanitize-url-for-node-pg.test.ts"
+  ]
+}

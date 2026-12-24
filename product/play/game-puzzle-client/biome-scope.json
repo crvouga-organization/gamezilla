@@ -1,0 +1,13 @@
+{
+  "plugin:./libs/tools-harness-ts/biome-plugins/text-must-be-trans.grit": [
+    "**/product/play/game-puzzle-client/src/**/*.{ts,tsx}",
+    "**/product/play/game-puzzle-client/tests/**/*.{ts,tsx}"
+  ],
+  "plugin:./libs/tools-harness-ts/biome-plugins/text-must-be-trans-children.grit": [
+    "**/product/play/game-puzzle-client/src/**/*.{ts,tsx}",
+    "**/product/play/game-puzzle-client/tests/**/*.{ts,tsx}"
+  ],
+  "plugin:./libs/tools-harness-ts/biome-plugins/no-tier-words-puzzle.grit": [
+    "**/product/play/game-puzzle-client/src/**/*.{ts,tsx}"
+  ]
+}

@@ -1,0 +1,4 @@
+{
+  "summary": "After Alice moved and offered a draw again, the game session harness tried to press shell Back behind the game menu. It timed out before checking Bob's offer.",
+  "regressionTest": "product/play/game-session-harness/tests/draw-offer-menu.test.ts"
+}

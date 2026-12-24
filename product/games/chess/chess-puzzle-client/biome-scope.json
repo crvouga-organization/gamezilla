@@ -1,0 +1,13 @@
+{
+  "plugin:./libs/tools-harness-ts/biome-plugins/text-must-be-trans.grit": [
+    "**/product/games/chess/chess-puzzle-client/src/**/*.{ts,tsx}",
+    "**/product/games/chess/chess-puzzle-client/tests/**/*.{ts,tsx}"
+  ],
+  "plugin:./libs/tools-harness-ts/biome-plugins/text-must-be-trans-children.grit": [
+    "**/product/games/chess/chess-puzzle-client/src/**/*.{ts,tsx}",
+    "**/product/games/chess/chess-puzzle-client/tests/**/*.{ts,tsx}"
+  ],
+  "plugin:./libs/tools-harness-ts/biome-plugins/no-tier-words-puzzle.grit": [
+    "**/product/games/chess/chess-puzzle-client/src/**/*.{ts,tsx}"
+  ]
+}

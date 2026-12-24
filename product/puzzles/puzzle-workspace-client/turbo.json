@@ -1,0 +1,17 @@
+{
+  "$schema": "https://v2-11-3.turborepo.dev/schema.json",
+  "extends": ["//"],
+  "tasks": {
+    "src": {
+      "dependsOn": [
+        "@product/game-puzzle-shared#src",
+        "@product/moderation-client#src",
+        "@product/puzzle-draft-client#src",
+        "@product/puzzle-publication-client#src",
+        "@platform/lingui-solid-client#src",
+        "@product/ui-records-client#src",
+        "@platform/ui-semantic-client#src"
+      ]
+    }
+  }
+}

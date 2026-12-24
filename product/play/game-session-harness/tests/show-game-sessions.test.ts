@@ -1,0 +1,81 @@
+import { describe, expect, test } from 'bun:test';
+import { showGameSessions } from '@product/game-session-harness/game-navigation';
+import { Handles } from '@product/test-ids-shared/handles';
+import { fakeProductHarness } from './fake-product-harness';
+
+function menuThatMovesOn(
+  firstHandle: string,
+  tapDurationMs: number,
+  busy = false
+) {
+  let moved = false;
+  let now = 0;
+  const shown = (handle: string): boolean =>
+    handle === (moved ? 'game-session-content' : firstHandle);
+  const node = (handle: string) => ({
+    isVisible: () => Promise.resolve(shown(handle)),
+    attribute: (name: string) =>
+      Promise.resolve(busy && name === 'aria-busy' ? 'true' : null),
+    layout: () => Promise.resolve(null),
+    tap: () => {
+      if (busy) throw new Error('Repeated a pending menu tap');
+      moved = true;
+      now += tapDurationMs;
+      return Promise.reject(
+        new Error(`${handle} tap: Timed out after 5000ms waiting for visible`)
+      );
+    },
+  });
+  const ui = {
+    get: node,
+    snapshotHtml: async () => '<main data-screen="game-sessions-home"></main>',
+  };
+  return fakeProductHarness({
+    actors: new Map([['bob', { ui }]]),
+    harness: { composition: { app: { turnGames: { games: [] } } } },
+    session: {
+      scheduler: {
+        virtual: false,
+        clock: { now: () => now },
+        starvedAdvances: () => 0,
+      },
+      advanceTime: async (ms: number) => {
+        if (busy) moved = true;
+        now += ms;
+      },
+      waitForIdle: () => Promise.resolve(),
+    },
+  });
+}
+
+describe('reaching the game sessions of a space', () => {
+  // regression: space-menu-moves-on-before-tap
+  test('a menu that moves on before the tap lands is looked at again', async () => {
+    await expect(
+      showGameSessions(
+        menuThatMovesOn(Handles.gameMenu('some-game'), 0),
+        'bob',
+        'some-game'
+      )
+    ).resolves.toBeUndefined();
+  });
+
+  // regression: connect-four-game-session-arrival-at-deadline
+  test('Bob reaches game sessions when the screen opens during the final menu tap', async () => {
+    const game = menuThatMovesOn(Handles.gameChoice('vs-human'), 15_000);
+    await expect(
+      showGameSessions(game, 'bob', 'some-game')
+    ).resolves.toBeUndefined();
+  });
+});
+
+test('a pending tile or game choice finishes without a second tap', async () => {
+  for (const handle of [
+    Handles.gameMenu('some-game'),
+    Handles.gameChoice('vs-human'),
+  ]) {
+    await expect(
+      showGameSessions(menuThatMovesOn(handle, 0, true), 'bob', 'some-game')
+    ).resolves.toBeUndefined();
+  }
+});

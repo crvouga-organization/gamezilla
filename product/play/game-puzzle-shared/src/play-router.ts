@@ -1,0 +1,383 @@
+import type { GameCommandContext } from '@product/spaces-shared/game';
+import type { MessageRouter } from '@platform/message-shared/router';
+import { createMessageRouter } from '@platform/message-shared/router';
+import type {
+  HandleResult,
+  RoomError,
+  RoomState,
+} from '@platform/room-shared/types';
+import { ROOM_ERROR_TYPE } from '@platform/room-shared/types';
+import { PUZZLE_PLAY_STATUS, PuzzlePlayAttr } from './play-attr';
+import { handleRequestHint, handleRevealSolution } from './play-hint-handlers';
+import {
+  ClearPuzzlePlay,
+  ClearPuzzleRecommendation,
+  PuzzleHostReclaimed,
+  PuzzlePlayCleared,
+  PuzzlePlayMoveAccepted,
+  PuzzlePlayMoveRejected,
+  PuzzlePlayResetEvt,
+  PuzzlePlayStarted,
+  puzzlePlayCmdNs,
+  ReclaimPuzzlePlay,
+  RecommendPuzzleMove,
+  RequestPuzzleHint,
+  ResetPuzzlePlay,
+  RevealPuzzleSolution,
+  SeekPuzzlePlay,
+  ShowPuzzleSolution,
+  SkipPuzzlePlay,
+  StartPuzzlePlay,
+  StepBackPuzzlePlay,
+  StepForwardPuzzlePlay,
+  SubmitPuzzleMove,
+} from './play-messages';
+import {
+  handleClearRecommendation,
+  handleRecommend,
+} from './play-recommendation-handlers';
+import { PuzzleResultAttr } from './play-result';
+import { handleSeek, handleStepSeek } from './play-seek-handlers';
+import { handleShowSolution, handleSkip } from './play-terminal-handlers';
+import type { PuzzleGameLookup } from './puzzle-game-lookup';
+import { gameInPlay } from './puzzle-game-lookup';
+import {
+  advancePuzzleMove,
+  judgePuzzleAction,
+  type PuzzleMoveAccepted,
+} from './puzzle-judge';
+import type { PuzzleGame } from './puzzle-setup';
+import { setupPuzzle } from './puzzle-setup';
+import { lineActions } from './step';
+
+function reject(error: RoomError): HandleResult {
+  return { ok: false, error };
+}
+
+function conflict(reason: string): HandleResult {
+  return reject({ type: ROOM_ERROR_TYPE.conflict, reason });
+}
+
+function internal(reason: string): HandleResult {
+  return reject({ type: ROOM_ERROR_TYPE.internal, reason });
+}
+
+function handleSubmitMove(
+  state: RoomState,
+  ctx: GameCommandContext,
+  action: string,
+  lookup: PuzzleGameLookup
+): HandleResult {
+  const status = PuzzlePlayAttr.status.from(state);
+  if (status !== PUZZLE_PLAY_STATUS.solving) {
+    return conflict(`cannot submit move while status is ${status}`);
+  }
+  const line = lineActions(PuzzlePlayAttr.line.from(state));
+  const idx = PuzzlePlayAttr.solveIdx.from(state);
+  if (idx !== PuzzlePlayAttr.furthestSolveIdx.from(state)) {
+    return conflict('return to the current position before submitting a move');
+  }
+  const position = PuzzlePlayAttr.displayPosition.from(state);
+  if (line[idx] === undefined) {
+    return internal('no expected move at current solve index');
+  }
+  if (position === null)
+    return internal('cannot apply move without a display position');
+  const game = gameInPlay(state, lookup);
+  if (game === null) return internal('the puzzle in play names no game');
+  const verdict = judgePuzzleAction({
+    game,
+    position,
+    line,
+    idx,
+    solverSide: PuzzlePlayAttr.solverSide.from(state),
+    action,
+  });
+  if (verdict.kind === 'illegal') {
+    return reject({
+      type: ROOM_ERROR_TYPE.invalidCommand,
+      reason: 'illegal move for current position',
+    });
+  }
+  if (verdict.kind === 'wrong') {
+    return handleWrongMove(state, game, position, verdict);
+  }
+  return handleAcceptedMove(game, idx, verdict, ctx.ts);
+}
+
+function handleAcceptedMove(
+  game: PuzzleGame,
+  idx: number,
+  verdict: PuzzleMoveAccepted,
+  ts: number
+): HandleResult {
+  const next = advancePuzzleMove(game, idx, verdict);
+  if (!next)
+    return internal('opponent reply did not apply to current position');
+  return {
+    ok: true,
+    events: [
+      PuzzlePlayMoveAccepted({
+        uci: verdict.action,
+        san: verdict.label,
+        moves: verdict.line.join(' '),
+        displayFen: next.position,
+        solveIdx: next.idx,
+        status: next.solved
+          ? PUZZLE_PLAY_STATUS.solved
+          : PUZZLE_PLAY_STATUS.solving,
+        endedAtMs: next.solved ? ts : null,
+      }),
+    ],
+  };
+}
+
+function handleWrongMove(
+  state: RoomState,
+  game: PuzzleGame,
+  position: string,
+  verdict: { readonly action: string; readonly label: string }
+): HandleResult {
+  const marks = game.puzzles.marks(position, verdict.action);
+  if (marks === null) {
+    return reject({
+      type: ROOM_ERROR_TYPE.invalidCommand,
+      reason: 'the rejected move names no cells',
+    });
+  }
+  return {
+    ok: true,
+    events: [
+      PuzzlePlayMoveRejected({
+        uci: verdict.action,
+        san: verdict.label,
+        layoutKey: PuzzlePlayAttr.layoutKey.from(state) + 1,
+        wrongToSquare: marks.to,
+      }),
+    ],
+  };
+}
+
+function handleStart(
+  state: RoomState,
+  ctx: GameCommandContext,
+  payload: { puzzleId: string; fen: string; moves: string },
+  lookup: PuzzleGameLookup
+): HandleResult {
+  if (PuzzlePlayAttr.driverIdentity.from(state) !== null) {
+    return conflict('puzzle play already started; clear first');
+  }
+  const { puzzleId, fen, moves } = payload;
+  const game = lookup(fen);
+  if (game === 'unoffered') {
+    return reject({
+      type: ROOM_ERROR_TYPE.invalidCommand,
+      reason: "the puzzle's game does not offer puzzles",
+    });
+  }
+  const setup =
+    game === null
+      ? ({ kind: 'invalid' } as const)
+      : setupPuzzle(game, fen, lineActions(moves));
+  const started = {
+    puzzleId,
+    fen,
+    moves,
+    hostIdentity: ctx.identity,
+    startedAtMs: ctx.ts,
+    attemptId: ctx.commandId,
+  };
+  if (setup.kind === 'invalid') {
+    return {
+      ok: true,
+      events: [
+        PuzzlePlayStarted({
+          ...started,
+          displayFen: null,
+          orientation: 'white',
+          status: PUZZLE_PLAY_STATUS.invalid,
+          solveIdx: 0,
+        }),
+      ],
+    };
+  }
+  return {
+    ok: true,
+    events: [
+      PuzzlePlayStarted({
+        ...started,
+        displayFen: setup.displayPosition,
+        orientation: setup.solverSide,
+        status: setup.status,
+        solveIdx: setup.solveIdx,
+      }),
+    ],
+  };
+}
+
+function handleReset(
+  state: RoomState,
+  ctx: GameCommandContext,
+  lookup: PuzzleGameLookup
+): HandleResult {
+  const status = PuzzlePlayAttr.status.from(state);
+  if (status === PUZZLE_PLAY_STATUS.idle) {
+    return conflict('no puzzle in play to reset');
+  }
+  const layoutKey = PuzzlePlayAttr.layoutKey.from(state) + 1;
+
+  if (status === PUZZLE_PLAY_STATUS.wrong)
+    return resetWrongAttempt(state, layoutKey);
+  return resetToSetup(state, ctx, lookup, layoutKey);
+}
+
+function newAttemptIdForDecidedRetry(
+  state: RoomState,
+  layoutKey: number
+): string | null {
+  const attempt = PuzzleResultAttr.attempt.from(state);
+  if (attempt === null || PuzzleResultAttr.outcome.from(state) === null)
+    return null;
+  return `${attempt}~${layoutKey}`;
+}
+
+function resetWrongAttempt(state: RoomState, layoutKey: number): HandleResult {
+  return {
+    ok: true,
+    events: [
+      PuzzlePlayResetEvt({
+        displayFen: PuzzlePlayAttr.displayPosition.from(state),
+        solveIdx: PuzzlePlayAttr.solveIdx.from(state),
+        furthestSolveIdx: PuzzlePlayAttr.furthestSolveIdx.from(state),
+        status: PUZZLE_PLAY_STATUS.solving,
+        layoutKey,
+      }),
+    ],
+  };
+}
+
+function resetToSetup(
+  state: RoomState,
+  ctx: GameCommandContext,
+  lookup: PuzzleGameLookup,
+  layoutKey: number
+): HandleResult {
+  const game = gameInPlay(state, lookup);
+  const attemptId = newAttemptIdForDecidedRetry(state, layoutKey) ?? undefined;
+  const retry = {
+    ...(attemptId === undefined ? {} : { attemptId }),
+    ...(PuzzlePlayAttr.endedAtMs.from(state) === null
+      ? {}
+      : { startedAtMs: ctx.ts }),
+  };
+  const setup =
+    game === null
+      ? ({ kind: 'invalid' } as const)
+      : setupPuzzle(
+          game,
+          PuzzlePlayAttr.position.from(state),
+          lineActions(PuzzlePlayAttr.line.from(state))
+        );
+  if (setup.kind === 'invalid') {
+    return {
+      ok: true,
+      events: [
+        PuzzlePlayResetEvt({
+          displayFen: null,
+          solveIdx: 0,
+          furthestSolveIdx: 0,
+          status: PUZZLE_PLAY_STATUS.invalid,
+          layoutKey,
+          ...retry,
+        }),
+      ],
+    };
+  }
+  return {
+    ok: true,
+    events: [
+      PuzzlePlayResetEvt({
+        displayFen: setup.displayPosition,
+        solveIdx: setup.solveIdx,
+        furthestSolveIdx: setup.solveIdx,
+        status: setup.status,
+        layoutKey,
+        ...retry,
+      }),
+    ],
+  };
+}
+
+function handleClear(): HandleResult {
+  return { ok: true, events: [PuzzlePlayCleared({})] };
+}
+
+function handleReclaim(state: RoomState, identity: string): HandleResult {
+  const status = PuzzlePlayAttr.status.from(state);
+  if (status === PUZZLE_PLAY_STATUS.idle) {
+    return conflict('no puzzle in play to reclaim');
+  }
+  if (PuzzlePlayAttr.driverIdentity.from(state) === identity) {
+    return conflict('caller already drives the puzzle');
+  }
+  return {
+    ok: true,
+    events: [PuzzleHostReclaimed({ hostIdentity: identity })],
+  };
+}
+
+function handleHint(state: RoomState, lookup: PuzzleGameLookup): HandleResult {
+  const game = gameInPlay(state, lookup);
+  return game === null
+    ? conflict(
+        `cannot request hint while status is ${PuzzlePlayAttr.status.from(state)}`
+      )
+    : handleRequestHint(state, game);
+}
+
+function handleShow(
+  state: RoomState,
+  ctx: GameCommandContext,
+  lookup: PuzzleGameLookup
+): HandleResult {
+  const game = gameInPlay(state, lookup);
+  return game === null
+    ? conflict(
+        `cannot show the solution while status is ${PuzzlePlayAttr.status.from(state)}`
+      )
+    : handleShowSolution(state, ctx, game);
+}
+
+export function createPuzzlePlayCommandRouter(
+  lookup: PuzzleGameLookup
+): MessageRouter<RoomState, GameCommandContext, HandleResult> {
+  return createMessageRouter<RoomState, GameCommandContext, HandleResult>(
+    puzzlePlayCmdNs
+  )
+    .on(StartPuzzlePlay, (state, ctx, c) =>
+      handleStart(state, ctx, c.payload, lookup)
+    )
+    .on(SubmitPuzzleMove, (state, ctx, c) =>
+      handleSubmitMove(state, ctx, c.payload.uci, lookup)
+    )
+    .on(ResetPuzzlePlay, (state, ctx) => handleReset(state, ctx, lookup))
+    .on(StepBackPuzzlePlay, (state) => handleStepSeek(state, 'back', lookup))
+    .on(StepForwardPuzzlePlay, (state) =>
+      handleStepSeek(state, 'forward', lookup)
+    )
+    .on(SeekPuzzlePlay, (state, _ctx, c) =>
+      handleSeek(state, c.payload.solveIdx, lookup)
+    )
+    .on(ClearPuzzlePlay, () => handleClear())
+    .on(RequestPuzzleHint, (state) => handleHint(state, lookup))
+    .on(RevealPuzzleSolution, (state) => handleRevealSolution(state))
+    .on(ReclaimPuzzlePlay, (state, ctx) => handleReclaim(state, ctx.identity))
+    .on(SkipPuzzlePlay, (state, ctx) => handleSkip(state, ctx))
+    .on(ShowPuzzleSolution, (state, ctx) => handleShow(state, ctx, lookup))
+    .on(RecommendPuzzleMove, (state, ctx, c) =>
+      handleRecommend(state, ctx.identity, c.payload, gameInPlay(state, lookup))
+    )
+    .on(ClearPuzzleRecommendation, (state, ctx) =>
+      handleClearRecommendation(state, ctx.identity)
+    );
+}

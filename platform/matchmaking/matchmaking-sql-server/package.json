@@ -1,0 +1,31 @@
+{
+  "name": "@platform/matchmaking-sql-server",
+  "version": "0.0.0",
+  "private": true,
+  "exports": {
+    "./*": [
+      "./src/*.ts",
+      "./src/*.tsx",
+      "./src/*.d.ts"
+    ]
+  },
+  "scripts": {
+    "lint": "bun run ../../build/workspace-cli-harness/scripts/lint-package.ts",
+    "tc": "tsc --noEmit --incremental --tsBuildInfoFile .cache/tc.tsbuildinfo -p ./tsconfig.tc.json"
+  },
+  "dependencies": {
+    "@platform/assert-shared": "workspace:*",
+    "@platform/matchmaking-server": "workspace:*",
+    "@platform/matchmaking-shared": "workspace:*",
+    "@platform/matchmaking-sql-shared": "workspace:*",
+    "@platform/sql-client-shared": "workspace:*",
+    "hono": "catalog:"
+  },
+  "devDependencies": {
+    "@types/bun": "catalog:",
+    "@typescript/native": "catalog:",
+    "typescript": "catalog:"
+  },
+  "category": "server",
+  "language": "typescript"
+}

@@ -1,0 +1,13 @@
+{
+  "extends": ["//"],
+  "tasks": {
+    "test": {
+      "inputs": [
+        "$TURBO_EXTENDS$",
+        "$TURBO_ROOT$/apps/stack/package.json",
+        "$TURBO_ROOT$/apps/client/package.json"
+      ]
+    },
+    "src": { "dependsOn": [] }
+  }
+}

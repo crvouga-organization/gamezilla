@@ -1,0 +1,17 @@
+{
+  "name": "@platform/clock-shared-swift",
+  "version": "0.0.0",
+  "private": true,
+  "scripts": {
+    "lint": "bun run ../../build/workspace-cli-harness/scripts/lint-package.ts",
+    "tc": "bun run ../../build/workspace-cli-harness/scripts/swift-task.ts tc",
+    "test": "bun run ../../build/workspace-cli-harness/scripts/swift-task.ts test"
+  },
+  "category": "isomorphic",
+  "language": "swift",
+  "platforms": [
+    "linux",
+    "macos",
+    "ios"
+  ]
+}

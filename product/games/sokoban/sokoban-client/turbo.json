@@ -1,0 +1,22 @@
+{
+  "$schema": "https://v2-11-3.turborepo.dev/schema.json",
+  "extends": ["//"],
+  "tasks": {
+    "src": {
+      "dependsOn": [
+        "@product/game-menu-client#src",
+        "@product/game-puzzle-client#src",
+        "@product/how-to-play-client#src",
+        "@product/sokoban-mechanics-shared#src",
+        "@product/sokoban-shared#src",
+        "@product/spaces-client#src",
+        "@platform/assert-shared#src",
+        "@platform/async-client#src",
+        "@platform/lingui-solid-client#src",
+        "@product/sokoban-board-client#src",
+        "@product/turn-game-client#src",
+        "@platform/ui-semantic-client#src"
+      ]
+    }
+  }
+}

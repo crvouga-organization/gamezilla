@@ -1,0 +1,5 @@
+{
+  "plugin:./libs/tools-harness-ts/biome-plugins/import-no-ui-framework.grit": [
+    "**/platform/room/room-adapter-memory-shared/src/**/*.{ts,tsx}"
+  ]
+}

@@ -1,0 +1,52 @@
+{
+  "name": "@product/quoridor-client",
+  "version": "0.0.0",
+  "private": true,
+  "exports": {
+    "./*": [
+      "./src/*.ts",
+      "./src/*.tsx",
+      "./src/*.d.ts"
+    ]
+  },
+  "scripts": {
+    "lint": "bun run ../../../../platform/build/workspace-cli-harness/scripts/lint-package.ts",
+    "tc": "tsc --noEmit --incremental --tsBuildInfoFile .cache/tc.tsbuildinfo -p ./tsconfig.tc.json",
+    "test": "bun test --tsconfig-override ../../../../tsconfig.json --conditions=browser --conditions=development --preload @platform/bun-test-solid-client/preload tests"
+  },
+  "dependencies": {
+    "@product/game-menu-client": "workspace:*",
+    "@product/how-to-play-client": "workspace:*",
+    "@product/quoridor-shared": "workspace:*",
+    "@lingui/core": "catalog:",
+    "@platform/a11y-shared": "workspace:*",
+    "@platform/assert-shared": "workspace:*",
+    "@platform/async-client": "workspace:*",
+    "@platform/clock-client": "workspace:*",
+    "@platform/lingui-solid-client": "workspace:*",
+    "@product/quoridor-board-client": "workspace:*",
+    "@product/turn-game-client": "workspace:*",
+    "@platform/turn-game-shared": "workspace:*",
+    "@platform/ui-semantic-client": "workspace:*",
+    "@solidjs/web": "catalog:",
+    "solid-js": "catalog:"
+  },
+  "devDependencies": {
+    "@product/game-session-client": "workspace:*",
+    "@platform/bun-test-solid-client": "workspace:*",
+    "@platform/clock-shared": "workspace:*",
+    "@platform/keyword-shared": "workspace:*",
+    "@platform/kv-client": "workspace:*",
+    "@platform/kv-shared": "workspace:*",
+    "@solidjs/testing-library": "catalog:",
+    "@types/bun": "catalog:",
+    "@types/pg": "catalog:",
+    "@typescript/native": "catalog:",
+    "storybook": "catalog:",
+    "storybook-solidjs-vite": "catalog:",
+    "typescript": "catalog:"
+  },
+  "category": "client",
+  "game": "quoridor",
+  "language": "typescript"
+}

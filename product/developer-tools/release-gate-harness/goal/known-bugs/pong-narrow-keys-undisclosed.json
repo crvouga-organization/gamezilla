@@ -1,0 +1,4 @@
+{
+  "summary": "Below the wide layout, Pong's guidance only said to drag, although the keyboard moves the paddles there too.",
+  "regressionTest": "product/games/pong/pong-client/tests/pong-court-guidance.test.tsx"
+}

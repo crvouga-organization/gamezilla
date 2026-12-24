@@ -1,0 +1,47 @@
+{
+  "name": "@product/arcade-scenarios-harness",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "exports": {
+    "./*": "./src/*.ts"
+  },
+  "scripts": {
+    "lint": "bun run ../../../platform/build/workspace-cli-harness/scripts/lint-package.ts",
+    "tc": "tsc --noEmit --incremental --tsBuildInfoFile .cache/tc.tsbuildinfo -p ./tsconfig.tc.json",
+    "test": "bun test --tsconfig-override ../../../tsconfig.json --conditions=browser --conditions=development --preload @platform/bun-test-solid-client/preload --timeout 120000 tests/light-cycles-grid.test.ts tests/regression.test.ts tests/exploratory-0.test.ts tests/exploratory-1.test.ts tests/exploratory-2.test.ts",
+    "test:exploratory": "bun test --tsconfig-override ../../../tsconfig.json --conditions=browser --conditions=development --preload @platform/bun-test-solid-client/preload --timeout 120000 tests/exploratory-0.test.ts tests/exploratory-1.test.ts tests/exploratory-2.test.ts",
+    "test:regression": "bun test --tsconfig-override ../../../tsconfig.json --conditions=browser --conditions=development --preload @platform/bun-test-solid-client/preload --timeout 120000 tests/regression.test.ts",
+    "test:contract:0": "bun test --tsconfig-override ../../../tsconfig.json --conditions=browser --conditions=development --preload @platform/bun-test-solid-client/preload --timeout 120000 tests/online-defects.test.ts",
+    "test:contract:1": "bun test --tsconfig-override ../../../tsconfig.json --conditions=browser --conditions=development --preload @platform/bun-test-solid-client/preload --timeout 120000 tests/arcade-defects.test.ts"
+  },
+  "dependencies": {
+    "@product/game-scenarios-harness": "workspace:*",
+    "@product/game-session-harness": "workspace:*",
+    "@product/game-session-shared": "workspace:*",
+    "@product/game-simulation-shared": "workspace:*",
+    "@product/game-plugins-harness": "workspace:*",
+    "@product/light-cycles-harness": "workspace:*",
+    "@product/light-cycles-shared": "workspace:*",
+    "@product/pong-harness": "workspace:*",
+    "@product/pong-shared": "workspace:*",
+    "@platform/assert-shared": "workspace:*",
+    "@platform/clock-shared": "workspace:*",
+    "@platform/deterministic-scenario-shared": "workspace:*",
+    "@platform/exploratory-testing-shared": "workspace:*",
+    "@platform/test-runtime-shared": "workspace:*",
+    "@platform/message-shared": "workspace:*",
+    "@platform/regression-testing-harness": "workspace:*",
+    "@platform/turn-game-shared": "workspace:*",
+    "fast-check": "catalog:"
+  },
+  "devDependencies": {
+    "@platform/bun-test-solid-client": "workspace:*",
+    "@types/bun": "catalog:",
+    "@typescript/native": "catalog:",
+    "typescript": "catalog:"
+  },
+  "category": "harness",
+  "gameRegistry": true,
+  "language": "typescript"
+}

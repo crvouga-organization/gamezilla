@@ -1,0 +1,42 @@
+{
+  "name": "@product/puzzle-pack-builder-client",
+  "version": "0.0.0",
+  "private": true,
+  "exports": {
+    "./*": [
+      "./src/*.ts",
+      "./src/*.tsx",
+      "./src/*.d.ts"
+    ]
+  },
+  "scripts": {
+    "lint": "bun run ../../../platform/build/workspace-cli-harness/scripts/lint-package.ts",
+    "tc": "tsc --noEmit --incremental --tsBuildInfoFile .cache/tc.tsbuildinfo -p ./tsconfig.tc.json"
+  },
+  "dependencies": {
+    "@product/game-puzzle-shared": "workspace:*",
+    "@product/moderation-client": "workspace:*",
+    "@product/permissions-client": "workspace:*",
+    "@product/permissions-shared": "workspace:*",
+    "@product/puzzle-draft-client": "workspace:*",
+    "@product/puzzle-publication-client": "workspace:*",
+    "@product/puzzle-workspace-client": "workspace:*",
+    "@platform/async-client": "workspace:*",
+    "@platform/lingui-solid-client": "workspace:*",
+    "@platform/sync-engine-client": "workspace:*",
+    "@product/ui-records-client": "workspace:*",
+    "@platform/ui-semantic-client": "workspace:*",
+    "@platform/uuid-client": "workspace:*",
+    "@solidjs/web": "catalog:",
+    "solid-js": "catalog:"
+  },
+  "devDependencies": {
+    "@types/bun": "catalog:",
+    "@typescript/native": "catalog:",
+    "storybook": "catalog:",
+    "storybook-solidjs-vite": "catalog:",
+    "typescript": "catalog:"
+  },
+  "category": "client",
+  "language": "typescript"
+}

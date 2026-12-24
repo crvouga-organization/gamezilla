@@ -1,4 +1,0 @@
-{
-  "summary": "Tracing to an exact grid corner could visit cells beyond the pointer.",
-  "regressionTest": "pkgs/ui-root-harness-ts/tests/path-grid-input.contract.test.tsx"
-}

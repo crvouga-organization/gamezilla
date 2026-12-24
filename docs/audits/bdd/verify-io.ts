@@ -7,11 +7,11 @@ import {
   contextSpecPath,
   productSpecFile,
   specTreeFiles,
-} from '../../../pkgs/conformance-server-ts/src/spec-locations';
+} from '../../../platform/spec-languages/conformance-server/src/spec-locations';
 import {
   contextSpecAt,
   productSpecFileAt,
-} from '../../../pkgs/conformance-shared-ts/src/spec-paths';
+} from '../../../platform/spec-languages/conformance-shared/src/spec-paths';
 
 export const HERE = resolve(import.meta.dirname);
 export const ROOT = resolve(HERE, '../../..');

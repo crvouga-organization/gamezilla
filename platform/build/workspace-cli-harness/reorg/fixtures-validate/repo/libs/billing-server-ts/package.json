@@ -1,0 +1,10 @@
+{
+  "name": "@product/billing-server",
+  "version": "0.0.0",
+  "private": true,
+  "category": "server",
+  "language": "typescript",
+  "dependencies": {
+    "@pkgs/payments-root-shared-ts": "workspace:*"
+  }
+}

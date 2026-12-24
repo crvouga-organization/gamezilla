@@ -1,0 +1,142 @@
+import { assert } from '@platform/assert-shared/singleton';
+import type { Clock } from '@platform/clock-shared/types';
+import { isPlainRecord } from '@platform/message-shared/message';
+import type { SqlClient } from '@platform/sql-client-shared/interface';
+import sql, { join } from '@platform/sql-shared/sql';
+import type { OutboxConsumerRegistry } from './define-consumer';
+import { defineOutboxConsumer } from './define-consumer';
+import { Outbox } from './outbox';
+import type {
+  OutboxConsumerCtx,
+  OutboxConsumerDef,
+  OutboxHandlerResult,
+  OutboxPrepareCtx,
+  OutboxRetryPolicy,
+} from './types';
+
+export type OutboxRecurringSlot = { readonly slotMs: number };
+
+export function isOutboxRecurringSlot(
+  value: unknown
+): value is OutboxRecurringSlot {
+  return (
+    isPlainRecord(value) &&
+    typeof value['slotMs'] === 'number' &&
+    Number.isSafeInteger(value['slotMs'])
+  );
+}
+
+export function defineRecurringOutboxConsumer<Prepared>(def: {
+  readonly id: string;
+  readonly on: import('@platform/message-shared/message').MessageTag<OutboxRecurringSlot>;
+  readonly retryPolicy?: OutboxRetryPolicy;
+  readonly everyMs: number;
+  readonly prepare: (
+    ctx: OutboxPrepareCtx,
+    payload: OutboxRecurringSlot
+  ) => Promise<Prepared>;
+  readonly handler: (
+    ctx: OutboxConsumerCtx,
+    payload: OutboxRecurringSlot,
+    prepared: Prepared
+  ) => Promise<OutboxHandlerResult>;
+}): OutboxConsumerDef<OutboxRecurringSlot>;
+export function defineRecurringOutboxConsumer(def: {
+  readonly id: string;
+  readonly on: import('@platform/message-shared/message').MessageTag<OutboxRecurringSlot>;
+  readonly retryPolicy?: OutboxRetryPolicy;
+  readonly everyMs: number;
+  readonly prepare?: undefined;
+  readonly handler: (
+    ctx: OutboxConsumerCtx,
+    payload: OutboxRecurringSlot
+  ) => Promise<OutboxHandlerResult>;
+}): OutboxConsumerDef<OutboxRecurringSlot>;
+export function defineRecurringOutboxConsumer<Prepared = undefined>(def: {
+  readonly id: string;
+  readonly on: import('@platform/message-shared/message').MessageTag<OutboxRecurringSlot>;
+  readonly retryPolicy?: OutboxRetryPolicy;
+  readonly everyMs: number;
+  readonly prepare?:
+    | ((
+        ctx: OutboxPrepareCtx,
+        payload: OutboxRecurringSlot
+      ) => Promise<Prepared>)
+    | undefined;
+  readonly handler: (
+    ctx: OutboxConsumerCtx,
+    payload: OutboxRecurringSlot,
+    prepared?: Prepared
+  ) => Promise<OutboxHandlerResult>;
+}): OutboxConsumerDef<OutboxRecurringSlot> {
+  assert.ok(
+    Number.isSafeInteger(def.everyMs) && def.everyMs > 0,
+    'recurring outbox consumer needs a positive whole period'
+  );
+  const { everyMs, ...consumer } = def;
+  const base = {
+    id: consumer.id,
+    on: consumer.on,
+    delivery: 'background' as const,
+    ...(consumer.retryPolicy === undefined
+      ? {}
+      : { retryPolicy: consumer.retryPolicy }),
+  };
+  const built =
+    consumer.prepare === undefined
+      ? defineOutboxConsumer({ ...base, handler: consumer.handler })
+      : defineOutboxConsumer({
+          ...base,
+          prepare: consumer.prepare,
+          handler: consumer.handler,
+        });
+  return { ...built, recurEveryMs: everyMs };
+}
+
+export function recurringSlotOf(nowMs: number, everyMs: number): number {
+  assert.positiveInteger(
+    everyMs,
+    'recurring slot period must be a positive integer'
+  );
+  return Math.floor(nowMs / everyMs) * everyMs;
+}
+
+export async function ensureRecurringOutboxEvents(
+  db: SqlClient,
+  deps: {
+    readonly clock: Clock;
+    readonly registry: OutboxConsumerRegistry;
+  }
+): Promise<void> {
+  const nowMs = deps.clock.now();
+  const slots = deps.registry.all().flatMap((consumer) => {
+    if (consumer.recurEveryMs === undefined) return [];
+    const slotMs = recurringSlotOf(nowMs, consumer.recurEveryMs);
+    const id = `recurring:${consumer.id}:${String(slotMs)}`;
+    return [{ consumer, slotMs, id }];
+  });
+  if (slots.length === 0) return;
+  const ids: readonly string[] = slots.map((slot) => slot.id);
+  const sent = new Set(
+    (
+      await db.query(
+        sql<{
+          id: string;
+        }>`SELECT id FROM outbox_events WHERE id IN (${join(ids)})`
+      )
+    ).map((row) => row.id)
+  );
+  for (const { consumer, slotMs, id } of slots) {
+    if (sent.has(id)) continue;
+    await db.transaction((tx) =>
+      new Outbox({
+        tx,
+        env: { now: () => new Date(nowMs), createId: () => id },
+      }).send({
+        id,
+        message: consumer.on({ slotMs }),
+        availableAt: new Date(slotMs),
+      })
+    );
+  }
+}

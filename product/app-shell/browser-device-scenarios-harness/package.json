@@ -1,0 +1,43 @@
+{
+  "name": "@product/browser-device-scenarios-harness",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "exports": {
+    "./*": "./src/*.ts"
+  },
+  "scripts": {
+    "lint": "bun run ../../../platform/build/workspace-cli-harness/scripts/lint-package.ts",
+    "tc": "tsc --noEmit --incremental --tsBuildInfoFile .cache/tc.tsbuildinfo -p ./tsconfig.tc.json",
+    "test": "bun test --tsconfig-override ../../../tsconfig.json --conditions=browser --conditions=development --timeout 120000 tests/regression.test.ts tests/exploratory.test.ts",
+    "test:exploratory": "bun test --tsconfig-override ../../../tsconfig.json --conditions=browser --conditions=development --timeout 120000 tests/exploratory.test.ts",
+    "test:regression": "bun test --tsconfig-override ../../../tsconfig.json --conditions=browser --conditions=development --timeout 120000 tests/regression.test.ts",
+    "test:contract:0": "bun test --tsconfig-override ../../../tsconfig.json --conditions=browser --conditions=development --timeout 120000 tests/kept-defects.test.ts",
+    "test:contract:1": "bun test --tsconfig-override ../../../tsconfig.json --conditions=browser --conditions=development --timeout 120000 tests/tab-defects.test.ts"
+  },
+  "dependencies": {
+    "@product/app-root-shared": "workspace:*",
+    "@platform/storage-scenarios-harness": "workspace:*",
+    "@platform/assert-shared": "workspace:*",
+    "@platform/browser-client": "workspace:*",
+    "@platform/browser-model-harness": "workspace:*",
+    "@platform/clock-shared": "workspace:*",
+    "@platform/deterministic-scenario-shared": "workspace:*",
+    "@platform/test-runtime-shared": "workspace:*",
+    "@platform/keyword-shared": "workspace:*",
+    "@platform/kv-client": "workspace:*",
+    "@platform/kv-web-client": "workspace:*",
+    "@platform/secure-storage-shared": "workspace:*",
+    "@platform/secure-storage-web-client": "workspace:*",
+    "fast-check": "catalog:"
+  },
+  "devDependencies": {
+    "@platform/exploratory-testing-shared": "workspace:*",
+    "@platform/regression-testing-harness": "workspace:*",
+    "@types/bun": "catalog:",
+    "@typescript/native": "catalog:",
+    "typescript": "catalog:"
+  },
+  "category": "harness",
+  "language": "typescript"
+}

@@ -1,0 +1,43 @@
+{
+  "name": "@platform/db-indexes-harness",
+  "version": "0.0.0",
+  "private": true,
+  "exports": {
+    "./*": [
+      "./src/*.ts",
+      "./src/*.tsx",
+      "./src/*.d.ts"
+    ]
+  },
+  "scripts": {
+    "lint": "bun run ../../build/workspace-cli-harness/scripts/lint-package.ts",
+    "tc": "tsc --noEmit --incremental --tsBuildInfoFile .cache/tc.tsbuildinfo -p ./tsconfig.tc.json",
+    "test": "bun test tests",
+    "test:spec": "bun run ../../../product/developer-tools/test-world-harness/scripts/test-spec.ts",
+    "test:spec:0": "bun run ../../../product/developer-tools/test-world-harness/scripts/test-spec.ts --part 0/1"
+  },
+  "dependencies": {
+    "@platform/assert-shared": "workspace:*",
+    "@platform/clock-shared": "workspace:*",
+    "@platform/db-indexes-shared": "workspace:*",
+    "@platform/deterministic-scenario-shared": "workspace:*",
+    "@platform/test-runtime-shared": "workspace:*",
+    "fast-check": "catalog:"
+  },
+  "devDependencies": {
+    "@platform/exploratory-testing-shared": "workspace:*",
+    "@platform/gherkin-server": "workspace:*",
+    "@platform/gherkin-shared": "workspace:*",
+    "@platform/property-shared": "workspace:*",
+    "@platform/regression-testing-harness": "workspace:*",
+    "@types/bun": "catalog:",
+    "@typescript/native": "catalog:",
+    "typescript": "catalog:"
+  },
+  "category": "harness",
+  "language": "typescript",
+  "specDomains": [
+    "db"
+  ],
+  "specParts": 1
+}

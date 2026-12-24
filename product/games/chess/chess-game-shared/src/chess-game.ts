@@ -1,0 +1,41 @@
+import { chessPuzzles } from '@product/chess-puzzle-shared/chess-puzzles';
+import { chessNoticeText } from '@product/chess-match-shared/chess-notice-text';
+import {
+  chessBots,
+  chessGameRecord,
+  chessRules,
+} from '@product/chess-match-shared/chess-rules';
+import { defineGame } from '@product/game-session-shared/game-definition';
+import { createTurnGames } from '@platform/turn-game-shared/game-rules';
+import { chessAutomation } from './chess-automation';
+
+export {
+  capturedPiecesText,
+  chessPositionDraw,
+  chessPositionInCheck,
+  type MaterialBalance,
+  materialAdvantageLabel,
+  materialBalance,
+} from '@product/chess-match-shared/chess-rules';
+
+export const chessGameShared = defineGame({
+  rules: chessRules,
+  unprefixedNamespace: true,
+  capabilities: {
+    'vs-human': { localPlayers: true },
+    'vs-bot': { bots: chessBots },
+    matchmaking: {
+      clockChoices: true as const,
+      customIncrement: true as const,
+      namespace: '',
+      notice: chessNoticeText,
+    },
+    history: { record: chessGameRecord },
+    puzzles: chessPuzzles,
+  },
+  turnAutomation: chessAutomation,
+});
+
+export const chessTurnGame = chessGameShared.turnGame;
+
+export const CHESS_TURN_GAMES = createTurnGames([chessTurnGame]);

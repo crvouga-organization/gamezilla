@@ -1,0 +1,105 @@
+import { describe, expect, test } from 'bun:test';
+import type { EnvFile } from '@product/infra-shared/env-file';
+import {
+  apiWorkerVars,
+  isProductionEnv,
+  parseEnvFile,
+  productionEnvNames,
+  sharedIdentities,
+} from '@product/infra-shared/env-file';
+import { ENV_FILES, PRODUCTION_ENV_NAMES } from '@product/infra-shared/envs';
+import { renderWranglerConfig } from '@product/infra-shared/wrangler';
+import * as z from 'zod';
+
+const RenderedVars = z.record(z.string(), z.unknown());
+
+function syntheticEnv(
+  name: string,
+  protection: EnvFile['protection']
+): EnvFile {
+  return parseEnvFile(
+    {
+      env: name,
+      display_name: `Synthetic ${name}`,
+      suffix: `${name}-synthetic`,
+      worker: { name: `app-${name}` },
+      protection,
+      cloudflare: { account_id: 'acct', zone_name: 'example.test' },
+      hosts: {
+        apex: `${name}.example.test`,
+        web: `www-${name}.example.test`,
+        api: `api-${name}.example.test`,
+      },
+      billing: { provider: 'stripe' },
+    },
+    `synthetic ${name}.tfvars.json`
+  );
+}
+
+describe('environment protection', () => {
+  const staging = syntheticEnv('staging', 'standard');
+  const envs = [...Object.values(ENV_FILES), staging];
+
+  test('a new standard env file is not production, whatever its name', () => {
+    expect(isProductionEnv(staging)).toBe(false);
+    expect(isProductionEnv(syntheticEnv('prd-mirror', 'standard'))).toBe(false);
+    expect(isProductionEnv(syntheticEnv('dev-live', 'production'))).toBe(true);
+    expect(productionEnvNames(envs)).toEqual(PRODUCTION_ENV_NAMES);
+  });
+
+  test('production is exactly the env files whose protection says so', () => {
+    expect([...PRODUCTION_ENV_NAMES].sort()).toEqual(
+      Object.values(ENV_FILES)
+        .filter((env) => env.protection === 'production')
+        .map((env) => env.env)
+        .sort()
+    );
+  });
+
+  test('a new env file signs in on its own API host and shares no identity', () => {
+    expect(apiWorkerVars(staging)['OAUTH_CALLBACK_ORIGIN']).toBe(
+      'https://api-staging.example.test'
+    );
+    expect(sharedIdentities(envs)).toEqual([]);
+    expect(apiWorkerVars(staging)['ADMIN_ACCOUNT_IDS']).toBe('[]');
+  });
+
+  test('every rendered Worker carries its env file protection', () => {
+    for (const env of envs) {
+      const vars = RenderedVars.parse(
+        renderWranglerConfig({ main: 'src/index.ts' }, env)['vars']
+      );
+      expect({
+        env: env.env,
+        protection: vars['DEPLOYMENT_PROTECTION'],
+      }).toEqual({
+        env: env.env,
+        protection: env.protection,
+      });
+      expect(vars['DEPLOYMENT_ENVIRONMENT']).toBe(env.env);
+    }
+  });
+
+  test('the committed config cannot override the rendered protection', () => {
+    const vars = RenderedVars.parse(
+      renderWranglerConfig(
+        { vars: { DEPLOYMENT_PROTECTION: 'production' } },
+        staging
+      )['vars']
+    );
+    expect(vars['DEPLOYMENT_PROTECTION']).toBe('standard');
+  });
+
+  test('apiWorkerVars emits both ADS_ENABLED and ADSENSE_H5_ENABLED', () => {
+    const disabledVars = apiWorkerVars(staging);
+    expect(disabledVars['ADS_ENABLED']).toBe('false');
+    expect(disabledVars['ADSENSE_H5_ENABLED']).toBe('false');
+
+    const prd = ENV_FILES['prd'];
+    expect(prd).toBeDefined();
+    if (prd === undefined) return;
+    const prdVars = apiWorkerVars(prd);
+    expect(prdVars['ADS_ENABLED']).toBe('true');
+    expect(prdVars['ADSENSE_H5_ENABLED']).toBe('true');
+  });
+});

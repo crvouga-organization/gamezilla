@@ -1,0 +1,4 @@
+{
+  "summary": "Locked fleet setup still instructs the person to reposition ships or tap cells.",
+  "regressionTest": "product/games/battleship/battleship-client/tests/setup-board.test.tsx"
+}

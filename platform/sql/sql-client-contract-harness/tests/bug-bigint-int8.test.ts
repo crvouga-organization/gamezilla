@@ -1,0 +1,71 @@
+import { describe, expect, test } from 'bun:test';
+import { present } from '@platform/assert-shared/present';
+import { reconcilePostgresSchema } from '@platform/db-schema-postgres-shared/reconcile-postgres-schema';
+import { defineTable } from '@platform/db-schema-shared/define-table';
+import { registerTables } from '@platform/db-schema-shared/register-tables';
+import { reconcileSqliteSchema } from '@platform/db-schema-sqlite-shared/reconcile-sqlite-schema';
+import { createPostgresDbScope } from '@platform/sql-client-shared/postgres-db-scope';
+import { raw } from '@platform/sql-shared/sql';
+import { closeSample } from './for-each-backend';
+import { CONTRACT_FACTORIES } from './registry';
+import { assertWireSafeRows, assertWireSafeRunResult } from './wire-safety';
+
+describe('int8 rows are wire-safe numbers', () => {
+  // regression: sql-int8-rows-bigint
+  test('int8 / INTEGER / COUNT(*) never surface as bigint', async () => {
+    for (const factory of CONTRACT_FACTORIES) {
+      const backend = await factory.open();
+      const table = `int8_pin_${backend.kind.replace(/-/g, '_')}`;
+      try {
+        const schema = registerTables([
+          defineTable({
+            domain: 'int8_pin',
+            name: table,
+            columns: { n: 'integer' },
+          }),
+        ]);
+        if (backend.dialect === 'postgres') {
+          await reconcilePostgresSchema(
+            backend.client,
+            schema,
+            createPostgresDbScope('public'),
+            { skipAdvisoryLock: true }
+          );
+        } else {
+          await reconcileSqliteSchema(backend.client, schema);
+        }
+        const runInsert = await backend.client.run(
+          raw(`INSERT INTO ${table} (id, n) VALUES ('a', 42)`)
+        );
+        assertWireSafeRunResult(runInsert, `${backend.name}:insert`);
+
+        const rows = await backend.client.query<{ n: number }>(
+          raw(`SELECT n FROM ${table}`)
+        );
+        assertWireSafeRows(rows, `${backend.name}:select`);
+        expect(rows[0]?.n).toBe(42);
+        expect(typeof rows[0]?.n).toBe('number');
+        expect(() => JSON.stringify(rows)).not.toThrow();
+        expect(Math.max(0, present(rows[0], 'rows[0]').n)).toBe(42);
+
+        const counts = await backend.client.query<{ n: number | string }>(
+          raw(`SELECT COUNT(*) AS n FROM ${table}`)
+        );
+        assertWireSafeRows(counts, `${backend.name}:count`);
+        expect(counts[0]?.n).toBe(1);
+        expect(typeof counts[0]?.n).not.toBe('bigint');
+
+        if (backend.dialect === 'postgres') {
+          const cast = await backend.client.query<{ n: number }>(
+            raw(`SELECT 42::int8 AS n`)
+          );
+          assertWireSafeRows(cast, `${backend.name}:int8-cast`);
+          expect(cast[0]?.n).toBe(42);
+          expect(typeof cast[0]?.n).toBe('number');
+        }
+      } finally {
+        await closeSample(backend, [table]);
+      }
+    }
+  }, 120_000);
+});

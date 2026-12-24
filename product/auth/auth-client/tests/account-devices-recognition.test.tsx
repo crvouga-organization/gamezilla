@@ -1,0 +1,81 @@
+import { afterEach, expect, test } from 'bun:test';
+import {
+  PHONE,
+  TABLET,
+  WEB,
+} from '@product/auth-client/account-device.example';
+import { AccountDevicesScreenView } from '@product/auth-client/account-devices-screen-view';
+import { Handles } from '@product/test-ids-shared/handles';
+import { renderWithI18n } from '@platform/bun-test-solid-client/render';
+import { ClockProvider } from '@platform/clock-client/solid';
+import { createHarnessClock } from '@platform/clock-shared/harness-clock';
+import type { AppRouter } from '@platform/ui-semantic-client/semantic-navigation';
+import { TaskContext } from '@platform/ui-semantic-client/testing';
+
+import { cleanup, screen } from '@solidjs/testing-library';
+
+afterEach(cleanup);
+
+const router: AppRouter = {
+  push: () => undefined,
+  replace: () => undefined,
+  back: () => undefined,
+  canGoBack: () => false,
+};
+
+function mountDevices(
+  devices = [PHONE, WEB, TABLET],
+  syncFailed = false
+): void {
+  const harness = createHarnessClock();
+  renderWithI18n(() => (
+    <ClockProvider clock={harness.clock} timers={harness.timers}>
+      <TaskContext viewport={{ width: 390, height: 844 }} destination={router}>
+        <AccountDevicesScreenView
+          status="ready"
+          devices={devices}
+          accountId="3c9d2f10-0000-4000-8000-0000000000aa"
+          syncFailed={syncFailed}
+          onSignIn={() => undefined}
+          onOpenDevice={() => undefined}
+          copy={() => Promise.resolve()}
+          signingOutEverywhere={false}
+          onSignOutEverywhere={() => undefined}
+          onCancelSignOutEverywhere={() => undefined}
+          onConfirmSignOutEverywhere={() => Promise.resolve()}
+        />
+      </TaskContext>
+    </ClockProvider>
+  ));
+}
+
+function rowText(deviceId: string): string {
+  return screen.getByTestId(Handles.accountDevice(deviceId)).textContent ?? '';
+}
+
+test('a device with no name is titled by what it is, never by its id', () => {
+  mountDevices();
+  expect(rowText(WEB.id)).toContain('Web browser on macOS');
+  expect(rowText(TABLET.id)).toContain('Unnamed device');
+  expect(rowText(WEB.id)).not.toContain(WEB.id.slice(0, 8));
+  expect(rowText(TABLET.id)).not.toContain(TABLET.id.slice(0, 8));
+});
+
+test('a signed-in device this one cannot see into is not called inactive', () => {
+  mountDevices();
+  expect(screen.queryByText(/No active session/)).toBeNull();
+  expect(rowText(WEB.id)).toContain('Last active');
+  expect(rowText(PHONE.id)).toContain('Signed in until');
+});
+
+test('the list offers the remedy for a device that is not recognised', () => {
+  mountDevices();
+  expect(screen.getByText("Don't recognise a device?")).toBeTruthy();
+  expect(screen.getByTestId(Handles.accountSignOutEverywhere)).toBeTruthy();
+});
+
+test('an empty device list after sync failure explains the missing data', () => {
+  mountDevices([], true);
+  expect(screen.getByText(/couldn.t reach the server/i)).toBeTruthy();
+  expect(screen.queryByText('No devices to show yet')).toBeNull();
+});

@@ -1,0 +1,12 @@
+{
+  "plugin:./libs/tools-harness-ts/biome-plugins/no-locale-apis.grit": [
+    "**/platform/sync-engine/sync-engine-harness/src/**/*.{ts,tsx}"
+  ],
+  "plugin:./libs/tools-harness-ts/biome-plugins/no-optional-io.grit": [
+    "**/platform/sync-engine/sync-engine-harness/src/**/*.{ts,tsx}"
+  ],
+  "plugin:./libs/tools-harness-ts/biome-plugins/no-sync-engine-terminology.grit": [
+    "**/platform/sync-engine/sync-engine-harness/src/**/*.{ts,tsx}",
+    "**/platform/sync-engine/sync-engine-harness/tests/**/*.{ts,tsx}"
+  ]
+}

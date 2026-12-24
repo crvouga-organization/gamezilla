@@ -1,0 +1,4 @@
+{
+  "summary": "Undo, Redo and Restart retained blocked feedback from an earlier board position.",
+  "regressionTest": "product/games/sokoban/sokoban-harness/tests/sokoban-player-recovery.test.tsx"
+}

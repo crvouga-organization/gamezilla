@@ -1,0 +1,10 @@
+{
+  "name": "@apps/api",
+  "version": "0.0.0",
+  "private": true,
+  "category": "server",
+  "language": "typescript",
+  "dependencies": {
+    "@product/billing-server": "workspace:*"
+  }
+}

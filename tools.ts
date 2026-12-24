@@ -6,7 +6,7 @@ import {
   field,
   SetupError,
   type Tool,
-} from './pkgs/os-server-ts/src/tool-form';
+} from './platform/system/os-server/src/tool-form';
 
 type Entry = readonly [string, string, () => Promise<AgentTool>];
 const mobile: readonly Entry[] = [
@@ -15,7 +15,7 @@ const mobile: readonly Entry[] = [
     'Google ads',
     async () =>
       (
-        await import('./libs/release-gate-harness-ts/operations')
+        await import('./product/developer-tools/release-gate-harness/operations')
       ).startWorkspaceTool('ads'),
   ],
   [
@@ -23,7 +23,7 @@ const mobile: readonly Entry[] = [
     'TestFlight',
     async () =>
       (
-        await import('./libs/release-gate-harness-ts/operations')
+        await import('./product/developer-tools/release-gate-harness/operations')
       ).startWorkspaceTool('ios'),
   ],
   [
@@ -31,7 +31,7 @@ const mobile: readonly Entry[] = [
     'Android and Play',
     async () =>
       (
-        await import('./libs/release-gate-harness-ts/operations')
+        await import('./product/developer-tools/release-gate-harness/operations')
       ).startWorkspaceTool('android'),
   ],
   [
@@ -39,7 +39,7 @@ const mobile: readonly Entry[] = [
     'App links',
     async () =>
       (
-        await import('./libs/release-gate-harness-ts/operations')
+        await import('./product/developer-tools/release-gate-harness/operations')
       ).startWorkspaceTool('links'),
   ],
 ];
@@ -51,7 +51,7 @@ const groups: Record<string, readonly Entry[]> = {
       'Release readiness',
       async () =>
         (
-          await import('./libs/release-gate-harness-ts/operations')
+          await import('./product/developer-tools/release-gate-harness/operations')
         ).startWorkspaceTool('mobile:status'),
     ],
   ],
@@ -61,7 +61,7 @@ const groups: Record<string, readonly Entry[]> = {
       'Explore traces',
       async () =>
         (
-          await import('./libs/release-gate-harness-ts/operations')
+          await import('./product/developer-tools/release-gate-harness/operations')
         ).startWorkspaceTool('obs'),
     ],
     [
@@ -69,7 +69,7 @@ const groups: Record<string, readonly Entry[]> = {
       'Open alerts',
       async () =>
         (
-          await import('./libs/release-gate-harness-ts/operations')
+          await import('./product/developer-tools/release-gate-harness/operations')
         ).startWorkspaceTool('alerts'),
     ],
     [
@@ -77,7 +77,7 @@ const groups: Record<string, readonly Entry[]> = {
       'Production diagnostics',
       async () =>
         (
-          await import('./libs/release-gate-harness-ts/operations')
+          await import('./product/developer-tools/release-gate-harness/operations')
         ).startWorkspaceTool('health'),
     ],
     [
@@ -85,7 +85,7 @@ const groups: Record<string, readonly Entry[]> = {
       'Production SQL',
       async () =>
         (
-          await import('./libs/release-gate-harness-ts/operations')
+          await import('./product/developer-tools/release-gate-harness/operations')
         ).startWorkspaceTool('prod:sql'),
     ],
     [
@@ -93,7 +93,7 @@ const groups: Record<string, readonly Entry[]> = {
       'Inspect storage',
       async () =>
         (
-          await import('./libs/infra-server-ts/scripts/inspect')
+          await import('./product/infrastructure/infra-server/scripts/inspect')
         ).inspectionTool(),
     ],
     [
@@ -101,7 +101,7 @@ const groups: Record<string, readonly Entry[]> = {
       'Bug reports',
       async () =>
         (
-          await import('./libs/release-gate-harness-ts/operations')
+          await import('./product/developer-tools/release-gate-harness/operations')
         ).startWorkspaceTool('feedback'),
     ],
     [
@@ -109,7 +109,7 @@ const groups: Record<string, readonly Entry[]> = {
       'Cancellation feedback',
       async () =>
         (
-          await import('./libs/release-gate-harness-ts/operations')
+          await import('./product/developer-tools/release-gate-harness/operations')
         ).startWorkspaceTool('billing:feedback'),
     ],
     [
@@ -117,7 +117,7 @@ const groups: Record<string, readonly Entry[]> = {
       'Billing readiness',
       async () =>
         (
-          await import('./apps/product-ts/scripts/billing-status')
+          await import('./apps/stack/scripts/billing-status')
         ).billingStatusTool(),
     ],
   ],
@@ -127,21 +127,21 @@ const groups: Record<string, readonly Entry[]> = {
       'Local PostgreSQL',
       async () =>
         (
-          await import('./pkgs/postgres-local-shared-ts/scripts/psql')
+          await import('./platform/sql/postgres-local-shared/scripts/psql')
         ).postgresTool(),
     ],
     [
       'sims:open',
       'Open simulators',
       async () =>
-        (await import('./apps/product-ts/scripts/open-sims')).simulatorsTool(),
+        (await import('./apps/stack/scripts/open-sims')).simulatorsTool(),
     ],
     [
       'gh',
       'GitHub Actions',
       async () =>
         (
-          await import('./libs/release-gate-harness-ts/operations')
+          await import('./product/developer-tools/release-gate-harness/operations')
         ).startWorkspaceTool('gh'),
     ],
     [
@@ -149,7 +149,7 @@ const groups: Record<string, readonly Entry[]> = {
       'Branch review',
       async () =>
         (
-          await import('./libs/release-gate-harness-ts/operations')
+          await import('./product/developer-tools/release-gate-harness/operations')
         ).startWorkspaceTool('git:hygiene'),
     ],
     [
@@ -157,7 +157,7 @@ const groups: Record<string, readonly Entry[]> = {
       'Cache impact',
       async () =>
         (
-          await import('./libs/release-gate-harness-ts/operations')
+          await import('./product/developer-tools/release-gate-harness/operations')
         ).startWorkspaceTool('cache:explain'),
     ],
   ],
@@ -167,7 +167,7 @@ const groups: Record<string, readonly Entry[]> = {
       'Infrastructure map',
       async () =>
         (
-          await import('./libs/release-gate-harness-ts/operations')
+          await import('./product/developer-tools/release-gate-harness/operations')
         ).startWorkspaceTool('infra:map'),
     ],
     [
@@ -175,7 +175,7 @@ const groups: Record<string, readonly Entry[]> = {
       'Unused dependencies',
       async () =>
         (
-          await import('./libs/release-gate-harness-ts/operations')
+          await import('./product/developer-tools/release-gate-harness/operations')
         ).startWorkspaceTool('deps:unused'),
     ],
     [
@@ -183,7 +183,7 @@ const groups: Record<string, readonly Entry[]> = {
       'Test coverage',
       async () =>
         (
-          await import('./libs/release-gate-harness-ts/operations')
+          await import('./product/developer-tools/release-gate-harness/operations')
         ).startWorkspaceTool('verify:coverage'),
     ],
     [
@@ -191,7 +191,7 @@ const groups: Record<string, readonly Entry[]> = {
       'Runtime cycles',
       async () =>
         (
-          await import('./libs/release-gate-harness-ts/operations')
+          await import('./product/developer-tools/release-gate-harness/operations')
         ).startWorkspaceTool('deps:cycles'),
     ],
     [
@@ -199,7 +199,7 @@ const groups: Record<string, readonly Entry[]> = {
       'Package dependencies',
       async () =>
         (
-          await import('./libs/release-gate-harness-ts/operations')
+          await import('./product/developer-tools/release-gate-harness/operations')
         ).startWorkspaceTool('deps:graph'),
     ],
     [
@@ -207,7 +207,7 @@ const groups: Record<string, readonly Entry[]> = {
       'CI statistics',
       async () =>
         (
-          await import('./libs/release-gate-harness-ts/operations')
+          await import('./product/developer-tools/release-gate-harness/operations')
         ).startWorkspaceTool('ci:stats'),
     ],
     [
@@ -215,7 +215,7 @@ const groups: Record<string, readonly Entry[]> = {
       'Verification evidence',
       async () =>
         (
-          await import('./libs/release-gate-harness-ts/operations')
+          await import('./product/developer-tools/release-gate-harness/operations')
         ).startWorkspaceTool('proof'),
     ],
     [
@@ -223,7 +223,7 @@ const groups: Record<string, readonly Entry[]> = {
       'Conformance',
       async () =>
         (
-          await import('./libs/release-gate-harness-ts/operations')
+          await import('./product/developer-tools/release-gate-harness/operations')
         ).startWorkspaceTool('conformance'),
     ],
     [
@@ -231,7 +231,7 @@ const groups: Record<string, readonly Entry[]> = {
       'Engineering rules',
       async () =>
         (
-          await import('./libs/release-gate-harness-ts/operations')
+          await import('./product/developer-tools/release-gate-harness/operations')
         ).startWorkspaceTool('p10:coverage'),
     ],
     [
@@ -239,7 +239,7 @@ const groups: Record<string, readonly Entry[]> = {
       'Lines of code',
       async () =>
         (
-          await import('./libs/release-gate-harness-ts/operations')
+          await import('./product/developer-tools/release-gate-harness/operations')
         ).startWorkspaceTool('cloc'),
     ],
   ],
@@ -249,7 +249,7 @@ const groups: Record<string, readonly Entry[]> = {
       'Workspace access',
       async () =>
         (
-          await import('./libs/secrets-server-ts/scripts/workspace-auth')
+          await import('./product/infrastructure/infra-secrets-server/scripts/workspace-auth')
         ).workspaceTool(),
     ],
     [
@@ -257,7 +257,7 @@ const groups: Record<string, readonly Entry[]> = {
       'Development secrets',
       async () =>
         (
-          await import('./libs/secrets-server-ts/scripts/secrets-seed')
+          await import('./product/infrastructure/infra-secrets-server/scripts/secrets-seed')
         ).seedTool('dev'),
     ],
     [
@@ -265,7 +265,7 @@ const groups: Record<string, readonly Entry[]> = {
       'Production secrets',
       async () =>
         (
-          await import('./libs/secrets-server-ts/scripts/secrets-seed')
+          await import('./product/infrastructure/infra-secrets-server/scripts/secrets-seed')
         ).seedTool('prd'),
     ],
     [
@@ -273,7 +273,7 @@ const groups: Record<string, readonly Entry[]> = {
       'Remote cache token',
       async () =>
         (
-          await import('./libs/secrets-server-ts/scripts/turbo-token-rotate')
+          await import('./product/infrastructure/infra-secrets-server/scripts/turbo-token-rotate')
         ).rotationTool(),
     ],
   ],
@@ -348,7 +348,7 @@ if (import.meta.main) {
   const args = process.argv.slice(2);
   if (args.length) {
     const { agentRequest } = await import(
-      './libs/release-gate-harness-ts/operations'
+      './product/developer-tools/release-gate-harness/operations'
     );
     const result = await agentRequest(args, {
       list: listTools,
@@ -357,7 +357,7 @@ if (import.meta.main) {
     process.stdout.write(JSON.stringify({ version: 1, ...result }) + '\n');
     process.exitCode = result.ok ? 0 : 1;
   } else {
-    const { serveSetup } = await import('./pkgs/os-server-ts/src/setup-web');
+    const { serveSetup } = await import('./platform/system/os-server/src/setup-web');
     if (process.env['WORKSPACE_LAUNCH_LOG']) {
       void serveSetup(dashboard(), true).then(
         (finished) => {

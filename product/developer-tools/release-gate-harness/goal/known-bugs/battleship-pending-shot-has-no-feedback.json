@@ -1,0 +1,4 @@
+{
+  "summary": "The Fire action became disabled during submission but kept its idle label and did not expose a busy state.",
+  "regressionTest": "product/games/battleship/battleship-client/tests/shot-feedback.test.tsx"
+}

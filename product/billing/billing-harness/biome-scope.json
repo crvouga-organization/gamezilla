@@ -1,0 +1,32 @@
+{
+  "plugin:./libs/tools-harness-ts/biome-plugins/no-tier-vocabulary.grit": [
+    "!**/product/billing/billing-harness/src/**",
+    "!**/product/billing/billing-harness/tests/**",
+    "!**/product/billing/billing-harness/src/account-privacy.ts",
+    "!**/product/billing/billing-harness/src/billing-actions.ts",
+    "!**/product/billing/billing-harness/src/billing-harness-slice.ts",
+    "!**/product/billing/billing-harness/src/billing-lifecycle-properties.ts",
+    "!**/product/billing/billing-harness/src/billing-lifecycle-stimuli.ts",
+    "!**/product/billing/billing-harness/src/billing-payment-facts.ts",
+    "!**/product/billing/billing-harness/src/billing-plans-reads.ts",
+    "!**/product/billing/billing-harness/src/billing-provider-driver.ts",
+    "!**/product/billing/billing-harness/src/billing-reads.ts"
+  ],
+  "plugin:./libs/tools-harness-ts/biome-plugins/no-tier-vocabulary-string.grit": [
+    "!**/product/billing/billing-harness/src/**",
+    "!**/product/billing/billing-harness/tests/**",
+    "!**/product/billing/billing-harness/src/account-privacy.ts",
+    "!**/product/billing/billing-harness/src/billing-actions.ts",
+    "!**/product/billing/billing-harness/src/billing-harness-slice.ts",
+    "!**/product/billing/billing-harness/src/billing-lifecycle-properties.ts",
+    "!**/product/billing/billing-harness/src/billing-lifecycle-stimuli.ts",
+    "!**/product/billing/billing-harness/src/billing-payment-facts.ts",
+    "!**/product/billing/billing-harness/src/billing-plans-reads.ts",
+    "!**/product/billing/billing-harness/src/billing-provider-driver.ts",
+    "!**/product/billing/billing-harness/src/billing-reads.ts"
+  ],
+  "plugin:./libs/tools-harness-ts/biome-plugins/no-access-state-vocabulary.grit": [
+    "!**/product/billing/billing-harness/src/**",
+    "!**/product/billing/billing-harness/tests/**"
+  ]
+}

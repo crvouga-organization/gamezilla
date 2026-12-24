@@ -1,0 +1,4 @@
+{
+  "summary": "Enlarged placement had no visible Ship or Region labels and the completed fleet displayed Select... with no explanation.",
+  "regressionTest": "product/games/battleship/battleship-client/tests/setup-board.test.tsx"
+}

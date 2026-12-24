@@ -1,0 +1,4 @@
+{
+  "summary": "Battle region buttons used aria-description, which fails the accessibility lint gate and is unavailable to the supported accessible-description query. Link each region to its public outcome text with aria-describedby.",
+  "regressionTest": "product/play/game-board-ui-client/tests/region-description.test.tsx"
+}

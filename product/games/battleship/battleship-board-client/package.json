@@ -1,0 +1,37 @@
+{
+  "name": "@product/battleship-board-client",
+  "version": "0.0.0",
+  "private": true,
+  "exports": {
+    "./deployment": "./src/deployment.tsx",
+    "./encounter": "./src/encounter.tsx",
+    "./waters": "./src/waters.tsx"
+  },
+  "scripts": {
+    "lint": "bun run ../../../../platform/build/workspace-cli-harness/scripts/lint-package.ts",
+    "tc": "tsc --noEmit --incremental --tsBuildInfoFile .cache/tc.tsbuildinfo -p ./tsconfig.tc.json"
+  },
+  "dependencies": {
+    "@lingui/core": "catalog:",
+    "@platform/assert-shared": "workspace:*",
+    "@platform/browser-client": "workspace:*",
+    "@platform/clock-client": "workspace:*",
+    "@product/game-board-ui-client": "workspace:*",
+    "@product/game-ui-client": "workspace:*",
+    "@platform/ui-client": "workspace:*",
+    "@platform/ui-shared": "workspace:*",
+    "@platform/ui-semantic-client": "workspace:*",
+    "@solidjs/web": "catalog:",
+    "solid-js": "catalog:"
+  },
+  "devDependencies": {
+    "@types/bun": "catalog:",
+    "@typescript/native": "catalog:",
+    "storybook": "catalog:",
+    "storybook-solidjs-vite": "catalog:",
+    "typescript": "catalog:"
+  },
+  "category": "client",
+  "game": "battleship",
+  "language": "typescript"
+}

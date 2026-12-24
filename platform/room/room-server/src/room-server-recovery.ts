@@ -1,0 +1,24 @@
+import type { Message } from '@platform/message-shared/message';
+import type { RoomStorage } from '@platform/room-shared/server-core-storage';
+import type {
+  RoomCommandPayload,
+  RoomState,
+} from '@platform/room-shared/types';
+
+export async function restoreRoomLiveState<
+  S extends RoomState,
+  C extends RoomCommandPayload,
+>(args: {
+  readonly storage: RoomStorage;
+  readonly topic: string;
+  readonly state: S;
+  readonly lastSeq: number;
+  readonly recover: (state: S, payload: Message) => C | null;
+  readonly inject: (id: string, payload: C) => Promise<void>;
+}): Promise<void> {
+  const saved = await args.storage.loadLiveState(args.topic);
+  if (saved === null || saved.atSeq > args.lastSeq) return;
+  const command = args.recover(args.state, saved.payload);
+  if (command !== null)
+    await args.inject(`live:recover:${args.lastSeq}`, command);
+}

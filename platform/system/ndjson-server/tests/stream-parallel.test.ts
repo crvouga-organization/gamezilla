@@ -1,0 +1,19 @@
+import { expect, test } from 'bun:test';
+import { streamParallelIndexed } from '@platform/ndjson-server/stream-parallel';
+import type { NdjsonFrame } from '@platform/ndjson-shared/frames';
+
+// regression: ndjson-undefined-rejection
+test('a unit rejecting with undefined still yields an error frame', async () => {
+  const frames: NdjsonFrame[] = [];
+  for await (const frame of streamParallelIndexed(
+    1,
+    () => Promise.reject(undefined),
+    (index) => ({ frame: 'error', index, status: 500, message: 'failed' })
+  )) {
+    frames.push(frame);
+  }
+  expect(frames).toEqual([
+    { frame: 'error', index: 0, status: 500, message: 'failed' },
+    { frame: 'end' },
+  ]);
+});

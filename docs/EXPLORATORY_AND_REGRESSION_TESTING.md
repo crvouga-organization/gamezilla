@@ -15,7 +15,7 @@
 ```mermaid
 flowchart TB
   subgraph shared[Shared DST infrastructure]
-    kernel[harness-root: clock, scheduler, decisions] --> scenario[deterministic-scenario: targets, invariants, faults, replays]
+    runtime[test-runtime-shared: clock, scheduler, decisions] --> scenario[deterministic-scenario: targets, invariants, faults, replays]
     scenario --> targets["*-scenarios-harness: what can be played"]
     targets --> catalog[scenario-catalog: what must be played]
     catalog --> player[scenario-player: plays a scenario in its own process]
@@ -38,15 +38,15 @@ flowchart TB
   corpus -->|evidence from main| findings
 ```
 
-A target owns commands, invariants, faults and starting points. A scenario records the seed, commands and scheduling decisions. Exploration audits replay. Only `exploratory-findings-server-ts` writes findings to GitHub. It never loads a target.
+A target owns commands, invariants, faults and starting points. A scenario records the seed, commands and scheduling decisions. Exploration audits replay. Only `exploratory-findings-server` writes findings to GitHub. It never loads a target.
 
 ### Examples
 
-Open the same target for examples, exploration and regression. Use [scriptLifecycle](../pkgs/deterministic-scenario-shared-ts/src/script-lifecycle.ts), `apply` for changes and `read` for observations. Polls record time advances. Use `pool: false` for commands requiring authored setup. They replay but aren't sampled.
+Open the same target for examples, exploration and regression. Use [scriptLifecycle](../platform/testing/deterministic-scenario-shared/src/script-lifecycle.ts), `apply` for changes and `read` for observations. Polls record time advances. Use `pool: false` for commands requiring authored setup. They replay but aren't sampled.
 
-[Feedback](../pkgs/feedback-harness-ts/src/feedback-target.ts) checks for duplicate deliveries after every action. Proven rules apply across drivers. Provisional rules cannot fail examples. See `outcome.unsupported` for skipped checks. Then assertions precede recovery. After recovery the engine checks `step` and `settled`, then `closed` after disposal.
+[Feedback](../product/feedback/feedback-harness/src/feedback-target.ts) checks for duplicate deliveries after every action. Proven rules apply across drivers. Provisional rules cannot fail examples. See `outcome.unsupported` for skipped checks. Then assertions precede recovery. After recovery the engine checks `step` and `settled`, then `closed` after disposal.
 
-Replay failure JSON with `scenario replay`. The [sign-in tests](../pkgs/auth-root-harness-ts/tests/sign-in-execution.test.ts) also seed exploration from examples. Live features still require their hosts.
+Replay failure JSON with `scenario replay`. The [sign-in tests](../platform/sign-in/sign-in-harness/tests/sign-in-execution.test.ts) also seed exploration from examples. Live features still require their hosts.
 
 ## Commands
 
@@ -66,11 +66,11 @@ Exit codes: 0 holds, 1 fails, 2 cannot say (another format, a missing target, no
 
 ## What is explored
 
-Every scenario package keeps a `catalog.json`: its targets with their commands, invariants, faults and regression cases. `libs/scenario-catalog-harness-ts` checks that together they cover the product. A pull request cannot shrink them by accident:
+Every scenario package keeps a `catalog.json`: its targets with their commands, invariants, faults and regression cases. `product/developer-tools/scenario-catalog-harness` checks that together they cover the product. A pull request cannot shrink them by accident:
 
 - A catalog must equal the code (`bun run --silent scenario record [group]` writes it).
 - A command, fault, invariant, target or fidelity that disappears needs an entry in `retired.json` with a reason.
-- Every game rules package, every test system, every command of the product (`defineMutation`) and every infrastructure boundary (`*-root-shared-ts`) needs a target that explores it or a line in `participation.json`: which target does, or why none can and which test checks it instead.
+- Every game rules package, every test system, every command of the product (`defineMutation`) and every infrastructure boundary (`"scenarioBoundary": true`) needs a target that explores it or a line in `participation.json`: which target does, or why none can and which test checks it instead.
 - Every scenario package must be registered in `scenario-groups.ts`.
 - Every invariant names the file that states its contract. `trust` says whether a test or specification already proves it (`proven`) or it was derived for this purpose (`provisional`). A provisional invariant alone never makes a finding a product bug.
 
@@ -141,7 +141,7 @@ Not a fix: deleting or weakening an invariant, dropping a scenario, a command or
 
 ## Extending it
 
-- **A new game** takes part as soon as it is registered: table rules, matched play, live play and puzzles get their targets from the registry. Add an independent referee for its rules next to the others in `turn-game-scenarios-harness-ts`, `arcade-scenarios-harness-ts` or `puzzle-scenarios-harness-ts`; never call the production rules to judge themselves.
+- **A new game** takes part as soon as it is registered: table rules, matched play, live play and puzzles get their targets from the registry. Add an independent referee for its rules next to the others in `turn-game-scenarios-harness`, `arcade-scenarios-harness` or `puzzle-scenarios-harness`; never call the production rules to judge themselves.
 - **A new target**: `systemTarget` (commands on a running system) or `propertyTarget` (one generated input) in the scenario package of its area, exported from `src/targets.ts`. Reuse the actions and reads of the harness package. Then `scenario record`. A new scenario package also needs its line in `scenario-groups.ts` and a `regression.test.ts` that hands its own folder to `regressionSuite`.
 - **An invariant**: `contract` in the words of the product, `basis`, `severity`, and `timing`: `step` for always, `settled` for after recovery. Throw `BrokenContract(claim, evidence)`; only the claim enters the fingerprint. Prove that it can fail: add a planted defect to the package's `*-defects.ts`.
 - **A fault**: name the contract of the real infrastructure that allows it, its boundary and its level (`ordinary`, `harsh`, `extreme`). A fault that production cannot have finds defects that do not exist.
@@ -185,8 +185,8 @@ At most 5 new issues per run, 2 per target and 20 open ones. More findings wait 
 - The issue lifecycle has a self-test on GitHub. Such issues get `exploratory:self-test` and `invalid`: the factory skips them and no figure counts them.
 
 ```sh
-bun run --silent exploratory detection --mutant quoridor-shared-ts/land-on-occupied-pawn --findings found.json
-GITHUB_REPOSITORY=<owner/name> bun libs/exploratory-findings-server-ts/scripts/exploratory-findings.ts file found.json --self-test
+bun run --silent exploratory detection --mutant quoridor-shared/land-on-occupied-pawn --findings found.json
+GITHUB_REPOSITORY=<owner/name> bun platform/testing/exploratory-findings-server/scripts/exploratory-findings.ts file found.json --self-test
 ```
 
 ## What it cannot show

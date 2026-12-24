@@ -1,0 +1,13 @@
+language js
+
+file($body) where {
+  $body <: includes "fast-check",
+  $body <: contains bubble or {
+    JsModuleSource() as $src,
+    JsImportCallExpression() as $call where { $call <: `import($src)` },
+    JsCallExpression() as $call where { $call <: `require($src)` }
+  } where {
+    $src <: r"^['\"]fast-check(?:/[^'\"]*)?['\"]$",
+    register_diagnostic(span=$src, message="@platform/test-runtime-shared core (except src/fast-check/ and tests) must not import fast-check.", severity="error")
+  }
+}

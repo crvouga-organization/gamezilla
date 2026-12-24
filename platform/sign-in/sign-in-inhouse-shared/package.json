@@ -1,0 +1,33 @@
+{
+  "name": "@platform/sign-in-inhouse-shared",
+  "version": "0.0.0",
+  "private": true,
+  "exports": {
+    "./*": [
+      "./src/*.ts",
+      "./src/*.tsx",
+      "./src/*.d.ts"
+    ]
+  },
+  "scripts": {
+    "lint": "bun run ../../build/workspace-cli-harness/scripts/lint-package.ts",
+    "tc": "tsc --noEmit --incremental --tsBuildInfoFile .cache/tc.tsbuildinfo -p ./tsconfig.tc.json",
+    "test": "bun test tests"
+  },
+  "dependencies": {
+    "@noble/hashes": "catalog:",
+    "@platform/assert-shared": "workspace:*",
+    "@platform/sign-in-shared": "workspace:*",
+    "@platform/db-schema-shared": "workspace:*",
+    "@platform/http-client-shared": "workspace:*"
+  },
+  "devDependencies": {
+    "@platform/property-shared": "workspace:*",
+    "@types/bun": "catalog:",
+    "@typescript/native": "catalog:",
+    "fast-check": "catalog:",
+    "typescript": "catalog:"
+  },
+  "category": "isomorphic",
+  "language": "typescript"
+}

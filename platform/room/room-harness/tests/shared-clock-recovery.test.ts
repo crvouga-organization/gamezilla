@@ -1,0 +1,36 @@
+import { expect, test } from 'bun:test';
+import {
+  readClocksPaused,
+  readTimeLeftSeconds,
+  StartMatch,
+} from '@platform/room-harness/game-room';
+import { clock } from '@platform/room-harness/observations';
+import { readServer } from '@platform/room-harness/read-state';
+import {
+  addClient,
+  serverRestart,
+} from '@platform/room-harness/room-actions';
+import { ROOM_TARGET, roomSetup } from '@platform/room-harness/system';
+import { interruptedRoomChange } from './interrupted-room-change';
+
+// regression: room-clock-charges-shared-outage
+test('an accepted start keeps all four seconds across a two-second shared outage', async () => {
+  await using s = await ROOM_TARGET.open(
+    roomSetup('room-clock-charges-shared-outage')
+  );
+  for (const person of ['white', 'black'])
+    await s.apply(addClient, { id: person, identity: person });
+  await interruptedRoomChange(
+    s,
+    'white',
+    StartMatch({ whiteMs: 4000, blackMs: 4000 })
+  );
+  await s.advanceTime(2000);
+  expect(readClocksPaused(await readServer(s))).toBe(true);
+  await s.apply(serverRestart);
+  const state = await readServer(s);
+  const now = await s.read(clock);
+  expect(readClocksPaused(state)).toBe(false);
+  expect(readTimeLeftSeconds(state, 'white', now)).toBe(4);
+  expect(readTimeLeftSeconds(state, 'black', now)).toBe(4);
+});

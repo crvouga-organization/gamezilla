@@ -1,0 +1,40 @@
+{
+  "$schema": "https://v2-11-3.turborepo.dev/schema.json",
+  "extends": ["//"],
+  "tasks": {
+    "test": {
+      "inputs": [
+        "$TURBO_DEFAULT$",
+        "$TURBO_ROOT$/apps/*/**/*.{ts,tsx}",
+        "$TURBO_ROOT$/product/*/*/**/*.{ts,tsx}",
+        "$TURBO_ROOT$/product/games/*/*/**/*.{ts,tsx}",
+        "$TURBO_ROOT$/platform/*/*/**/*.{ts,tsx}",
+        "!$TURBO_ROOT$/**/tests/**",
+        "!$TURBO_ROOT$/**/test/**",
+        "!$TURBO_ROOT$/**/*.test.{ts,tsx}",
+        "!$TURBO_ROOT$/**/.cache/**",
+        "!$TURBO_ROOT$/**/node_modules/**"
+      ]
+    },
+    "formal-nightly": {
+      "cache": false
+    },
+    "src": {
+      "dependsOn": [
+        "@platform/assert-shared#src",
+        "@platform/db-schema-postgres-server#src",
+        "@platform/db-schema-postgres-shared#src",
+        "@platform/db-schema-shared#src",
+        "@platform/db-schema-sqlite-shared#src",
+        "@platform/deterministic-scenario-shared#src",
+        "@platform/fs-server#src",
+        "@platform/test-runtime-shared#src",
+        "@platform/os-server#src",
+        "@platform/property-shared#src",
+        "@platform/sql-client-shared#src",
+        "@platform/sql-client-sqlite-server#src",
+        "@platform/sql-shared#src"
+      ]
+    }
+  }
+}

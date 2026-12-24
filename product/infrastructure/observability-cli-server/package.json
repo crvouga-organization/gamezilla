@@ -1,0 +1,39 @@
+{
+  "name": "@product/observability-cli-server",
+  "version": "0.0.0",
+  "private": true,
+  "exports": {
+    "./*": [
+      "./src/*.ts",
+      "./src/*.tsx",
+      "./src/*.d.ts"
+    ]
+  },
+  "scripts": {
+    "lint": "bun run ../../../platform/build/workspace-cli-harness/scripts/lint-package.ts",
+    "obs": "bun run src/cli-io.ts",
+    "tc": "tsc --noEmit --incremental --tsBuildInfoFile .cache/tc.tsbuildinfo -p ./tsconfig.tc.json",
+    "test": "bun test tests"
+  },
+  "dependencies": {
+    "@platform/clock-shared": "workspace:*",
+    "@platform/http-client-shared": "workspace:*",
+    "@platform/object-store-node-fs-server": "workspace:*",
+    "@platform/object-store-shared": "workspace:*",
+    "@platform/observability-cli-shared": "workspace:*",
+    "@platform/observability-shared": "workspace:*",
+    "@platform/sql-client-postgres-server": "workspace:*",
+    "@platform/sql-client-shared": "workspace:*",
+    "@platform/sql-shared": "workspace:*"
+  },
+  "devDependencies": {
+    "@platform/observability-archive-shared": "workspace:*",
+    "@platform/observability-server": "workspace:*",
+    "@platform/observability-runtime-shared": "workspace:*",
+    "@types/bun": "catalog:",
+    "@typescript/native": "catalog:",
+    "typescript": "catalog:"
+  },
+  "category": "server",
+  "language": "typescript"
+}

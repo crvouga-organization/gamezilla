@@ -1,0 +1,73 @@
+{
+  "contexts": [
+    {
+      "id": "billing",
+      "tier": "product",
+      "test": "Billing.",
+      "specsFrom": "product/billing/specs"
+    },
+    { "id": "games", "tier": "product", "test": "Games." },
+    {
+      "id": "pong",
+      "tier": "product",
+      "test": "Pong.",
+      "specsFrom": "product/games/pong/specs",
+      "game": true
+    },
+    { "id": "game-catalog", "tier": "product", "test": "Catalog." },
+    { "id": "payments", "tier": "platform", "test": "Payments." },
+    { "id": "std", "tier": "platform", "test": "Std." }
+  ],
+  "packages": [
+    {
+      "oldPath": "product/billing/billing-server",
+      "oldName": "@product/billing-server",
+      "tier": "product",
+      "context": "billing",
+      "newName": "billing-server"
+    },
+    {
+      "oldPath": "libs/chess-client-ts",
+      "oldName": "@libs/chess-client-ts",
+      "tier": "product",
+      "context": "games",
+      "game": "chess",
+      "newName": "chess-client"
+    },
+    {
+      "oldPath": "libs/game-plugins-shared-ts",
+      "oldName": "@libs/game-plugins-shared-ts",
+      "tier": "product",
+      "context": "game-catalog",
+      "newName": "game-plugins-shared"
+    },
+    {
+      "oldPath": "pkgs/payments-root-shared-ts",
+      "oldName": "@pkgs/payments-root-shared-ts",
+      "tier": "platform",
+      "context": "payments",
+      "newName": "payments-shared"
+    },
+    {
+      "oldPath": "platform/std/clock-shared-swift",
+      "oldName": "@platform/clock-shared-swift",
+      "tier": "platform",
+      "context": "std",
+      "newName": "clock-shared-swift"
+    }
+  ],
+  "apps": [
+    {
+      "oldPath": "apps/api",
+      "oldName": "@apps/api",
+      "newName": "api"
+    }
+  ],
+  "specFiles": [
+    {
+      "from": "product/journeys/specs/journeys.yaml",
+      "to": "product/journeys/product/journeys/specs/journeys.yaml"
+    }
+  ],
+  "deleted": ["libs/removed-pkg-ts", "specs/removed-spec"]
+}

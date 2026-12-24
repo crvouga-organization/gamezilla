@@ -1,0 +1,115 @@
+import { assert } from '@platform/assert-shared/singleton';
+import type { SqlClient } from '@platform/sql-client-shared/interface';
+import type { BlobStore } from '@platform/sync-engine-results-shared/blob-ref';
+import {
+  BLOB_CHUNK_BYTES,
+  BLOB_HEADERS,
+} from '@platform/sync-engine-results-shared/blob-wire';
+import {
+  type BlobRefusalCode,
+  BlobRefusedError,
+} from '@platform/sync-engine-shared/failures';
+import type { AuthErrorBody } from '@platform/sync-engine-shared/v2';
+import type { Context, Hono } from 'hono';
+import { isAuthErrorBody } from './auth-error';
+import { blobUploadStatus, completeBlob, storeBlobChunk } from './blob-upload';
+import { syncBodyCap } from './body-cap';
+import type { SyncSqlVariables } from './resolve-request-sql';
+import { resolveRequestSql } from './resolve-request-sql';
+import type { SyncAppAuth } from './sync-app-auth';
+import { assertSyncProtocol } from './sync-protocol-gate';
+
+export type MountBlobRoutesDeps = {
+  readonly resolveAuth: (
+    request: Request
+  ) => Promise<SyncAppAuth | AuthErrorBody>;
+  readonly getSql: () => SqlClient;
+  readonly getStore: () => BlobStore;
+  readonly now: () => number;
+  readonly createId: () => string;
+};
+
+type BlobContext = Context<{ Variables: SyncSqlVariables }>;
+
+type Guarded =
+  | { readonly ok: true; readonly actorId: string }
+  | { readonly ok: false; readonly response: Response };
+
+async function guard(
+  c: BlobContext,
+  deps: MountBlobRoutesDeps
+): Promise<Guarded> {
+  const protocolErr = assertSyncProtocol(c.req.raw);
+  if (protocolErr !== null)
+    return { ok: false, response: c.json(protocolErr, 401) };
+  const auth = await deps.resolveAuth(c.req.raw);
+  if (isAuthErrorBody(auth)) return { ok: false, response: c.json(auth, 401) };
+  return { ok: true, actorId: auth.actorId };
+}
+
+function refusal(c: BlobContext, code: BlobRefusalCode): Response {
+  return c.json({ error: 'blob', code }, 422);
+}
+
+async function guarded(
+  c: BlobContext,
+  deps: MountBlobRoutesDeps,
+  handle: (actorId: string) => Promise<Response>
+): Promise<Response> {
+  const gate = await guard(c, deps);
+  if (!gate.ok) return gate.response;
+  try {
+    return await handle(gate.actorId);
+  } catch (error) {
+    if (error instanceof BlobRefusedError) return refusal(c, error.code);
+    throw error;
+  }
+}
+
+export function mountBlobRoutes(
+  app: Hono<{ Variables: SyncSqlVariables }>,
+  deps: MountBlobRoutesDeps
+): void {
+  const service = (c: BlobContext) => ({
+    db: resolveRequestSql(c, deps.getSql),
+    store: deps.getStore(),
+    now: deps.now,
+    createId: deps.createId,
+  });
+  app.put('/blobs/:id/chunks/:index', syncBodyCap(BLOB_CHUNK_BYTES), (c) =>
+    guarded(c, deps, async (actorId) => {
+      const header = (name: string): string => c.req.header(name) ?? '';
+      const buffer = await c.req.arrayBuffer();
+      assert.nonNegativeInteger(
+        buffer.byteLength,
+        'blob chunk byteLength must be a non-negative integer'
+      );
+      await storeBlobChunk(service(c), actorId, {
+        id: c.req.param('id'),
+        index: Number(c.req.param('index')),
+        bytes: new Uint8Array(buffer, 0, buffer.byteLength),
+        sha256: header(BLOB_HEADERS.chunkSha256),
+        declaration: {
+          size: Number(header(BLOB_HEADERS.size)),
+          contentType: header(BLOB_HEADERS.contentType),
+          sha256: header(BLOB_HEADERS.sha256),
+        },
+      });
+      return c.json({ ok: true }, 200);
+    })
+  );
+  app.get('/blobs/:id', (c) =>
+    guarded(c, deps, async (actorId) =>
+      c.json(
+        await blobUploadStatus(service(c), actorId, c.req.param('id')),
+        200
+      )
+    )
+  );
+  app.post('/blobs/:id/complete', (c) =>
+    guarded(c, deps, async (actorId) => {
+      await completeBlob(service(c), actorId, c.req.param('id'));
+      return c.json({ ok: true }, 200);
+    })
+  );
+}

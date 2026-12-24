@@ -1,0 +1,243 @@
+import { Database } from 'bun:sqlite';
+import { describe, expect, test } from 'bun:test';
+import {
+  createAppModeration,
+  SHIPPED_TEAM_RULES,
+} from '@product/moderation-shared/policy';
+import { claimUsernameMutation } from '@product/profile-shared/claim-username-mutation';
+import { ensureProfileMutation } from '@product/profile-shared/ensure-profile-mutation';
+import { PROFILE_TABLES } from '@product/profile-shared/tables';
+import type { UsernameValidationError } from '@product/profile-shared/username';
+import { validateUsername } from '@product/profile-shared/username';
+import { present } from '@platform/assert-shared/present';
+import { registerTables } from '@platform/db-schema-shared/register-tables';
+import { reconcileSqliteSchema } from '@platform/db-schema-sqlite-shared/reconcile-sqlite-schema';
+import { assertProperty } from '@platform/property-shared/assert-property';
+import type { SqlClient } from '@platform/sql-client-shared/interface';
+import { SqlClientImplBunSqlite } from '@platform/sql-client-sqlite-server/impl-bun-sqlite';
+import sql from '@platform/sql-shared/sql';
+import type { MutationEnv } from '@platform/sync-engine-shared/mutations-types';
+import { MutationError } from '@platform/sync-engine-shared/mutations-types';
+import { wrapMutationDb } from '@platform/sync-engine-shared/wrap-mutation-db';
+import fc from 'fast-check';
+
+const moderation = createAppModeration(SHIPPED_TEAM_RULES);
+
+const T0 = Date.parse('2026-09-01T00:00:00.000Z');
+const USERS = ['u1', 'u2'] as const;
+type User = (typeof USERS)[number];
+
+async function openProfileDb(): Promise<SqlClient> {
+  const db = new SqlClientImplBunSqlite(new Database(':memory:'));
+  await reconcileSqliteSchema(db, registerTables(PROFILE_TABLES));
+  return db;
+}
+
+function env(actorId: string, nowMs: number): MutationEnv {
+  return {
+    actorId,
+    deviceId: `${actorId}-device`,
+    accountId: actorId,
+    isAnon: false,
+    now: () => new Date(nowMs),
+    createId: () => `${actorId}-${nowMs}`,
+    contentRules: moderation,
+  };
+}
+
+async function ensureProfile(db: SqlClient, actorId: string): Promise<void> {
+  const mutationEnv = env(actorId, T0);
+  const { tx } = wrapMutationDb(db, mutationEnv);
+  await ensureProfileMutation.run({ tx, env: mutationEnv }, {});
+}
+
+async function claim(
+  db: SqlClient,
+  call: {
+    readonly actorId: string;
+    readonly nowMs: number;
+    readonly raw: string;
+  }
+): Promise<string> {
+  const mutationEnv = env(call.actorId, call.nowMs);
+  const { tx } = wrapMutationDb(db, mutationEnv);
+  try {
+    await claimUsernameMutation.run(
+      { tx, env: mutationEnv },
+      { username: call.raw }
+    );
+    return 'ok';
+  } catch (error) {
+    if (error instanceof MutationError) return error.code;
+    throw error;
+  }
+}
+
+type ProfileRow = {
+  readonly id: string;
+  readonly username: string;
+  readonly username_norm: string | null;
+  readonly username_changed_at: string | null;
+};
+
+function readProfiles(db: SqlClient): Promise<readonly ProfileRow[]> {
+  return db.query(sql<ProfileRow>`
+    SELECT id, username, username_norm, username_changed_at
+    FROM profile ORDER BY id
+  `);
+}
+
+function distinctNorms(rows: readonly ProfileRow[]): number {
+  return new Set(rows.map((r) => r.username_norm)).size;
+}
+
+describe('ensureProfile username bootstrap', () => {
+  test('always assigns a valid username, unique across profiles', async () => {
+    await assertProperty(
+      'bootstrap usernames valid + unique',
+      fc.asyncProperty(
+        fc.uniqueArray(fc.oneof(fc.uuid(), fc.string({ minLength: 1 })), {
+          minLength: 1,
+          maxLength: 6,
+        }),
+        async (actorIds) => {
+          const db = await openProfileDb();
+          for (const actorId of actorIds) await ensureProfile(db, actorId);
+          const rows = await readProfiles(db);
+          expect(rows).toHaveLength(actorIds.length);
+          for (const row of rows) {
+            expect(validateUsername(row.username, moderation)).toBeNull();
+            expect(row.username_norm).toBe(row.username.toLowerCase());
+          }
+          expect(distinctNorms(rows)).toBe(rows.length);
+        }
+      )
+    );
+  });
+});
+
+const VALIDATION_CODES: Record<UsernameValidationError, string> = {
+  empty: 'USERNAME_EMPTY',
+  too_short: 'USERNAME_TOO_SHORT',
+  too_long: 'USERNAME_TOO_LONG',
+  invalid_format: 'USERNAME_INVALID_FORMAT',
+  blocked: 'USERNAME_BLOCKED',
+};
+
+type Held = { username: string; changedAtMs: number | null };
+type Model = { nowMs: number; readonly held: Map<User, Held> };
+type Real = { readonly db: SqlClient };
+
+function freshStateOf(db: SqlClient, held: Map<User, Held>) {
+  return (): { model: Model; real: Real } => ({
+    model: { nowMs: T0, held },
+    real: { db },
+  });
+}
+
+function other(user: User): User {
+  return user === 'u1' ? 'u2' : 'u1';
+}
+
+function userOf(id: string): User {
+  return present(
+    USERS.find((candidate) => candidate === id),
+    `known user id ${id}`
+  );
+}
+
+function heldBy(m: Model, user: User): Held {
+  return present(m.held.get(user), `held username for ${user}`);
+}
+
+function modelClaim(m: Model, user: User, raw: string): string {
+  const name = raw.trim().toLowerCase();
+  const invalid = validateUsername(name, moderation);
+  if (invalid !== null) return VALIDATION_CODES[invalid];
+  const mine = heldBy(m, user);
+  if (mine.username === name) return 'ok';
+  const theirs = heldBy(m, other(user));
+  if (theirs.username.toLowerCase() === name) return 'USERNAME_TAKEN';
+  m.held.set(user, { username: name, changedAtMs: m.nowMs });
+  return 'ok';
+}
+
+function modelRows(m: Model): readonly ProfileRow[] {
+  return USERS.map((id) => {
+    const held = heldBy(m, id);
+    return {
+      id,
+      username: held.username,
+      username_norm: held.username.toLowerCase(),
+      username_changed_at:
+        held.changedAtMs === null
+          ? null
+          : new Date(held.changedAtMs).toISOString(),
+    };
+  });
+}
+
+const arbRaw = fc.oneof(
+  fc.constantFrom(
+    'alice',
+    'Alice',
+    '  bob ',
+    'bob',
+    'ab',
+    'bad name',
+    '$other'
+  ),
+  fc.constant('x'.repeat(33)),
+  fc.stringMatching(/^[a-zA-Z0-9_]{3,8}$/)
+);
+
+const arbClaim = fc.tuple(fc.constantFrom(...USERS), arbRaw).map(
+  ([user, raw]): fc.AsyncCommand<Model, Real> => ({
+    check: () => true,
+    toString: () => `claim(${user}, ${JSON.stringify(raw)})`,
+    async run(m, real) {
+      const resolved =
+        raw === '$other' ? heldBy(m, other(user)).username.toUpperCase() : raw;
+      const actual = await claim(real.db, {
+        actorId: user,
+        nowMs: m.nowMs,
+        raw: resolved,
+      });
+      expect(actual).toBe(modelClaim(m, user, resolved));
+      expect(await readProfiles(real.db)).toEqual(modelRows(m));
+    },
+  })
+);
+
+const arbTick = fc.constantFrom(0, 1, 60_000).map(
+  (ms): fc.AsyncCommand<Model, Real> => ({
+    check: () => true,
+    toString: () => `tick(${ms})`,
+    async run(m) {
+      m.nowMs += ms;
+    },
+  })
+);
+
+describe('claimUsername state machine', () => {
+  test('real mutation agrees with the reference model', async () => {
+    await assertProperty(
+      'claimUsername = model',
+      fc.asyncProperty(
+        fc.commands([arbClaim, arbClaim, arbTick], { maxCommands: 25 }),
+        async (commands) => {
+          const db = await openProfileDb();
+          for (const user of USERS) await ensureProfile(db, user);
+          const held = new Map<User, Held>();
+          for (const row of await readProfiles(db)) {
+            held.set(userOf(row.id), {
+              username: row.username,
+              changedAtMs: null,
+            });
+          }
+          await fc.asyncModelRun(freshStateOf(db, held), commands);
+        }
+      )
+    );
+  });
+});

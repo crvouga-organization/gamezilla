@@ -1,0 +1,6 @@
+{
+  "plugin:./libs/tools-harness-ts/biome-plugins/import-no-ui-framework.grit": [
+    "**/platform/ui/colors-shared/src/**/*.{ts,tsx}",
+    "**/platform/ui/colors-shared/tests/**/*.{ts,tsx}"
+  ]
+}

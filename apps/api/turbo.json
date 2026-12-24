@@ -1,0 +1,84 @@
+{
+  "$schema": "https://v2-11-3.turborepo.dev/schema.json",
+  "extends": ["//"],
+  "tasks": {
+    "contract:write": {
+      "cache": false
+    },
+    "build": {
+      "outputs": []
+    },
+    "dev": {
+      "dependsOn": ["kill", "install:deps", "setup"],
+      "persistent": true,
+      "cache": false
+    },
+    "publish:permission-policy": {
+      "cache": false,
+      "dependsOn": ["@product/app-shell-server#migrate:schema"],
+      "passThroughEnv": ["*"]
+    },
+    "migrate": {
+      "dependsOn": ["kill", "setup"],
+      "cache": false
+    },
+    "src": {
+      "dependsOn": [
+        "@product/app-config-shared#src",
+        "@product/app-root-server#src",
+        "@product/app-root-shared#src",
+        "@product/billing-shared#src",
+        "@product/chess-puzzle-server#src",
+        "@product/infra-database-server#src",
+        "@product/infra-storage-shared#src",
+        "@product/game-catalog-shared#src",
+        "@product/game-plugins-shared#src",
+        "@product/infra-shared#src",
+        "@product/moderation-shared#src",
+        "@product/infra-observability-shared#src",
+        "@product/permissions-server#src",
+        "@product/product-identity-shared#src",
+        "@product/room-app-server#src",
+        "@product/room-app-shared#src",
+        "@product/app-shell-server#src",
+        "@product/app-shell-shared#src",
+        "@product/infra-secrets-server#src",
+        "@product/spaces-shared#src",
+        "@product/app-module-shared#src",
+        "@platform/assert-shared#src",
+        "@platform/sign-in-shared#src",
+        "@platform/payments-providers-server#src",
+        "@platform/payments-shared#src",
+        "@platform/clock-shared#src",
+        "@platform/database-url-policy-shared#src",
+        "@platform/db-seed-shared#src",
+        "@platform/dev-owner-server#src",
+        "@product/feedback-server#src",
+        "@product/feedback-shared#src",
+        "@platform/fs-server#src",
+        "@platform/http-client-shared#src",
+        "@platform/logger-shared#src",
+        "@platform/object-store-node-fs-server#src",
+        "@platform/object-store-shared#src",
+        "@platform/observability-archive-shared#src",
+        "@platform/observability-server#src",
+        "@platform/observability-shared#src",
+        "@platform/postgres-emulates-server#src",
+        "@platform/postgres-local-shared#src",
+        "@platform/pubsub-websocket-server#src",
+        "@platform/room-adapter-bun-server#src",
+        "@platform/room-server#src",
+        "@platform/s3-server#src",
+        "@platform/secret-store-shared#src",
+        "@platform/secrets-config-server#src",
+        "@platform/sql-client-postgres-server#src",
+        "@platform/sql-client-shared#src",
+        "@platform/turn-game-shared#src"
+      ]
+    },
+    "verify:api": {
+      "cache": false,
+      "outputLogs": "errors-only"
+    }
+  }
+}

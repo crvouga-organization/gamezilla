@@ -1,0 +1,4 @@
+{
+  "summary": "Numberlink journeys looked for saved attempts and drafts immediately after following a saved space link, which can open the Games menu. They now select Numberlink and its library after that navigation, also accepting an already restored library.",
+  "regressionTest": "product/app-shell/app-shell-harness/tests/numberlink-journey-navigation.test.ts"
+}

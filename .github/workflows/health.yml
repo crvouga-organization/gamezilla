@@ -85,8 +85,8 @@ jobs:
           sparse-checkout-cone-mode: false
           sparse-checkout: |
             mise.toml
-            libs/tools-harness-ts/scripts/health-admission.ts
-            libs/tools-harness-ts/scripts/checked-json.ts
+            platform/build/workspace-cli-harness/scripts/health-admission.ts
+            platform/build/workspace-cli-harness/scripts/checked-json.ts
       - uses: jdx/mise-action@ea69a564b0fc6275e517b0f8e00bb1c5cb3cbedd # v5.6.1
         env:
           MISE_TRUSTED_CONFIG_PATHS: ${{ github.workspace }}
@@ -99,7 +99,7 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
           GH_EVENT: ${{ github.event_name }}
-        run: bun libs/tools-harness-ts/scripts/health-admission.ts
+        run: bun platform/build/workspace-cli-harness/scripts/health-admission.ts
 
   health-prd:
     name: health:prd
@@ -181,7 +181,7 @@ jobs:
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: critical-journeys-${{ github.run_id }}-${{ env.SECRETS_ENV }}
-          path: apps/product-ts/.cache/critical-journeys
+          path: apps/stack/.cache/critical-journeys
           retention-days: 3
           overwrite: true
           include-hidden-files: true
@@ -232,7 +232,7 @@ jobs:
         run: |
           set -o pipefail
           mkdir -p .cache
-          if bun run pkgs/observability-cli-server-ts/src/health-db-hygiene.ts | tee -a "$GITHUB_STEP_SUMMARY"; then
+          if bun run product/infrastructure/observability-cli-server/src/health-db-hygiene.ts | tee -a "$GITHUB_STEP_SUMMARY"; then
             printf 'true\n' > .cache/db-hygiene-passed
           else
             printf 'false\n' > .cache/db-hygiene-passed
@@ -243,37 +243,37 @@ jobs:
         if: ${{ !cancelled() }}
         run: |
           PASSED=$(cat .cache/db-hygiene-passed 2>/dev/null || echo false)
-          bun run apps/product-ts/scripts/database-hygiene-result.ts --env prd --passed "$PASSED"
+          bun run apps/stack/scripts/database-hygiene-result.ts --env prd --passed "$PASSED"
 
       - name: Check measured infrastructure cost
         id: cost
         if: ${{ !cancelled() }}
         run: |
           set -o pipefail
-          bun run apps/product-ts/scripts/cost-efficiency.ts | tee -a "$GITHUB_STEP_SUMMARY"
+          bun run apps/stack/scripts/cost-efficiency.ts | tee -a "$GITHUB_STEP_SUMMARY"
 
       - name: health:objectives
         id: objectives
         if: ${{ !cancelled() }}
-        run: bun run --filter @apps/product-ts health:objectives
+        run: bun run --filter @apps/stack health:objectives
 
       - name: Check CI stage duration ceilings
         if: ${{ !cancelled() }}
         env:
           GH_TOKEN: ${{ github.token }}
-        run: bun libs/tools-harness-ts/scripts/ci-duration.ts | tee -a "$GITHUB_STEP_SUMMARY"
+        run: bun platform/build/workspace-cli-harness/scripts/ci-duration.ts | tee -a "$GITHUB_STEP_SUMMARY"
 
       - name: Collect alert evidence
         id: evidence
         if: ${{ !cancelled() }}
         continue-on-error: true
         timeout-minutes: 8
-        run: bun run libs/observability-server-ts/scripts/health-alerts.ts
+        run: bun run product/infrastructure/infra-observability-server/scripts/health-alerts.ts
 
       - name: Evaluate production alert rules
         id: alerts
         if: ${{ !cancelled() }}
-        run: bun run libs/observability-server-ts/scripts/eval-prod-alerts.ts --alerts-only --fail-on-alerts --judging-workflow health --env prd --merge .cache/health-alerts/work-items.json --out .cache/health-alerts/work-items.json
+        run: bun run product/infrastructure/infra-observability-server/scripts/eval-prod-alerts.ts --alerts-only --fail-on-alerts --judging-workflow health --env prd --merge .cache/health-alerts/work-items.json --out .cache/health-alerts/work-items.json
 
       - name: Queue failing objectives as factory issues
         if: ${{ !cancelled() }}
@@ -281,7 +281,7 @@ jobs:
           SLO_RECOVERY_CONFIRMED: ${{ inputs.spec == '' && needs.health-prd.result == 'success' && steps.hygiene.outcome == 'success' && steps.cost.outcome == 'success' && steps.objectives.outcome == 'success' && steps.evidence.outcome == 'success' && steps.alerts.outcome == 'success' }}
           GH_TOKEN: ${{ github.token }}
           CI_TRIAGE_OWNER: ${{ vars.CI_TRIAGE_OWNER }}
-        run: bun run libs/observability-server-ts/scripts/slo-failure-issues.ts
+        run: bun run product/infrastructure/infra-observability-server/scripts/slo-failure-issues.ts
 
       - name: Upload alert work items
         if: ${{ !cancelled() }}
@@ -323,7 +323,7 @@ jobs:
           tools: bun gh
       - name: Summarize the Health verdict
         id: verdict
-        run: bun run libs/tools-harness-ts/scripts/ci-workflow-alert.ts
+        run: bun run platform/build/workspace-cli-harness/scripts/ci-workflow-alert.ts
       - name: Record the verdict in the telemetry archive
         if: ${{ needs.health-idle.outputs.idle == 'true' && steps.verdict.outputs.passed != '' }}
         env:
@@ -334,5 +334,5 @@ jobs:
           S3_ACCESS_KEY_ID: ${{ secrets.S3_ACCESS_KEY_ID }}
           S3_SECRET_ACCESS_KEY: ${{ secrets.S3_SECRET_ACCESS_KEY }}
         run: >-
-          bun run apps/product-ts/scripts/ci-workflow-result.ts --workflow health
+          bun run apps/stack/scripts/ci-workflow-result.ts --workflow health
           --passed "$PASSED" --envs '["prd"]'

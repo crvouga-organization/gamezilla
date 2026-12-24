@@ -1,0 +1,173 @@
+import { afterEach, expect, test } from 'bun:test';
+import {
+  FRAME_NO_NEXT,
+  FRAME_NO_PLAY,
+} from '@product/game-session-client/game-frame-empty';
+import { stableFrameTable } from '@product/game-session-client/game-frame-stable-table';
+import type {
+  FramePlaySeat,
+  FrameRecord,
+  FrameTable,
+} from '@product/game-session-client/game-frame-view-types';
+import type { GameSessionScreenViewProps } from '@product/game-session-client/game-session-screen-view';
+import { present } from '@platform/assert-shared/present';
+import { renderWithI18n } from '@platform/bun-test-solid-client/render';
+import { ClockProvider } from '@platform/clock-client/solid';
+import { createHarnessClock } from '@platform/clock-shared/harness-clock';
+import type { GameSide } from '@platform/turn-game-shared/game-rules';
+import { Observation } from '@platform/ui-evidence-client/testing';
+import { TaskContext } from '@platform/ui-semantic-client/testing';
+import { cleanup, screen } from '@solidjs/testing-library';
+import { createRoot, createSignal, flush } from 'solid-js';
+import { FrameScenario } from './frame-fixture';
+
+afterEach(cleanup);
+
+function seat(side: GameSide, name: string): FramePlaySeat {
+  return {
+    side,
+    sideLabel: name,
+    holder: { kind: 'person', person: `${name}-id` },
+    plainName: name,
+    participant: { gameId: 'race', side: 'white' as const },
+    clock: null,
+    stat: { label: 'Wins', value: '0' },
+    state: null,
+    standIn: false,
+    committed: false,
+    choosing: false,
+    facts: [],
+    deciding: false,
+    reclaim: false,
+  };
+}
+
+const RECORD: FrameRecord = {
+  earlier: [],
+  selection: 'live',
+  turns: false,
+  moves: [],
+  perTurn: 1,
+  movers: [],
+  displayedPly: 0,
+  error: '',
+  history: true,
+};
+
+const resolved = async (): Promise<void> => undefined;
+
+function props(): GameSessionScreenViewProps {
+  return {
+    title: 'Light Cycles Trio',
+    phase: 'active',
+    viewerSide: 'white',
+    watchers: 0,
+    connection: 'online',
+    error: '',
+    stopped: false,
+    status: {
+      lineup: '',
+      description: 'Round 1 · first to 3',
+      plainTurn: false,
+      actor: 'none',
+      ready: false,
+      sending: false,
+      minutes: 0,
+      increment: 0,
+    },
+    canCreate: false,
+    sides: ['white', 'black', 'red'],
+    opponents: null,
+    setup: null,
+    table: {
+      shape: 'rail',
+      near: seat('white', 'avery'),
+      others: [seat('black', 'jordan'), seat('red', 'morgan')],
+    },
+    play: { ...FRAME_NO_PLAY, canResign: true },
+    result: null,
+    next: FRAME_NO_NEXT,
+    record: RECORD,
+    board: <Observation testId="arena" />,
+    quickStart: true,
+    onChoose: resolved,
+    onReady: resolved,
+    onStartBots: resolved,
+    onChallenge: resolved,
+    onRandomSetup: resolved,
+    onBack: () => undefined,
+    onSeek: () => undefined,
+    onReturnLive: () => undefined,
+    onSelectRecord: () => undefined,
+    onOpenHistory: () => undefined,
+  };
+}
+
+function tick(
+  table: FrameTable,
+  wins: Partial<Record<GameSide, string>> = {}
+): FrameTable {
+  const read = (each: FramePlaySeat): FramePlaySeat => ({
+    ...structuredClone({ ...each }),
+    stat: { label: 'Wins', value: wins[each.side] ?? each.stat?.value ?? '0' },
+  });
+  return {
+    ...table,
+    near: table.near === null ? null : read(table.near),
+    others: table.others.map(read),
+  };
+}
+
+// regression: realtime-seats-rebuilt-every-tick
+test('wide: a position-only tick keeps every player strip; a changed figure updates in place', () => {
+  const time = createHarnessClock();
+  const first = props().table;
+  const [table, setTable] = createSignal(first);
+  renderWithI18n(() => (
+    <ClockProvider clock={time.clock} timers={time.timers}>
+      <TaskContext scope="content" viewport={{ width: 1440, height: 900 }}>
+        <FrameScenario
+          session={() => ({ ...props(), table: table() })}
+          mode="vs-human"
+        />
+      </TaskContext>
+    </ClockProvider>
+  ));
+  const strips = () =>
+    ['white', 'black', 'red'].map((side) =>
+      screen.getByTestId(`game-session-${side}`)
+    );
+  const before = strips();
+  setTable(tick(first));
+  flush();
+  for (const [index, strip] of strips().entries())
+    expect(strip === before[index]).toBe(true);
+  setTable(tick(first, { black: '1' }));
+  flush();
+  const after = strips();
+  for (const [index, strip] of after.entries())
+    expect(strip === before[index]).toBe(true);
+  expect(after[1]?.textContent).toContain('1');
+});
+
+test('a seat that reads the same stays the same object; a changed one is replaced alone', () => {
+  const first = props().table;
+  const [table, setTable] = createSignal(first);
+  const { stable, dispose } = createRoot((dispose) => ({
+    stable: stableFrameTable(table),
+    dispose,
+  }));
+  const near = stable().near;
+  const others = stable().others;
+  setTable(tick(first));
+  flush();
+  expect(stable().near).toBe(near);
+  expect(stable().others[0]).toBe(present(others[0], 'others[0]'));
+  setTable(tick(first, { red: '2' }));
+  flush();
+  expect(stable().near).toBe(near);
+  expect(stable().others[0]).toBe(present(others[0], 'others[0]'));
+  expect(stable().others[1]).not.toBe(present(others[1], 'others[1]'));
+  expect(stable().others[1]?.stat?.value).toBe('2');
+  dispose();
+});

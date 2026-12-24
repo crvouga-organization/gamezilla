@@ -1,0 +1,4 @@
+{
+  "summary": "The Numberlink editor repeats placement guidance around the board.",
+  "regressionTest": "product/games/numberlink/numberlink-harness/tests/numberlink-editor-selection.test.tsx"
+}

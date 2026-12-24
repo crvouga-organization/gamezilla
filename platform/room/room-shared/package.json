@@ -1,0 +1,53 @@
+{
+  "name": "@platform/room-shared",
+  "version": "0.0.0",
+  "private": true,
+  "exports": {
+    "./bounds": "./src/bounds.ts",
+    "./builtin": "./src/builtin.ts",
+    "./cache-invalidation": "./src/cache-invalidation.ts",
+    "./core-storage": "./src/core-storage.ts",
+    "./handler": "./src/handler.ts",
+    "./hash-room-state": "./src/hash-room-state.ts",
+    "./ids": "./src/ids.ts",
+    "./live-state": "./src/live-state.ts",
+    "./module": "./src/module.ts",
+    "./plain-deep-equal": "./src/plain-deep-equal.ts",
+    "./private-events": "./src/private-events.ts",
+    "./room-server-types": "./src/room-server-types.ts",
+    "./room-service": "./src/room-service.ts",
+    "./runtime": "./src/runtime.ts",
+    "./schedule-runtime": "./src/schedule-runtime.ts",
+    "./segmented-committed-log": "./src/segmented-committed-log.ts",
+    "./server-core-storage": "./src/server-core-storage.ts",
+    "./service-identity": "./src/service-identity.ts",
+    "./signals": "./src/signals.ts",
+    "./tiger-invariants": "./src/tiger-invariants.ts",
+    "./timer-schedule-stack": "./src/timer-schedule-stack.ts",
+    "./transport": "./src/transport.ts",
+    "./types": "./src/types.ts",
+    "./wire": "./src/wire.ts"
+  },
+  "scripts": {
+    "lint": "bun run ../../build/workspace-cli-harness/scripts/lint-package.ts",
+    "tc": "tsc --noEmit --incremental --tsBuildInfoFile .cache/tc.tsbuildinfo -p ./tsconfig.tc.json",
+    "test": "bun test tests"
+  },
+  "dependencies": {
+    "@platform/assert-shared": "workspace:*",
+    "@platform/clock-shared": "workspace:*",
+    "@platform/keyword-shared": "workspace:*",
+    "@platform/message-shared": "workspace:*",
+    "@platform/uuid-shared": "workspace:*"
+  },
+  "devDependencies": {
+    "@platform/property-shared": "workspace:*",
+    "@types/bun": "catalog:",
+    "@typescript/native": "catalog:",
+    "fast-check": "catalog:",
+    "typescript": "catalog:"
+  },
+  "scenarioBoundary": true,
+  "category": "isomorphic",
+  "language": "typescript"
+}

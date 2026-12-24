@@ -1,0 +1,4 @@
+{
+  "summary": "Stop left an account waiting when its queue entry was already gone.",
+  "regressionTest": "product/play/game-matchmaking-shared/tests/stale-opponent-search.test.ts"
+}

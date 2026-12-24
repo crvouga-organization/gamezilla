@@ -1,0 +1,358 @@
+import {
+  CONNECT_FOUR_ID,
+  type ConnectFour,
+  decodeConnectFour,
+  encodeConnectFour,
+  newConnectFour,
+  playStep,
+} from '@product/connect-four-shared/connect-four';
+import { chooseConnectFourStep } from '@product/connect-four-shared/connect-four-bot';
+import { isDefaultConfig } from '@product/connect-four-shared/connect-four-config';
+import { connectFourCues } from '@product/connect-four-shared/connect-four-cues';
+import { analyzeThreats } from '@product/connect-four-shared/connect-four-parity';
+import {
+  directDefense,
+  practiceStart,
+} from '@product/connect-four-shared/connect-four-practice';
+import {
+  type ConnectFourStep,
+  formatRulesAction,
+} from '@product/connect-four-shared/connect-four-steps';
+import {
+  poppableColumns,
+  replaySteps,
+  winningSetups,
+  winningSteps,
+} from '@product/connect-four-shared/connect-four-variants';
+import { t } from '@lingui/core/macro';
+import { useTimers } from '@platform/clock-client/solid';
+import { ColumnRatings } from '@product/game-board-ui-client/four-in-line';
+import {
+  GameActivity,
+  Playfield,
+  PlaySession,
+} from '@product/game-ui-client/game-activity';
+import { TurnActions } from '@product/game-ui-client/game-command';
+import { Side } from '@product/game-ui-client/participants';
+import { useGameCuePort } from '@product/turn-game-client/game-cue-port';
+import type { GameStudyProps } from '@platform/turn-game-shared/game-presentation';
+import { Narrative } from '@platform/ui-semantic-client/semantic-content';
+import { Section } from '@platform/ui-semantic-client/semantic-section';
+import type { JSX } from '@solidjs/web';
+import { createEffect, createMemo, createSignal } from 'solid-js';
+import { ConnectFourBoard } from './connect-four-board';
+import { alternateWin, columnRatings } from './connect-four-review';
+
+function useBotReply(
+  pending: () => ConnectFour | null,
+  place: (before: ConnectFour, step: ConnectFourStep) => void
+) {
+  const timers = useTimers();
+  createEffect(pending, (current) => {
+    if (!current) return;
+    const timer = timers.setTimeout(() => {
+      const column = chooseConnectFourStep(current, 'medium', () => 0);
+      if (column !== null) place(current, column);
+    }, 420);
+    return () => timers.clearTimeout(timer);
+  });
+}
+
+function playCues(
+  port: ReturnType<typeof useGameCuePort>,
+  before: ConnectFour,
+  next: ConnectFour,
+  viewer: number
+) {
+  const step = next.steps.at(-1);
+  if (!step) return;
+  for (const cue of connectFourCues({
+    before: encodeConnectFour(before),
+    after: encodeConnectFour(next),
+    action: formatRulesAction(before.config, step),
+    mover: before.turn === viewer ? 'viewer' : 'opponent',
+  }))
+    port.play(cue);
+  if (next.result !== 0)
+    port.play(
+      next.result === 3 ? 'draw' : next.result === viewer ? 'win' : 'lose'
+    );
+}
+function usePractice(position: () => string) {
+  const port = useGameCuePort();
+  const start = createMemo(() => practiceStart(decodeConnectFour(position())));
+  const [game, setGame] = createSignal<ConnectFour>(() => start());
+  const [hint, setHint] = createSignal<ReturnType<typeof practiceHint> | null>(
+    null
+  );
+  const [pop, setPop] = createSignal(false);
+  const canPlay = () => game().result === 0 && game().turn === start().turn;
+  const changed = () => game().moves.length > start().moves.length;
+  function place(before: ConnectFour, step: ConnectFourStep) {
+    if (before !== game()) return;
+    const next = playStep(before, step);
+    if (!next) return;
+    setHint(null);
+    setPop(false);
+    setGame(next);
+    playCues(port, before, next, start().turn);
+  }
+  useBotReply(() => (game().result || canPlay() ? null : game()), place);
+  function reset(undo: boolean) {
+    const moves = game().steps;
+    const length = Math.max(
+      start().moves.length,
+      moves.length - (game().turn === start().turn ? 2 : 1)
+    );
+    setHint(null);
+    setPop(false);
+    setGame(
+      undo ? replaySteps(game().config, moves.slice(0, length)) : start()
+    );
+  }
+  function suggest() {
+    if (!canPlay()) return;
+    const advice = practiceHint(game());
+    setPop(advice.step?.kind === 'pop');
+    setHint(advice);
+    port.play('puzzle-hint');
+  }
+  return {
+    start,
+    game,
+    canPlay,
+    changed,
+    hint,
+    suggest,
+    reset,
+    pop,
+    toggle: () => {
+      setHint(null);
+      setPop(!pop());
+    },
+    drop: (column: number, remove: boolean) => {
+      if (canPlay()) place(game(), { kind: remove ? 'pop' : 'drop', column });
+    },
+  };
+}
+
+function status(model: ReturnType<typeof usePractice>): string {
+  const game = model.game();
+  if (game.result === 3 && game.config.targetWins > 1)
+    return t`Series drawn. Round limit reached.`;
+  if (game.result === 3)
+    return game.config.mode === 'pop-out'
+      ? t`Draw. Move limit reached.`
+      : t`Draw. The rack is full.`;
+  if (game.result !== 0)
+    return game.result === model.start().turn
+      ? t`You won this line!`
+      : t`The bot won. Undo to try a different defense.`;
+  if (!model.canPlay()) return t`Bot is thinking…`;
+  return (
+    model.hint()?.text ??
+    (game.turn === 1
+      ? t`Your turn · Red circle`
+      : t`Your turn · Yellow diamond`)
+  );
+}
+
+function setupHint(first: ConnectFourStep, other: ConnectFourStep | undefined) {
+  const column = first.column + 1;
+  const setup =
+    first.kind === 'pop'
+      ? t`Pop column ${column}. Every reply lets you win the round by your next turn.`
+      : t`Drop in column ${column}. Every reply lets you win the round by your next turn.`;
+  if (!other) return setup;
+  const alternative = other.column + 1;
+  return [
+    setup,
+    other.kind === 'pop'
+      ? t`Popping column ${alternative} also works.`
+      : t`Dropping in column ${alternative} also works.`,
+  ].join(' ');
+}
+function parityHint(game: ConnectFour, hint: number) {
+  if (!isDefaultConfig(game.config)) return null;
+  const threat = analyzeThreats(game).ownParityThreats.find(
+    (square) => square.column === hint
+  );
+  if (!threat) return null;
+  const row = threat.row + 1;
+  const column = hint + 1;
+  return row % 2 === 1
+    ? t`Try column ${column}. Count from the bottom. Odd row ${row} could complete your line.`
+    : t`Try column ${column}. Count from the bottom. Even row ${row} could complete your line.`;
+}
+function winningHint(game: ConnectFour, step: ConnectFourStep) {
+  const column = step.column + 1;
+  const win =
+    step.kind === 'pop'
+      ? t`Pop the bottom disc in column ${column} to win.`
+      : game.connect === 5
+        ? t`Connect five in column ${column}.`
+        : t`Connect four in column ${column}.`;
+  return [win, alternateWin(game, step)].filter(Boolean).join(' ');
+}
+
+function explainBlock(threat: ConnectFourStep, step: ConnectFourStep) {
+  const target = threat.column + 1;
+  const column = step.column + 1;
+  if (threat.kind === 'drop' && step.kind === 'drop' && column === target)
+    return t`Block the threat in column ${column} with a drop.`;
+  const danger =
+    threat.kind === 'pop'
+      ? t`They can win by popping column ${target}.`
+      : t`They can win by dropping in column ${target}.`;
+  const defense =
+    step.kind === 'pop'
+      ? t`Pop column ${column} to defend.`
+      : t`Drop in column ${column} to defend.`;
+  return [danger, defense].join(' ');
+}
+
+function defenseHint(
+  danger: NonNullable<ReturnType<typeof directDefense>>,
+  preferred: ConnectFourStep | null
+) {
+  const { first, second, defenses } = danger;
+  const step =
+    defenses.find(
+      (move) =>
+        move.kind === preferred?.kind && move.column === preferred.column
+    ) ?? defenses[0];
+  const target = first.column + 1;
+  if (!step) {
+    const text =
+      first.kind === 'drop' && second?.kind === 'drop'
+        ? t`Winning drops in columns ${target} and ${second.column + 1}. No move stops every immediate win.`
+        : t`Every move loses the round by the opponent’s next turn.`;
+    return { step: null, text };
+  }
+
+  const other = defenses.find((move) => move !== step);
+  const detail = !other
+    ? t`Only this move stops every immediate win.`
+    : other.kind === 'pop'
+      ? t`Popping column ${other.column + 1} also stops every immediate win.`
+      : t`Dropping in column ${other.column + 1} also stops every immediate win.`;
+  return { step, text: [explainBlock(first, step), detail].join(' ') };
+}
+
+function practiceHint(game: ConnectFour) {
+  const wins = winningSteps(game);
+  const [attack, other] = wins.length ? [] : winningSetups(game);
+  if (attack) return { step: attack, text: setupHint(attack, other) };
+  const step = chooseConnectFourStep(game, 'medium', () => 0);
+  if (step && wins.length) return { step, text: winningHint(game, step) };
+  const danger = directDefense(game);
+  if (danger) return defenseHint(danger, step);
+  if (!step) return { step, text: null };
+  const column = step.column + 1;
+  return {
+    step,
+    text:
+      step.kind === 'pop'
+        ? t`Pop the bottom disc in column ${column}.`
+        : (parityHint(game, step.column) ?? t`Try column ${column}.`),
+  };
+}
+
+export function ConnectFourRematch(props: GameStudyProps): JSX.Element {
+  const model = usePractice(
+    () => props.position ?? encodeConnectFour(newConnectFour())
+  );
+
+  const startMove = () => model.start().moves.length + 1;
+  return (
+    <GameActivity
+      activity="practice"
+      startMove={startMove()}
+      review={props.onExit}
+    >
+      <PlaySession
+        task="practice"
+        status={<PracticeStatus model={model} />}
+        commands={<PracticeActions model={model} />}
+      >
+        <Playfield source="practice">
+          <ConnectFourBoard
+            position={encodeConnectFour(model.game())}
+            interactive={model.canPlay()}
+            testId="rematch-board"
+            onDrop={model.drop}
+            popMode={model.pop()}
+            suggested={model.hint()?.step?.column.toString()}
+          />
+        </Playfield>
+      </PlaySession>
+    </GameActivity>
+  );
+}
+
+function PracticeActions(props: { model: ReturnType<typeof usePractice> }) {
+  return (
+    <TurnActions
+      scope="practice"
+      name={t`Practice controls`}
+      operations={[
+        ...(props.model.game().config.mode === 'pop-out'
+          ? [
+              {
+                id: 'pop',
+                intent: 'move' as const,
+                label: props.model.pop() ? t`Drop disc` : t`Pop bottom`,
+                testId: 'rematch-pop',
+                run: props.model.toggle,
+                enabled:
+                  props.model.canPlay() &&
+                  poppableColumns(props.model.game()).length > 0,
+              },
+            ]
+          : []),
+        {
+          id: 'hint',
+          intent: 'suggest-move',
+          label: t`Hint`,
+          testId: 'rematch-hint',
+          run: props.model.suggest,
+          enabled: props.model.canPlay(),
+        },
+        {
+          id: 'undo',
+          intent: 'undo',
+          label: t`Undo`,
+          testId: 'rematch-undo',
+          run: () => props.model.reset(true),
+          enabled: props.model.changed(),
+        },
+        {
+          id: 'restart',
+          intent: 'restart',
+          label: t`Restart`,
+          testId: 'rematch-restart',
+          run: () => props.model.reset(false),
+          enabled: props.model.changed(),
+        },
+      ]}
+    />
+  );
+}
+
+function PracticeStatus(props: { model: ReturnType<typeof usePractice> }) {
+  return (
+    <ColumnRatings
+      choices={props.model.hint() ? columnRatings(props.model.game()) : []}
+    >
+      <Section purpose="turn">
+        <Side
+          player={{
+            gameId: CONNECT_FOUR_ID,
+            side: props.model.start().turn === 1 ? 'white' : 'black',
+          }}
+        />
+        <Narrative purpose="instruction">{status(props.model)}</Narrative>
+      </Section>
+    </ColumnRatings>
+  );
+}

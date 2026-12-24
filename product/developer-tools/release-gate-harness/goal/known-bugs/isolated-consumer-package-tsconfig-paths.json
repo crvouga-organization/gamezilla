@@ -1,0 +1,4 @@
+{
+  "summary": "The framework-independence child `bun test` ran without the repository tsconfig override the package's own test scripts pass, so Bun resolved imports through product/spaces/collab-ui-client/tsconfig.json, which maps the inherited tsconfig.paths.json aliases relative to the package: every isolated run failed with Cannot find module '@platform/ui-client/avatar-group' from presence-strip.",
+  "regressionTest": "product/game-catalog/game-plugins-harness/tests/framework-independence.contract.test.ts"
+}

@@ -1,0 +1,49 @@
+{
+  "$schema": "https://v2-11-3.turborepo.dev/schema.json",
+  "extends": ["//"],
+  "tasks": {
+    "src": {
+      "dependsOn": [
+        "@product/app-root-server#src",
+        "@product/infra-observability-shared#src",
+        "@product/product-identity-shared#src",
+        "@platform/assert-shared#src",
+        "@platform/conformance-server#src",
+        "@product/feedback-server#src",
+        "@platform/http-client-shared#src",
+        "@platform/observability-archive-shared#src",
+        "@product/observability-cli-server#src",
+        "@platform/observability-cli-shared#src",
+        "@platform/observability-shared#src",
+        "@platform/openslo-shared#src"
+      ]
+    },
+    "configure:slo": {
+      "cache": false,
+      "dependsOn": ["@product/release-gate-harness#configure:identity"]
+    },
+    "test": {
+      "inputs": [
+        "$TURBO_EXTENDS$",
+        "$TURBO_ROOT$/product/*/specs/**",
+        "$TURBO_ROOT$/product/games/*/specs/**",
+        "$TURBO_ROOT$/platform/*/specs/**",
+        "$TURBO_ROOT$/apps/stack/package.json"
+      ]
+    },
+    "generate:slo": {
+      "dependsOn": ["@product/release-gate-harness#generate:identity"],
+      "inputs": [
+        "src/**",
+        "scripts/slo-generate.ts",
+        "$TURBO_ROOT$/product/*/specs/**/*.openslo.yaml",
+        "$TURBO_ROOT$/product/games/*/specs/**/*.openslo.yaml",
+        "$TURBO_ROOT$/platform/*/specs/**/*.openslo.yaml",
+        "$TURBO_ROOT$/product/brand/product-identity-shared-neutral/product-identity.json",
+        "$TURBO_ROOT$/platform/spec-languages/openslo-shared/src/**",
+        "package.json"
+      ],
+      "outputs": ["slo-alert-policies.openslo.yaml"]
+    }
+  }
+}

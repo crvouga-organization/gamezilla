@@ -1,0 +1,153 @@
+import { useTimers } from '@platform/clock-client/solid';
+import { useLingui } from '@platform/lingui-solid-client/macro';
+import { Button } from '@platform/ui-client/button';
+import { MutationModal } from '@platform/ui-client/mutation-modal';
+import { TextInput } from '@platform/ui-client/text-input';
+import type { JSX } from '@solidjs/web';
+import { createSignal } from 'solid-js';
+import { ExampleRoot } from '../../storybook/fixtures/example-root';
+
+function createDelay(): (ms: number) => Promise<void> {
+  const timers = useTimers();
+  return (ms) =>
+    new Promise<void>((resolve) => {
+      timers.setTimeout(resolve, ms);
+    });
+}
+
+function ConfirmExample(): JSX.Element {
+  const [open, setOpen] = createSignal(false);
+  const delay = createDelay();
+  const stopSpace = (): Promise<void> => delay(900);
+  return (
+    <>
+      <Button
+        title="Open confirm (succeeds)"
+        intent="danger"
+        onClick={() => setOpen(true)}
+      />
+      <MutationModal
+        visible={open()}
+        onClose={() => setOpen(false)}
+        title="Stop space?"
+        message="Everyone will leave this space. This cannot be undone."
+        submitLabel="Stop space"
+        variant="destructive"
+        operation={stopSpace}
+        loadingLabel="Stopping space…"
+        successTitle="Space stopped"
+        successBody="Everyone has been returned to the lobby."
+      />
+    </>
+  );
+}
+
+function ErrorExample(): JSX.Element {
+  const [open, setOpen] = createSignal(false);
+  const delay = createDelay();
+  const leaveSpace = async (): Promise<void> => {
+    await delay(900);
+    throw new Error('Network unreachable — please retry.');
+  };
+  return (
+    <>
+      <Button title="Open confirm (fails)" onClick={() => setOpen(true)} />
+      <MutationModal
+        visible={open()}
+        onClose={() => setOpen(false)}
+        title="Leave space?"
+        message="You can join again later if the space is still live."
+        submitLabel="Leave"
+        operation={leaveSpace}
+        loadingLabel="Leaving…"
+        successTitle="You left the space"
+      />
+    </>
+  );
+}
+
+function FormExample(): JSX.Element {
+  const { t } = useLingui();
+  const [open, setOpen] = createSignal(false);
+  const [value, setValue] = createSignal('');
+  const delay = createDelay();
+  const rename = (): Promise<void> => delay(700);
+  return (
+    <>
+      <Button title="Open form mutation" onClick={() => setOpen(true)} />
+      <MutationModal
+        visible={open()}
+        onClose={() => setOpen(false)}
+        title="Rename space"
+        submitLabel="Save"
+        submitDisabled={value().trim().length === 0}
+        operation={rename}
+        loadingLabel="Saving…"
+        successTitle="Renamed"
+      >
+        <TextInput
+          label={t`Space name`}
+          value={value()}
+          onChangeText={setValue}
+          placeholder={t`Give your space a name`}
+          autofocus
+        />
+      </MutationModal>
+    </>
+  );
+}
+
+export default function MutationModalExample(): JSX.Element {
+  return (
+    <ExampleRoot>
+      <p class="text textCaption text-text-secondary">
+        {
+          'Submit fades in a new dialog for each phase: loading, then success or error. Success is dismissible; errors are retryable.'
+        }
+      </p>
+      <div class="box flex-col gap-2">
+        <ConfirmExample />
+        <ErrorExample />
+        <FormExample />
+      </div>
+    </ExampleRoot>
+  );
+}
+
+export function MutationModalStateExample(props: {
+  outcome: 'success' | 'retry';
+  onOperation: (attempt: number) => void;
+  onClose: () => void;
+}): JSX.Element {
+  const [open, setOpen] = createSignal(true);
+  const delay = createDelay();
+  let attempt = 0;
+  const operation = async (): Promise<void> => {
+    attempt += 1;
+    props.onOperation(attempt);
+    const shouldFail = props.outcome === 'retry' && attempt === 1;
+    await delay(900);
+    if (shouldFail) throw new Error('503 upstream unavailable');
+  };
+  return (
+    <ExampleRoot bounded>
+      <Button title="Open confirmation" onClick={() => setOpen(true)} />
+      <MutationModal
+        visible={open()}
+        onClose={() => {
+          props.onClose();
+          setOpen(false);
+        }}
+        title="Stop space?"
+        message="Everyone will leave this space. This cannot be undone."
+        submitLabel="Stop space"
+        variant="destructive"
+        operation={operation}
+        loadingLabel="Stopping space…"
+        successTitle="Space stopped"
+        successBody="Everyone has been returned to the lobby."
+        errorTitle="Could not stop the space"
+      />
+    </ExampleRoot>
+  );
+}

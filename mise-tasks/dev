@@ -2,4 +2,4 @@
 #MISE description="Start the checkout-owned development stack"
 set -euo pipefail
 cd "$MISE_PROJECT_ROOT"
-exec ./libs/tools-harness-ts/workspace/run.sh "$@"
+exec ./platform/build/workspace-cli-harness/workspace/run.sh "$@"

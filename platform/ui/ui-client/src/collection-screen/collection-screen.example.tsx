@@ -1,0 +1,57 @@
+import { CollectionScreen } from '@platform/ui-client/collection-screen';
+import { EmptyState } from '@platform/ui-client/empty-state';
+import { MenuList } from '@platform/ui-client/menu-list';
+import { MenuRow } from '@platform/ui-client/menu-row';
+import { ScreenBodyScrollView } from '@platform/ui-client/screen-body-scroll-view';
+import { TextInput } from '@platform/ui-client/text-input';
+import type { JSX } from '@solidjs/web';
+import { createSignal, For } from 'solid-js';
+import { ExampleRoot } from '../../storybook/fixtures/example-root';
+
+const PEOPLE = [
+  'Alex',
+  'Robin',
+  'Morgan',
+  'Sam',
+  'Taylor',
+  'Casey',
+  'Jordan',
+  'Avery',
+];
+export default function CollectionScreenExample(): JSX.Element {
+  const [query, setQuery] = createSignal('');
+  const people = () =>
+    PEOPLE.filter((name) => name.toLowerCase().includes(query().toLowerCase()));
+  return (
+    <ExampleRoot>
+      <CollectionScreen
+        screenId="example-collection"
+        breadcrumbs={[{ name: 'People' }]}
+        controls={
+          <TextInput
+            label="Find people"
+            value={query()}
+            onChangeText={setQuery}
+          />
+        }
+      >
+        <ScreenBodyScrollView>
+          <MenuList>
+            <For
+              each={people()}
+              fallback={
+                <EmptyState
+                  role="status"
+                  title="No people found"
+                  body="Try another name."
+                />
+              }
+            >
+              {(name) => <MenuRow title={name} caption="Available to play" />}
+            </For>
+          </MenuList>
+        </ScreenBodyScrollView>
+      </CollectionScreen>
+    </ExampleRoot>
+  );
+}

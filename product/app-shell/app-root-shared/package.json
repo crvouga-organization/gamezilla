@@ -1,0 +1,71 @@
+{
+  "name": "@product/app-root-shared",
+  "version": "0.0.0",
+  "private": true,
+  "exports": {
+    "./*": [
+      "./src/*.ts",
+      "./src/*.tsx",
+      "./src/*.d.ts"
+    ]
+  },
+  "scripts": {
+    "lint": "bun run ../../../platform/build/workspace-cli-harness/scripts/lint-package.ts",
+    "tc": "tsc --noEmit --incremental --tsBuildInfoFile .cache/tc.tsbuildinfo -p ./tsconfig.tc.json",
+    "test": "bun test tests"
+  },
+  "dependencies": {
+    "@product/app-config-shared": "workspace:*",
+    "@product/auth-shared": "workspace:*",
+    "@product/moderation-shared": "workspace:*",
+    "@product/product-identity-shared": "workspace:*",
+    "@product/app-module-shared": "workspace:*",
+    "@lingui/core": "catalog:",
+    "@opentelemetry/api": "catalog:",
+    "@platform/assert-shared": "workspace:*",
+    "@platform/async-local-shared": "workspace:*",
+    "@platform/sign-in-inhouse-shared": "workspace:*",
+    "@platform/sign-in-shared": "workspace:*",
+    "@platform/payments-shared": "workspace:*",
+    "@platform/browser-shared": "workspace:*",
+    "@platform/clock-shared": "workspace:*",
+    "@platform/device-shared": "workspace:*",
+    "@platform/git-shared": "workspace:*",
+    "@platform/http-client-shared": "workspace:*",
+    "@platform/keyword-shared": "workspace:*",
+    "@platform/kv-shared": "workspace:*",
+    "@platform/logger-shared": "workspace:*",
+    "@platform/object-store-shared": "workspace:*",
+    "@platform/observability-shared": "workspace:*",
+    "@platform/pubsub-shared": "workspace:*",
+    "@platform/secret-store-shared": "workspace:*",
+    "@platform/secure-storage-shared": "workspace:*",
+    "@platform/sql-client-postgres-shared": "workspace:*",
+    "@platform/sql-client-shared": "workspace:*",
+    "@platform/sql-shared": "workspace:*",
+    "@platform/sync-engine-shared": "workspace:*",
+    "@platform/uuid-shared": "workspace:*",
+    "hono": "catalog:"
+  },
+  "devDependencies": {
+    "@lingui/format-po": "catalog:",
+    "@platform/bun-test-solid-client": "workspace:*",
+    "@platform/property-shared": "workspace:*",
+    "@types/bun": "catalog:",
+    "@typescript/native": "catalog:",
+    "fast-check": "catalog:",
+    "typescript": "catalog:",
+    "vite": "catalog:"
+  },
+  "category": "isomorphic",
+  "language": "typescript",
+  "wallModules": {
+    "src/api-servers.ts": "Reads the build-time API origins the client boots with.",
+    "src/api-url.ts": "Reads the build-time API origin the client boots with.",
+    "src/app-metadata.ts": "Reads the build metadata the bundler injects.",
+    "src/identity-boot.ts": "Reads the browser user agent once while identity boots.",
+    "src/test-local-sql.ts": "Reads the build flag that exposes the local SQL test hook.",
+    "src/test-mutations.ts": "Reads the build flag that exposes the mutation test hook.",
+    "src/write-clipboard-text.ts": "The clipboard port: writes through the browser clipboard."
+  }
+}

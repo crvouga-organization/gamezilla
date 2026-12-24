@@ -1,0 +1,6 @@
+{
+  "plugin:./libs/tools-harness-ts/biome-plugins/import-no-ui-framework.grit": [
+    "**/platform/object-store/object-store-node-fs-server/src/**/*.{ts,tsx}",
+    "**/platform/object-store/object-store-node-fs-server/tests/impl-node-fs.test.ts"
+  ]
+}

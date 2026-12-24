@@ -1,0 +1,4 @@
+{
+  "summary": "Trace search responses did not contain errorCount; treating it as zero silently removed live failures from bun obs last --errors.",
+  "regressionTest": "platform/observability/observability-cli-shared/tests/archive-errors.test.ts"
+}

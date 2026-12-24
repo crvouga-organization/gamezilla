@@ -1,0 +1,106 @@
+import { expect, test } from 'bun:test';
+import { scheduleFormationRetry } from '@product/game-matchmaking-shared/formation-retry';
+import { MULTIPLAYER_TABLES } from '@product/game-matchmaking-shared/multiplayer-tables';
+import { OpponentRequested } from '@product/game-matchmaking-shared/opponent-requested';
+import { createGameSessionServer } from '@product/game-session-server/sub-server';
+import { openConformanceDb } from '@product/permissions-shared/world';
+import {
+  matchmakingOwners,
+  matchmakingWaiting,
+} from '@platform/matchmaking-sql-shared/tables';
+import { OutboxConsumerRegistry } from '@platform/outbox-shared/define-consumer';
+import { drainOutbox } from '@platform/outbox-shared/drain';
+import { reconcileOutbox } from '@platform/outbox-shared/reconcile';
+import type { RoomServicePort } from '@platform/room-shared/room-service';
+import sql from '@platform/sql-shared/sql';
+import {
+  createTurnGames,
+  type GameRules,
+} from '@platform/turn-game-shared/game-rules';
+
+const STUB_RULES: GameRules = {
+  id: 'stub-turn',
+  recognizes: (position) => position.startsWith('stub:'),
+  initial: () => 'stub:0',
+  play: () => null,
+  replay: () => 'stub:0',
+  legal: () => [],
+  canWin: () => true,
+  moves: () => [],
+};
+
+const GAMES = createTurnGames([{ rules: STUB_RULES, capabilities: {} }]);
+
+const ROOMS: RoomServicePort = {
+  send: async () => ({ ok: true, state: {} }),
+  read: async () => ({}),
+  disconnect: async () => undefined,
+  sendAndDisconnect: async () => ({ ok: true, state: {} }),
+  hasAuthority: async () => false,
+  setAvailability: async () => undefined,
+  eraseIdentity: async () => undefined,
+};
+
+const NOW_MS = Date.parse('2026-11-30T09:04:00.000Z');
+const CRON_PERIOD_MS = 60_000;
+
+async function waitingSearch() {
+  const db = await openConformanceDb([
+    ...MULTIPLAYER_TABLES,
+    matchmakingOwners,
+    matchmakingWaiting,
+  ]);
+  await reconcileOutbox(db);
+  await db.run(sql`INSERT INTO matchmaking_owners (id, current_id, available)
+    VALUES ('alice', 'search-1', ${true})`);
+  await db.run(sql`INSERT INTO matchmaking_waiting (id, owner_id)
+    VALUES ('search-1', 'alice')`);
+  await db.run(sql`INSERT INTO chess_opponent_searches (id, owner_id, search_id)
+    VALUES ('alice', 'alice', 'search-1')`);
+  return db;
+}
+
+function pendingRetries(db: Awaited<ReturnType<typeof waitingSearch>>) {
+  return db.query(
+    sql<{ type: string }>`SELECT type FROM outbox_events ORDER BY available_at`
+  );
+}
+
+// regression: outbox-formation-retry-counted-as-held-back-change
+test('a matchmaking retry tick is scheduled work, not a change held back', async () => {
+  const db = await waitingSearch();
+  try {
+    const registry = new OutboxConsumerRegistry();
+    createGameSessionServer(ROOMS, GAMES).registerOutbox?.(registry);
+    await db.transaction((tx) => scheduleFormationRetry(tx, NOW_MS));
+    const [retry] = await pendingRetries(db);
+
+    expect(
+      registry
+        .consumersForType(retry?.type ?? '')
+        .map((consumer) => consumer.delivery)
+    ).toEqual(['background']);
+    expect(
+      registry
+        .consumersForType(OpponentRequested.type)
+        .map((consumer) => consumer.delivery)
+    ).toEqual([undefined]);
+
+    let nextId = 0;
+    const drained = await drainOutbox({
+      db,
+      clock: { now: () => NOW_MS + CRON_PERIOD_MS },
+      createId: () => `generated-${++nextId}`,
+      registry,
+      reconcileSinceMs: NOW_MS,
+    });
+
+    expect(drained.processed).toBe(1);
+    expect((await pendingRetries(db)).map((row) => row.type)).toEqual([
+      retry?.type ?? '',
+      retry?.type ?? '',
+    ]);
+  } finally {
+    await db.disconnect();
+  }
+});

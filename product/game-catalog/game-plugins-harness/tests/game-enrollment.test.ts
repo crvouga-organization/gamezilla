@@ -1,0 +1,128 @@
+import { expect, test } from 'bun:test';
+import { packageFamilyProblems } from '@product/game-plugins-harness/conformance-enrollment';
+import { enrollmentProblems } from '@product/game-plugins-harness/game-conformance';
+import { HARNESS_GAMES } from '@product/game-plugins-harness/harness-games';
+import {
+  GAME_DEFINITIONS,
+  PLAYABLE_GAME_DEFINITIONS,
+} from '@product/game-plugins-shared/game-plugins';
+import {
+  findWorkspaceRoot,
+  readWorkspaces,
+} from '@platform/fs-server/workspaces';
+import { gameFamily } from '@platform/turn-game-shared/game-rules';
+import { CONFORMANCE_GAMES } from './conformance-world';
+import { readPackageManifest } from './package-manifest';
+import { present } from './present-value';
+
+test('every registered game is enrolled in the shared suites, in registry order', () => {
+  expect(HARNESS_GAMES.map((game) => game.shared.id)).toEqual(
+    PLAYABLE_GAME_DEFINITIONS.map((game) => game.id)
+  );
+});
+
+test('each enrolled game is the very definition production registers', () => {
+  for (const [index, game] of HARNESS_GAMES.entries())
+    expect(game.shared).toBe(
+      present(
+        PLAYABLE_GAME_DEFINITIONS[index],
+        'PLAYABLE_GAME_DEFINITIONS[index]'
+      )
+    );
+});
+
+test('each enrolled game shows the very client production registers', async () => {
+  const { GAME_CLIENT_DEFINITIONS } = await import(
+    '@product/game-plugins-client/game-plugins.client'
+  );
+  for (const game of HARNESS_GAMES)
+    expect(
+      game.client ===
+        GAME_CLIENT_DEFINITIONS.find((client) => client.id === game.shared.id)
+    ).toBe(true);
+});
+
+test('the shared suites run every registered game and only test-only games beside them', () => {
+  const registered = new Set<unknown>(PLAYABLE_GAME_DEFINITIONS);
+  expect(
+    CONFORMANCE_GAMES.filter((game) => registered.has(game.shared))
+  ).toEqual([...HARNESS_GAMES]);
+  for (const game of CONFORMANCE_GAMES)
+    expect(
+      PLAYABLE_GAME_DEFINITIONS.some(
+        (definition) => definition.id === game.shared.id
+      )
+    ).toBe(registered.has(game.shared));
+});
+
+// regression: puzzle-only-game-packages-look-unregistered
+test('every game a package implements is registered, and every registered game has packages', () => {
+  const root = findWorkspaceRoot(import.meta.dir);
+  const declared = new Set<string>();
+  for (const workspace of readWorkspaces(root)) {
+    const { game } = readPackageManifest(workspace.directory + '/package.json');
+    if (game !== undefined) declared.add(game);
+  }
+  expect(
+    packageFamilyProblems(
+      GAME_DEFINITIONS.map(
+        (mode) => mode.registration?.rules ?? { id: mode.id }
+      ),
+      [...declared]
+    )
+  ).toEqual([]);
+});
+
+test('a game family owns several modes without duplicating its packages', () => {
+  expect(
+    packageFamilyProblems(
+      [
+        { id: 'race', family: 'counting' },
+        { id: 'race-four', family: 'counting' },
+      ],
+      ['counting']
+    )
+  ).toEqual([]);
+});
+
+test('an unknown family cannot hide a mode without owning packages', () => {
+  expect(
+    packageFamilyProblems(
+      [{ id: 'race-four', family: 'missing' }],
+      ['counting']
+    )
+  ).toContain('race-four: game family missing has no package');
+});
+
+test('every mode of a shared family still needs its own conformance adapter', () => {
+  const variants = PLAYABLE_GAME_DEFINITIONS.filter((mode) =>
+    PLAYABLE_GAME_DEFINITIONS.some(
+      (other) =>
+        other.id !== mode.id &&
+        gameFamily(other.registration.rules) ===
+          gameFamily(mode.registration.rules)
+    )
+  );
+  expect(variants.length).toBeGreaterThan(1);
+  for (const mode of variants) {
+    const unregistered = PLAYABLE_GAME_DEFINITIONS.filter(
+      (other) => other.id !== mode.id
+    );
+    expect(
+      enrollmentProblems(unregistered, HARNESS_GAMES).some(
+        (problem) =>
+          problem.includes(`"${mode.id}"`) &&
+          problem.includes('but not PLAYABLE_GAME_DEFINITIONS')
+      )
+    ).toBe(true);
+
+    const omitted = HARNESS_GAMES.filter((game) => game.shared.id !== mode.id);
+    expect(
+      enrollmentProblems(PLAYABLE_GAME_DEFINITIONS, omitted).some((problem) =>
+        problem.includes(
+          `"${mode.id}" is in PLAYABLE_GAME_DEFINITIONS but not HARNESS_GAMES`
+        )
+      )
+    ).toBe(true);
+  }
+});

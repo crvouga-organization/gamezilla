@@ -1,0 +1,38 @@
+{
+  "contexts": [
+    { "id": "games", "tier": "product", "test": "Games." },
+    { "id": "game-catalog", "tier": "product", "test": "Catalog." }
+  ],
+  "packages": [
+    {
+      "oldPath": "product/games/pong/pong-client",
+      "oldName": "@product/pong-client",
+      "tier": "product",
+      "context": "games",
+      "game": "pong",
+      "newName": "pong-client"
+    },
+    {
+      "oldPath": "libs/chess-client-ts",
+      "oldName": "@libs/chess-client-ts",
+      "tier": "product",
+      "context": "games",
+      "game": "chess",
+      "newName": "chess-client"
+    },
+    {
+      "oldPath": "libs/game-plugins-shared-ts",
+      "oldName": "@libs/game-plugins-shared-ts",
+      "tier": "product",
+      "context": "game-catalog",
+      "newName": "game-plugins-shared"
+    }
+  ],
+  "apps": [
+    {
+      "oldPath": "apps/api",
+      "oldName": "@apps/api",
+      "newName": "api"
+    }
+  ]
+}

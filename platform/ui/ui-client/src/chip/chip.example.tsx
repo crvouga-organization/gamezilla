@@ -1,0 +1,58 @@
+import { Chip } from '@platform/ui-client/chip';
+import { ClockIcon } from '@platform/ui-client/icons';
+import type { JSX } from '@solidjs/web';
+import { createSignal, For } from 'solid-js';
+import { ExampleRoot } from '../../storybook/fixtures/example-root';
+
+const tags = ['Solid', 'TypeScript', 'Vite', 'Design System', 'UI'];
+
+export default function ChipExample(): JSX.Element {
+  const [selected, setSelected] = createSignal<ReadonlySet<string>>(
+    new Set(['Vite'])
+  );
+
+  const toggle = (tag: string): void => {
+    setSelected((prev) => {
+      const next = new Set(prev);
+      if (next.has(tag)) next.delete(tag);
+      else next.add(tag);
+      return next;
+    });
+  };
+
+  return (
+    <ExampleRoot>
+      <p class="text textCaption">
+        {
+          'Toggle a chip, then press Tab to check the focus ring. Each 36px chip has a 44px hit area.'
+        }
+      </p>
+
+      <div class="box flex-col gap-3">
+        <div class="box flex-row gap-2 flex-wrap">
+          <For each={tags}>
+            {(tag) => (
+              <Chip
+                label={tag}
+                selected={selected().has(tag)}
+                onClick={() => toggle(tag)}
+              />
+            )}
+          </For>
+        </div>
+
+        <div class="box flex-row flex-wrap gap-2">
+          <Chip label="Unselected" />
+          <Chip label="Selected" selected />
+          <Chip label="Disabled" disabled />
+          <Chip label="Disabled · selected" selected disabled />
+        </div>
+
+        <div class="box flex-row flex-wrap gap-2">
+          <Chip label="5 min" startIcon={<ClockIcon size="sm" />} />
+          <Chip label="10 min" selected startIcon={<ClockIcon size="sm" />} />
+        </div>
+      </div>
+    </ExampleRoot>
+  );
+}

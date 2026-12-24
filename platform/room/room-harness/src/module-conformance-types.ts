@@ -1,0 +1,32 @@
+import type {
+  RoomCommandPayload,
+  RoomEvent,
+  RoomModule,
+  RoomState,
+} from '@platform/room-shared/types';
+import type { SeededRng } from '@platform/uuid-shared/seeded-rng';
+
+type GenCtx<S extends RoomState> = {
+  readonly rng: SeededRng;
+  readonly state: S;
+  readonly identity: string;
+  readonly now: number;
+  readonly step: number;
+};
+
+export type ModuleConformanceArgs<
+  S extends RoomState = RoomState,
+  C extends RoomCommandPayload = RoomCommandPayload,
+  E extends RoomEvent = RoomEvent,
+> = {
+  readonly module: RoomModule<S, C, E, string>;
+  readonly seed: number | bigint | string;
+  readonly generateCommand: (ctx: GenCtx<S>) => C | null;
+  readonly identities?: readonly string[];
+  readonly isValidState: (state: S) => boolean;
+  readonly isTerminal?: (state: S) => boolean;
+  readonly outcomeId?: (state: S) => string | null;
+  readonly deadlineMs?: (state: S, now: number) => number | null;
+  readonly fuzzSteps?: number;
+  readonly mildFaults?: boolean;
+};

@@ -1,0 +1,26 @@
+{
+  "name": "@platform/colors-shared",
+  "version": "0.0.0",
+  "private": true,
+  "exports": {
+    "./convert": "./src/convert.ts",
+    "./luminance": "./src/luminance.ts",
+    "./ops": "./src/ops.ts",
+    "./types": "./src/types.ts"
+  },
+  "scripts": {
+    "lint": "bun run ../../build/workspace-cli-harness/scripts/lint-package.ts",
+    "tc": "tsc --noEmit --incremental --tsBuildInfoFile .cache/tc.tsbuildinfo -p ./tsconfig.tc.json",
+    "test": "bun test tests"
+  },
+  "dependencies": {
+    "@platform/assert-shared": "workspace:*"
+  },
+  "devDependencies": {
+    "@types/bun": "catalog:",
+    "@typescript/native": "catalog:",
+    "typescript": "catalog:"
+  },
+  "category": "isomorphic",
+  "language": "typescript"
+}

@@ -1,0 +1,67 @@
+{
+  "plugin:./libs/tools-harness-ts/biome-plugins/no-di-container.grit": [
+    "!**/product/infrastructure/infra-secrets-shared/src/cli-io.ts",
+    "!**/product/infrastructure/infra-secrets-shared/src/node-options.ts",
+    "!**/product/infrastructure/infra-secrets-shared/src/api-url.ts",
+    "!**/product/infrastructure/infra-secrets-shared/src/auth-secrets.ts",
+    "!**/product/infrastructure/infra-secrets-shared/src/cf-account-id.ts",
+    "!**/product/infrastructure/infra-secrets-shared/src/cf-api-token.ts",
+    "!**/product/infrastructure/infra-secrets-shared/src/cloudflare.ts",
+    "!**/product/infrastructure/infra-secrets-shared/src/feedback-secrets.ts",
+    "!**/product/infrastructure/infra-secrets-shared/src/hyperdrive-id.ts",
+    "!**/product/infrastructure/infra-secrets-shared/src/infra-secrets.ts",
+    "!**/product/infrastructure/infra-secrets-shared/src/obs-query-env.ts",
+    "!**/product/infrastructure/infra-secrets-shared/src/secret.ts",
+    "!**/product/infrastructure/infra-secrets-shared/src/secrets-envs.ts",
+    "!**/product/infrastructure/infra-secrets-shared/src/shared-reconcile.ts",
+    "!**/product/infrastructure/infra-secrets-shared/src/shared-secrets.ts",
+    "!**/product/infrastructure/infra-secrets-shared/src/tts-secrets.ts",
+    "!**/product/infrastructure/infra-secrets-shared/src/turbo-token.ts"
+  ],
+  "plugin:./libs/tools-harness-ts/biome-plugins/no-bare-fs.grit": [
+    "!**/product/infrastructure/infra-secrets-shared/src/cli-io.ts",
+    "!**/product/infrastructure/infra-secrets-shared/src/node-options.ts",
+    "!**/product/infrastructure/infra-secrets-shared/src/api-url.ts",
+    "!**/product/infrastructure/infra-secrets-shared/src/auth-secrets.ts",
+    "!**/product/infrastructure/infra-secrets-shared/src/cf-account-id.ts",
+    "!**/product/infrastructure/infra-secrets-shared/src/cf-api-token.ts",
+    "!**/product/infrastructure/infra-secrets-shared/src/cloudflare.ts",
+    "!**/product/infrastructure/infra-secrets-shared/src/feedback-secrets.ts",
+    "!**/product/infrastructure/infra-secrets-shared/src/hyperdrive-id.ts",
+    "!**/product/infrastructure/infra-secrets-shared/src/infra-secrets.ts",
+    "!**/product/infrastructure/infra-secrets-shared/src/obs-query-env.ts",
+    "!**/product/infrastructure/infra-secrets-shared/src/secret.ts",
+    "!**/product/infrastructure/infra-secrets-shared/src/secrets-envs.ts",
+    "!**/product/infrastructure/infra-secrets-shared/src/shared-reconcile.ts",
+    "!**/product/infrastructure/infra-secrets-shared/src/shared-secrets.ts",
+    "!**/product/infrastructure/infra-secrets-shared/src/tts-secrets.ts",
+    "!**/product/infrastructure/infra-secrets-shared/src/turbo-token.ts"
+  ],
+  "plugin:./libs/tools-harness-ts/biome-plugins/no-wall-io-defaults.grit": [
+    "!**/product/infrastructure/infra-secrets-shared/src/cli-io.ts",
+    "!**/product/infrastructure/infra-secrets-shared/src/node-options.ts",
+    "!**/product/infrastructure/infra-secrets-shared/src/api-url.ts",
+    "!**/product/infrastructure/infra-secrets-shared/src/auth-secrets.ts",
+    "!**/product/infrastructure/infra-secrets-shared/src/cf-account-id.ts",
+    "!**/product/infrastructure/infra-secrets-shared/src/cf-api-token.ts",
+    "!**/product/infrastructure/infra-secrets-shared/src/cloudflare.ts",
+    "!**/product/infrastructure/infra-secrets-shared/src/feedback-secrets.ts",
+    "!**/product/infrastructure/infra-secrets-shared/src/hyperdrive-id.ts",
+    "!**/product/infrastructure/infra-secrets-shared/src/infra-secrets.ts",
+    "!**/product/infrastructure/infra-secrets-shared/src/obs-query-env.ts",
+    "!**/product/infrastructure/infra-secrets-shared/src/secret.ts",
+    "!**/product/infrastructure/infra-secrets-shared/src/secrets-envs.ts",
+    "!**/product/infrastructure/infra-secrets-shared/src/shared-reconcile.ts",
+    "!**/product/infrastructure/infra-secrets-shared/src/shared-secrets.ts",
+    "!**/product/infrastructure/infra-secrets-shared/src/tts-secrets.ts",
+    "!**/product/infrastructure/infra-secrets-shared/src/turbo-token.ts"
+  ],
+  "plugin:./libs/tools-harness-ts/biome-plugins/import-shared-no-wall-io.grit": [
+    "!**/product/infrastructure/infra-secrets-shared/src/**",
+    "!**/product/infrastructure/infra-secrets-shared/tests/**"
+  ],
+  "plugin:./libs/tools-harness-ts/biome-plugins/import-billing-vendor.grit": [
+    "!**/product/infrastructure/infra-secrets-shared/src/**",
+    "!**/product/infrastructure/infra-secrets-shared/tests/**"
+  ]
+}

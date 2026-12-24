@@ -1,0 +1,44 @@
+import { FRAME_NO_PLAY } from '@product/game-session-client/game-frame-empty';
+import { screen } from '@solidjs/testing-library';
+import { frameProps, status } from './frame-fixture';
+
+export const shown = (id: string): boolean =>
+  screen
+    .queryAllByTestId(id)
+    .some(
+      (element) => element.closest('[inert], [aria-hidden="true"]') === null
+    );
+
+export function precedes(first: Element, second: Element): boolean {
+  return Boolean(
+    first.compareDocumentPosition(second) & Node.DOCUMENT_POSITION_FOLLOWING
+  );
+}
+
+export const stage = (): Element => {
+  const found = document.querySelector('[data-component="GameBoardStage"]');
+  if (found === null) throw new Error('no board stage');
+  return found;
+};
+
+export const over = () =>
+  frameProps({
+    phase: 'completed',
+    play: FRAME_NO_PLAY,
+    status: status({
+      description: 'Second side wins by resignation.',
+      actor: 'none',
+    }),
+    next: {
+      plays: true,
+      canCreate: true,
+      reviewable: true,
+      rematch: { state: 'offer', by: '', agreed: 0, total: 1 },
+    },
+    result: {
+      headline: 'You lost',
+      note: 'You resigned.',
+      scoreLabel: null,
+      standings: [],
+    },
+  });

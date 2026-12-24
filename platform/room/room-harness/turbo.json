@@ -1,0 +1,32 @@
+{
+  "$schema": "https://turborepo.com/schema.json",
+  "extends": ["//"],
+  "tasks": {
+    "test:spec:0": {
+      "inputs": ["$TURBO_EXTENDS$"]
+    },
+    "src": {
+      "dependsOn": [
+        "@platform/assert-shared#src",
+        "@platform/attribute-shared#src",
+        "@platform/clock-shared#src",
+        "@platform/deterministic-scenario-shared#src",
+        "@platform/gherkin-shared#src",
+        "@platform/test-runtime-shared#src",
+        "@platform/keyword-shared#src",
+        "@platform/kv-shared#src",
+        "@platform/message-shared#src",
+        "@platform/property-shared#src",
+        "@platform/room-adapter-memory-shared#src",
+        "@platform/room-client#src",
+        "@platform/room-server#src",
+        "@platform/room-shared#src",
+        "@platform/uuid-shared#src"
+      ]
+    },
+    "bench": {
+      "cache": false,
+      "passThroughEnv": ["*"]
+    }
+  }
+}
