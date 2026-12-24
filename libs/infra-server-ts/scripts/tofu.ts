@@ -43,7 +43,10 @@ import {
   useLocalBackend,
 } from './bootstrap-backend';
 import { repairRenamedDatabaseState } from './renamed-database-state';
-import { forgetRetiredProviderState } from './retired-provider-state';
+import {
+  forgetRetiredProviderState,
+  snapshotLockedProviders,
+} from './retired-provider-state';
 import { applyRetirements, stackRetirementSources } from './retirement';
 import { backupState } from './state-backup';
 // @io-wall-ok clock timers filesystem process environment
@@ -254,7 +257,8 @@ async function applyPlanned(
 async function runOnce(
   cli: Cli,
   target: Target,
-  firstRun: boolean
+  firstRun: boolean,
+  locked: ReadonlySet<string>
 ): Promise<'done' | 'retry'> {
   const env = toolEnvironment(target, cli);
   const label = labelOf(target);
@@ -272,6 +276,7 @@ async function runOnce(
     env,
     apply: cli.command === 'apply',
     local: firstRun,
+    locked,
   });
   if (!forgotten) {
     const message = `${label}: state of retired providers must be forgotten by apply`;
@@ -290,8 +295,9 @@ async function runOnce(
 }
 
 async function run(cli: Cli, target: Target, firstRun: boolean): Promise<void> {
+  const locked = snapshotLockedProviders(PATHS, target);
   for (let attempt = 1; attempt <= APPLY_ATTEMPTS; attempt += 1) {
-    if ((await runOnce(cli, target, firstRun)) === 'done') return;
+    if ((await runOnce(cli, target, firstRun, locked)) === 'done') return;
     if (attempt < APPLY_ATTEMPTS) {
       console.error(
         `[infra] ${target.stack}: apply hit a transient provider error, planning again (${String(attempt)})`
