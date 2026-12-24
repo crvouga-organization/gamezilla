@@ -46,7 +46,8 @@ export type CreateSyncAppDeps = MutationLifecycle & {
   readonly resolveAuth: (
     request: Request,
     sql?: SqlClient,
-    mutationNames?: readonly string[]
+    mutationNames?: readonly string[],
+    options?: { readonly readOnly?: boolean }
   ) => Promise<SyncAppAuth | AuthErrorBody>;
   readonly resolveAuthHint?: (request: Request) => SyncAppAuth | undefined;
   readonly getSql: () => SqlClient;
@@ -155,6 +156,9 @@ function mutationsDomainDeps(deps: CreateSyncAppDeps) {
     ...(deps.wrapMutationBatchDb === undefined
       ? {}
       : { wrapMutationBatchDb: deps.wrapMutationBatchDb }),
+    ...(deps.wrapQueryBatchDb === undefined
+      ? {}
+      : { wrapQueryBatchDb: deps.wrapQueryBatchDb }),
     ...(deps.onCommittedMutations === undefined
       ? {}
       : { onCommittedMutations: deps.onCommittedMutations }),

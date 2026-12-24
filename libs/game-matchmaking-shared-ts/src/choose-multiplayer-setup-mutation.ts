@@ -8,6 +8,7 @@ import {
   runGameCommand,
 } from './game-command';
 import { chooseSetup, insertMultiplayerSetup } from './multiplayer-setup';
+import { prepareGameCommand } from './prepare-game-command';
 
 export const chooseMultiplayerSetupMutation = defineMutation({
   name: 'chooseMultiplayerSetup',
@@ -17,6 +18,8 @@ export const chooseMultiplayerSetupMutation = defineMutation({
   args: gameCommandArgs.extend({ setup: z.string().min(1).max(512) }),
   readAhead: (tx, args, auth) => readGameCommandAhead(tx, args, auth),
   prefetchTopics: (args, auth) => gameCommandPrefetchTopics(args, auth),
+  prepareRequiresRooms: true,
+  prepare: (ctx, args) => prepareGameCommand(ctx, { ...args, kind: 'setup' }),
   run: (ctx, args) =>
     runGameCommand(
       ctx,

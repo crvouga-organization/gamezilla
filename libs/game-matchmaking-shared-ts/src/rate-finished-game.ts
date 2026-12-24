@@ -135,11 +135,23 @@ async function persistRatedUpdates(
   await Promise.all(writes);
 }
 
+function finishRatingPersist(
+  persist: () => Promise<void>,
+  deferPersist: ((persist: () => Promise<void>) => void) | undefined
+): Promise<void> | undefined {
+  if (deferPersist === undefined) return persist();
+  deferPersist(persist);
+  return undefined;
+}
+
 export async function rateFinishedGame(
   tx: SqlTx,
   game: MultiplayerGame,
   nowMs: number,
-  options?: { readonly waitingOwners?: readonly string[] }
+  options?: {
+    readonly waitingOwners?: readonly string[];
+    readonly deferPersist?: (persist: () => Promise<void>) => void;
+  }
 ): Promise<MultiplayerGame> {
   const control = matchChoiceOf(game.time_control);
   if (control === null || !isFinished(game.outcome)) return game;
@@ -147,7 +159,10 @@ export async function rateFinishedGame(
   const sides = multiplayerSides(game);
   const owners = sides.map((side) => multiplayerOwner(game, side));
   if (stakesOf(game) === 'casual') {
-    await ratings.countCasualMany(owners, control.ratingPool, nowMs);
+    await finishRatingPersist(
+      () => ratings.countCasualMany(owners, control.ratingPool, nowMs),
+      options?.deferPersist
+    );
     return game;
   }
   const priorByOwner = await ratings.readMany(owners, control.ratingPool);
@@ -175,12 +190,16 @@ export async function rateFinishedGame(
       [`${side}_rating_diff`]: next.rating - player.rating,
     });
   }
-  await persistRatedUpdates(tx, {
-    ratings,
-    updates,
-    ratingPool: control.ratingPool,
-    waitingOwners: options?.waitingOwners ?? [],
-    nowMs,
-  });
+  await finishRatingPersist(
+    () =>
+      persistRatedUpdates(tx, {
+        ratings,
+        updates,
+        ratingPool: control.ratingPool,
+        waitingOwners: options?.waitingOwners ?? [],
+        nowMs,
+      }),
+    options?.deferPersist
+  );
   return { ...game, ...deltas };
 }

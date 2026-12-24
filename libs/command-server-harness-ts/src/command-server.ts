@@ -90,9 +90,24 @@ export function consumersFrom(
 }
 
 function announced(consumer: Consumer, saves: ServerSaves): Consumer {
-  const { id, handler } = consumer;
+  const { id, handler, prepareAndBind } = consumer;
   return {
     ...consumer,
+    ...(prepareAndBind === undefined
+      ? {}
+      : {
+          prepareAndBind: async (ctx, payload) => {
+            const bound = await prepareAndBind(ctx, payload);
+            return (txCtx) => {
+              saves.madeBy({
+                kind: 'delivery',
+                consumer: id,
+                event: txCtx.eventId ?? '',
+              });
+              return bound(txCtx);
+            };
+          },
+        }),
     handler: (ctx, payload) => {
       saves.madeBy({
         kind: 'delivery',

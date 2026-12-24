@@ -10,7 +10,10 @@ import {
   OpponentRetryDue,
 } from '@libs/game-matchmaking-shared-ts/opponent-requested';
 import { MULTIPLAYER_TELEMETRY } from '@libs/game-matchmaking-shared-ts/telemetry';
-import { settleDueGame } from '@libs/game-matchmaking-upkeep-shared-ts/settle-due-game';
+import {
+  prepareSettleDueGame,
+  settleDueGame,
+} from '@libs/game-matchmaking-upkeep-shared-ts/settle-due-game';
 import { GAME_SESSION_GRANT_KEYS } from '@libs/game-session-shared-ts/game-session-permissions';
 import { decideGrantsOnServer } from '@libs/permissions-server-ts/decide-on-server';
 import { storedSpacePresence } from '@libs/spaces-shared-ts/stored-space-presence';
@@ -113,7 +116,18 @@ function settleMultiplayerDeadlineConsumer(
     id: 'chess.settle-multiplayer-deadline',
     on: MultiplayerDeadline,
     delivery: 'background',
-    async handler(ctx, payload) {
+    prepare(ctx, payload) {
+      return prepareSettleDueGame(
+        ctx.db,
+        {
+          gameId: payload.gameId,
+          nowMs: ctx.clock.now(),
+        },
+        rules,
+        rooms
+      );
+    },
+    async handler(ctx, payload, prepared) {
       const ids = await settleDueGame(
         ctx.tx,
         {
@@ -121,6 +135,7 @@ function settleMultiplayerDeadlineConsumer(
           nowMs: ctx.clock.now(),
           serverNow: () => new Date(ctx.clock.now()),
           createId: ctx.createId,
+          prepared,
         },
         rules,
         rooms

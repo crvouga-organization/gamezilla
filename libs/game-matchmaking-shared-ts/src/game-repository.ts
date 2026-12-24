@@ -233,21 +233,27 @@ export class MultiplayerGameRepository {
       ended && write.decidedInRoom !== true
         ? stopMultiplayerClock(before, decided, nowMs)
         : decided;
+    let persistRating: (() => Promise<void>) | undefined;
     const game =
       server && ended
         ? await rateFinishedGame(this.tx, stopped, nowMs, {
             waitingOwners: standInSides(before).map((s) =>
               multiplayerOwner(before, s)
             ),
+            deferPersist: (persist) => {
+              persistRating = persist;
+            },
           })
         : stopped;
     const turnTime = write.turnTime ?? unsavedTurnTimes(before, decided);
+    const ratingWrite = persistRating?.();
     const written = this.tx.run(updateGameRow(game, nowMs, turnTime));
     if (!server) {
       await written;
       return game;
     }
     const followed = Promise.all([
+      ...(ratingWrite === undefined ? [] : [ratingWrite]),
       this.publishSaved(game, nowMs, publish),
       this.afterServerWrite(before, game, nowMs, {
         ended,

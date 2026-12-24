@@ -16,6 +16,7 @@ import { claimWin, type MatchPresence, matchPresence } from './match-presence';
 import { matchRoomTopic } from './match-room';
 import { takeSeatBack } from './match-stand-in';
 import { computerPlays } from './match-turn-limit';
+import { prepareGameCommand } from './prepare-game-command';
 
 async function connectedPeople(
   ctx: MutationCtx,
@@ -35,6 +36,9 @@ export const claimWinMutation = defineMutation({
   args: gameCommandArgs,
   readAhead: (tx, args, auth) => readGameCommandAhead(tx, args, auth),
   prefetchTopics: (args, auth) => gameCommandPrefetchTopics(args, auth),
+  prepareRequiresRooms: true,
+  prepare: (ctx, args) =>
+    prepareGameCommand(ctx, { ...args, kind: 'claim-win' }),
   run: (ctx, args) =>
     runGameCommand(
       ctx,
@@ -101,6 +105,9 @@ export const takeSeatBackMutation = defineMutation({
   args: gameCommandArgs,
   readAhead: (tx, args, auth) => readGameCommandAhead(tx, args, auth),
   prefetchTopics: (args, auth) => gameCommandPrefetchTopics(args, auth),
+  prepareRequiresRooms: true,
+  prepare: (ctx, args) =>
+    prepareGameCommand(ctx, { ...args, kind: 'take-seat-back' }),
   run: (ctx, args) =>
     runGameCommand(
       ctx,

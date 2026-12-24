@@ -7,6 +7,7 @@ import {
   runGameCommand,
 } from './game-command';
 import { settleMatchedGame } from './match-stand-in';
+import { prepareGameCommand } from './prepare-game-command';
 
 export const settleMultiplayerClockMutation = defineMutation({
   name: 'settleMultiplayerClock',
@@ -17,6 +18,8 @@ export const settleMultiplayerClockMutation = defineMutation({
   args: gameCommandArgs,
   readAhead: (tx, args, auth) => readGameCommandAhead(tx, args, auth),
   prefetchTopics: (args, auth) => gameCommandPrefetchTopics(args, auth),
+  prepareRequiresRooms: true,
+  prepare: (ctx, args) => prepareGameCommand(ctx, { ...args, kind: 'settle' }),
   run: (ctx, args) =>
     runGameCommand(
       ctx,

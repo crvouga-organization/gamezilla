@@ -1,6 +1,7 @@
 import { serviceSyncActor } from '@libs/auth-shared-ts/auth-context';
 import { MultiplayerGameRepository } from '@libs/game-matchmaking-shared-ts/game-repository';
 import type { MultiplayerGame } from '@libs/game-matchmaking-shared-ts/game-state';
+import { runLiveMatchCommand } from '@libs/game-matchmaking-shared-ts/live-match-command';
 import { isDoAuthoritativeTurnGame } from '@libs/game-matchmaking-shared-ts/match-intent';
 import {
   matchRoomGame,
@@ -18,12 +19,45 @@ import type { MutationEnv } from '@pkgs/sync-engine-shared-ts/mutations-types';
 import { wrapMutationDb } from '@pkgs/sync-engine-shared-ts/wrap-mutation-db';
 import type { TurnGames } from '@pkgs/turn-game-shared-ts/game-rules';
 
+type DeadlineInput = {
+  readonly gameId: string;
+  readonly nowMs: number;
+  readonly serverNow?: () => Date;
+  readonly createId: () => string;
+  readonly prepared?: PreparedSettleDueGame | undefined;
+};
+
 type Projection = {
   stored: MultiplayerGame;
   nowMs: number;
   serverNow?: () => Date;
   createId: () => string;
 };
+
+export type PreparedSettleDueGame =
+  | { readonly kind: 'noop' }
+  | { readonly kind: 'early-look'; readonly game: MultiplayerGame }
+  | {
+      readonly kind: 'room-synced';
+      readonly accepted: MultiplayerGame;
+      readonly simulation: boolean;
+    }
+  | { readonly kind: 'settle' };
+
+function projectionEnv(
+  deadline: Pick<Projection, 'nowMs' | 'serverNow' | 'createId'>,
+  rules: TurnGames,
+  rooms: RoomServicePort | undefined
+): MutationEnv {
+  return {
+    ...serviceSyncActor(ROOM_SERVICE_IDENTITY),
+    now: () => new Date(deadline.nowMs),
+    serverNow: deadline.serverNow ?? (() => new Date(deadline.nowMs)),
+    createId: deadline.createId,
+    turnGames: rules,
+    ...(rooms === undefined ? {} : { rooms }),
+  };
+}
 
 async function projectLiveMatch(
   tx: SqlTx,
@@ -33,14 +67,7 @@ async function projectLiveMatch(
 ): Promise<MultiplayerGame> {
   if (rooms === undefined)
     throw new Error('live match projection requires the injected room service');
-  const env: MutationEnv = {
-    ...serviceSyncActor(ROOM_SERVICE_IDENTITY),
-    now: () => new Date(deadline.nowMs),
-    serverNow: deadline.serverNow ?? (() => new Date(deadline.nowMs)),
-    createId: deadline.createId,
-    turnGames: rules,
-    rooms,
-  };
+  const env = projectionEnv(deadline, rules, rooms);
   return synchronizeLockedLiveMatch(
     new MultiplayerGameRepository(wrapMutationDb(tx, env).tx),
     deadline.stored,
@@ -93,41 +120,183 @@ function deadlinePublish(
   return serverNow === undefined ? { createId } : { createId, serverNow };
 }
 
-export async function settleDueGame(
+function hasForwardRoomProgress(
+  stored: MultiplayerGame,
+  accepted: MultiplayerGame
+): boolean {
+  if (accepted.id !== stored.id) return false;
+  if (accepted.outcome !== stored.outcome) return true;
+  if (accepted.revision > stored.revision) return true;
+  if (accepted.revision < stored.revision) return false;
+  return accepted.fen !== stored.fen || accepted.pgn !== stored.pgn;
+}
+
+async function applyPreparedRoomSync(
   tx: SqlTx,
-  deadline: {
-    gameId: string;
-    nowMs: number;
-    serverNow?: () => Date;
-    createId: () => string;
+  args: {
+    readonly stored: MultiplayerGame;
+    readonly accepted: MultiplayerGame;
+    readonly nowMs: number;
+    readonly serverNow?: () => Date;
+    readonly createId: () => string;
   },
   rules: TurnGames,
+  rooms: RoomServicePort | undefined
+): Promise<MultiplayerGame> {
+  if (!hasForwardRoomProgress(args.stored, args.accepted)) return args.stored;
+  const env = projectionEnv(args, rules, rooms);
+  return new MultiplayerGameRepository(wrapMutationDb(tx, env).tx).save(
+    args.stored,
+    args.accepted,
+    args.nowMs,
+    { server: true, decidedInRoom: true, publish: env }
+  );
+}
+
+export async function prepareSettleDueGame(
+  db: SqlTx,
+  deadline: Pick<DeadlineInput, 'gameId' | 'nowMs'>,
+  rules: TurnGames,
   rooms?: RoomServicePort
-): Promise<readonly string[]> {
-  const { gameId, nowMs, serverNow, createId } = deadline;
-  const repository = new MultiplayerGameRepository(tx);
-  const found = await repository.byId(gameId);
-  if (found === null || found.outcome !== 'ongoing') return [];
+): Promise<PreparedSettleDueGame> {
+  const { gameId, nowMs } = deadline;
+  const found = await new MultiplayerGameRepository(db).byId(gameId);
+  if (found === null || found.outcome !== 'ongoing') return { kind: 'noop' };
   if (!(await mayBeOver(found, nowMs, rules, rooms))) {
-    await scheduleEarlyLook(tx, found, nowMs);
-    return [];
+    return { kind: 'early-look', game: found };
   }
-  const stored = await repository.owned(gameId, found.white_id, nowMs);
-  if (stored.outcome !== 'ongoing') return [];
+  const simulation =
+    rules.simulation(rules.forPosition(found.fen).id) !== undefined;
+  if (simulation || isDoAuthoritativeTurnGame(found, rules)) {
+    if (rooms === undefined) {
+      if (simulation) {
+        throw new Error(
+          'live match projection requires the injected room service'
+        );
+      }
+      return { kind: 'settle' };
+    }
+    const accepted = await runLiveMatchCommand(
+      rooms,
+      found,
+      { actorId: ROOM_SERVICE_IDENTITY, kind: 'sync' },
+      `projection:${nowMs}`
+    );
+    return { kind: 'room-synced', accepted, simulation };
+  }
+  return { kind: 'settle' };
+}
+
+async function settlePreparedRoomSynced(
+  tx: SqlTx,
+  args: {
+    readonly stored: MultiplayerGame;
+    readonly accepted: MultiplayerGame;
+    readonly simulation: boolean;
+    readonly deadline: DeadlineInput;
+  },
+  rules: TurnGames,
+  rooms: RoomServicePort | undefined
+): Promise<readonly string[]> {
+  const { stored, accepted, simulation, deadline } = args;
+  const publish = deadlinePublish(deadline.createId, deadline.serverNow);
+  const current = await applyPreparedRoomSync(
+    tx,
+    { stored, accepted, nowMs: deadline.nowMs, ...publish },
+    rules,
+    rooms
+  );
+  if (simulation) return multiplayerPeople(stored);
+  const settled = await settleMatchedGame(current, {
+    tx,
+    nowMs: deadline.nowMs,
+    createId: deadline.createId,
+    rules,
+  });
+  if (settled !== current) {
+    await new MultiplayerGameRepository(tx).save(
+      current,
+      settled,
+      deadline.nowMs,
+      { server: true, publish }
+    );
+  }
+  return settled === stored ? [] : multiplayerPeople(stored);
+}
+
+async function settleLockedGame(
+  tx: SqlTx,
+  args: {
+    readonly stored: MultiplayerGame;
+    readonly deadline: DeadlineInput;
+  },
+  rules: TurnGames,
+  rooms: RoomServicePort | undefined
+): Promise<readonly string[]> {
+  const { stored, deadline } = args;
+  const { prepared, nowMs, createId, serverNow } = deadline;
+  if (prepared?.kind === 'room-synced') {
+    return settlePreparedRoomSynced(
+      tx,
+      {
+        stored,
+        accepted: prepared.accepted,
+        simulation: prepared.simulation,
+        deadline,
+      },
+      rules,
+      rooms
+    );
+  }
   const publish = deadlinePublish(createId, serverNow);
   if (rules.simulation(rules.forPosition(stored.fen).id) !== undefined) {
     await projectLiveMatch(tx, { stored, nowMs, ...publish }, rules, rooms);
     return multiplayerPeople(stored);
   }
-  const projection = { stored, nowMs, ...publish };
-  const current = await playedSoFar(tx, projection, rules, rooms);
+  const current = await playedSoFar(
+    tx,
+    { stored, nowMs, ...publish },
+    rules,
+    rooms
+  );
   const settled = await settleMatchedGame(current, {
     tx,
     nowMs,
     createId,
     rules,
   });
-  if (settled !== current)
-    await repository.save(current, settled, nowMs, { server: true, publish });
+  if (settled !== current) {
+    await new MultiplayerGameRepository(tx).save(current, settled, nowMs, {
+      server: true,
+      publish,
+    });
+  }
   return settled === stored ? [] : multiplayerPeople(stored);
+}
+
+export async function settleDueGame(
+  tx: SqlTx,
+  deadline: DeadlineInput,
+  rules: TurnGames,
+  rooms?: RoomServicePort
+): Promise<readonly string[]> {
+  const { prepared, gameId, nowMs } = deadline;
+  if (prepared?.kind === 'noop') return [];
+  if (prepared?.kind === 'early-look') {
+    await scheduleEarlyLook(tx, prepared.game, nowMs);
+    return [];
+  }
+  const repository = new MultiplayerGameRepository(tx);
+  const found = await repository.byId(gameId);
+  if (found === null || found.outcome !== 'ongoing') return [];
+  if (
+    prepared === undefined &&
+    !(await mayBeOver(found, nowMs, rules, rooms))
+  ) {
+    await scheduleEarlyLook(tx, found, nowMs);
+    return [];
+  }
+  const stored = await repository.owned(gameId, found.white_id, nowMs);
+  if (stored.outcome !== 'ongoing') return [];
+  return settleLockedGame(tx, { stored, deadline }, rules, rooms);
 }

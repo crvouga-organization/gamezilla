@@ -210,6 +210,7 @@ function registerLazyGameOutboxConsumers(
       id: 'chess.settle-multiplayer-deadline',
       delivery: 'background',
       on: MultiplayerDeadline,
+      prepared: true,
     })
   );
   registry.register(

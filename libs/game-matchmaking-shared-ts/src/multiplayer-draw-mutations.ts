@@ -6,6 +6,7 @@ import {
   runGameCommand,
 } from './game-command';
 import { acceptDraw, declineDraw, offerDraw } from './game-decisions';
+import { prepareGameCommand } from './prepare-game-command';
 
 export const offerMultiplayerDrawMutation = defineMutation({
   name: 'offerMultiplayerDraw',
@@ -15,6 +16,9 @@ export const offerMultiplayerDrawMutation = defineMutation({
   args: gameCommandArgs,
   readAhead: (tx, args, auth) => readGameCommandAhead(tx, args, auth),
   prefetchTopics: (args, auth) => gameCommandPrefetchTopics(args, auth),
+  prepareRequiresRooms: true,
+  prepare: (ctx, args) =>
+    prepareGameCommand(ctx, { ...args, kind: 'offer-draw' }),
   run: (ctx, args) =>
     runGameCommand(ctx, { ...args, kind: 'offer-draw' }, offerDraw),
 });
@@ -25,6 +29,9 @@ export const acceptMultiplayerDrawMutation = defineMutation({
   pendingUx: 'pending',
   args: gameCommandArgs,
   readAhead: (tx, args, auth) => readGameCommandAhead(tx, args, auth),
+  prepareRequiresRooms: true,
+  prepare: (ctx, args) =>
+    prepareGameCommand(ctx, { ...args, kind: 'accept-draw' }),
   run: (ctx, args) =>
     runGameCommand(ctx, { ...args, kind: 'accept-draw' }, acceptDraw),
 });
@@ -37,6 +44,9 @@ export const declineMultiplayerDrawMutation = defineMutation({
   args: gameCommandArgs,
   readAhead: (tx, args, auth) => readGameCommandAhead(tx, args, auth),
   prefetchTopics: (args, auth) => gameCommandPrefetchTopics(args, auth),
+  prepareRequiresRooms: true,
+  prepare: (ctx, args) =>
+    prepareGameCommand(ctx, { ...args, kind: 'decline-draw' }),
   run: (ctx, args) =>
     runGameCommand(ctx, { ...args, kind: 'decline-draw' }, declineDraw),
 });

@@ -71,6 +71,7 @@ export type ReplayMutationDeps = {
     body: (tx: SqlClient) => Promise<T>
   ) => Promise<T>;
   readonly preparsedInput?: PreparedMutationInput;
+  readonly preparedValue?: unknown;
   readonly rewind: (auth?: ReplayAuth) => Promise<unknown>;
   readonly rejectOutsideTransaction?: boolean;
   readonly holdRecord?: (write: Promise<void>) => void;

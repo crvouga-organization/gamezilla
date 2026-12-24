@@ -36,6 +36,7 @@ export type ResolveSaveAuthOptions = {
   readonly prefetchPopulationOwnership?: boolean;
   readonly authHintCache?: SaveAuthHintCache;
   readonly mutationNames?: readonly string[];
+  readonly readOnly?: boolean;
 };
 
 const NO_ACCESS_CONFIG_MUTATIONS: ReadonlySet<string> = new Set([
@@ -246,9 +247,11 @@ function prepareSubscriptionPrefetch(
 }
 
 function populationOwnershipPrefetchKind(
-  request: Request
+  request: Request,
+  readOnly?: boolean
 ): 'mutation' | 'query' | null {
-  if (isMutationsSaveRequest(request)) return 'mutation';
+  if (isMutationsSaveRequest(request))
+    return readOnly === true ? 'query' : 'mutation';
   return isQueryRequest(request) ? 'query' : null;
 }
 
@@ -297,7 +300,7 @@ function preparePopulationOwnershipPrefetch(
   ) {
     return {};
   }
-  const kind = populationOwnershipPrefetchKind(request);
+  const kind = populationOwnershipPrefetchKind(request, options?.readOnly);
   if (kind === null) return {};
   if (authHint?.synthetic === false) {
     skipLinkedPopulationOwnershipPrefetch(db);

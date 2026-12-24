@@ -29,6 +29,7 @@ export type ContentRules = {
 export type MutationCtx = {
   readonly tx: MutationDb;
   readonly env: MutationEnv;
+  readonly prepared?: unknown;
 };
 
 export class MutationError extends Error {
@@ -85,6 +86,10 @@ type MutationPrefetchTopics<A> = {
   ): readonly TopicPrefetchRow[];
 }['bivarianceHack'];
 
+type MutationPrepare<A> = {
+  bivarianceHack(ctx: MutationCtx, args: A): Promise<unknown>;
+}['bivarianceHack'];
+
 export type ServerMutationAction = {
   readonly kind: 'open_url';
   readonly lifetimeMs: number;
@@ -105,6 +110,8 @@ export type Mutation<A> = {
   readonly startedByApp?: boolean;
   readonly readAhead?: MutationReadAhead<A>;
   readonly prefetchTopics?: MutationPrefetchTopics<A>;
+  readonly prepare?: MutationPrepare<A>;
+  readonly prepareRequiresRooms?: boolean;
   readonly sealsAtWrite?: boolean;
   readonly run: MutationRun<A>;
 };

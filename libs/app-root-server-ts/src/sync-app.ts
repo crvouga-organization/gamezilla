@@ -290,12 +290,13 @@ function syncEngineRequestSettings(
   const authHintCache = deps.authHintCache ?? createSaveAuthHintCache(deps.now);
   return {
     blobs: requestBlobStore,
-    resolveAuth: (request, sql, mutationNames) =>
+    resolveAuth: (request, sql, mutationNames, options) =>
       resolveSaveAuth(request, sql, {
         prefetchAccountPrivacy,
         prefetchPopulationOwnership,
         authHintCache,
         ...(mutationNames === undefined ? {} : { mutationNames }),
+        ...(options?.readOnly === true ? { readOnly: true } : {}),
       }),
     resolveAuthHint: (request) => authHintCache.read(request),
     getSql: openRequestSqlClient,

@@ -10,6 +10,7 @@ import { resignGame } from './game-decisions';
 import { bothHaveMoved } from './game-state';
 import { leaveSeat } from './match-stand-in';
 import { matchTurnLimit } from './match-turn-limit';
+import { prepareGameCommand } from './prepare-game-command';
 
 export const resignMultiplayerMutation = defineMutation({
   name: 'resignMultiplayer',
@@ -17,6 +18,13 @@ export const resignMultiplayerMutation = defineMutation({
   pendingUx: 'pending',
   args: gameCommandArgs,
   readAhead: (tx, args, auth) => readGameCommandAhead(tx, args, auth),
+  prepareRequiresRooms: true,
+  prepare: (ctx, args) =>
+    prepareGameCommand(
+      ctx,
+      { ...args, kind: 'resign' },
+      PERMISSION.gameMultiplayerResign
+    ),
   run: (ctx, args) =>
     runGameCommand(
       ctx,

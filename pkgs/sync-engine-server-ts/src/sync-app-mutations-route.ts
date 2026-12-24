@@ -38,6 +38,7 @@ import {
   type MutationsBatchBody,
   parseMutationsBatchBody,
 } from './parse-batch-body';
+import { prepareSingleBatchValue } from './prepare-mutation';
 import { prepareMutationPush } from './prepare-mutation-push';
 import { processMutationsBatch } from './process-mutations-batch';
 import {
@@ -73,12 +74,21 @@ type PrepareNotifyArgs = {
   readonly authHint: SyncAppAuth | undefined;
   readonly mutationRows: readonly MutationRow[];
   readonly preparsedInputs: ReadonlyMap<MutationRow, PreparedMutationInput>;
+  readonly preparedValues?: ReadonlyMap<MutationRow, unknown>;
   readonly tx: SqlClient;
   readonly singleMutationOuterTx: boolean;
 };
 
 function batchReplayOptions(args: PrepareNotifyArgs) {
-  const { deps, auth, authHint, mutationRows, preparsedInputs, tx } = args;
+  const {
+    deps,
+    auth,
+    authHint,
+    mutationRows,
+    preparsedInputs,
+    preparedValues,
+    tx,
+  } = args;
   return {
     transaction: tx,
     registry: deps.mutations,
@@ -86,6 +96,7 @@ function batchReplayOptions(args: PrepareNotifyArgs) {
     ...(authHint === undefined ? {} : { authHint }),
     mutations: mutationRows,
     preparsedInputs,
+    ...(preparedValues === undefined ? {} : { preparedValues }),
     singleMutationOuterTx: args.singleMutationOuterTx,
     now: deps.now,
     createId: deps.createId,
@@ -135,10 +146,15 @@ export type MountMutationsRouteDeps = MutationLifecycle & {
   readonly resolveAuth: (
     request: Request,
     sql?: SqlClient,
-    mutationNames?: readonly string[]
+    mutationNames?: readonly string[],
+    options?: { readonly readOnly?: boolean }
   ) => Promise<SyncAppAuth | AuthErrorBody>;
   readonly resolveAuthHint?: (request: Request) => SyncAppAuth | undefined;
   readonly wrapMutationBatchDb?: (db: SqlClient) => SqlClient;
+  readonly wrapQueryBatchDb?: (
+    db: SqlClient,
+    options?: { readonly lanes?: number }
+  ) => SqlClient;
   readonly getSql: () => SqlClient;
   readonly mutations: MutationRegistry;
   readonly now: () => number;
@@ -302,6 +318,61 @@ async function handleSingleMutationRollback(
   return singleOutcomeNotification(error.mutation, outcome);
 }
 
+async function preparseBatchRows(
+  registry: MutationRegistry,
+  rows: readonly MutationRow[]
+): Promise<ReadonlyMap<MutationRow, PreparedMutationInput>> {
+  const entries = await Promise.all(
+    rows.map(
+      async (row) => [row, await preparseMutationInput(registry, row)] as const
+    )
+  );
+  return new Map<MutationRow, PreparedMutationInput>(entries);
+}
+
+async function replayAttemptInTx(input: {
+  readonly c: MutationsContext;
+  readonly deps: MountMutationsRouteDeps;
+  readonly db: SqlClient;
+  readonly tx: SqlClient;
+  readonly attempt: number;
+  readonly parsed: MutationsBatchBody;
+  readonly preparsedInputs: ReadonlyMap<MutationRow, PreparedMutationInput>;
+  readonly preparedValues: ReadonlyMap<MutationRow, unknown> | undefined;
+  readonly singleMutationOuterTx: boolean;
+  readonly rememberAuth: (auth: SyncAppAuth) => void;
+}): Promise<MutationNotification> {
+  const { c, deps, db, tx, attempt, parsed, preparsedInputs, preparedValues } =
+    input;
+  const scoped = withScopedRequestCache(
+    tx,
+    attempt === 1 ? getRequestReadScope(db) : undefined
+  );
+  const batched = deps.wrapMutationBatchDb?.(scoped) ?? scoped;
+  const authHint =
+    attempt === 1 ? deps.resolveAuthHint?.(c.req.raw) : undefined;
+  const mutationNames = parsed.mutations.map((row) => row.name);
+  const authP = deps
+    .resolveAuth(c.req.raw, batched, mutationNames)
+    .then((auth) => {
+      if (isAuthErrorBody(auth)) throw new SaveAuthRejected(auth);
+      return auth;
+    });
+  void authP.catch(() => undefined);
+  const notified = await prepareMutationNotifyIn({
+    deps,
+    auth: authP,
+    authHint,
+    mutationRows: parsed.mutations,
+    preparsedInputs,
+    ...(preparedValues === undefined ? {} : { preparedValues }),
+    tx: batched,
+    singleMutationOuterTx: input.singleMutationOuterTx,
+  });
+  input.rememberAuth(await authP);
+  return notified;
+}
+
 async function replayMutationsOnce(input: {
   readonly c: MutationsContext;
   readonly deps: MountMutationsRouteDeps;
@@ -310,46 +381,35 @@ async function replayMutationsOnce(input: {
   readonly rememberAuth: (auth: SyncAppAuth) => void;
 }): Promise<MutationNotification> {
   const { c, deps, db, parsed, rememberAuth } = input;
-  const preparsedEntries = await Promise.all(
-    parsed.mutations.map(
-      async (row) =>
-        [row, await preparseMutationInput(deps.mutations, row)] as const
-    )
-  );
-  const preparsedInputs = new Map<MutationRow, PreparedMutationInput>(
-    preparsedEntries
+  const preparsedInputs = await preparseBatchRows(
+    deps.mutations,
+    parsed.mutations
   );
   const singleMutationOuterTx = parsed.mutations.length === 1;
+  const prepared = await prepareSingleBatchValue({
+    request: c.req.raw,
+    db,
+    deps,
+    rows: parsed.mutations,
+    preparsedInputs,
+  });
+  if (prepared.kind === 'auth-error') throw new SaveAuthRejected(prepared.body);
   let attempt = 0;
   try {
-    return await retryMutationTransaction(db, async (tx) => {
+    return await retryMutationTransaction(db, (tx) => {
       attempt += 1;
-      const scoped = withScopedRequestCache(
-        tx,
-        attempt === 1 ? getRequestReadScope(db) : undefined
-      );
-      const batched = deps.wrapMutationBatchDb?.(scoped) ?? scoped;
-      const authHint =
-        attempt === 1 ? deps.resolveAuthHint?.(c.req.raw) : undefined;
-      const mutationNames = parsed.mutations.map((row) => row.name);
-      const authP = deps
-        .resolveAuth(c.req.raw, batched, mutationNames)
-        .then((auth) => {
-          if (isAuthErrorBody(auth)) throw new SaveAuthRejected(auth);
-          return auth;
-        });
-      void authP.catch(() => undefined);
-      const notified = await prepareMutationNotifyIn({
+      return replayAttemptInTx({
+        c,
         deps,
-        auth: authP,
-        authHint,
-        mutationRows: parsed.mutations,
+        db,
+        tx,
+        attempt,
+        parsed,
         preparsedInputs,
-        tx: batched,
+        preparedValues: prepared.values,
         singleMutationOuterTx,
+        rememberAuth,
       });
-      rememberAuth(await authP);
-      return notified;
     });
   } catch (error: unknown) {
     if (error instanceof SingleMutationRollback) {
