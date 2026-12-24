@@ -1,7 +1,7 @@
 // @io-wall-ok filesystem
 import { existsSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { FORMAL_DIR, PACKAGE_ROOT } from './formal-tools';
+import { FORMAL_DIR } from './formal-tools';
 import {
   anyOf,
   type Guard,
@@ -247,7 +247,7 @@ const KIND_CLASSIFICATION: Readonly<Record<Evidence['kind'], Classification>> =
   };
 
 const ASSURANCE_CASE_PATH = join(FORMAL_DIR, 'assurance-case.json');
-const REPO_ROOT = join(PACKAGE_ROOT, '../..');
+const REPO_ROOT = join(import.meta.dirname, '../../..');
 
 export function loadAssuranceCase(
   path: string = ASSURANCE_CASE_PATH

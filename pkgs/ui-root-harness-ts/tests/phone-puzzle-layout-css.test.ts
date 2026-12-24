@@ -3,16 +3,16 @@ import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 
 const source = (file: string): string =>
-  readFileSync(join(import.meta.dirname, '../..', file), 'utf8');
+  readFileSync(join(import.meta.dirname, file), 'utf8');
 
 const FIXED_STAGE = source(
-  'game-ui-client-ts/src/game-session-layout/fixed-stage.module.css'
+  '../../game-ui-client-ts/src/game-session-layout/fixed-stage.module.css'
 );
 const RAIL = source(
-  'game-ui-client-ts/src/game-session-layout/side-rail.module.css'
+  '../../game-ui-client-ts/src/game-session-layout/side-rail.module.css'
 );
 const PATH_GRID = source(
-  'game-board-ui-client-ts/src/path-grid-board/path-grid-board.module.css'
+  '../../game-board-ui-client-ts/src/path-grid-board/path-grid-board.module.css'
 );
 
 // regression: game-heading-clips-title-and-badge
@@ -27,7 +27,7 @@ test('headings reserve a stable slot with room for title and facts', () => {
 // regression: puzzle-commands-clip-labels-on-phones
 test('narrow command labels can wrap inside the shared controls', () => {
   const css = source(
-    'game-ui-client-ts/src/game-session-layout/command-bar.module.css'
+    '../../game-ui-client-ts/src/game-session-layout/command-bar.module.css'
   );
   expect(css).toContain('white-space: normal');
   expect(css).toContain('overflow-wrap: anywhere');
@@ -49,14 +49,16 @@ test('the fixed grid keeps controls below the board in their own reserved row', 
 });
 
 test('the warehouse board keeps its controls beneath the puzzle result overlay', () => {
-  const warehouse = source('sokoban-board-client-ts/src/warehouse.module.css');
+  const warehouse = source(
+    '../../sokoban-board-client-ts/src/warehouse.module.css'
+  );
   expect(warehouse).toMatch(
     /\[data-board-theme="warehouse"\]\[data-size\] \{[^}]*isolation: isolate;/
   );
 });
 
 const PAIRED_PANELS = source(
-  'ui-root-client-ts/src/paired-panels/paired-panels.module.css'
+  '../../ui-root-client-ts/src/paired-panels/paired-panels.module.css'
 );
 
 // regression: issue-2143-paired-boards-stretch-across-wide-window
@@ -78,7 +80,7 @@ test('side-by-side paired panels have a max width and sit next to each other on 
 // regression: solving-a-puzzle-pushes-the-move-line-aside
 test("on a phone the result's facts follow the line, so the moves stay put", () => {
   const css = source(
-    'game-ui-client-ts/src/puzzle-screen/puzzle-screen.module.css'
+    '../../game-ui-client-ts/src/puzzle-screen/puzzle-screen.module.css'
   );
   expect(css).toMatch(
     /\.record \{\s*flex-direction: row;[\s\S]*?& > \.info \{\s*order: 1;\s*\}/
@@ -87,7 +89,9 @@ test("on a phone the result's facts follow the line, so the moves stay put", () 
 
 // regression: github-3559-frame-rate-very-low
 test('a deadlocked warehouse crate pulses a few times then rests, never forever', () => {
-  const warehouse = source('sokoban-board-client-ts/src/warehouse.module.css');
+  const warehouse = source(
+    '../../sokoban-board-client-ts/src/warehouse.module.css'
+  );
   const rule = /animation:\s*warehouse-deadlock[^;]*;/.exec(warehouse)?.[0];
   expect(rule).toBeDefined();
   expect(rule).not.toContain('infinite');

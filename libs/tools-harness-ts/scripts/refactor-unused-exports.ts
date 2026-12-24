@@ -2,7 +2,7 @@
 // @io-wall-ok filesystem process
 import { execFileSync } from 'node:child_process';
 import { existsSync, readFileSync, writeFileSync } from 'node:fs';
-import { dirname, join } from 'node:path';
+import { join } from 'node:path';
 import ts from 'typescript';
 import { isRecord, isString } from './json-narrow';
 import { P10_EXCEPTIONS } from './p10-policy';
@@ -492,7 +492,7 @@ if (import.meta.main) {
   const pathFilter = pathIdx >= 0 ? argv[pathIdx + 1] : undefined;
   const reportVal = reportIdx >= 0 ? argv[reportIdx + 1] : undefined;
   const mode = argv.includes('--write') ? 'write' : 'check';
-  const root = join(dirname(import.meta.dir), '../..');
+  const root = join(import.meta.dir, '../../..');
   const summary = runUnusedExportsRefactor({
     root,
     reportPath: join(root, reportVal ?? '.cache/architecture/unused.json'),

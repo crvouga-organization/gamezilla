@@ -30,7 +30,7 @@ function fingerprint() {
   const task = '@pkgs/ui-root-harness-ts#storybook:build';
   const plan: unknown = JSON.parse(
     execFileSync('bunx', ['--no-install', 'turbo', 'run', task, '--dry=json'], {
-      cwd: resolve(harness, '../..'),
+      cwd: resolve(import.meta.dirname, '../../..'),
       encoding: 'utf8',
       maxBuffer: 64 * 1024 * 1024,
     })

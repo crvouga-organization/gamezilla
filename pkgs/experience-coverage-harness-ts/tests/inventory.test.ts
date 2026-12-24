@@ -1,4 +1,5 @@
 import { expect, test } from 'bun:test';
+import { posix } from 'node:path';
 import ts from 'typescript';
 import { inventory, screenEvidence } from '../src/inventory';
 import type { StoryCatalogEntry } from '../src/scoring';
@@ -40,7 +41,7 @@ function story(suffix: string): StoryCatalogEntry {
     type: 'story',
     name: 'Custom name',
     tags: [],
-    importPath: '../../' + csf.fileName,
+    importPath: posix.relative('pkgs/ui-root-harness-ts', csf.fileName),
   };
 }
 

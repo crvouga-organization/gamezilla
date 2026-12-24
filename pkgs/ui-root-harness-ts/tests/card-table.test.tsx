@@ -168,8 +168,12 @@ test('a seat holds the person lent to it and keeps its name and phase for a list
 
 const css = (slice: string): string =>
   readFileSync(
-    ['ui-root-client-ts', 'game-ui-client-ts', 'game-board-ui-client-ts']
-      .map((name) => join(import.meta.dirname, `../../${name}/src/${slice}`))
+    [
+      '../../ui-root-client-ts/src',
+      '../../game-ui-client-ts/src',
+      '../../game-board-ui-client-ts/src',
+    ]
+      .map((path) => join(import.meta.dirname, path, slice))
       .find((path) => existsSync(path)) ?? '',
     'utf8'
   );
