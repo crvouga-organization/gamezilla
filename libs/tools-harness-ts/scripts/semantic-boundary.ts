@@ -51,7 +51,7 @@ export type Finding = {
   readonly detail: string;
 };
 
-function sourcePackage(path: string): string {
+export function sourcePackage(path: string): string {
   return sourceOwner(path)?.dir ?? '';
 }
 

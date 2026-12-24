@@ -450,7 +450,6 @@
   "libs/tools-harness-ts/scripts/pr-load-report.ts types Job",
   "libs/tools-harness-ts/scripts/pr-load-report.ts types Metrics",
   "libs/tools-harness-ts/scripts/pr-load-report.ts types Run",
-  "libs/tools-harness-ts/scripts/semantic-audit.ts files",
   "libs/tools-harness-ts/scripts/semantic-boundary.ts exports applicationSource",
   "libs/tools-harness-ts/scripts/semantic-boundary.ts exports fixtureSource",
   "libs/tools-harness-ts/scripts/semantic-boundary.ts exports forbiddenFixtureAccess",

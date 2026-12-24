@@ -56,7 +56,7 @@
       "entry": ["scripts/generation-identity.ts"]
     },
     "libs/tools-harness-ts": {
-      "entry": ["scripts/verify-consumers.ts"]
+      "entry": ["scripts/semantic-audit.ts", "scripts/verify-consumers.ts"]
     },
     "pkgs/*-harness-ts": {
       "entry": ["tests/steps/index.ts", "tests/steps/*.steps.ts"]

@@ -33,7 +33,7 @@ function selected(path: string, scope: Scope) {
   return example === (scope === 'examples');
 }
 
-export function semanticAudit(scope: Scope = 'production', inventory = false) {
+function semanticAudit(scope: Scope = 'production', inventory = false) {
   const paths = listFiles([]);
   if (!paths) throw new Error('Cannot enumerate workspace source');
   const files = paths.filter((path) => selected(path, scope)).sort();
