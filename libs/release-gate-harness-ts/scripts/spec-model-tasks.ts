@@ -1,5 +1,7 @@
+import { contextSpecPath } from '@pkgs/conformance-server-ts/spec-locations';
+import { contextSpecAt } from '@pkgs/conformance-shared-ts/spec-paths';
 import { formatPhaseArg, parsePhaseArg } from './model-phase';
-import { MAX_MODEL_PARTS, MODELS_RUNNER, SPECS_DIR } from './spec-constants';
+import { MAX_MODEL_PARTS, MODELS_RUNNER, REPO_ROOT } from './spec-constants';
 
 type ModelPackage = {
   readonly dir: string;
@@ -18,7 +20,9 @@ export type ModelSplit = {
 const MODEL_TASK = /^verify:models:\d+(?::\d+)?$/;
 
 function modelDomains(models: readonly string[]): readonly string[] {
-  return [...new Set(models.map((uri) => uri.split('/')[1] ?? ''))].sort();
+  return [
+    ...new Set(models.map((uri) => contextSpecAt(uri)?.context ?? '')),
+  ].sort();
 }
 
 function unhashedModel(
@@ -28,7 +32,7 @@ function unhashedModel(
   domains: readonly string[]
 ): readonly string[] {
   return domains.flatMap((domain) => {
-    const input = `$TURBO_ROOT$/${SPECS_DIR}/${domain}/*.qnt`;
+    const input = `$TURBO_ROOT$/${contextSpecPath(REPO_ROOT, domain, '*.qnt')}`;
     return (taskInputs ?? []).includes(input)
       ? []
       : [

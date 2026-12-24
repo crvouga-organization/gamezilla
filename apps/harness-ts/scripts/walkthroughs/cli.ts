@@ -5,11 +5,11 @@ import { parseArgs } from 'node:util';
 import { names } from '@pkgs/experience-harness-ts/catalog';
 import type { Scenario } from '@pkgs/experience-harness-ts/contracts';
 import { decodeVideos } from '@pkgs/experience-harness-ts/media';
-import { select } from '@pkgs/experience-harness-ts/select';
 import { changes } from '@pkgs/experience-harness-ts/version';
 import type { Options, Plan } from './capture';
 import { browserPath, root, storage } from './environment';
 import { clean, readLibrary, report, review } from './library';
+import { select } from './spec-coverage';
 
 process.chdir(root);
 process.env['PLAYWRIGHT_BROWSERS_PATH'] = browserPath;

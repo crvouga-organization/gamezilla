@@ -57,7 +57,7 @@ async function execute(args: readonly string[]) {
 }
 
 function sharedFeature(directory: string, name: string): string {
-  const featureUri = `specs/games/${name}.feature`;
+  const featureUri = `specs/play/${name}.feature`;
   const path = join(directory, `${name}.test.ts`);
   writeFileSync(
     path,

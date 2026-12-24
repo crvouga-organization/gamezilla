@@ -8,7 +8,7 @@
         "$TURBO_DEFAULT$",
         "!**/*.md",
         "$TURBO_ROOT$/specs/journeys/**",
-        "$TURBO_ROOT$/specs/runtime/reopen-sokoban-position.feature",
+        "$TURBO_ROOT$/specs/app-shell/reopen-sokoban-position.feature",
         "$TURBO_ROOT$/specs/billing/open-provider-pages.feature",
         "$TURBO_ROOT$/turbo-platform-key.json"
       ],
@@ -47,7 +47,7 @@
         "$TURBO_DEFAULT$",
         "!**/*.md",
         "$TURBO_ROOT$/specs/journeys/**",
-        "$TURBO_ROOT$/specs/runtime/reopen-sokoban-position.feature",
+        "$TURBO_ROOT$/specs/app-shell/reopen-sokoban-position.feature",
         "$TURBO_ROOT$/specs/billing/open-provider-pages.feature",
         "$TURBO_ROOT$/turbo-platform-key.json"
       ],
@@ -64,7 +64,7 @@
         "$TURBO_DEFAULT$",
         "!**/*.md",
         "$TURBO_ROOT$/specs/journeys/**",
-        "$TURBO_ROOT$/specs/runtime/reopen-sokoban-position.feature",
+        "$TURBO_ROOT$/specs/app-shell/reopen-sokoban-position.feature",
         "$TURBO_ROOT$/specs/billing/open-provider-pages.feature",
         "$TURBO_ROOT$/turbo-platform-key.json"
       ],
@@ -81,7 +81,7 @@
         "$TURBO_DEFAULT$",
         "!**/*.md",
         "$TURBO_ROOT$/specs/journeys/**",
-        "$TURBO_ROOT$/specs/runtime/reopen-sokoban-position.feature",
+        "$TURBO_ROOT$/specs/app-shell/reopen-sokoban-position.feature",
         "$TURBO_ROOT$/specs/billing/open-provider-pages.feature",
         "$TURBO_ROOT$/turbo-platform-key.json"
       ],

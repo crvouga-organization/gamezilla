@@ -1,3 +1,9 @@
+import {
+  isSpecPath,
+  productSpecFileAt,
+} from '@pkgs/conformance-shared-ts/spec-paths';
+import { declaredSourceFolders } from './spec-location';
+
 export const ALLOWED_TAG_PREFIXES: readonly string[] = [
   '@domain:',
   '@regression:',
@@ -30,7 +36,7 @@ const RULES: readonly Rule[] = [
   {
     what: 'a repo directory',
     pattern:
-      /(?<![\w./@-])(?:apps|libs|pkgs|tools|docs|specs|src|tests|scripts|node_modules)\/[\w./<>-]*/g,
+      /(?<![\w./@-])(?:apps|libs|pkgs|platform|product|tools|docs|specs|src|tests|scripts|node_modules)\/[\w./<>-]*/g,
   },
   {
     what: 'a source file',
@@ -58,10 +64,7 @@ function tagProblems(path: string, lines: readonly string[]): string[] {
 }
 
 function isQntSourcesLine(path: string, line: string): boolean {
-  return (
-    path.endsWith('.qnt') &&
-    /^\/\/ Sources: specs\/[a-z0-9-]+(?:, specs\/[a-z0-9-]+)*$/.test(line)
-  );
+  return path.endsWith('.qnt') && declaredSourceFolders(line).length > 0;
 }
 
 function lineRuleProblems(path: string, index: number, line: string): string[] {
@@ -90,12 +93,14 @@ function withoutProductMapTraceability(
   path: string,
   lines: readonly string[]
 ): readonly string[] {
-  if (path === 'specs/journeys.yaml') {
-    return lines.map((line) =>
-      /^\s*-\s+(?:specs|docs)\//.test(line) ? '' : line
-    );
+  const productFile = productSpecFileAt(path);
+  if (productFile === 'journeys.yaml') {
+    return lines.map((line) => {
+      const source = /^\s*-\s+(\S+)/.exec(line)?.[1] ?? '';
+      return isSpecPath(source) || source.startsWith('docs/') ? '' : line;
+    });
   }
-  if (path !== 'specs/product.machine.json') return lines;
+  if (productFile !== 'product.machine.json') return lines;
   let sourceIndent: number | undefined;
   return lines.map((line) => {
     if (sourceIndent !== undefined) {

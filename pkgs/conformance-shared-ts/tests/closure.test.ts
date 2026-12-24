@@ -6,6 +6,7 @@ import fc from 'fast-check';
 import type { WorldShape } from './fixtures/world';
 import { closedWorld } from './fixtures/world';
 
+const SPECS = 'specs';
 const SHAPE: WorldShape = {
   contexts: ['spaces', 'chess'],
   decisions: [['start a space', 'join a space'], null],
@@ -47,11 +48,13 @@ describe('closureProblems', () => {
         specDirectories: ['spaces', 'chess', 'billing'],
       })
     ).toEqual([
-      "specs/billing/: not a context in the manifest's product.contexts — declare it",
+      "billing: has a specs folder but is not a context in the manifest's product.contexts — declare it",
     ]);
     expect(
       closureProblems({ ...world, specDirectories: ['spaces'] })
-    ).toContain('product.contexts "chess": there is no specs/chess/');
+    ).toContain(
+      'product.contexts "chess": no specs folder of that name exists'
+    );
   });
 });
 
@@ -64,8 +67,8 @@ describe('closureProblems: capabilities and decisions', () => {
         : d
     );
     expect(closureProblems({ ...world, decisions })).toEqual([
-      'capability "join a space": specs/spaces/decision-0.dmn decision "decision-0" does not list it among what they want to do',
-      'specs/spaces/decision-0.dmn decision "decision-0": "fly" is not a capability in the manifest — declare it',
+      `capability "join a space": ${SPECS}/spaces/decision-0.dmn decision "decision-0" does not list it among what they want to do`,
+      `${SPECS}/spaces/decision-0.dmn decision "decision-0": "fly" is not a capability in the manifest — declare it`,
     ]);
   });
 
@@ -73,7 +76,7 @@ describe('closureProblems: capabilities and decisions', () => {
     const world = withManifest(closedWorld(SHAPE), decidedByNowhere);
     expect(closureProblems(world)).toEqual([
       'capability "start a space": no decision table has the decision "nowhere"',
-      'specs/spaces/decision-0.dmn decision "decision-0": answers "start a space", which the manifest says is decided by "nowhere"',
+      `${SPECS}/spaces/decision-0.dmn decision "decision-0": answers "start a space", which the manifest says is decided by "nowhere"`,
     ]);
   });
 
@@ -89,7 +92,7 @@ describe('closureProblems: capabilities and decisions', () => {
       },
     }));
     expect(closureProblems(world)).toEqual([
-      'specs/spaces/decision-1.dmn decision "decision-1": answers one capability, so exactly one manifest capability must be decided by it (found 2)',
+      `${SPECS}/spaces/decision-1.dmn decision "decision-1": answers one capability, so exactly one manifest capability must be decided by it (found 2)`,
     ]);
   });
 });
@@ -104,17 +107,21 @@ describe('closureProblems: specs, objectives and ids', () => {
       );
     expect(closureProblems({ ...world, specs })).toEqual([
       'conformance "objectives": required, but there is no objectives spec',
-      'specs/spaces/model.qnt: not bound exactly once (bun run spec:verify says why) — nothing checks it, so it cannot count',
+      `${SPECS}/spaces/model.qnt: not bound exactly once (bun run spec:verify says why) — nothing checks it, so it cannot count`,
     ]);
   });
 
   test('an objective measures a context', () => {
     const world = closedWorld(SHAPE);
     const objectives = [
-      { specUri: 'specs/spaces/o.openslo.yaml', slo: 'fast', service: 'api' },
+      {
+        specUri: `${SPECS}/spaces/o.openslo.yaml`,
+        slo: 'fast',
+        service: 'api',
+      },
     ];
     expect(closureProblems({ ...world, objectives })).toEqual([
-      'specs/spaces/o.openslo.yaml SLO "fast": service "api" is not a context in the manifest',
+      `${SPECS}/spaces/o.openslo.yaml SLO "fast": service "api" is not a context in the manifest`,
     ]);
   });
 
@@ -122,7 +129,9 @@ describe('closureProblems: specs, objectives and ids', () => {
     const world = closedWorld(SHAPE);
     const evidence = {
       ...world.evidence,
-      environments: { online: [{ spec: 'specs/spaces/spaces-story.feature' }] },
+      environments: {
+        online: [{ spec: `${SPECS}/spaces/spaces-story.feature` }],
+      },
     };
     expect(closureProblems({ ...world, evidence })).toEqual([
       'environments "offline": nothing maps it to the checks that prove it',
@@ -138,16 +147,16 @@ describe('closureProblems: proofs', () => {
       ...world.evidence,
       environments: {
         offline: [
-          { spec: 'specs/spaces/gone.feature' },
-          { live: 'specs/spaces/model.qnt' },
+          { spec: `${SPECS}/spaces/gone.feature` },
+          { live: `${SPECS}/spaces/model.qnt` },
         ],
       },
     };
     expect(
       closureProblems({ ...world, evidence, gatingTasks: new Set() })
     ).toEqual([
-      'environments "offline": names specs/spaces/gone.feature, which does not exist',
-      'environments "offline": names specs/spaces/model.qnt as live evidence, but no package runs it against a deployment',
+      `environments "offline": names ${SPECS}/spaces/gone.feature, which does not exist`,
+      `environments "offline": names ${SPECS}/spaces/model.qnt as live evidence, but no package runs it against a deployment`,
       'release gates "lint": names task //#gate:lint, which the release gate does not run',
     ]);
   });
@@ -157,7 +166,7 @@ describe('closureProblems: proofs', () => {
     const evidence = {
       ...world.evidence,
       'public contracts': {
-        'the link': [{ spec: 'specs/chess/chess-story.feature' }],
+        'the link': [{ spec: `${SPECS}/chess/chess-story.feature` }],
       },
     };
     expect(closureProblems({ ...world, evidence })).toEqual([
@@ -235,7 +244,7 @@ const BREAKS: Readonly<Record<string, Break>> = {
   'an objective of an unknown service': (w) => ({
     ...w,
     objectives: [
-      { specUri: 'specs/x/y.openslo.yaml', slo: 's', service: 'nowhere' },
+      { specUri: `${SPECS}/x/y.openslo.yaml`, slo: 's', service: 'nowhere' },
     ],
   }),
   'an environment nothing proves': (w) => ({

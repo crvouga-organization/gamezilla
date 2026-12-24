@@ -133,7 +133,7 @@ export const chessRules: Plan = {
     sources: [
       'chess/solve-chess-rules',
       'chess/puzzle-objective',
-      'games/puzzle-objective',
+      'play/puzzle-objective',
     ],
   }),
   perform: rules,

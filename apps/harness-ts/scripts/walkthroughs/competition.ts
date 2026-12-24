@@ -279,7 +279,7 @@ export const competition: Plan[] = [
       roles: ['Guest host'],
       routes: spaceRoutes,
       states: ['waiting', 'cancelled', 'eligible again'],
-      sources: ['games/finding-an-opponent'],
+      sources: ['play/finding-an-opponent'],
     }),
     perform: searches,
   },
@@ -301,7 +301,7 @@ export const competition: Plan[] = [
         'resigned',
         'unchanged rating',
       ],
-      sources: ['games/puzzle-stats-summary'],
+      sources: ['play/puzzle-stats-summary'],
     }),
     perform: puzzleRating,
   },
@@ -316,7 +316,7 @@ export const competition: Plan[] = [
       roles: ['Host', 'Blocked friend', 'Guest'],
       routes: spaceRoutes,
       states: ['friends', 'blocked', 'invitation', 'reserved seat', 'accepted'],
-      sources: ['games/game-session-invitations'],
+      sources: ['play/game-session-invitations'],
     }),
     perform: blockedInvitation,
   },
@@ -331,7 +331,7 @@ export const competition: Plan[] = [
       routes: spaceRoutes,
       roles: ['White', 'Black'],
       states: ['clock choice', 'ready', 'running', 'clock switch'],
-      sources: ['games/game-sessions'],
+      sources: ['play/game-sessions'],
     }),
     perform: timed,
   },
@@ -374,7 +374,7 @@ async function endgame(d: Director, kind: Finish) {
 }
 for (const [kind, title, source] of [
   ['table', 'A bare king at a private table', 'chess/game-session-material'],
-  ['bare', 'A bare king in a matched game', 'games/matched-game-cannot-win'],
+  ['bare', 'A bare king in a matched game', 'play/matched-game-cannot-win'],
   ['knight', 'A king and knight in a matched game', 'chess/multiplayer-clock'],
 ] as const)
   competition.push({

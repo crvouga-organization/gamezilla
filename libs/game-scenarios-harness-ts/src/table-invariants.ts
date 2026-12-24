@@ -272,7 +272,7 @@ function oneOwner(table: Table): void {
   }
 }
 
-const TURNS = 'specs/games/game-turns.feature';
+const TURNS = 'specs/play/game-turns.feature';
 
 export const TURN_INVARIANTS: readonly SystemInvariant<Table>[] = [
   tableInvariant({
@@ -349,7 +349,7 @@ export const TURN_INVARIANTS: readonly SystemInvariant<Table>[] = [
     id: 'game.finished-games-stay-finished',
     contract:
       'A finished game accepts no further move, its result never changes, and a won position offers no move.',
-    basis: 'specs/games/game-session-completion.feature',
+    basis: 'specs/play/game-session-completion.feature',
     evidence: 'the result before and after, or the move still offered',
     check: endedStays,
   }),
@@ -386,7 +386,7 @@ export const TURN_INVARIANTS: readonly SystemInvariant<Table>[] = [
     contract:
       'Replaying the first moves of a game gives the position that was on the board after them.',
     basis:
-      'specs/games/game-history.feature: reviewing a move shows the board after that move',
+      'specs/play/game-history.feature: reviewing a move shows the board after that move',
     evidence: 'the moves and both positions',
     check: rebuilt,
   }),
@@ -441,7 +441,7 @@ export const SECRET_INVARIANT = tableInvariant({
   id: 'game.secrets-stay-with-their-owner',
   contract:
     'A hand, a private setup or a secret choice reaches only the person it belongs to.',
-  basis: 'specs/games/secret-choices.feature',
+  basis: 'specs/play/secret-choices.feature',
   evidence: 'the reader and what they were sent',
   check: secretsStay,
 });

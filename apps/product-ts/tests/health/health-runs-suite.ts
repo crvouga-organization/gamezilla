@@ -10,6 +10,8 @@ import {
 import { tmpdir } from 'node:os';
 import { join, relative, resolve } from 'node:path';
 import { liveScreenPaths } from '@apps/product-ts/live-screen-paths';
+import { specKeyPath } from '@pkgs/conformance-server-ts/spec-locations';
+import { contextSpecAt } from '@pkgs/conformance-shared-ts/spec-paths';
 import { removeTree } from '@pkgs/fs-server-ts/remove-tree';
 import { slashPath } from '@pkgs/os-shared-ts/slash-path';
 import {
@@ -62,11 +64,11 @@ function defineStubTests(): void {
     try {
       const featureStubs = writeFeatureStubs(
         STANDARD,
-        [join(REPO_ROOT, 'specs/runtime/serving-people.feature')],
+        [join(REPO_ROOT, 'specs/app-shell/serving-people.feature')],
         dirs
       );
       const objectiveStubs = writeSloStubs(
-        [join(REPO_ROOT, 'specs/runtime/availability.openslo.yaml')],
+        [join(REPO_ROOT, 'specs/app-shell/availability.openslo.yaml')],
         dirs,
         'prd'
       );
@@ -206,9 +208,9 @@ function expectBrowserChecks(browser: readonly string[]) {
     'auth/sign-in',
     'spaces/spaces',
     'spaces/live-updates',
-    'runtime/reaching-the-app',
+    'app-shell/reaching-the-app',
   ])
-    expect(browser).toContain('specs/' + feature + '.feature');
+    expect(browser).toContain(specKeyPath(REPO_ROOT, `${feature}.feature`));
 }
 
 function expectOneProcessForJourneys(): void {
@@ -238,7 +240,7 @@ function defineBrowserFreeLaneTests(): void {
       const live = allSpecs().map(uri);
       for (const feature of BROWSER_FREE_FEATURES) {
         expect(live).toContain(feature);
-        expect(feature.startsWith('specs/journeys/')).toBe(false);
+        expect(contextSpecAt(feature)?.context === 'journeys').toBe(false);
       }
     });
 
@@ -249,7 +251,7 @@ function defineBrowserFreeLaneTests(): void {
       const browserFree = lanes.browserFree.map(uri);
       expect(browserFree).toContain('specs/profile/finding-a-person.feature');
       expect(browserFree).toContain(
-        'specs/runtime/declared-environment.feature'
+        'specs/app-shell/declared-environment.feature'
       );
       const browser = lanes.browser.map(uri);
       expectBrowserChecks(browser);

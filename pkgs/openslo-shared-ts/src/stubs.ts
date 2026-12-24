@@ -8,9 +8,8 @@ export type SloStubInput = {
   readonly environment?: string;
 };
 
-export function sloStubFileName(specUri: string): string {
-  return `${specUri
-    .replace(/^specs\//, '')
+export function sloStubFileName(specKey: string): string {
+  return `${specKey
     .replace(/\.openslo\.ya?ml$/, '')
     .replace(/[^a-zA-Z0-9]+/g, '-')}.openslo.test.ts`;
 }

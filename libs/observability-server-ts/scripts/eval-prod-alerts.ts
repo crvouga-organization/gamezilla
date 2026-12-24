@@ -6,15 +6,18 @@ import {
   appendFileSync,
   existsSync,
   mkdirSync,
-  readdirSync,
   readFileSync,
   writeFileSync,
 } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
 import { wallClock, wallTimers } from '@pkgs/clock-shared-ts/wall';
+import {
+  contextSpecPaths,
+  specFolders,
+} from '@pkgs/conformance-server-ts/spec-locations';
+import { storedSpecKey } from '@pkgs/conformance-server-ts/stored-contexts';
 import { createDeadlineFetch } from '@pkgs/http-client-shared-ts/deadline-fetch';
 import { createGlobalHttpClient } from '@pkgs/http-client-shared-ts/global';
-import { slashPath } from '@pkgs/os-shared-ts/slash-path';
 import type { EvidencePorts, ObsOutcome } from '../src/alert-evidence';
 import {
   buildWorkItemsDocument,
@@ -95,20 +98,16 @@ function flagValue(argv: readonly string[], name: string): string | undefined {
 }
 
 function objectiveSources(): readonly ObjectiveSourceText[] {
-  const specs = join(REPO_ROOT, 'specs');
-  const out: ObjectiveSourceText[] = [];
-  for (const context of readdirSync(specs, { withFileTypes: true })) {
-    if (!context.isDirectory()) continue;
-    for (const file of readdirSync(join(specs, context.name))) {
-      if (!file.endsWith('.openslo.yaml')) continue;
-      const full = join(specs, context.name, file);
-      out.push({
-        path: slashPath(full.slice(REPO_ROOT.length + 1)),
-        text: readFileSync(full, 'utf8'),
-      });
-    }
-  }
-  return out.sort((a, b) => (a.path < b.path ? -1 : a.path > b.path ? 1 : 0));
+  return specFolders(REPO_ROOT)
+    .flatMap(({ context }) =>
+      contextSpecPaths(REPO_ROOT, context, '.openslo.yaml')
+    )
+    .map((path) => ({ path, key: storedSpecKey(path) }))
+    .sort((a, b) => (a.key < b.key ? -1 : a.key > b.key ? 1 : 0))
+    .map(({ path }) => ({
+      path,
+      text: readFileSync(join(REPO_ROOT, path), 'utf8'),
+    }));
 }
 
 function readExistingDocument(

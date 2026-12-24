@@ -43,6 +43,8 @@
         "@pkgs/browser-root-shared-ts#src",
         "@pkgs/bun-test-solid-client-ts#src",
         "@pkgs/clock-shared-ts#src",
+        "@pkgs/conformance-server-ts#src",
+        "@pkgs/conformance-shared-ts#src",
         "@pkgs/db-schema-postgres-shared-ts#src",
         "@pkgs/db-schema-root-shared-ts#src",
         "@pkgs/design-system-client-ts#src",

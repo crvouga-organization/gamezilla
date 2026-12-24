@@ -38,7 +38,7 @@ const PR_SIZING_CASES = [
   [1, { filename: 'mise.toml' }, 12],
   [1, { filename: 'libs/harness-ts/scripts/spec-parts.ts' }, 12],
   [1, { filename: 'libs/harness-ts/turbo.json' }, 12],
-  [1, { filename: 'specs/games/a.feature', status: 'removed' }, 12],
+  [1, { filename: 'specs/play/a.feature', status: 'removed' }, 12],
   [1, { filename: 'pkgs/turn-game-shared-ts/src/game-simulation.ts' }, 12],
   [
     1,

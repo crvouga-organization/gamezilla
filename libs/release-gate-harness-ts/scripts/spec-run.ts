@@ -4,6 +4,10 @@
 import { spawnSync } from 'node:child_process';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
+import {
+  claimsSpecFile,
+  contextSpecAt,
+} from '@pkgs/conformance-shared-ts/spec-paths';
 import { REPO_ROOT } from './spec-constants';
 import { specPackages } from './spec-packages';
 
@@ -50,27 +54,33 @@ function hasSpecScript(dir: string): boolean {
   return isRecord(scripts) && scripts['test:spec'] !== undefined;
 }
 
-function domainOfPath(arg: string): string | null {
+const RUNNABLE = /^[^/]+\.(?:feature|qnt|dmn|als|openslo\.yaml)$/;
+
+function specArg(arg: string): ReturnType<typeof contextSpecAt> {
+  const spec = contextSpecAt(arg.replace(/^\.\//, ''));
+  return spec !== null && RUNNABLE.test(spec.file) ? spec : null;
+}
+
+function runsSpec(
+  pkg: SpecPackage,
+  spec: NonNullable<ReturnType<typeof contextSpecAt>>
+): boolean {
   return (
-    /^(?:\.\/)?specs\/([a-z0-9-]+)\/[^/]+\.(?:feature|qnt|dmn|als|openslo\.yaml)$/.exec(
-      arg
-    )?.[1] ?? null
+    pkg.specDomains.includes(spec.context) &&
+    claimsSpecFile(pkg.specFiles, spec.file)
   );
 }
 
 function selectPackages(cli: Cli): readonly SpecPackage[] {
   const discovered = specPackages().filter((pkg) => pkg.specDomains.length > 0);
-  const featureDomains = new Set(
-    cli.runnerArgs.flatMap((arg) => {
-      const domain = domainOfPath(arg);
-      return domain === null ? [] : [domain];
-    })
-  );
+  const specs = cli.runnerArgs.flatMap((arg) => {
+    const spec = specArg(arg);
+    return spec === null ? [] : [spec];
+  });
   const selected = discovered.filter(
     (pkg) =>
       (cli.packages.size === 0 || cli.packages.has(pkg.name)) &&
-      (featureDomains.size === 0 ||
-        pkg.specDomains.some((domain) => featureDomains.has(domain)))
+      (specs.length === 0 || specs.some((spec) => runsSpec(pkg, spec)))
   );
   const known = new Set(discovered.map((pkg) => pkg.name));
   const unknown = [...cli.packages].filter((name) => !known.has(name));
@@ -85,8 +95,8 @@ function selectPackages(cli: Cli): readonly SpecPackage[] {
 
 function runnerArgsFor(cli: Cli, pkg: SpecPackage): string[] {
   return cli.runnerArgs.filter((arg) => {
-    const domain = domainOfPath(arg);
-    return domain === null || pkg.specDomains.includes(domain);
+    const spec = specArg(arg);
+    return spec === null || runsSpec(pkg, spec);
   });
 }
 

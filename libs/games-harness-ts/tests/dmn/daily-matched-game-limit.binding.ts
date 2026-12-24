@@ -23,7 +23,7 @@ import {
   seedUnfinishedGames,
 } from './unfinished-game-limit-world';
 
-const GAMES = gamesHeldTo('specs/games/daily-matched-game-limit.dmn');
+const GAMES = gamesHeldTo('specs/play/daily-matched-game-limit.dmn');
 
 function otherGame(game: HarnessGame): HarnessGame {
   const other = GAMES[(GAMES.indexOf(game) + 1) % GAMES.length];

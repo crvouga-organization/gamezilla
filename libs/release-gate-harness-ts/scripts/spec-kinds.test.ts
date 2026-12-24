@@ -41,22 +41,22 @@ describe('specs/ layout', () => {
       'spaces.als',
       'note-delivery.openslo.yaml',
     ]) {
-      expect(contextEntryProblem('billing', name, false)).toBeNull();
+      expect(contextEntryProblem('specs/billing', name, false)).toBeNull();
     }
-    expect(contextEntryProblem('billing', 'nested', true)).toBe(
+    expect(contextEntryProblem('specs/billing', 'nested', true)).toBe(
       'specs/billing/nested/: specs/billing/ is flat — no nested directories'
     );
-    expect(contextEntryProblem('billing', 'README.md', false)).toContain(
+    expect(contextEntryProblem('specs/billing', 'README.md', false)).toContain(
       'a context holds only'
     );
-    expect(contextEntryProblem('billing', 'other.yaml', false)).toContain(
+    expect(contextEntryProblem('specs/billing', 'other.yaml', false)).toContain(
       'a context holds only'
     );
   });
 
   test('grammars and schemas are refused until a runner verifies them', () => {
     for (const name of ['query.ebnf', 'invoice.schema.json']) {
-      expect(contextEntryProblem('billing', name, false)).toContain(
+      expect(contextEntryProblem('specs/billing', name, false)).toContain(
         'no runner verifications'
       );
     }
@@ -106,7 +106,7 @@ describe('bindingProblems', () => {
       'libs/billing-harness-ts: runs decision tables (*.dmn) but has no tests/dmn/index.ts loading their bindings',
       "specs/billing/access.dmn: no binding — add libs/billing-harness-ts/tests/dmn/access.binding.ts with spec: 'access' (tests/dmn/index.ts loads every *.binding.ts)",
       'specs/billing/refunds.dmn: bound more than once (libs/billing-harness-ts/tests/dmn/a.binding.ts, libs/billing-harness-ts/tests/dmn/b.binding.ts)',
-      'libs/billing-harness-ts/tests/dmn/c.binding.ts: binds decision table "gone", which is not a specs/<domain>/gone.dmn this package runs',
+      'libs/billing-harness-ts/tests/dmn/c.binding.ts: binds decision table "gone", which is not a gone.dmn of a context this package runs',
     ]);
   });
 

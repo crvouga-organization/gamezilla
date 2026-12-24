@@ -223,11 +223,7 @@ export const signals: Plan[] = [
       routes: spaceRoutes,
       features: ['games', 'matchmaking', 'chess'],
       states: ['legal target', 'audio activity', 'capture'],
-      sources: [
-        'chess-board/board-motion',
-        'chess-board/board-sound',
-        'games/game-sound',
-      ],
+      sources: ['chess/board-motion', 'chess/board-sound', 'play/game-sound'],
     }),
     perform: capture,
   },
@@ -242,9 +238,9 @@ export const signals: Plan[] = [
       features: ['games', 'matchmaking'],
       states: ['running', 'low time', 'flag'],
       sources: [
-        'games/matched-game-ratings',
-        'games/matched-game-low-on-time',
-        'games/matched-game-over',
+        'play/matched-game-ratings',
+        'play/matched-game-low-on-time',
+        'play/matched-game-over',
       ],
     }),
     perform: pressure,
@@ -256,7 +252,7 @@ export const signals: Plan[] = [
       description:
         'Measure Web Audio source creation during a solve. The recording itself has no soundtrack.',
       states: ['solved', 'audio activity'],
-      sources: ['games/puzzle-sound', 'chess/puzzle-sound'],
+      sources: ['play/puzzle-sound', 'chess/puzzle-sound'],
     },
     effects
   ),
@@ -270,7 +266,7 @@ export const signals: Plan[] = [
       routes: [...spaceRoutes, ...socialRoutes],
       features: ['spaces', 'social'],
       states: ['request', 'accepted', 'live', 'audio activity'],
-      sources: ['friends/friend-live-sounds', 'runtime/heard-moments'],
+      sources: ['friends/friend-live-sounds', 'app-shell/heard-moments'],
     }),
     perform: ring,
   },
@@ -337,10 +333,7 @@ signals.push({
     routes: spaceRoutes,
     features: ['games', 'chess', 'matchmaking', 'recovery'],
     states: ['paired', 'playing', 'offline', 'reconnected', 'timeout'],
-    sources: [
-      'games/matched-game-interruption',
-      'matchmaking/lasting-outcomes',
-    ],
+    sources: ['play/matched-game-interruption', 'matchmaking/lasting-outcomes'],
   }),
   perform: offlineFlag,
 });

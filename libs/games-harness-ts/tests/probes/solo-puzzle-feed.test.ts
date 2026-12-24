@@ -42,7 +42,7 @@ test('the shared themed-pool precondition completes an already served solo puzzl
     memo: new Map(),
     ctx: {
       packageName: '@libs/games-harness-ts',
-      featureUri: 'specs/games/puzzle-exhaust.feature',
+      featureUri: 'specs/play/puzzle-exhaust.feature',
       featureName: 'A themed feed',
       scenarioName: 'The matching puzzle is already served',
       scenarioLine: 1,

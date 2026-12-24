@@ -1,9 +1,14 @@
 #!/usr/bin/env bun
 // @io-wall-ok filesystem process
-import { readdirSync, readFileSync } from 'node:fs';
+import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { SPEC_PARAMETER_TYPES } from '@libs/harness-ts/spec-parameter-types';
 import { randomWalkViolations } from '@libs/tools-harness-ts/behavior-tests';
+import {
+  productSpecFile,
+  specFolders,
+  specTreeFiles,
+} from '@pkgs/conformance-server-ts/spec-locations';
 import { checkSpecs } from '@pkgs/gherkin-shared-ts/check';
 import { parameterTypeRegistryFrom } from '@pkgs/gherkin-shared-ts/registry';
 import { nearDuplicates } from '@pkgs/gherkin-shared-ts/similarity';
@@ -13,7 +18,7 @@ import { modelShapeProblems } from './model-shape';
 import { productRouteFeatures, routeProblems } from './product-routes';
 import { campaignProblems, specCampaigns } from './spec-campaigns';
 import { captureProblems } from './spec-captures';
-import { REPO_ROOT, SPECS_DIR } from './spec-constants';
+import { REPO_ROOT } from './spec-constants';
 import { decouplingProblems } from './spec-decoupling';
 import { bindingExecutionProblems } from './spec-execution';
 import { languageProblems, productVocabulary } from './spec-glossary';
@@ -48,15 +53,10 @@ const campaigns = specCampaigns(REPO_ROOT);
 const campaignDomains = new Set(campaigns.map((campaign) => campaign.domain));
 const shared = sharedSteps();
 const external = externalSteps(packages);
-const specFiles = [
-  ...new Bun.Glob('**/*').scanSync({ cwd: join(REPO_ROOT, SPECS_DIR) }),
-]
-  .sort()
-  .map(slashPath)
-  .map((file) => ({
-    path: `${SPECS_DIR}/${file}`,
-    text: readFileSync(join(REPO_ROOT, SPECS_DIR, file), 'utf8'),
-  }));
+const specFiles = specTreeFiles(REPO_ROOT).map((path) => ({
+  path,
+  text: readFileSync(join(REPO_ROOT, path), 'utf8'),
+}));
 const outsideSpecFiles = ['apps', 'libs', 'pkgs'].flatMap((tier) =>
   [
     ...new Bun.Glob('**/*.{feature,qnt}').scanSync({
@@ -72,11 +72,7 @@ const outsideSpecFiles = ['apps', 'libs', 'pkgs'].flatMap((tier) =>
       text: readFileSync(join(REPO_ROOT, tier, file), 'utf8'),
     }))
 );
-const specDomains = new Set(
-  readdirSync(join(REPO_ROOT, SPECS_DIR), { withFileTypes: true })
-    .filter((entry) => entry.isDirectory())
-    .map((entry) => `${SPECS_DIR}/${entry.name}`)
-);
+const specDomains = new Set(specFolders(REPO_ROOT).map(({ path }) => path));
 
 const documents = new Map(specFiles.map((f) => [f.path, f.text]));
 documents.set(
@@ -85,8 +81,8 @@ documents.set(
 );
 const errors: string[] = [
   ...routeProblems(
-    documents.get('specs/product.machine.json') ?? '',
-    documents.get('specs/journeys.yaml') ?? '',
+    documents.get(productSpecFile(REPO_ROOT, 'product.machine.json')) ?? '',
+    documents.get(productSpecFile(REPO_ROOT, 'journeys.yaml')) ?? '',
     documents,
     productRouteFeatures
   ),

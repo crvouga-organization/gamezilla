@@ -3,10 +3,10 @@
   "extends": ["//"],
   "tasks": {
     "test": {
-      "inputs": ["$TURBO_EXTENDS$", "$TURBO_ROOT$/specs/db-indexes/*.qnt"]
+      "inputs": ["$TURBO_EXTENDS$", "$TURBO_ROOT$/specs/db/*.qnt"]
     },
     "test:spec:0": {
-      "inputs": ["$TURBO_EXTENDS$", "$TURBO_ROOT$/specs/db-indexes/**"]
+      "inputs": ["$TURBO_EXTENDS$", "$TURBO_ROOT$/specs/db/**"]
     },
     "src": {
       "dependsOn": [

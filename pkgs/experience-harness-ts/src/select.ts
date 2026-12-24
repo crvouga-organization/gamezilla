@@ -2,11 +2,11 @@ import type { Scenario } from './contracts';
 import { affects } from './impact';
 import { limitations } from './limitations';
 
-function targetJourneys(specs: Scenario[], id: string) {
-  const file = /^(?:\.\/)?specs\/([a-z0-9-]+\/[a-z0-9-]+)\.feature$/.exec(
-    id
-  )?.[1];
-  if (!file) return [id];
+export function journeysOf(
+  specs: Scenario[],
+  id: string,
+  file: string
+): string[] {
   const matches = specs
     .filter((spec) => spec.sources.includes(file))
     .map((spec) => spec.id);
@@ -29,7 +29,7 @@ export function select(
   ids: string[],
   paths: string[]
 ) {
-  const wanted = new Set(ids.flatMap((id) => targetJourneys(specs, id)));
+  const wanted = new Set(ids);
   const invalid = [...wanted].filter((id) => !specs.some((s) => s.id === id));
   if (invalid.length) throw Error('Unknown journey ' + invalid.join(', '));
   if (command === 'run' && !ids.length)

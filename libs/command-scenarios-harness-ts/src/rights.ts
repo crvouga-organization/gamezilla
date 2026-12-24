@@ -147,7 +147,7 @@ export const RIGHTS: Readonly<Record<string, Right>> = {
   'puzzles:customize-feed': withAnAccount('savePuzzleFeedSettings'),
   'puzzles:manage': {
     crowd: 'the team',
-    basis: 'specs/games/puzzle-management-access.dmn',
+    basis: 'specs/play/puzzle-management-access.dmn',
     commands: [
       'startPuzzleImport',
       'stopPuzzleImport',
@@ -315,7 +315,7 @@ const byWhoWasTold: Role = {
 const byAPlayer: Role = {
   named: 'a player of the game',
   refusal: 'CHESS_MATCHED_ONLY',
-  basis: 'specs/games/matched-game-ownership.feature',
+  basis: 'specs/play/matched-game-ownership.feature',
   belongs: (asked) =>
     ownedBy(asked, {
       table: 'chess_multiplayer_games',

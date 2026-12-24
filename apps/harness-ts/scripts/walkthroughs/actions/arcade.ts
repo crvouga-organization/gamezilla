@@ -381,7 +381,7 @@ export const arcade = [
     sources: [
       'hearts/hearts-hands',
       'hearts/hearts-tricks',
-      'games/four-seat-matchmaking',
+      'play/four-seat-matchmaking',
     ],
   }),
   match('battleship', fleets, {

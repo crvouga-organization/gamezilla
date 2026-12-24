@@ -330,7 +330,7 @@ away.push({
     features: ['games', 'matchmaking', 'notifications'],
     routes: [...spaceRoutes, '/notifications'],
     states: ['low time', 'empty inbox', 'timeout'],
-    sources: ['games/matched-game-turn-reminders'],
+    sources: ['play/matched-game-turn-reminders'],
   }),
   perform: silentBullet,
 });
@@ -345,7 +345,7 @@ away.push({
     features: ['games', 'matchmaking', 'chess'],
     routes: spaceRoutes,
     states: ['waiting', 'disabled premoves', 'opponent reply'],
-    sources: ['chess-board/board-premoves'],
+    sources: ['chess/board-premoves'],
   }),
   perform: premovesOff,
 });
@@ -482,7 +482,7 @@ away.push({
     features: ['games', 'spaces', 'hearts'],
     routes: spaceRoutes,
     states: ['one deal', 'passing', 'tricks', 'shared victory', 'history'],
-    sources: ['games/shared-victories'],
+    sources: ['play/shared-victories'],
   }),
   perform: sharedVictory,
 });

@@ -84,7 +84,7 @@
     "@pkgs/collab-ui-client-ts": 61,
     "@pkgs/colors-shared-ts": 114,
     "@pkgs/conformance-server-ts": 54,
-    "@pkgs/conformance-shared-ts": 55,
+    "@pkgs/conformance-shared-ts": 77,
     "@pkgs/database-url-policy-shared-ts": 60,
     "@pkgs/db-indexes-root-shared-ts": 176,
     "@pkgs/db-schema-postgres-shared-ts": 205,

@@ -30,7 +30,7 @@ import { gamesSharingAllowance } from './shared-allowance';
 
 const [consumeQuota] = PERMISSIONS_MUTATIONS;
 
-const GAMES = turnGamesHeldTo('specs/games/daily-puzzle-limit.dmn');
+const GAMES = turnGamesHeldTo('specs/play/daily-puzzle-limit.dmn');
 
 function otherGame(game: TurnHarnessGame): TurnHarnessGame {
   const index = GAMES.indexOf(game);

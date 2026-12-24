@@ -97,10 +97,12 @@
     "verify:workflow-security": "bun run scripts/verify-workflow-security.ts"
   },
   "dependencies": {
-    "@pkgs/assert-root-shared-ts": "workspace:*"
+    "@pkgs/assert-root-shared-ts": "workspace:*",
+    "@pkgs/conformance-shared-ts": "workspace:*"
   },
   "devDependencies": {
     "@libs/srp-lint-harness-ts": "workspace:*",
+    "@pkgs/conformance-server-ts": "workspace:*",
     "@pkgs/dev-owner-server-ts": "workspace:*",
     "@pkgs/fs-server-ts": "workspace:*",
     "@pkgs/harness-root-shared-ts": "workspace:*",

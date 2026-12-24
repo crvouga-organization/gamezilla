@@ -421,7 +421,7 @@
       "timing": "step",
       "severity": "critical",
       "evidence": "the first result and the later one",
-      "basis": "specs/games/matched-game-over.feature",
+      "basis": "specs/play/matched-game-over.feature",
       "needs": [],
       "trust": "proven"
     },

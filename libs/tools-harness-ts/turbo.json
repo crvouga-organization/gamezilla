@@ -69,6 +69,23 @@
         "$TURBO_EXTENDS$",
         "$TURBO_ROOT$/workspace-tools.json",
         "!scripts/verify-task-costs*.json"
+      ],
+      "dependsOn": [
+        "@libs/srp-lint-harness-ts#src",
+        "@pkgs/assert-root-shared-ts#src",
+        "@pkgs/conformance-shared-ts#src",
+        "@pkgs/dev-owner-server-ts#src",
+        "@pkgs/fs-server-ts#src",
+        "@pkgs/harness-root-shared-ts#src",
+        "@pkgs/notification-adapter-shared-ts#src",
+        "@pkgs/observability-root-shared-ts#src",
+        "@pkgs/os-server-ts#src",
+        "@pkgs/os-shared-ts#src",
+        "@pkgs/property-shared-ts#src",
+        "@pkgs/quint-shared-ts#src",
+        "@pkgs/sql-client-root-shared-ts#src",
+        "@pkgs/ui-root-shared-ts#src",
+        "@pkgs/ui-testing-bun-webview-server-ts#src"
       ]
     },
     "tc": {
@@ -107,6 +124,7 @@
       "outputLogs": "errors-only"
     },
     "ci:agent-commands": {
+      "dependsOn": ["@pkgs/conformance-shared-ts#src"],
       "inputs": [
         "$TURBO_DEFAULT$",
         "$TURBO_ROOT$/.agents/**",
@@ -335,6 +353,10 @@
       "outputLogs": "errors-only"
     },
     "verify:holdouts": {
+      "dependsOn": [
+        "@pkgs/conformance-server-ts#src",
+        "@pkgs/conformance-shared-ts#src"
+      ],
       "inputs": [
         "$TURBO_DEFAULT$",
         "holdouts/**",

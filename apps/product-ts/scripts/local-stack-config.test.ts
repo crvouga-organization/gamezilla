@@ -10,14 +10,14 @@ import { stackSuiteArgs } from './stack-suite-args';
 test('a scenario filter reaches the suite after Bun consumes the separator', () => {
   expect(
     stackSuiteArgs([
-      'specs/games/finding-an-opponent-without-a-clock.feature',
+      'specs/play/finding-an-opponent-without-a-clock.feature',
       '-t',
       'A person without a connection keeps the search they were shown',
     ])
   ).toEqual({
     stack: ['--no-local-seed'],
     suite: [
-      'specs/games/finding-an-opponent-without-a-clock.feature',
+      'specs/play/finding-an-opponent-without-a-clock.feature',
       '-t',
       'A person without a connection keeps the search they were shown',
     ],
@@ -115,7 +115,7 @@ test('stack sessions use the same signing authority as harness assertions', () =
 // regression: stack-specs-import-development-puzzles
 test('the chess repeat scenario and its partition start with fixture-owned puzzles', () => {
   const named = [
-    'specs/games/puzzle-play.feature',
+    'specs/play/puzzle-play.feature',
     '--',
     '-t',
     'A repeat of a played puzzle shows it is unrated instead of a rating change',

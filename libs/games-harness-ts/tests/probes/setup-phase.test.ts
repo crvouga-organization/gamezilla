@@ -26,6 +26,6 @@ test('it inherits the game-session specifications and owes nothing for what it d
     'vs-bot',
   ]);
   const specifications = inheritedSpecifications(SETUP_RACE_GAME);
-  expect(specifications).toContain('specs/games/game-turns.feature');
-  expect(specifications).not.toContain('specs/games/game-history.feature');
+  expect(specifications).toContain('specs/play/game-turns.feature');
+  expect(specifications).not.toContain('specs/play/game-history.feature');
 });

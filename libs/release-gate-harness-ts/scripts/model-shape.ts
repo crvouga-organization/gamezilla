@@ -2,11 +2,13 @@
 
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { present } from '@pkgs/assert-root-shared-ts/present';
-import { slashPath } from '@pkgs/os-shared-ts/slash-path';
+import {
+  contextSpecPaths,
+  specFolders,
+} from '@pkgs/conformance-server-ts/spec-locations';
 import { modelShapeIssues } from '@pkgs/quint-shared-ts/shape';
 import { formatModelShapeIssue } from '@pkgs/quint-shared-ts/shape-model';
-import { REPO_ROOT, SPECS_DIR } from './spec-constants';
+import { REPO_ROOT } from './spec-constants';
 import { maintenanceVocabulary } from './spec-glossary';
 
 export function modelShapeProblems(
@@ -16,22 +18,20 @@ export function modelShapeProblems(
     maintenanceVocabulary().keys()
   )
 ): readonly string[] {
-  const files = [
-    ...new Bun.Glob('**/*.qnt').scanSync({ cwd: join(root, SPECS_DIR) }),
-  ]
-    .map(slashPath)
-    .sort();
+  const files = specFolders(root)
+    .filter(({ context }) => !campaignDomains.has(context))
+    .flatMap(({ context }) =>
+      contextSpecPaths(root, context, '.qnt').map((specUri) => ({
+        context,
+        specUri,
+      }))
+    );
   const problems: string[] = [];
-  for (const file of files) {
-    if (file === 'events.qnt' || file.endsWith('/events.qnt')) continue;
-    if (campaignDomains.has(file.split('/')[0] ?? '')) continue;
-    const specUri = `${SPECS_DIR}/${file}`;
+  for (const { context, specUri } of files) {
+    if (specUri.endsWith('/events.qnt')) continue;
     const text = readFileSync(join(root, specUri), 'utf8');
     const maintenance = /^\/\/ @model-profile: maintenance\s*$/m.test(text);
-    if (
-      maintenance !==
-      maintenanceContexts.has(present(file.split('/')[0], "file.split('/')[0]"))
-    ) {
+    if (maintenance !== maintenanceContexts.has(context)) {
       problems.push(
         `${specUri}: model profile must match its bounded context's glossary profile`
       );

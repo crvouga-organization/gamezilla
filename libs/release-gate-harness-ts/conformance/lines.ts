@@ -148,7 +148,7 @@ export const LINES = {
     label: 'production-safe synthetics',
     feeds: [
       { live: 'specs/journeys/critical-journeys.feature' },
-      { live: 'specs/runtime/serving-people.feature' },
+      { live: 'specs/app-shell/serving-people.feature' },
     ],
     rule: evidence({
       kind: 'behavior',
@@ -161,9 +161,9 @@ export const LINES = {
     section: 'release',
     label: 'OpenSLO readiness from live observations',
     feeds: [
-      { live: 'specs/runtime/availability.openslo.yaml' },
-      { live: 'specs/runtime/request-speed.openslo.yaml' },
-      { live: 'specs/runtime/request-success.openslo.yaml' },
+      { live: 'specs/app-shell/availability.openslo.yaml' },
+      { live: 'specs/app-shell/request-speed.openslo.yaml' },
+      { live: 'specs/app-shell/request-success.openslo.yaml' },
     ],
     rule: evidence({ kind: 'objectives', layer: 'release', runs: 'live' }),
   },

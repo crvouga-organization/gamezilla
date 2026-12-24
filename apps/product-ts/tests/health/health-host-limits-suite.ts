@@ -57,7 +57,7 @@ function defineLimitTests(): void {
     expect(
       hostSkips(
         { ...PRODUCTION, observability: false },
-        'specs/runtime/request-records.feature'
+        'specs/app-shell/request-records.feature'
       ).wholeFeature
     ).toBe(true);
     expect(

@@ -9,6 +9,7 @@ export type Manifest = {
   readonly name?: string | undefined;
   readonly specDomains?: readonly string[] | undefined;
   readonly liveDomains?: readonly string[] | undefined;
+  readonly specFiles?: readonly string[] | undefined;
   readonly specParts?: number | undefined;
   readonly modelParts?: number | undefined;
   readonly proofParts?: number | undefined;
@@ -93,6 +94,7 @@ function parseManifest(dir: string, value: unknown): Manifest {
     name: fieldOf(value, 'name', textOf),
     specDomains: fieldOf(value, 'specDomains', textsOf),
     liveDomains: fieldOf(value, 'liveDomains', textsOf),
+    specFiles: fieldOf(value, 'specFiles', textsOf),
     specParts: fieldOf(value, 'specParts', countOf),
     modelParts: fieldOf(value, 'modelParts', countOf),
     proofParts: fieldOf(value, 'proofParts', countOf),

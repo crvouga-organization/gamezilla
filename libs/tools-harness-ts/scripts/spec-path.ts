@@ -1,5 +1,5 @@
+import { isSpecPath } from '@pkgs/conformance-shared-ts/spec-paths';
+
 export function isSpecFile(path: string): boolean {
-  return /\.feature$|^(?:(?:product|platform)\/[^/]+\/|product\/games\/[^/]+\/)?specs\//.test(
-    path
-  );
+  return path.endsWith('.feature') || isSpecPath(path);
 }

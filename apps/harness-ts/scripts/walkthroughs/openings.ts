@@ -142,7 +142,7 @@ export const openings: Plan = {
     features: ['navigation', 'recovery', 'spaces'],
     routes: ['/', '/search', '/space/:id'],
     states: ['warm start', 'guest search', 'settled', 'layout stability'],
-    sources: ['runtime/opening-readiness'],
+    sources: ['app-shell/opening-readiness'],
   }),
   perform: revisit,
 };

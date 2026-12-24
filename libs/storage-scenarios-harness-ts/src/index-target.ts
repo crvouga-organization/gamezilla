@@ -142,7 +142,7 @@ const FAULTS: Readonly<Record<string, FaultSpec>> = {
   },
 };
 
-const SPECS = 'specs/db-indexes';
+const SPECS = 'specs/db';
 
 const INDEX_INVARIANTS = keptContracts(
   { findingsOf: ({ findings }: IndexWorld) => findings, judge: judgeIndexes },

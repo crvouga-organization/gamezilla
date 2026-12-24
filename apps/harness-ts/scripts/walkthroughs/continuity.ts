@@ -289,8 +289,8 @@ export const continuity: Plan[] = [
       routes: socialRoutes,
       sources: [
         'friends/relationships-after-time-away',
-        'runtime/social-return',
-        'runtime/connection-continuity',
+        'app-shell/social-return',
+        'app-shell/connection-continuity',
       ],
     }),
     perform: away,
@@ -490,7 +490,7 @@ continuity.push({
       'reconnected',
       'counted once',
     ],
-    sources: ['games/puzzle-offline-days'],
+    sources: ['play/puzzle-offline-days'],
   }),
   perform: offlineRestart,
 });

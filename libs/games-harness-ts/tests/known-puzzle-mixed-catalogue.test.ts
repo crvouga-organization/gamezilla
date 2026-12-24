@@ -54,7 +54,7 @@ test('a catalogue containing 04ZkB opens 01Xbe by name and distinct puzzles at 1
     s,
     memo: new Map(),
     ctx: {
-      featureUri: 'specs/games/puzzle-rating.feature',
+      featureUri: 'specs/play/puzzle-rating.feature',
       featureName: 'Puzzle rating',
       scenarioName: 'Rated puzzles in a shared catalogue',
       scenarioLine: 58,

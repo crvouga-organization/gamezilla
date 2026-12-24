@@ -1,23 +1,22 @@
 import { describe, expect, test } from 'bun:test';
-import { readdirSync } from 'node:fs';
-import { join } from 'node:path';
 import { metricIndicators } from '@libs/observability-server-ts/slo-indicators';
 import {
   specCoverageIssues,
   unwatchedContexts,
 } from '@libs/observability-server-ts/spec-coverage';
 import { SYNTHETIC_CHECK_METRIC } from '@libs/observability-server-ts/synthetic-checks';
+import {
+  contextSpecPaths,
+  specFolders,
+} from '@pkgs/conformance-server-ts/spec-locations';
 import { REPO_ROOT } from './specs';
 
 function contextsWithBehavior(): readonly string[] {
-  const specs = join(REPO_ROOT, 'specs');
-  return readdirSync(specs, { withFileTypes: true })
-    .filter((entry) => entry.isDirectory())
-    .map((entry) => entry.name)
-    .filter((name) =>
-      readdirSync(join(specs, name)).some((file) => file.endsWith('.feature'))
-    )
-    .sort();
+  return specFolders(REPO_ROOT)
+    .map(({ context }) => context)
+    .filter(
+      (context) => contextSpecPaths(REPO_ROOT, context, '.feature').length > 0
+    );
 }
 
 function countedChecks(): ReadonlySet<string> {
@@ -44,7 +43,9 @@ describe('every bounded context in specs/', () => {
       contexts: [...contextsWithBehavior(), 'brand-new'],
       countedChecks: new Set(),
     });
-    expect(issues.some((i) => i.includes('specs/brand-new'))).toBe(true);
+    expect(issues.some((i) => i.startsWith('brand-new has behavior'))).toBe(
+      true
+    );
     expect(issues.some((i) => i.includes('no live objective'))).toBe(true);
   });
 

@@ -1,7 +1,10 @@
+import { resolve } from 'node:path';
+import { specKeyPath } from '@pkgs/conformance-server-ts/spec-locations';
 import type { Library, Manifest } from '@pkgs/experience-harness-ts/contracts';
 import { inputs } from '@pkgs/experience-harness-ts/input-contracts';
 import { browserPath } from '../../scripts/walkthroughs/environment';
 
+const REPO_ROOT = resolve(import.meta.dir, '../../../..');
 process.env['PLAYWRIGHT_BROWSERS_PATH'] = browserPath;
 const { chromium, expect } = await import('@playwright/test');
 const browser = await chromium.launch();
@@ -106,10 +109,10 @@ try {
   await page.getByRole('textbox', { name: 'Search' }).fill('host-migration');
   await expect(page.locator('article')).toHaveCount(1);
   const search = page.getByRole('textbox', { name: 'Search' });
-  await search.fill('specs/games/game-session-privacy.feature');
+  await search.fill('specs/play/game-session-privacy.feature');
   const row = page
     .locator('article')
-    .filter({ hasText: 'specs/games/game-session-privacy.feature' });
+    .filter({ hasText: 'specs/play/game-session-privacy.feature' });
   await expect(row).toHaveCount(1);
   await expect(row).toContainText('Recorded step · verified');
   await row.locator('summary').click();
@@ -122,12 +125,12 @@ try {
     .poll(() => video.evaluate((v: HTMLVideoElement) => v.currentTime))
     .toBeGreaterThan(1);
   for (const file of [
-    'games/shared-victories',
+    'play/shared-victories',
     'matchmaking/changing-ranges',
     'billing/unreachable-payment-provider',
   ]) {
     await page.getByRole('radio', { name: 'Coverage' }).click();
-    const source = 'specs/' + file + '.feature';
+    const source = specKeyPath(REPO_ROOT, `${file}.feature`);
     await search.fill(source);
     const target = page.locator('article').filter({ hasText: source });
     await expect(target).toHaveCount(1);

@@ -341,7 +341,7 @@ export const preferences: Plan[] = [
       description:
         'Disconnect in settings, reload and use the command palette to return online.',
       states: ['offline', 'reloaded', 'command palette', 'online'],
-      sources: ['runtime/voluntary-offline', 'runtime/settings'],
+      sources: ['app-shell/voluntary-offline', 'app-shell/settings'],
     },
     offline
   ),
@@ -352,7 +352,7 @@ export const preferences: Plan[] = [
       description:
         'Adjust sound by keyboard, mute, restore and check the saved volume after a reload.',
       states: ['volume', 'muted', 'restored'],
-      sources: ['runtime/sound-volume', 'runtime/settings'],
+      sources: ['app-shell/sound-volume', 'app-shell/settings'],
     },
     volume
   ),
@@ -436,7 +436,7 @@ function resize(device: Plan['spec']['device']): Plan {
         desktop ? 'narrow' : 'landscape',
         'restored',
       ],
-      sources: ['runtime/device-layouts', 'runtime/settings'],
+      sources: ['app-shell/device-layouts', 'app-shell/settings'],
       device,
       theme: device === 'mobile' ? 'dark' : 'light',
     }),

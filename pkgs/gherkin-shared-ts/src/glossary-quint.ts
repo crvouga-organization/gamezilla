@@ -1,3 +1,4 @@
+import { contextSpecAt, specKey } from '@pkgs/conformance-shared-ts/spec-paths';
 import type { LanguageInput, QuintSpecNames } from './glossary';
 
 const EVENTS_MODULE = 'events';
@@ -10,7 +11,19 @@ function exemptName(name: string, kind: string): boolean {
   return /^[A-Z][A-Z0-9_]*$/.test(name);
 }
 
-const EVENTS_IMPORT = /^(?:\.\/events|\.\.\/([a-z0-9-]+)\/events)$/;
+const LOCAL_EVENTS = `./${EVENTS_MODULE}`;
+
+function upstreamOf(spec: QuintSpecNames, from: string): string | null {
+  if (from === LOCAL_EVENTS) return spec.domain;
+  if (!from.startsWith('../')) return null;
+  const parts = spec.uri.split('/').slice(0, -1);
+  for (const part of from.split('/')) {
+    if (part === '..') parts.pop();
+    else parts.push(part);
+  }
+  const target = contextSpecAt(parts.join('/'));
+  return target?.file === EVENTS_MODULE ? target.context : null;
+}
 
 type QuintImport = QuintSpecNames['imports'][number];
 
@@ -20,21 +33,20 @@ function importedDeclarations(
   input: LanguageInput
 ): { readonly names: readonly string[]; readonly problem: string | null } {
   const where = `${spec.uri}:${String(imported.line)}`;
-  const match = EVENTS_IMPORT.exec(imported.from);
-  if (match === null) {
+  const upstream = upstreamOf(spec, imported.from);
+  if (upstream === null) {
     return {
       names: [],
       problem: `${where}: imports "${imported.from}"; a context imports only published language — "./events" or "../<domain>/events"`,
     };
   }
-  const upstream = match[1] ?? spec.domain;
   const events = input.quint.find(
-    (q) => q.uri === `specs/${upstream}/${EVENTS_MODULE}.qnt`
+    (q) => specKey(q.uri) === `${upstream}/${EVENTS_MODULE}.qnt`
   );
   if (events === undefined) {
     return {
       names: [],
-      problem: `${where}: imports "${imported.from}", but specs/${upstream}/${EVENTS_MODULE}.qnt does not exist`,
+      problem: `${where}: imports "${imported.from}", but ${upstream} publishes no ${EVENTS_MODULE}.qnt`,
     };
   }
   return {
@@ -61,7 +73,7 @@ function declarationProblems(
     !allowed.has(declared.name)
   ) {
     problems.push(
-      `${where}: ${declared.kind} "${declared.name}" is not in the ubiquitous language — list it as a term's "model" in specs/${spec.domain}/ubiquitous-language.yml, or prefix a model helper with "_"`
+      `${where}: ${declared.kind} "${declared.name}" is not in the ubiquitous language — list it as a term's "model" in the ubiquitous-language.yml of ${spec.domain}, or prefix a model helper with "_"`
     );
   }
   return problems;
@@ -114,8 +126,7 @@ export function checkDanglingModels(
   const declared = declaredNames(input);
   for (const glossary of [input.kernel, ...input.glossaries.values()]) {
     const names = declared.get(glossary.domain) ?? new Set<string>();
-    const scope =
-      glossary.domain === null ? '' : `in specs/${glossary.domain}/ `;
+    const scope = glossary.domain === null ? '' : `of ${glossary.domain} `;
     for (const term of glossary.terms) {
       for (const name of term.model.filter((n) => !names.has(n))) {
         errors.push(

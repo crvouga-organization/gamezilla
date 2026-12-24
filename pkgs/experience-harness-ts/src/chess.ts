@@ -13,9 +13,9 @@ export const duels = {
       'Answer two different draw offers and search for a new opponent instead of taking a rematch.',
     states: ['declined', 'offered', 'agreement', 'draw', 'requeued'],
     sources: [
-      'games/matched-game-draw-offers',
-      'games/matched-game-over',
-      'games/matched-game-rematch',
+      'play/matched-game-draw-offers',
+      'play/matched-game-over',
+      'play/matched-game-rematch',
     ],
   },
   rematch: {
@@ -31,9 +31,9 @@ export const duels = {
       'swapped sides',
     ],
     sources: [
-      'games/matched-game-draw-offers',
-      'games/matched-game-rematch',
-      'games/matched-game-sides',
+      'play/matched-game-draw-offers',
+      'play/matched-game-rematch',
+      'play/matched-game-sides',
     ],
   },
   review: {
@@ -44,8 +44,8 @@ export const duels = {
     states: ['flipped', 'review', 'current position'],
     sources: [
       'chess/multiplayer-flip-board',
-      'games/matched-game-review',
-      'chess-board/board-independence',
+      'play/matched-game-review',
+      'chess/board-independence',
     ],
   },
   firstMove: {
@@ -54,7 +54,7 @@ export const duels = {
     description:
       'Inspect both choices in the abort dialog after the first move and before the reply.',
     states: ['pending reply', 'confirmation', 'cancelled', 'aborted'],
-    sources: ['games/matched-game-abort', 'games/matched-game-rematch'],
+    sources: ['play/matched-game-abort', 'play/matched-game-rematch'],
   },
   daily: {
     id: 'daily',
@@ -63,9 +63,9 @@ export const duels = {
       'Begin a correspondence game and reopen it with the turn and previous moves intact.',
     states: ['daily', 'opening', 'reload', 'resumed'],
     sources: [
-      'games/matched-game-daily',
-      'games/matched-game-daily-clock',
-      'runtime/multiplayer-return',
+      'play/matched-game-daily',
+      'play/matched-game-daily-clock',
+      'app-shell/multiplayer-return',
     ],
   },
   record: {
@@ -74,7 +74,7 @@ export const duels = {
     description:
       'Compare the moves, draw and final position on both devices, then copy the game record.',
     states: ['agreed', 'record', 'position', 'copied'],
-    sources: ['games/matched-game-record', 'chess/multiplayer-game-record'],
+    sources: ['play/matched-game-record', 'chess/multiplayer-game-record'],
   },
 } satisfies Record<string, Duel>;
 
@@ -92,8 +92,8 @@ export const lines: Line[] = [
       'Race opposite pawns down the board. Pause at each promotion choice before capturing the other player’s rook.',
     states: ['promotion pending', 'underpromotion', 'queen promotion'],
     sources: [
-      'chess-board/board-promotion',
-      'chess-board/board-black-promotion',
+      'chess/board-promotion',
+      'chess/board-black-promotion',
       'chess/play-multiplayer-chess',
     ],
     ends: 'ongoing',
@@ -116,7 +116,7 @@ export const lines: Line[] = [
     description:
       'Play through a queen raid and trap Black without giving check. Check both players’ final boards and the reason for the draw.',
     states: ['captures', 'check', 'stalemate', 'draw'],
-    sources: ['games/matched-game-rules-draw', 'chess/play-multiplayer-chess'],
+    sources: ['play/matched-game-rules-draw', 'chess/play-multiplayer-chess'],
     ends: 'stalemate',
     moves: [
       ['e2', 'e3', 'e3'],
@@ -146,10 +146,7 @@ export const lines: Line[] = [
     description:
       'Open the center, develop the kingside pieces and castle as White and Black.',
     states: ['open file', 'development', 'white castles', 'black castles'],
-    sources: [
-      'chess-board/board-special-moves',
-      'chess/play-multiplayer-chess',
-    ],
+    sources: ['chess/board-special-moves', 'chess/play-multiplayer-chess'],
     ends: 'ongoing',
     moves: [
       ['e2', 'e4', 'e4'],
@@ -170,10 +167,7 @@ export const lines: Line[] = [
     description:
       'Advance to e5, answer with the two-square pawn push and use the one-turn capture on d6.',
     states: ['advanced pawn', 'double push', 'en passant'],
-    sources: [
-      'chess-board/board-special-moves',
-      'chess/play-multiplayer-chess',
-    ],
+    sources: ['chess/board-special-moves', 'chess/play-multiplayer-chess'],
     ends: 'ongoing',
     moves: [
       ['e2', 'e4', 'e4'],
@@ -189,7 +183,7 @@ export const lines: Line[] = [
     description:
       'Return both knights to their original squares twice, then check the automatic draw on both devices.',
     states: ['opening', 'repeated position', 'automatic draw'],
-    sources: ['games/matched-game-rules-draw', 'chess/play-multiplayer-chess'],
+    sources: ['play/matched-game-rules-draw', 'chess/play-multiplayer-chess'],
     ends: 'repetition',
     moves: [
       ['g1', 'f3', 'Nf3'],
@@ -217,7 +211,7 @@ export const noticeJourneys = [
       'turn notification',
       'isolated',
     ],
-    sources: ['games/matched-game-turn-notices', 'games/matched-game-daily'],
+    sources: ['play/matched-game-turn-notices', 'play/matched-game-daily'],
   },
   {
     id: 'daily-result',
@@ -225,7 +219,7 @@ export const noticeJourneys = [
     description:
       'Abort an unplayed daily game and follow both participants to their result notices. Compare the independent host’s inbox.',
     states: ['daily match', 'aborted', 'result notice', 'isolated'],
-    sources: ['games/matched-game-result-notices', 'games/matched-game-abort'],
+    sources: ['play/matched-game-result-notices', 'play/matched-game-abort'],
   },
 ].map((details) =>
   journey({
@@ -263,9 +257,9 @@ export const recoverySpec = journey({
   routes: spaceRoutes,
   states: ['matched', 'move', 'offline', 'stale board', 'recovered'],
   sources: [
-    'games/matched-game-recovery',
-    'games/matched-game-offline',
-    'games/matched-game-turns',
+    'play/matched-game-recovery',
+    'play/matched-game-offline',
+    'play/matched-game-turns',
   ],
 });
 
@@ -278,7 +272,7 @@ export const timeoutSpec = journey({
   roles: ['Player', 'Opponent'],
   routes: spaceRoutes,
   states: ['matched', 'countdown', 'aborted'],
-  sources: ['games/matched-game-abort', 'games/matched-game-clock'],
+  sources: ['play/matched-game-abort', 'play/matched-game-clock'],
 });
 
 export const profileMatches = [
@@ -302,6 +296,6 @@ export const profileMatches = [
     features: ['games', 'matchmaking', 'profile'],
     roles: ['First host', 'Opponent'],
     routes: [...spaceRoutes, '/profile', '/more/account'],
-    sources: ['games/matched-game-profile'],
+    sources: ['play/matched-game-profile'],
   })
 );

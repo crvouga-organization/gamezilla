@@ -114,7 +114,7 @@ test('an uncached task is complete once a task depending on it starts', () => {
 test('the hosted shard retains named production-browser passes on success', () => {
   const taskId = '@apps/product-ts#test:release-journeys:1';
   const text =
-    'production-browser PASS abc123 specs/runtime/reopen-sokoban-position.feature scenario:Alice saves her refused step';
+    'production-browser PASS abc123 specs/app-shell/reopen-sokoban-position.feature scenario:Alice saves her refused step';
   const logs: string[] = [];
   const stream = taskStream([{ ...TASK, taskId }], (line) => logs.push(line), {
     now: () => 0,

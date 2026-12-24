@@ -4,6 +4,7 @@ import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { parseArgs } from 'node:util';
 import { jsonField, jsonStringArray } from '@libs/tools-harness-ts/json-fields';
+import { specTreeRoots } from '@pkgs/conformance-server-ts/spec-locations';
 import { slashPath } from '@pkgs/os-shared-ts/slash-path';
 import { renderProofBundleHtml } from '@pkgs/ui-evidence-server-ts/proof';
 import {
@@ -13,7 +14,7 @@ import {
   guardrailSummary,
   unusedSummary,
 } from './proof-bundle-reports';
-import { REPO_ROOT, SPECS_DIR } from './spec-constants';
+import { REPO_ROOT } from './spec-constants';
 
 const EVIDENCE = '.cache/evidence';
 const ARCHITECTURE = '.cache/architecture';
@@ -70,7 +71,7 @@ function changedSpecs(root: string, baseRef: string): string[] | null {
     '-z',
     common,
     '--',
-    SPECS_DIR,
+    ...specTreeRoots(root),
   ]);
   const untracked = git(root, [
     'ls-files',
@@ -78,7 +79,7 @@ function changedSpecs(root: string, baseRef: string): string[] | null {
     '--exclude-standard',
     '-z',
     '--',
-    SPECS_DIR,
+    ...specTreeRoots(root),
   ]);
   if (tracked === null || untracked === null) return null;
   return [
@@ -91,7 +92,7 @@ function countSuffix(files: readonly string[], suffix: string): number {
 }
 
 function collectSpecs(root: string, baseRef: string) {
-  const files = filesIn(root, SPECS_DIR);
+  const files = specTreeRoots(root).flatMap((folder) => filesIn(root, folder));
   return {
     counts: {
       feature: countSuffix(files, '.feature'),

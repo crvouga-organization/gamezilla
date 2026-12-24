@@ -13,8 +13,8 @@ const GAMES = ['chess', 'connect-four', 'counting-race'];
 const SCENARIO = 'Both people see the result';
 
 const FEATURE: ReportSpec = {
-  path: 'specs/games/matched-game-results.feature',
-  context: 'games',
+  path: 'specs/play/matched-game-results.feature',
+  context: 'play',
   kind: 'behavior',
   sha256: 'feature-now',
   bound: true,
@@ -27,7 +27,7 @@ const FEATURE: ReportSpec = {
 
 const MODEL: ReportSpec = {
   ...FEATURE,
-  path: 'specs/games/matched-game.qnt',
+  path: 'specs/play/matched-game.qnt',
   kind: 'dynamics',
   sha256: 'model-now',
   scenarios: [],

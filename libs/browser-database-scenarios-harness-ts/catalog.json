@@ -221,7 +221,7 @@
       "timing": "step",
       "severity": "high",
       "evidence": "the work that the read does not show",
-      "basis": "specs/runtime/data-copies.feature",
+      "basis": "specs/app-shell/data-copies.feature",
       "needs": ["virtualTime"],
       "trust": "provisional"
     },

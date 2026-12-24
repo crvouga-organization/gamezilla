@@ -22,27 +22,27 @@ export const limitations: Readonly<Record<string, Limitation>> = {
     'deployment',
     'The production payment boundary must be audited separately. Walkthroughs use only local test payments.'
   ),
-  'runtime/connected-services': needs(
+  'app-shell/connected-services': needs(
     'deployment',
     'External service availability is an independent environment check.'
   ),
-  'runtime/data-copies': needs(
+  'app-shell/data-copies': needs(
     'deployment',
     'Recovery point age requires the backup inventory of the target environment.'
   ),
-  'runtime/declared-environment': needs(
+  'app-shell/declared-environment': needs(
     'deployment',
     'Detecting manual drift requires a deployment inventory and its declared configuration.'
   ),
-  'runtime/environment-release': needs(
+  'app-shell/environment-release': needs(
     'deployment',
     'Release preparation and notification delivery belong to the release pipeline.'
   ),
-  'runtime/privacy-retention': needs(
+  'app-shell/privacy-retention': needs(
     'service',
     'Verify deletion and retained progress by restoring an isolated backup.'
   ),
-  'runtime/request-records': needs(
+  'app-shell/request-records': needs(
     'service',
     'Inspect service request records separately. Browser console logs do not establish server retention.'
   ),

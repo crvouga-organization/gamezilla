@@ -13,12 +13,12 @@ const SPEC_URI =
 describe('stub names', () => {
   test.each([
     [
-      'specs/sync-engine/note-delivery.openslo.yaml',
+      'sync-engine/note-delivery.openslo.yaml',
       'sync-engine-note-delivery.openslo.test.ts',
     ],
-    ['specs/billing/checkout.openslo.yml', 'billing-checkout.openslo.test.ts'],
-  ])('%s', (uri, name) => {
-    expect(sloStubFileName(uri)).toBe(name);
+    ['billing/checkout.openslo.yml', 'billing-checkout.openslo.test.ts'],
+  ])('%s', (key, name) => {
+    expect(sloStubFileName(key)).toBe(name);
   });
 });
 
@@ -35,7 +35,7 @@ function runStub(entryDir: string): {
   mkdirSync(outDir, { recursive: true });
   const stub = join(
     outDir,
-    sloStubFileName('specs/sync-engine/note-delivery.openslo.yaml')
+    sloStubFileName('sync-engine/note-delivery.openslo.yaml')
   );
   const reportDir = join(outDir, 'report');
   writeFileSync(

@@ -34,7 +34,7 @@ function item(environment: string) {
     environment,
     slo: 'the-app-serves-people',
     title: 'The app serves people',
-    specUri: 'specs/runtime/request-success.openslo.yaml',
+    specUri: 'specs/app-shell/request-success.openslo.yaml',
     whatIsBroken: `In ${environment}, it is broken.`,
     owner: 'runtime',
     runbook: 'https://example.test/runbook',
@@ -140,7 +140,7 @@ const RUNS: readonly FakeRun[] = [
         conclusion: 'failure',
         url: 'https://github.com/o/r/actions/runs/2/job/22',
         log: [
-          'health:prd\thealth:prd\t2026-11-09T09:20:00Z (pass) specs/runtime/reaching-the-app.feature > People reach the app [12.00ms]',
+          'health:prd\thealth:prd\t2026-11-09T09:20:00Z (pass) specs/app-shell/reaching-the-app.feature > People reach the app [12.00ms]',
           'health:prd\thealth:prd\t2026-11-09T09:20:01Z (fail) specs/journeys/critical-journeys.feature > A person plays a game [5003.12ms]',
           'health:prd\thealth:prd\t2026-11-09T09:20:02Z (fail) specs/spaces/live-updates.feature > Changes reach everyone',
         ].join('\n'),
@@ -238,7 +238,7 @@ describe('bun alerts: environments and failed jobs', () => {
             name: 'health:objectives',
             conclusion: 'failure',
             url: 'u51',
-            log: `x ${encodeLogBlock(empty)}\nx (fail) specs/runtime/availability.openslo.yaml > measures every indicator its objectives use`,
+            log: `x ${encodeLogBlock(empty)}\nx (fail) specs/app-shell/availability.openslo.yaml > measures every indicator its objectives use`,
           },
         ],
       },
@@ -249,7 +249,7 @@ describe('bun alerts: environments and failed jobs', () => {
       [
         'health:objectives',
         [
-          'specs/runtime/availability.openslo.yaml > measures every indicator its objectives use',
+          'specs/app-shell/availability.openslo.yaml > measures every indicator its objectives use',
         ],
       ],
     ]);

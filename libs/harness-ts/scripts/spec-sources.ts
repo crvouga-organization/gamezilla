@@ -1,12 +1,15 @@
 // @io-wall-ok filesystem
 import { existsSync, readFileSync } from 'node:fs';
-import { join } from 'node:path';
+import { basename, join } from 'node:path';
+import { contextSpecPaths } from '@pkgs/conformance-server-ts/spec-locations';
+import { claimsSpecFile } from '@pkgs/conformance-shared-ts/spec-paths';
 import { isSyntheticFeatureSource } from '@pkgs/gherkin-shared-ts/tags';
 import { isLiveObjectiveSource } from '@pkgs/openslo-shared-ts/live';
 import { SPEC_GLOBS } from './spec-verify-kinds';
 
 export type SpecManifest = {
   specDomains?: string[] | undefined;
+  specFiles?: string[] | undefined;
   specParts?: number | undefined;
   stackSerial?: boolean | undefined;
 };
@@ -27,6 +30,9 @@ function manifestOf(text: string): SpecManifest {
   return {
     specDomains: stringListOf(
       'specDomains' in parsed ? parsed.specDomains : undefined
+    ),
+    specFiles: stringListOf(
+      'specFiles' in parsed ? parsed.specFiles : undefined
     ),
     specParts:
       'specParts' in parsed && typeof parsed.specParts === 'number'
@@ -60,21 +66,20 @@ export function packageSpecDomains(packageDir: string): readonly string[] {
 }
 
 export function packageSpecs(packageDir: string, root: string): string[] {
-  return packageSpecDomains(packageDir).flatMap((domain) => {
-    const dir = join(root, 'specs', domain);
-    if (!existsSync(dir)) return [];
-    return [
-      ...new Set(
-        SPEC_GLOBS.flatMap((glob) => [
-          ...new Bun.Glob(glob).scanSync({ cwd: dir }),
-        ])
-      ),
-    ]
-      .sort()
-      .filter((file) => file !== 'events.qnt')
-      .map((file) => join(dir, file))
-      .filter(keepsSpec);
-  });
+  const { specDomains = [], specFiles } = packageSpecManifest(packageDir);
+  return specDomains.flatMap((domain) =>
+    contextSpecPaths(root, domain)
+      .filter((path) => {
+        const file = basename(path);
+        return (
+          file !== 'events.qnt' &&
+          SPEC_GLOBS.some((glob) => new Bun.Glob(glob).match(file)) &&
+          claimsSpecFile(specFiles, file)
+        );
+      })
+      .map((path) => join(root, path))
+      .filter(keepsSpec)
+  );
 }
 
 function keepsSpec(path: string): boolean {

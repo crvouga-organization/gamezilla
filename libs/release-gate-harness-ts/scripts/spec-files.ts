@@ -1,10 +1,11 @@
 // @io-wall-ok filesystem locale
 import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { join, relative } from 'node:path';
+import { contextSpecPaths } from '@pkgs/conformance-server-ts/spec-locations';
 import type { ExtractedStep } from '@pkgs/gherkin-shared-ts/extract';
 import { extractSteps } from '@pkgs/gherkin-shared-ts/extract';
 import { slashPath } from '@pkgs/os-shared-ts/slash-path';
-import { REPO_ROOT, SPECS_DIR } from './spec-constants';
+import { REPO_ROOT } from './spec-constants';
 
 const MAX_LISTED_ENTRIES = 1 << 22;
 
@@ -69,12 +70,7 @@ export function domainSpecPaths(
   domain: string,
   suffix: string
 ): readonly string[] {
-  const dir = join(REPO_ROOT, SPECS_DIR, domain);
-  if (!existsSync(dir)) return [];
-  return readdirSync(dir, { withFileTypes: true })
-    .filter((entry) => entry.isFile() && entry.name.endsWith(suffix))
-    .map((entry) => `${SPECS_DIR}/${domain}/${entry.name}`)
-    .sort();
+  return contextSpecPaths(REPO_ROOT, domain, suffix);
 }
 
 export function domainFeaturePaths(domain: string): readonly string[] {

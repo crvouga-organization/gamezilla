@@ -38,13 +38,15 @@ function contextProblems(
   for (const directory of directories) {
     if (!contexts.includes(directory)) {
       out.push(
-        `specs/${directory}/: not a context in the manifest's product.contexts — declare it`
+        `${directory}: has a specs folder but is not a context in the manifest's product.contexts — declare it`
       );
     }
   }
   for (const context of contexts) {
     if (!directories.includes(context)) {
-      out.push(`product.contexts "${context}": there is no specs/${context}/`);
+      out.push(
+        `product.contexts "${context}": no specs folder of that name exists`
+      );
     }
   }
   return out;

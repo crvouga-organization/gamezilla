@@ -23,6 +23,7 @@
     "@libs/product-identity-shared-ts": "workspace:*",
     "@pkgs/assert-root-shared-ts": "workspace:*",
     "@pkgs/clock-shared-ts": "workspace:*",
+    "@pkgs/conformance-server-ts": "workspace:*",
     "@pkgs/feedback-server-ts": "workspace:*",
     "@pkgs/http-client-shared-ts": "workspace:*",
     "@pkgs/observability-archive-shared-ts": "workspace:*",
@@ -30,7 +31,6 @@
     "@pkgs/observability-cli-shared-ts": "workspace:*",
     "@pkgs/observability-root-shared-ts": "workspace:*",
     "@pkgs/openslo-shared-ts": "workspace:*",
-    "@pkgs/os-shared-ts": "workspace:*",
     "@pkgs/sql-client-postgres-server-ts": "workspace:*",
     "@pkgs/sql-client-root-shared-ts": "workspace:*"
   },

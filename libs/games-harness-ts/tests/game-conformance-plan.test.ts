@@ -35,7 +35,7 @@ const PUZZLES_SUITE: PlannedCodeSuite = {
   area: 'puzzles',
   registers: { 'counting-race': true },
 };
-const GAME_SESSIONS_FEATURE = 'specs/games/race-custom.feature';
+const GAME_SESSIONS_FEATURE = 'specs/play/race-custom.feature';
 
 const SOUND: ConformancePlan = {
   registered: [],
@@ -149,7 +149,7 @@ test('an offered capability no suite requires a case of fails', () => {
   });
   expect(present(matrix[0], 'matrix[0]').cells.history.status).toBe('missing');
   expect(problems).toEqual([
-    'counting race offers history but no shared suite or specification requires a case of it — add a suite under tests/conformance/history/ or list a specs/games specification showing it in SHARED_SPECIFICATIONS',
+    'counting race offers history but no shared suite or specification requires a case of it — add a suite under tests/conformance/history/ or list a specs/play specification showing it in SHARED_SPECIFICATIONS',
   ]);
 });
 
@@ -184,9 +184,9 @@ test('a suite registering a case for only some of its games is not empty', () =>
 
 test('a specification table listing an unknown capability, nothing, or only a trait fails', () => {
   const uris = [
-    'specs/games/a.feature',
-    'specs/games/b.feature',
-    'specs/games/c.feature',
+    'specs/play/a.feature',
+    'specs/play/b.feature',
+    'specs/play/c.feature',
   ];
   expect(
     specificationTableProblems(
@@ -207,11 +207,11 @@ test('a specification table listing an unknown capability, nothing, or only a tr
 test('a specification without an entry, and an entry without a specification, fail', () => {
   expect(
     specificationTableProblems({ gone: ['vs-human'] }, [
-      'specs/games/new.feature',
+      'specs/play/new.feature',
     ])
   ).toEqual([
-    'specs/games/new.feature: list the capabilities it shows in SHARED_SPECIFICATIONS (@libs/games-harness-ts/game-conformance)',
-    'SHARED_SPECIFICATIONS["gone"] names no specification in specs/games — remove it, or restore the specification',
+    'specs/play/new.feature: list the capabilities it shows in SHARED_SPECIFICATIONS (@libs/games-harness-ts/game-conformance)',
+    'SHARED_SPECIFICATIONS["gone"] names no specification in specs/play — remove it, or restore the specification',
   ]);
 });
 
@@ -233,8 +233,8 @@ test('a shared specification added to the table reaches every game offering what
     games,
     codeSuites: [],
     specifications: [
-      'specs/games/new-custom.feature',
-      'specs/games/new-matched.feature',
+      'specs/play/new-custom.feature',
+      'specs/play/new-matched.feature',
     ],
     table: {
       'new-custom': ['vs-human'],
@@ -248,7 +248,7 @@ test('a shared specification added to the table reaches every game offering what
       return cell.status === 'bound' ? [[row.game, cell.suites] as const] : [];
     });
   expect(bound('vs-human')).toEqual(
-    games.map((game) => [game.label, ['specs/games/new-custom.feature']])
+    games.map((game) => [game.label, ['specs/play/new-custom.feature']])
   );
   expect(bound('matchmaking').map(([game]) => game)).toEqual(
     HARNESS_GAMES.filter(

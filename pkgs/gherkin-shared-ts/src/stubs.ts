@@ -18,9 +18,8 @@ function sliceSuffix(slice: StubSlice | undefined): string {
     : `-s${String(slice.index)}of${String(slice.count)}`;
 }
 
-export function stubFileName(featureUri: string, slice?: StubSlice): string {
-  return `${featureUri
-    .replace(/^specs\//, '')
+export function stubFileName(specKey: string, slice?: StubSlice): string {
+  return `${specKey
     .replace(/\.feature$/, '')
     .replace(/[^a-zA-Z0-9]+/g, '-')}${sliceSuffix(slice)}.feature.test.ts`;
 }

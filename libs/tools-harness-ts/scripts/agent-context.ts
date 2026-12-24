@@ -1,5 +1,6 @@
 // @io-wall-ok filesystem
 import { readFileSync } from 'node:fs';
+import { isSpecPath } from '@pkgs/conformance-shared-ts/spec-paths';
 import { inPath, isSource } from './agent-files';
 import { graph, traverse } from './agent-graph';
 import type { Options, Report } from './agent-output';
@@ -42,8 +43,8 @@ function matches(files: string[], o: Options) {
 function documentation(files: string[], query: string) {
   const words = query.toLowerCase().split(/\s+/);
   return files.flatMap((path) => {
-    if (!/^(?:docs\/[^/]+\.md|specs\/.+\.feature|[A-Z]+\.md)$/.test(path))
-      return [];
+    const feature = path.endsWith('.feature') && isSpecPath(path);
+    if (!feature && !/^(?:docs\/[^/]+\.md|[A-Z]+\.md)$/.test(path)) return [];
     const lines = readFileSync(path, 'utf8').split('\n');
     const i = lines.findIndex((line) =>
       words.every((w) => line.toLowerCase().includes(w))

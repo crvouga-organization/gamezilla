@@ -1,3 +1,9 @@
+import {
+  contextOfSpecFolder,
+  contextSpecAt,
+  isSpecPath,
+} from '@pkgs/conformance-shared-ts/spec-paths';
+
 export type SpecLocationFile = {
   readonly path: string;
   readonly text: string;
@@ -5,7 +11,7 @@ export type SpecLocationFile = {
 
 const META_MARKER = /^\/\/ @spec-meta(?:\s|$)/m;
 const INTERPRETATION_MARKER = /^\/\/ @spec-interpretation(?:\s|$)/m;
-const SOURCES = /^\/\/ Sources: (specs\/[a-z0-9-]+(?:, specs\/[a-z0-9-]+)*)$/m;
+const SOURCES = /^\/\/ Sources: (.+)$/m;
 
 function canonicalProblems(
   file: SpecLocationFile,
@@ -28,9 +34,11 @@ function canonicalProblems(
   return [];
 }
 
-function sourceDomains(text: string): readonly string[] {
-  const match = SOURCES.exec(text);
-  return match?.[1]?.split(', ') ?? [];
+export function declaredSourceFolders(text: string): readonly string[] {
+  const folders = SOURCES.exec(text)?.[1]?.split(', ') ?? [];
+  return folders.every((folder) => contextOfSpecFolder(folder) !== null)
+    ? folders
+    : [];
 }
 
 function markedModelProblems(
@@ -50,12 +58,12 @@ function markedModelProblems(
     return problems;
   }
   if (!interpretation) return problems;
-  if (!file.path.startsWith('specs/')) {
+  if (!isSpecPath(file.path)) {
     problems.push(
-      `${file.path}: product Quint interpretations live in specs/<domain>/`
+      `${file.path}: product Quint interpretations live in a context's specs folder`
     );
   }
-  const sources = sourceDomains(file.text);
+  const sources = declaredSourceFolders(file.text);
   if (sources.length === 0) {
     problems.push(
       `${file.path}: a spec interpretation must declare "// Sources: specs/<domain>[, specs/<domain>...]"`
@@ -78,9 +86,11 @@ export function specLocationProblems(
   campaignDomains: ReadonlySet<string> = new Set()
 ): readonly string[] {
   return files.flatMap((file) => {
-    const canonical = file.path.startsWith('specs/');
+    const canonical = isSpecPath(file.path);
     if (canonical) {
-      const campaign = campaignDomains.has(file.path.split('/')[1] ?? '');
+      const campaign = campaignDomains.has(
+        contextSpecAt(file.path)?.context ?? ''
+      );
       const problems = canonicalProblems(file, campaign);
       return campaign && file.path.endsWith('.qnt')
         ? [...problems, ...markedModelProblems(file, specDomains)]
@@ -88,7 +98,7 @@ export function specLocationProblems(
     }
     if (file.path.endsWith('.feature')) {
       return [
-        `${file.path}: Gherkin product specifications live in specs/<domain>/`,
+        `${file.path}: Gherkin product specifications live in a context's specs folder`,
       ];
     }
     if (!file.path.endsWith('.qnt')) return [];

@@ -59,7 +59,7 @@ test('the five features in release part 113 retain all 141 cases across bounded 
   ] as const;
   let previousCases = 0;
   for (const [name, index, count] of failed) {
-    const uri = `specs/games/${name}`;
+    const uri = `specs/play/${name}`;
     const source = readFileSync(join(ROOT, uri), 'utf8');
     const scenarios = parseFeature(source, uri).scenarios;
     const variants = conformanceVariants(uri);

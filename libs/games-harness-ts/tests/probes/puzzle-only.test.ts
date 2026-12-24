@@ -33,7 +33,7 @@ test('a game offering only puzzles keeps every law and is bound for rules and pu
     unsupported: ['simulation', 'vs-human', 'vs-bot', 'matchmaking', 'history'],
   });
   const specifications = inheritedSpecifications(GAME);
-  expect(specifications).toContain('specs/games/puzzle-play.feature');
+  expect(specifications).toContain('specs/play/puzzle-play.feature');
   for (const uri of specifications)
     expect(capabilitiesOf(sharedSpecificationNeeds(uri))).toEqual(['puzzles']);
   const suites = await inheritedCodeSuites(GAME);

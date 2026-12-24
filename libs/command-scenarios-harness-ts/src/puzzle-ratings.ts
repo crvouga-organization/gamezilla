@@ -354,7 +354,7 @@ const PUZZLES = {
   needs: ['virtualTime'],
   guarantee: 'safety',
   severity: 'high',
-  basis: 'specs/games/puzzle-rating.feature',
+  basis: 'specs/play/puzzle-rating.feature',
 } as const;
 
 export const PUZZLE_INVARIANTS: readonly CommandInvariant[] = [

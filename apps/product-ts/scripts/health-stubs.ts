@@ -1,6 +1,7 @@
 // @io-wall-ok filesystem process
 import { existsSync, mkdirSync, writeFileSync } from 'node:fs';
 import { join, relative } from 'node:path';
+import { specKey } from '@pkgs/conformance-shared-ts/spec-paths';
 import { removeTree } from '@pkgs/fs-server-ts/remove-tree';
 import { stubFileName, stubSource } from '@pkgs/gherkin-shared-ts/stubs';
 import { sloStubFileName, sloStubSource } from '@pkgs/openslo-shared-ts/stubs';
@@ -37,7 +38,7 @@ export function writeFeatureStubs(
     const featureUri = slashPath(relative(REPO_ROOT, featurePath));
     const skips = hostSkips(env, featureUri);
     if (skips.wholeFeature) return [];
-    const file = join(stubDir, stubFileName(featureUri));
+    const file = join(stubDir, stubFileName(specKey(featureUri)));
     writeFileSync(
       file,
       stubSource({
@@ -74,7 +75,7 @@ export function writeSloStubs(
   );
   return objectives.map((specPath) => {
     const specUri = slashPath(relative(REPO_ROOT, specPath));
-    const file = join(stubDir, sloStubFileName(specUri));
+    const file = join(stubDir, sloStubFileName(specKey(specUri)));
     writeFileSync(
       file,
       sloStubSource({

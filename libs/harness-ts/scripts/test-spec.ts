@@ -13,6 +13,7 @@ import { join, relative, resolve } from 'node:path';
 import { PRODUCT_HARNESS_TIMEOUT_MS } from '@libs/harness-ts/product-harness-timeout';
 import { testFailureSpans } from '@libs/harness-ts/test-failure-spans';
 import { wallClock } from '@pkgs/clock-shared-ts/wall';
+import { specKey } from '@pkgs/conformance-shared-ts/spec-paths';
 import { stubFileName, stubSource } from '@pkgs/gherkin-shared-ts/stubs';
 import { parseJunit } from '@pkgs/harness-root-shared-ts/junit-cases';
 import { specParallelism } from '@pkgs/os-server-ts/test-concurrency';
@@ -208,7 +209,7 @@ function writeFeatureStubs(features: readonly SpecUnit[]): string[] {
   );
   return features.map(({ path: featurePath, slice }) => {
     const featureUri = repoPath(featurePath);
-    const file = join(SPEC_STUB_DIR, stubFileName(featureUri, slice));
+    const file = join(SPEC_STUB_DIR, stubFileName(specKey(featureUri), slice));
     writeFileSync(
       file,
       stubSource({
@@ -233,7 +234,10 @@ function writeModelStubs(models: readonly SpecUnit[]): string[] {
   );
   return models.map(({ path: specPath, slice }) => {
     const specUri = repoPath(specPath);
-    const file = join(SPEC_STUB_DIR, modelStubFileName(specUri, slice));
+    const file = join(
+      SPEC_STUB_DIR,
+      modelStubFileName(specKey(specUri), slice)
+    );
     writeFileSync(
       file,
       modelStubSource({
@@ -260,7 +264,7 @@ function writeCheckStubs(units: readonly SpecUnit[]): readonly string[] {
     const bridge = Bun.resolveSync(kind.bridge, import.meta.dir);
     return specs.map(({ path: specPath }) => {
       const specUri = repoPath(specPath);
-      const file = join(SPEC_STUB_DIR, kind.fileName(specUri));
+      const file = join(SPEC_STUB_DIR, kind.fileName(specKey(specUri)));
       writeFileSync(
         file,
         kind.source({

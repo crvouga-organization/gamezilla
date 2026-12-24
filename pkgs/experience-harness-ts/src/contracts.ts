@@ -180,3 +180,9 @@ export type Library = {
   feedback: Feedback[];
 };
 export { type ScreenReport, screenReport } from './screen-report';
+export type SpecFeature = {
+  readonly context: string;
+  readonly path: string;
+  readonly key: string;
+  readonly owner?: string;
+};

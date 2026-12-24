@@ -11,6 +11,11 @@ import {
 import type { JsonRecord } from '@libs/tools-harness-ts/json-fields';
 import { MAIN_VERIFY_TASKS } from '@libs/tools-harness-ts/turbo-ci-run';
 import { readTurboTasks } from '@libs/tools-harness-ts/turbo-config';
+import {
+  contextSpecPaths,
+  productSpecFile,
+  specFolders,
+} from '@pkgs/conformance-server-ts/spec-locations';
 import type {
   ClosureWorld,
   DecisionFacts,
@@ -22,11 +27,15 @@ import type {
   SpecFile,
   SpecFileKind,
 } from '@pkgs/conformance-shared-ts/proofs';
+import {
+  claimsSpecFile,
+  contextSpecAt,
+} from '@pkgs/conformance-shared-ts/spec-paths';
 import { parseDmn } from '@pkgs/dmn-shared-ts/model';
 import { isSyntheticFeatureSource } from '@pkgs/gherkin-shared-ts/tags';
 import { isLiveObjectiveSource } from '@pkgs/openslo-shared-ts/live';
 import { parseOpenSlo } from '@pkgs/openslo-shared-ts/parse';
-import { REPO_ROOT, SPECS_DIR } from '../scripts/spec-constants';
+import { REPO_ROOT } from '../scripts/spec-constants';
 import type { SpecPackage } from '../scripts/spec-packages';
 import { specPackages } from '../scripts/spec-packages';
 import { campaignBindings } from './campaigns';
@@ -34,7 +43,7 @@ import { EVIDENCE_MAP } from './evidence-map';
 import type { PackageScripts, TurboTasks } from './gating-tasks';
 import { reachableVerifyTasks } from './gating-tasks';
 
-export const MANIFEST_PATH = `${SPECS_DIR}/conformance.yaml`;
+export const MANIFEST_PATH = productSpecFile(REPO_ROOT, 'conformance.yaml');
 const LIVE_TASK = 'health';
 const CAPABILITY_INPUT = { id: 'capability', name: 'what they want to do' };
 
@@ -55,10 +64,7 @@ const read = (path: string): string =>
   readFileSync(join(REPO_ROOT, path), 'utf8');
 
 export function specDirectories(): readonly string[] {
-  return readdirSync(join(REPO_ROOT, SPECS_DIR), { withFileTypes: true })
-    .filter((entry) => entry.isDirectory())
-    .map((entry) => entry.name)
-    .sort();
+  return specFolders(REPO_ROOT).map(({ context }) => context);
 }
 
 function runsLive(
@@ -106,14 +112,15 @@ function unbound(pkg: SpecPackage, path: string, noun: string): boolean {
 
 function specFile(input: {
   readonly context: string;
-  readonly name: string;
+  readonly path: string;
   readonly packages: readonly SpecPackage[];
   readonly liveTask: boolean;
 }): SpecFile | null {
-  const kind = kindOf(input.name);
+  const { path } = input;
+  const name = contextSpecAt(path)?.file ?? path;
+  const kind = kindOf(name);
   if (kind === null) return null;
   const [kindName, , noun] = kind;
-  const path = `${SPECS_DIR}/${input.context}/${input.name}`;
   const text =
     kindName === 'behavior' || kindName === 'objectives' ? read(path) : '';
   const synthetic = kindName === 'behavior' && isSyntheticFeatureSource(text);
@@ -122,7 +129,11 @@ function specFile(input: {
   const harness =
     synthetic || liveObjective
       ? []
-      : input.packages.filter((pkg) => pkg.specDomains.includes(input.context));
+      : input.packages.filter(
+          (pkg) =>
+            pkg.specDomains.includes(input.context) &&
+            claimsSpecFile(pkg.specFiles, name)
+        );
   const liveKinds: readonly SpecFileKind[] = ['behavior', 'objectives'];
   const live = liveKinds.includes(kindName)
     ? input.packages.filter((pkg) =>
@@ -164,11 +175,9 @@ export function specFiles(
     ...specDirectories()
       .filter((context) => !campaigns.domains.has(context))
       .flatMap((context) =>
-        readdirSync(join(REPO_ROOT, SPECS_DIR, context))
-          .sort()
-          .flatMap(
-            (name) => specFile({ context, name, packages, liveTask }) ?? []
-          )
+        contextSpecPaths(REPO_ROOT, context).flatMap(
+          (path) => specFile({ context, path, packages, liveTask }) ?? []
+        )
       ),
   ];
 }

@@ -1,6 +1,12 @@
 // @io-wall-ok filesystem
-import { existsSync, readdirSync, readFileSync } from 'node:fs';
+import { existsSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
+import {
+  contextSpecPath,
+  contextSpecPaths,
+  productSpecFile,
+  specFolders,
+} from '@pkgs/conformance-server-ts/spec-locations';
 import type {
   FeatureProse,
   Glossary,
@@ -13,10 +19,10 @@ import {
 } from '@pkgs/gherkin-shared-ts/glossary';
 import { quintNames } from '@pkgs/quint-shared-ts/names';
 import { alloyNames } from './spec-alloy-names';
-import { REPO_ROOT, SPECS_DIR } from './spec-constants';
+import { REPO_ROOT } from './spec-constants';
 
 export const GLOSSARY_FILE = 'ubiquitous-language.yml';
-export const KERNEL_GLOSSARY = `${SPECS_DIR}/${GLOSSARY_FILE}`;
+export const KERNEL_GLOSSARY = productSpecFile(REPO_ROOT, GLOSSARY_FILE);
 
 function readGlossary(
   uri: string,
@@ -45,19 +51,15 @@ function readGlossary(
 }
 
 function domains(): readonly string[] {
-  const root = join(REPO_ROOT, SPECS_DIR);
-  if (!existsSync(root)) return [];
-  return readdirSync(root, { withFileTypes: true })
-    .filter((entry) => entry.isDirectory())
-    .map((entry) => entry.name)
-    .sort();
+  return specFolders(REPO_ROOT).map(({ context }) => context);
+}
+
+function glossaryPath(domain: string): string {
+  return contextSpecPath(REPO_ROOT, domain, GLOSSARY_FILE);
 }
 
 function filesOf(domain: string, suffix: string): readonly string[] {
-  return readdirSync(join(REPO_ROOT, SPECS_DIR, domain))
-    .filter((name) => name.endsWith(suffix))
-    .sort()
-    .map((name) => `${SPECS_DIR}/${domain}/${name}`);
+  return contextSpecPaths(REPO_ROOT, domain, suffix);
 }
 
 export function languageProblems(
@@ -71,7 +73,7 @@ export function languageProblems(
   for (const domain of domains()) {
     glossaries.set(
       domain,
-      readGlossary(`${SPECS_DIR}/${domain}/${GLOSSARY_FILE}`, domain, problems)
+      readGlossary(glossaryPath(domain), domain, problems)
     );
     for (const uri of filesOf(domain, '.feature')) {
       features.push({
@@ -110,11 +112,7 @@ export function maintenanceVocabulary(): ReadonlyMap<
 > {
   const out = new Map<string, readonly string[]>();
   for (const domain of domains()) {
-    const glossary = readGlossary(
-      `${SPECS_DIR}/${domain}/${GLOSSARY_FILE}`,
-      domain,
-      []
-    );
+    const glossary = readGlossary(glossaryPath(domain), domain, []);
     if (glossary.profile !== 'maintenance') continue;
     out.set(
       domain,
@@ -127,11 +125,7 @@ export function maintenanceVocabulary(): ReadonlyMap<
 export function productVocabulary(): ReadonlyMap<string, readonly string[]> {
   return new Map(
     domains().map((domain) => {
-      const glossary = readGlossary(
-        `${SPECS_DIR}/${domain}/${GLOSSARY_FILE}`,
-        domain,
-        []
-      );
+      const glossary = readGlossary(glossaryPath(domain), domain, []);
       return [
         domain,
         glossary.terms.flatMap((term) => [term.term, ...term.forms]),

@@ -51,7 +51,7 @@ const INPUTS: readonly SystemInvariant<RaceWorld>[] = [
     scope: 'every input in every race a device was shown',
     severity: 'high',
     evidence: 'the input that counted without being sent once more',
-    basis: 'specs/games/game-session-connection.feature',
+    basis: 'specs/play/game-session-connection.feature',
     ...keepsRule('inputs-count-once', 'an input counted twice or out of turn'),
   },
 ];
@@ -67,7 +67,7 @@ const HISTORY: readonly SystemInvariant<RaceWorld>[] = [
     scope: 'every race the room sent to a device',
     severity: 'critical',
     evidence: 'the two moments that contradict each other',
-    basis: 'specs/games/game-sessions.feature',
+    basis: 'specs/play/game-sessions.feature',
     ...keepsRule(
       'confirmed-is-kept',
       'the race a device was shown is no longer part of the race'
@@ -96,7 +96,7 @@ const HISTORY: readonly SystemInvariant<RaceWorld>[] = [
     scope: 'the race in the room after it ended',
     severity: 'critical',
     evidence: 'the first result and the later one',
-    basis: 'specs/games/game-session-connection.feature',
+    basis: 'specs/play/game-session-connection.feature',
     ...keepsRule('finished-stays', 'a finished race changed'),
   },
   {

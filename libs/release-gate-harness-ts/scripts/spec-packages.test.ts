@@ -1,4 +1,5 @@
 import { describe, expect, test } from 'bun:test';
+import { contextSpecAt } from '@pkgs/conformance-shared-ts/spec-paths';
 import { MAX_SPEC_PARTS, MODELS_RUNNER } from './spec-constants';
 import { liveObjectivePaths } from './spec-live';
 import { modelTaskProblems } from './spec-model-tasks';
@@ -198,7 +199,7 @@ describe('modelTaskProblems', () => {
 const packages = specPackages();
 
 function inDomain(path: string, domains: readonly string[]): boolean {
-  return domains.some((domain) => path.startsWith(`specs/${domain}/`));
+  return domains.includes(contextSpecAt(path)?.context ?? '');
 }
 
 describe('specPackages', () => {
@@ -224,7 +225,7 @@ describe('specPackages', () => {
       'specs/db-schema/reconciliation-transaction.qnt'
     );
     expect(models).not.toContain('specs/db-schema/rebuild-recovery.qnt');
-    expect(models).not.toContain('specs/db-indexes/index-reconciliation.qnt');
+    expect(models).not.toContain('specs/db/index-reconciliation.qnt');
     const indexing = packages.find(
       (pkg) => pkg.name === '@pkgs/db-indexes-root-harness-ts'
     );

@@ -41,19 +41,19 @@ export function ownershipViolations(
     if (specs.length === 0) {
       if (SPEC_SUBJECT.test(commit.subject)) {
         out.push(
-          `${label}: a spec commit must change a spec (a .feature or a file under specs/)`
+          `${label}: a spec commit must change a spec (a .feature or a file under a specs folder)`
         );
       }
       continue;
     }
     if (!SPEC_SUBJECT.test(commit.subject) || rulebookUsesDocsSubject) {
       out.push(
-        `${label}: changes ${specs.join(', ')} but is not a spec commit — specs/** is the spec writer's; commit spec changes separately with a "spec:" or "docs(specs):" subject`
+        `${label}: changes ${specs.join(', ')} but is not a spec commit — a specs folder is the spec writer's; commit spec changes separately with a "spec:" or "docs(specs):" subject`
       );
     }
     if (other.length > 0) {
       out.push(
-        `${label}: mixes specs with ${other.join(', ')} — a spec commit changes only specs/, features and docs`
+        `${label}: mixes specs with ${other.join(', ')} — a spec commit changes only specs folders, features and docs`
       );
     }
   }

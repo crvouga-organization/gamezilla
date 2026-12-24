@@ -28,7 +28,7 @@ import { present } from './present-value';
 import { COUNTING_RACE_GAME } from './reference-game/counting-race-game';
 
 const TESTS = import.meta.dir;
-const SPECS_GAMES = join(TESTS, '../../../specs/games');
+const SPECS_GAMES = join(TESTS, '../../../specs/play');
 async function suites(): Promise<readonly ConformanceSuite[]> {
   return [
     ...codeConformanceSuites(await planCodeSuites(TESTS)),
@@ -50,12 +50,12 @@ test('the conformance plan is complete: enrollment, the specification table, eve
 });
 
 // regression: games-conformance-live-objective
-test('a live objective of specs/games, measured only against a deployment, binds no game', () => {
+test('a live objective of specs/play, measured only against a deployment, binds no game', () => {
   const live = [...new Bun.Glob('*.openslo.yaml').scanSync(SPECS_GAMES)]
     .filter((file) =>
       isLiveObjectiveSource(readFileSync(join(SPECS_GAMES, file), 'utf8'))
     )
-    .map((file) => `specs/games/${file}`);
+    .map((file) => `specs/play/${file}`);
   expect(live.length).toBeGreaterThan(0);
   for (const uri of live) expect(sharedSpecifications()).not.toContain(uri);
 });
@@ -88,9 +88,9 @@ test('a decision table and objective are listed like features', () => {
 test('an unlisted shared specification fails, whatever its kind', () => {
   for (const kind of SHARED_SPECIFICATION_KINDS)
     expect(() =>
-      sharedSpecificationNeeds(`specs/games/never-listed${kind}`)
+      sharedSpecificationNeeds(`specs/play/never-listed${kind}`)
     ).toThrow('list the capabilities it shows in SHARED_SPECIFICATIONS');
-  expect(() => sharedSpecificationNeeds('specs/games/notes.txt')).toThrow(
+  expect(() => sharedSpecificationNeeds('specs/play/notes.txt')).toThrow(
     'not a specification a game is held to'
   );
 });
@@ -134,15 +134,15 @@ test('a shared feature binds only games offering everything it shows', async () 
   const gameSessions = present(row, 'row').cells['vs-human'];
   expect(gameSessions.status).toBe('bound');
   if (gameSessions.status === 'bound') {
-    expect(gameSessions.suites).toContain('specs/games/game-sessions.feature');
+    expect(gameSessions.suites).toContain('specs/play/game-sessions.feature');
     expect(gameSessions.suites).not.toContain(
-      'specs/games/game-choices.feature'
+      'specs/play/game-choices.feature'
     );
   }
 });
 
 test('a specification needing a trait binds only games whose fixtures show it', async () => {
-  const cannotWin = 'specs/games/game-session-cannot-win.feature';
+  const cannotWin = 'specs/play/game-session-cannot-win.feature';
   expect(sharedSpecificationNeeds(cannotWin)).toContain(
     'a side that cannot win'
   );
@@ -160,7 +160,7 @@ test('a specification needing a trait binds only games whose fixtures show it', 
 });
 
 test("a draw by the game's own rules binds only games whose fixtures show one", () => {
-  const rulesDraw = 'specs/games/matched-game-rules-draw.feature';
+  const rulesDraw = 'specs/play/matched-game-rules-draw.feature';
   expect(sharedSpecificationNeeds(rulesDraw)).toContain(
     "a draw by the game's own rules"
   );

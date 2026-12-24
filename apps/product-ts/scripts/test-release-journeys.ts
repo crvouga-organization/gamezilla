@@ -3,6 +3,7 @@ import { execFileSync, spawn } from 'node:child_process';
 import { readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { present } from '@pkgs/assert-root-shared-ts/present';
+import { specFolder } from '@pkgs/conformance-server-ts/spec-locations';
 import { removeTree } from '@pkgs/fs-server-ts/remove-tree';
 import { createNodeFsObjectStore } from '@pkgs/object-store-node-fs-server-ts/impl-node-fs';
 import { wallNodeFs } from '@pkgs/object-store-node-fs-server-ts/wall-node-fs';
@@ -120,7 +121,9 @@ function scenarioCount(spec: string): number {
 function specsToRun(): readonly string[] {
   const all = process.argv.includes('--game-table')
     ? releaseSpecs().filter(
-        (path) => dirname(path) === join(REPO_ROOT, 'specs/journeys')
+        (path) =>
+          dirname(path) ===
+          join(REPO_ROOT, specFolder(REPO_ROOT, 'journeys') ?? '')
       )
     : releaseSpecs();
   if (part === null) return all;

@@ -109,7 +109,7 @@ const ASPECTS: Readonly<
       'A legal move by the person to move is accepted, also when it ends the game.',
     evidence: 'the move, the position and the refusal or error',
     basis:
-      'specs/games/matched-game-turns.feature, "Only a move the game allows, by the person whose turn it is, changes the board"',
+      'specs/play/matched-game-turns.feature, "Only a move the game allows, by the person whose turn it is, changes the board"',
   },
   shows: {
     id: 'matched-play.shows-what-the-rules-give',
@@ -117,7 +117,7 @@ const ASPECTS: Readonly<
       'After every move a matched game shows the position, the turn and the winners the rules of the game give.',
     evidence: 'the moves and both answers',
     basis:
-      'specs/games/matched-game-turns.feature and specs/games/shared-victories.feature, "Every side sharing the best result is shown as a winner"',
+      'specs/play/matched-game-turns.feature and specs/play/shared-victories.feature, "Every side sharing the best result is shown as a winner"',
   },
   refuses: {
     id: 'matched-play.refuses-wrong-moves',
@@ -125,7 +125,7 @@ const ASPECTS: Readonly<
       'A move by another person, for an older or newer position, against the rules or after the end is refused with a reason.',
     evidence: 'the move, who sent it and the reply',
     basis:
-      'specs/games/matched-game-turns.feature, "never moves the board twice"',
+      'specs/play/matched-game-turns.feature, "never moves the board twice"',
   },
 };
 

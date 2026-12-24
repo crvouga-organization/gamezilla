@@ -115,7 +115,7 @@ describe('decouplingProblems (D1): kinds and product map', () => {
     for (const path of [
       'specs/billing/access.dmn',
       'specs/spaces/spaces.als',
-      'specs/runtime/availability.openslo.yaml',
+      'specs/app-shell/availability.openslo.yaml',
       'specs/conformance.yaml',
     ]) {
       expect(

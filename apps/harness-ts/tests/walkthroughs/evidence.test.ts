@@ -1,15 +1,18 @@
 import { expect, test } from 'bun:test';
+import { resolve } from 'node:path';
 import { Director } from '@libs/walkthrough-harness-ts/director';
+import { specKeyPath } from '@pkgs/conformance-server-ts/spec-locations';
 import { flagship } from '@pkgs/experience-harness-ts/catalog';
 import {
   type Feedback,
   type Library,
   manifest,
 } from '@pkgs/experience-harness-ts/contracts';
-import { coverage } from '@pkgs/experience-harness-ts/coverage';
 import { noteTarget } from '../../scripts/walkthroughs/library';
 import { plans } from '../../scripts/walkthroughs/plans';
+import { coverage } from '../../scripts/walkthroughs/spec-coverage';
 
+const REPO_ROOT = resolve(import.meta.dir, '../../../..');
 const version = {
   date: '2026-01-01',
   commit: '0'.repeat(40),
@@ -145,7 +148,9 @@ test('every recorded journey maps to product feature files', () => {
   for (const { spec } of plans) {
     expect(spec.sources.length).toBeGreaterThan(0);
     for (const file of spec.sources)
-      expect(sources.has('specs/' + file + '.feature'), file).toBe(true);
+      expect(sources.has(specKeyPath(REPO_ROOT, `${file}.feature`)), file).toBe(
+        true
+      );
   }
 });
 

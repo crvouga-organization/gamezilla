@@ -1,7 +1,11 @@
-import { readdirSync, readFileSync } from 'node:fs';
-import { join, relative, resolve } from 'node:path';
+import { readFileSync } from 'node:fs';
+import { join, resolve } from 'node:path';
 import { parseObjectiveFiles } from '@libs/observability-server-ts/objective-files';
-import { slashPath } from '@pkgs/os-shared-ts/slash-path';
+import {
+  contextSpecPaths,
+  specFolders,
+} from '@pkgs/conformance-server-ts/spec-locations';
+import { storedSpecKey } from '@pkgs/conformance-server-ts/stored-contexts';
 
 export const REPO_ROOT = resolve(import.meta.dir, '../../..');
 
@@ -10,20 +14,15 @@ export function readRepoFile(path: string): string {
 }
 
 function objectiveTexts(): { path: string; text: string }[] {
-  const specs = join(REPO_ROOT, 'specs');
-  const out: { path: string; text: string }[] = [];
-  for (const context of readdirSync(specs, { withFileTypes: true })) {
-    if (!context.isDirectory()) continue;
-    for (const file of readdirSync(join(specs, context.name))) {
-      if (!file.endsWith('.openslo.yaml')) continue;
-      const full = join(specs, context.name, file);
-      out.push({
-        path: slashPath(relative(REPO_ROOT, full)),
-        text: readFileSync(full, 'utf8'),
-      });
-    }
-  }
-  return out.sort((a, b) => a.path.localeCompare(b.path));
+  return specFolders(REPO_ROOT)
+    .flatMap(({ context }) =>
+      contextSpecPaths(REPO_ROOT, context, '.openslo.yaml')
+    )
+    .map((path) => ({
+      path,
+      text: readFileSync(join(REPO_ROOT, path), 'utf8'),
+    }))
+    .sort((a, b) => storedSpecKey(a.path).localeCompare(storedSpecKey(b.path)));
 }
 
 export function objectiveFiles() {

@@ -3,6 +3,7 @@ import './model-tour.steps';
 import './model-administration.steps';
 import './model-boards.steps';
 import { harnessJourneyHost } from '@libs/runtime-harness-ts/journey-harness-host';
+import { contextSpecAt } from '@pkgs/conformance-shared-ts/spec-paths';
 import './model-tools.steps';
 import '@pkgs/bun-test-solid-client-ts/preload';
 import { useHarnessWorld } from '@libs/harness-ts/spec-world';
@@ -33,7 +34,8 @@ const TOOLS_SYSTEM = defineProductSystem({
 useHarnessWorld({
   system: TOOLS_SYSTEM,
   extend: (w) => ({ journey: harnessJourneyHost(w) }),
-  matches: (ctx) => ctx.featureUri.startsWith('specs/developer-tools/'),
+  matches: (ctx) =>
+    contextSpecAt(ctx.featureUri)?.context === 'developer-tools',
 });
 
 import { defineProductSystem } from '@libs/harness-ts/define-product-system';

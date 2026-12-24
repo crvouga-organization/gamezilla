@@ -121,21 +121,21 @@ test('an imported model edit invalidates every part that consumes the model', ()
 test('model changes invalidate the partitions that exercise the product route', () => {
   const root = fixture();
   try {
-    mkdirSync(join(root, 'specs/runtime'));
+    mkdirSync(join(root, 'specs/app-shell'), { recursive: true });
     writeFileSync(
       join(root, 'libs/example/package.json'),
       JSON.stringify({
         name: '@libs/example',
-        specDomains: ['example', 'runtime'],
+        specDomains: ['example', 'app-shell'],
         specParts: 8,
       })
     );
     writeFileSync(
-      join(root, 'specs/runtime/app-shell.feature'),
-      '@domain:runtime\nFeature: Visiting\n  Scenario: first\n    Given a person\n'
+      join(root, 'specs/app-shell/app-shell.feature'),
+      '@domain:app-shell\nFeature: Visiting\n  Scenario: first\n    Given a person\n'
     );
-    const routes = join(root, 'specs/journeys.yaml');
-    const chart = join(root, 'specs/product.machine.json');
+    const routes = join(root, 'specs', 'journeys.yaml');
+    const chart = join(root, 'specs', 'product.machine.json');
     writeFileSync(routes, 'journeys: {}');
     writeFileSync(chart, '{}');
     writeSpecInputs(root);
@@ -147,7 +147,7 @@ test('model changes invalidate the partitions that exercise the product route', 
       expect(after.some((entry, i) => entry !== before[i])).toBe(true);
       for (const [i, entry] of after.entries()) {
         expect(entry !== before[i]).toBe(
-          unitPathsOf(entry).includes('specs/runtime/app-shell.feature')
+          unitPathsOf(entry).includes('specs/app-shell/app-shell.feature')
         );
       }
     }

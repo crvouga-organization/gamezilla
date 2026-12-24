@@ -91,7 +91,7 @@ const CONTRACTS: readonly Contract<AttemptAspect>[] = [
       'While a puzzle can be solved there is a hint, it can be played, and the hints finish the puzzle.',
     evidence: 'the position and the hint',
     basis:
-      'specs/games/puzzle-controls.feature: a hint shows the solution move, and the puzzle can still be solved',
+      'specs/play/puzzle-controls.feature: a hint shows the solution move, and the puzzle can still be solved',
     trust: 'provisional',
   },
   {

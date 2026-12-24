@@ -60,5 +60,8 @@
   "specDomains": [
     "chess"
   ],
+  "specFiles": [
+    "!board-*"
+  ],
   "specParts": 10
 }

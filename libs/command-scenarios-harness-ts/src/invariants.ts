@@ -274,7 +274,7 @@ const SAVES: readonly CommandInvariant[] = [
     scope: 'every command with arguments its schema accepts',
     severity: 'high',
     evidence: 'the answer after four tries',
-    basis: 'specs/runtime/request-success.openslo.yaml',
+    basis: 'specs/app-shell/request-success.openslo.yaml',
     trust: 'proven',
     ...atEveryMoment('a save got no declared answer', unexplained),
   },
@@ -396,7 +396,7 @@ const COURSE: readonly CommandInvariant[] = [
     scope: 'work after the answer and every background round',
     severity: 'high',
     evidence: 'the errors',
-    basis: 'specs/runtime/background-work.openslo.yaml',
+    basis: 'specs/app-shell/background-work.openslo.yaml',
     trust: 'proven',
     ...atEveryMoment(
       'work after the answer or in the background crashed',
@@ -412,7 +412,7 @@ const COURSE: readonly CommandInvariant[] = [
     scope: 'everything the server does',
     severity: 'low',
     evidence: 'the failures nobody waited for',
-    basis: 'specs/runtime/request-success.openslo.yaml',
+    basis: 'specs/app-shell/request-success.openslo.yaml',
     trust: 'provisional',
     ...inTheEnd('a failure had nobody who waited for it', unheardFailure),
   },
@@ -428,7 +428,7 @@ const END: readonly CommandInvariant[] = [
     scope: 'deliveries of the outbox and commands the server carries out later',
     severity: 'high',
     evidence: 'the unfinished work',
-    basis: 'specs/runtime/background-work.openslo.yaml',
+    basis: 'specs/app-shell/background-work.openslo.yaml',
     trust: 'proven',
     ...inTheEnd('accepted work is never done', ({ memory }) =>
       firstOf(memory.ending.unfinished)

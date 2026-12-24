@@ -167,7 +167,7 @@ export const reports: Plan[] = [
       roles: ['Reporter'],
       states: ['offline', 'queued', 'reconnected', 'delivered'],
       routes: ['/', '/more'],
-      sources: ['feedback/delivery', 'runtime/interruption-return'],
+      sources: ['feedback/delivery', 'app-shell/interruption-return'],
     }),
     perform: hold,
   },

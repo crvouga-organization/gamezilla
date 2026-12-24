@@ -62,6 +62,8 @@
     "@libs/test-ids-shared-ts": "workspace:*",
     "@pkgs/assert-root-shared-ts": "workspace:*",
     "@pkgs/chess-board-core-shared-ts": "workspace:*",
+    "@pkgs/conformance-server-ts": "workspace:*",
+    "@pkgs/conformance-shared-ts": "workspace:*",
     "@pkgs/feedback-harness-ts": "workspace:*",
     "@pkgs/gherkin-shared-ts": "workspace:*",
     "@pkgs/sql-root-shared-ts": "workspace:*",
@@ -86,7 +88,7 @@
   "gameRegistry": true,
   "language": "typescript",
   "specDomains": [
-    "runtime",
+    "app-shell",
     "journeys"
   ],
   "specParts": 12

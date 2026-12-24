@@ -337,9 +337,9 @@ export const puzzles = [
         'Finish a chess puzzle and inspect the recorded line from both ends.',
       states: ['solved', 'notation', 'first position', 'last position'],
       sources: [
-        'games/puzzle-review',
+        'play/puzzle-review',
         'chess/puzzle-review',
-        'games/puzzle-refusals',
+        'play/puzzle-refusals',
       ],
     },
     review
@@ -352,9 +352,9 @@ export const puzzles = [
         'Finish an open puzzle during a disconnect and reconnect to continue playing.',
       states: ['disconnected', 'solved', 'reconnected', 'next'],
       sources: [
-        'games/puzzle-interruption-recovery',
-        'games/puzzle-offline',
-        'games/puzzle-outcome-sync',
+        'play/puzzle-interruption-recovery',
+        'play/puzzle-offline',
+        'play/puzzle-outcome-sync',
       ],
     },
     disconnected
@@ -365,7 +365,7 @@ export const puzzles = [
       title: 'Share the current puzzle',
       description: 'Open a solver’s copied link on an independent browser.',
       states: ['copied', 'shared', 'private hint'],
-      sources: ['games/puzzle-link'],
+      sources: ['play/puzzle-link'],
     },
     shared
   ),
@@ -376,7 +376,7 @@ export const puzzles = [
       description:
         'Compare the public puzzle identifiers before and after a reload, then finish the attempt.',
       states: ['unfinished', 'resumed', 'solved'],
-      sources: ['games/puzzle-attempt-resume'],
+      sources: ['play/puzzle-attempt-resume'],
     },
     resume
   ),
@@ -386,7 +386,7 @@ export const puzzles = [
       title: 'Feed settings as a guest',
       description: 'Check which controls require signing in.',
       states: ['guest', 'locked'],
-      sources: ['games/puzzle-feed-gates'],
+      sources: ['play/puzzle-feed-gates'],
     },
     gate
   ),
@@ -398,9 +398,9 @@ export const puzzles = [
         'Switch to custom mode and check that the difficulty persists.',
       states: ['automatic', 'custom', 'remembered'],
       sources: [
-        'games/puzzle-feed',
-        'games/puzzle-custom-play',
-        'games/puzzle-feed-sticks',
+        'play/puzzle-feed',
+        'play/puzzle-custom-play',
+        'play/puzzle-feed-sticks',
       ],
     },
     customize
@@ -412,7 +412,7 @@ export const puzzles = [
       description:
         'Inspect a fresh solver’s provisional rating and puzzle history.',
       states: ['provisional', 'empty'],
-      sources: ['games/puzzle-stats-summary'],
+      sources: ['play/puzzle-stats-summary'],
     },
     stats
   ),

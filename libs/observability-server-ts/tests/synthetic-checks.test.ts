@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'bun:test';
-import { readdirSync, readFileSync } from 'node:fs';
+import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import {
   checkOfFeature,
@@ -7,6 +7,10 @@ import {
   checkResultsRequest,
   SYNTHETIC_CHECKS,
 } from '@libs/observability-server-ts/synthetic-checks';
+import {
+  contextSpecPaths,
+  specFolders,
+} from '@pkgs/conformance-server-ts/spec-locations';
 import { isSyntheticFeatureSource } from '@pkgs/gherkin-shared-ts/tags';
 import { REPO_ROOT } from './specs';
 
@@ -83,18 +87,13 @@ function liveFeatures(): readonly string[] {
     readFileSync(join(REPO_ROOT, 'apps/product-ts/package.json'), 'utf8')
   );
   const liveDomains = liveDomainsOf(manifest);
-  const specs = join(REPO_ROOT, 'specs');
-  return readdirSync(specs, { withFileTypes: true })
-    .filter((entry) => entry.isDirectory())
-    .flatMap((domain) =>
-      readdirSync(join(specs, domain.name))
-        .filter((file) => file.endsWith('.feature'))
-        .map((file) => `specs/${domain.name}/${file}`)
-        .filter(
-          (uri) =>
-            liveDomains.has(domain.name) ||
-            isSyntheticFeatureSource(readFileSync(join(REPO_ROOT, uri), 'utf8'))
-        )
+  return specFolders(REPO_ROOT)
+    .flatMap(({ context }) =>
+      contextSpecPaths(REPO_ROOT, context, '.feature').filter(
+        (uri) =>
+          liveDomains.has(context) ||
+          isSyntheticFeatureSource(readFileSync(join(REPO_ROOT, uri), 'utf8'))
+      )
     )
     .sort();
 }

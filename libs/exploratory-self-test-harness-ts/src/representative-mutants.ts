@@ -43,7 +43,7 @@ export const REPRESENTATIVE_MUTANTS: readonly Mutant[] = [
     find: "      moves,\n      drawOfferedBy: '',\n",
     replace: '      moves,\n',
     breaks:
-      'specs/games/game-session-draw-offers.feature: a move clears a waiting draw offer',
+      'specs/play/game-session-draw-offers.feature: a move clears a waiting draw offer',
   },
   {
     id: 'game-sessions/one-agreement-ends-the-game',
@@ -53,7 +53,7 @@ export const REPRESENTATIVE_MUTANTS: readonly Mutant[] = [
     replace:
       'return game.sides.some((side) => accepted.includes(game[side].person))',
     breaks:
-      'specs/games/multi-seat-games.feature: every person must agree to a draw',
+      'specs/play/multi-seat-games.feature: every person must agree to a draw',
   },
   {
     id: 'membership/a-failed-payment-ends-it',
@@ -244,7 +244,7 @@ export const REPRESENTATIVE_MUTANTS: readonly Mutant[] = [
     find: 'saved.atSeq > args.lastSeq',
     replace: 'saved.atSeq < args.lastSeq',
     breaks:
-      'specs/games/game-sessions.feature: returning after time away shows the game session as it stands',
+      'specs/play/game-sessions.feature: returning after time away shows the game session as it stands',
   },
   {
     id: 'storage/an-interrupted-index-stays-broken',
@@ -253,7 +253,7 @@ export const REPRESENTATIVE_MUTANTS: readonly Mutant[] = [
     find: '      await runIndexOp(tx, op, false);',
     replace: '      void op;',
     breaks:
-      'specs/db-indexes/execution.feature: a fresh run converges from every interrupted build outcome',
+      'specs/db/execution.feature: a fresh run converges from every interrupted build outcome',
   },
   {
     id: 'sync/a-missed-push-goes-unnoticed',

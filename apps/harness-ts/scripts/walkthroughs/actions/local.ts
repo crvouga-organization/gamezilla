@@ -150,7 +150,7 @@ function seats(family: 'word-tiles' | 'light-cycles', count: 3 | 4): Plan {
       ],
       sources: [
         'journeys/' + family + '-start',
-        'games/multi-seat-games',
+        'play/multi-seat-games',
         ...(tiles ? [] : ['light-cycles/light-cycles-bots-and-modes']),
       ],
     }),
@@ -363,7 +363,7 @@ local.push(
       features: ['games', 'pong', 'presence'],
       routes: spaceRoutes,
       states: ['ready', 'offline', 'paddle control', 'reconnected'],
-      sources: ['pong/pong-local-play', 'games/game-session-offline'],
+      sources: ['pong/pong-local-play', 'play/game-session-offline'],
     }),
     perform: pongOffline,
   },
