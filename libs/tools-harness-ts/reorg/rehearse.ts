@@ -13,11 +13,13 @@ import {
 import { listFiles, repositoryRoot } from './repository';
 
 const STEP_TIMEOUT_MS = 45 * 60 * 1000;
+const UNQUEUED = { CI: 'true' };
+const PULL_REQUEST_STAGE = { ...UNQUEUED, VERIFY_CI_STAGE: 'pr' };
 
 interface Step {
   readonly name: string;
   readonly command: (run: Run) => readonly string[] | undefined;
-  readonly queued?: boolean;
+  readonly env?: Readonly<Record<string, string>>;
   readonly stopsRun?: boolean;
 }
 
@@ -86,18 +88,22 @@ const STEPS: readonly Step[] = [
   },
   {
     name: 'lint-naming',
-    queued: true,
+    env: UNQUEUED,
     command: () => ['run', 'lint:naming'],
   },
-  { name: 'lint-root', queued: true, command: () => ['run', 'lint:root'] },
+  {
+    name: 'lint-root',
+    env: PULL_REQUEST_STAGE,
+    command: () => ['run', 'lint:root'],
+  },
   {
     name: 'types',
-    queued: true,
+    env: UNQUEUED,
     command: (run) => workspaceTool(run, 'scripts/type-batch.ts', '--all'),
   },
   {
     name: 'types-rest',
-    queued: true,
+    env: UNQUEUED,
     command: (run) => workspaceTool(run, 'reorg/types-rest.ts'),
   },
 ];
@@ -109,7 +115,7 @@ function stepEnvironment(run: Run, step: Step): NodeJS.ProcessEnv {
   return {
     ...Object.fromEntries(inherited),
     MISE_TRUSTED_CONFIG_PATHS: run.directory,
-    ...(step.queued ? { CI: 'true' } : {}),
+    ...step.env,
   };
 }
 
