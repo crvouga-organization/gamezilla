@@ -8,10 +8,6 @@ function utf8Bytes(text: string): number {
   return new TextEncoder().encode(text).byteLength;
 }
 
-export function fitsResult(value: unknown): boolean {
-  return utf8Bytes(JSON.stringify(value)) <= RESULT_BUDGET_BYTES;
-}
-
 export function fitIntoResult<T>(items: readonly T[]): T[] {
   const kept: T[] = [];
   let used = 0;

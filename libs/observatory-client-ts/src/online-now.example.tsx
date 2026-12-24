@@ -3,7 +3,6 @@ import { fn } from 'storybook/test';
 import type { OnlineNowScreenViewProps } from './online-now-screen-view';
 
 const STORYBOOK_CLOCK_START_MS = 1_700_000_000_000;
-export const OBSERVED_AT = new Date(STORYBOOK_CLOCK_START_MS).toISOString();
 const OBSERVED_AT_MS = STORYBOOK_CLOCK_START_MS;
 
 export function face(style: string, seed: string): string {

@@ -45,7 +45,7 @@ import { syncEngineServerSchema } from '@pkgs/sync-engine-shared-ts/tables';
 import { createHarnessAdapters } from '@pkgs/uuid-shared-ts/harness-adapters';
 
 const NOW_MS = Date.UTC(2026, 0, 1);
-export const OPERATOR = 'operator-1';
+const OPERATOR = 'operator-1';
 
 export type Caller = 'granted' | 'denied' | 'anonymous';
 
