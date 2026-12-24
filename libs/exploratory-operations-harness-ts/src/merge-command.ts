@@ -1,5 +1,5 @@
 // @io-wall-ok filesystem
-import { existsSync, readdirSync } from 'node:fs';
+import { existsSync, readdirSync, statSync } from 'node:fs';
 import { join } from 'node:path';
 import { parseArgs } from 'node:util';
 import {
@@ -101,8 +101,20 @@ export function findingsFile(
   };
 }
 
+const COMPARISON_FILE = 'comparison.json';
+
+function comparisonWhereverDownloaded(path: string): string {
+  if (path === '' || !existsSync(path) || !statSync(path).isDirectory())
+    return path;
+  const found = readdirSync(path, { recursive: true, encoding: 'utf8' })
+    .toSorted()
+    .find((name) => name.split('/').at(-1) === COMPARISON_FILE);
+  return found === undefined ? '' : join(path, found);
+}
+
 function comparisonIn(path: string): ComparisonReport | null {
-  const report = path === '' ? null : readJsonIfPresent(path);
+  const file = comparisonWhereverDownloaded(path);
+  const report = file === '' ? null : readJsonIfPresent(file);
   return report === null ? null : readComparisonReport(report);
 }
 
