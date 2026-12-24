@@ -406,3 +406,40 @@ test('createStageRoomFit and createCompositeFit settle in one initial pass on mo
     fixed.remove();
   }
 });
+
+test('createStageRoomFit leaves unsized stages unsettled until board dimensions arrive', async () => {
+  const { fixed, stage, box, surface } = buildFixedStageElements(false);
+  let boardWidth = 0;
+  Object.defineProperties(box, {
+    clientWidth: { value: 390 },
+    clientHeight: { value: 480 },
+  });
+  Object.defineProperties(surface, {
+    offsetWidth: { get: () => boardWidth },
+    offsetHeight: { get: () => boardWidth },
+    scrollHeight: { get: () => boardWidth },
+  });
+  surface.getBoundingClientRect = () =>
+    new DOMRect(0, 0, boardWidth, boardWidth);
+  const { limit, dispose } = createRoot((stop) => ({
+    limit: createStageRoomFit(
+      () => stage,
+      () => box,
+      () => surface
+    ),
+    dispose: stop,
+  }));
+  try {
+    flush();
+    await Promise.resolve();
+    expect(limit()).toBeUndefined();
+
+    boardWidth = 390;
+    window.dispatchEvent(new (eventConstructor(window))('resize'));
+    flush();
+    expect(limit()).toBe(390);
+  } finally {
+    dispose();
+    fixed.remove();
+  }
+});

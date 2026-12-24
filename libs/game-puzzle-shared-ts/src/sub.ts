@@ -85,17 +85,8 @@ function withDeferredCatalog(
   mutation: Mutation<unknown>,
   ensureCatalog: () => Promise<void>
 ): Mutation<unknown> {
-  const prepare = mutation.prepare;
   return {
     ...mutation,
-    ...(prepare === undefined
-      ? {}
-      : {
-          prepare: async (ctx, args) => {
-            await ensureCatalog();
-            return prepare(ctx, args);
-          },
-        }),
     run: async (ctx, args) => {
       await ensureCatalog();
       return mutation.run(ctx, args);
