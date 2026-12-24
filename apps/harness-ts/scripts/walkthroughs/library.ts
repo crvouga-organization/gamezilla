@@ -10,7 +10,7 @@ import {
 } from 'node:fs';
 import { join } from 'node:path';
 import { executionId, files } from '@pkgs/experience-harness-ts/artifacts';
-import { compare } from '@pkgs/experience-harness-ts/compare';
+import { compare } from './repository';
 import {
   coverageReport,
   type Feedback,
@@ -21,7 +21,7 @@ import {
   type Scenario,
 } from '@pkgs/experience-harness-ts/contracts';
 import { screenReport } from '@pkgs/experience-harness-ts/screen-report';
-import { version } from '@pkgs/experience-harness-ts/version';
+import { version } from './repository';
 import { removeTree } from '@pkgs/fs-server-ts/remove-tree';
 import { renameReplacing } from '@pkgs/fs-server-ts/rename-replacing';
 import { root, storage } from './environment';

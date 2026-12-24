@@ -2,7 +2,8 @@
 // @io-wall-ok filesystem process locale
 import { spawnSync } from 'node:child_process';
 import { existsSync, readFileSync, writeFileSync } from 'node:fs';
-import { join } from 'node:path';
+import { join, relative } from 'node:path';
+import { findWorkspaceRoot } from '@pkgs/fs-server-ts/workspaces';
 import { sliceDrift, syncBiomeSlices } from './biome-scope-slices';
 import { fileReachWithin, readImportGraph } from './cache-file-reach';
 import {
@@ -24,11 +25,15 @@ import {
   type Violation,
 } from './cache-hygiene';
 import { parsePolicy } from './cache-policy-json';
+import {
+  derivedTurboChanges,
+  syncDerivedTurboInputs,
+} from './derived-turbo-inputs';
 import { isJsonRecord, jsonField } from './json-fields';
 import { srcEdgeDrift, syncSrcEdges } from './src-task-edges';
 import { readRootTurbo, readTurboTasks } from './turbo-config';
 
-const ROOT = join(import.meta.dirname, '../../..');
+const ROOT = findWorkspaceRoot(import.meta.dirname);
 const POLICY_FILE = 'libs/tools-harness-ts/cache-hygiene.json';
 
 function readJson(path: string): unknown {
@@ -108,7 +113,12 @@ export function cacheHygieneViolations(policy = readPolicy()): Violation[] {
       policy
     ),
     ...derivedViolations({
-      srcEdges: srcEdgeDrift().map((drift) => `${drift.dir}/turbo.json`),
+      srcEdges: [
+        ...srcEdgeDrift().map((drift) => `${drift.dir}/turbo.json`),
+        ...[...derivedTurboChanges(ROOT).keys()].map((file) =>
+          relative(ROOT, file)
+        ),
+      ],
       biomeSlices: sliceDrift(),
     }),
   ];
@@ -179,8 +189,9 @@ function explain(name: string): void {
 function sync(argv: readonly string[]): void {
   const edges = syncSrcEdges();
   const slices = syncBiomeSlices();
+  const inputs = syncDerivedTurboInputs(ROOT);
   process.stdout.write(
-    `cache sync: ${String(edges)} src edge files, ${String(slices)} Biome slice files rewritten\n`
+    `cache sync: ${String(edges)} src edge files, ${String(slices)} Biome slice files, ${String(inputs)} Turbo input files rewritten\n`
   );
   if (argv.includes('--accept-hubs'))
     process.stdout.write(

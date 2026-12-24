@@ -65,3 +65,5 @@ export const sessionCampaign = {
   mutants,
 };
 runMutations(sessionCampaign);
+
+export const poolId = 'game-session-harness-ts';

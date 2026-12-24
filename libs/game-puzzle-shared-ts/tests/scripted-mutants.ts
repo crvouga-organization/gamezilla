@@ -139,3 +139,5 @@ const mutants: readonly Mutant[] = [
 
 export const puzzleCampaign = { entry: import.meta, mutants };
 runMutations(puzzleCampaign);
+
+export const poolId = 'game-puzzle-shared-ts';

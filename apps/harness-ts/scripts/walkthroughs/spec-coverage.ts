@@ -1,4 +1,4 @@
-import { basename, resolve } from 'node:path';
+import { basename } from 'node:path';
 import {
   contextSpecPaths,
   specFolders,
@@ -22,7 +22,9 @@ import {
 } from '@pkgs/experience-harness-ts/select';
 import { readWorkspaces } from '@pkgs/fs-server-ts/workspaces';
 
-const REPO_ROOT = resolve(import.meta.dir, '../../../..');
+import { repository } from './repository';
+
+const REPO_ROOT = repository.root;
 const FEATURE = '.feature';
 
 function strings(value: unknown): readonly string[] | undefined {
@@ -74,7 +76,7 @@ function featureKey(id: string): string | null {
 }
 
 export function discover(specs: Scenario[]) {
-  return experience.discover(specs, specFeatures());
+  return experience.discover(repository, specs, specFeatures());
 }
 
 export function coverage(
@@ -83,7 +85,8 @@ export function coverage(
   version: Version,
   notes: Feedback[] = []
 ) {
-  return experience.coverage(specs, runs, version, {
+  return experience.coverage(repository, specs, runs, {
+    version,
     features: specFeatures(),
     notes,
   });
@@ -99,5 +102,5 @@ export function select(
     const key = featureKey(id);
     return key === null ? [id] : journeysOf(specs, id, key);
   });
-  return selectScenarios(specs, command, journeys, paths);
+  return selectScenarios(repository, specs, command, { ids: journeys, paths });
 }

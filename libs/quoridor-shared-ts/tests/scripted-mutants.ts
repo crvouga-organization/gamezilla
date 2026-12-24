@@ -236,3 +236,5 @@ const mutants: readonly Mutant[] = [
 ];
 export const campaign = { entry: import.meta, mutants };
 runMutations(campaign);
+
+export const poolId = 'quoridor-shared-ts';

@@ -16,14 +16,20 @@ import type {
 import { affects } from './impact';
 import { limitations } from './limitations';
 import { checkpoints } from './observations';
+import type { WalkthroughRepository } from './repository';
 
-const root = resolve(import.meta.dir, '../../..');
-function readSource(path: string) {
+function readSource(root: string, path: string) {
   return readFileSync(resolve(root, path), 'utf8');
 }
 
-function changedSince(run: Manifest, v: Version) {
-  return changedFiles(run.version, v).filter((p) => affects(run.scenario, p));
+function changedSince(
+  repository: WalkthroughRepository,
+  run: Manifest,
+  v: Version
+) {
+  return changedFiles(repository, run.version, v).filter((p) =>
+    affects(repository, run.scenario, p)
+  );
 }
 function gap(
   [source, feature, title]: [string, string, string],
@@ -41,13 +47,11 @@ function gap(
     changed: [],
   };
 }
-function routesToReview(specs: Scenario[]) {
+function routesToReview(repository: WalkthroughRepository, specs: Scenario[]) {
   const rows: Coverage[] = [];
   const routes = new Set<string>();
-  for (const path of new Glob(
-    'libs/*-client-ts/src/{sub-client,spaces-client-factory,route-table}.ts{,x}'
-  ).scanSync(root)) {
-    const code = readSource(path);
+  for (const path of repository.routeSources()) {
+    const code = readSource(repository.root, path);
     for (const [, route] of code.matchAll(/\bpath:\s*['"](\/[^'"]*)['"]/g))
       if (route) routes.add(route);
   }
@@ -85,24 +89,26 @@ const UNREVIEWED_CONTEXTS: ReadonlySet<string> = new Set([
   'observatory',
   'room',
 ]);
-function specifications(specs: Scenario[], features: readonly SpecFeature[]) {
+function specifications(root: string, specs: Scenario[], features: readonly SpecFeature[]) {
   return features
     .filter(({ context }) => !UNREVIEWED_CONTEXTS.has(context))
     .map((feature) =>
       specificationRow(
+        root,
         feature,
         specs.filter((s) => s.sources.includes(feature.key)).map((s) => s.id)
       )
     );
 }
 function specificationRow(
+  root: string,
   { context: domain, key: file, owner, path }: SpecFeature,
   related: string[]
 ): Coverage {
   const target = checkpoints[file];
   const gapInfo = limitations[file];
   const cases = [
-    ...readSource(path).matchAll(/^\s*Scenario(?: Outline)?:\s*(.+)$/gm),
+    ...readSource(root, path).matchAll(/^\s*Scenario(?: Outline)?:\s*(.+)$/gm),
   ];
   const reason = related.length
     ? 'Related footage (' +
@@ -125,8 +131,11 @@ function specificationRow(
     related,
   };
 }
-export function discover(specs: Scenario[], features: readonly SpecFeature[]) {
-  const rows = [...routesToReview(specs), ...specifications(specs, features)];
+export function discover(repository: WalkthroughRepository, specs: Scenario[], features: readonly SpecFeature[]) {
+  const rows = [
+    ...routesToReview(repository, specs),
+    ...specifications(repository.root, specs, features),
+  ];
   for (const [id, why] of Object.entries({
     'party-queue': 'Only hosts seek. Guests in a space watch the match.',
     'match-prompt':
@@ -138,20 +147,14 @@ export function discover(specs: Scenario[], features: readonly SpecFeature[]) {
   return rows;
 }
 export function coverage(
+  repository: WalkthroughRepository,
   specs: Scenario[],
   runs: Manifest[],
-  v: Version,
-  {
-    features,
-    notes = [],
-  }: {
-    readonly features: readonly SpecFeature[];
-    readonly notes?: Feedback[];
-  }
+  { version, notes = [], features }: { version: Version; notes?: Feedback[]; features: readonly SpecFeature[] }
 ): Coverage[] {
   const items = specs.map((s): Coverage => {
     const m = runs.find((r) => r.scenario.id === s.id);
-    const changed = m ? changedSince(m, v) : [];
+    const changed = m ? changedSince(repository, m, version) : [];
     const status = statusFor(m, changed);
     return {
       schema: 1,
@@ -165,7 +168,7 @@ export function coverage(
       reason: reasonFor(m, changed),
     };
   });
-  const inventory = discover(specs, features);
+  const inventory = discover(repository, specs, features);
   for (const row of inventory) {
     const target = row.focus;
     if (!target) continue;

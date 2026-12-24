@@ -5,7 +5,7 @@ import { parseArgs } from 'node:util';
 import { names } from '@pkgs/experience-harness-ts/catalog';
 import type { Scenario } from '@pkgs/experience-harness-ts/contracts';
 import { decodeVideos } from '@pkgs/experience-harness-ts/media';
-import { changes } from '@pkgs/experience-harness-ts/version';
+import { changes } from './repository';
 import type { Options, Plan } from './capture';
 import { browserPath, root, storage } from './environment';
 import { clean, readLibrary, report, review } from './library';

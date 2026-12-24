@@ -1,6 +1,7 @@
 // @io-wall-ok filesystem process
 
 import path from 'node:path';
+import { fileURLToPath } from 'node:url';
 import { findWorkspaceRoot } from '@pkgs/fs-server-ts/workspaces';
 import { slashPath } from '@pkgs/os-shared-ts/slash-path';
 import { COLOR_PALETTES } from '@pkgs/ui-root-shared-ts/color-palette';
@@ -73,7 +74,9 @@ const OUTPUTS: readonly { readonly file: string; readonly text: string }[] = [
   { file: path.join(PKG, 'src', 'theme.css'), text: renderThemeCss() },
   { file: path.join(PKG, 'src', 'tokens.json'), text: renderTokensJson() },
   {
-    file: path.join(PKG, '..', 'ui-root-shared-ts', 'src', 'token-names.ts'),
+    file: fileURLToPath(
+      import.meta.resolve('@pkgs/ui-root-shared-ts/token-names')
+    ),
     text: renderTokenNamesTs(),
   },
 ];
