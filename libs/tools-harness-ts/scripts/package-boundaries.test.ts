@@ -137,6 +137,7 @@ describe('package families', () => {
     expect(familyOf('@pkgs/ui-root-client-ts')).toBeUndefined();
     expect(familyOf('@product/app-root-client')).toBe('app');
     expect(familyOf('@product/app-shell-client')).toBe('runtime');
+    expect(familyOf('@product/app-shell-vite-server')).toBeUndefined();
     expect(familyOf('@product/app-module-shared')).toBe('sub');
     expect(familyOf('@product/game-plugins-harness')).toBe('games');
     expect(familyOf('@product/test-world-harness')).toBe('harness');

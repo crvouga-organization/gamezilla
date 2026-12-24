@@ -81,10 +81,11 @@ const FAMILIES = [
 ].sort((a, b) => b.length - a.length);
 
 const PRODUCT_FAMILIES = [
-  ['app-shell', COMPOSITION_ROOT],
-  ['app-module', 'sub'],
-  ['game-plugins', 'games'],
-  ['test-world', 'harness'],
+  [/^app-shell-(?:client|harness|server|shared)$/, COMPOSITION_ROOT],
+  [/^app-shell-/, undefined],
+  [/^app-module-/, 'sub'],
+  [/^game-plugins-/, 'games'],
+  [/^test-world-/, 'harness'],
 ] as const;
 
 function startsFamily(name: string, family: string): boolean {
@@ -94,9 +95,7 @@ function startsFamily(name: string, family: string): boolean {
 export function familyOf(name: string): string | undefined {
   const [scope, family = ''] = name.split('/');
   if (scope === '@product') {
-    const mapped = PRODUCT_FAMILIES.find(([prefix]) =>
-      startsFamily(family, prefix)
-    );
+    const mapped = PRODUCT_FAMILIES.find(([pattern]) => pattern.test(family));
     if (mapped) return mapped[1];
   } else if (scope !== '@libs') return undefined;
   return FAMILIES.find((prefix) => startsFamily(family, prefix));
