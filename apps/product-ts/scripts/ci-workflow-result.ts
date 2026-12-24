@@ -5,11 +5,8 @@ import {
   ciWorkflowResultRequest,
   isCiWorkflow,
 } from '@libs/observability-server-ts/ci-workflow-results';
-import { exportSecretsMapLive } from '@libs/secrets-server-ts/secrets-io';
-import { wallClock, wallTimers } from '@pkgs/clock-shared-ts/wall';
-import { createDeadlineFetch } from '@pkgs/http-client-shared-ts/deadline-fetch';
-import { createGlobalHttpClient } from '@pkgs/http-client-shared-ts/global';
-import { sendMetrics } from './health-check-results';
+import { wallClock } from '@pkgs/clock-shared-ts/wall';
+import { recordMetrics } from './telemetry-archive-record';
 
 function option(argv: readonly string[], name: string): string {
   const at = argv.indexOf(`--${name}`);
@@ -41,14 +38,10 @@ if (import.meta.main) {
     process.exit(2);
   }
   const passed = option(argv, 'passed') === 'true';
-  const fetch = createDeadlineFetch({
-    fetch: createGlobalHttpClient().fetch,
-    timers: wallTimers,
-    timeoutMs: 15_000,
-  });
   let status = 0;
   for (const environment of parseEnvs(option(argv, 'envs'))) {
-    const outcome = await sendMetrics({
+    const outcome = await recordMetrics({
+      environment,
       body: JSON.stringify(
         ciWorkflowResultRequest({
           workflow,
@@ -57,8 +50,6 @@ if (import.meta.main) {
           atMs: wallClock.now(),
         })
       ),
-      secrets: await exportSecretsMapLive(environment),
-      fetch,
     });
     if (outcome.recorded) {
       process.stdout.write(

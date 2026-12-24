@@ -201,10 +201,8 @@ function backingServiceManifest(infra: InfraHandles) {
   return {
     databaseUrl: infra.databaseUrl,
     s3Endpoint: infra.s3Endpoint,
-    observabilityCollectorUrl: infra.observabilityCollectorUrl,
+    observabilityEndpoint: infra.observabilityEndpoint,
     observabilityTraceDir: infra.observabilityTraceDir,
-    observabilityTempoUrl: infra.observabilityTempoUrl,
-    observabilityGrafanaUrl: infra.observabilityGrafanaUrl,
   };
 }
 

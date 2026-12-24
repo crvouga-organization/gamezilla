@@ -151,7 +151,7 @@ test('growth is reported at half of what the database plan holds and serves', as
   );
 });
 
-test('only archived releases expire, and never while an old tab may need them', async () => {
+test('only archived releases and the telemetry archive expire, releases never while an old tab may need them', async () => {
   const lifecycle = present(
     parseConfig(await text(`${TOFU}modules/object-store/main.tf`)).blocks.find(
       (block) => block.labels[0] === 'cloudflare_r2_bucket_lifecycle'
@@ -160,10 +160,16 @@ test('only archived releases expire, and never while an old tab may need them', 
   );
   const archive = `${GLOBAL.project}/release-assets/`;
   expect(archive).toBe(`${NAMESPACE}/release-assets/`);
+  const telemetry = `${GLOBAL.project}/telemetry/prd/`;
   const rules = evaluate(
     present(lifecycle.body.attributes.get('rules'), 'lifecycle rules'),
     {
-      names: { var: { release_archive_prefix: archive } },
+      names: {
+        var: {
+          release_archive_prefix: archive,
+          telemetry_archive_prefix: telemetry,
+        },
+      },
       files: sourceFiles(new Map()),
     }
   );
@@ -180,6 +186,21 @@ test('only archived releases expire, and never while an old tab may need them', 
         condition: { type: 'Age', max_age: ARCHIVE_EXPIRY_DAYS * 86_400 },
       },
     },
+    ...(
+      [
+        ['traces', 14],
+        ['logs', 14],
+        ['metrics', 7],
+        ['metrics-hourly', 400],
+      ] as const
+    ).map(([signal, days]) => ({
+      id: `expire-telemetry-${signal}`,
+      enabled: true,
+      conditions: { prefix: `${telemetry}${signal}/` },
+      delete_objects_transition: {
+        condition: { type: 'Age', max_age: days * 86_400 },
+      },
+    })),
   ]);
   expect(ARCHIVE_EXPIRY_DAYS - ARCHIVE_EPOCH_DAYS).toBeGreaterThanOrEqual(14);
 });

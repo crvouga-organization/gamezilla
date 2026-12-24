@@ -153,7 +153,9 @@ function writeErrorFallback(error: unknown): void {
       burnRates: [],
     },
     evidence: missingEvidence(null, 'unavailable', message),
-    inspect: ['Check OBS_TEMPO_URL / OBS_LOKI_URL / OBS_TEMPO_TOKEN'],
+    inspect: [
+      'Check the S3_* settings the telemetry archive is read with and that bun obs can reach it',
+    ],
     provesFixed: ['health-alerts.ts completes without error'],
   };
   const doc: WorkItemsDocument = {

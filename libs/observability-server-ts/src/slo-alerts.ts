@@ -16,6 +16,7 @@ import type {
 } from '@pkgs/openslo-shared-ts/model';
 import type { AlertingBinding } from '@pkgs/openslo-shared-ts/registry';
 import { parseDuration } from '@pkgs/openslo-shared-ts/window';
+import type { AlertSeverity } from './alert-rule';
 import type { MetricIndicator } from './slo-indicators';
 import { indicatorFor } from './slo-indicators';
 
@@ -47,12 +48,8 @@ export function tierOf(slo: Slo): Tier {
   return tier;
 }
 
-const ROUTES = ['page', 'push'] as const;
-export type Route = (typeof ROUTES)[number];
-
-export function routeOf(severity: 'critical' | 'warning', tier: Tier): Route {
-  if (severity === 'critical') return tier <= 1 ? 'page' : 'push';
-  return 'push';
+export function tierSeverity(tier: Tier): AlertSeverity {
+  return tier <= 1 ? 'page' : 'ticket';
 }
 
 const SPARSE_BURN_TIERS: readonly BurnTier[] = [
@@ -75,7 +72,7 @@ const SPARSE_BURN_TIERS: readonly BurnTier[] = [
   },
 ];
 
-const TEN_MINUTELY_BURN_TIERS: readonly BurnTier[] = [
+const QUARTER_HOURLY_BURN_TIERS: readonly BurnTier[] = [
   {
     name: 'fast-burn',
     severity: 'page',
@@ -96,7 +93,7 @@ const TEN_MINUTELY_BURN_TIERS: readonly BurnTier[] = [
 
 const TIERS_BY_CADENCE = {
   standard: STANDARD_BURN_TIERS,
-  'ten-minutely': TEN_MINUTELY_BURN_TIERS,
+  'quarter-hourly': QUARTER_HOURLY_BURN_TIERS,
   sparse: SPARSE_BURN_TIERS,
 } as const;
 
@@ -135,31 +132,7 @@ const HEALTH_JOB: AlertNotificationTarget = {
   target: 'github-actions',
 };
 
-const ROUTE_TARGETS: Readonly<Record<Route, AlertNotificationTarget>> = {
-  page: {
-    name: 'grafana-irm-page',
-    displayName: null,
-    description:
-      'Grafana raises the alert into Grafana IRM, whose paging chain notifies the person on call with their important notification rules.',
-    target: 'grafana-irm',
-  },
-  push: {
-    name: 'grafana-irm-push',
-    displayName: null,
-    description:
-      'Grafana raises the alert into Grafana IRM, whose push chain notifies the person on call with their default notification rules and never pages.',
-    target: 'grafana-irm',
-  },
-};
-
-const ALERT_TARGETS: readonly AlertNotificationTarget[] = [
-  HEALTH_JOB,
-  ...ROUTES.map((route) => ROUTE_TARGETS[route]),
-];
-
-export function grafanaSeverity(severity: string): 'critical' | 'warning' {
-  return severity === 'page' ? 'critical' : 'warning';
-}
+const ALERT_TARGETS: readonly AlertNotificationTarget[] = [HEALTH_JOB];
 
 export function investigationCommand(input: {
   readonly indicator: MetricIndicator;
@@ -219,17 +192,11 @@ export function sloAlerts(slo: Slo): AlertBundle {
   const bundle = standardAlerts({ slo, targets: ALERT_TARGETS, tiers });
   return {
     ...bundle,
-    policies: bundle.policies.map((policy) => {
-      const severity =
-        bundle.conditions.find((c) => c.name === policy.conditions[0])
-          ?.severity ?? 'ticket';
-      const route = routeOf(grafanaSeverity(severity), tier);
-      return {
-        ...policy,
-        notificationTargets: [HEALTH_JOB.name, ROUTE_TARGETS[route].name],
-        labels: { ...policy.labels, tier: [String(tier)], route: [route] },
-      };
-    }),
+    policies: bundle.policies.map((policy) => ({
+      ...policy,
+      notificationTargets: [HEALTH_JOB.name],
+      labels: { ...policy.labels, tier: [String(tier)] },
+    })),
   };
 }
 

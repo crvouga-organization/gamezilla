@@ -1,122 +1,168 @@
 import { expect, test } from 'bun:test';
+import type { NarrateSpan } from '@pkgs/observability-root-shared-ts/narrate';
+import { failed } from '@pkgs/observability-root-shared-ts/span-filter';
 import { loadHangQueries } from '../src/load-trace-diagnostics';
 import { collectProductionDiagnostics } from '../src/production-diagnostics-io';
+import { archiveTraces, attribute, otlpSpan } from './archive-fixture';
 
 const end = '2026-12-07T00:37:15Z';
 const now = Date.parse(end);
-const id = 'cd'.repeat(16);
+const base = now - 60_000;
+const deviceId = 'cd'.repeat(16);
 const serverId = 'ef'.repeat(16);
 const sessionId = 'ab'.repeat(16);
 
-function attribute(key: string, value: string) {
-  return { key, value: { stringValue: value } };
+function requestSpans(traceId: string, rootName: string, route?: string) {
+  return [
+    otlpSpan({
+      traceId,
+      spanId: '02',
+      parentSpanId: '01',
+      name: 'db.query',
+      startMs: base + 40,
+      endMs: base + 900,
+      attributes: [
+        attribute(
+          'db.query.text',
+          "SELECT private FROM friends_blocks WHERE x = 'private'"
+        ),
+        attribute('user.id', 'private'),
+      ],
+    }),
+    otlpSpan({
+      traceId,
+      spanId: '01',
+      name: rootName,
+      startMs: base,
+      endMs: base + 1_100,
+      attributes: route === undefined ? [] : [attribute('http.route', route)],
+    }),
+    otlpSpan({
+      traceId,
+      spanId: '03',
+      parentSpanId: '01',
+      name: 'db.query (private)',
+      startMs: base + 950,
+      endMs: base + 960,
+    }),
+  ];
 }
 
-function span(args: {
-  readonly spanId: string;
-  readonly name: string;
-  readonly startMs: number;
-  readonly endMs: number;
-  readonly attributes?: ReturnType<typeof attribute>[];
-}) {
-  return {
-    traceId: id,
-    spanId: args.spanId,
-    name: args.name,
-    startTimeUnixNano: String(args.startMs * 1_000_000),
-    endTimeUnixNano: String(args.endMs * 1_000_000),
-    attributes: args.attributes ?? [],
-  };
-}
-
-const spans = [
-  span({
-    spanId: '02',
-    name: 'db.query',
-    startMs: 1_040,
-    endMs: 1_900,
-    attributes: [
-      attribute(
-        'db.query.text',
-        "SELECT private FROM friends_blocks WHERE x = 'private'"
-      ),
-      attribute('user.id', 'private'),
-    ],
-  }),
-  span({
-    spanId: '01',
-    name: 'POST',
-    startMs: 1_000,
-    endMs: 2_100,
-    attributes: [attribute('http.route', '/api/query')],
-  }),
-  span({
-    spanId: '03',
-    name: 'db.query (private)',
-    startMs: 1_950,
-    endMs: 1_960,
+const sessionSpans = [
+  otlpSpan({
+    traceId: sessionId,
+    spanId: '11',
+    name: 'GET',
+    startMs: base,
+    endMs: base + 300,
+    attributes: [attribute('http.route', '/api/pubsub/socket')],
   }),
 ];
 
-function answerTempo(url: URL): Response {
-  if (url.pathname.startsWith('/tempo/api/traces/')) {
-    return Response.json({ batches: [{ scopeSpans: [{ spans }] }] });
-  }
-  const query = url.searchParams.get('q') ?? '';
-  const hit = query.includes('sync.work.read')
-    ? id
-    : query.includes('pubsub')
-      ? sessionId
-      : query.includes('http.route')
-        ? serverId
-        : null;
-  return Response.json({
-    traces: hit === null ? [] : [{ traceID: hit, durationMs: 1_100 }],
-  });
-}
-
 async function slowLoadReport() {
+  const traces = await archiveTraces(
+    [
+      ...requestSpans(deviceId, 'sync.work.read'),
+      ...requestSpans(serverId, 'POST', '/api/query'),
+      ...sessionSpans,
+    ],
+    now
+  );
   const result = await collectProductionDiagnostics({
-    env: {
-      DIAGNOSTICS_WINDOW_END: end,
-      OBS_TEMPO_URL: 'https://tempo.example/tempo',
-      OBS_TEMPO_TOKEN: 'tempo-token-value',
-    },
+    env: { DIAGNOSTICS_WINDOW_END: end },
+    traces,
     now,
     signal: new AbortController().signal,
-    fetch: async (input) => answerTempo(new URL(input)),
+    fetch: async () => new Response('', { status: 500 }),
   });
-  const section = result.text.split('## Slow-load Tempo samples')[1] ?? '';
+  const section = result.text.split('## Slow-load trace samples')[1] ?? '';
   const report: unknown = JSON.parse(
     section.split('```json')[1]?.split('```')[0] ?? ''
   );
   return { text: result.text, report };
 }
 
+const queryBreakdown = [
+  {
+    name: 'db.query',
+    offsetMs: 40,
+    durationMs: 860,
+    table: 'friends_blocks',
+  },
+  { name: 'other', offsetMs: 950, durationMs: 10 },
+];
+
 // regression: slow-loads-had-no-server-breakdown
 test('slow loads and slow sign-in requests are reported with where their time went and nothing private', async () => {
   const { text, report } = await slowLoadReport();
-  const summary = {
-    capped: false,
-    spans: [
-      { name: 'POST', offsetMs: 0, durationMs: 1100, route: '/api/query' },
-      {
-        name: 'db.query',
-        offsetMs: 40,
-        durationMs: 860,
-        table: 'friends_blocks',
-      },
-      { name: 'other', offsetMs: 950, durationMs: 10 },
-    ],
-  };
   expect(report).toHaveProperty('traces', [
-    { source: 'device', id, ...summary },
-    { source: 'server', id: serverId, ...summary },
-    { source: 'session', id: sessionId, ...summary },
+    {
+      source: 'device',
+      id: deviceId,
+      capped: false,
+      spans: [
+        { name: 'sync.work.read', offsetMs: 0, durationMs: 1100 },
+        ...queryBreakdown,
+      ],
+    },
+    {
+      source: 'server',
+      id: serverId,
+      capped: false,
+      spans: [
+        { name: 'POST', offsetMs: 0, durationMs: 1100, route: '/api/query' },
+        ...queryBreakdown,
+      ],
+    },
+    {
+      source: 'session',
+      id: sessionId,
+      capped: false,
+      spans: [
+        {
+          name: 'GET',
+          offsetMs: 0,
+          durationMs: 300,
+          route: '/api/pubsub/socket',
+        },
+      ],
+    },
   ]);
-  expect(text).not.toMatch(/private|token-value/);
-  for (const query of loadHangQueries(now / 1000)) {
-    expect(query.params.get('q')).toContain('"prd"');
-    expect(query.params.get('q')).toContain('span:duration > ');
-  }
+  expect(text).not.toMatch(/private/);
+});
+
+test('each slow-load question matches only its own kind of slow span', () => {
+  const queries = loadHangQueries(now / 1000);
+  const filterOf = (source: string) =>
+    queries.find((query) => query.source === source)?.filter ?? failed;
+  const sampleSpan = (
+    name: string,
+    durationMs: number,
+    route?: string
+  ): NarrateSpan => ({
+    traceId: deviceId,
+    spanId: '0000000000000001',
+    name,
+    startTimeMs: base,
+    durationMs,
+    status: 'ok',
+    attributes: route === undefined ? {} : { 'http.route': route },
+  });
+  expect(filterOf('device')(sampleSpan('sync.work.read', 1_001))).toBe(true);
+  expect(filterOf('device')(sampleSpan('sync.work.read', 999))).toBe(false);
+  expect(filterOf('server')(sampleSpan('POST', 800, '/api/query'))).toBe(true);
+  expect(filterOf('server')(sampleSpan('POST', 800, '/api/query/x'))).toBe(
+    false
+  );
+  expect(filterOf('session')(sampleSpan('GET', 260, '/api/auth/token'))).toBe(
+    true
+  );
+  expect(filterOf('session')(sampleSpan('GET', 260, '/v1/api/auth'))).toBe(
+    false
+  );
+  expect(
+    queries.map((query) => query.window.endMs - query.window.startMs)
+  ).toEqual([
+    3_600_000, 86_400_000, 3_600_000, 86_400_000, 3_600_000, 86_400_000,
+  ]);
 });

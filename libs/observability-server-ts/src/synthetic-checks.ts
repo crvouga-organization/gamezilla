@@ -136,9 +136,3 @@ export function checkResultsRequest(input: {
     })),
   });
 }
-
-export function metricsEndpoint(collectorUrl: string): string {
-  const base = collectorUrl.trim().replace(/\/+$/, '');
-  const root = base.replace(/\/v1\/(traces|logs|metrics)$/, '');
-  return `${root}/v1/metrics`;
-}

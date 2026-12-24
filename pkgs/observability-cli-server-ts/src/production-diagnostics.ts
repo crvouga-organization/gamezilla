@@ -1,3 +1,15 @@
+import {
+  allOf,
+  failed,
+  named,
+  type SpanFilter,
+  slowerThan,
+} from '@pkgs/observability-root-shared-ts/span-filter';
+import type {
+  TimeRange,
+  TraceRef,
+} from '@pkgs/observability-root-shared-ts/types';
+
 const traceLimit = 20;
 const libraryList = /^[a-z0-9_, "$/-]{0,300}$/i;
 
@@ -101,53 +113,51 @@ export function diagnosticsEnd(input: string, now: number): number {
     ms > now ||
     ms < now - 7 * 24 * 60 * 60 * 1000
   ) {
-    throw new Error('Tempo window end must be UTC within the past seven days');
+    throw new Error(
+      'Diagnostics window end must be UTC within the past seven days'
+    );
   }
   return ms / 1000;
 }
 
+export type TraceQuery = {
+  readonly window: TimeRange;
+  readonly filter: SpanFilter;
+};
+
+export function secondsBefore(end: number, seconds: number): TimeRange {
+  return { startMs: (end - seconds) * 1000, endMs: end * 1000 };
+}
+
+const saveHangConditions = {
+  'slower than 1 s': slowerThan(1000),
+  failed,
+} as const;
+
 export function saveHangQueries(end: number) {
   return [300, 3600].flatMap((seconds) =>
-    ['span:duration > 1s', 'span:status = error'].map((condition) => ({
+    Object.entries(saveHangConditions).map(([condition, filter]) => ({
       seconds,
       condition,
-      params: new URLSearchParams({
-        q: `{ resource."deployment.environment.name" = "prd" && span:name = "sync.batch.flush" && ${condition} }`,
-        start: String(end - seconds),
-        end: String(end),
-        limit: String(traceLimit),
-      }),
+      window: secondsBefore(end, seconds),
+      filter: allOf(named('sync.batch.flush'), filter),
     }))
   );
 }
 
-export function summarizeTraceHits(response: unknown) {
-  const traces = record(response)['traces'];
-  if (!Array.isArray(traces)) throw new Error('Invalid Tempo search response');
+function nanosOf(ms: number): string {
+  return `${String(Math.round(ms))}000000`;
+}
+
+export function summarizeTraceHits(refs: readonly TraceRef[], cut: boolean) {
+  const valid = refs.filter((ref) => /^[a-f0-9]{32}$/i.test(ref.traceId));
   return {
-    capped: traces.length >= traceLimit,
-    traces: traces
-      .slice(0, traceLimit)
-      .map(record)
-      .flatMap((trace) => {
-        const id = trace['traceID'];
-        const start = trace['startTimeUnixNano'];
-        const durationMs = trace['durationMs'];
-        if (typeof id !== 'string' || !/^[a-f0-9]{32}$/i.test(id)) return [];
-        return [
-          {
-            id,
-            startTimeUnixNano:
-              typeof start === 'string' && /^\d{1,20}$/.test(start)
-                ? start
-                : null,
-            durationMs:
-              typeof durationMs === 'number' && Number.isFinite(durationMs)
-                ? durationMs
-                : null,
-          },
-        ];
-      }),
+    capped: cut || valid.length > traceLimit,
+    traces: valid.slice(0, traceLimit).map((ref) => ({
+      id: ref.traceId,
+      startTimeUnixNano: nanosOf(ref.startedAtMs),
+      durationMs: Math.round(ref.durationMs),
+    })),
   };
 }
 

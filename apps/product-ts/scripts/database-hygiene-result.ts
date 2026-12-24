@@ -9,14 +9,9 @@ import {
   SYNTHETIC_CHECK_METRIC,
   SYNTHETIC_SERVICE_NAME,
 } from '@libs/observability-server-ts/synthetic-checks';
-import { exportSecretsMapLive } from '@libs/secrets-server-ts/secrets-io';
-import { wallClock, wallTimers } from '@pkgs/clock-shared-ts/wall';
-import { createDeadlineFetch } from '@pkgs/http-client-shared-ts/deadline-fetch';
-import { createGlobalHttpClient } from '@pkgs/http-client-shared-ts/global';
+import { wallClock } from '@pkgs/clock-shared-ts/wall';
 import { otlpGaugeRequest } from '@pkgs/observability-root-shared-ts/otlp-gauge';
-import { sendMetrics } from './health-check-results';
-
-const SEND_TIMEOUT_MS = 10_000;
+import { recordMetrics } from './telemetry-archive-record';
 
 type RuntimeCheckResult = {
   readonly passed: boolean;
@@ -82,18 +77,6 @@ export function parseDatabaseHygieneArgs(
   };
 }
 
-function envSecretsFromProcess(): ReadonlyMap<string, string> | undefined {
-  const url = process.env['OBSERVABILITY_COLLECTOR_URL']?.trim() ?? '';
-  const token = process.env['OBSERVABILITY_COLLECTOR_TOKEN']?.trim() ?? '';
-  const user = process.env['OBSERVABILITY_COLLECTOR_USER']?.trim() ?? '';
-  if (url === '' || token === '') return undefined;
-  return new Map([
-    ['OBSERVABILITY_COLLECTOR_URL', url],
-    ['OBSERVABILITY_COLLECTOR_USER', user],
-    ['OBSERVABILITY_COLLECTOR_TOKEN', token],
-  ]);
-}
-
 if (import.meta.main) {
   const defaultEnv = process.env['SECRETS_ENV']?.trim() || LOCAL_SECRETS_ENV;
   const { environment, passed } = parseDatabaseHygieneArgs(
@@ -108,18 +91,7 @@ if (import.meta.main) {
       version: process.env['GITHUB_SHA']?.trim() || 'manual',
     })
   );
-  const http = createGlobalHttpClient();
-  const secrets =
-    envSecretsFromProcess() ?? (await exportSecretsMapLive(environment));
-  const outcome = await sendMetrics({
-    body,
-    secrets,
-    fetch: createDeadlineFetch({
-      fetch: http.fetch,
-      timers: wallTimers,
-      timeoutMs: SEND_TIMEOUT_MS,
-    }),
-  });
+  const outcome = await recordMetrics({ body, environment });
   if (!outcome.recorded) {
     throw new Error(
       `database-hygiene-result: not recorded in ${environment}: ${outcome.reason}`

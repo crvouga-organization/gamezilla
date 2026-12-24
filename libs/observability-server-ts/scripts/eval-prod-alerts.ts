@@ -14,7 +14,6 @@ import { dirname, join, resolve } from 'node:path';
 import { wallClock, wallTimers } from '@pkgs/clock-shared-ts/wall';
 import { createDeadlineFetch } from '@pkgs/http-client-shared-ts/deadline-fetch';
 import { createGlobalHttpClient } from '@pkgs/http-client-shared-ts/global';
-import { createPrometheusClient } from '@pkgs/observability-root-shared-ts/prometheus';
 import { slashPath } from '@pkgs/os-shared-ts/slash-path';
 import type { EvidencePorts, ObsOutcome } from '../src/alert-evidence';
 import {
@@ -23,6 +22,7 @@ import {
   collectCommandEvidence,
 } from '../src/alert-evidence';
 import { alertObsCommand } from '../src/alert-obs-command';
+import { alertRules } from '../src/alert-rules';
 import type { WorkItem, WorkItemsDocument } from '../src/alert-work-items';
 import { missingEvidence } from '../src/alert-work-items';
 import {
@@ -31,21 +31,20 @@ import {
   renderWorkItems,
 } from '../src/alert-work-items-render';
 import { type CiWorkflow, isCiWorkflow } from '../src/ci-workflow-results';
+import { archiveMetricSource } from '../src/metric-archive-source';
 import { parseObjectiveFiles } from '../src/objective-files';
 import {
+  EVALUATION_FAILED_SLO,
   evaluateAlertGate,
   evaluateLiveObjectives,
   mergeWorkItemsDocuments,
   type ObjectiveSourceText,
 } from '../src/prod-alert-evaluator';
-import { generateAlertRules } from '../src/slo-alert-rules';
-import { metricSettings } from '../src/slo-live';
 
 const REPO_ROOT = resolve(import.meta.dir, '../../..');
-const QUERY_TIMEOUT_MS = 30_000;
-const OBS_QUERY_TIMEOUT_MS = 20_000;
+const ARCHIVE_TIMEOUT_MS = 30_000;
+const QUERY_TIMEOUT_MS = 20_000;
 const EVIDENCE_BUDGET_MS = 90_000;
-const MAX_RESPONSE_BYTES = 16 * 1_048_576;
 
 function runObs(args: readonly string[]): ObsOutcome {
   const command = alertObsCommand(args, process.env);
@@ -55,7 +54,7 @@ function runObs(args: readonly string[]): ObsOutcome {
     {
       cwd: REPO_ROOT,
       encoding: 'utf8',
-      timeout: OBS_QUERY_TIMEOUT_MS,
+      timeout: QUERY_TIMEOUT_MS,
       maxBuffer: 32 * 1_048_576,
       env: command.env,
     }
@@ -122,16 +121,19 @@ function readExistingDocument(
   return isWorkItemsDocument(parsed) ? parsed : null;
 }
 
-function buildClient(http: ReturnType<typeof createGlobalHttpClient>) {
-  const settings = metricSettings(process.env);
-  return createPrometheusClient({
-    ...settings,
-    fetch: createDeadlineFetch({
-      fetch: http.fetch,
-      timers: wallTimers,
-      timeoutMs: QUERY_TIMEOUT_MS,
-    }),
-    maxResponseBytes: MAX_RESPONSE_BYTES,
+function buildSource(environment: string) {
+  return archiveMetricSource({
+    env: process.env,
+    http: {
+      fetch: createDeadlineFetch({
+        fetch: createGlobalHttpClient().fetch,
+        timers: wallTimers,
+        timeoutMs: ARCHIVE_TIMEOUT_MS,
+      }),
+    },
+    environment,
+    now: () => wallClock.now(),
+    compact: true,
   });
 }
 
@@ -196,8 +198,8 @@ async function runEvaluation(): Promise<void> {
   const generatedAt = new Date(nowMs).toISOString();
   const sources = objectiveSources();
   const parsedDocs = parseObjectiveFiles([...sources]).map((f) => f.doc);
-  const rules = generateAlertRules(parsedDocs).groups.flatMap((g) => g.rules);
-  const client = buildClient(createGlobalHttpClient());
+  const rules = alertRules(parsedDocs);
+  const source = buildSource(environment);
   let base: WorkItemsDocument = readExistingDocument(mergePath) ?? {
     version: 1,
     generatedAt,
@@ -208,7 +210,7 @@ async function runEvaluation(): Promise<void> {
   if (!alertsOnly) {
     const failures = await evaluateLiveObjectives({
       files: sources,
-      client,
+      source,
       environment,
       nowMs,
     });
@@ -222,17 +224,16 @@ async function runEvaluation(): Promise<void> {
   }
   const gate = await evaluateAlertGate({
     rules,
-    client,
+    source,
     environment,
     nowMs,
-    scope: 'non-burn',
     judging,
   });
   const ruleItems = attachRuleEvidence(gate.items, ports);
   const finalDoc = mergeWorkItemsDocuments(base, ruleItems, generatedAt);
   writeOutput({ outPath, doc: finalDoc, alertsOnly });
   const evalFailed = ruleItems.some(
-    (item) => item.slo === 'alert:prometheus-evaluation-failed'
+    (item) => item.slo === EVALUATION_FAILED_SLO
   );
   if (evalFailed || (failOnAlerts && gate.blocking.length > 0)) {
     process.exitCode = 1;
@@ -269,7 +270,7 @@ function fallbackWorkItem(environment: string, message: string): WorkItem {
     },
     evidence: missingEvidence(null, 'unavailable', message),
     inspect: [
-      'Check OBS_PROMETHEUS_URL / OBS_PROMETHEUS_USER / OBS_TEMPO_TOKEN',
+      'Check the S3_ACCESS_KEY_ID / S3_SECRET_ACCESS_KEY / S3_BUCKET / S3_ENDPOINT / S3_REGION settings the telemetry archive is read with',
     ],
     provesFixed: ['eval-prod-alerts.ts completes without error'],
   };

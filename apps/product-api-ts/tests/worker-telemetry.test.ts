@@ -1,36 +1,89 @@
 import { expect, test } from 'bun:test';
 import {
-  collector,
   deployedMetricsAggregate,
   isDeployed,
-  localMetricsCollector,
   ROOM_SERVICE_NAME,
+  telemetryIsDisabled,
   traceSampleRatioForEnv,
 } from '@apps/product-api-ts/telemetry-config';
 import {
   telemetryEndpointOptions,
+  telemetrySink,
   traceBugReportRequest,
 } from '@apps/product-api-ts/worker-telemetry';
 import { SERVER_SERVICE_NAME } from '@libs/observability-shared-ts/service-names';
+import { OTLP_ARCHIVE_URLS } from '@pkgs/observability-archive-shared-ts/otlp-archive-sink';
 
-const METRICS_URL = 'https://metrics.example/v1/metrics';
-const TRACES_URL = 'https://traces.example/v1/traces';
+const ARCHIVE_SETTINGS = {
+  S3_ACCESS_KEY_ID: 'key',
+  S3_SECRET_ACCESS_KEY: 'secret',
+  S3_BUCKET: 'objects',
+  S3_ENDPOINT: 'https://objects.example',
+  S3_REGION: 'auto',
+};
+const http = { fetch: async () => new Response(null, { status: 500 }) };
+const createId = () => 'id-1';
 
 test('the API and the room server have distinct service names, so their telemetry stays apart', () => {
   expect(ROOM_SERVICE_NAME).not.toBe(SERVER_SERVICE_NAME);
 });
 
-test('a deployed Worker sends spans and logs to its collector, and its runtime metrics only locally', () => {
-  const deployed = { DEPLOYMENT_PROTECTION: 'production' };
+test('a deployed Worker exports into the telemetry archive and a local one to the local OTLP endpoint', () => {
+  const deployed = {
+    DEPLOYMENT_PROTECTION: 'production',
+    DEPLOYMENT_ENVIRONMENT: 'prd',
+    ...ARCHIVE_SETTINGS,
+  };
   expect(isDeployed(deployed)).toBe(true);
-  expect(collector(deployed, ` ${TRACES_URL} `)).toBe(TRACES_URL);
-  expect(localMetricsCollector(deployed, METRICS_URL)).toBeUndefined();
-  expect(localMetricsCollector({}, ` ${METRICS_URL} `)).toBe(METRICS_URL);
-  expect(collector({ OBSERVABILITY_ENABLED: '0' }, TRACES_URL)).toBe(undefined);
-  expect(collector({}, '  ')).toBeUndefined();
+  expect(telemetrySink(deployed, http, createId)?.urls).toEqual(
+    OTLP_ARCHIVE_URLS
+  );
+  expect(
+    telemetrySink(
+      { ...deployed, OTEL_EXPORTER_OTLP_ENDPOINT: 'http://127.0.0.1:4318' },
+      http,
+      createId
+    )?.urls
+  ).toEqual(OTLP_ARCHIVE_URLS);
+  expect(
+    telemetrySink({ DEPLOYMENT_PROTECTION: 'production' }, http, createId)
+  ).toBeUndefined();
+  expect(
+    telemetrySink(
+      { OTEL_EXPORTER_OTLP_ENDPOINT: ' http://127.0.0.1:4318/ ' },
+      http,
+      createId
+    )?.urls
+  ).toEqual({
+    traces: 'http://127.0.0.1:4318/v1/traces',
+    logs: 'http://127.0.0.1:4318/v1/logs',
+    metrics: 'http://127.0.0.1:4318/v1/metrics',
+  });
+  expect(
+    telemetrySink({ ...ARCHIVE_SETTINGS }, http, createId)
+  ).toBeUndefined();
+  expect(
+    telemetrySink({ ...deployed, OBSERVABILITY_ENABLED: '0' }, http, createId)
+  ).toBeUndefined();
 });
 
-test('deployedMetricsAggregate requires deployment, metrics collector url, and PUBSUB_HUB binding', () => {
+test('local telemetry is off without a local OTLP endpoint; deployed telemetry keeps its trail records', () => {
+  expect(telemetryIsDisabled({})).toBe(true);
+  expect(
+    telemetryIsDisabled({ OTEL_EXPORTER_OTLP_ENDPOINT: 'http://127.0.0.1:1' })
+  ).toBe(false);
+  expect(telemetryIsDisabled({ DEPLOYMENT_PROTECTION: 'production' })).toBe(
+    false
+  );
+  expect(
+    telemetryIsDisabled({
+      DEPLOYMENT_PROTECTION: 'production',
+      OBSERVABILITY_ENABLED: '0',
+    })
+  ).toBe(true);
+});
+
+test('deployedMetricsAggregate requires deployment, the telemetry archive, and PUBSUB_HUB binding', () => {
   const hub = {
     idFromName: () => ({}),
     get: () => ({ fetch: async () => new Response(null, { status: 204 }) }),
@@ -38,14 +91,20 @@ test('deployedMetricsAggregate requires deployment, metrics collector url, and P
   expect(
     deployedMetricsAggregate({
       DEPLOYMENT_PROTECTION: 'production',
-      OBSERVABILITY_METRICS_URL: 'https://otlp.example/v1/metrics',
+      ...ARCHIVE_SETTINGS,
       PUBSUB_HUB: hub,
     })
   ).toBe(hub);
   expect(
     deployedMetricsAggregate({
+      DEPLOYMENT_PROTECTION: 'production',
+      PUBSUB_HUB: hub,
+    })
+  ).toBeUndefined();
+  expect(
+    deployedMetricsAggregate({
       DEPLOYMENT_PROTECTION: '',
-      OBSERVABILITY_METRICS_URL: 'https://otlp.example/v1/metrics',
+      ...ARCHIVE_SETTINGS,
       PUBSUB_HUB: hub,
     })
   ).toBeUndefined();
@@ -53,7 +112,7 @@ test('deployedMetricsAggregate requires deployment, metrics collector url, and P
     deployedMetricsAggregate({
       DEPLOYMENT_PROTECTION: 'production',
       OBSERVABILITY_ENABLED: '0',
-      OBSERVABILITY_METRICS_URL: 'https://otlp.example/v1/metrics',
+      ...ARCHIVE_SETTINGS,
       PUBSUB_HUB: hub,
     })
   ).toBeUndefined();
@@ -93,11 +152,15 @@ test('ingestBrowserMetrics skips DO fetch when there are zero metric points', as
       },
     }),
   };
-  const { ingestBrowserMetrics } = telemetryEndpointOptions({
-    DEPLOYMENT_PROTECTION: 'production',
-    OBSERVABILITY_METRICS_URL: METRICS_URL,
-    PUBSUB_HUB: hub,
-  });
+  const { ingestBrowserMetrics } = telemetryEndpointOptions(
+    {
+      DEPLOYMENT_PROTECTION: 'production',
+      ...ARCHIVE_SETTINGS,
+      PUBSUB_HUB: hub,
+    },
+    http,
+    createId
+  );
   expect(ingestBrowserMetrics).toBeDefined();
   const encoder = new TextEncoder();
   const emptyPayload = encoder.encode(

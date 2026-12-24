@@ -1,3 +1,4 @@
+import { is } from '@pkgs/observability-archive-shared-ts/metric-selector';
 import {
   RECONCILIATION_OLDEST_AGE_METRIC,
   RECONCILIATION_ROUNDS_METRIC,
@@ -40,10 +41,8 @@ const RECHECK_ROUNDS: CounterRatioIndicator = {
   sliceBy: null,
   cadence: 'standard',
   metric: RECONCILIATION_ROUNDS_METRIC.name,
-  scope: [
-    { dimension: 'app.outcome', op: 'is', values: ['success', 'failure'] },
-  ],
-  good: [{ dimension: 'app.outcome', op: 'is', values: ['success'] }],
+  scope: [is('app.outcome', 'success', 'failure')],
+  good: [is('app.outcome', 'success')],
 };
 
 export const RECOVERY_INDICATORS: readonly (

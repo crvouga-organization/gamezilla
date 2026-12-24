@@ -1,3 +1,4 @@
+import { is } from '@pkgs/observability-archive-shared-ts/metric-selector';
 import {
   EXPERIENCE_OS_DIMENSION,
   EXPERIENCE_TARGET_DIMENSION,
@@ -18,9 +19,7 @@ import type {
   Matcher,
 } from './slo-indicators';
 
-const GOOD_OUTCOME: readonly Matcher[] = [
-  { dimension: 'app.outcome', op: 'is', values: ['good'] },
-];
+const GOOD_OUTCOME: readonly Matcher[] = [is('app.outcome', 'good')];
 
 const BAD_OUTCOME_COUNTS: FailureCount = { window: '15m', push: 3, page: 6 };
 
@@ -64,13 +63,7 @@ function deviceTarget(input: {
     sli: input.sli,
     owner: input.owner,
     metric: EXPERIENCE_TARGET_METRIC.name,
-    scope: [
-      {
-        dimension: EXPERIENCE_TARGET_DIMENSION,
-        op: 'is',
-        values: [input.target],
-      },
-    ],
+    scope: [is(EXPERIENCE_TARGET_DIMENSION, input.target)],
     sliceBy: EXPERIENCE_OS_DIMENSION,
     minimumEventsPerHour: 30,
     ...(input.investigate === undefined
@@ -89,9 +82,7 @@ function serviceTarget(input: {
     sli: input.sli,
     owner: input.owner,
     metric: SERVICE_TARGET_METRIC.name,
-    scope: [
-      { dimension: SERVICE_TARGET_DIMENSION, op: 'is', values: [input.target] },
-    ],
+    scope: [is(SERVICE_TARGET_DIMENSION, input.target)],
     sliceBy: null,
     minimumEventsPerHour: 5,
     failureCounts: BAD_OUTCOME_COUNTS,
@@ -107,9 +98,7 @@ function zeroToleranceServiceTarget(input: {
     sli: input.sli,
     owner: input.owner,
     metric: SERVICE_TARGET_METRIC.name,
-    scope: [
-      { dimension: SERVICE_TARGET_DIMENSION, op: 'is', values: [input.target] },
-    ],
+    scope: [is(SERVICE_TARGET_DIMENSION, input.target)],
     sliceBy: null,
     minimumEventsPerHour: 5,
   });
@@ -125,8 +114,8 @@ function syncTarget(input: {
     owner: 'runtime',
     metric: SYNC_TARGET_METRIC.name,
     scope: [
-      { dimension: 'app.sync.target', op: 'is', values: [input.target] },
-      { dimension: 'app.sync.cohort', op: 'is', values: [input.cohort] },
+      is('app.sync.target', input.target),
+      is('app.sync.cohort', input.cohort),
     ],
     sliceBy: null,
     minimumEventsPerHour: input.cohort === 'server' ? 30 : 10,

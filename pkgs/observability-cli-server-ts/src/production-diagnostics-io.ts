@@ -1,3 +1,6 @@
+import type { IndexedTraceStore } from '@pkgs/observability-root-shared-ts/indexed';
+import type { NarrateSpan } from '@pkgs/observability-root-shared-ts/narrate';
+import type { TimeRange } from '@pkgs/observability-root-shared-ts/types';
 import { openPgClient } from '@pkgs/sql-client-postgres-server-ts/connect';
 import { createPostgresDbScope } from '@pkgs/sql-client-root-shared-ts/postgres-db-scope';
 import sql from '@pkgs/sql-root-shared-ts/sql';
@@ -13,10 +16,12 @@ import {
   safeLibraryList,
   safeName,
   saveHangQueries,
+  secondsBefore,
   summarizeExtensions,
   summarizeIndexMetadata,
   summarizeParameters,
   summarizeTraceHits,
+  type TraceQuery,
 } from './production-diagnostics';
 import {
   recentStorageTraceIds,
@@ -27,6 +32,7 @@ import {
 
 type DiagnosticsOptions = {
   readonly env: Readonly<Record<string, string | undefined>>;
+  readonly traces: IndexedTraceStore | null;
   readonly fetch: (url: string, init: RequestInit) => Promise<Response>;
   readonly signal: AbortSignal;
   readonly now: number;
@@ -184,44 +190,48 @@ async function databaseDiagnostics(options: DiagnosticsOptions) {
   }
 }
 
-function tempoReader(options: DiagnosticsOptions) {
-  const url = new URL(required(options, 'OBS_TEMPO_URL'));
-  if (
-    url.protocol !== 'https:' ||
-    url.username ||
-    url.password ||
-    url.search ||
-    url.hash
-  ) {
-    throw new Error('Invalid Tempo URL');
-  }
-  const token = required(options, 'OBS_TEMPO_TOKEN');
-  const user = options.env['OBS_TEMPO_USER']?.trim();
-  const authorization = user
-    ? `Basic ${btoa(`${user}:${token}`)}`
-    : `Bearer ${token}`;
-  return (path: string) =>
-    readJson(options, `${url.href.replace(/\/$/, '')}${path}`, authorization);
+function archiveTraces(options: DiagnosticsOptions): IndexedTraceStore {
+  if (options.traces === null)
+    throw new Error('Missing diagnostics configuration');
+  return options.traces;
 }
 
-async function tempoDiagnostics(options: DiagnosticsOptions, end: number) {
-  const read = tempoReader(options);
+async function sampleTraces(traces: IndexedTraceStore, query: TraceQuery) {
+  let cut = false;
+  const refs = await traces.findWhere(query.window, query.filter, {
+    onTruncated: () => {
+      cut = true;
+    },
+  });
+  return summarizeTraceHits(refs, cut);
+}
+
+async function spansOf(
+  traces: IndexedTraceStore,
+  id: string,
+  window: TimeRange
+): Promise<readonly NarrateSpan[]> {
+  return (await traces.traceIn(id, window))?.spans ?? [];
+}
+
+async function saveHangDiagnostics(options: DiagnosticsOptions, end: number) {
+  const traces = archiveTraces(options);
   return Promise.all(
-    saveHangQueries(end).map(async ({ seconds, condition, params }) => ({
+    saveHangQueries(end).map(async ({ seconds, condition, ...query }) => ({
       seconds,
       condition,
-      ...summarizeTraceHits(await read(`/api/search?${params}`)),
+      ...(await sampleTraces(traces, query)),
     }))
   );
 }
 
 async function loadTraceDiagnostics(options: DiagnosticsOptions, end: number) {
-  const read = tempoReader(options);
+  const traces = archiveTraces(options);
   const windows = await Promise.all(
-    loadHangQueries(end).map(async ({ source, seconds, params }) => ({
+    loadHangQueries(end).map(async ({ source, seconds, ...query }) => ({
       source,
       seconds,
-      ...summarizeTraceHits(await read(`/api/search?${params}`)),
+      ...(await sampleTraces(traces, query)),
     }))
   );
   const samples = slowTraceSources.flatMap((source) =>
@@ -231,26 +241,27 @@ async function loadTraceDiagnostics(options: DiagnosticsOptions, end: number) {
         .flatMap((window) => window.traces)
     ).map((id) => ({ source, id }))
   );
-  const traces = await Promise.all(
+  const day = secondsBefore(end, 86_400);
+  const sampled = await Promise.all(
     samples.map(async ({ source, id }) => ({
       source,
       id,
-      ...summarizeTraceSpans(await read(`/api/traces/${id}`)),
+      ...summarizeTraceSpans(await spansOf(traces, id, day)),
     }))
   );
-  return { windows, traces };
+  return { windows, traces: sampled };
 }
 
 async function storageTraceDiagnostics(
   options: DiagnosticsOptions,
   end: number
 ) {
-  const read = tempoReader(options);
+  const traces = archiveTraces(options);
   const windows = await Promise.all(
-    storageQueries(end).map(async ({ source, seconds, params }) => ({
+    storageQueries(end).map(async ({ source, seconds, ...query }) => ({
       source,
       seconds,
-      ...summarizeTraceHits(await read(`/api/search?${params}`)),
+      ...(await sampleTraces(traces, query)),
     }))
   );
   const samples = storageTraceSources.flatMap((source) =>
@@ -258,14 +269,15 @@ async function storageTraceDiagnostics(
       windows.filter((window) => window.source === source)
     ).map((id) => ({ source, id }))
   );
-  const traces = await Promise.all(
+  const day = secondsBefore(end, 86_400);
+  const sampled = await Promise.all(
     samples.map(async ({ source, id }) => ({
       source,
       id,
-      ...summarizeStorageTrace(await read(`/api/traces/${id}`)),
+      ...summarizeStorageTrace(await spansOf(traces, id, day)),
     }))
   );
-  return { windows, traces };
+  return { windows, traces: sampled };
 }
 
 function windowEnd(options: DiagnosticsOptions): number {
@@ -311,21 +323,21 @@ export async function collectProductionDiagnostics(
       planetScaleDiagnostics(options, 'extensions')
     ),
     report('Postgres catalog', () => databaseDiagnostics(options)),
-    report('Save-hang Tempo samples', async () => {
+    report('Save-hang trace samples', async () => {
       const end = windowEnd(options);
       return {
         endUtc: new Date(end * 1000).toISOString(),
-        windows: await tempoDiagnostics(options, end),
+        windows: await saveHangDiagnostics(options, end),
       };
     }),
-    report('Slow-load Tempo samples', async () => {
+    report('Slow-load trace samples', async () => {
       const end = windowEnd(options);
       return {
         endUtc: new Date(end * 1000).toISOString(),
         ...(await loadTraceDiagnostics(options, end)),
       };
     }),
-    report('Slow-storage Tempo samples', async () => {
+    report('Slow-storage trace samples', async () => {
       const end = windowEnd(options);
       return {
         endUtc: new Date(end * 1000).toISOString(),

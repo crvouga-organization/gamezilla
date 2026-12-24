@@ -38,8 +38,6 @@ export type MetricsAggregatorConfig = {
   readonly defaultServiceName: string;
   readonly environment: string;
   readonly metricsUrl: string | undefined;
-  readonly collectorUser: string | undefined;
-  readonly collectorToken: string | undefined;
   readonly clock: Clock;
   readonly timers: Timers;
   readonly http: HttpClient;
@@ -176,8 +174,6 @@ async function handleFlushRequest(
   if (url !== undefined && outgoing.resourceMetrics.length > 0) {
     ok = await postAggregateOtlpExport({
       url,
-      collectorUser: config.collectorUser,
-      collectorToken: config.collectorToken,
       timers: config.timers,
       http: config.http,
       body: JSON.stringify(outgoing),

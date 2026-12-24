@@ -23,12 +23,8 @@ export type StackServices = {
   readonly postgres: { readonly databaseUrl: string };
   readonly s3: { readonly endpoint: string };
   readonly observability: {
-    readonly collectorUrl: string;
-    readonly logsUrl: string;
-    readonly metricsUrl: string;
-    readonly traceDir: string | null;
-    readonly tempoUrl: string | null;
-    readonly grafanaUrl: string | null;
+    readonly endpoint: string;
+    readonly traceDir: string;
   };
   readonly idp: {
     readonly adminIdentities: readonly LocalAdminIdentity[];
@@ -186,10 +182,6 @@ function readPublished<T>(value: unknown, readValue: Reader<T>): Published<T> {
   throw new Error(`unknown published service state ${String(state)}`);
 }
 
-function readNullableString(value: unknown, what: string): string | null {
-  return value === null ? null : requireString(value, what);
-}
-
 function readStringMap(value: unknown, what: string): Record<string, string> {
   return Object.fromEntries(
     Object.entries(requireRecord(value, what)).map(([key, entry]) => [
@@ -240,12 +232,8 @@ const readers: {
   observability: (value) => {
     const row = requireRecord(value, 'observability');
     return {
-      collectorUrl: requireString(row['collectorUrl'], 'collectorUrl'),
-      logsUrl: requireString(row['logsUrl'], 'logsUrl'),
-      metricsUrl: requireString(row['metricsUrl'], 'metricsUrl'),
-      traceDir: readNullableString(row['traceDir'], 'traceDir'),
-      tempoUrl: readNullableString(row['tempoUrl'], 'tempoUrl'),
-      grafanaUrl: readNullableString(row['grafanaUrl'], 'grafanaUrl'),
+      endpoint: requireString(row['endpoint'], 'endpoint'),
+      traceDir: requireString(row['traceDir'], 'traceDir'),
     };
   },
   idp: (value) => {

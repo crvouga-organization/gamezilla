@@ -3,6 +3,7 @@ import {
   fillUnsetEnv,
   OBS_QUERY_KEYS,
   productionQueryRequested,
+  queryKeysUnset,
   takeEnvFlag,
 } from '@libs/secrets-shared-ts/obs-query-env';
 
@@ -12,7 +13,8 @@ describe('production query credentials', () => {
     expect(productionQueryRequested(['platform', '--service', 'example'])).toBe(
       true
     );
-    expect(productionQueryRequested(['last', '--source', 'tempo'])).toBe(true);
+    expect(productionQueryRequested(['production-diagnostics'])).toBe(true);
+    expect(productionQueryRequested(['last', '--source', 'local'])).toBe(false);
     expect(productionQueryRequested(['last', '--source=prod'])).toBe(true);
     expect(productionQueryRequested(['last'])).toBe(false);
     expect(
@@ -20,29 +22,42 @@ describe('production query credentials', () => {
     ).toBe(false);
   });
 
-  test('fills missing query keys and leaves an owner url and a set token alone', () => {
+  test('fills missing archive and database keys and leaves an owner url and a set key alone', () => {
     const env: Record<string, string | undefined> = {
-      OBS_TEMPO_TOKEN: 'already',
+      S3_SECRET_ACCESS_KEY: 'already',
       DATABASE_URL: 'postgresql://owner:secret@db/neondb',
-      GRAFANA_CLOUD_API_TOKEN: 'admin',
     };
     fillUnsetEnv(
       env,
       new Map([
-        ['OBS_TEMPO_URL', 'https://tempo.example'],
-        ['OBS_TEMPO_USER', 'stack'],
-        ['OBS_TEMPO_TOKEN', 'replacement'],
+        ['S3_ACCESS_KEY_ID', 'key-id'],
+        ['S3_SECRET_ACCESS_KEY', 'replacement'],
+        ['S3_BUCKET', 'objects'],
+        ['S3_ENDPOINT', 'https://objects.example'],
+        ['S3_REGION', 'auto'],
         ['OBS_READONLY_DATABASE_URL', 'postgresql://obs_read:secret@db/neondb'],
         ['DATABASE_URL', 'postgresql://owner:other@db/neondb'],
       ]),
       OBS_QUERY_KEYS
     );
-    expect(env['OBS_TEMPO_URL']).toBe('https://tempo.example');
-    expect(env['OBS_TEMPO_USER']).toBe('stack');
-    expect(env['OBS_TEMPO_TOKEN']).toBe('already');
+    expect(env['S3_ACCESS_KEY_ID']).toBe('key-id');
+    expect(env['S3_SECRET_ACCESS_KEY']).toBe('already');
+    expect(env['S3_BUCKET']).toBe('objects');
     expect(env['OBS_READONLY_DATABASE_URL']).toContain('obs_read');
     expect(env['DATABASE_URL']).toContain('owner:secret');
-    expect(env['GRAFANA_CLOUD_API_TOKEN']).toBe('admin');
+    expect(queryKeysUnset(env, OBS_QUERY_KEYS)).toEqual([]);
+  });
+
+  test('names the query keys that are still unset', () => {
+    expect(
+      queryKeysUnset({ S3_BUCKET: 'objects', S3_REGION: ' ' }, OBS_QUERY_KEYS)
+    ).toEqual([
+      'S3_ACCESS_KEY_ID',
+      'S3_SECRET_ACCESS_KEY',
+      'S3_ENDPOINT',
+      'S3_REGION',
+      'OBS_READONLY_DATABASE_URL',
+    ]);
   });
 });
 

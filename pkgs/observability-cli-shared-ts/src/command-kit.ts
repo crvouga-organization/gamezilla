@@ -63,7 +63,7 @@ export function searching(args: ObsArgs): {
         const why =
           notice.reason === 'limit'
             ? `stopped after ${notice.kept} traces`
-            : `a one-second slice still held more than the store returns, kept ${notice.kept}`;
+            : `the window held more export files than one search reads, kept the newest ${notice.kept}`;
         notes.push(
           `${notice.search}: ${why}; narrow --window, or pass --all for up to ${ALL_LIMIT}`
         );
