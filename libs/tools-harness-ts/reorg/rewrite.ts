@@ -52,17 +52,34 @@ const TIERS = new Set([
 
 const WORKSPACE_ROOT = /^(?:libs|pkgs|specs|apps)\/[^/]+/;
 
-function relativeTarget(plan: Plan, target: string) {
-  const ext = EXTENSIONS.find((suffix) => plan.targets.has(target + suffix));
-  if (ext !== undefined) {
-    const moved = mapPath(plan.moves, target + ext);
-    const to = ext && moved.endsWith(ext) ? moved.slice(0, -ext.length) : moved;
-    return { to, heuristic: TIERS.has(target) };
-  }
-  const untrackedWorkspace = target.match(WORKSPACE_ROOT)?.[0];
-  if (untrackedWorkspace && plan.targets.has(untrackedWorkspace))
-    return { to: mapPath(plan.moves, target), heuristic: true };
-  return undefined;
+interface Target {
+  readonly to: string;
+  readonly extension: string;
+  readonly heuristic: boolean;
+}
+
+function relativeTarget(
+  plan: Plan,
+  target: string,
+  directoryOnly: boolean
+): Target | undefined {
+  const extension = directoryOnly
+    ? undefined
+    : EXTENSIONS.find((suffix) => plan.tracked.has(target + suffix));
+  if (extension !== undefined)
+    return {
+      to: mapPath(plan.moves, target + extension),
+      extension,
+      heuristic: false,
+    };
+  const workspace = target.match(WORKSPACE_ROOT)?.[0];
+  const known = plan.targets.has(target);
+  if (!known && !(workspace && plan.targets.has(workspace))) return undefined;
+  return {
+    to: mapPath(plan.moves, target),
+    extension: '',
+    heuristic: !known || TIERS.has(target),
+  };
 }
 
 function repositoryRooted(
@@ -91,10 +108,23 @@ function literalPart(original: string): string {
     : original.slice(0, original.lastIndexOf('/', glob) + 1);
 }
 
-function relativeSpecifier(fromDir: string, target: string, token: string) {
-  const path = posix.relative(fromDir, target) || '.';
+function withoutExtension({ to, extension }: Target): string {
+  return extension !== '' && to.endsWith(extension)
+    ? to.slice(0, -extension.length)
+    : to;
+}
+
+function relativeSpecifier(fromDir: string, hit: Target, token: string) {
+  const path = withoutExtension({
+    ...hit,
+    to: posix.relative(fromDir, hit.to) || '.',
+  });
   const prefix = /^\.\.?($|\/)/.test(path) ? '' : './';
   return prefix + path + (token.endsWith('/') ? '/' : '');
+}
+
+function resolveFrom(directory: string, token: string): string {
+  return posix.join(directory, token).replace(/\/$/, '');
 }
 
 function relative(
@@ -104,16 +134,15 @@ function relative(
   start: number
 ): Change | undefined {
   const token = literalPart(original);
-  const oldDir = posix.dirname(file);
-  const newDir = posix.dirname(mapPath(plan.moves, file));
-  const target = posix.join(oldDir, token).replace(/\/$/, '');
-  const hit = relativeTarget(plan, target);
+  const target = resolveFrom(posix.dirname(file), token);
+  const hit = relativeTarget(plan, target, token.endsWith('/'));
   if (hit === undefined) return repositoryRooted(plan, token, start);
-  if (oldDir === newDir && hit.to === target) return undefined;
+  const newDir = posix.dirname(mapPath(plan.moves, file));
+  if (resolveFrom(newDir, token) === withoutExtension(hit)) return undefined;
   return {
     start,
     token,
-    replacement: relativeSpecifier(newDir, hit.to, token),
+    replacement: relativeSpecifier(newDir, hit, token),
     kind: hit.heuristic ? 'heuristic' : 'resolved',
   };
 }

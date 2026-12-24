@@ -21,8 +21,8 @@ import { allowanceMatcher, readAllowances } from './manual-allow';
 import { type Plan, planMoves } from './plan';
 import planDocument from './plan-document.json';
 import { formatProblems, type Problem } from './problems';
-import { type Registry, readRegistry } from './registry';
 import { recordWorkspaceMoves } from './recorded-workspaces';
+import { type Registry, readRegistry } from './registry';
 import { countKinds, manualReport, manualSummary } from './report';
 import {
   isDirectory,
@@ -233,7 +233,11 @@ function load(flags: Flags) {
     directory,
     slashPath(relative(root, registryFile))
   );
-  return { plan, problems, engine: { directory, textEdits, keepsOld, registry } };
+  return {
+    plan,
+    problems,
+    engine: { directory, textEdits, keepsOld, registry },
+  };
 }
 
 function write(

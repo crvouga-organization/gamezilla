@@ -1,10 +1,6 @@
 // @io-wall-ok filesystem
 import { readFileSync } from 'node:fs';
-import {
-  isString,
-  parseChecked,
-  recordOf,
-} from '../scripts/checked-shape';
+import { isString, parseChecked, recordOf } from '../scripts/checked-shape';
 import type { Plan } from './plan';
 import { type Registry, workspaceMoves } from './registry';
 
