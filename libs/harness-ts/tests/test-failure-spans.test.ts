@@ -1,6 +1,6 @@
 import { expect, test } from 'bun:test';
-import type { JunitCase } from '@libs/harness-ts/junit-cases';
 import { testFailureSpans } from '@libs/harness-ts/test-failure-spans';
+import type { JunitCase } from '@pkgs/harness-root-shared-ts/junit-cases';
 import { ATTR } from '@pkgs/observability-root-shared-ts/attributes';
 
 const OPTIONS = {

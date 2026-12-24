@@ -6592,7 +6592,7 @@
         },
         {
           "kind": "test",
-          "path": "libs/tools-harness-ts/scripts/deploy-puzzle-catalog.test.ts"
+          "path": "libs/release-gate-harness-ts/scripts/deploy-puzzle-catalog.test.ts"
         },
         {
           "kind": "test",

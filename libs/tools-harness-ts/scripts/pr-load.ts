@@ -66,10 +66,10 @@ function isGateModule(
 
 async function gateTasks(): Promise<string[]> {
   const loaded: unknown = await import(
-    join(import.meta.dirname, 'pr-tasks.ts')
+    join(import.meta.dirname, 'ci-stage.ts')
   );
   if (!isGateModule(loaded))
-    throw new Error('pr-tasks.ts must export PR_TASKS as a list of strings');
+    throw new Error('ci-stage.ts must export PR_TASKS as a list of strings');
   return [...loaded.PR_TASKS];
 }
 

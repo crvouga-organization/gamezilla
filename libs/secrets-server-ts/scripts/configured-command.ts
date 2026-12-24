@@ -53,11 +53,11 @@ const configuredEnv = {
 const tasks =
   mode === 'fixture'
     ? [
-        '@libs/tools-harness-ts#generate:brand-artifacts',
+        '@libs/release-gate-harness-ts#generate:brand-artifacts',
         '@libs/observability-server-ts#generate:slo',
-        '@libs/tools-harness-ts#generate:identity-agents',
+        '@libs/release-gate-harness-ts#generate:identity-agents',
       ]
-    : ['@libs/tools-harness-ts#configure:brand'];
+    : ['@libs/release-gate-harness-ts#configure:brand'];
 
 if (input.prepareIdentity) {
   const configured = spawnSync(

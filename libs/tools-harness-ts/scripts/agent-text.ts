@@ -1,3 +1,5 @@
+import { workspace } from './workspace-tools';
+
 const UNSTRUCTURED_EXTENSION =
   /\.(?:md|mdx|markdown|rst|adoc|asciidoc|txt|mdc|org)$/i;
 
@@ -164,12 +166,11 @@ export const HARNESS_CONFIG_PATHS: readonly string[] =
 
 const DANGLING_DOC_SKIP_PATHS: readonly RegExp[] = [
   /\.test\.[cm]?[jt]sx?$/,
-  /^libs\/tools-harness-ts\/goal\/known-bugs\//,
   /^specs\//,
 ];
 
 const DANGLING_DOC_EXACT_SKIP: ReadonlySet<string> = new Set([
-  'libs/tools-harness-ts/scripts/verify-spec-ownership.ts',
+  'libs/release-gate-harness-ts/scripts/verify-spec-ownership.ts',
 ]);
 
 const DANGLING_DOC_PATTERNS: readonly RegExp[] = [
@@ -301,6 +302,7 @@ export function inlineInstructionErrors(
 
 function shouldSkipDanglingDocFile(path: string): boolean {
   return (
+    path.startsWith(workspace.knownBugsDir + '/') ||
     DANGLING_DOC_EXACT_SKIP.has(path) ||
     DANGLING_DOC_SKIP_PATHS.some((pattern) => pattern.test(path))
   );

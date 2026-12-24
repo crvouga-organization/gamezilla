@@ -10,11 +10,11 @@ import {
   writeFileSync,
 } from 'node:fs';
 import { join, relative, resolve } from 'node:path';
-import { parseJunit } from '@libs/harness-ts/junit-cases';
 import { PRODUCT_HARNESS_TIMEOUT_MS } from '@libs/harness-ts/product-harness-timeout';
 import { testFailureSpans } from '@libs/harness-ts/test-failure-spans';
 import { wallClock } from '@pkgs/clock-shared-ts/wall';
 import { stubFileName, stubSource } from '@pkgs/gherkin-shared-ts/stubs';
+import { parseJunit } from '@pkgs/harness-root-shared-ts/junit-cases';
 import { specParallelism } from '@pkgs/os-server-ts/test-concurrency';
 import { slashPath } from '@pkgs/os-shared-ts/slash-path';
 import {

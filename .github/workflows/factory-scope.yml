@@ -119,7 +119,7 @@ jobs:
             const restricted = [
               'bun.lock', 'bunfig.toml', 'patches/', '.github/', '.gitguardian.yaml', '.gitleaks.toml', 'biome.json', 'biome.shared.json',
               'mise-tasks/', 'mise.toml', 'oxlint.config.mts', 'tsconfig.base.json', 'turbo.json',
-              'libs/infra-', 'libs/secrets-', 'libs/srp-lint-harness-ts/', 'libs/tools-harness-ts/',
+              'libs/infra-', 'libs/secrets-', 'libs/srp-lint-harness-ts/', 'libs/tools-harness-ts/', 'libs/release-gate-harness-ts/', 'workspace-tools.json',
               'pkgs/secret-', 'pkgs/secrets-'
             ];
             const isRestricted = path => path.endsWith('.tf') || restricted.some(entry =>
@@ -134,8 +134,8 @@ jobs:
               ['libs/tools-harness-ts/scripts/p10-policy.ts', '3533e0cdfc24032468571efcf0be514bb0561455d47ea8d8163c2a41023f705d'],
               ['libs/tools-harness-ts/scripts/p10-config-policy.ts', 'ff138c372876614247ef8b7d04c6a24218cb4f56c48ac053c141702efff14127'],
               ['libs/tools-harness-ts/scripts/source-comments.ts', '57bfe03d962d7d22821afa821ebf99f094f99fe10e84894fa6a638953c0aa796'],
-              ['libs/tools-harness-ts/scripts/coverage-thresholds.ts', '074db8878eb0b0107339a67afa258cae8cd86793ba62ca2a82b841a760913b90'],
-              ['libs/tools-harness-ts/scripts/verify-coverage.ts', 'ea2ad7b1c803d0af05207901a823467be0696820615000586d25451774ba0062'],
+              ['libs/release-gate-harness-ts/scripts/coverage-thresholds.ts', '83465b5054e831d0fc0154b8a7c7c1c598023d01d19d755e9b603d26fda27c13'],
+              ['libs/release-gate-harness-ts/scripts/verify-coverage.ts', '45310100adeb944bfe47828940de0264976e3d7452caa8665d5f6203afdf4d2c'],
               ['libs/tools-harness-ts/scripts/dbc-rules.ts', 'ba9ed707ac17db2e052ec5436bd34dc8f7ad3cc7b0801c855113b4b5c0f19e28'],
               ['libs/tools-harness-ts/scripts/dbc-analyze.ts', 'ceddcd3d4ada03e01fc219adb264712889822b80f5c0f76879996a6b1c59b63a'],
               ['libs/tools-harness-ts/scripts/dbc-check-calls.ts', '48c2387cb5fca9b15ddd5298efea200adee1ee6e253026469b17951410ecfc57'],
@@ -418,7 +418,7 @@ jobs:
               return commands.includes('set -euo pipefail') &&
                 !commands.some(line => /^(?:exit|return)\b/.test(line)) &&
                 commands.some(line => /^bun test\b/.test(line) && line.includes('verify-coverage.test.ts') && !/\|\||;\s*true\b/.test(line)) &&
-                commands.some(line => new RegExp('^(?:ex' + 'ec\\s+)?bun(?:\\s+run)?\\s+libs/tools-harness-ts/scripts/verify-coverage\\.ts\\s+--critical$').test(line));
+                commands.some(line => new RegExp('^(?:ex' + 'ec\\s+)?bun(?:\\s+run)?\\s+libs/release-gate-harness-ts/scripts/verify-coverage\\.ts\\s+--critical$').test(line));
             }
 
             function prCoverageValid(text) {

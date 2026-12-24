@@ -1,5 +1,5 @@
 // @io-wall-ok filesystem
-import { parseJunit } from '@libs/harness-ts/junit-cases';
+import { parseJunit } from '@pkgs/harness-root-shared-ts/junit-cases';
 import { slashPath } from '@pkgs/os-shared-ts/slash-path';
 
 export type TestPackage = {

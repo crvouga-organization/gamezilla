@@ -231,10 +231,9 @@
         "$TURBO_ROOT$/libs/tools-harness-ts/scripts/storybook-source-comments.ts",
         "$TURBO_ROOT$/libs/tools-harness-ts/scripts/stylesheet-config-comments.ts",
         "$TURBO_ROOT$/libs/tools-harness-ts/scripts/checked-shape.ts",
-        "$TURBO_ROOT$/libs/tools-harness-ts/goal/known-bugs.ts",
-        "$TURBO_ROOT$/libs/tools-harness-ts/goal/goal-manifest.ts",
-        "$TURBO_ROOT$/libs/tools-harness-ts/goal/playwright-regression-proof.ts",
-        "$TURBO_ROOT$/libs/tools-harness-ts/goal/quint-regression-proof.ts",
+        "$TURBO_ROOT$/workspace-tools.json",
+        "$TURBO_ROOT$/libs/tools-harness-ts/scripts/workspace-tools.ts",
+        "$TURBO_ROOT$/libs/tools-harness-ts/scripts/registered-regression-test.ts",
         "$TURBO_ROOT$/libs/tools-harness-ts/scripts/determinism-path-resolver.ts",
         "$TURBO_ROOT$/libs/tools-harness-ts/scripts/determinism-value-uses.ts",
         "$TURBO_ROOT$/libs/tools-harness-ts/scripts/argument-batches.ts",
@@ -554,7 +553,7 @@
       "inputs": [
         "$TURBO_DEFAULT$",
         "!**/*.md",
-        "$TURBO_ROOT$/libs/tools-harness-ts/scripts/verify-worker-bundle.ts",
+        "$TURBO_ROOT$/libs/release-gate-harness-ts/scripts/verify-worker-bundle.ts",
         "$TURBO_ROOT$/libs/tools-harness-ts/scripts/worker-compat-date.ts",
         "$TURBO_ROOT$/libs/product-identity/product-identity.json",
         "$TURBO_ROOT$/libs/product-identity-shared-ts/src/identity-placeholders.ts",
@@ -1732,9 +1731,9 @@
       "inputs": [
         "$TURBO_DEFAULT$",
         "!**/*.md",
-        "$TURBO_ROOT$/libs/tools-harness-ts/scripts/verify-board-contract.ts",
-        "$TURBO_ROOT$/libs/tools-harness-ts/scripts/board-import-contract.ts",
-        "$TURBO_ROOT$/libs/tools-harness-ts/scripts/board-sound-contract.ts"
+        "$TURBO_ROOT$/libs/release-gate-harness-ts/scripts/verify-board-contract.ts",
+        "$TURBO_ROOT$/libs/release-gate-harness-ts/scripts/board-import-contract.ts",
+        "$TURBO_ROOT$/libs/release-gate-harness-ts/scripts/board-sound-contract.ts"
       ],
       "outputs": [],
       "outputLogs": "errors-only"
@@ -1960,7 +1959,7 @@
         "libs/app-root-shared-ts/locales/*/messages.po",
         "libs/app-root-shared-ts/locales/*/messages.ts"
       ],
-      "dependsOn": ["@libs/tools-harness-ts#generate:identity"]
+      "dependsOn": ["@libs/release-gate-harness-ts#generate:identity"]
     },
     "//#task:spec:catalog": {
       "dependsOn": [
@@ -1968,7 +1967,7 @@
         "@pkgs/openslo-shared-ts#src",
         "@pkgs/os-shared-ts#src",
         "@pkgs/sql-client-root-shared-ts#src",
-        "@libs/tools-harness-ts#generate:identity"
+        "@libs/release-gate-harness-ts#generate:identity"
       ],
       "inputs": [
         "specs/**",
@@ -1977,11 +1976,13 @@
         "{apps,libs,pkgs}/*/tests/{steps,quint,dmn,alloy,openslo}/**/*.ts",
         "libs/harness-ts/src/platform.ts",
         "libs/tools-harness-ts/package.json",
-        "libs/tools-harness-ts/scripts/spec-*.ts",
-        "!libs/tools-harness-ts/scripts/*.test.ts",
+        "libs/release-gate-harness-ts/package.json",
+        "libs/release-gate-harness-ts/scripts/spec-*.ts",
+        "libs/tools-harness-ts/scripts/test-parts.ts",
+        "!libs/release-gate-harness-ts/scripts/*.test.ts",
         "libs/tools-harness-ts/scripts/determinism-sql.ts",
         "libs/tools-harness-ts/scripts/json-narrow.ts",
-        "libs/tools-harness-ts/scripts/model-phase.ts",
+        "libs/release-gate-harness-ts/scripts/model-phase.ts",
         "libs/tools-harness-ts/scripts/step-registration-globs.ts",
         "libs/tools-harness-ts/scripts/turbo-config.ts",
         "libs/tools-harness-ts/scripts/write-generated.ts"
@@ -2006,7 +2007,7 @@
         "pkgs/ui-root-client-ts/src/tokens.json",
         "pkgs/ui-root-shared-ts/src/token-names.ts"
       ],
-      "dependsOn": ["@libs/tools-harness-ts#generate:identity"]
+      "dependsOn": ["@libs/release-gate-harness-ts#generate:identity"]
     },
     "//#task:sounds:check": {
       "inputs": [
@@ -2025,7 +2026,7 @@
         "pkgs/turn-game-shared-ts/src/game-cue.ts"
       ],
       "outputs": [],
-      "dependsOn": ["@libs/tools-harness-ts#generate:identity"]
+      "dependsOn": ["@libs/release-gate-harness-ts#generate:identity"]
     },
     "//#task:sounds:generate": {
       "inputs": [
@@ -2044,7 +2045,7 @@
         "pkgs/turn-game-shared-ts/src/game-cue.ts"
       ],
       "outputs": [],
-      "dependsOn": ["@libs/tools-harness-ts#generate:identity"]
+      "dependsOn": ["@libs/release-gate-harness-ts#generate:identity"]
     },
     "//#task:sounds:plan": {
       "cache": false
@@ -2062,7 +2063,7 @@
         "@pkgs/alloy-shared-ts#src",
         "@pkgs/dmn-shared-ts#src",
         "@libs/games-harness-ts#generate:feature-variants",
-        "@libs/tools-harness-ts#generate:identity"
+        "@libs/release-gate-harness-ts#generate:identity"
       ],
       "inputs": [
         "specs/**",

@@ -1,6 +1,7 @@
 // @io-wall-ok process
-import { batchableUnitTasks } from '@libs/harness-ts/pr-shard-balance';
+
 import type { Change } from './pr-selection';
+import { batchableUnitTasks } from './pr-shard-balance';
 import type { RunPlan } from './turbo-preflight';
 import { configureTypeBatch, sharedTypeChecks } from './type-batch-plan';
 import { configureBatches, unitAssignments } from './unit-batch';

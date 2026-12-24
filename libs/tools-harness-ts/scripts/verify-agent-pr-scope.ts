@@ -20,6 +20,8 @@ export const AGENT_RESTRICTED_PATHS: readonly string[] = [
   'libs/secrets-',
   'libs/srp-lint-harness-ts/',
   'libs/tools-harness-ts/',
+  'libs/release-gate-harness-ts/',
+  'workspace-tools.json',
   'pkgs/secret-',
   'pkgs/secrets-',
 ];

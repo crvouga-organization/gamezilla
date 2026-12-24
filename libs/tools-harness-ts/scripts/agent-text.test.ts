@@ -165,11 +165,11 @@ test('dangling references to removed docs are detected in non-test sources', () 
       { path: 'libs/a/src/b.ts', text: "const x = 'README.md';" },
       { path: 'libs/a/tests/a.test.ts', text: "const x = 'docs/POLYGLOT.md';" },
       {
-        path: 'libs/tools-harness-ts/goal/known-bugs/example.json',
+        path: 'libs/release-gate-harness-ts/goal/known-bugs/example.json',
         text: '{"note": "docs/CI_REQUIREMENTS.md"}',
       },
       {
-        path: 'libs/tools-harness-ts/scripts/verify-spec-ownership.ts',
+        path: 'libs/release-gate-harness-ts/scripts/verify-spec-ownership.ts',
         text: "const x = 'specs/README.md';",
       },
       { path: 'specs/product.machine.json', text: '"specs/README.md"' },

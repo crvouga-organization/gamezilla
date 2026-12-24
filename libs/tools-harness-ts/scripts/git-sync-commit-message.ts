@@ -1,4 +1,4 @@
-import { isSpecFile } from './verify-spec-ownership';
+import { isSpecFile } from './spec-path';
 
 const TITLE_MAX_LENGTH = 72;
 

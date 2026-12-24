@@ -147,6 +147,13 @@
       "@libs/spaces-server-ts/*": ["./libs/spaces-server-ts/src/*"],
       "@libs/spaces-shared-ts/*": ["./libs/spaces-shared-ts/src/*"],
       "@libs/test-ids-shared-ts/*": ["./libs/test-ids-shared-ts/src/*"],
+      "@libs/tools-harness-ts/*": ["./libs/tools-harness-ts/scripts/*"],
+      "@libs/tools-harness-ts/lingui-scope": [
+        "./libs/tools-harness-ts/catalog/lingui-scope.ts"
+      ],
+      "@libs/tools-harness-ts/naming-rules": [
+        "./libs/tools-harness-ts/naming/naming-rules.ts"
+      ],
       "@libs/user-search-client-ts/*": ["./libs/user-search-client-ts/src/*"],
       "@libs/user-search-shared-ts/*": ["./libs/user-search-shared-ts/src/*"],
       "@pkgs/a11y-shared-ts/*": ["./pkgs/a11y-shared-ts/src/*"],

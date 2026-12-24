@@ -38,9 +38,9 @@ function writeRootFiles(root: string): void {
     })
   );
   write(
-    'libs/tools-harness-ts/package.json',
+    'libs/release-gate-harness-ts/package.json',
     JSON.stringify({
-      name: '@libs/tools-harness-ts',
+      name: '@libs/release-gate-harness-ts',
       private: true,
       scripts: {
         'generate:brand-artifacts': 'bun brand.ts',
@@ -53,8 +53,8 @@ function writeRootFiles(root: string): void {
     JSON.stringify({ name: '@pkgs/ui-root-shared-ts', private: true })
   );
   write(
-    'libs/tools-harness-ts/turbo.json',
-    readFileSync(join(ROOT, 'libs/tools-harness-ts/turbo.json'), 'utf8')
+    'libs/release-gate-harness-ts/turbo.json',
+    readFileSync(join(ROOT, 'libs/release-gate-harness-ts/turbo.json'), 'utf8')
   );
   write('turbo.json', readFileSync(join(ROOT, 'turbo.json'), 'utf8'));
   write('mise.toml', readFileSync(join(ROOT, 'mise.toml'), 'utf8'));

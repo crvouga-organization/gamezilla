@@ -63,7 +63,7 @@ describe('root scripts', () => {
     expect(
       root({
         report: 'turbo run //#task:report --',
-        'task:report': 'bun run libs/tools-harness-ts/scripts/report.ts',
+        'task:report': 'bun run libs/release-gate-harness-ts/scripts/report.ts',
         'ci:audit': 'bun run libs/tools-harness-ts/scripts/ci-audit.ts',
         'db:migrate':
           'SECRETS_ENV=dev bun run libs/secrets-server-ts/scripts/secrets-run.ts -- turbo run @libs/runtime-server-ts#migrate --only --',
@@ -75,7 +75,7 @@ describe('root scripts', () => {
 
   test('a command that runs its program directly is refused', () => {
     expect(
-      root({ report: 'bun run libs/tools-harness-ts/scripts/report.ts' })
+      root({ report: 'bun run libs/release-gate-harness-ts/scripts/report.ts' })
     ).toEqual([expect.stringContaining('`report` runs outside Turborepo')]);
   });
 
@@ -88,14 +88,16 @@ describe('root scripts', () => {
   test('a launcher is one turbo run, not a chain', () => {
     const [violation] = root({
       report: 'turbo run //#task:report && turbo run lint',
-      'task:report': 'bun run libs/tools-harness-ts/scripts/report.ts',
+      'task:report': 'bun run libs/release-gate-harness-ts/scripts/report.ts',
     });
     expect(violation).toContain('chains commands around turbo');
   });
 
   test("a command's body has a launcher that runs it", () => {
     expect(
-      root({ 'task:report': 'bun run libs/tools-harness-ts/scripts/report.ts' })
+      root({
+        'task:report': 'bun run libs/release-gate-harness-ts/scripts/report.ts',
+      })
     ).toEqual([
       expect.stringContaining('`report` does not run `//#task:report`'),
     ]);
@@ -256,13 +258,13 @@ describe('this repository', () => {
 
   test('files generated at install are cached by what they are made from', () => {
     expect(scripts['generate']).toBe(
-      'bun --preload ./libs/tools-harness-ts/scripts/generation-identity.ts node_modules/turbo/bin/turbo run //#task:tokens:generate //#task:sounds:generate @pkgs/object-store-s3-server-ts#generate:browser @libs/infra-report-shared-ts#generate:infra-map //#task:i18n:compile //#task:spec:catalog //#task:spec:inputs @libs/tools-harness-ts#generate:brand-artifacts @libs/observability-server-ts#generate:slo'
+      'bun --preload ./libs/release-gate-harness-ts/scripts/generation-identity.ts node_modules/turbo/bin/turbo run //#task:tokens:generate //#task:sounds:generate @pkgs/object-store-s3-server-ts#generate:browser @libs/infra-report-shared-ts#generate:infra-map //#task:i18n:compile //#task:spec:catalog //#task:spec:inputs @libs/release-gate-harness-ts#generate:brand-artifacts @libs/observability-server-ts#generate:slo'
     );
     for (const id of [
       '//#task:tokens:generate',
       '@pkgs/object-store-s3-server-ts#generate:browser',
       '@libs/infra-report-shared-ts#generate:infra-map',
-      '@libs/tools-harness-ts#generate:brand-artifacts',
+      '@libs/release-gate-harness-ts#generate:brand-artifacts',
       '@libs/observability-server-ts#generate:slo',
       '//#task:i18n:compile',
       '//#task:spec:catalog',
@@ -281,10 +283,11 @@ describe('this repository', () => {
 // regression: identity-agent-settings-cache
 test('local agent settings are generated without caching user-authored entries', () => {
   const tasks = readTurboTasks(REPO_ROOT);
-  expect(tasks['@libs/tools-harness-ts#generate:identity-agents']?.cache).toBe(
-    false
-  );
   expect(
-    tasks['@libs/tools-harness-ts#generate:identity-agents']?.outputs ?? []
+    tasks['@libs/release-gate-harness-ts#generate:identity-agents']?.cache
+  ).toBe(false);
+  expect(
+    tasks['@libs/release-gate-harness-ts#generate:identity-agents']?.outputs ??
+      []
   ).toEqual([]);
 });

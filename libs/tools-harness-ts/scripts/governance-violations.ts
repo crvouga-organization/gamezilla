@@ -98,7 +98,7 @@ function contractTaskValid(text: string): boolean {
         !/\|\||;\s*true\b/.test(line)
     ) &&
     commands.some((line) =>
-      /^(?:exec\s+)?bun(?:\s+run)?\s+libs\/tools-harness-ts\/scripts\/verify-coverage\.ts\s+--critical$/.test(
+      /^(?:exec\s+)?bun(?:\s+run)?\s+libs\/release-gate-harness-ts\/scripts\/verify-coverage\.ts\s+--critical$/.test(
         line
       )
     )

@@ -8,9 +8,9 @@ import {
 } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
-import { keepTogether } from '@libs/harness-ts/pr-shard-balance';
 import { removeTree } from '@pkgs/fs-server-ts/remove-tree';
 import { jsonField, jsonRecordField } from './json-fields';
+import { keepTogether } from './pr-shard-balance';
 import { partitionPrTasks } from './turbo-ci-plan';
 import type { DryRunTask } from './turbo-dry-run-projection';
 import { checkTypeProgram } from './type-batch';

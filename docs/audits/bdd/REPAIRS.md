@@ -47,7 +47,7 @@ All 17 original failing instances and the five interrupted Pong instances passed
 
 ## Current evidence in the conformance report
 
-The [report](../../../libs/tools-harness-ts/scripts/conformance-report.ts) returned **FAIL** again after all partitions passed. Assembled system acceptance passed 397 of 397 Gherkin files, 18 of 18 cross-context journeys and all 47 model journeys. Its evidence comes from full partitions and release jobs. The local fixture run cannot establish live service health, deployment or production accessibility.
+The [report](../../../libs/release-gate-harness-ts/scripts/conformance-report.ts) returned **FAIL** again after all partitions passed. Assembled system acceptance passed 397 of 397 Gherkin files, 18 of 18 cross-context journeys and all 47 model journeys. Its evidence comes from full partitions and release jobs. The local fixture run cannot establish live service health, deployment or production accessibility.
 
 * Quality checks passed for all six controlled files, with 23 checks including 11 thresholds. The controlled Pong display produced 560 one-frame samples. Subtracting epoch timestamps gave 16.666748 milliseconds against an exact 1/60 second limit. [The probe](../../../libs/pong-harness-ts/src/pong-frame-probe.ts) now uses elapsed frames at the fixed display rate. Delayed and missing responses still fail. This method applies only to the deterministic display.
 * The full partitioned rerun reports 47 of 47 [observed routes](route-results.tsv). Each route matched one successful system observation with current feature and model hashes. The chart contains 578 events, 597 target checks and 59 terminal checks. The separate focused checks passed 11 developer and 43 runtime cases, including adjacent regressions.

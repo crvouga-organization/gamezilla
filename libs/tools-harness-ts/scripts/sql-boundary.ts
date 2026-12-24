@@ -34,7 +34,7 @@ const ENGINE_PREFIXES = [
   'pkgs/observability-cli-shared-ts/src/sql-pg-stats.ts',
   'apps/product-ts/scripts/emulates-sqlite.ts',
   'libs/tools-harness-ts/scripts/local-verify-lease.ts',
-  'libs/tools-harness-ts/scripts/mobile-setup/progress.ts',
+  'libs/release-gate-harness-ts/scripts/mobile-setup/progress.ts',
   'libs/billing-harness-ts/tests/billing-convergence-system.ts',
   'libs/billing-server-ts/tests/external-account-sql.ts',
   'libs/game-matchmaking-client-ts/tests/multiplayer-presentation-fixture.tsx',

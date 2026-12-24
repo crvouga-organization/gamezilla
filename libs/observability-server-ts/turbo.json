@@ -19,7 +19,7 @@
     },
     "configure:slo": {
       "cache": false,
-      "dependsOn": ["@libs/tools-harness-ts#configure:identity"]
+      "dependsOn": ["@libs/release-gate-harness-ts#configure:identity"]
     },
     "test": {
       "inputs": [
@@ -29,7 +29,7 @@
       ]
     },
     "generate:slo": {
-      "dependsOn": ["@libs/tools-harness-ts#generate:identity"],
+      "dependsOn": ["@libs/release-gate-harness-ts#generate:identity"],
       "inputs": [
         "src/**",
         "scripts/slo-generate.ts",

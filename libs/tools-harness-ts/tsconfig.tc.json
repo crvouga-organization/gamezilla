@@ -5,13 +5,9 @@
     "../../pkgs/ui-root-client-ts/src/css-modules.d.ts",
     "../../pkgs/ui-root-client-ts/src/lucide-icons.d.ts",
     "../../pkgs/ui-root-client-ts/src/lingui-augmentation.ts",
-    "../app-root-shared-ts/src/vite-env.d.ts",
     "./catalog/**/*.ts",
-    "./conformance/**/*.ts",
-    "./goal/**/*.ts",
     "./holdouts/**/*.ts",
     "./naming/**/*.ts",
-    "./operations.ts",
     "./scripts/**/*.ts"
   ],
   "exclude": ["node_modules"]

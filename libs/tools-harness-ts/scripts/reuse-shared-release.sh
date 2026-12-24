@@ -48,7 +48,7 @@ while read -r id sha status attempt created conclusion; do
     ':(exclude,glob)libs/tools-harness-ts/scripts/verify-plan-*.ts' \
     ':(exclude,glob)libs/tools-harness-ts/scripts/verify-shard-*.ts' \
     ':(exclude,glob)libs/tools-harness-ts/scripts/*.test.ts' \
-    ':(exclude,glob)libs/tools-harness-ts/goal/known-bugs/*.json'
+    ':(exclude,glob)libs/release-gate-harness-ts/goal/known-bugs/*.json'
   echo "Reusing shared services and repository policy from Release $id at $sha."
   exit 0
 done <<< "$history"

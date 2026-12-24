@@ -92,15 +92,15 @@ test('composite identity configuration travels through declared inputs (regressi
 
 test('configured builds check source spellings after identity materialization', () => {
   const tasks = readTurboTasks(root);
-  expect(tasks['@libs/tools-harness-ts#configure:brand']?.dependsOn).toContain(
-    '@libs/tools-harness-ts#configure:brand-policy'
-  );
   expect(
-    tasks['@libs/tools-harness-ts#configure:brand-policy']?.dependsOn
-  ).toContain('@libs/tools-harness-ts#configure:identity');
-  expect(tasks['@libs/tools-harness-ts#configure:brand-policy']?.cache).toBe(
-    false
-  );
+    tasks['@libs/release-gate-harness-ts#configure:brand']?.dependsOn
+  ).toContain('@libs/release-gate-harness-ts#configure:brand-policy');
+  expect(
+    tasks['@libs/release-gate-harness-ts#configure:brand-policy']?.dependsOn
+  ).toContain('@libs/release-gate-harness-ts#configure:identity');
+  expect(
+    tasks['@libs/release-gate-harness-ts#configure:brand-policy']?.cache
+  ).toBe(false);
 });
 
 test('verification installs the pinned solver before running selected tasks', () => {
