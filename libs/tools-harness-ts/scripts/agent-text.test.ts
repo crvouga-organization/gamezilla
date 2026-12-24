@@ -14,7 +14,7 @@ const FORBIDDEN_SAMPLE_PATHS = [
   'platform/std/README.md',
   'product/games/race/track-shared/docs/a.json',
   'platform/std/time-shared/docs/a.json',
-  'libs/a/AGENTS.md',
+  'product/play/a/AGENTS.md',
   'AGENTS',
   'CLAUDE',
   'GEMINI',
@@ -53,9 +53,9 @@ const FORBIDDEN_SAMPLE_PATHS = [
   'pkgs/observability-root-shared-ts/configs/production-error-alert.txt',
   'pkgs/ui-root-client-ts/README.md',
   'pkgs/ui-root-harness-ts/storybook/introduction.mdx',
-  'pkgs/a/NOTES.txt',
-  'pkgs/a/DESIGN.rst',
-  'pkgs/a/SPEC.adoc',
+  'platform/db/a/NOTES.txt',
+  'platform/db/a/DESIGN.rst',
+  'platform/db/a/SPEC.adoc',
 ] as const;
 
 const ALLOWED_SAMPLE_PATHS = [
@@ -79,7 +79,7 @@ const ALLOWED_SAMPLE_PATHS = [
   'docs/competitive-intelligence/rivals/CHESS_COM.md',
   'docs/competitive-intelligence/images/ours-0123456789abcdef.webp',
   'docs/competitive-intelligence/images/chess-com-0123456789abcdef.mp4',
-  'pkgs/a/src/index.ts',
+  'platform/db/a/src/index.ts',
   'specs/app-shell/open.feature',
 ] as const;
 
@@ -108,12 +108,17 @@ test('the skills lock stays empty and errors combine cleanly', () => {
   expect(skillsLockErrors('{"version":2,"skills":{"ast-grep":{}}}')).toEqual([
     'skills-lock.json lists 1 skills',
   ]);
-  expect(agentTextErrors(['pkgs/a/src/index.ts'], '{"skills":{}}')).toEqual([]);
   expect(
-    agentTextErrors(['libs/a/AGENTS.md', 'pkgs/a/README.md'], '{"skills":{}}')
+    agentTextErrors(['platform/db/a/src/index.ts'], '{"skills":{}}')
+  ).toEqual([]);
+  expect(
+    agentTextErrors(
+      ['product/play/a/AGENTS.md', 'platform/db/a/README.md'],
+      '{"skills":{}}'
+    )
   ).toEqual([
-    'unstructured text is forbidden: libs/a/AGENTS.md',
-    'unstructured text is forbidden: pkgs/a/README.md',
+    'unstructured text is forbidden: product/play/a/AGENTS.md',
+    'unstructured text is forbidden: platform/db/a/README.md',
   ]);
 });
 
@@ -165,9 +170,15 @@ test('inline harness config instruction fields are rejected', () => {
 test('dangling references to removed docs are detected in non-test sources', () => {
   expect(
     danglingDocReferenceErrors([
-      { path: 'libs/a/src/a.ts', text: "const x = 'docs/STEPS_CATALOG.md';" },
-      { path: 'libs/a/src/b.ts', text: "const x = 'README.md';" },
-      { path: 'libs/a/tests/a.test.ts', text: "const x = 'docs/POLYGLOT.md';" },
+      {
+        path: 'product/play/a/src/a.ts',
+        text: "const x = 'docs/STEPS_CATALOG.md';",
+      },
+      { path: 'product/play/a/src/b.ts', text: "const x = 'README.md';" },
+      {
+        path: 'product/play/a/tests/a.test.ts',
+        text: "const x = 'docs/POLYGLOT.md';",
+      },
       {
         path: 'libs/release-gate-harness-ts/goal/known-bugs/example.json',
         text: '{"note": "docs/CI_REQUIREMENTS.md"}',
@@ -183,11 +194,11 @@ test('dangling references to removed docs are detected in non-test sources', () 
   expect(
     danglingDocReferenceErrors([
       {
-        path: 'libs/a/src/a.ts',
+        path: 'product/play/a/src/a.ts',
         text: [
           'docs/DETERMINISM.md',
           'pkgs/sync-engine-server-ts/README.md',
-          'libs/foo/docs/BAR.md',
+          'product/play/foo/docs/BAR.md',
           'specs/README.md',
           'formal/README.md',
           'README.md#laptop',
@@ -197,14 +208,14 @@ test('dangling references to removed docs are detected in non-test sources', () 
       },
     ])
   ).toEqual([
-    'libs/a/src/a.ts:1: dangling reference to removed doc "docs/DETERMINISM.md"',
-    'libs/a/src/a.ts:2: dangling reference to removed doc "pkgs/sync-engine-server-ts/README.md"',
-    'libs/a/src/a.ts:3: dangling reference to removed doc "libs/foo/docs/BAR.md"',
-    'libs/a/src/a.ts:4: dangling reference to removed doc "specs/README.md"',
-    'libs/a/src/a.ts:5: dangling reference to removed doc "formal/README.md"',
-    'libs/a/src/a.ts:6: dangling reference to removed doc "README.md#laptop"',
-    'libs/a/src/a.ts:7: dangling reference to removed doc "CLAUDE.md"',
-    'libs/a/src/a.ts:8: dangling reference to removed doc "See README.md"',
+    'product/play/a/src/a.ts:1: dangling reference to removed doc "docs/DETERMINISM.md"',
+    'product/play/a/src/a.ts:2: dangling reference to removed doc "pkgs/sync-engine-server-ts/README.md"',
+    'product/play/a/src/a.ts:3: dangling reference to removed doc "product/play/foo/docs/BAR.md"',
+    'product/play/a/src/a.ts:4: dangling reference to removed doc "specs/README.md"',
+    'product/play/a/src/a.ts:5: dangling reference to removed doc "formal/README.md"',
+    'product/play/a/src/a.ts:6: dangling reference to removed doc "README.md#laptop"',
+    'product/play/a/src/a.ts:7: dangling reference to removed doc "CLAUDE.md"',
+    'product/play/a/src/a.ts:8: dangling reference to removed doc "See README.md"',
   ]);
 });
 
@@ -223,7 +234,7 @@ test('the BDD publication has a finite file list and budgets', () => {
   expect(byteBudgetErrors(new Map([['docs/BDD.md', 12289]]))).toHaveLength(1);
   expect(
     danglingDocReferenceErrors([
-      { path: 'libs/a/src/a.ts', text: 'docs/BDD.md' },
+      { path: 'product/play/a/src/a.ts', text: 'docs/BDD.md' },
     ])
   ).toEqual([]);
 });

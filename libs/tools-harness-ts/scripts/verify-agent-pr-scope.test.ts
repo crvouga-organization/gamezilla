@@ -39,7 +39,7 @@ test('product edits and unwatched governance files stay eligible', () => {
       actor: 'contributor',
       labels: ['agentic-workflow'],
       changedPaths: [
-        'libs/chess-client-ts/src/board.ts',
+        'product/play/chess-client/src/board.ts',
         'specs/app-shell/settings.feature',
       ],
     })

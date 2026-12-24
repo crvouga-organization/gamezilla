@@ -80,7 +80,9 @@ test('an exception covers its own rule and fails once it is stale', () => {
   expect(stateContractViolations(pkg, [], allowed)).toEqual([
     `${SCREEN} change: no longer needed in STATE_CONTRACT_EXCEPTIONS`,
   ]);
-  expect(stateContractViolations('libs/other', [], allowed)).toEqual([]);
+  expect(stateContractViolations('product/play/other', [], allowed)).toEqual(
+    []
+  );
 });
 
 test('the package lint reports it', () => {

@@ -4,7 +4,7 @@ import type { QuintWorld } from '@pkgs/quint-shared-ts/registry';
 import { replayTrace } from '@pkgs/quint-shared-ts/replay';
 
 const ctx = {
-  packageName: '@pkgs/quint',
+  packageName: '@platform/quint',
   specUri: 'clock.qnt',
   model: 'clock',
   trace: 1,

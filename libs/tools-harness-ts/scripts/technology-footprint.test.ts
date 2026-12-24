@@ -8,7 +8,7 @@ import {
 
 const policy: FootprintPolicy = {
   limits: { installedPackageMegabytes: 20 },
-  sourceExceptions: { 'pkgs/a/probe.c': 'macOS only' },
+  sourceExceptions: { 'platform/db/a/probe.c': 'macOS only' },
   tools: { bun: 'runtime' },
   databaseClients: { pg: 'Postgres' },
   tofuProviders: { 'cloudflare/cloudflare': 'platform' },
@@ -17,7 +17,11 @@ const policy: FootprintPolicy = {
 };
 
 const clean: FootprintFacts = {
-  files: ['pkgs/a/src/index.ts', 'pkgs/a/probe.c', '.agents/skills/x/run.py'],
+  files: [
+    'platform/db/a/src/index.ts',
+    'platform/db/a/probe.c',
+    '.agents/skills/x/run.py',
+  ],
   miseTools: ['bun'],
   workflows: [{ path: '.github/workflows/a.yml', text: 'run: bun test' }],
   tofuSources: ['cloudflare/cloudflare'],
@@ -38,12 +42,16 @@ test('a new language, package manager or container file is refused', () => {
   const found = footprintViolations(
     {
       ...clean,
-      files: ['libs/x/tool.py', 'pkgs/y/Cargo.toml', 'apps/z/Dockerfile'],
+      files: [
+        'product/play/x/tool.py',
+        'platform/db/y/Cargo.toml',
+        'apps/z/Dockerfile',
+      ],
     },
     policy
   );
   expect(found).toHaveLength(3);
-  expect(found[0]).toContain('libs/x/tool.py');
+  expect(found[0]).toContain('product/play/x/tool.py');
   expect(found[1]).toContain('Cargo.toml');
 });
 
@@ -99,7 +107,7 @@ test('an installed package over the budget needs a reason', () => {
 test('entries for things that no longer exist are reported', () => {
   const stale = staleExceptions({ ...clean, files: [], miseTools: [] }, policy);
   expect(stale).toEqual([
-    'sourceExceptions: "pkgs/a/probe.c" no longer exists; remove the entry.',
+    'sourceExceptions: "platform/db/a/probe.c" no longer exists; remove the entry.',
     'tools: "bun" is no longer in mise.toml; remove the entry.',
   ]);
 });

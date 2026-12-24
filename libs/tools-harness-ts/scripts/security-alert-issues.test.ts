@@ -18,7 +18,7 @@ function codeAlert(number: number, ruleId = 'js/sql-injection') {
     ruleId,
     severity: 'high',
     tool: 'CodeQL',
-    path: 'libs/app/query.ts',
+    path: 'product/play/app/query.ts',
     line: 40,
     message: 'Query is built from request input.',
     url: `https://example.test/code-scanning/${String(number)}`,
@@ -74,7 +74,7 @@ test('an open code scanning alert becomes one factory issue and a repeat is a no
   if (item === undefined) throw new Error('missing issue');
   expect(item.key).toBe('code:12');
   expect(item.title).toBe(
-    'Code scanning js/sql-injection at libs/app/query.ts'
+    'Code scanning js/sql-injection at product/play/app/query.ts'
   );
   expect(item.body).toContain('<!-- security-alert:code:12 -->');
   expect(item.body).toContain('enable auto-merge');

@@ -22,7 +22,7 @@ test('an empty configured part fails instead of passing', async () => {
         stderr: 'pipe',
         env: {
           ...process.env,
-          npm_package_name: '@libs/empty',
+          npm_package_name: '@product/empty',
           HARNESS_MODE: 'mem',
         },
       }

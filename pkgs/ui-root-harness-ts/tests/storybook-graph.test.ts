@@ -97,7 +97,7 @@ test('test-only entrypoints require a declared test target and a harness consume
     )
   ).toBe(true);
   expect(
-    testingEntrypoint('libs/chat-client-ts/src/chat.tsx', name, targets)
+    testingEntrypoint('product/play/chat-client/src/chat.tsx', name, targets)
   ).toBe(false);
   expect(testingEntrypoint(testFile, name, new Map())).toBe(false);
   expect(

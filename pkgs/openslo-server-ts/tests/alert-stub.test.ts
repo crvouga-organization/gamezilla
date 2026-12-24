@@ -24,7 +24,7 @@ function runStub(entryDir: string, environment?: string) {
   writeFileSync(
     stub,
     sloStubSource({
-      packageName: '@pkgs/openslo',
+      packageName: '@platform/openslo',
       specPath: join(import.meta.dir, 'fixtures/requests-served.openslo.yaml'),
       specUri: SPEC_URI,
       entry: join(import.meta.dir, entryDir, 'index.ts'),

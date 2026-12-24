@@ -56,7 +56,7 @@ test('compiles a macro in a TSX module and keeps its JSX for Solid', async () =>
       "import { t } from '@lingui/core/macro';",
       'export const Hello = (props: { name: string }) => <p>{t`Hello ${props.name}`}</p>;',
     ].join('\n'),
-    '/repo/libs/x/src/hello.tsx'
+    '/repo/product/play/x/src/hello.tsx'
   );
   expect(result?.code).not.toContain('@lingui/core/macro');
   expect(result?.code).toContain('i18n._');
@@ -67,7 +67,7 @@ test('compiles a macro in a TSX module and keeps its JSX for Solid', async () =>
 test('leaves a module that imports no macro untouched', async () => {
   const result = await transform(
     'export const Plain = () => <p>plain</p>;',
-    '/repo/libs/x/src/plain.tsx'
+    '/repo/product/play/x/src/plain.tsx'
   );
   expect(result).toBeNull();
 });
@@ -91,7 +91,7 @@ test('compiles aliased Solid macros, Trans and useLingui, and keeps message text
       '  return <T>Hello <b>{tr`world`}</b></T>;',
       '};',
     ].join('\n'),
-    '/repo/libs/x/src/card.tsx?v=1'
+    '/repo/product/play/x/src/card.tsx?v=1'
   );
   expect(result?.code).not.toContain('lingui-solid-client-ts/macro');
   expect(result?.code).toContain('@pkgs/lingui-solid-client-ts/runtime');
@@ -105,7 +105,7 @@ test('compiles a macro in a JSX module', async () => {
       "import { t as translate } from '@lingui/core/macro';",
       'export const label = () => <i>{translate`Label`}</i>;',
     ].join('\n'),
-    '/repo/libs/x/src/label.jsx'
+    '/repo/product/play/x/src/label.jsx'
   );
   expect(result?.code).not.toContain('@lingui/core/macro');
   expect(result?.code).toContain('message: "Label"');
@@ -128,7 +128,7 @@ test('hands Vite a filter that selects exactly the JSX modules naming a macro pa
 test('after a transform, objects that only inherit from Error still capture stacks', async () => {
   await transform(
     "import { t } from '@lingui/core/macro';\nexport const a = t`A`;",
-    '/repo/libs/x/src/a.tsx'
+    '/repo/product/play/x/src/a.tsx'
   );
   const inheritsFromError: object = Object.create(new Error('prototype error'));
   expect(() => Error.captureStackTrace(inheritsFromError)).not.toThrow();
@@ -147,7 +147,7 @@ test('omits sourcemaps in production builds when Vite sourcemaps are disabled', 
   ]);
   const prod = await transformHook(plugin).handler(
     sample,
-    '/repo/libs/x/src/a.tsx'
+    '/repo/product/play/x/src/a.tsx'
   );
   expect(prod?.code).toContain('message: "A"');
   expect(prod?.map).toBeNull();
@@ -157,7 +157,7 @@ test('omits sourcemaps in production builds when Vite sourcemaps are disabled', 
   ]);
   const dev = await transformHook(plugin).handler(
     sample,
-    '/repo/libs/x/src/a.tsx'
+    '/repo/product/play/x/src/a.tsx'
   );
   expect(dev?.map).not.toBeNull();
 });

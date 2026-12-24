@@ -31,7 +31,7 @@ const bundle = {
   }),
   'assets/runtime.js': chunk('assets/runtime.js'),
   'assets/other.js': chunk('assets/other.js', {
-    facadeModuleId: '/repo/libs/x/src/screen.tsx',
+    facadeModuleId: '/repo/product/play/x/src/screen.tsx',
     isDynamicEntry: true,
   }),
   'assets/main.css': { type: 'asset' as const },

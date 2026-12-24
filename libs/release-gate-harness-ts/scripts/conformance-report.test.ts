@@ -51,7 +51,7 @@ function record(
     specUri: spec.path,
     kind: spec.kind,
     specSha256: sha,
-    packageName: '@libs/spaces',
+    packageName: '@product/spaces',
     obligations,
   };
 }

@@ -36,7 +36,7 @@ runFeature(
     Then the host-limit step after it runs
 `,
   {
-    packageName: '@pkgs/gherkin',
+    packageName: '@platform/gherkin',
     featureUri: 'specs/gherkin/host-limit.feature',
   },
   (name, run) => {

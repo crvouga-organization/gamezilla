@@ -115,10 +115,12 @@ describe('bindingProblems', () => {
   test('two specs of one package sharing a name are refused', () => {
     expect(
       bindingProblems({
-        dir: 'libs/a',
+        dir: 'product/play/a',
         kind: DMN,
         specs: ['specs/a/access.dmn', 'specs/b/access.dmn'],
-        files: [binding('libs/a/tests/dmn/access.binding.ts', 'access')],
+        files: [
+          binding('product/play/a/tests/dmn/access.binding.ts', 'access'),
+        ],
         hasEntry: true,
       })
     ).toContainEqual(

@@ -29,7 +29,14 @@ test.each([
     let now = 0;
     const logs: string[] = [];
     const stream = taskStream(
-      [TASK, { ...TASK, taskId: '@libs/other#tc', directory: 'libs/other' }],
+      [
+        TASK,
+        {
+          ...TASK,
+          taskId: '@product/other#tc',
+          directory: 'product/play/other',
+        },
+      ],
       (line) =>
         logs.push(
           redactSecrets(line, {
@@ -54,7 +61,7 @@ test.each([
       'scripts/check.ts(1,1): error TS2322: Type string is not assignable to number.'
     );
     send(TASK.taskId, 'stderr', 'compiler stderr context compiler-secret');
-    send('@libs/other#tc', 'stdout', 'passing output stays quiet');
+    send('@product/other#tc', 'stdout', 'passing output stays quiet');
     send('turbo', 'warn', 'command finished with error, but continuing...');
     expect(logs.join('\n')).not.toContain('error TS2322');
     now = 8197;

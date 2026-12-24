@@ -12,8 +12,8 @@ function result(changes: Partial<MutantResult>): MutantResult {
   return {
     id: 'purse/spends-nothing',
     kind: 'wrong rule',
-    package: 'libs/purse-shared-ts',
-    file: 'libs/purse-shared-ts/src/purse.ts',
+    package: 'product/play/purse-shared',
+    file: 'product/play/purse-shared/src/purse.ts',
     breaks: 'specs/purse.feature: spending takes money',
     outcome: 'found',
     target: 'services/purse',
@@ -34,8 +34,8 @@ function result(changes: Partial<MutantResult>): MutantResult {
 const OTHER: PlantedDefect = {
   id: 'bank/later',
   kind: 'concurrency',
-  package: 'libs/bank-shared-ts',
-  file: 'libs/bank-shared-ts/src/bank.ts',
+  package: 'product/play/bank-shared',
+  file: 'product/play/bank-shared/src/bank.ts',
   breaks: 'specs/bank.feature: nobody pays twice',
 };
 
@@ -59,7 +59,7 @@ const REPORT = detectionReport(
     result({
       id: 'bank/unused',
       outcome: 'not reached',
-      package: 'libs/bank-shared-ts',
+      package: 'product/play/bank-shared',
       explored: {},
     }),
     result({
@@ -72,7 +72,9 @@ const REPORT = detectionReport(
   ],
   {
     others: [{ ...OTHER, id: 'bank/elsewhere' }],
-    uncovered: { 'pkgs/lost-shared-ts/src/lost.ts': ['lost/one', 'lost/two'] },
+    uncovered: {
+      'platform/db/lost-shared/src/lost.ts': ['lost/one', 'lost/two'],
+    },
     problems: ['purse/gone: the text it replaces occurs 0 times'],
   }
 );
@@ -103,8 +105,8 @@ test('totals count every outcome by kind of defect and by package', () => {
     ['wrong rule', 4, 2],
   ]);
   expect(REPORT.packages.map(({ name, mutants }) => [name, mutants])).toEqual([
-    ['libs/bank-shared-ts', 2],
-    ['libs/purse-shared-ts', 4],
+    ['product/play/bank-shared', 2],
+    ['product/play/purse-shared', 4],
   ]);
 });
 
@@ -167,7 +169,7 @@ test('the summary names everything that was not found or not measured, outside t
   expect(summary).toContain('`bank/later`: not played');
   expect(summary).toContain('1 planted defects belong to other shards');
   expect(summary).toContain(
-    'pkgs/lost-shared-ts/src/lost.ts: no target covers it (2 mutants)'
+    'platform/db/lost-shared/src/lost.ts: no target covers it (2 mutants)'
   );
   expect(summary).toContain('purse/gone: the text it replaces occurs 0 times');
   expect(summary).not.toContain('`purse/slow`');

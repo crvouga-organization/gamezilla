@@ -146,7 +146,7 @@ export const HEALTHY: HealthFacts = {
     {
       id: 'services/purse',
       group: 'services',
-      sources: ['pkgs/purse-shared-ts'],
+      sources: ['platform/db/purse-shared'],
       invariants: ['purse.keeps-coins'],
       fidelities: ['in-process', 'localhost'],
       gaps: {},

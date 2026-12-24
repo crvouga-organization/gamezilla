@@ -52,7 +52,7 @@ runFeature(
     Then the subject holds
 `,
   {
-    packageName: '@pkgs/gherkin',
+    packageName: '@platform/gherkin',
     featureUri: 'specs/gherkin/variants.feature',
     reportDir,
   }

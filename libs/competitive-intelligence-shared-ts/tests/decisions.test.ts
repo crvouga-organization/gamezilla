@@ -48,7 +48,7 @@ test('a gap is decided once, and a closed gap keeps no decision', () => {
           ...capability,
           status: 'present' as const,
           quality: { rating: 5, reason: REASON },
-          proof: [{ kind: 'source' as const, path: 'libs/hints.ts' }],
+          proof: [{ kind: 'source' as const, path: 'product/play/hints.ts' }],
         },
       ],
     },

@@ -74,7 +74,7 @@ describe('bannedWordViolations', () => {
 
 describe('the former name of the companion', () => {
   test('the companion is never called by its former name', () => {
-    expect(hits("import { x } from '@pkgs/game-coach-client-ts/x';")).toBe(1);
+    expect(hits("import { x } from '@platform/game-coach-client/x';")).toBe(1);
     expect(hits('export type CoachState = {};')).toBe(1);
     expect(hits('const COACH_MEMORY = 1;')).toBe(1);
     expect(hits('function useCoach() {}')).toBe(1);
@@ -85,11 +85,14 @@ describe('the former name of the companion', () => {
 
   test('a path with the former name is reported', () => {
     const out = bannedWordViolations({
-      paths: ['pkgs/game-coach-client-ts/src/x.ts', 'pkgs/a/companion.ts'],
+      paths: [
+        'platform/db/game-coach-client/src/x.ts',
+        'platform/db/a/companion.ts',
+      ],
       files: [],
     });
     expect(out).toEqual([
-      expect.stringContaining('pkgs/game-coach-client-ts/src/x.ts'),
+      expect.stringContaining('platform/db/game-coach-client/src/x.ts'),
     ]);
   });
 

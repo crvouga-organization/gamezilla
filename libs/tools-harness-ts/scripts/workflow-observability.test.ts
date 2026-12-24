@@ -18,7 +18,7 @@ test('renders exact test, trace, and span commands from failure artifacts', () =
       attributes: {
         'app.test.id': 'offline edits converge',
         'app.test.file': 'tests/harness/offline.test.ts',
-        'app.test.package': '@libs/sync',
+        'app.test.package': '@product/sync',
       },
     })
   );

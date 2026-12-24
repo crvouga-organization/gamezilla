@@ -12,7 +12,7 @@ const REPORT_DIR = join(import.meta.dir, '../.cache/test-bridge');
 removeTree(REPORT_DIR, { whenLocked: 'leave' });
 
 runObjectiveSpec({
-  packageName: '@pkgs/openslo',
+  packageName: '@platform/openslo',
   specPath: join(import.meta.dir, 'fixtures/note-delivery.openslo.yaml'),
   specUri: SPEC_URI,
   reportDir: REPORT_DIR,

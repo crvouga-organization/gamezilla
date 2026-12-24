@@ -27,8 +27,8 @@ function makePackage(
 test('rejects generic catch-all package names', () => {
   const findings = measurePackageSrpFindings(
     makePackage({
-      pkg: 'libs/utils-shared-ts',
-      manifest: { name: '@libs/utils-shared-ts' },
+      pkg: 'product/play/utils-shared',
+      manifest: { name: '@product/utils-shared' },
     })
   );
   expect(findings.map((entry) => entry.rule)).toContain('SRP-PKG-NAME');
@@ -49,7 +49,7 @@ test('rejects packages exceeding the file count ceiling', () => {
 test('rejects packages exceeding direct dependency fan-out', () => {
   const dependencies = Object.fromEntries(
     Array.from({ length: 19 }, (_, idx) => [
-      `@pkgs/dep-${String(idx)}`,
+      `@platform/dep-${String(idx)}`,
       'workspace:*',
     ])
   );
@@ -60,7 +60,7 @@ test('rejects packages exceeding direct dependency fan-out', () => {
 
   const withCanonicalAssert = Object.fromEntries([
     ...Array.from({ length: 18 }, (_, idx) => [
-      `@pkgs/dep-${String(idx)}`,
+      `@platform/dep-${String(idx)}`,
       'workspace:*',
     ]),
     ['@pkgs/assert-root-shared-ts', 'workspace:*'],

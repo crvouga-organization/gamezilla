@@ -20,7 +20,7 @@ const MACRO = "import { t } from '@lingui/core/macro';";
 describe('lingui catalog scope', () => {
   test('underCatalogSource matches files inside a source dir only', () => {
     expect(underCatalogSource('libs/spaces-client-ts/src/x.tsx')).toBe(true);
-    expect(underCatalogSource('libs/spaces-extra/src/x.tsx')).toBe(false);
+    expect(underCatalogSource('product/spaces/x/src/x.tsx')).toBe(false);
     expect(underCatalogSource('apps/product-api-ts/src/api.ts')).toBe(false);
   });
 

@@ -15,19 +15,19 @@ describe('stubs', () => {
   test('the stub imports the entry and hands the spec to the bridge', () => {
     expect(
       dmnStubSource({
-        packageName: '@libs/billing',
+        packageName: '@product/billing',
         specPath: '/repo/specs/billing/access.dmn',
         specUri: 'specs/billing/access.dmn',
-        entry: '/repo/libs/billing/tests/decisions/index.ts',
+        entry: '/repo/product/play/billing/tests/decisions/index.ts',
         bridge: '/repo/pkgs/dmn-server-ts/src/bun-test.ts',
-        reportDir: '/repo/libs/billing/.cache/report',
+        reportDir: '/repo/product/play/billing/.cache/report',
       })
     ).toBe(
       [
-        'import "/repo/libs/billing/tests/decisions/index.ts";',
+        'import "/repo/product/play/billing/tests/decisions/index.ts";',
         'import { runDecisionSpec } from "/repo/pkgs/dmn-server-ts/src/bun-test.ts";',
         '',
-        'runDecisionSpec({ packageName: "@libs/billing", specPath: "/repo/specs/billing/access.dmn", specUri: "specs/billing/access.dmn", reportDir: "/repo/libs/billing/.cache/report" });',
+        'runDecisionSpec({ packageName: "@product/billing", specPath: "/repo/specs/billing/access.dmn", specUri: "specs/billing/access.dmn", reportDir: "/repo/product/play/billing/.cache/report" });',
         '',
       ].join('\n')
     );

@@ -55,7 +55,7 @@ test('cached checks require no external CLI on a production shard', () => {
       { hit: false, taskId: '@pkgs/room-formal-harness-ts#test' },
     ])
   ).toBe('bun http:alloy http:apalache http:lean java node');
-  expect(deploymentTools([{ hit: false, taskId: '@libs/billing#tc' }])).toBe(
+  expect(deploymentTools([{ hit: false, taskId: '@product/billing#tc' }])).toBe(
     'bun node'
   );
 });

@@ -3,7 +3,7 @@ import { markExecuted } from '../src/executed-ranges';
 import { renderSites } from '../src/render-sites';
 import { stateCoverage } from '../src/state-coverage';
 
-const path = 'libs/demo-client-ts/src/screen.tsx';
+const path = 'product/play/demo-client/src/screen.tsx';
 const source = `import { Empty } from '@pkgs/ui-semantic-client-ts/semantic-state';
 import { helper } from './helper';
 export function Screen() {
@@ -26,7 +26,12 @@ function coverage(ran: boolean, exclusions = {}) {
     root: '/repo',
     sites: renderSites(path, source),
     chunks: [
-      { path: '/repo/libs/demo-client-ts/build/chunk.js', code, map, marks },
+      {
+        path: '/repo/product/play/demo-client/build/chunk.js',
+        code,
+        map,
+        marks,
+      },
     ],
     exclusions,
   });
@@ -85,7 +90,7 @@ test('an element inside translated text is drawn when that text is', () => {
   expect(onItsOwn).not.toHaveProperty('translation');
   const marks = new Uint8Array(code.length).fill(1);
   const chunk = {
-    path: '/repo/libs/demo-client-ts/build/chunk.js',
+    path: '/repo/product/play/demo-client/build/chunk.js',
     code,
     map: { mappings: 'kCAEmB', sources: map.sources },
     marks,

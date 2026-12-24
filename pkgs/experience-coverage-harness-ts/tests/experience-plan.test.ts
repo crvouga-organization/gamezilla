@@ -15,7 +15,7 @@ const stories: StoryCatalogEntry[] = [
   title: 'Screens/Tasks',
   name: 'Example',
   type: 'story',
-  importPath: '../../libs/tasks-client-ts/src/tasks.stories.tsx',
+  importPath: '../../product/play/tasks-client/src/tasks.stories.tsx',
   tags: index === 1 ? ['viewport-desktop'] : [],
 }));
 
