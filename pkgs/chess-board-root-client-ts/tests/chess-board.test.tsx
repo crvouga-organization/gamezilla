@@ -63,7 +63,7 @@ describe('ChessBoard', () => {
   });
 });
 
-it('useBoardPx defers responsive board width reads to ResizeObserver instead of forcing layout on mount', () => {
+it('useBoardPx batches initial responsive board width reads into settleBeforePaint instead of forcing layout inside createEffect', async () => {
   const observer = stubResizeObserver();
   const host = document.createElement('div');
   document.body.appendChild(host);
@@ -88,7 +88,9 @@ it('useBoardPx defers responsive board width reads to ResizeObserver instead of 
     expect(offsetReads).toBe(0);
     expect(rectSpy).not.toHaveBeenCalled();
     expect(observer.observed()).toBe(true);
-    expect(readPx?.()).toBe(0);
+    await Promise.resolve();
+    expect(offsetReads).toBe(1);
+    expect(readPx?.()).toBe(320);
   } finally {
     rectSpy.mockRestore();
     host.remove();
