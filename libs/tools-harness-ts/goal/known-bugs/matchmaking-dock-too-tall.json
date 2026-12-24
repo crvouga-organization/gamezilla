@@ -1,0 +1,4 @@
+{
+  "summary": "On a phone the foot of the Find an opponent screen stacked a reserved two-line stakes note, the Casual/Rated choice and the command, about a quarter of the screen's height, leaving the clocks a cramped strip above it. The dock now holds only the command (and the offline line when offline); Casual/Rated and its note sit with the other settings above the clocks.",
+  "regressionTest": "libs/game-matchmaking-client-ts/tests/multiplayer-find-layout.test.tsx"
+}

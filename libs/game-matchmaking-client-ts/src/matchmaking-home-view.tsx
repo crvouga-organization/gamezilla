@@ -267,17 +267,22 @@ function FindDock(props: { readonly match: FindProps }): JSX.Element {
     <PreparationStep
       task="search"
       progress={
-        <Show
-          when={props.match.offline === true}
-          fallback={<StakesLine find={props.match.find} />}
-        >
+        <Show when={props.match.offline === true}>
           <DockOfflineLine players={props.match.find.players} />
         </Show>
       }
     >
-      <StakesChoice match={props.match} />
       <DockFindButton match={props.match} />
     </PreparationStep>
+  );
+}
+
+function StakesSetting(props: { readonly match: FindProps }): JSX.Element {
+  return (
+    <>
+      <StakesChoice match={props.match} />
+      <StakesLine find={props.match.find} />
+    </>
   );
 }
 
@@ -387,6 +392,7 @@ export function MatchmakingHomeView(props: FindProps): JSX.Element {
       />
       <Show when={props.returnTo === undefined}>
         <GameSetupMode activity="matchmaking" />
+        <StakesSetting match={props} />
       </Show>
       <ClockChoice match={props} />
       <Show when={props.find.fresh === true}>
