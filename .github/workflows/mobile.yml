@@ -110,7 +110,12 @@ jobs:
           # The simulator has starved this host before; sample its load and
           # memory beside the phases so a stall shows when it began.
           echo "host: $(sysctl -n hw.ncpu) cpu, $(( $(sysctl -n hw.memsize) / 1073741824 )) GiB" >> "$RUNNER_TEMP/ios-phases.log"
-          nohup bash -c 'while sleep 30; do echo "$(date -u +%T) load $(sysctl -n vm.loadavg) $(vm_stat | grep -E "Pages free|occupied by compressor" | tr -s " " | tr "\n" ";")" >> "$RUNNER_TEMP/ios-phases.log"; done' >/dev/null 2>&1 &
+          cat > "$RUNNER_TEMP/ios-sampler.sh" <<'SAMPLER'
+          while sleep 30; do
+            echo "$(date -u +%T) load $(sysctl -n vm.loadavg) $(vm_stat | grep -E 'Pages free|occupied by compressor' | tr -s ' ' | tr '\n' ';')" >> "$RUNNER_TEMP/ios-phases.log"
+          done
+          SAMPLER
+          nohup bash "$RUNNER_TEMP/ios-sampler.sh" >/dev/null 2>&1 &
       - *checkout
       - run: date -u '+%FT%TZ native preparation' >> "$RUNNER_TEMP/ios-phases.log"
       - uses: ./.github/actions/mobile-prepare
