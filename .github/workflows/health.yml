@@ -128,7 +128,6 @@ jobs:
       WEB_CLIENT_GOOGLE_CLIENT_SECRET: ${{ secrets.WEB_CLIENT_GOOGLE_CLIENT_SECRET }}
       ELEVEN_LABS_API_KEY: ${{ secrets.ELEVEN_LABS_API_KEY }}
       GITHUB_ADMIN_TOKEN: ${{ secrets.GH_ADMIN_TOKEN }}
-      GRAFANA_CLOUD_API_TOKEN: ${{ secrets.GRAFANA_CLOUD_API_TOKEN }}
       PLANETSCALE_SERVICE_TOKEN_ID: ${{ secrets.PLANETSCALE_SERVICE_TOKEN_ID }}
       PLANETSCALE_SERVICE_TOKEN: ${{ secrets.PLANETSCALE_SERVICE_TOKEN }}
       TOFU_STATE_PASSPHRASE: ${{ secrets.TOFU_STATE_PASSPHRASE }}
@@ -154,18 +153,6 @@ jobs:
       SHARED_DATA_REGION: ${{ vars.SHARED_DATA_REGION }}
       SHARED_DATA_ACCESS_KEY_ID: ${{ secrets.SHARED_DATA_ACCESS_KEY_ID }}
       SHARED_DATA_SECRET_ACCESS_KEY: ${{ secrets.SHARED_DATA_SECRET_ACCESS_KEY }}
-      OBSERVABILITY_COLLECTOR_URL: ${{ vars.OBSERVABILITY_COLLECTOR_URL }}
-      OBSERVABILITY_LOGS_URL: ${{ vars.OBSERVABILITY_LOGS_URL }}
-      OBSERVABILITY_METRICS_URL: ${{ vars.OBSERVABILITY_METRICS_URL }}
-      OBSERVABILITY_COLLECTOR_USER: ${{ vars.OBSERVABILITY_COLLECTOR_USER }}
-      OBSERVABILITY_COLLECTOR_TOKEN: ${{ secrets.OBSERVABILITY_COLLECTOR_TOKEN }}
-      OBS_TEMPO_URL: ${{ vars.OBS_TEMPO_URL }}
-      OBS_TEMPO_USER: ${{ vars.OBS_TEMPO_USER }}
-      OBS_TEMPO_TOKEN: ${{ secrets.OBS_TEMPO_TOKEN }}
-      OBS_LOKI_URL: ${{ vars.OBS_LOKI_URL }}
-      OBS_LOKI_USER: ${{ vars.OBS_LOKI_USER }}
-      OBS_PROMETHEUS_URL: ${{ vars.OBS_PROMETHEUS_URL }}
-      OBS_PROMETHEUS_USER: ${{ vars.OBS_PROMETHEUS_USER }}
       OBS_READONLY_DATABASE_URL: ${{ secrets.OBS_READONLY_DATABASE_URL }}
     steps:
       - *budget
@@ -220,17 +207,12 @@ jobs:
       CLOUDFLARE_ACCOUNT_ID: ${{ vars.CLOUDFLARE_ACCOUNT_ID }}
       CLOUDFLARE_ANALYTICS_TOKEN: ${{ secrets.CLOUDFLARE_ANALYTICS_TOKEN }}
       HYPERDRIVE_ID: ${{ vars.HYPERDRIVE_ID }}
-      OBS_TEMPO_URL: ${{ vars.OBS_TEMPO_URL }}
-      OBS_TEMPO_USER: ${{ vars.OBS_TEMPO_USER }}
-      OBS_TEMPO_TOKEN: ${{ secrets.OBS_TEMPO_TOKEN }}
-      OBS_LOKI_URL: ${{ vars.OBS_LOKI_URL }}
-      OBS_LOKI_USER: ${{ vars.OBS_LOKI_USER }}
-      OBS_PROMETHEUS_URL: ${{ vars.OBS_PROMETHEUS_URL }}
-      OBS_PROMETHEUS_USER: ${{ vars.OBS_PROMETHEUS_USER }}
       OBS_READONLY_DATABASE_URL: ${{ secrets.OBS_READONLY_DATABASE_URL }}
-      OBSERVABILITY_COLLECTOR_URL: ${{ vars.OBSERVABILITY_COLLECTOR_URL }}
-      OBSERVABILITY_COLLECTOR_USER: ${{ vars.OBSERVABILITY_COLLECTOR_USER }}
-      OBSERVABILITY_COLLECTOR_TOKEN: ${{ secrets.OBSERVABILITY_COLLECTOR_TOKEN }}
+      S3_BUCKET: ${{ vars.S3_BUCKET }}
+      S3_ENDPOINT: ${{ vars.S3_ENDPOINT }}
+      S3_REGION: ${{ vars.S3_REGION }}
+      S3_ACCESS_KEY_ID: ${{ secrets.S3_ACCESS_KEY_ID }}
+      S3_SECRET_ACCESS_KEY: ${{ secrets.S3_SECRET_ACCESS_KEY }}
     steps:
       - *budget
       - name: Checkout
@@ -328,9 +310,6 @@ jobs:
       HEALTH_SCOPE: ${{ inputs.spec && 'diagnostic' || needs.health-idle.outputs.idle == 'true' && 'full' || needs.health-idle.outputs.idle == 'false' && 'deferred' || 'unknown' }}
       GH_TOKEN: ${{ github.token }}
       NEEDS: ${{ toJSON(needs) }}
-      OBSERVABILITY_COLLECTOR_URL: ${{ vars.OBSERVABILITY_COLLECTOR_URL }}
-      OBSERVABILITY_COLLECTOR_USER: ${{ vars.OBSERVABILITY_COLLECTOR_USER }}
-      OBSERVABILITY_COLLECTOR_TOKEN: ${{ secrets.OBSERVABILITY_COLLECTOR_TOKEN }}
     steps:
       - *budget
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -345,10 +324,15 @@ jobs:
       - name: Summarize the Health verdict
         id: verdict
         run: bun run libs/tools-harness-ts/scripts/ci-workflow-alert.ts
-      - name: Record the verdict in Grafana
+      - name: Record the verdict in the telemetry archive
         if: ${{ needs.health-idle.outputs.idle == 'true' && steps.verdict.outputs.passed != '' }}
         env:
           PASSED: ${{ steps.verdict.outputs.passed }}
+          S3_BUCKET: ${{ vars.S3_BUCKET }}
+          S3_ENDPOINT: ${{ vars.S3_ENDPOINT }}
+          S3_REGION: ${{ vars.S3_REGION }}
+          S3_ACCESS_KEY_ID: ${{ secrets.S3_ACCESS_KEY_ID }}
+          S3_SECRET_ACCESS_KEY: ${{ secrets.S3_SECRET_ACCESS_KEY }}
         run: >-
           bun run apps/product-ts/scripts/ci-workflow-result.ts --workflow health
           --passed "$PASSED" --envs '["prd"]'

@@ -1,18 +1,16 @@
-import type { HttpClient } from '@pkgs/http-client-shared-ts/types';
+import { writeTelemetryDocument } from '@pkgs/observability-archive-shared-ts/telemetry-archive';
+import {
+  type ArchiveReadOptions,
+  ArchiveTraceStore,
+} from '@pkgs/observability-cli-shared-ts/archive-traces';
+import { PROBE_ENVIRONMENT } from '@pkgs/observability-root-shared-ts/deployment-environment';
+import { parseLocalClock } from '@pkgs/observability-root-shared-ts/local-clock';
 import { normalizePersonName } from '@pkgs/observability-root-shared-ts/person-name';
 import { findPersonTrouble } from '@pkgs/observability-root-shared-ts/person-trouble';
-import { TempoTraceStore } from '@pkgs/observability-root-shared-ts/tempo';
 import type { PersonPlant } from './person-trouble-document';
 import { personTroubleDocument } from './person-trouble-document';
 
-export type PersonProbeCredentials = {
-  readonly collectorToken: string;
-  readonly collectorUrl: string;
-  readonly collectorUser: string;
-  readonly tempoToken: string;
-  readonly tempoUrl: string;
-  readonly tempoUser: string;
-};
+export type PersonProbeArchive = Pick<ArchiveReadOptions, 'store'>;
 
 export type PersonRead = {
   readonly at: string;
@@ -29,39 +27,34 @@ export type PersonReadResult = {
 };
 
 export async function plantPersonTrouble(
-  http: HttpClient,
-  credentials: PersonProbeCredentials,
+  archive: PersonProbeArchive,
   plant: PersonPlant
 ): Promise<boolean> {
+  const instantMs = parseLocalClock(plant.at, plant.nowMs)?.instantMs;
   try {
-    const response = await http.fetch(credentials.collectorUrl, {
-      method: 'POST',
-      headers: {
-        Authorization: basicAuth(
-          credentials.collectorUser,
-          credentials.collectorToken
-        ),
-        'Content-Type': 'application/json',
-      },
-      body: JSON.stringify(personTroubleDocument(plant)),
+    await writeTelemetryDocument(archive.store, {
+      environment: PROBE_ENVIRONMENT,
+      signal: 'traces',
+      atMs: Math.min(instantMs ?? plant.nowMs, plant.nowMs),
+      id: plant.crashTraceId,
+      body: new TextEncoder().encode(
+        JSON.stringify(personTroubleDocument(plant))
+      ),
     });
-    return response.ok;
+    return true;
   } catch {
     return false;
   }
 }
 
 export async function readPersonTrouble(
-  http: HttpClient,
-  credentials: PersonProbeCredentials,
+  archive: PersonProbeArchive,
   question: PersonRead
 ): Promise<PersonReadResult> {
-  const store = new TempoTraceStore({
-    baseUrl: credentials.tempoUrl.replace(/\/$/, ''),
-    fetch: (url, init) => http.fetch(url, init),
+  const store = new ArchiveTraceStore({
+    store: archive.store,
+    environment: PROBE_ENVIRONMENT,
     now: () => question.nowMs,
-    token: credentials.tempoToken,
-    username: credentials.tempoUser,
   });
   const wanted = normalizePersonName(question.name);
   const report = await findPersonTrouble(
@@ -85,8 +78,4 @@ export async function readPersonTrouble(
     sawTrouble: report.sawTrouble,
     text: report.text,
   };
-}
-
-function basicAuth(user: string, token: string): string {
-  return `Basic ${btoa(`${user}:${token}`)}`;
 }

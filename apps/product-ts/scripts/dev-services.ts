@@ -119,13 +119,11 @@ const DEV_SERVICES: { readonly [K in ServiceName]: Service<K> } = {
   },
 
   async observability({ plan }) {
-    const backend = plan.options.observabilityBackend;
-    if (backend === 'off') return null;
+    if (plan.options.observabilityBackend === 'off') return null;
     const { startObservabilityStack } = await import(
       './start-observability-stack'
     );
     const { stop, ...value } = await startObservabilityStack({
-      backend,
       dataDir: join(plan.dataDir, 'observability'),
       instanceId: plan.options.instanceId,
       ports: plan.ports.observability,

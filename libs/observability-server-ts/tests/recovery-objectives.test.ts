@@ -3,11 +3,15 @@ import { evidenceFreshnessRules } from '@libs/observability-server-ts/evidence-f
 import { PIPELINE_ALERTS } from '@libs/observability-server-ts/pipeline-alerts';
 import { alertingBinding } from '@libs/observability-server-ts/slo-alerts';
 import { metricMeasures } from '@libs/observability-server-ts/slo-live';
+import { staticMetricSource } from '@pkgs/observability-archive-shared-ts/metric-archive';
+import type {
+  GaugePoint,
+  MetricPoint,
+} from '@pkgs/observability-archive-shared-ts/otlp-metric-points';
 import { checkObjectiveSpec } from '@pkgs/openslo-shared-ts/check';
 import { measureAlerts } from '@pkgs/openslo-shared-ts/check-alerts';
 import { parseOpenSlo } from '@pkgs/openslo-shared-ts/parse';
-import type { Samples, Series } from './fake-metrics';
-import { fakeMetrics } from './fake-metrics';
+import { counter, gauge } from './metric-fixtures';
 import { objectiveFiles, readRepoFile } from './specs';
 
 const MINUTE = 60_000;
@@ -33,7 +37,7 @@ function minuteGauge(input: {
   readonly untilMs: number;
   readonly healthy: number;
   readonly outage?: Outage;
-}): Samples {
+}): readonly GaugePoint[] {
   const points: { atMs: number; value: number }[] = [];
   for (let minute = 0; minute <= WEEK_MINUTES; minute++) {
     const atMs = input.untilMs - WEEK + minute * MINUTE;
@@ -47,19 +51,22 @@ function minuteGauge(input: {
         : input.healthy,
     });
   }
-  return { name: input.name, labels: {}, environment: ENV, points };
+  return gauge({ name: input.name, environment: ENV, points });
 }
 
-function recoverySamples(untilMs: number, outage?: Outage): Samples[] {
+function recoverySamples(
+  untilMs: number,
+  outage?: Outage
+): readonly MetricPoint[] {
   return [
-    minuteGauge({
-      name: 'billing_reconciliation_oldest_age_seconds',
+    ...minuteGauge({
+      name: 'billing.reconciliation.oldest.age',
       untilMs,
       healthy: 0,
       ...(outage === undefined ? {} : { outage }),
     }),
-    minuteGauge({
-      name: 'billing_reconciliation_scan_age_seconds',
+    ...minuteGauge({
+      name: 'billing.reconciliation.scan.age',
       untilMs,
       healthy: 300,
       ...(outage === undefined ? {} : { outage }),
@@ -67,40 +74,38 @@ function recoverySamples(untilMs: number, outage?: Outage): Samples[] {
   ];
 }
 
-function rounds(success: number, failure: number): Series[] {
-  return [
-    {
-      name: 'billing_reconciliation_rounds_total',
-      labels: { app_outcome: 'success' },
+function rounds(success: number, failure: number): readonly MetricPoint[] {
+  return (
+    [
+      ['success', success],
+      ['failure', failure],
+      ['provider_unavailable', 1],
+    ] as const
+  ).flatMap(([outcome, perSecond]) =>
+    counter({
+      name: 'billing.reconciliation.rounds',
       environment: ENV,
-      perSecond: success,
-    },
-    {
-      name: 'billing_reconciliation_rounds_total',
-      labels: { app_outcome: 'failure' },
-      environment: ENV,
-      perSecond: failure,
-    },
-    {
-      name: 'billing_reconciliation_rounds_total',
-      labels: { app_outcome: 'provider_unavailable' },
-      environment: ENV,
-      perSecond: 1,
-    },
-  ];
+      attributes: { 'app.outcome': outcome },
+      perSecond,
+      range: { fromMs: START - HOUR, toMs: NOW + 3 * HOUR, stepMs: 5 * MINUTE },
+    })
+  );
 }
 
 function binding(input: {
   readonly nowMs: number;
-  readonly samples: readonly Samples[];
-  readonly series?: readonly Series[];
+  readonly samples: readonly MetricPoint[];
+  readonly series?: readonly MetricPoint[];
   readonly slis: readonly string[];
 }) {
   return {
     spec: 'live',
     nowMs: () => input.nowMs,
     measure: metricMeasures({
-      client: fakeMetrics(input.series ?? [], input.samples),
+      source: staticMetricSource([
+        ...(input.series ?? []).filter((point) => point.atMs <= input.nowMs),
+        ...input.samples,
+      ]),
       environment: ENV,
       slis: input.slis,
     }),
@@ -132,12 +137,11 @@ async function fastBurn(
   return fast;
 }
 
-function sentEarlyOrLate(samples: Samples): Samples {
-  const points = samples.points.map((point, minute) => ({
+function sentEarlyOrLate(samples: readonly MetricPoint[]): MetricPoint[] {
+  return samples.map((point, minute) => ({
     ...point,
     atMs: point.atMs + (minute % 2 ? 16_000 : 14_000),
   }));
-  return { ...samples, points };
 }
 
 const NOW = START + WEEK;
@@ -165,7 +169,7 @@ describe('membership recovery with webhooks down', () => {
 
 describe('membership recovery: reports sent a little early or late', () => {
   test('keeps the minute objectives whichever second they are judged at', async () => {
-    const jittered = recoverySamples(NOW).map(sentEarlyOrLate);
+    const jittered = sentEarlyOrLate(recoverySamples(NOW));
     for (const second of [7, 15, 23, 46]) {
       const results = await verdicts(
         {
@@ -250,8 +254,8 @@ describe('membership recovery: provider outages', () => {
 
 describe('queued work that never starts', () => {
   const stuck = (untilMs: number, outage?: Outage) => [
-    minuteGauge({
-      name: 'outbox_ready_age_seconds',
+    ...minuteGauge({
+      name: 'outbox.ready.age',
       untilMs,
       healthy: 2,
       ...(outage === undefined ? {} : { outage }),
@@ -298,22 +302,46 @@ describe('webhook health', () => {
   test('alerts as degraded performance and never pages', () => {
     for (const key of WEBHOOK_ALERTS) {
       const rule = PIPELINE_ALERTS.find((r) => r.key === key);
-      expect(rule?.severity, key).toBe('warning');
-      expect(rule?.route, key).toBe('push');
-      expect(rule?.expr, key).toContain(
-        'deployment_environment_name="__ENVIRONMENT__"'
-      );
+      expect(rule?.severity, key).toBe('ticket');
     }
   });
 
-  test('reads missed webhooks only while none arrive first, and lag only while late ones outnumber them', () => {
-    const missed = PIPELINE_ALERTS.find(
-      (r) => r.key === 'billing-webhooks-missed'
+  const timeliness = (outcomes: Readonly<Record<string, number>>) =>
+    Object.entries(outcomes).flatMap(([outcome, count]) =>
+      counter({
+        name: 'billing.webhook.timeliness',
+        environment: ENV,
+        attributes: { 'app.outcome': outcome },
+        perSecond: count / (5 * 3600),
+        range: { fromMs: NOW - 6 * HOUR + MINUTE, toMs: NOW, stepMs: HOUR },
+      })
     );
-    expect(missed?.expr).toContain('app_outcome="missed"');
-    expect(missed?.expr).toMatch(/\) unless \(.*app_outcome="first"/);
-    const late = PIPELINE_ALERTS.find((r) => r.key === 'billing-webhooks-late');
-    expect(late?.expr).toMatch(/app_outcome="late".*>= 3\) unless \(/);
+  const fires = async (
+    key: string,
+    outcomes: Readonly<Record<string, number>>
+  ) => {
+    const rule = PIPELINE_ALERTS.find((r) => r.key === key);
+    if (rule === undefined) throw new Error(`no ${key}`);
+    const firings = await rule.firing({
+      source: staticMetricSource(timeliness(outcomes)),
+      environment: ENV,
+      nowMs: NOW,
+    });
+    return firings.length > 0;
+  };
+
+  test('reads missed webhooks only while none arrive first, and lag only while late ones outnumber them', async () => {
+    expect(await fires('billing-webhooks-missed', { missed: 3 })).toBe(true);
+    expect(
+      await fires('billing-webhooks-missed', { missed: 3, first: 1 })
+    ).toBe(false);
+    expect(await fires('billing-webhooks-missed', { missed: 2 })).toBe(false);
+    expect(await fires('billing-webhooks-late', { late: 4, first: 3 })).toBe(
+      true
+    );
+    expect(await fires('billing-webhooks-late', { late: 4, first: 4 })).toBe(
+      false
+    );
   });
 });
 
@@ -325,12 +353,9 @@ test('a silent reconciler is the one recovery signal that pages', () => {
   const rechecks = quiet.filter((r) =>
     r.covers.includes('memberships-are-rechecked-regularly')
   );
-  expect(rechecks.map((r) => r.severity).sort()).toEqual([
-    'critical',
-    'warning',
-  ]);
-  expect(rechecks.every((r) => r.production_only)).toBe(true);
-  expect(rechecks[0]?.covers.split(',').sort()).toEqual([
+  expect(rechecks.map((r) => r.severity).sort()).toEqual(['page', 'ticket']);
+  expect(rechecks.every((r) => r.productionOnly)).toBe(true);
+  expect([...(rechecks[0]?.covers ?? [])].sort()).toEqual([
     'membership-rechecks-finish',
     'memberships-are-rechecked-regularly',
     'no-membership-change-waits-long',

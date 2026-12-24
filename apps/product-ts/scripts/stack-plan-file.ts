@@ -45,7 +45,7 @@ function parseStoredOptions(value: unknown): StackOptions {
     withS3: requireBoolean(options['withS3'], 'options.withS3'),
     observabilityBackend: oneOf(
       options['observabilityBackend'],
-      ['native', 'lgtm', 'off'] as const,
+      ['native', 'off'] as const,
       'options.observabilityBackend'
     ),
     withWeb: requireBoolean(options['withWeb'], 'options.withWeb'),
@@ -81,8 +81,6 @@ function parseObservabilityPorts(value: unknown) {
       ports['collector'],
       'ports.observability.collector'
     ),
-    tempo: requireNumber(ports['tempo'], 'ports.observability.tempo'),
-    grafana: requireNumber(ports['grafana'], 'ports.observability.grafana'),
   };
 }
 

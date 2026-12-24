@@ -1,7 +1,4 @@
-import type {
-  InstantSample,
-  PrometheusClient,
-} from '@pkgs/observability-root-shared-ts/prometheus';
+import type { MetricSource } from '@pkgs/observability-archive-shared-ts/metric-archive';
 import { alertedObjective } from '@pkgs/openslo-shared-ts/alert-policy';
 import { checkObjectiveSpec } from '@pkgs/openslo-shared-ts/check';
 import { measureAlerts } from '@pkgs/openslo-shared-ts/check-alerts';
@@ -10,13 +7,8 @@ import { isLiveObjectiveSource } from '@pkgs/openslo-shared-ts/live';
 import type { OpenSloDoc, Slo } from '@pkgs/openslo-shared-ts/model';
 import { parseOpenSlo } from '@pkgs/openslo-shared-ts/parse';
 import type { ObjectivesBinding } from '@pkgs/openslo-shared-ts/registry';
-import { ENVIRONMENT_PLACEHOLDER } from './alert-links';
-import type { AlertRule } from './alert-rule';
-import {
-  isAlertFiring,
-  onlyReportsOwnVerdict,
-  sampleSummary,
-} from './alert-samples';
+import type { AlertRule, Firing } from './alert-rule';
+import { onlyReportsOwnVerdict, sampleSummary } from './alert-samples';
 import type {
   WorkItem,
   WorkItemCheck,
@@ -32,7 +24,9 @@ const PRODUCTION_ENVIRONMENTS: ReadonlySet<string> = new Set([
   'production',
 ]);
 
-const QUERY_BATCH_SIZE = 8;
+const RULE_BATCH_SIZE = 8;
+
+export const EVALUATION_FAILED_SLO = 'alert:metric-evaluation-failed';
 
 export type ObjectiveSourceText = {
   readonly path: string;
@@ -43,10 +37,8 @@ function targetSloForRule(rule: AlertRule): {
   readonly slo: string;
   readonly key: string;
 } {
-  if (rule.slo !== '') return { slo: rule.slo, key: rule.slo };
-  if (rule.covers !== '' && !rule.covers.includes(',')) {
-    return { slo: rule.covers, key: rule.covers };
-  }
+  const [only, ...rest] = rule.covers;
+  if (only !== undefined && rest.length === 0) return { slo: only, key: only };
   const alertSlo = `alert:${rule.key}`;
   return { slo: alertSlo, key: alertSlo };
 }
@@ -64,74 +56,67 @@ function alertNumbers(window: string, considered: number): WorkItem['numbers'] {
 
 function workItemFromRule(input: {
   readonly rule: AlertRule;
-  readonly samples: readonly InstantSample[];
+  readonly firings: readonly Firing[];
   readonly environment: string;
 }): WorkItem {
-  const { rule, samples, environment } = input;
+  const { rule, firings, environment } = input;
   const target = targetSloForRule(rule);
-  const severity = rule.route === 'page' ? 'page' : 'ticket';
-  const investigate =
-    rule.investigate_command === ''
-      ? null
-      : `${rule.investigate_command} --env ${environment}`;
+  const investigate = `${rule.investigate} --env ${environment}`;
   const detail = redact(
-    `${rule.summary} (${String(samples.length)} firing series: ${sampleSummary(samples)})`
+    `${rule.summary} (${String(firings.length)} firing: ${sampleSummary(firings)})`
   );
   return {
     id: `${environment}:${target.key}`,
     environment,
     slo: target.slo,
     title: rule.name,
-    specUri: rule.runbook_url,
-    whatIsBroken: `In ${environment}, ${severity.toUpperCase()} alert "${rule.name}" is firing. ${detail}`,
+    specUri: rule.runbook,
+    whatIsBroken: `In ${environment}, ${rule.severity.toUpperCase()} alert "${rule.name}" is firing. ${detail}`,
     owner: rule.owner,
-    runbook: rule.runbook_url,
+    runbook: rule.runbook,
     investigate,
     checks: [
       {
         id: `alert:${target.slo}:${rule.key}`,
         kind: 'alert',
         name: rule.name,
-        severity,
+        severity: rule.severity,
         detail,
       },
     ],
-    numbers: alertNumbers(rule.for || 'instant', samples.length),
+    numbers: alertNumbers(rule.window, firings.length),
     evidence: missingEvidence(
       investigate,
       'skipped',
-      'run the investigate command with observability credentials to inspect matching traces'
+      'run the investigate command with the telemetry archive settings to inspect matching traces'
     ),
-    inspect: [
-      `Read the runbook: ${rule.runbook_url}`,
-      ...(investigate === null ? [] : [investigate]),
-    ],
+    inspect: [`Read the runbook: ${rule.runbook}`, investigate],
     provesFixed: [
-      `The alert expression evaluates to clear in ${environment} for ${rule.name}`,
+      `The alert rule evaluates to clear in ${environment} for ${rule.name}`,
     ],
   };
 }
 
-function prometheusErrorItem(
+function evaluationErrorItem(
   environment: string,
   errors: readonly string[]
 ): WorkItem {
   const preview = redact(errors.slice(0, 5).join('; '));
   return {
-    id: `${environment}:alert:prometheus-evaluation-failed`,
+    id: `${environment}:${EVALUATION_FAILED_SLO}`,
     environment,
-    slo: 'alert:prometheus-evaluation-failed',
-    title: `Prometheus alert evaluation failed in ${environment}`,
+    slo: EVALUATION_FAILED_SLO,
+    title: `Alert rule evaluation failed in ${environment}`,
     specUri: 'libs/observability-server-ts/src/prod-alert-evaluator.ts',
-    whatIsBroken: `In ${environment}, ${String(errors.length)} alert rule queries failed against Prometheus: ${preview}`,
+    whatIsBroken: `In ${environment}, ${String(errors.length)} alert rules could not be judged from the telemetry archive: ${preview}`,
     owner: 'observability',
     runbook: 'libs/observability-server-ts/src/prod-alert-evaluator.ts',
     investigate: `bun obs last --since 1h --source prod --env ${environment}`,
     checks: [
       {
-        id: 'alert:prometheus-evaluation-failed',
+        id: 'alert:metric-evaluation-failed',
         kind: 'alert',
-        name: 'Prometheus alert query evaluation failed',
+        name: 'Alert rule evaluation failed',
         severity: 'page',
         detail: preview,
       },
@@ -140,13 +125,13 @@ function prometheusErrorItem(
     evidence: missingEvidence(
       null,
       'unavailable',
-      'Prometheus failed to evaluate one or more alert queries'
+      'the telemetry archive could not answer one or more alert rules'
     ),
     inspect: [
-      `Check Prometheus credentials and connectivity for ${environment}`,
+      `Check the S3_* telemetry archive settings and the object store's reachability for ${environment}`,
     ],
     provesFixed: [
-      `All production alert rules evaluate cleanly against Prometheus in ${environment}`,
+      `All production alert rules evaluate cleanly from the telemetry archive in ${environment}`,
     ],
   };
 }
@@ -154,44 +139,41 @@ function prometheusErrorItem(
 function applicableRules(input: {
   readonly rules: readonly AlertRule[];
   readonly environment: string;
-  readonly scope: 'all' | 'non-burn';
 }): readonly AlertRule[] {
   const isProd = PRODUCTION_ENVIRONMENTS.has(input.environment);
-  return input.rules.filter((rule) => {
-    if (rule.production_only === true && !isProd) return false;
-    return input.scope === 'non-burn' ? rule.slo === '' : true;
-  });
+  return input.rules.filter((rule) => isProd || !rule.productionOnly);
 }
 
-async function queryRule(input: {
-  readonly rule: AlertRule;
-  readonly client: PrometheusClient;
-  readonly environment: string;
-  readonly nowMs: number;
-  readonly judging: CiWorkflow | undefined;
-}): Promise<
+type RuleOutcome =
   | {
       readonly kind: 'ok';
       readonly item: WorkItem | null;
       readonly blocking: boolean;
     }
-  | { readonly kind: 'err'; readonly error: string }
-> {
-  const expr = input.rule.expr.replaceAll(
-    ENVIRONMENT_PLACEHOLDER,
-    input.environment
-  );
+  | { readonly kind: 'err'; readonly error: string };
+
+async function judgeRule(input: {
+  readonly rule: AlertRule;
+  readonly source: MetricSource;
+  readonly environment: string;
+  readonly nowMs: number;
+  readonly judging: CiWorkflow | undefined;
+}): Promise<RuleOutcome> {
   try {
-    const samples = await input.client.instant(expr, input.nowMs);
-    if (!isAlertFiring(expr, samples)) {
+    const firings = await input.rule.firing({
+      source: input.source,
+      environment: input.environment,
+      nowMs: input.nowMs,
+    });
+    if (firings.length === 0) {
       return { kind: 'ok', item: null, blocking: false };
     }
     return {
       kind: 'ok',
-      blocking: !onlyReportsOwnVerdict(samples, input.judging),
+      blocking: !onlyReportsOwnVerdict(firings, input.judging),
       item: workItemFromRule({
         rule: input.rule,
-        samples,
+        firings,
         environment: input.environment,
       }),
     };
@@ -203,10 +185,9 @@ async function queryRule(input: {
 
 type AlertEvaluationInput = {
   readonly rules: readonly AlertRule[];
-  readonly client: PrometheusClient;
+  readonly source: MetricSource;
   readonly environment: string;
   readonly nowMs: number;
-  readonly scope: 'all' | 'non-burn';
 };
 
 export async function evaluateAlertGate(
@@ -218,15 +199,15 @@ export async function evaluateAlertGate(
   const rules = applicableRules(input);
   const fired: { readonly item: WorkItem; readonly blocking: boolean }[] = [];
   const errors: string[] = [];
-  const batchCount = Math.ceil(rules.length / QUERY_BATCH_SIZE);
+  const batchCount = Math.ceil(rules.length / RULE_BATCH_SIZE);
   for (let batchIndex = 0; batchIndex < batchCount; batchIndex += 1) {
-    const start = batchIndex * QUERY_BATCH_SIZE;
-    const batch = rules.slice(start, start + QUERY_BATCH_SIZE);
+    const start = batchIndex * RULE_BATCH_SIZE;
+    const batch = rules.slice(start, start + RULE_BATCH_SIZE);
     const settled = await Promise.all(
       batch.map((rule) =>
-        queryRule({
+        judgeRule({
           rule,
-          client: input.client,
+          source: input.source,
           environment: input.environment,
           nowMs: input.nowMs,
           judging: input.judging,
@@ -241,8 +222,10 @@ export async function evaluateAlertGate(
     }
   }
   if (errors.length > 0) {
-    const item = prometheusErrorItem(input.environment, errors);
-    fired.push({ item, blocking: true });
+    fired.push({
+      item: evaluationErrorItem(input.environment, errors),
+      blocking: true,
+    });
   }
   return {
     items: fired.map((entry) => entry.item),
@@ -410,11 +393,11 @@ async function collectSloAlertFailures(input: {
 
 async function evaluateOneLiveFile(input: {
   readonly file: ObjectiveSourceText;
-  readonly client: PrometheusClient;
+  readonly source: MetricSource;
   readonly environment: string;
   readonly nowMs: number;
 }): Promise<readonly ObjectiveFailure[]> {
-  const { file, client, environment, nowMs } = input;
+  const { file, source, environment, nowMs } = input;
   const parsed = parseOpenSlo(file.text);
   if (!parsed.ok) {
     throw new Error(`${file.path} is invalid: ${parsed.issues.join('; ')}`);
@@ -424,7 +407,7 @@ async function evaluateOneLiveFile(input: {
   const binding: ObjectivesBinding = {
     spec: specNameFromPath(file.path),
     nowMs: () => nowMs,
-    measure: metricMeasures({ client, environment, slis }),
+    measure: metricMeasures({ source, environment, slis }),
     alerting: alertingBinding({ environment }),
   };
   const checked = await checkObjectiveSpec({ text: file.text, binding });
@@ -448,7 +431,7 @@ async function evaluateOneLiveFile(input: {
 
 export async function evaluateLiveObjectives(input: {
   readonly files: readonly ObjectiveSourceText[];
-  readonly client: PrometheusClient;
+  readonly source: MetricSource;
   readonly environment: string;
   readonly nowMs: number;
 }): Promise<readonly ObjectiveFailure[]> {

@@ -157,14 +157,14 @@ describe('alerts that cannot be judged', () => {
         ...bindingFor([]),
         measure: {
           'requests-served': async () => {
-            throw new Error('Prometheus answered 401');
+            throw new Error('the metrics archive answered 401');
           },
         },
       },
     });
     expect(results.every((r) => !r.ok)).toBe(true);
     expect(results[0]?.detail).toContain(
-      'the measure for SLI requests-served failed: Prometheus answered 401'
+      'the measure for SLI requests-served failed: the metrics archive answered 401'
     );
   });
 

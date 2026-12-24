@@ -313,8 +313,6 @@ test('persists across handler restarts and exports aggregate delta histograms', 
     defaultServiceName: 'test-server',
     environment: 'prd',
     metricsUrl: 'https://otlp.example/v1/metrics',
-    collectorUser: 'u',
-    collectorToken: 't',
     clock: { now: () => now },
     timers: fakeTimers(),
     http: {
@@ -353,4 +351,34 @@ test('persists across handler restarts and exports aggregate delta histograms', 
     now
   );
   expect(Object.keys(stored.series)).toHaveLength(1);
+});
+
+test('a flush posts one cumulative OTLP export to the metrics URL', async () => {
+  const { storage } = createMemoryStorage();
+  const metricsUrl = 'https://collector.test/v1/metrics';
+  const posts: { readonly url: string; readonly body: string }[] = [];
+  const now = 1_790_000_000_000;
+  const handler = createMetricsAggregator({
+    storage,
+    defaultServiceName: 'test-server',
+    environment: 'prd',
+    metricsUrl,
+    clock: { now: () => now },
+    timers: fakeTimers(),
+    http: {
+      fetch: async (input, init) => {
+        posts.push({ url: String(input), body: String(init?.body) });
+        return new Response('{}', { status: 200 });
+      },
+    },
+  });
+  await sendMetricsAggregateRequest(
+    (req) => handler.fetch(req),
+    METRICS_INGEST_PATH,
+    new TextEncoder().encode(JSON.stringify(deltaHistogramPayload())).buffer
+  );
+  await flushMetricsAggregateTarget({ fetchStub: (req) => handler.fetch(req) });
+  expect(posts.map((post) => post.url)).toEqual([metricsUrl]);
+  expect(posts[0]?.body).toContain('"resourceMetrics"');
+  expect(posts[0]?.body).toContain('"service.instance.id"');
 });

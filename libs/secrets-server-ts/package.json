@@ -16,6 +16,7 @@
   },
   "dependencies": {
     "@aws-sdk/client-s3": "catalog:",
+    "@libs/app-root-server-ts": "workspace:*",
     "@libs/infra-shared-ts": "workspace:*",
     "@libs/observability-shared-ts": "workspace:*",
     "@libs/product-brand-shared-ts": "workspace:*",

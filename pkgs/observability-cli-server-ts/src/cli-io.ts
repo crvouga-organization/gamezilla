@@ -5,6 +5,7 @@ import { resolve } from 'node:path';
 import { wallClock } from '@pkgs/clock-shared-ts/wall';
 import { createNodeFsObjectStore } from '@pkgs/object-store-node-fs-server-ts/impl-node-fs';
 import { wallNodeFs } from '@pkgs/object-store-node-fs-server-ts/wall-node-fs';
+import type { ArchiveTraceStore } from '@pkgs/observability-cli-shared-ts/archive-traces';
 import { parseArgs } from '@pkgs/observability-cli-shared-ts/args';
 import { runCommand } from '@pkgs/observability-cli-shared-ts/commands';
 import {
@@ -18,7 +19,6 @@ import { LookupIdentityResolver } from '@pkgs/observability-root-shared-ts/ident
 import { LocalExplorerTraceStore } from '@pkgs/observability-root-shared-ts/local-explorer';
 import { NdjsonTraceStore } from '@pkgs/observability-root-shared-ts/ndjson';
 import type { PgStatsSource } from '@pkgs/observability-root-shared-ts/pg-stats';
-import { TempoTraceStore } from '@pkgs/observability-root-shared-ts/tempo';
 import type { TraceStore } from '@pkgs/observability-root-shared-ts/types';
 import { openPgClient } from '@pkgs/sql-client-postgres-server-ts/connect';
 import { createPostgresDbScope } from '@pkgs/sql-client-root-shared-ts/postgres-db-scope';
@@ -26,10 +26,21 @@ import sql from '@pkgs/sql-root-shared-ts/sql';
 
 import { platformCommand } from './platform-command';
 import { collectProductionDiagnostics } from './production-diagnostics-io';
+import {
+  type ProductionArchive,
+  productionTraceStore,
+  SourceUnavailable,
+} from './production-source';
+
+export type { ProductionArchive };
 
 const REPO_ROOT = resolve(import.meta.dir, '../../..');
 
-async function main(): Promise<void> {
+export type ObsCliDeps = {
+  readonly production?: () => ProductionArchive;
+};
+
+async function main(deps: ObsCliDeps): Promise<void> {
   const args = parseArgs(process.argv.slice(2));
   if (args.command === 'platform') {
     const result = await platformCommand(args, {
@@ -46,7 +57,12 @@ async function main(): Promise<void> {
   const sourceFlag = args.flags['source'];
   const requested =
     typeof sourceFlag === 'string' ? sourceFlag : '.observability';
-  const store = await createStore(requested, typeof sourceFlag === 'string');
+  const store = await openStore(
+    deps,
+    requested,
+    typeof sourceFlag === 'string'
+  );
+  if (store === null) return;
   const database = await openReadOnlyDatabase();
   try {
     const result = await runCommand(
@@ -114,23 +130,39 @@ async function openReadOnlyDatabase(): Promise<{
   };
 }
 
+async function openStore(
+  deps: ObsCliDeps,
+  requested: string,
+  explicit: boolean
+): Promise<TraceStore | null> {
+  try {
+    return await createStore(deps, requested, explicit);
+  } catch (error) {
+    if (!(error instanceof SourceUnavailable)) throw error;
+    process.stderr.write(
+      `obs/v1\nsource: ${requested}\nstore unavailable: ${error.message}\n`
+    );
+    process.exitCode = 3;
+    return null;
+  }
+}
+
+function productionTraces(deps: ObsCliDeps): ArchiveTraceStore {
+  return productionTraceStore(deps.production?.(), wallClock.now);
+}
+
 async function createStore(
+  deps: ObsCliDeps,
   requested: string,
   explicit: boolean
 ): Promise<TraceStore> {
-  if (requested === 'prod' || requested === 'tempo') {
-    const url = process.env['OBS_TEMPO_URL'];
-    if (url === undefined)
-      throw new Error('OBS_TEMPO_URL is required for --source prod');
-    return tempoStore(url, process.env['OBS_DEPLOYMENT_ENVIRONMENT']);
-  }
+  if (requested === 'prod') return productionTraces(deps);
   if (!explicit && requested === '.observability') {
     const artifacts = nodeStore(resolve(REPO_ROOT, requested));
     const discovered = await discoverLatestLocalTraceSource(
       nodeStore(resolve(REPO_ROOT, '.cache/localhost-stack'))
     );
-    if (discovered?.kind === 'tempo') return tempoStore(discovered.url);
-    if (discovered?.kind === 'ndjson') {
+    if (discovered !== null) {
       const source = resolve(discovered.path);
       return new NdjsonTraceStore(nodeStore(source), source);
     }
@@ -145,30 +177,6 @@ async function createStore(
   return new NdjsonTraceStore(nodeStore(source), source);
 }
 
-function tempoStore(url: string, environment?: string): TempoTraceStore {
-  const token = process.env['OBS_TEMPO_TOKEN'];
-  const username = process.env['OBS_TEMPO_USER'];
-  if (username !== undefined && token === undefined) {
-    throw new Error('OBS_TEMPO_USER requires the read-only OBS_TEMPO_TOKEN');
-  }
-  const parsed = new URL(url);
-  if (
-    (parsed.protocol !== 'http:' && parsed.protocol !== 'https:') ||
-    parsed.username !== '' ||
-    parsed.password !== ''
-  ) {
-    throw new Error('Tempo URL must be HTTP(S) without embedded credentials');
-  }
-  return new TempoTraceStore({
-    baseUrl: parsed.toString().replace(/\/$/, ''),
-    fetch: globalThis.fetch,
-    now: wallClock.now,
-    ...(token === undefined ? {} : { token }),
-    ...(username === undefined ? {} : { username }),
-    ...(environment === undefined ? {} : { environment }),
-  });
-}
-
 function nodeStore(rootDir: string) {
   return createNodeFsObjectStore({
     rootDir,
@@ -177,15 +185,33 @@ function nodeStore(rootDir: string) {
   });
 }
 
-if (process.argv[2] === 'production-diagnostics' && process.argv.length === 3) {
-  const result = await collectProductionDiagnostics({
-    env: process.env,
-    fetch: (input, init) => globalThis.fetch(input, init),
-    now: wallClock.now(),
-    signal: AbortSignal.timeout(15_000),
-  });
-  process.stdout.write(`${result.text}\n`);
-  process.exitCode = result.ok ? 0 : 1;
-} else {
-  await main();
+function diagnosticsTraces(deps: ObsCliDeps): ArchiveTraceStore | null {
+  try {
+    return productionTraces(deps);
+  } catch (error) {
+    if (!(error instanceof SourceUnavailable)) throw error;
+    process.stderr.write(`production-diagnostics: ${error.message}\n`);
+    return null;
+  }
 }
+
+export async function runObsCli(deps: ObsCliDeps): Promise<void> {
+  if (
+    process.argv[2] === 'production-diagnostics' &&
+    process.argv.length === 3
+  ) {
+    const result = await collectProductionDiagnostics({
+      env: process.env,
+      traces: diagnosticsTraces(deps),
+      fetch: (input, init) => globalThis.fetch(input, init),
+      now: wallClock.now(),
+      signal: AbortSignal.timeout(15_000),
+    });
+    process.stdout.write(`${result.text}\n`);
+    process.exitCode = result.ok ? 0 : 1;
+    return;
+  }
+  await main(deps);
+}
+
+if (import.meta.main) await runObsCli({});

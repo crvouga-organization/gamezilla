@@ -1,5 +1,5 @@
 import { expect, test } from 'bun:test';
-import { generateAlertRules } from '@libs/observability-server-ts/slo-alert-rules';
+import { alertRules } from '@libs/observability-server-ts/alert-rules';
 import { sloAlerts, tiersFor } from '@libs/observability-server-ts/slo-alerts';
 import type { OpenSloDoc } from '@pkgs/openslo-shared-ts/model';
 import { objectiveFiles } from './specs';
@@ -25,19 +25,11 @@ test('zero-tolerance objectives page directly without an error budget or traffic
   if (slo === undefined) throw new Error('Missing SLO');
   expect(tiersFor(slo)).toEqual([]);
   expect(sloAlerts(slo).policies).toEqual([]);
-  const rules = generateAlertRules([doc]).groups.flatMap(
-    (group) => group.rules
-  );
+  const rules = alertRules([doc]);
   const rule = rules.find((rule) =>
     rule.name.endsWith(': integrity violation')
   );
-  expect(rule?.route).toBe('page');
-  expect(rule?.for).toBe('0s');
-  expect(rule?.expr).toContain('> 0');
-  expect(rule?.expr).not.toContain('and');
-  expect(rule?.budget_expr).toBe('');
-  for (const candidate of rules) {
-    expect(candidate.expr).not.toContain('/ 0)');
-    expect(candidate.expr).not.toContain('Infinity');
-  }
+  expect(rule?.severity).toBe('page');
+  expect(rule?.window).toBe('5m');
+  expect(rules.some((r) => r.name.includes('error budget spent'))).toBe(false);
 });

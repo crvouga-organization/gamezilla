@@ -7,6 +7,7 @@ import {
   summarizeTraceHits,
 } from '../src/production-diagnostics';
 import { collectProductionDiagnostics } from '../src/production-diagnostics-io';
+import { archiveTraces, otlpSpan } from './archive-fixture';
 
 const end = '2026-12-07T00:37:15Z';
 const now = Date.parse(end);
@@ -23,23 +24,17 @@ test('fixed production windows accept UTC seconds and reject malformed or out-of
   expect(() => diagnosticsEnd('2026-11-31T00:37:15Z', now)).toThrow();
   expect(() => diagnosticsEnd(end.concat('&q={true}'), now)).toThrow();
   const queries = saveHangQueries(seconds);
-  expect(queries.map((query) => query.params.get('start'))).toEqual([
-    String(seconds - 300),
-    String(seconds - 300),
-    String(seconds - 3600),
-    String(seconds - 3600),
+  expect(
+    queries.map((query) => [query.seconds, query.condition, query.window])
+  ).toEqual([
+    [300, 'slower than 1 s', { startMs: now - 300_000, endMs: now }],
+    [300, 'failed', { startMs: now - 300_000, endMs: now }],
+    [3600, 'slower than 1 s', { startMs: now - 3_600_000, endMs: now }],
+    [3600, 'failed', { startMs: now - 3_600_000, endMs: now }],
   ]);
-  for (const query of queries) {
-    expect(query.params.get('q')).toContain(
-      'resource."deployment.environment.name" = "prd"'
-    );
-    expect(query.params.get('q')).toContain('span:name = "sync.batch.flush"');
-    expect(query.params.get('limit')).toBe('20');
-    expect(query.params.get('end')).toBe(String(seconds));
-  }
 });
 
-test('catalog metadata and Tempo output omit raw comments, attributes, and malformed identifiers', () => {
+test('catalog metadata and trace samples omit raw comments, attributes, and malformed identifiers', () => {
   const name = 'autoidx_example_01234567';
   expect(summarizeIndexMetadata(name, 'raw inventory')).toBeNull();
   expect(
@@ -57,39 +52,76 @@ test('catalog metadata and Tempo output omit raw comments, attributes, and malfo
     )
   ).toEqual({ deprecatedAt: 123, usageAtDeprecation: 3 });
   const id = 'ab'.repeat(16);
-  expect(
-    summarizeTraceHits({
-      traces: [
-        {
-          traceID: id,
-          startTimeUnixNano: '123456',
-          durationMs: 1024,
-          rootTraceName: 'private',
-        },
-        { traceID: 'invalid-id' },
-      ],
-    })
-  ).toEqual({
-    capped: false,
-    traces: [{ id, startTimeUnixNano: '123456', durationMs: 1024 }],
+  const ref = (traceId: string) => ({
+    traceId,
+    startedAtMs: 123,
+    durationMs: 1024,
+    spanCount: 1,
+    errorCount: 0,
+    rootName: 'private',
   });
-  expect(
-    summarizeTraceHits({
-      traces: Array.from({ length: 25 }, () => ({ traceID: id })),
-    }).traces
-  ).toHaveLength(20);
+  expect(summarizeTraceHits([ref(id), ref('invalid-id')], false)).toEqual({
+    capped: false,
+    traces: [{ id, startTimeUnixNano: '123000000', durationMs: 1024 }],
+  });
+  const many = summarizeTraceHits(
+    Array.from({ length: 25 }, () => ref(id)),
+    false
+  );
+  expect(many.traces).toHaveLength(20);
+  expect(many.capped).toBe(true);
+  expect(summarizeTraceHits([ref(id)], true).capped).toBe(true);
 });
 
-test('diagnostics use fixed authenticated GETs and isolate sanitized failures', async () => {
+const hangId = '12'.repeat(16);
+
+function saveHangArchive() {
+  return archiveTraces(
+    [
+      otlpSpan({
+        traceId: hangId,
+        spanId: '01',
+        name: 'sync.batch.flush',
+        startMs: now - 120_000,
+        endMs: now - 118_500,
+      }),
+      otlpSpan({
+        traceId: '34'.repeat(16),
+        spanId: '02',
+        name: 'sync.batch.flush',
+        startMs: now - 60_000,
+        endMs: now - 59_900,
+      }),
+    ],
+    now
+  );
+}
+
+function planetScaleAnswer(url: URL): Response {
+  if (url.pathname.endsWith('/extensions')) {
+    return new Response('private upstream error', { status: 403 });
+  }
+  return Response.json([
+    {
+      name: 'shared_preload_libraries',
+      value: 'pginsights',
+      default_value: '',
+      restart: true,
+    },
+    { name: 'other_parameter', value: 'private override' },
+  ]);
+}
+
+test('diagnostics read save hangs from the archive and isolate sanitized failures', async () => {
   const requests: string[] = [];
+  const traces = await saveHangArchive();
   const result = await collectProductionDiagnostics({
+    traces,
     env: {
       DIAGNOSTICS_PRODUCT_IDENTITY: identity,
       DIAGNOSTICS_WINDOW_END: end,
       PLANETSCALE_SERVICE_TOKEN_ID: 'test-token-id',
       PLANETSCALE_SERVICE_TOKEN: 'test-token-value',
-      OBS_TEMPO_URL: 'https://tempo.example/tempo',
-      OBS_TEMPO_TOKEN: 'tempo-token-value',
     },
     now,
     signal: new AbortController().signal,
@@ -98,24 +130,10 @@ test('diagnostics use fixed authenticated GETs and isolate sanitized failures', 
       requests.push(url.pathname);
       expect(init.method).toBeUndefined();
       expect(init.redirect).toBe('error');
-      const auth = new Headers(init.headers).get('authorization');
-      if (url.hostname === 'tempo.example') {
-        expect(auth).toBe('Bearer tempo-token-value');
-        return Response.json({ traces: [] });
-      }
-      expect(auth).toBe('test-token-id:test-token-value');
-      if (url.pathname.endsWith('/extensions')) {
-        return new Response('private upstream error', { status: 403 });
-      }
-      return Response.json([
-        {
-          name: 'shared_preload_libraries',
-          value: 'pginsights',
-          default_value: '',
-          restart: true,
-        },
-        { name: 'other_parameter', value: 'private override' },
-      ]);
+      expect(new Headers(init.headers).get('authorization')).toBe(
+        'test-token-id:test-token-value'
+      );
+      return planetScaleAnswer(url);
     },
   });
   const target = new URL(planetScaleTarget(identity)).pathname;
@@ -123,20 +141,36 @@ test('diagnostics use fixed authenticated GETs and isolate sanitized failures', 
     '/v1/organizations/account/databases/product-production/branches/main'
   );
   expect(requests.sort()).toEqual(
-    [
-      target.concat('/extensions'),
-      target.concat('/parameters'),
-      ...Array.from({ length: 16 }, () => '/tempo/api/search'),
-    ].sort()
+    [target.concat('/extensions'), target.concat('/parameters')].sort()
   );
   expect(result.ok).toBe(false);
   expect(result.text).toContain('HTTP 403');
   expect(result.text).toContain('shared_preload_libraries');
   expect(result.text).toContain('other_parameter');
-  expect(result.text).toContain('Save-hang Tempo samples');
-  expect(result.text).toContain('Slow-storage Tempo samples');
+  expect(result.text).toContain('Save-hang trace samples');
+  expect(result.text).toContain('Slow-storage trace samples');
+  const saveHang = result.text.split('## Save-hang trace samples')[1] ?? '';
+  expect(saveHang.split('## ')[0]).toContain(hangId);
+  expect(saveHang.split('## ')[0]).not.toContain('34'.repeat(16));
   expect(result.text).not.toMatch(/private|token-value/);
   expect(() =>
     planetScaleTarget(identity.replace('account', 'account/../other'))
   ).toThrow();
+});
+
+test('trace sections fail on their own when the archive is not configured', async () => {
+  const result = await collectProductionDiagnostics({
+    env: { DIAGNOSTICS_WINDOW_END: end },
+    traces: null,
+    now,
+    signal: new AbortController().signal,
+    fetch: async () => new Response('', { status: 500 }),
+  });
+  expect(result.ok).toBe(false);
+  expect(result.text).toContain(
+    '## Save-hang trace samples\n\ncollection failed'
+  );
+  expect(result.text).toContain(
+    '## Slow-storage trace samples\n\ncollection failed'
+  );
 });

@@ -66,10 +66,6 @@ jobs:
       SHARED_DATA_BUCKET: ${{ vars.SHARED_DATA_BUCKET }}
       SHARED_DATA_ENDPOINT: ${{ vars.SHARED_DATA_ENDPOINT }}
       SHARED_DATA_REGION: ${{ vars.SHARED_DATA_REGION }}
-      OBSERVABILITY_COLLECTOR_URL: ${{ vars.OBSERVABILITY_COLLECTOR_URL }}
-      OBSERVABILITY_LOGS_URL: ${{ vars.OBSERVABILITY_LOGS_URL }}
-      OBSERVABILITY_METRICS_URL: ${{ vars.OBSERVABILITY_METRICS_URL }}
-      OBSERVABILITY_COLLECTOR_USER: ${{ vars.OBSERVABILITY_COLLECTOR_USER }}
     outputs:
       mode: ${{ steps.order.outputs.superseded == 'true' && 'superseded' || steps.build.outputs.mode }}
       record_sha256: ${{ steps.record.outputs.sha256 }}
@@ -216,7 +212,6 @@ jobs:
           S3_SECRET_ACCESS_KEY: ${{ secrets.S3_SECRET_ACCESS_KEY }}
           SHARED_DATA_ACCESS_KEY_ID: ${{ secrets.SHARED_DATA_ACCESS_KEY_ID }}
           SHARED_DATA_SECRET_ACCESS_KEY: ${{ secrets.SHARED_DATA_SECRET_ACCESS_KEY }}
-          OBSERVABILITY_COLLECTOR_TOKEN: ${{ secrets.OBSERVABILITY_COLLECTOR_TOKEN }}
           LINGUI_MACRO_CACHE_DIR: ${{ github.workspace }}/.cache/release-lingui-macro
           VITE_COMMIT_HASH: ${{ github.sha }}
         run: timeout --kill-after=5 "$(remaining=$(( RELEASE_DEADLINE - $(date +%s) )); (( remaining >= RELEASE_MINIMUM_BEFORE_PRODUCTION )) && echo "$remaining")" bun run deploy:local build

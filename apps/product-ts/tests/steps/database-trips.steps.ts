@@ -5,10 +5,9 @@ import {
   readDatabaseOpenMs,
   requestDatabaseTrace,
 } from '@libs/observability-server-ts/app-trace-probe';
-import { ObservabilitySecretName as Name } from '@libs/observability-shared-ts/secret-names';
 import { wallClock } from '@pkgs/clock-shared-ts/wall';
 import { eventually, Then } from './define';
-import { requireSecret } from './live-world';
+import { traceArchive } from './trace-archive';
 import { wallWait } from './wall-wait';
 
 const REACH_DATABASE_MS_LIMIT = 60;
@@ -37,11 +36,9 @@ Then(
       async () => {
         for (const probe of probes) {
           if (reached.has(probe.traceId)) continue;
-          const ms = await readDatabaseOpenMs(w.http, {
+          const ms = await readDatabaseOpenMs({
             probe,
-            tempoUrl: requireSecret(Name.tempoUrl),
-            tempoUser: requireSecret(Name.tempoUser),
-            tempoToken: requireSecret(Name.tempoToken),
+            archive: traceArchive(w.http, w.env.env),
             nowMs: wallClock.now(),
           });
           if (ms !== null) reached.set(probe.traceId, ms);

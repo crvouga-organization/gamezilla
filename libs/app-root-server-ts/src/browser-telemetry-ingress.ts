@@ -8,7 +8,6 @@ import {
   sanitizeBrowserOtlp,
   stampBrowserTraceResource,
 } from '@pkgs/observability-root-server-ts/browser-otlp';
-import { otlpAuthorization } from '@pkgs/observability-root-shared-ts/otlp-auth';
 import type { Context, Hono } from 'hono';
 
 const BROWSER_SERVICE_NAME = serviceName('client');
@@ -26,12 +25,8 @@ export type BrowserTelemetryEnv = Pick<
   | 'protection'
   | 'fetch'
   | 'ingestBrowserMetrics'
-  | 'observabilityCollectorUrl'
-  | 'observabilityLogsUrl'
-  | 'observabilityMetricsUrl'
+  | 'telemetryExport'
   | 'observabilityEnvironment'
-  | 'observabilityCollectorUser'
-  | 'observabilityCollectorToken'
 > & {
   readonly now: () => number;
 };
@@ -81,18 +76,9 @@ export function mountBrowserTelemetryIngress(
     const signal = c.req.param('signal');
     if (!isSignal(signal))
       return c.json({ error: 'observability_signal_denied' }, 404);
-    const endpoints = {
-      traces: env.observabilityCollectorUrl,
-      logs: env.observabilityLogsUrl,
-      metrics: env.observabilityMetricsUrl,
-    };
-    const endpoint = endpoints[signal]?.trim();
-    const acceptsLocalMetrics =
+    const aggregatesMetrics =
       signal === 'metrics' && env.ingestBrowserMetrics !== undefined;
-    if (
-      !acceptsLocalMetrics &&
-      (endpoint === undefined || endpoint.length === 0)
-    ) {
+    if (!aggregatesMetrics && env.telemetryExport === undefined) {
       return c.json({ error: 'observability_unavailable' }, 503);
     }
     const denied = preflightDenied(c, env);
@@ -106,41 +92,26 @@ export function mountBrowserTelemetryIngress(
     const outgoingBody = diagnosticBody(body, signal, env);
     if (outgoingBody === undefined)
       return c.json({ error: 'observability_schema_denied' }, 422);
-    return forwardTelemetrySignal({
-      env,
-      signal,
-      endpoint,
-      outgoingBody,
-    });
+    return forwardTelemetrySignal({ env, signal, outgoingBody });
   });
 }
 
 async function forwardTelemetrySignal(input: {
   readonly env: BrowserTelemetryEnv;
   readonly signal: Signal;
-  readonly endpoint: string | undefined;
   readonly outgoingBody: ArrayBuffer;
 }): Promise<Response> {
-  const { env, signal, endpoint, outgoingBody } = input;
+  const { env, signal, outgoingBody } = input;
   if (signal === 'metrics' && env.ingestBrowserMetrics !== undefined) {
     const ingested = await env.ingestBrowserMetrics(outgoingBody);
     await ingested.body?.cancel();
     return new Response(null, { status: ingested.ok ? 200 : ingested.status });
   }
-  if (endpoint === undefined || endpoint.length === 0) {
-    return new Response(null, { status: 503 });
-  }
-  const headers = new Headers({ 'content-type': 'application/json' });
-  const authorization = otlpAuthorization({
-    user: env.observabilityCollectorUser,
-    token: env.observabilityCollectorToken,
-  });
-  if (authorization !== undefined) {
-    headers.set('authorization', authorization);
-  }
-  const response = await env.fetch(endpoint, {
+  const destination = env.telemetryExport;
+  if (destination === undefined) return new Response(null, { status: 503 });
+  const response = await destination.fetch(destination.urls[signal], {
     method: 'POST',
-    headers,
+    headers: { 'content-type': 'application/json' },
     body: outgoingBody,
   });
   await response.body?.cancel();

@@ -1,25 +1,19 @@
-import {
-  emittedMetric,
-  labelOf,
-} from '@libs/observability-server-ts/emitted-metrics';
+import { recordMetricsDocument } from '@libs/observability-server-ts/metric-records';
 import type { FeatureVerdict } from '@libs/observability-server-ts/synthetic-checks';
 import {
   checkResults,
   checkResultsRequest,
-  metricsEndpoint,
   SYNTHETIC_CHECK_DIMENSION,
   SYNTHETIC_CHECK_METRIC,
 } from '@libs/observability-server-ts/synthetic-checks';
 import type { EvidenceRecord } from '@pkgs/conformance-shared-ts/evidence';
-import type { HttpFetch } from '@pkgs/http-client-shared-ts/types';
-import { otlpAuthorization } from '@pkgs/observability-root-shared-ts/otlp-auth';
-import type { PrometheusClient } from '@pkgs/observability-root-shared-ts/prometheus';
+import type { ObjectStore } from '@pkgs/object-store-root-shared-ts/interface';
+import type { MetricSource } from '@pkgs/observability-archive-shared-ts/metric-archive';
+import { gaugeSeries } from '@pkgs/observability-archive-shared-ts/metric-query';
+import { is } from '@pkgs/observability-archive-shared-ts/metric-selector';
+import { ATTR } from '@pkgs/observability-root-shared-ts/attributes';
 
-const COLLECTOR = {
-  url: 'OBSERVABILITY_COLLECTOR_URL',
-  user: 'OBSERVABILITY_COLLECTOR_USER',
-  token: 'OBSERVABILITY_COLLECTOR_TOKEN',
-} as const;
+const CONFIRM_LOOKBACK_MS = 30 * 60_000;
 
 export function featureVerdicts(input: {
   readonly featureUris: readonly string[];
@@ -41,90 +35,41 @@ export type RecordOutcome =
     }
   | { readonly recorded: false; readonly reason: string };
 
+function reasonOf(cause: unknown): string {
+  return cause instanceof Error ? cause.message : String(cause);
+}
+
 export async function recordCheckResults(input: {
   readonly verdicts: readonly FeatureVerdict[];
   readonly environment: string;
   readonly version: string;
-  readonly secrets: ReadonlyMap<string, string>;
-  readonly fetch: HttpFetch;
+  readonly store: ObjectStore;
   readonly nowMs: number;
 }): Promise<RecordOutcome> {
   const results = checkResults(input.verdicts);
   if (results.length === 0) {
     return { recorded: false, reason: 'the run selected no live feature' };
   }
-  const body = JSON.stringify(
-    checkResultsRequest({
-      results,
-      environment: input.environment,
-      atMs: input.nowMs,
-      version: input.version,
-    })
-  );
-  const sent = await sendMetrics({
-    body,
-    secrets: input.secrets,
-    fetch: input.fetch,
+  const document = checkResultsRequest({
+    results,
+    environment: input.environment,
+    atMs: input.nowMs,
+    version: input.version,
   });
-  if (!sent.recorded) return sent;
+  try {
+    await recordMetricsDocument(input.store, document);
+  } catch (cause) {
+    return {
+      recorded: false,
+      reason: `the telemetry archive did not store the results (${reasonOf(cause)})`,
+    };
+  }
   return {
     recorded: true,
     checks: results.length,
     names: results.map((result) => result.check),
   };
 }
-
-export async function sendMetrics(input: {
-  readonly body: string;
-  readonly secrets: ReadonlyMap<string, string>;
-  readonly fetch: HttpFetch;
-}): Promise<
-  | { readonly recorded: true }
-  | { readonly recorded: false; readonly reason: string }
-> {
-  const url = input.secrets.get(COLLECTOR.url)?.trim() ?? '';
-  const authorization = otlpAuthorization({
-    user: input.secrets.get(COLLECTOR.user),
-    token: input.secrets.get(COLLECTOR.token),
-  });
-  if (url === '' || authorization === undefined) {
-    return {
-      recorded: false,
-      reason: `${COLLECTOR.url} and ${COLLECTOR.token} must be set in the environment's secrets`,
-    };
-  }
-  let response: Response;
-  try {
-    response = await input.fetch(metricsEndpoint(url), {
-      method: 'POST',
-      headers: { authorization, 'content-type': 'application/json' },
-      body: input.body,
-    });
-  } catch (cause) {
-    const reason = cause instanceof Error ? cause.message : String(cause);
-    return {
-      recorded: false,
-      reason: `the metrics backend did not answer (${reason})`,
-    };
-  }
-  const text = await response.text();
-  if (!response.ok) {
-    return {
-      recorded: false,
-      reason: `the metrics backend answered ${String(response.status)}: ${text.slice(0, 240)}`,
-    };
-  }
-  if (/"rejectedDataPoints"\s*:\s*"?[1-9]/.test(text)) {
-    return {
-      recorded: false,
-      reason: `the metrics backend refused some samples: ${text.slice(0, 240)}`,
-    };
-  }
-  return { recorded: true };
-}
-
-const CONFIRM_ATTEMPTS = 12;
-const CONFIRM_INTERVAL_MS = 15_000;
 
 export type ConfirmOutcome =
   | { readonly confirmed: true }
@@ -135,40 +80,38 @@ export async function confirmCheckResults(input: {
   readonly environment: string;
   readonly version: string;
   readonly sinceMs: number;
-  readonly prometheus: PrometheusClient;
-  readonly now: () => number;
-  readonly wait: (ms: number) => Promise<void>;
+  readonly source: MetricSource;
+  readonly nowMs: number;
 }): Promise<ConfirmOutcome> {
-  const metric = emittedMetric(SYNTHETIC_CHECK_METRIC.name);
-  if (metric.series.kind !== 'gauge')
-    throw new Error('health: synthetic.check.result is not a gauge');
-  const check = labelOf(SYNTHETIC_CHECK_DIMENSION);
-  const selector = `${metric.series.value}{deployment_environment_name=${JSON.stringify(input.environment)},service_version=${JSON.stringify(input.version)}}`;
-  const query = () => {
-    const sentFor = Math.ceil((input.now() - input.sinceMs) / 60_000) + 1;
-    return `count by (${check})(count_over_time(${selector}[${String(Math.max(30, sentFor))}m]))`;
+  const window = {
+    fromMs: Math.min(input.sinceMs, input.nowMs - CONFIRM_LOOKBACK_MS),
+    toMs: input.nowMs,
   };
-  let missing: readonly string[] = input.checks;
-  for (let attempt = 1; attempt <= CONFIRM_ATTEMPTS; attempt += 1) {
-    try {
-      const found = new Set(
-        (await input.prometheus.instant(query(), input.now())).map(
-          (sample) => sample.labels[check] ?? ''
-        )
-      );
-      missing = input.checks.filter((name) => !found.has(name));
-      if (missing.length === 0) return { confirmed: true };
-    } catch (error) {
-      if (attempt === CONFIRM_ATTEMPTS)
-        return {
-          confirmed: false,
-          reason: `the metrics backend could not be read: ${error instanceof Error ? error.message : String(error)}`,
-        };
-    }
-    if (attempt < CONFIRM_ATTEMPTS) await input.wait(CONFIRM_INTERVAL_MS);
+  let points: Awaited<ReturnType<MetricSource['points']>>;
+  try {
+    points = await input.source.points(window, [SYNTHETIC_CHECK_METRIC.name]);
+  } catch (cause) {
+    return {
+      confirmed: false,
+      reason: `the telemetry archive could not be read: ${reasonOf(cause)}`,
+    };
   }
+  const selector = {
+    name: SYNTHETIC_CHECK_METRIC.name,
+    where: [
+      is(ATTR.DEPLOYMENT_ENVIRONMENT_NAME, input.environment),
+      is(ATTR.SERVICE_VERSION, input.version),
+    ],
+  };
+  const found = new Set(
+    gaugeSeries(points, selector, window, [SYNTHETIC_CHECK_DIMENSION]).map(
+      (series) => series.labels[SYNTHETIC_CHECK_DIMENSION] ?? ''
+    )
+  );
+  const missing = input.checks.filter((name) => !found.has(name));
+  if (missing.length === 0) return { confirmed: true };
   return {
     confirmed: false,
-    reason: `${String(missing.length)} of ${String(input.checks.length)} recorded checks never became queryable (${missing.join(', ')}); the metrics backend likely refused them at its active-series limit`,
+    reason: `${String(missing.length)} of ${String(input.checks.length)} recorded checks were not found in the telemetry archive (${missing.join(', ')})`,
   };
 }

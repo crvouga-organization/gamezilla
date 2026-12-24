@@ -18,6 +18,7 @@
     "@pkgs/assert-root-shared-ts": "workspace:*",
     "@pkgs/http-client-shared-ts": "workspace:*",
     "@pkgs/object-store-root-shared-ts": "workspace:*",
+    "@pkgs/observability-archive-shared-ts": "workspace:*",
     "@pkgs/observability-root-shared-ts": "workspace:*",
     "@pkgs/sql-root-shared-ts": "workspace:*"
   },

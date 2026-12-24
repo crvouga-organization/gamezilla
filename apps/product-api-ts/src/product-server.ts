@@ -220,12 +220,10 @@ function buildServerEnv(args: {
     ...(usageLimitsJson === undefined ? {} : { usageLimitsJson }),
     featureFlags: readFeatureFlagOverrides(env),
     serverUrl,
-    ...telemetryEndpointOptions(env),
-    ...businessEventDeliveryOptions(env, workerHttp, wallTimers),
-    observabilityCollectorToken:
-      env.OBSERVABILITY_COLLECTOR_TOKEN?.trim() || null,
-    observabilityCollectorUser:
-      env.OBSERVABILITY_COLLECTOR_USER?.trim() || null,
+    ...telemetryEndpointOptions(env, workerHttp, () => crypto.randomUUID()),
+    ...businessEventDeliveryOptions(env, workerHttp, wallTimers, () =>
+      crypto.randomUUID()
+    ),
     skipDatabaseUrlPolicy: false,
     fetch: observedFetch,
   };
@@ -461,7 +459,9 @@ const workerImplementation = {
       () => crypto.randomUUID(),
       workerHttp
     );
-    const scheduledMetrics = recordScheduledHeartbeat(env, workerHttp);
+    const scheduledMetrics = recordScheduledHeartbeat(env, workerHttp, () =>
+      crypto.randomUUID()
+    );
     try {
       await withSpan(
         'outbox.drain',

@@ -257,11 +257,7 @@ describe('the live objectives', () => {
 
   test('a deployment whose metrics cannot be read fails every objective by name, never passes', async () => {
     await import('./../tests/openslo/index');
-    const names = [
-      'OBS_PROMETHEUS_URL',
-      'OBS_PROMETHEUS_USER',
-      'OBS_TEMPO_TOKEN',
-    ] as const;
+    const names = ['S3_BUCKET', 'S3_ENDPOINT'] as const;
     const kept = names.map((name) => [name, process.env[name]] as const);
     for (const name of names) delete process.env[name];
     try {
@@ -276,7 +272,7 @@ describe('the live objectives', () => {
         for (const result of checked.results) {
           expect(result.evaluation.met).toBe(false);
           expect(result.evaluation.detail).toContain(
-            'OBS_PROMETHEUS_URL, OBS_PROMETHEUS_USER, OBS_TEMPO_TOKEN are not set'
+            'are not set. The service level objectives read metrics from the telemetry archive'
           );
         }
       }

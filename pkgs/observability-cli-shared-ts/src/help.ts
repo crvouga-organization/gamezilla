@@ -1,5 +1,9 @@
 export const HELP = `obs/v1
-usage: bun obs <command> [arguments] [--source directory] [--json]
+usage: bun obs <command> [arguments] [--source directory|prod] [--json]
+
+--source prod reads the production telemetry archive (OTLP JSON in the object
+store, S3_* settings; --env names another environment). It keeps 14 days of
+traces; trace, span, mutation, test, diff, find and schema look back 24h.
 
   person --name "..." --at "7pm MST"   everything one person did around a time:
          [--place "..."] [--window 30m]  accounts, problems first, then a timeline
