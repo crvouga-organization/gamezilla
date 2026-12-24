@@ -1,0 +1,75 @@
+{
+  "schema": "regression-case",
+  "version": 1,
+  "id": "draw-offer-survives-reordered-move",
+  "summary": "matches/pairs breaks matched-game.record-keeps-what-the-room-decided: the record goes back to an earlier state: {\"record\":{\"id\":\"match-0624…",
+  "invariant": "matched-game.record-keeps-what-the-room-decided",
+  "issue": 3742,
+  "failedAt": "16167359349b5c64882b82bd978baacf8919efd4",
+  "minimumSteps": 1,
+  "supersededBy": null,
+  "replay": {
+    "schema": "scenario-replay",
+    "version": 1,
+    "fingerprint": "09ed7645a819db73",
+    "scenario": {
+      "target": "matches/pairs",
+      "fidelity": "in-process",
+      "seed": 1896098270,
+      "input": {
+        "begins": "under way",
+        "choices": ["quoridor/7d"],
+        "opening": {
+          "from": null,
+          "line": 0,
+          "played": 10
+        }
+      },
+      "network": null,
+      "steps": [
+        {
+          "action": "together",
+          "args": [
+            [
+              {
+                "action": "offerMultiplayerDraw",
+                "args": ["ann-phone"]
+              },
+              {
+                "action": "playMultiplayerMove",
+                "args": ["ann-laptop", "e8", 0]
+              }
+            ]
+          ]
+        }
+      ],
+      "decisions": {
+        "schedule": {
+          "rest": "first",
+          "picks": [
+            {
+              "at": 16,
+              "index": 1
+            },
+            {
+              "at": 17,
+              "index": 1
+            },
+            {
+              "at": 19,
+              "index": 1
+            },
+            {
+              "at": 20,
+              "index": 1
+            }
+          ]
+        },
+        "network": {
+          "rest": "reliable",
+          "picks": []
+        }
+      }
+    }
+  }
+}

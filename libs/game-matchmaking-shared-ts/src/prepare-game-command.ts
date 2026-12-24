@@ -419,6 +419,32 @@ function resolveDecidedRoom(
   return decided.id === stored.id && forward ? decision : undefined;
 }
 
+async function followRoomWithinRevision(
+  decision: CommandDecision,
+  ctx: MutationCtx,
+  stored: MultiplayerGame
+): Promise<CommandDecision> {
+  const { game } = decision;
+  const rooms = ctx.env.rooms;
+  if (
+    rooms === undefined ||
+    stored.outcome !== 'ongoing' ||
+    game === stored ||
+    game.outcome !== 'ongoing' ||
+    game.revision !== stored.revision
+  )
+    return decision;
+  const shown = matchRoomGame(await rooms.read(matchRoomTopic(stored.id)));
+  if (
+    shown === null ||
+    shown.id !== stored.id ||
+    shown.outcome !== 'ongoing' ||
+    shown.revision !== stored.revision
+  )
+    return decision;
+  return { ...decision, game: multiplayerGameFromRoom(shown) };
+}
+
 async function resolveAuthoritativeRoom(input: {
   readonly current: MultiplayerGame;
   readonly ctx: MutationCtx;
@@ -449,7 +475,10 @@ export async function resolvePreparedDecision(input: {
   if (roomDecision === undefined) return undefined;
   if (roomDecision.kind === 'error') throw roomDecision.error;
   if (roomDecision.kind === 'decided') {
-    return resolveDecidedRoom(roomDecision.decision, input.stored);
+    const decided = resolveDecidedRoom(roomDecision.decision, input.stored);
+    return decided === undefined
+      ? undefined
+      : followRoomWithinRevision(decided, input.ctx, input.stored);
   }
   return resolveAuthoritativeRoom({
     current: roomDecision.game,
