@@ -203,16 +203,17 @@ function writeCacheEntry(
   rmSync(temp, { force: true });
 }
 
+function configuredCacheDir(cacheDir: string | undefined): string | undefined {
+  return cacheDir?.trim() || undefined;
+}
+
 export function createFastLinguiExtractor<
   TCtx extends LinguiExtractorContext = LinguiExtractorContext,
 >(
   inner: LinguiExtractor<TCtx>,
   cacheDir: string | undefined = process.env['LINGUI_EXTRACT_CACHE_DIR']
 ): LinguiExtractor<TCtx> {
-  const normalizedCacheDir =
-    cacheDir !== undefined && cacheDir.trim().length > 0
-      ? cacheDir.trim()
-      : undefined;
+  const normalizedCacheDir = configuredCacheDir(cacheDir);
   let ensuredCacheDir = false;
 
   return {
