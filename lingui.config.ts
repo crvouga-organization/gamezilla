@@ -3,15 +3,16 @@ import { babelExtractor } from '@lingui/cli/api/extractors/babel';
 import { formatter } from '@lingui/format-po';
 
 import { createFastLinguiExtractor } from './libs/tools-harness-ts/catalog/fast-lingui-extractor';
-import { LINGUI_CATALOG_SOURCES } from './libs/tools-harness-ts/catalog/lingui-scope';
+import {
+  LINGUI_CATALOG_SOURCES,
+  LINGUI_SOLID_MACRO,
+} from './libs/tools-harness-ts/catalog/lingui-scope';
 
 export const LINGUI_CATALOG_INCLUDE = LINGUI_CATALOG_SOURCES.map(
   (dir) => `<rootDir>/${dir}`
 );
 
-export const LINGUI_JSX_MACRO_PACKAGES = [
-  '@pkgs/lingui-solid-client-ts/macro',
-] as const;
+export const LINGUI_JSX_MACRO_PACKAGES = [LINGUI_SOLID_MACRO] as const;
 
 const fastBabelExtractor =
   'extract' in babelExtractor

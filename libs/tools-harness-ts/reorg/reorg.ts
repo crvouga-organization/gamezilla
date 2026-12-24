@@ -16,7 +16,7 @@ import { dirname, relative } from 'node:path';
 import { parseArgs } from 'node:util';
 import { renameReplacing } from '@pkgs/fs-server-ts/rename-replacing';
 import { slashPath } from '@pkgs/os-shared-ts/slash-path';
-import { type Plan, planMoves, type Registry } from './plan';
+import { type Plan, planMoves, type Registry, workspaceMoves } from './plan';
 import { createRewriter, type Edit, type TextEdit } from './rewrite';
 
 function git(...args: string[]) {
@@ -59,8 +59,30 @@ function readText(file: string) {
   return buffer.toString('utf8');
 }
 
-const FRAME_ALIASES =
-  'pkgs/deterministic-scenario-shared-ts/src/stack-workspaces.json';
+function preserveRecordedWorkspacePaths(
+  plan: Plan,
+  registry: Registry,
+  texts: Map<string, string>
+) {
+  const workspaces = workspaceMoves(registry);
+  const scenario = workspaces.find(
+    ({ oldName }) => oldName === '@pkgs/deterministic-scenario-shared-ts'
+  );
+  if (!scenario) return;
+  const file = [scenario.from, scenario.to]
+    .map((directory) => `${directory}/src/stack-workspaces.json`)
+    .find((path) => plan.tracked.has(path));
+  if (!file) return;
+  const aliases: Record<string, string> = JSON.parse(
+    readFileSync(file, 'utf8')
+  );
+  for (const { from } of workspaces) {
+    const current = plan.paths.get(from);
+    if (current !== undefined) aliases[current] = from;
+  }
+  const destination = plan.moves.files.get(file) ?? file;
+  texts.set(destination, JSON.stringify(aliases, null, 2) + '\n');
+}
 
 function prepare(plan: Plan, directory: string, registry: Registry) {
   const exact = loadEdits(`${directory}/text-edits`);
@@ -86,26 +108,7 @@ function prepare(plan: Plan, directory: string, registry: Registry) {
     throw new Error(
       `Text edit requires tracked text file: ${[...exact.keys()].join(', ')}`
     );
-  const scenario = registry.packages.find(
-    ({ oldName }) => oldName === '@pkgs/deterministic-scenario-shared-ts'
-  );
-  if (scenario) {
-    const file = plan.tracked.has(FRAME_ALIASES)
-      ? FRAME_ALIASES
-      : `${scenario.tier}/${scenario.context}/${scenario.newName}/src/stack-workspaces.json`;
-    if (plan.tracked.has(file)) {
-      // Legacy paths here are persisted crash identities. Read them before literal rewriting.
-      const aliases: Record<string, string> = JSON.parse(
-        readFileSync(file, 'utf8')
-      );
-      for (const { oldPath } of [...registry.packages, ...registry.apps]) {
-        const current = plan.paths.get(oldPath);
-        if (current !== undefined) aliases[current] = oldPath;
-      }
-      const destination = plan.moves.files.get(file) ?? file;
-      texts.set(destination, JSON.stringify(aliases, null, 2) + '\n');
-    }
-  }
+  preserveRecordedWorkspacePaths(plan, registry, texts);
   return { edits, texts };
 }
 

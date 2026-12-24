@@ -3,8 +3,8 @@ import { execFileSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
 import { existsSync, readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
-import type { WalkthroughRepository } from './repository';
 import type { Version } from './contracts';
+import type { WalkthroughRepository } from './repository';
 export function git(root: string, ...args: string[]) {
   return execFileSync('git', args, {
     cwd: root,
