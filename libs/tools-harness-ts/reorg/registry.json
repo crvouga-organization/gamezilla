@@ -522,9 +522,10 @@
     {
       "oldPath": "libs/browser-database-scenarios-harness-ts",
       "oldName": "@libs/browser-database-scenarios-harness-ts",
-      "tier": "product",
-      "context": "app-shell",
-      "newName": "browser-database-scenarios-harness"
+      "tier": "platform",
+      "context": "sql",
+      "newName": "browser-database-scenarios-harness",
+      "note": "tier change"
     },
     {
       "oldPath": "libs/browser-device-scenarios-harness-ts",
@@ -662,24 +663,25 @@
       "oldPath": "libs/db-server-ts",
       "oldName": "@libs/db-server-ts",
       "tier": "product",
-      "context": "app-shell",
-      "newName": "app-db-server",
+      "context": "infrastructure",
+      "newName": "infra-database-server",
       "note": "renamed from db-server"
     },
     {
       "oldPath": "libs/db-shared-ts",
       "oldName": "@libs/db-shared-ts",
       "tier": "product",
-      "context": "app-shell",
-      "newName": "app-db-shared",
+      "context": "infrastructure",
+      "newName": "infra-storage-shared",
       "note": "renamed from db-shared"
     },
     {
       "oldPath": "libs/exploratory-findings-server-ts",
       "oldName": "@libs/exploratory-findings-server-ts",
-      "tier": "product",
-      "context": "developer-tools",
-      "newName": "exploratory-findings-server"
+      "tier": "platform",
+      "context": "testing",
+      "newName": "exploratory-findings-server",
+      "note": "tier change"
     },
     {
       "oldPath": "libs/exploratory-operations-harness-ts",
@@ -783,8 +785,9 @@
       "oldPath": "libs/game-puzzle-catalogue-shared-ts",
       "oldName": "@libs/game-puzzle-catalogue-shared-ts",
       "tier": "product",
-      "context": "play",
-      "newName": "game-puzzle-catalogue-shared"
+      "context": "puzzles",
+      "newName": "puzzle-import-shared",
+      "note": "renamed from game-puzzle-catalogue-shared"
     },
     {
       "oldPath": "libs/game-puzzle-client-ts",
@@ -811,8 +814,9 @@
       "oldPath": "libs/game-puzzle-server-ts",
       "oldName": "@libs/game-puzzle-server-ts",
       "tier": "product",
-      "context": "play",
-      "newName": "game-puzzle-server"
+      "context": "puzzles",
+      "newName": "puzzle-catalogue-server",
+      "note": "renamed from game-puzzle-server"
     },
     {
       "oldPath": "libs/game-puzzle-shared-ts",
@@ -979,9 +983,10 @@
     {
       "oldPath": "libs/infrastructure-scenarios-harness-ts",
       "oldName": "@libs/infrastructure-scenarios-harness-ts",
-      "tier": "product",
-      "context": "infrastructure",
-      "newName": "infrastructure-scenarios-harness"
+      "tier": "platform",
+      "context": "testing",
+      "newName": "storage-and-pubsub-scenarios-harness",
+      "note": "tier change; renamed from infrastructure-scenarios-harness"
     },
     {
       "oldPath": "libs/journey-scenarios-harness-ts",
@@ -1105,16 +1110,16 @@
       "oldPath": "libs/observability-server-ts",
       "oldName": "@libs/observability-server-ts",
       "tier": "product",
-      "context": "app-shell",
-      "newName": "app-observability-server",
+      "context": "infrastructure",
+      "newName": "infra-observability-server",
       "note": "renamed from observability-server"
     },
     {
       "oldPath": "libs/observability-shared-ts",
       "oldName": "@libs/observability-shared-ts",
       "tier": "product",
-      "context": "app-shell",
-      "newName": "app-observability-shared",
+      "context": "infrastructure",
+      "newName": "infra-observability-shared",
       "note": "renamed from observability-shared"
     },
     {
@@ -1273,7 +1278,7 @@
       "oldPath": "libs/puzzle-models-harness-ts",
       "oldName": "@libs/puzzle-models-harness-ts",
       "tier": "product",
-      "context": "puzzles",
+      "context": "game-catalog",
       "newName": "puzzle-models-harness"
     },
     {
@@ -1294,7 +1299,7 @@
       "oldPath": "libs/puzzle-scenarios-harness-ts",
       "oldName": "@libs/puzzle-scenarios-harness-ts",
       "tier": "product",
-      "context": "puzzles",
+      "context": "game-catalog",
       "newName": "puzzle-scenarios-harness"
     },
     {
@@ -1339,8 +1344,9 @@
       "oldPath": "libs/realtime-scenarios-harness-ts",
       "oldName": "@libs/realtime-scenarios-harness-ts",
       "tier": "product",
-      "context": "app-shell",
-      "newName": "realtime-scenarios-harness"
+      "context": "spaces",
+      "newName": "space-realtime-scenarios-harness",
+      "note": "renamed from realtime-scenarios-harness"
     },
     {
       "oldPath": "libs/regression-corpus-harness-ts",
@@ -1682,8 +1688,8 @@
       "oldName": "@pkgs/assistant-shared-ts",
       "tier": "product",
       "context": "play",
-      "newName": "assistant-shared",
-      "note": "tier change"
+      "newName": "game-assistant-shared",
+      "note": "tier change; renamed from assistant-shared"
     },
     {
       "oldPath": "pkgs/async-local-harness-ts",
@@ -2175,10 +2181,10 @@
     {
       "oldPath": "pkgs/dialogue-root-shared-ts",
       "oldName": "@pkgs/dialogue-root-shared-ts",
-      "tier": "product",
-      "context": "play",
-      "newName": "dialogue-shared",
-      "note": "tier change; renamed from dialogue-root-shared"
+      "tier": "platform",
+      "context": "std",
+      "newName": "response-rules-shared",
+      "note": "renamed from dialogue-root-shared"
     },
     {
       "oldPath": "pkgs/dmn-server-ts",
@@ -2361,10 +2367,10 @@
     {
       "oldPath": "pkgs/harness-console-shared-ts",
       "oldName": "@pkgs/harness-console-shared-ts",
-      "tier": "product",
-      "context": "developer-tools",
+      "tier": "platform",
+      "context": "testing",
       "newName": "test-console-shared",
-      "note": "tier change; renamed from harness-console-shared"
+      "note": "renamed from harness-console-shared"
     },
     {
       "oldPath": "pkgs/harness-root-shared-ts",

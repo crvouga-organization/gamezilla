@@ -67,7 +67,7 @@ def pk(ctx, names, tier=P, rename=None):
     for n in names.split():
         PKGS[n] = (tier, ctx, (rename or {}).get(n))
 
-pk("std", "assert-root-shared async-local-harness async-local-shared async-root-client async-root-shared attribute-shared cache-shared clock-client clock-shared-swift clock-shared equal-shared glob-match-shared keyword-shared message-shared polyfill-shared ts-reset-shared uuid-client uuid-shared")
+pk("std", rename={"dialogue-root-shared": "response-rules-shared"}, names="assert-root-shared async-local-harness async-local-shared async-root-client async-root-shared attribute-shared cache-shared clock-client clock-shared-swift clock-shared equal-shared glob-match-shared keyword-shared message-shared dialogue-root-shared polyfill-shared ts-reset-shared uuid-client uuid-shared")
 pk("system", "fs-server os-server os-shared git-shared http-client-client http-client-shared ndjson-client ndjson-harness ndjson-server ndjson-shared browser-client browser-contract-harness browser-model-harness browser-root-shared")
 pk("db", "database-url-policy-server database-url-policy-shared db-indexes-formal-harness db-indexes-postgres-harness db-indexes-postgres-shared db-indexes-root-harness db-indexes-root-shared db-indexes-sqlite-harness db-indexes-sqlite-shared db-migrate-shared db-schema-postgres-server db-schema-postgres-shared db-schema-root-harness db-schema-root-shared db-schema-sqlite-harness db-schema-sqlite-shared entity-store-harness entity-store-shared")
 pk("sql", "sql-cli-harness sql-cli-prod-server sql-cli-prod-shared sql-cli-shared sql-client-contract-harness sql-client-postgres-server sql-client-postgres-shared sql-client-root-client sql-client-root-harness sql-client-root-shared sql-client-sqlite-root-client sql-client-sqlite-root-server sql-client-sqlite-root-shared sql-client-sqlite-web-client sql-client-sqlite-web-server sql-client-sqlite-web-shared sql-root-harness sql-root-shared postgres-emulates-server postgres-local-shared postgres-sqlite-compat-shared")
@@ -99,11 +99,12 @@ pk("spec-languages", "alloy-server alloy-shared conformance-server conformance-s
 pk("testing", "bun-test-solid-client deterministic-scenario-shared exploratory-testing-shared regression-testing-harness harness-root-shared property-shared ui-testing-bun-webview-harness ui-testing-bun-webview-server ui-testing-bun-webview-shared ui-testing-root-shared ui-testing-solid-dom-client ui-testing-solid-dom-shared", rename={"harness-root-shared": "test-runtime-shared"})
 pk("build", "dev-owner-server vite-exports-server vite-workspace-resolver-server resource-naming-shared")
 # pkgs that are product
-pk("play", "game-board-ui-client game-companion-client game-companion-shared game-sensory-client game-ui-client dialogue-root-shared assistant-shared", tier=R, rename={"dialogue-root-shared": "dialogue-shared"})
+pk("play", "game-board-ui-client game-companion-client game-companion-shared game-sensory-client game-ui-client assistant-shared", tier=R, rename={"assistant-shared": "game-assistant-shared"})
 pk("spaces", "space-ui-client collab-ui-client", tier=R)
 pk("feedback", "feedback-client feedback-harness feedback-server feedback-shared", tier=R)
 pk("app-shell", "ui-shell-client", tier=R)
-pk("developer-tools", "harness-console-client harness-console-shared ui-root-harness", tier=R, rename={"ui-root-harness": "storybook-harness", "harness-console-client": "test-console-client", "harness-console-shared": "test-console-shared"})
+pk("testing", "harness-console-shared", rename={"harness-console-shared": "test-console-shared"})
+pk("developer-tools", "harness-console-client ui-root-harness", tier=R, rename={"ui-root-harness": "storybook-harness", "harness-console-client": "test-console-client", "harness-console-shared": "test-console-shared"})
 pk("games", "battleship-board-client hearts-board-client quoridor-board-client sokoban-board-client chess-board-core-shared chess-board-root-client chess-board-root-harness chess-board-root-shared chess-companion-shared chess-rules-shared", tier=R, rename={
     "chess-board-root-client": "chess-board-client", "chess-board-root-harness": "chess-board-harness", "chess-board-root-shared": "chess-board-shared"})
 
@@ -115,30 +116,30 @@ def lb(ctx, names, tier=R, rename=None):
 lb("profile", "account-privacy-client account-privacy-harness account-privacy-server account-privacy-shared profile-client profile-harness profile-shared")
 lb("auth", "auth-client auth-server auth-shared")
 lb("sign-in", "account-scenarios-harness", tier=P)
-lb("app-shell", "app-config-client app-config-server app-config-shared app-env-client app-root-client app-root-server app-root-shared runtime-client runtime-harness runtime-server runtime-shared sub-client sub-shared db-server db-shared pubsub-server room-app-server room-app-shared observability-server observability-shared browser-database-scenarios-harness browser-device-scenarios-harness command-scenarios-harness command-server-harness realtime-scenarios-harness test-ids-shared", rename={
+lb("app-shell", "app-config-client app-config-server app-config-shared app-env-client app-root-client app-root-server app-root-shared runtime-client runtime-harness runtime-server runtime-shared sub-client sub-shared pubsub-server room-app-server room-app-shared browser-device-scenarios-harness command-scenarios-harness command-server-harness test-ids-shared", rename={
     "runtime-client": "app-shell-client", "runtime-harness": "app-shell-harness", "runtime-server": "app-shell-server", "runtime-shared": "app-shell-shared",
     "sub-client": "app-module-client", "sub-shared": "app-module-shared",
-    "db-server": "app-db-server", "db-shared": "app-db-shared", "pubsub-server": "app-pubsub-server",
-    "observability-server": "app-observability-server", "observability-shared": "app-observability-shared"})
+    "pubsub-server": "app-pubsub-server"})
 lb("billing", "billing-client billing-harness billing-server billing-shared membership-scenarios-harness")
 lb("friends", "friends-client friends-harness friends-server friends-shared")
-lb("play", "game-matchmaking-client game-matchmaking-harness game-matchmaking-search-shared game-matchmaking-shared game-matchmaking-upkeep-shared game-menu-client game-puzzle-catalogue-shared game-puzzle-client game-puzzle-daily-shared game-puzzle-harness game-puzzle-server game-puzzle-shared game-session-client game-session-formal-harness game-session-harness game-session-server game-session-shared game-session-sub-shared game-simulation-protocol-shared game-simulation-shared how-to-play-client quick-play-client live-game-scenarios-harness", rename={
+lb("play", "game-matchmaking-client game-matchmaking-harness game-matchmaking-search-shared game-matchmaking-shared game-matchmaking-upkeep-shared game-menu-client game-puzzle-client game-puzzle-daily-shared game-puzzle-harness game-puzzle-shared game-session-client game-session-formal-harness game-session-harness game-session-server game-session-shared game-session-sub-shared game-simulation-protocol-shared game-simulation-shared how-to-play-client quick-play-client live-game-scenarios-harness", rename={
     "game-session-sub-shared": "game-session-app-module-shared"})
-lb("game-catalog", "games-client games-harness games-shared game-scenarios-harness turn-game-scenarios-harness arcade-scenarios-harness match-scenarios-harness game-catalog-shared", rename={"games-client": "game-plugins-client", "games-harness": "game-plugins-harness", "games-shared": "game-plugins-shared"})
-lb("developer-tools", "harness competitive-intelligence-harness competitive-intelligence-shared exploratory-findings-server exploratory-operations-harness exploratory-self-test-harness exploratory-testing-harness regression-corpus-harness scenario-catalog-harness scenario-player-harness walkthrough-harness ui-identity-harness web-dev-env-server release-gate-harness", rename={"harness": "test-world-harness"})
+lb("game-catalog", "games-client games-harness games-shared game-scenarios-harness turn-game-scenarios-harness arcade-scenarios-harness match-scenarios-harness game-catalog-shared puzzle-models-harness puzzle-scenarios-harness", rename={"games-client": "game-plugins-client", "games-harness": "game-plugins-harness", "games-shared": "game-plugins-shared"})
+lb("developer-tools", "harness competitive-intelligence-harness competitive-intelligence-shared exploratory-operations-harness exploratory-self-test-harness exploratory-testing-harness regression-corpus-harness scenario-catalog-harness scenario-player-harness walkthrough-harness ui-identity-harness web-dev-env-server release-gate-harness", rename={"harness": "test-world-harness"})
 lb("build", "tools-harness srp-lint-harness", tier=P, rename={"tools-harness": "workspace-cli-harness"})
-lb("testing", "service-scenarios-harness", tier=P)
+lb("testing", "service-scenarios-harness infrastructure-scenarios-harness exploratory-findings-server", tier=P, rename={"infrastructure-scenarios-harness": "storage-and-pubsub-scenarios-harness"})
+lb("sql", "browser-database-scenarios-harness", tier=P)
 lb("db", "storage-scenarios-harness", tier=P)
-lb("infrastructure", "infra-cost-shared infra-report-shared infra-server infra-shared infrastructure-scenarios-harness secrets-server secrets-shared", rename={"secrets-server": "infra-secrets-server", "secrets-shared": "infra-secrets-shared"})
+lb("infrastructure", "infra-cost-shared infra-report-shared infra-server infra-shared secrets-server secrets-shared db-server db-shared observability-server observability-shared", rename={"db-server": "infra-database-server", "db-shared": "infra-storage-shared", "observability-server": "infra-observability-server", "observability-shared": "infra-observability-shared", "secrets-server": "infra-secrets-server", "secrets-shared": "infra-secrets-shared"})
 lb("journeys", "journey-scenarios-harness")
 lb("moderation", "moderation-client moderation-shared")
 lb("notifications", "notifications-client notifications-harness notifications-server notifications-shared")
 lb("observatory", "observatory-actions-harness observatory-client observatory-harness observatory-server observatory-shared")
 lb("permissions", "permissions-client permissions-harness permissions-server permissions-shared")
 lb("brand", "product-brand-shared product-identity product-identity-shared", rename={"product-identity": "product-identity-shared-neutral"})
-lb("puzzles", "puzzle-builder-client puzzle-draft-client puzzle-models-harness puzzle-pack-builder-client puzzle-publication-client puzzle-scenarios-harness puzzle-workspace-client")
+lb("puzzles", "puzzle-builder-client puzzle-draft-client puzzle-pack-builder-client puzzle-publication-client puzzle-workspace-client game-puzzle-catalogue-shared game-puzzle-server", rename={"game-puzzle-catalogue-shared": "puzzle-import-shared", "game-puzzle-server": "puzzle-catalogue-server"})
 lb("search", "search-client search-harness search-shared user-search-client user-search-shared")
-lb("spaces", "space-scenarios-harness spaces-client spaces-device-shared spaces-harness spaces-server spaces-shared")
+lb("spaces", "space-scenarios-harness realtime-scenarios-harness spaces-client spaces-device-shared spaces-harness spaces-server spaces-shared", rename={"realtime-scenarios-harness": "space-realtime-scenarios-harness"})
 LIB_GAME_RENAMES = {"chess-rules-shared": "chess-match-shared"}
 
 APPS = {"product-ts": "stack", "product-api-ts": "api", "product-client-ts": "client", "product-client-swift": "client-swift", "harness-ts": "developer-console", "review-harness-ts": "review-console"}
