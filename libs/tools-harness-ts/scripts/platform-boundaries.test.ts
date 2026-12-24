@@ -419,6 +419,9 @@ describe('direct-sound-playback rules', () => {
         "import { decideFeedback } from '@pkgs/sounds-shared-ts/feedback-decision';"
       )
     ).toEqual(['direct-sound-playback']);
+  });
+
+  test('a feature cannot import or play raw sound assets', () => {
     expect(rulesHit("import click from './click.mp3';")).toEqual([
       'raw-sound-asset-import',
     ]);
