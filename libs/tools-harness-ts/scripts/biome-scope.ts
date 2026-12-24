@@ -70,8 +70,6 @@ function globCompiler(): (pattern: string) => RegExp {
   };
 }
 
-// Biome reads an include list in order and the last matching entry decides, so
-// an entry after an exclusion can take a file back.
 function matchesBiomeIncludes(
   file: string,
   includes: readonly string[],

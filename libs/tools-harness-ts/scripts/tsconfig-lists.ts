@@ -22,7 +22,6 @@ export type AliasPackage = {
   readonly category: string | undefined;
   readonly language: string | undefined;
   readonly exports: JsonRecord;
-  /** Source files relative to the package's `src/`. */
   readonly sources: ReadonlySet<string>;
 };
 
@@ -34,7 +33,6 @@ function isTypeScript(pkg: AliasPackage): boolean {
   return pkg.language === undefined || pkg.language === 'typescript';
 }
 
-/** What `paths` finds for `<name>/<subpath>` through the `src/*` wildcard. */
 function wildcardCandidates(subpath: string): readonly string[] {
   return ['', '.ts', '.tsx', '.d.ts', '/index.ts', '/index.tsx'].map(
     (suffix) => `./src/${subpath}${suffix}`
@@ -46,10 +44,6 @@ function fileTarget(target: unknown): string | undefined {
   return typeof first === 'string' ? first : undefined;
 }
 
-/**
- * Export subpaths the wildcard would miss. A target that depends on a runtime
- * condition has no single answer, so node resolution keeps it.
- */
 function exactAliases(
   pkg: AliasPackage
 ): readonly (readonly [string, string])[] {
@@ -65,8 +59,6 @@ function exactAliases(
   });
 }
 
-// Design packages publish explicit subpaths only, and an alias would let a
-// program import past them.
 export function pathAliases(
   packages: readonly AliasPackage[]
 ): Record<string, string[]> {
@@ -86,11 +78,6 @@ export function pathAliases(
   return paths;
 }
 
-/**
- * Files every story of one tier needs in its program. A list joins the tier
- * that holds the package named `anchor`, so it follows that package when it
- * moves.
- */
 const AMBIENT: readonly {
   readonly anchor: string | undefined;
   readonly files: readonly (readonly [string, string])[];
@@ -178,7 +165,6 @@ export function tierProject(
   };
 }
 
-/** `apps` owns its own projects; every other tier gets one for docgen. */
 export function tiers(globs: readonly string[]): readonly string[] {
   const included = globs.filter((glob) => !glob.startsWith('!'));
   return [...new Set(included.map(tierOf))].filter((tier) => tier !== 'apps');
@@ -211,7 +197,6 @@ export function readAliasPackages(root: string): readonly AliasPackage[] {
   });
 }
 
-/** Every file this module generates, with the content the manifests call for. */
 export function derivedProjects(root: string): ReadonlyMap<string, JsonRecord> {
   const packages = readAliasPackages(root);
   const globs = workspaceGlobs(root);
