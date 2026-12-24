@@ -73,19 +73,6 @@ resource "cloudflare_r2_bucket_lifecycle" "objects" {
       }
     },
     {
-      id      = "expire-telemetry-traces"
-      enabled = true
-      conditions = {
-        prefix = "${var.telemetry_archive_prefix}traces/"
-      }
-      delete_objects_transition = {
-        condition = {
-          type    = "Age"
-          max_age = 14 * 86400
-        }
-      }
-    },
-    {
       id      = "expire-telemetry-logs"
       enabled = true
       conditions = {
@@ -121,6 +108,19 @@ resource "cloudflare_r2_bucket_lifecycle" "objects" {
         condition = {
           type    = "Age"
           max_age = 400 * 86400
+        }
+      }
+    },
+    {
+      id      = "expire-telemetry-traces"
+      enabled = true
+      conditions = {
+        prefix = "${var.telemetry_archive_prefix}traces/"
+      }
+      delete_objects_transition = {
+        condition = {
+          type    = "Age"
+          max_age = 14 * 86400
         }
       }
     },

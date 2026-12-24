@@ -188,10 +188,10 @@ test('only archived releases and the telemetry archive expire, releases never wh
     },
     ...(
       [
-        ['traces', 14],
         ['logs', 14],
         ['metrics', 7],
         ['metrics-hourly', 400],
+        ['traces', 14],
       ] as const
     ).map(([signal, days]) => ({
       id: `expire-telemetry-${signal}`,
