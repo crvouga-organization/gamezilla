@@ -668,6 +668,12 @@
       "replays": "4eca0c16f7b8b4ae",
       "minimumSteps": 4
     },
+    "stopped-round-retention-window": {
+      "target": "commands/everybody",
+      "invariant": "commands.trouble-changes-no-outcome",
+      "replays": "bc583244ec42f899",
+      "minimumSteps": 2
+    },
     "the-copy-of-personal-data-lacked-the-browser-of-a-device": {
       "target": "commands/everybody",
       "invariant": "commands.export-holds-what-was-written",
