@@ -22,6 +22,7 @@ import {
   withRememberedOutboxEvents,
 } from '@pkgs/outbox-shared-ts/remembered-events';
 import type { PubSub } from '@pkgs/pubsub-root-shared-ts/interface';
+import { withPostgresTransactionBatching } from '@pkgs/sql-client-postgres-server-ts/batch-postgres-tx';
 import type { SqlClient } from '@pkgs/sql-client-root-shared-ts/interface';
 import type { TopicMap } from '@pkgs/sync-engine-shared-ts/topic-map';
 import type { wrapMutationDb } from '@pkgs/sync-engine-shared-ts/wrap-mutation-db';
@@ -32,6 +33,7 @@ import {
   optionalDrainBounds,
   orderedPublishes,
   type PublishQueue,
+  settleDrainWithPostCommits,
   wrapConsumerTxWith,
 } from './outbox-drain-notify';
 import {
@@ -149,35 +151,16 @@ type PassOutcome = {
   readonly more: boolean;
 };
 
-async function settleDrainWithPostCommits(
-  run: () => Promise<number>,
-  settle: () => readonly Promise<unknown>[]
-): Promise<number> {
-  let result = 0;
-  let drainError: { readonly value: unknown } | undefined;
-  let postCommitError: { readonly value: unknown } | undefined;
-  try {
-    result = await run();
-  } catch (error: unknown) {
-    drainError = { value: error };
-  } finally {
-    const settled = await Promise.allSettled(settle());
-    const rejected = settled.find((item) => item.status === 'rejected');
-    if (rejected?.status === 'rejected') {
-      postCommitError = { value: rejected.reason };
-    }
-  }
-  if (drainError !== undefined) throw drainError.value;
-  if (postCommitError !== undefined) throw postCommitError.value;
-  return result;
-}
-
 export async function drainAndNotifyOutbox(
   args: DrainAndNotifyArgs
 ): Promise<number> {
   if (args.causationIds?.length === 0) return 0;
   const consumers = args.consumerRegistry ?? getOutboxConsumerRegistry();
-  const passArgs = withComposedTopicMap(args, consumers);
+  const db = withPostgresTransactionBatching(args.db);
+  const passArgs = withComposedTopicMap(
+    db === args.db ? args : { ...args, db },
+    consumers
+  );
   const targets = drainServiceTargets(args);
   const eventIds =
     args.eventIds === undefined ? undefined : new Set(args.eventIds);
