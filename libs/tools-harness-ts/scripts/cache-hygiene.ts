@@ -195,12 +195,12 @@ function globSegments(glob: string): string[] {
 }
 
 export function isBroadInput(input: string): boolean {
-  if (input.startsWith('!') || !input.startsWith('$TURBO_ROOT$/')) return false;
+  if (!input.startsWith('$TURBO_ROOT$/')) return false;
   const segments = globSegments(input.slice('$TURBO_ROOT$/'.length));
   const [first = '', second = ''] = segments;
   if (first.startsWith('*')) return true;
   if (first.startsWith('{') && first.includes('*')) return true;
-  if (!TIER_SEGMENT.test(first) || segments.length < 2) return false;
+  if (!TIER_SEGMENT.test(first)) return false;
   const levels =
     first.includes('product') || first.includes('platform')
       ? second === 'games'

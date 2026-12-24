@@ -30,10 +30,10 @@ function contextViolations(root: string, cli: string): string[] {
     if (!existsSync(path)) continue;
     for (const entry of readdirSync(path, { withFileTypes: true })) {
       const dir = parent + '/' + entry.name;
-      if (parent === 'product/games') {
-        if (!entry.isDirectory() || !registered.has(dir))
-          out.push(dir + ': expected a registered game folder');
-      } else if (entry.isDirectory() && !registered.has(dir))
+      const game = parent === 'product/games';
+      if (entry.isDirectory() && registered.has(dir)) continue;
+      if (game) out.push(dir + ': expected a registered game folder');
+      else if (entry.isDirectory())
         out.push(dir + ': unregistered context for this tier');
     }
   }

@@ -73,20 +73,20 @@ test('the Storybook build cache includes every client story, example and fixture
     .filter((input) => input.startsWith('$TURBO_ROOT$/'))
     .map((input) => new Bun.Glob(input.replace('$TURBO_ROOT$/', '')));
   const missing: string[] = [];
-  for (const pkg of model.packages.filter(
-    (pkg) =>
-      pkg.layer === 'client' &&
-      pkg.tier !== 'apps' &&
-      pkg.language === 'typescript'
-  ))
-    for (const pattern of [
+  const patterns = model.packages
+    .filter(
+      (pkg) =>
+        pkg.layer === 'client' &&
+        pkg.tier !== 'apps' &&
+        pkg.language === 'typescript'
+    )
+    .flatMap((pkg) => [
       pkg.dir + '/src/**/*.{stories,example}.tsx',
       pkg.dir + '/storybook/fixtures/**',
-    ]) {
-      for (const file of new Bun.Glob(pattern).scanSync({ cwd: ROOT })) {
-        if (!inputs.some((input) => input.match(file))) missing.push(file);
-      }
-    }
+    ]);
+  for (const pattern of patterns)
+    for (const file of new Bun.Glob(pattern).scanSync({ cwd: ROOT }))
+      if (!inputs.some((input) => input.match(file))) missing.push(file);
   expect(missing).toEqual([]);
 });
 

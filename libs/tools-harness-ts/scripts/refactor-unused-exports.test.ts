@@ -294,22 +294,11 @@ test('skips generated files and macro surfaces in runUnusedExportsRefactor', () 
     const genDirFile = 'pkgs/demo-shared-ts/src/generated/out.ts';
     const macroFile = 'pkgs/demo-shared-ts/src/macro.ts';
     const normalFile = 'pkgs/demo-shared-ts/src/normal.ts';
-    writeFileSync(
-      join(root, genFile),
-      'export const a = 1;\nexport const b = 2;\n'
-    );
-    writeFileSync(
-      join(root, genDirFile),
-      'export const a = 1;\nexport const b = 2;\n'
-    );
-    writeFileSync(
-      join(root, macroFile),
-      'export const a = 1;\nexport const b = 2;\n'
-    );
-    writeFileSync(
-      join(root, normalFile),
-      'export const a = 1;\nexport const b = 2;\n'
-    );
+    for (const file of [genFile, genDirFile, macroFile, normalFile])
+      writeFileSync(
+        join(root, file),
+        'export const a = 1;\nexport const b = 2;\n'
+      );
     writeFileSync(join(root, 'pkgs/demo-shared-ts/package.json'), '{}');
     execFileSync('git', ['init', '-q'], { cwd: root });
     const reportPath = join(root, 'unused.json');

@@ -269,9 +269,9 @@ test('developer commands cannot publish presentation code', () => {
       text: "export const config='<form><input name=password></form>'",
     },
   ];
-  expect(
-    contractViolations('libs/tools-harness-ts', files)
-  ).not.toHaveLength(0);
+  expect(contractViolations('libs/tools-harness-ts', files)).not.toHaveLength(
+    0
+  );
 });
 test('reading a snapshot with a regular expression does not render markup', () => {
   expect(errors("const name=new RegExp('<p>(.*?)</p>')")).toEqual([]);
@@ -291,9 +291,9 @@ test.each([
   "import('@pkgs/ui-evidence-server-ts/proof')",
 ])('task scripts cannot bypass design system exports with %s', (text) => {
   const files = [{ path: 'scripts/setup.ts', text }];
-  expect(
-    contractViolations('libs/tools-harness-ts', files)
-  ).not.toHaveLength(0);
+  expect(contractViolations('libs/tools-harness-ts', files)).not.toHaveLength(
+    0
+  );
 });
 test('application code cannot import tooling artwork', () => {
   expect(

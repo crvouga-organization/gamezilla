@@ -19,8 +19,8 @@ export type Category = (typeof CATEGORIES)[number];
 export function layerOf(
   category: unknown
 ): Exclude<Category, 'isomorphic'> | undefined {
-  if (category === 'isomorphic') return 'shared';
-  return isCategory(category) ? category : undefined;
+  if (!isCategory(category)) return undefined;
+  return category === 'isomorphic' ? 'shared' : category;
 }
 
 const RUNTIME_SUFFIX: Readonly<Record<string, Category>> = {
@@ -136,6 +136,15 @@ function modernViolations(pkg: NamedPackage): string[] {
     out.push(`${pkg.dir}: expected package name @${root}/${name}`);
   if (root === 'product' && context === 'games' && pkg.game !== game)
     out.push(`${pkg.dir}: game must be ${game}`);
+  return [...out, ...suffixViolations(pkg, root, name)];
+}
+
+function suffixViolations(
+  pkg: NamedPackage,
+  root: string | undefined,
+  name: string
+) {
+  const out: string[] = [];
   const layer = layerOf(pkg.category);
   if (!isDeclaredLanguage(pkg.language) || !layer)
     return [...out, `${pkg.dir}: declare a language and category`];

@@ -443,6 +443,18 @@ function languageAndNativeViolations(
   ];
 }
 
+function productGameIdentities(
+  manifest: WorkspacePackage,
+  modules: readonly ModuleFile[],
+  workspace: WorkspaceModel
+) {
+  if (manifest.tier !== 'product') return [];
+  return gameIdentityViolations(manifest, {
+    gameIds: new Set(workspace.packages.flatMap((pkg) => pkg.game ?? [])),
+    sources: modules.filter(({ path }) => /^(src|tests)\//.test(path)),
+  });
+}
+
 export function packageBoundaryViolations(
   pkgDir: string,
   modules: readonly { readonly path: string; readonly text: string }[],
@@ -495,15 +507,6 @@ export function packageBoundaryViolations(
         /^(src|tests|scripts)\//.test(path)
       ),
     }),
-    ...(tier === 'product'
-      ? gameIdentityViolations(manifest, {
-          gameIds: new Set(
-            [...workspace.values()].flatMap((other) =>
-              other.game === undefined ? [] : [other.game]
-            )
-          ),
-          sources: modules.filter(({ path }) => /^(src|tests)\//.test(path)),
-        })
-      : []),
+    ...productGameIdentities(manifest, modules, manifests),
   ];
 }

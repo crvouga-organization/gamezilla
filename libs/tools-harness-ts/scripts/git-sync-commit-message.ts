@@ -34,17 +34,17 @@ export function isSpecFile(path: string): boolean {
   );
 }
 
-function scopeOf(path: string): string | null {
+function pathScope(path: string) {
   const [head = '', next, game] = path.split('/');
-  if (next === undefined) return null;
+  if (head === 'product' && next === 'games') return game;
+  return tierOf(head) || head === 'packages' || head === 'specs' ? next : head;
+}
+
+function scopeOf(path: string): string | null {
+  if (!path.includes('/')) return null;
   const pkg = repositoryWorkspace().owner(path);
   const segment =
-    (pkg?.context && (pkg.game ?? pkg.context)) ??
-    (head === 'product' && next === 'games'
-      ? game
-      : tierOf(head) || head === 'packages' || head === 'specs'
-        ? next
-        : head);
+    (pkg?.context && (pkg.game ?? pkg.context)) ?? pathScope(path);
   const scope = (segment ?? '').toLowerCase().replaceAll(/[^a-z0-9./-]/gu, '-');
   return scope.length > 0 ? scope : null;
 }
