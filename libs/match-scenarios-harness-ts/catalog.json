@@ -740,6 +740,12 @@
       "replays": "a474d65f155cebdf",
       "minimumSteps": 5
     },
+    "draw-offer-survives-reordered-move": {
+      "target": "matches/pairs",
+      "invariant": "matched-game.record-keeps-what-the-room-decided",
+      "replays": "e4a0173514d8b202",
+      "minimumSteps": 1
+    },
     "late-news-brought-back-a-declined-draw-offer": {
       "target": "matches/pairs",
       "invariant": "matched-game.old-news-changes-nothing",
