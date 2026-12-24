@@ -70,26 +70,23 @@ function globCompiler(): (pattern: string) => RegExp {
   };
 }
 
+// Biome reads an include list in order and the last matching entry decides, so
+// an entry after an exclusion can take a file back.
 function matchesBiomeIncludes(
   file: string,
   includes: readonly string[],
   hadPositive: boolean,
   compileGlob: (pattern: string) => RegExp
 ): boolean {
-  const positives: string[] = [];
-  const negatives: string[] = [];
+  let selected: boolean | undefined;
+  let hasPositive = false;
   for (const entry of includes) {
-    if (entry.startsWith('!')) negatives.push(entry.replace(/^!+/, ''));
-    else positives.push(entry);
+    const excludes = entry.startsWith('!');
+    hasPositive ||= !excludes;
+    if (compileGlob(entry.replace(/^!+/, '')).test(file)) selected = !excludes;
   }
-  if (hadPositive && positives.length === 0) return false;
-  if (
-    positives.length > 0 &&
-    !positives.some((pattern) => compileGlob(pattern).test(file))
-  ) {
-    return false;
-  }
-  return !negatives.some((pattern) => compileGlob(pattern).test(file));
+  if (hasPositive) return selected === true;
+  return !hadPositive && selected !== false;
 }
 
 function prunePluginEntry(

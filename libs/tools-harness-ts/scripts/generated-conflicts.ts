@@ -26,6 +26,15 @@ export const GENERATED_RULES: readonly GeneratedRule[] = [
     settle: 'theirs',
     rebuild: ['bun', 'run', 'cache:sync'],
   },
+  {
+    name: 'tsconfig lists',
+    matches: (path) =>
+      /^(?:tsconfig\.paths|(?:libs|pkgs|product|platform)\/tsconfig)\.json$/u.test(
+        path
+      ),
+    settle: 'theirs',
+    rebuild: ['bun', 'run', 'cache:sync'],
+  },
 ];
 
 export type GeneratedPlan = {

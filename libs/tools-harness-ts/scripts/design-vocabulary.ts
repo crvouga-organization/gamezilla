@@ -5,7 +5,10 @@ import {
   scriptedPaintViolations,
   svgPaintViolations,
 } from './design-materials';
+import { DESIGN_SYSTEM_PACKAGES } from './design-system-packages';
 import { sourceOwner } from './workspace-model';
+
+export { DESIGN_SYSTEM_PACKAGES };
 
 export type DesignSource = { readonly path: string; readonly text: string };
 
@@ -406,39 +409,6 @@ const PRODUCT_PACKAGES = new Set([
   'apps/product-ts',
   'pkgs/feedback-client-ts',
   'pkgs/harness-console-client-ts',
-]);
-
-export const DESIGN_SYSTEM_PACKAGES: ReadonlySet<string> = new Set([
-  'libs/infra-report-shared-ts',
-  'pkgs/tailwind-shared-ts',
-  'pkgs/ui-root-shared-ts',
-  'pkgs/ui-evidence-client-ts',
-  'pkgs/ui-evidence-server-ts',
-  'pkgs/ui-tools-server-ts',
-  'libs/ui-identity-harness-ts',
-  'pkgs/ui-evidence-shared-ts',
-  'pkgs/colors-shared-ts',
-  'pkgs/ui-root-client-ts',
-  'pkgs/ui-records-client-ts',
-  'pkgs/ui-semantic-client-ts',
-  'pkgs/ui-semantic-client-swift',
-  'pkgs/ui-recovery-client-ts',
-  'pkgs/ui-shell-client-ts',
-  'pkgs/ui-devtools-client-ts',
-  'pkgs/ui-catalog-client-ts',
-  'pkgs/chess-board-root-client-ts',
-  'pkgs/chess-board-root-shared-ts',
-  'pkgs/sokoban-board-client-ts',
-  'pkgs/quoridor-board-client-ts',
-  'pkgs/hearts-board-client-ts',
-  'pkgs/battleship-board-client-ts',
-  'pkgs/design-system-client-ts',
-  'pkgs/game-sensory-client-ts',
-  'pkgs/game-companion-client-ts',
-  'pkgs/game-ui-client-ts',
-  'pkgs/game-board-ui-client-ts',
-  'pkgs/space-ui-client-ts',
-  'pkgs/collab-ui-client-ts',
 ]);
 
 export function designProfile(pkg: string): DesignProfile | null {

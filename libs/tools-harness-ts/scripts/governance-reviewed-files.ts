@@ -5,7 +5,7 @@ export const reviewedFiles: ReadonlyMap<string, string> = new Map(
     'oxlint.config.mts':
       '216b9376384adfbbb7b4338fd078330296ab8f173e78133410ec8a377d7d1232',
     'biome.json':
-      'c4899daac5bdd68c60a75d51da6a6d3b9f0adad339431b8170475f29dc8919fa',
+      '3df91e9dc39767584177a75d133b036d1724efed067afb386b19b51460ff778b',
     'libs/tools-harness-ts/port/solid-scope.json':
       'ede103a43ce6b6a0a06f55b55ba9b5df5b627cc0e96a0f2734f1f82dda6aab0b',
     'libs/tools-harness-ts/scripts/lint-package.ts':

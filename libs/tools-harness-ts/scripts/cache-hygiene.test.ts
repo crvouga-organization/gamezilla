@@ -245,6 +245,11 @@ test('a glob over every package is broad; a list of named packages is not', () =
     '$TURBO_ROOT$/libs/*-client-ts/src/sub-client.ts',
     '$TURBO_ROOT$/**',
     '$TURBO_ROOT$/{apps/*,libs/x}/package.json',
+    '$TURBO_ROOT$/product/*/*/package.json',
+    '$TURBO_ROOT$/product/chess/*/src/**',
+    '$TURBO_ROOT$/product/games/*/*-shared/src/**',
+    '$TURBO_ROOT$/{product,platform}/*/*/package.json',
+    '$TURBO_ROOT$/platform/**/*.feature',
   ])
     expect(isBroadInput(broad), broad).toBe(true);
   for (const narrow of [
@@ -252,6 +257,10 @@ test('a glob over every package is broad; a list of named packages is not', () =
     '$TURBO_ROOT$/pkgs/os-shared-ts/src/**',
     '$TURBO_ROOT$/{apps/product-ts,libs/harness-ts}/scripts/**',
     '$TURBO_ROOT$/specs/**',
+    '$TURBO_ROOT$/product/*/specs/**',
+    '$TURBO_ROOT$/product/games/*/specs/**',
+    '$TURBO_ROOT$/product/games/pong/pong-shared/src/**',
+    '$TURBO_ROOT$/platform/std/{a,b}/package.json',
     '$TURBO_ROOT$/biome.json',
     '!$TURBO_ROOT$/libs/*/package.json',
     'src/**',
@@ -347,13 +356,17 @@ test('a new global dependency, a new global variable, or aliases in the base con
 });
 
 test('stale derived files are reported with the one command that fixes them', () => {
-  expect(derivedViolations({ srcEdges: [], biomeSlices: [] })).toEqual([]);
-  const [edges, slices] = derivedViolations({
+  expect(
+    derivedViolations({ srcEdges: [], biomeSlices: [], tsconfigLists: [] })
+  ).toEqual([]);
+  const [edges, slices, lists] = derivedViolations({
     srcEdges: ['pkgs/a/turbo.json'],
     biomeSlices: ['biome.shared.json', 'pkgs/a/biome-scope.json'],
+    tsconfigLists: ['tsconfig.paths.json'],
   });
   expect(edges?.message).toContain('bun run cache:sync');
   expect(slices?.message).toContain('2 Biome slices out of date');
+  expect(lists?.message).toContain('1 tsconfig lists out of date');
 });
 
 test('every message names the problem, the cost and the fix', () => {
@@ -368,7 +381,11 @@ test('every message names the problem, the cost and the fix', () => {
       { globalDependencies: ['x'], globalEnv: ['Y'], baseHasAliases: true },
       POLICY
     ),
-    ...derivedViolations({ srcEdges: ['a'], biomeSlices: ['b'] }),
+    ...derivedViolations({
+      srcEdges: ['a'],
+      biomeSlices: ['b'],
+      tsconfigLists: ['c'],
+    }),
     ...missingInputViolations(
       [{ task: 't', inputs: ['$TURBO_ROOT$/gone.ts'] }],
       () => false

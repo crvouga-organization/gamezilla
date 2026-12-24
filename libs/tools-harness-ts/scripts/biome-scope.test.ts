@@ -113,3 +113,28 @@ describe('workspaceDeps', () => {
     ).toEqual(['@pkgs/a', '@pkgs/b']);
   });
 });
+
+describe('include order', () => {
+  const pruned = (includes: readonly string[], file: string) =>
+    scopedBiomeConfig(
+      { plugins: [{ path: './x.grit', includes }] },
+      ['pkgs/a'],
+      new Set(['pkgs/a']),
+      { targetDir: 'pkgs/a', files: [file] }
+    ).plugins;
+  const includes = [
+    '**/*.ts',
+    '!**/*-harness/**',
+    '**/pkgs/a/test-harness/scripts/**',
+  ];
+
+  test('an entry after an exclusion takes a file back', () => {
+    expect(pruned(includes, 'pkgs/a/test-harness/scripts/run.ts')).toHaveLength(
+      1
+    );
+  });
+
+  test('a file only an exclusion matches last stays out', () => {
+    expect(pruned(includes, 'pkgs/a/test-harness/src/run.ts')).toEqual([]);
+  });
+});
