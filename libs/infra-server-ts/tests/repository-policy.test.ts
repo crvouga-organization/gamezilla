@@ -19,6 +19,7 @@ import { evaluate } from '@libs/infra-shared-ts/hcl-eval';
 import { parseConfig, parseExpression } from '@libs/infra-shared-ts/hcl-parse';
 import { sourceFiles } from '@libs/infra-shared-ts/infra-source';
 import { removeTree } from '@pkgs/fs-server-ts/remove-tree';
+import { findWorkspaceRoot } from '@pkgs/fs-server-ts/workspaces';
 
 const TOFU = join(import.meta.dirname, '../../infra-shared-ts/tofu');
 const repository = readFileSync(
@@ -317,7 +318,10 @@ function workflow(name: string): Readonly<Record<string, PolicyJob>> {
   return parseShape(
     shape({ jobs: dict(policyJob) }),
     Bun.YAML.parse(
-      readFileSync(join(TOFU, '../../../.github/workflows', name), 'utf8')
+      readFileSync(
+        join(findWorkspaceRoot(TOFU), '.github/workflows', name),
+        'utf8'
+      )
     ),
     name
   ).jobs;

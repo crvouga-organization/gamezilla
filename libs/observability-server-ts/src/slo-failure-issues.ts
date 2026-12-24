@@ -152,9 +152,7 @@ function regressionPair(
   const { path, digest, name } = red;
   return (
     typeof path === 'string' &&
-    /^(?:libs|pkgs|apps)\/[a-z0-9-]+\/(?:[a-zA-Z0-9_-]+\/)*[a-zA-Z0-9_.-]+\.test\.tsx?$/.test(
-      path
-    ) &&
+    /^(?:[a-zA-Z0-9_-]+\/)+[a-zA-Z0-9_.-]+\.test\.tsx?$/.test(path) &&
     typeof digest === 'string' &&
     /^[0-9a-f]{64}$/.test(digest) &&
     typeof name === 'string' &&

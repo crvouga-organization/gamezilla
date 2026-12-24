@@ -182,6 +182,10 @@ describe('client-critical-path denylist', () => {
 describe('client-critical-path walk', () => {
   test('walkCriticalPath reports a catalog reached through any module of the opening', () => {
     const root = mkdtempSync(join(tmpdir(), 'crit-catalog-'));
+    writeFileSync(
+      join(root, 'package.json'),
+      JSON.stringify({ workspaces: [] })
+    );
     const src = join(root, 'apps/product-client-ts/src');
     mkdirSync(src, { recursive: true });
     writeFileSync(
@@ -209,6 +213,10 @@ describe('client-critical-path walk', () => {
 
   test('walkCriticalPath reports denylist static imports', () => {
     const root = mkdtempSync(join(tmpdir(), 'crit-walk-'));
+    writeFileSync(
+      join(root, 'package.json'),
+      JSON.stringify({ workspaces: [] })
+    );
     const src = join(root, 'apps/product-client-ts/src/shell');
     mkdirSync(src, { recursive: true });
     const entry = join(root, 'apps/product-client-ts/src/main.tsx');

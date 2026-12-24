@@ -12,7 +12,7 @@ const lean = { file: 'formal-lean-conformance.test.ts', pattern: 'planGroups' };
 const MUTANTS: readonly Mutant[] = [
   {
     id: 'prune-outside-transaction',
-    package: 'matchmaking-sql-shared-ts',
+    package: '@pkgs/matchmaking-sql-shared-ts',
     file: 'matchmaker.ts',
     search:
       'matchmakingTransaction(this.sqlClient, (tx) =>\n      tx.run(prunePartitionsQuery(new Date(this.now()).toISOString()))\n    );',
@@ -22,7 +22,7 @@ const MUTANTS: readonly Mutant[] = [
   },
   {
     id: 'formation-without-transaction',
-    package: 'matchmaking-sql-shared-ts',
+    package: '@pkgs/matchmaking-sql-shared-ts',
     file: 'match-pass.ts',
     search:
       'return matchmakingTransaction(args.sqlClient, (tx) => formMatches(tx, args));',
@@ -31,7 +31,7 @@ const MUTANTS: readonly Mutant[] = [
   },
   {
     id: 'match-ended-searches',
-    package: 'matchmaking-sql-shared-ts',
+    package: '@pkgs/matchmaking-sql-shared-ts',
     file: 'match-pass.ts',
     search: 'AND w.deleted_at IS NULL AND o.available',
     replace: 'AND o.available',
@@ -39,7 +39,7 @@ const MUTANTS: readonly Mutant[] = [
   },
   {
     id: 'keep-matched-searches-waiting',
-    package: 'matchmaking-sql-shared-ts',
+    package: '@pkgs/matchmaking-sql-shared-ts',
     file: 'match-pass.ts',
     search: 'ids: group.map(',
     replace: 'ids: group.slice(0, 0).map(',
@@ -47,7 +47,7 @@ const MUTANTS: readonly Mutant[] = [
   },
   {
     id: 'keep-ended-matches-ended',
-    package: 'matchmaking-sql-shared-ts',
+    package: '@pkgs/matchmaking-sql-shared-ts',
     file: 'matchmaker-queries.ts',
     search: 'SET deleted_at = ${args.nowIso}, ended_at = ${args.nowMs},',
     replace: 'SET deleted_at = NULL, ended_at = NULL,',
@@ -55,7 +55,7 @@ const MUTANTS: readonly Mutant[] = [
   },
   {
     id: 'ignore-restrictions',
-    package: 'matchmaking-sql-shared-ts',
+    package: '@pkgs/matchmaking-sql-shared-ts',
     file: 'match-pass.ts',
     search: '!restricted.has(JSON.stringify([a.ownerId, b.ownerId].sort())) &&',
     replace: '',
@@ -63,7 +63,7 @@ const MUTANTS: readonly Mutant[] = [
   },
   {
     id: 'stop-reports-matched-search-removed',
-    package: 'matchmaking-sql-shared-ts',
+    package: '@pkgs/matchmaking-sql-shared-ts',
     file: 'search-commands.ts',
     search:
       'ended_at = ${nowMs}\n      WHERE id = ${input.participantId} AND owner_id = ${input.ownerId} AND deleted_at IS NULL',
@@ -73,7 +73,7 @@ const MUTANTS: readonly Mutant[] = [
   },
   {
     id: 'group-skips-pairwise-check',
-    package: 'matchmaking-root-shared-ts',
+    package: '@pkgs/matchmaking-root-shared-ts',
     file: 'groups.ts',
     search: '.filter((candidate) => search.acceptsPair(next, candidate));',
     replace: '.filter(() => true);',

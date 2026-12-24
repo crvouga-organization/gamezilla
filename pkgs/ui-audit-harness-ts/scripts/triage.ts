@@ -28,6 +28,7 @@ import {
   collectScenarios,
   storyCatalog,
 } from '@pkgs/experience-coverage-harness-ts/story-catalog';
+import { findWorkspaceRoot } from '@pkgs/fs-server-ts/workspaces';
 import {
   evaluateUxStructure,
   type UxFinding,
@@ -41,7 +42,7 @@ import {
   launchChecksBrowser,
 } from './checks-storybook';
 
-const root = resolve(import.meta.dirname, '../../..');
+const root = findWorkspaceRoot(import.meta.dirname);
 const { values } = parseArgs({
   options: {
     'storybook-dir': {
@@ -121,14 +122,14 @@ const importPaths = new Map(
 );
 const checker = Bun.SHA256.hash(
   [
-    'ui-quality-shared-ts/src',
-    'a11y-shared-ts/src',
-    'experience-coverage-harness-ts/src',
+    'pkgs/ui-quality-shared-ts/src',
+    'pkgs/a11y-shared-ts/src',
+    'pkgs/experience-coverage-harness-ts/src',
   ]
     .flatMap((from) =>
-      [...new Bun.Glob('*.ts').scanSync(join(root, 'pkgs', from))]
+      [...new Bun.Glob('*.ts').scanSync(join(root, from))]
         .sort()
-        .map((file) => readFileSync(join(root, 'pkgs', from, file), 'utf8'))
+        .map((file) => readFileSync(join(root, from, file), 'utf8'))
     )
     .join('\n'),
   'hex'

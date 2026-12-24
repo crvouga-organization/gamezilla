@@ -19,7 +19,7 @@ const PLACED: PlacedMutant = {
   mutant: {
     id: 'purse/spends-nothing',
     kind: 'wrong rule',
-    file: 'libs/purse-shared-ts/src/purse.ts',
+    file: 'libs/pong-shared-ts/src/pong-state.ts',
     find: 'money - price',
     replace: 'money',
     breaks: 'specs/purse.feature: spending takes money',

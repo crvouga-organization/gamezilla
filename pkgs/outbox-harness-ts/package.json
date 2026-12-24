@@ -11,6 +11,7 @@
     "@pkgs/assert-root-shared-ts": "workspace:*"
   },
   "devDependencies": {
+    "@pkgs/fs-server-ts": "workspace:*",
     "@pkgs/message-shared-ts": "workspace:*",
     "@pkgs/outbox-formal-harness-ts": "workspace:*",
     "@pkgs/outbox-shared-ts": "workspace:*",

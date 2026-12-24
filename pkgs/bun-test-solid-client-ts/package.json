@@ -4,6 +4,7 @@
   "private": true,
   "type": "module",
   "exports": {
+    "./bun-register": "./scripts/register.ts",
     "./render": "./src/render.tsx",
     "./*": [
       "./src/*.ts",

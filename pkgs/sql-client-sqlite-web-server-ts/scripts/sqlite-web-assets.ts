@@ -14,10 +14,7 @@ import { basename, dirname, join, relative, resolve } from 'node:path';
 import { removeTree } from '@pkgs/fs-server-ts/remove-tree';
 import { renameReplacing } from '@pkgs/fs-server-ts/rename-replacing';
 import { slashPath } from '@pkgs/os-shared-ts/slash-path';
-import {
-  DEFAULT_WORKSPACE_SCOPES,
-  workspaceExportsResolver,
-} from '@pkgs/vite-exports-server-ts/workspace';
+import { workspaceExportsResolver } from '@pkgs/vite-exports-server-ts/workspace';
 import { build, type Plugin, type UserConfig } from 'vite';
 
 const WORKER_BUNDLES = [
@@ -214,7 +211,6 @@ async function compileSqlWorkers(args: {
         plugins: [
           workspaceExportsResolver({
             repoRoot,
-            scopes: DEFAULT_WORKSPACE_SCOPES,
           }),
         ],
         build: {

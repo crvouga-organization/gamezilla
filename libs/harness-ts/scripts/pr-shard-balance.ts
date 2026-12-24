@@ -1,8 +1,8 @@
 // @io-wall-ok filesystem
+
 import { existsSync } from 'node:fs';
 import { join } from 'node:path';
-
-const MEMBER = /^(libs|pkgs)\/[a-z0-9-]+-ts$/;
+import { readWorkspaces, workspaceTier } from '@pkgs/fs-server-ts/workspaces';
 
 const SOLO_PACKAGES: ReadonlySet<string> = new Set([
   'libs/runtime-server-ts',
@@ -15,11 +15,20 @@ export function batchableUnitTasks<T extends { readonly taskId: string }>(
   tasks: readonly T[],
   root: string
 ): T[] {
+  const byName = new Map(
+    readWorkspaces(root).map((workspace) => [workspace.name, workspace])
+  );
   return tasks.filter((task) => {
     if (!task.taskId.startsWith('@') || !task.taskId.endsWith('#test'))
       return true;
-    const dir = task.taskId.slice(1, -5);
-    if (!MEMBER.test(dir)) return true;
+    const workspace = byName.get(task.taskId.slice(0, -'#test'.length));
+    if (
+      workspace === undefined ||
+      workspaceTier(workspace) === 'apps' ||
+      workspace.manifest['language'] !== 'typescript'
+    )
+      return true;
+    const dir = workspace.path;
     if (SOLO_PACKAGES.has(dir)) return false;
     return !existsSync(join(root, dir, 'tests/mutation.test.ts'));
   });

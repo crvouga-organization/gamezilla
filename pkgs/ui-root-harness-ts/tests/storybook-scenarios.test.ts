@@ -1,6 +1,12 @@
 import { expect, test } from 'bun:test';
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
+import {
+  findWorkspaceRoot,
+  readWorkspaces,
+  workspaceFiles,
+  workspaceTier,
+} from '@pkgs/fs-server-ts/workspaces';
 import { SPACE_STORY_VIEWPOINTS } from '@pkgs/space-ui-client-ts/fixtures/space-story-viewpoint';
 import { storyNameFromExport, toId } from 'storybook/internal/csf';
 import {
@@ -289,19 +295,18 @@ async function declaredSpaceMatrices(
   root: string
 ): Promise<Record<string, StoryGlobalsMatrix>> {
   const declared: Record<string, StoryGlobalsMatrix> = {};
-  for (const pattern of [
-    'pkgs/*/src/**/*.stories.tsx',
-    'libs/*/src/**/*.stories.tsx',
-  ])
-    for (const path of new Bun.Glob(pattern).scanSync({ cwd: root })) {
-      const file = resolve(root, path);
-      if (!readFileSync(file, 'utf8').includes('spaceMatrix')) continue;
-      await collectSpaceMatrices(file, path, declared);
-    }
+  const workspaces = readWorkspaces(root).filter(
+    (workspace) => workspaceTier(workspace) !== 'apps'
+  );
+  for (const path of workspaceFiles(workspaces, 'src/**/*.stories.tsx')) {
+    const file = resolve(root, path);
+    if (!readFileSync(file, 'utf8').includes('spaceMatrix')) continue;
+    await collectSpaceMatrices(file, path, declared);
+  }
   return declared;
 }
 
 test('the globals-matrix registry matches every story that declares a space matrix', async () => {
-  const root = resolve(import.meta.dirname, '../../..');
+  const root = findWorkspaceRoot(import.meta.dirname);
   expect(await declaredSpaceMatrices(root)).toEqual(storyGlobalsMatrices);
 });

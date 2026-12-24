@@ -1,22 +1,42 @@
 // @io-wall-ok filesystem process
+
 import { writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { parseArgs } from 'node:util';
+import {
+  findWorkspaceRoot,
+  readWorkspaces,
+  workspaceOwner,
+} from '@pkgs/fs-server-ts/workspaces';
 import {
   BROWSER_CAPABILITIES,
   capabilityDocument,
 } from '../src/capability-map';
 
-const ROOT = join(import.meta.dir, '../../..');
+const ROOT = findWorkspaceRoot(import.meta.dir);
+const WORKSPACES = readWorkspaces(ROOT);
+const ownerOf = workspaceOwner(WORKSPACES, ROOT);
 const { values } = parseArgs({
   options: { users: { type: 'boolean', default: false } },
 });
 
 function usersOf(adapter: string): readonly string[] {
-  const [, name = ''] = /^pkgs\/(.+)\.ts$/.exec(adapter) ?? [];
-  const module = `@pkgs/${name.replace('/src/', '/')}`;
+  const workspace = ownerOf(adapter);
+  if (workspace === undefined) throw new Error(`No workspace owns ${adapter}`);
+  const module =
+    workspace.name +
+    '/' +
+    adapter.slice((workspace.path + '/src/').length, -'.ts'.length);
   const found = Bun.spawnSync(
-    ['git', 'grep', '-l', '-F', `'${module}'`, '--', 'apps', 'libs', 'pkgs'],
+    [
+      'git',
+      'grep',
+      '-l',
+      '-F',
+      `'${module}'`,
+      '--',
+      ...WORKSPACES.map(({ path }) => path),
+    ],
     { cwd: ROOT }
   );
   return found.stdout

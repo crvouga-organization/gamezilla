@@ -1,5 +1,7 @@
 // @io-wall-ok filesystem process
+
 import path from 'node:path';
+import { findWorkspaceRoot } from '@pkgs/fs-server-ts/workspaces';
 import { slashPath } from '@pkgs/os-shared-ts/slash-path';
 import { COLOR_PALETTES } from '@pkgs/ui-root-shared-ts/color-palette';
 import { parseCssColor } from '@pkgs/ui-root-shared-ts/css-color';
@@ -11,7 +13,7 @@ import { kebab } from '@pkgs/ui-root-shared-ts/document-palette';
 import { renderTokenNamesTs } from '@pkgs/ui-root-shared-ts/render-token-names';
 import { renderTokensJson } from '@pkgs/ui-root-shared-ts/render-tokens-json';
 
-const REPO = path.join(import.meta.dir, '..', '..', '..');
+const REPO = findWorkspaceRoot(import.meta.dir);
 const PKG = path.join(import.meta.dir, '..');
 const GENERATE =
   'bunx turbo run tokens:generate --filter=@pkgs/ui-root-client-ts';

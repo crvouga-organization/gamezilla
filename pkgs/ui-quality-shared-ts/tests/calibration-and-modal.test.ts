@@ -1,4 +1,5 @@
 import { describe, expect, test } from 'bun:test';
+import { posix } from 'node:path';
 import type { GeometrySnapshot } from '@pkgs/a11y-shared-ts/geometry-snapshot';
 import {
   buildDefectCalibration,
@@ -12,7 +13,7 @@ import {
 } from '../src/modal-scope';
 import {
   expandVisualScenarios,
-  matchChangedStoryIds,
+  matchChangedStoryIds as matchStoryChanges,
   resolvePresetConfig,
 } from '../src/presets';
 import type { DefectFeedbackItem, RawRgbaFrame } from '../src/types';
@@ -89,6 +90,26 @@ function makeSnapshotWithModal(): GeometrySnapshot {
     ],
   };
 }
+
+const fixtures = [
+  'libs/auth-client-ts',
+  'libs/chess-client-ts',
+  'libs/game-client-ts',
+  'libs/other-client-ts',
+  'libs/pong-client-ts',
+  'pkgs/ui-root-client-ts',
+];
+const matchChangedStoryIds = (
+  changed: Parameters<typeof matchStoryChanges>[0],
+  stories: Parameters<typeof matchStoryChanges>[1]
+) =>
+  matchStoryChanges(changed, stories, {
+    story: (path) =>
+      path.startsWith('../')
+        ? posix.join('pkgs/ui-root-harness-ts', path)
+        : path,
+    owner: (path) => fixtures.find((fixture) => path.startsWith(fixture + '/')),
+  });
 
 describe('z-score defect tag calibration', () => {
   test('neutralizes biased CLIP priors and triggers only true outliers', () => {

@@ -1,10 +1,17 @@
 // @io-wall-ok filesystem environment process
+
 import { execFileSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
 import { existsSync, lstatSync, mkdtempSync, readFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join, relative } from 'node:path';
 import { removeTree } from '@pkgs/fs-server-ts/remove-tree';
+import {
+  findWorkspaceRoot,
+  readWorkspaces,
+  workspaceByName,
+  workspaceOwner,
+} from '@pkgs/fs-server-ts/workspaces';
 import { slashPath } from '@pkgs/os-shared-ts/slash-path';
 import { createCoverageMap, type FileCoverage } from 'istanbul-lib-coverage';
 import { coverageWorkspaces } from './critical-dependencies';
@@ -15,7 +22,7 @@ import {
 import { type RunResult, saveTestHistory } from './critical-test-history';
 import { measureShards } from './critical-workers';
 
-const root = join(import.meta.dirname, '../../..');
+const root = findWorkspaceRoot(import.meta.dirname);
 
 export { scheduleCoverage } from './critical-workers';
 
@@ -302,6 +309,9 @@ function summarize(
 ) {
   const changed = changedFiles(snapshot);
   const result: Record<string, Metrics> = {};
+  const names = new Map(
+    readWorkspaces(root).map(({ name, path }) => [path, name])
+  );
   for (const [pkg, paths] of sources) {
     const misses: string[] = [];
     const group = createCoverageMap();
@@ -316,7 +326,10 @@ function summarize(
       total += count;
     }
     const { statements, branches } = group.getCoverageSummary();
-    result['@' + pkg] = {
+    const name = names.get(pkg);
+    if (name === undefined)
+      throw new Error('Unknown critical workspace ' + pkg);
+    result[name] = {
       statements: [statements.covered, statements.total],
       branches: [branches.covered, branches.total],
       changed: [hit, total],
@@ -341,12 +354,9 @@ export function assertCriticalManifest(value: unknown, name: string) {
 function checkPlans(names: readonly string[]) {
   if (!names.length || new Set(names).size !== names.length)
     throw new Error('Invalid critical package inventory');
-  for (const name of names) {
-    if (!/^@(libs|pkgs|apps)\/[a-z0-9-]+-ts$/.test(name))
-      throw new Error('Invalid critical package name');
-    const path = join(root, name.slice(1), 'package.json');
-    assertCriticalManifest(JSON.parse(readFileSync(path, 'utf8')), name);
-  }
+  const workspaces = readWorkspaces(root);
+  for (const name of names)
+    assertCriticalManifest(workspaceByName(workspaces, name).manifest, name);
 }
 
 export function criticalInputs(names: readonly string[]) {
@@ -384,6 +394,15 @@ export function criticalInputs(names: readonly string[]) {
   return { head, range, digest };
 }
 
+function unmeasuredSource(file: string): boolean {
+  return (
+    /\.[cm]?[jt]sx?$/.test(file) &&
+    (!/\.[cm]?tsx?$/.test(file) ||
+      /\.(?:test|spec|bench)\.[cm]?tsx?$/.test(file) ||
+      /\/(?:dist|node_modules|__snapshots__|\.cache|\.turbo)\//.test(file))
+  );
+}
+
 function inputDigest(inputs: readonly string[], measured: ReadonlySet<string>) {
   const files = git(
     'ls-files',
@@ -397,15 +416,15 @@ function inputDigest(inputs: readonly string[], measured: ReadonlySet<string>) {
     .split('\0')
     .filter(Boolean)
     .sort();
+  const ownerOf = workspaceOwner(readWorkspaces(root), root);
   const digest = createHash('sha256');
   for (const file of files) {
+    const owner = ownerOf(file);
     if (
-      measured.has('@' + file.split('/src/')[0]) &&
-      file.includes('/src/') &&
-      /\.[cm]?[jt]sx?$/.test(file) &&
-      (!/\.[cm]?tsx?$/.test(file) ||
-        /\.(?:test|spec|bench)\.[cm]?tsx?$/.test(file) ||
-        /\/(?:dist|node_modules|__snapshots__|\.cache|\.turbo)\//.test(file))
+      owner !== undefined &&
+      measured.has(owner.name) &&
+      file.startsWith(owner.path + '/src/') &&
+      unmeasuredSource(file)
     )
       throw new Error('Unmeasured source ' + file);
     const path = join(root, file);
@@ -418,8 +437,7 @@ function inputDigest(inputs: readonly string[], measured: ReadonlySet<string>) {
   return digest.digest('hex');
 }
 
-function indexedSources(name: string) {
-  const dir = name.slice(1);
+function indexedSources(dir: string) {
   const paths = git(
     'ls-files',
     '--cached',
@@ -434,14 +452,18 @@ function indexedSources(name: string) {
     .map((path) => join(root, path))
     .filter((path) => existsSync(path))
     .sort();
-  if (!paths.length) throw new Error('Missing critical source files ' + name);
+  if (!paths.length) throw new Error('Missing critical source files ' + dir);
   return paths;
 }
 
 export function criticalInventory(names: readonly string[]) {
   const snapshot = criticalInputs(names);
+  const workspaces = readWorkspaces(root);
+  const paths = new Map(
+    names.map((name) => [name, workspaceByName(workspaces, name).path])
+  );
   const sources = new Map(
-    names.map((name) => [name.slice(1), indexedSources(name)])
+    [...paths.values()].map((path) => [path, indexedSources(path)])
   );
   const dir = mkdtempSync(join(tmpdir(), 'critical-inventory-'));
   try {
@@ -454,7 +476,7 @@ export function criticalInventory(names: readonly string[]) {
           changed: row.changed[1],
           statements: row.statements[1],
           branches: row.branches[1],
-          files: sources.get(name.slice(1))?.length,
+          files: sources.get(workspaceByName(workspaces, name).path)?.length,
         },
       ])
     );

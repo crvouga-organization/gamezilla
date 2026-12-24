@@ -18,7 +18,7 @@
   },
   "apps/product-ts": {
     "SRP-MOD-EXPORTS": 1,
-    "SRP-MOD-IO-CAPS": 8,
+    "SRP-MOD-IO-CAPS": 7,
     "SRP-PKG-COHESION": 1,
     "SRP-PKG-DEPS": 1,
     "SRP-PKG-FILES": 1,

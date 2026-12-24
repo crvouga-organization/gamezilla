@@ -1,11 +1,19 @@
 // @io-wall-ok filesystem
+
 import { cpSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
+import {
+  findWorkspaceRoot,
+  readWorkspaces,
+  workspaceByName,
+} from '@pkgs/fs-server-ts/workspaces';
 import { capture } from '@pkgs/os-server-ts/command';
 import { failedTestRun } from '@pkgs/property-shared-ts/mutation-runner';
 import { PACKAGE_DIR } from './paths';
 
-const REPO_ROOT = join(PACKAGE_DIR, '../..');
+const REPO_ROOT = findWorkspaceRoot(PACKAGE_DIR);
+
+const WORKSPACES = readWorkspaces(REPO_ROOT);
 
 export type Mutant = {
   readonly id: string;
@@ -22,7 +30,7 @@ export type Mutant = {
 export type MutantRun = { readonly killed: boolean; readonly output: string };
 
 export function runMutant(mutant: Mutant): MutantRun {
-  const packageDir = join(REPO_ROOT, 'pkgs', mutant.package);
+  const packageDir = workspaceByName(WORKSPACES, mutant.package).directory;
   const root = join(packageDir, '.cache', 'mutants', mutant.id);
   mkdirSync(root, { recursive: true });
   cpSync(join(packageDir, 'src'), join(root, 'src'), { recursive: true });
@@ -47,7 +55,7 @@ export function runMutant(mutant: Mutant): MutantRun {
     JSON.stringify({
       extends: join(REPO_ROOT, 'tsconfig.json'),
       compilerOptions: {
-        paths: { [`@pkgs/${mutant.package}/*`]: [join(root, 'src', '*')] },
+        paths: { [`${mutant.package}/*`]: [join(root, 'src', '*')] },
       },
     })
   );

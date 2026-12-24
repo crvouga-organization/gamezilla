@@ -1,6 +1,12 @@
 // @io-wall-ok filesystem
-import { existsSync, readdirSync, readFileSync } from 'node:fs';
-import { dirname, join } from 'node:path';
+
+import { existsSync, readFileSync } from 'node:fs';
+import { join } from 'node:path';
+import {
+  readWorkspaces,
+  workspaceCategory,
+  workspaceTier,
+} from '@pkgs/fs-server-ts/workspaces';
 import { REPOSITORY } from './catalog-files';
 import type { RepositoryFacts } from './participation';
 
@@ -11,16 +17,25 @@ const DEFINING = [
 ];
 const COMMAND = /\bdefineMutation\s*(?:<[^(]*>)?\(\{/;
 const COMMAND_NAME = /\bname:\s*'([^']+)'/;
-const SCENARIOS = /^libs\/[^/]+-scenarios-harness-ts\//;
-const BOUNDARY = /^.+-root-shared-ts$/;
+const sources = new Bun.Glob('src/**/*.ts');
+const repositoryPackages = () =>
+  readWorkspaces(REPOSITORY).filter(
+    (workspace) => workspaceTier(workspace) !== 'apps'
+  );
+const isScenarioPackage = (
+  workspace: ReturnType<typeof repositoryPackages>[number]
+) =>
+  workspaceCategory(workspace) === 'harness' &&
+  workspace.manifest['language'] === 'typescript' &&
+  existsSync(join(workspace.directory, 'src/targets.ts'));
 
 function systemFiles(): readonly string[] {
-  return [...new Bun.Glob('{libs,pkgs}/*/src/**/*.ts').scanSync(REPOSITORY)]
-    .filter(
-      (path) =>
-        !DEFINING.some((start) => path.startsWith(start)) &&
-        !SCENARIOS.test(path)
+  return repositoryPackages()
+    .filter((workspace) => !isScenarioPackage(workspace))
+    .flatMap(({ directory, path }) =>
+      [...sources.scanSync(directory)].map((file) => `${path}/${file}`)
     )
+    .filter((path) => !DEFINING.some((start) => path.startsWith(start)))
     .filter((path) => SYSTEM.test(readFileSync(join(REPOSITORY, path), 'utf8')))
     .sort();
 }
@@ -38,9 +53,15 @@ export function commandsIn(path: string, source: string): readonly string[] {
 }
 
 function productCommands(): readonly string[] {
-  return [
-    ...new Bun.Glob('{libs,pkgs}/*-shared-ts/src/**/*.ts').scanSync(REPOSITORY),
-  ]
+  return repositoryPackages()
+    .filter(
+      (workspace) =>
+        workspaceCategory(workspace) === 'shared' &&
+        workspace.manifest['language'] === 'typescript'
+    )
+    .flatMap(({ directory, path }) =>
+      [...sources.scanSync(directory)].map((file) => `${path}/${file}`)
+    )
     .flatMap((path) =>
       commandsIn(path, readFileSync(join(REPOSITORY, path), 'utf8'))
     )
@@ -48,20 +69,14 @@ function productCommands(): readonly string[] {
 }
 
 function rulesOfGames(): readonly string[] {
-  return [
-    ...new Bun.Glob('{libs,pkgs}/*-shared-ts/package.json').scanSync(
-      REPOSITORY
-    ),
-  ]
-    .filter((path) => {
-      const manifest: unknown = JSON.parse(
-        readFileSync(join(REPOSITORY, path), 'utf8')
-      );
-      return (
-        typeof manifest === 'object' && manifest !== null && 'game' in manifest
-      );
-    })
-    .map(dirname)
+  return repositoryPackages()
+    .filter(
+      (workspace) =>
+        workspaceCategory(workspace) === 'shared' &&
+        workspace.manifest['language'] === 'typescript' &&
+        typeof workspace.manifest['game'] === 'string'
+    )
+    .map(({ path }) => path)
     .sort();
 }
 
@@ -70,20 +85,17 @@ export function repositoryFacts(): RepositoryFacts {
     rules: rulesOfGames(),
     systems: systemFiles(),
     commands: productCommands(),
-    boundaries: readdirSync(join(REPOSITORY, 'pkgs'))
-      .filter((name) => BOUNDARY.test(name))
-      .map((name) => `pkgs/${name}`)
+    boundaries: repositoryPackages()
+      .filter(({ manifest }) => manifest['scenarioBoundary'] === true)
+      .map(({ path }) => path)
       .sort(),
     exists: (path) => existsSync(join(REPOSITORY, path)),
   };
 }
 
 export function scenarioPackages(): readonly string[] {
-  return readdirSync(join(REPOSITORY, 'libs'))
-    .filter((name) => name.endsWith('-scenarios-harness-ts'))
-    .filter((name) =>
-      existsSync(join(REPOSITORY, 'libs', name, 'src/targets.ts'))
-    )
-    .map((name) => `libs/${name}`)
+  return repositoryPackages()
+    .filter(isScenarioPackage)
+    .map(({ path }) => path)
     .sort();
 }

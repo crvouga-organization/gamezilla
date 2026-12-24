@@ -10,7 +10,7 @@ import {
   testingEntrypoint,
 } from '../scripts/storybook-graph';
 
-const directory = 'pkgs/sample-client-ts/src/';
+const directory = 'pkgs/ui-root-client-ts/src/';
 const parse = (text: string) =>
   ts.createSourceFile(
     'source.tsx',
@@ -36,7 +36,7 @@ test('stories reach shared examples and cyclic dependencies by path, never by ba
 });
 
 test('PR coverage includes transitive consumers and falls back for unknown or shared changes', () => {
-  const source = 'libs/sample-client-ts/src/menu.tsx';
+  const source = 'libs/game-menu-client-ts/src/menu.tsx';
   const story = directory + 'panel.stories.tsx';
   const reached = new Map([
     [moduleId(source), [story]],
@@ -44,7 +44,10 @@ test('PR coverage includes transitive consumers and falls back for unknown or sh
   ]);
   expect(affectedStories([source, story], reached)).toEqual([story]);
   expect(
-    affectedStories([source, 'libs/sample-client-ts/src/deleted.tsx'], reached)
+    affectedStories(
+      [source, 'libs/game-menu-client-ts/src/deleted.tsx'],
+      reached
+    )
   ).toEqual([]);
   expect(affectedStories([source, directory + 'shared.tsx'], reached)).toEqual(
     []
@@ -52,7 +55,7 @@ test('PR coverage includes transitive consumers and falls back for unknown or sh
 });
 
 test('renamed entrypoints and forwarded exports resolve only the imported value', () => {
-  const name = '@pkgs/sample-client-ts/board';
+  const name = '@pkgs/ui-root-client-ts/board';
   const resolve = publicBindings(
     [
       {
@@ -65,11 +68,11 @@ test('renamed entrypoints and forwarded exports resolve only the imported value'
     new Map([[name, directory + 'public.ts']])
   );
   expect(resolve('test.ts', { module: name, name: 'Turn' })).toEqual({
-    module: '@pkgs/sample-client-ts/play',
+    module: '@pkgs/ui-root-client-ts/play',
     name: 'Play',
   });
   expect(resolve('test.ts', { module: name, name: 'Layout' }).module).toBe(
-    '@pkgs/sample-client-ts/public'
+    '@pkgs/ui-root-client-ts/public'
   );
 });
 
@@ -84,8 +87,15 @@ test('lazy imports require a literal module target', () => {
 test('test-only entrypoints require a declared test target and a harness consumer', () => {
   const name = '@pkgs/ui-root-client-ts/testing/actors';
   const targets = new Map([[name, 'pkgs/ui-root-client-ts/tests/actors.ts']]);
-  const testFile = 'pkgs/board-harness-ts/src/play.ts';
+  const testFile = 'pkgs/ui-root-harness-ts/src/play.ts';
   expect(testingEntrypoint(testFile, name, targets)).toBe(true);
+  expect(
+    testingEntrypoint(
+      'pkgs/ui-testing-solid-dom-client-ts/src/dom-query.ts',
+      name,
+      targets
+    )
+  ).toBe(true);
   expect(
     testingEntrypoint('libs/chat-client-ts/src/chat.tsx', name, targets)
   ).toBe(false);

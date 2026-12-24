@@ -3,7 +3,7 @@ import ts from 'typescript';
 import { inventory, screenEvidence } from '../src/inventory';
 import type { StoryCatalogEntry } from '../src/scoring';
 
-const base = 'libs/example-client-ts/src/';
+const base = 'libs/game-menu-client-ts/src/';
 function source(name: string, text: string) {
   return ts.createSourceFile(
     base + name + '.tsx',

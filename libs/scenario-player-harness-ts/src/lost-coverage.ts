@@ -9,7 +9,7 @@ import type { Retirement } from '@libs/scenario-catalog-harness-ts/coverage-ratc
 import { coverageLosses } from '@libs/scenario-catalog-harness-ts/coverage-ratchet';
 import { filesBefore } from './checkout';
 
-const CATALOG = /^libs\/[^/]+-scenarios-harness-ts\/catalog\.json$/;
+const CATALOG = /\/catalog\.json$/;
 
 export type CoverageNow = {
   readonly catalogs: readonly EarlierCatalog[];

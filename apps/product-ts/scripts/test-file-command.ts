@@ -1,9 +1,19 @@
-function pathSegments(file: string): string[] {
-  return file.split(/[\\/]/);
-}
+import {
+  findWorkspaceRoot,
+  readWorkspaces,
+  workspaceOwner,
+  workspaceTier,
+} from '@pkgs/fs-server-ts/workspaces';
+import { slashPath } from '@pkgs/os-shared-ts/slash-path';
+
+const repoRoot = findWorkspaceRoot(import.meta.dirname);
+const ownerOf = workspaceOwner(readWorkspaces(repoRoot), repoRoot);
 
 export function owningPackagePath(file: string): string {
-  return pathSegments(file).slice(0, 2).join('/');
+  const workspace = ownerOf(file);
+  if (workspace === undefined || workspaceTier(workspace) === 'apps')
+    throw new Error(`Test has no owning package: ${file}`);
+  return workspace.path;
 }
 
 const VALUE_RUNTIME_FLAGS: ReadonlySet<string> = new Set([
@@ -86,15 +96,15 @@ export function testFileCommand(
   readonly packagePath: string;
   readonly argv: readonly string[];
 } {
-  const [tier, name, ...path] = pathSegments(file);
-  if (!['pkgs', 'libs'].includes(tier ?? '') || !name || path.length === 0)
-    throw new Error(`Test has no owning package: ${file}`);
+  const packagePath = owningPackagePath(file);
+  const path = slashPath(file).slice(packagePath.length + 1);
+  if (path.length === 0) throw new Error(`Test has no owning package: ${file}`);
   const tokens = script.trim().split(/\s+/);
   if (tokens[0] !== 'bun' || tokens[1] !== 'test')
     throw new Error(`Package test task must use bun test: ${script}`);
   const flags = applyMinTimeout(runtimeFlags(tokens), options?.minTimeoutMs);
   return {
-    packagePath: `${tier}/${name}`,
-    argv: ['test', ...flags, `./${path.join('/')}`],
+    packagePath,
+    argv: ['test', ...flags, `./${path}`],
   };
 }

@@ -24,6 +24,7 @@
     "@typescript/native": "catalog:",
     "typescript": "catalog:"
   },
+  "scenarioBoundary": true,
   "category": "isomorphic",
   "language": "typescript"
 }

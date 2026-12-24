@@ -1,6 +1,12 @@
 import { describe, expect, test } from 'bun:test';
 import type { OutgoingHttpHeader, OutgoingHttpHeaders } from 'node:http';
 import {
+  findWorkspaceRoot,
+  readWorkspaces,
+  workspaceOwner,
+  workspaceTier,
+} from '@pkgs/fs-server-ts/workspaces';
+import {
   applyStaleDevCacheRecovery,
   type DevResponseTarget,
   devFastReload,
@@ -118,19 +124,6 @@ describe('devFastReload URL and sourcemap helpers', () => {
     expect(isImmutableNodeModulesUrl('/src/main.tsx')).toBe(false);
   });
 
-  test('strips dev sourcemaps only from node_modules and framework pkgs', () => {
-    expect(shouldStripDevSourceMap('/node_modules/.vite/deps/zod.js')).toBe(
-      true
-    );
-    expect(
-      shouldStripDevSourceMap('/@fs/repo/pkgs/ui-root-client-ts/src/index.ts')
-    ).toBe(true);
-    expect(
-      shouldStripDevSourceMap('/@fs/repo/libs/spaces-client-ts/src/spaces.tsx')
-    ).toBe(false);
-    expect(shouldStripDevSourceMap('/src/main.tsx')).toBe(false);
-  });
-
   test('injects a modulepreload tag for the dynamic entry in serve mode', () => {
     const plugin = devFastReload({ preloadEntry: '/src/main.tsx' });
     expect(plugin.apply).toBe('serve');
@@ -143,6 +136,29 @@ describe('devFastReload URL and sourcemap helpers', () => {
     ]);
     expect(devPreloadTags(undefined)).toEqual([]);
   });
+});
+
+test('strips dev sourcemaps only from node_modules and framework workspaces', () => {
+  const root = findWorkspaceRoot(import.meta.dirname);
+  const ownerOf = workspaceOwner(readWorkspaces(root), root);
+  const isFrameworkFile = (file: string) => {
+    const owner = ownerOf(file);
+    return owner !== undefined && workspaceTier(owner) === 'platform';
+  };
+  expect(shouldStripDevSourceMap('/node_modules/.vite/deps/zod.js')).toBe(true);
+  expect(
+    shouldStripDevSourceMap(
+      '/@fs' + root + '/pkgs/ui-root-client-ts/src/index.ts',
+      isFrameworkFile
+    )
+  ).toBe(true);
+  expect(
+    shouldStripDevSourceMap(
+      '/@fs' + root + '/libs/spaces-client-ts/src/spaces.tsx',
+      isFrameworkFile
+    )
+  ).toBe(false);
+  expect(shouldStripDevSourceMap('/src/main.tsx')).toBe(false);
 });
 
 describe('patchDevResponse', () => {

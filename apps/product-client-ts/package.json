@@ -62,6 +62,7 @@
     "@pkgs/bun-test-solid-client-ts": "workspace:*",
     "@pkgs/dev-owner-server-ts": "workspace:*",
     "@pkgs/feedback-server-ts": "workspace:*",
+    "@pkgs/fs-server-ts": "workspace:*",
     "@pkgs/logger-shared-ts": "workspace:*",
     "@pkgs/object-store-node-fs-server-ts": "workspace:*",
     "@pkgs/os-server-ts": "workspace:*",

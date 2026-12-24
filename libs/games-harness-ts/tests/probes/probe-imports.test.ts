@@ -1,15 +1,21 @@
 import { expect, test } from 'bun:test';
 import { join } from 'node:path';
+import {
+  findWorkspaceRoot,
+  readWorkspaces,
+} from '@pkgs/fs-server-ts/workspaces';
 import { readPackageManifest } from '../package-manifest';
 
 const PROBES = import.meta.dir;
-const REPO = join(PROBES, '../../../..');
+const WORKSPACES = readWorkspaces(findWorkspaceRoot(PROBES));
 
 const JUDGES = /(\.test\.tsx?|^probe-verdict\.ts)$/;
 
 function gameApiOf(dependency: string): readonly string[] | undefined {
-  const [tier = '', name = ''] = dependency.slice(1).split('/');
-  return readPackageManifest(join(REPO, tier, name, 'package.json')).gameApi;
+  const workspace = WORKSPACES.find(({ name }) => name === dependency);
+  return workspace === undefined
+    ? undefined
+    : readPackageManifest(join(workspace.directory, 'package.json')).gameApi;
 }
 
 function gameApiViolations(file: string, text: string): readonly string[] {
@@ -17,7 +23,7 @@ function gameApiViolations(file: string, text: string): readonly string[] {
     ...text.matchAll(/(?:from|import)\s*\(?\s*'([^']+)'/g),
   ].map((match) => match[1] ?? '');
   return specifiers.flatMap((specifier) => {
-    const match = /^(@(?:libs|pkgs)\/[^/]+)\/(.+)$/.exec(specifier);
+    const match = /^(@[^/]+\/[^/]+)\/(.+)$/.exec(specifier);
     if (match === null) return [];
     const api = gameApiOf(match[1] ?? '');
     return api === undefined || api.includes(match[2] ?? '')

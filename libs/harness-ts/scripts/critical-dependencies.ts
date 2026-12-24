@@ -1,6 +1,4 @@
-// @io-wall-ok filesystem
-import { readFileSync } from 'node:fs';
-import { join } from 'node:path';
+import { readWorkspaces } from '@pkgs/fs-server-ts/workspaces';
 
 function entries(value: unknown) {
   if (!value || typeof value !== 'object' || Array.isArray(value))
@@ -12,26 +10,31 @@ export function dependencyInputs(
   root: string,
   names: readonly string[]
 ): string[] {
+  const byName = new Map(
+    readWorkspaces(root).map((workspace) => [workspace.name, workspace])
+  );
+  const scopes = new Set([...byName.keys()].map((name) => name.split('/')[0]));
   const direct = new Set(names);
   const queue = new Set(direct);
   const paths: string[] = [];
   for (const name of queue) {
-    if (!/^@(libs|pkgs|apps)\/[a-z0-9-]+$/.test(name))
+    const workspace = byName.get(name);
+    if (workspace === undefined)
       throw new Error('Invalid critical dependency ' + name);
-    const dir = name.slice(1);
-    const manifest = entries(
-      JSON.parse(readFileSync(join(root, dir, 'package.json'), 'utf8'))
-    );
-    if (manifest['name'] !== name)
-      throw new Error('Misnamed critical dependency ' + name);
-    paths.push(dir);
+    const { path, manifest } = workspace;
+    paths.push(path);
     const groups = ['dependencies', 'peerDependencies', 'optionalDependencies'];
     if (direct.has(name)) groups.push('devDependencies');
     const dependencies = groups.flatMap((key) =>
-      Object.keys(entries(Object.hasOwn(manifest, key) ? manifest[key] : {}))
+      Object.entries(entries(Object.hasOwn(manifest, key) ? manifest[key] : {}))
     );
-    for (const dep of dependencies)
-      if (/^@(libs|pkgs|apps)\//.test(dep)) queue.add(dep);
+    for (const [dep, version] of dependencies)
+      if (
+        byName.has(dep) ||
+        scopes.has(dep.split('/')[0]) ||
+        (typeof version === 'string' && version.startsWith('workspace:'))
+      )
+        queue.add(dep);
   }
   return paths.sort();
 }

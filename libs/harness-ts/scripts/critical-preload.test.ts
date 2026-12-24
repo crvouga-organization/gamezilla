@@ -372,6 +372,10 @@ test('passed baseline cases do not certify missing instrumented evidence', () =>
 test('coverage inputs include shared runtime dependencies and direct test tooling exactly once', () => {
   const root = mkdtempSync(join(tmpdir(), 'dependency-proof-'));
   try {
+    writeFileSync(
+      join(root, 'package.json'),
+      JSON.stringify({ workspaces: ['libs/*', 'pkgs/*'] })
+    );
     const manifest = (name: string, extra: Record<string, unknown>) => {
       const dir = join(root, name.slice(1));
       mkdirSync(dir, { recursive: true });
@@ -400,7 +404,7 @@ test('coverage inputs include shared runtime dependencies and direct test toolin
       'pkgs/test',
     ]);
     manifest(data, { name: shared });
-    expect(inputs).toThrow('Misnamed');
+    expect(inputs).toThrow('Duplicate workspace name');
     manifest(data, { dependencies: [] });
     expect(inputs).toThrow('Invalid critical dependency manifest');
     manifest(data, { dependencies: { '@libs/../wrong': '*' } });

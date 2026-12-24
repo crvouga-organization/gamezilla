@@ -1,3 +1,11 @@
+import { posix } from 'node:path';
+import {
+  findWorkspaceRoot,
+  readWorkspaces,
+  workspaceCategory,
+  workspaceOwner,
+  workspaceTier,
+} from '@pkgs/fs-server-ts/workspaces';
 import { matchChangedStoryIds } from '@pkgs/ui-quality-shared-ts/presets';
 import { expandVisualScenarios, formFactorForWidth } from './manifest';
 import {
@@ -63,6 +71,23 @@ export function storyCatalog(index: unknown): StoryCatalogEntry[] {
   return stories.sort((a, b) => (a.id < b.id ? -1 : a.id > b.id ? 1 : 0));
 }
 
+const root = findWorkspaceRoot(import.meta.dirname);
+const ownerOf = workspaceOwner(readWorkspaces(root), root);
+const storyPaths = {
+  story: (path: string) =>
+    path.startsWith('../') ? posix.join('pkgs/ui-root-harness-ts', path) : path,
+  owner: (path: string) => ownerOf(path)?.path,
+};
+function isProductClientSource(file: string): boolean {
+  const workspace = ownerOf(file);
+  return (
+    workspace !== undefined &&
+    workspaceTier(workspace) === 'product' &&
+    workspaceCategory(workspace) === 'client' &&
+    file.startsWith(workspace.path + '/src/')
+  );
+}
+
 export function collectScenarios(options: {
   readonly stories: readonly StoryCatalogEntry[];
   readonly scope: UiClipScope;
@@ -77,11 +102,9 @@ export function collectScenarios(options: {
     options.changedFiles &&
     options.changedFiles.length > 0 &&
     options.changedFiles.every(
-      (file) =>
-        file.endsWith('.stories.tsx') ||
-        /^libs\/[^/]+-client-ts\/src\//.test(file)
+      (file) => file.endsWith('.stories.tsx') || isProductClientSource(file)
     )
-      ? matchChangedStoryIds(options.changedFiles, eligible)
+      ? matchChangedStoryIds(options.changedFiles, eligible, storyPaths)
       : null;
   const scenarios: ScreenScenarioSpec[] = [];
   for (const story of eligible) {

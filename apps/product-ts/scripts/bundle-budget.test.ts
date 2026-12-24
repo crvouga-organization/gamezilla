@@ -219,6 +219,8 @@ test('opening stages count every group, stylesheet and static dependency once, e
 });
 
 test('startup shell modules defer non-opening modals, banners and command palette commands', () => {
+  const staticImportOf = (specifier: string) =>
+    new RegExp(`from ['"]${specifier}['"]`);
   const repoRoot = resolve(import.meta.dirname, '../../..');
   const checks: readonly {
     readonly file: string;
@@ -226,8 +228,9 @@ test('startup shell modules defer non-opening modals, banners and command palett
   }[] = [
     {
       file: 'libs/spaces-client-ts/src/hosting-invite.tsx',
-      forbiddenStaticImport:
-        /from ['"]@libs\/permissions-client-ts\/denial-modal['"]/,
+      forbiddenStaticImport: staticImportOf(
+        '@libs/permissions-client-ts/denial-modal'
+      ),
     },
     {
       file: 'pkgs/ui-root-client-ts/src/app-router/index.tsx',
@@ -236,8 +239,9 @@ test('startup shell modules defer non-opening modals, banners and command palett
     },
     {
       file: 'pkgs/design-system-client-ts/src/application-host.tsx',
-      forbiddenStaticImport:
-        /from ['"]@pkgs\/ui-root-client-ts\/pending-navigation-provider['"]/,
+      forbiddenStaticImport: staticImportOf(
+        '@pkgs/ui-root-client-ts/pending-navigation-provider'
+      ),
     },
     {
       file: 'pkgs/ui-root-client-ts/src/app-frame/index.tsx',
@@ -249,8 +253,9 @@ test('startup shell modules defer non-opening modals, banners and command palett
     },
     {
       file: 'libs/app-root-client-ts/src/sync-engine-ready-tree.tsx',
-      forbiddenStaticImport:
-        /from ['"]@libs\/auth-client-ts\/signed-out-notice-banner['"]/,
+      forbiddenStaticImport: staticImportOf(
+        '@libs/auth-client-ts/signed-out-notice-banner'
+      ),
     },
     {
       file: 'libs/app-root-client-ts/src/app-ui-provider.tsx',
@@ -258,13 +263,15 @@ test('startup shell modules defer non-opening modals, banners and command palett
     },
     {
       file: 'libs/profile-client-ts/src/public-profile-dicebear-avatar.tsx',
-      forbiddenStaticImport:
-        /from ['"]@libs\/profile-shared-ts\/profile-dicebear['"]/,
+      forbiddenStaticImport: staticImportOf(
+        '@libs/profile-shared-ts/profile-dicebear'
+      ),
     },
     {
       file: 'libs/spaces-client-ts/src/space-screen-chrome.tsx',
-      forbiddenStaticImport:
-        /from ['"]@libs\/profile-shared-ts\/profile-dicebear['"]/,
+      forbiddenStaticImport: staticImportOf(
+        '@libs/profile-shared-ts/profile-dicebear'
+      ),
     },
   ];
   for (const check of checks) {

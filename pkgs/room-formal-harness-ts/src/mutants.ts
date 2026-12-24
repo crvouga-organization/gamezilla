@@ -1,11 +1,17 @@
 // @io-wall-ok filesystem
+
 import { cpSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
+import {
+  findWorkspaceRoot,
+  readWorkspaces,
+  workspaceByName,
+} from '@pkgs/fs-server-ts/workspaces';
 import { capture } from '@pkgs/os-server-ts/command';
 import { failedTestRun } from '@pkgs/property-shared-ts/mutation-runner';
 import { PACKAGE_ROOT } from './formal-tools';
 
-const REPO_ROOT = join(PACKAGE_ROOT, '../..');
+const REPO_ROOT = findWorkspaceRoot(PACKAGE_ROOT);
 const HARNESS_ARGS = [
   '--tsconfig-override',
   '',
@@ -15,6 +21,8 @@ const HARNESS_ARGS = [
   '@pkgs/bun-test-solid-client-ts/preload',
 ];
 
+const WORKSPACES = readWorkspaces(REPO_ROOT);
+
 export type Mutant = {
   readonly id: string;
   readonly package: string;
@@ -22,7 +30,9 @@ export type Mutant = {
   readonly search: string;
   readonly replace: string;
   readonly killedBy: {
-    readonly package: 'room-root-harness-ts' | 'room-formal-harness-ts';
+    readonly package:
+      | '@pkgs/room-root-harness-ts'
+      | '@pkgs/room-formal-harness-ts';
     readonly file: string;
   };
 };
@@ -34,7 +44,7 @@ function testArguments(
   testPackage: Mutant['killedBy']['package'],
   file: string
 ): readonly string[] {
-  if (testPackage === 'room-formal-harness-ts')
+  if (testPackage === '@pkgs/room-formal-harness-ts')
     return ['test', '--tsconfig-override', config, join('tests', file)];
   const args = [...HARNESS_ARGS];
   args[1] = config;
@@ -42,7 +52,7 @@ function testArguments(
 }
 
 export function runMutant(mutant: Mutant): MutantRun {
-  const sourcePackage = join(REPO_ROOT, 'pkgs', mutant.package);
+  const sourcePackage = workspaceByName(WORKSPACES, mutant.package).directory;
   const root = join(sourcePackage, '.cache', 'mutants', mutant.id);
   mkdirSync(root, { recursive: true });
   cpSync(join(sourcePackage, 'src'), join(root, 'src'), { recursive: true });
@@ -66,7 +76,7 @@ export function runMutant(mutant: Mutant): MutantRun {
     JSON.stringify({
       extends: join(REPO_ROOT, 'tsconfig.json'),
       compilerOptions: {
-        paths: { [`@pkgs/${mutant.package}/*`]: [join(root, 'src', '*')] },
+        paths: { [`${mutant.package}/*`]: [join(root, 'src', '*')] },
       },
     })
   );
@@ -74,7 +84,7 @@ export function runMutant(mutant: Mutant): MutantRun {
     'bun',
     [...testArguments(config, mutant.killedBy.package, mutant.killedBy.file)],
     {
-      cwd: join(REPO_ROOT, 'pkgs', mutant.killedBy.package),
+      cwd: workspaceByName(WORKSPACES, mutant.killedBy.package).directory,
       timeoutMs: 120_000,
     }
   );

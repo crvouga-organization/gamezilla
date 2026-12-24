@@ -214,6 +214,7 @@
         "@pkgs/bun-test-solid-client-ts": "workspace:*",
         "@pkgs/dev-owner-server-ts": "workspace:*",
         "@pkgs/feedback-server-ts": "workspace:*",
+        "@pkgs/fs-server-ts": "workspace:*",
         "@pkgs/logger-shared-ts": "workspace:*",
         "@pkgs/object-store-node-fs-server-ts": "workspace:*",
         "@pkgs/os-server-ts": "workspace:*",
@@ -1810,6 +1811,7 @@
         "@pkgs/sql-root-shared-ts": "workspace:*",
       },
       "devDependencies": {
+        "@pkgs/fs-server-ts": "workspace:*",
         "@types/bun": "catalog:",
         "@types/node": "catalog:",
         "@types/pg": "catalog:",
@@ -1869,6 +1871,7 @@
         "zod": "catalog:",
       },
       "devDependencies": {
+        "@pkgs/fs-server-ts": "workspace:*",
         "@types/bun": "catalog:",
         "@typescript/native": "catalog:",
         "fast-check": "catalog:",
@@ -1892,6 +1895,7 @@
         "zod": "catalog:",
       },
       "devDependencies": {
+        "@pkgs/fs-server-ts": "workspace:*",
         "@types/bun": "catalog:",
         "@typescript/native": "catalog:",
         "fast-check": "catalog:",
@@ -3071,6 +3075,7 @@
       "devDependencies": {
         "@libs/game-simulation-shared-ts": "workspace:*",
         "@pkgs/clock-shared-ts": "workspace:*",
+        "@pkgs/fs-server-ts": "workspace:*",
         "@pkgs/message-shared-ts": "workspace:*",
         "@types/bun": "catalog:",
         "@typescript/native": "catalog:",
@@ -3316,6 +3321,7 @@
       },
       "devDependencies": {
         "@libs/product-identity-shared-ts": "workspace:*",
+        "@pkgs/fs-server-ts": "workspace:*",
         "@pkgs/os-shared-ts": "workspace:*",
         "@pkgs/property-shared-ts": "workspace:*",
         "@types/bun": "catalog:",
@@ -4969,6 +4975,7 @@
       },
       "devDependencies": {
         "@pkgs/assert-root-shared-ts": "workspace:*",
+        "@pkgs/fs-server-ts": "workspace:*",
         "@types/bun": "catalog:",
         "@typescript/native": "catalog:",
         "fast-check": "catalog:",
@@ -5458,6 +5465,7 @@
         "typescript": "catalog:",
       },
       "devDependencies": {
+        "@pkgs/fs-server-ts": "workspace:*",
         "@types/bun": "catalog:",
         "@typescript/native": "catalog:",
       },
@@ -6607,6 +6615,7 @@
       "devDependencies": {
         "@lingui/conf": "catalog:",
         "@pkgs/bun-test-solid-client-ts": "workspace:*",
+        "@pkgs/fs-server-ts": "workspace:*",
         "@pkgs/gherkin-server-ts": "workspace:*",
         "@pkgs/gherkin-shared-ts": "workspace:*",
         "@pkgs/property-shared-ts": "workspace:*",
@@ -6949,6 +6958,7 @@
         "@pkgs/db-schema-postgres-shared-ts": "workspace:*",
         "@pkgs/db-schema-root-shared-ts": "workspace:*",
         "@pkgs/db-schema-sqlite-shared-ts": "workspace:*",
+        "@pkgs/fs-server-ts": "workspace:*",
         "@pkgs/postgres-emulates-server-ts": "workspace:*",
         "@pkgs/postgres-local-shared-ts": "workspace:*",
         "@pkgs/sql-client-sqlite-root-shared-ts": "workspace:*",
@@ -7245,6 +7255,7 @@
       "devDependencies": {
         "@pkgs/a11y-shared-ts": "workspace:*",
         "@pkgs/experience-harness-ts": "workspace:*",
+        "@pkgs/fs-server-ts": "workspace:*",
         "@pkgs/ui-quality-shared-ts": "workspace:*",
         "@pkgs/ui-testing-bun-webview-shared-ts": "workspace:*",
         "@playwright/test": "catalog:",
@@ -7503,6 +7514,7 @@
       },
       "devDependencies": {
         "@pkgs/bun-test-solid-client-ts": "workspace:*",
+        "@pkgs/fs-server-ts": "workspace:*",
         "@pkgs/property-shared-ts": "workspace:*",
         "@solidjs/testing-library": "catalog:",
         "@types/bun": "catalog:",
@@ -7886,6 +7898,7 @@
         "fast-check": "catalog:",
       },
       "devDependencies": {
+        "@pkgs/fs-server-ts": "workspace:*",
         "@types/bun": "catalog:",
         "@typescript/native": "catalog:",
         "typescript": "catalog:",
@@ -8449,6 +8462,7 @@
         "@pkgs/assert-root-shared-ts": "workspace:*",
       },
       "devDependencies": {
+        "@pkgs/fs-server-ts": "workspace:*",
         "@pkgs/message-shared-ts": "workspace:*",
         "@pkgs/outbox-formal-harness-ts": "workspace:*",
         "@pkgs/outbox-shared-ts": "workspace:*",
@@ -9689,6 +9703,7 @@
       "version": "0.0.0",
       "devDependencies": {
         "@pkgs/fs-server-ts": "workspace:*",
+        "@pkgs/os-shared-ts": "workspace:*",
         "@pkgs/tailwind-shared-ts": "workspace:*",
         "@tailwindcss/cli": "catalog:",
         "@types/bun": "catalog:",
@@ -9843,6 +9858,7 @@
       },
       "devDependencies": {
         "@pkgs/experience-coverage-harness-ts": "workspace:*",
+        "@pkgs/fs-server-ts": "workspace:*",
         "@pkgs/ui-quality-shared-ts": "workspace:*",
         "@types/bun": "catalog:",
         "@typescript/native": "catalog:",
@@ -10055,6 +10071,7 @@
       },
       "devDependencies": {
         "@pkgs/bun-test-solid-client-ts": "workspace:*",
+        "@pkgs/fs-server-ts": "workspace:*",
         "@solidjs/testing-library": "catalog:",
         "@types/bun": "catalog:",
         "@typescript/native": "catalog:",

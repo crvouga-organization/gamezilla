@@ -1,4 +1,5 @@
 // @io-wall-ok filesystem process clock
+
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { availableParallelism } from 'node:os';
 import { dirname, join, resolve } from 'node:path';
@@ -15,6 +16,14 @@ import {
   collectScenarios,
   storyCatalog,
 } from '@pkgs/experience-coverage-harness-ts/story-catalog';
+import {
+  findWorkspaceRoot,
+  readWorkspaces,
+  workspaceCategory,
+  workspaceFiles,
+  workspaceOwner,
+  workspaceTier,
+} from '@pkgs/fs-server-ts/workspaces';
 import { type CoveredFunction, markExecuted } from '../src/executed-ranges';
 import { renderSites } from '../src/render-sites';
 import { stateCoverage } from '../src/state-coverage';
@@ -26,7 +35,14 @@ import {
   launchChecksBrowser,
 } from './checks-storybook';
 
-const root = resolve(import.meta.dirname, '../../..');
+const root = findWorkspaceRoot(import.meta.dirname);
+const workspaces = readWorkspaces(root).filter(
+  (workspace) =>
+    workspaceTier(workspace) === 'product' &&
+    workspaceCategory(workspace) === 'client' &&
+    workspace.manifest['language'] === 'typescript'
+);
+const ownerOf = workspaceOwner(workspaces, root);
 const { values } = parseArgs({
   options: {
     'storybook-dir': {
@@ -63,23 +79,26 @@ const STORIES_PER_CONTEXT = 40;
 const paths = values.path ?? [];
 const inScope = (path: string) =>
   paths.length === 0 || paths.some((prefix) => path.startsWith(prefix));
-const libraryOf = (path: string) =>
-  path
-    .replace(/^(?:\.\.\/)+/, '')
-    .split('/')
-    .slice(0, 2)
-    .join('/');
-const libraries = new Set(paths.map(libraryOf));
+const libraries = new Set(
+  paths.flatMap((path) => {
+    const owner = ownerOf(path);
+    if (owner) return [owner.path];
+    return workspaces
+      .filter((workspace) => workspace.path.startsWith(path))
+      .map((workspace) => workspace.path);
+  })
+);
 if (values.build) await buildChecksStorybook(directory);
 
 const scenarios = collectScenarios({
   stories: storyCatalog(
     JSON.parse(readFileSync(join(directory, 'index.json'), 'utf8'))
-  ).filter(
-    (story) =>
-      story.importPath.includes('/libs/') &&
-      (libraries.size === 0 || libraries.has(libraryOf(story.importPath)))
-  ),
+  ).filter((story) => {
+    const owner = ownerOf(join('pkgs/ui-root-harness-ts', story.importPath));
+    return (
+      owner !== undefined && (paths.length === 0 || libraries.has(owner.path))
+    );
+  }),
   scope: 'all',
   ...(values.pattern ? { pattern: new RegExp(values.pattern) } : {}),
 }).sort((a, b) => a.width - b.width || (a.key < b.key ? -1 : 1));
@@ -180,7 +199,7 @@ try {
   server.stop();
 }
 
-const sites = [...new Bun.Glob('libs/*-client-ts/src/**/*.tsx').scanSync(root)]
+const sites = workspaceFiles(workspaces, 'src/**/*.tsx')
   .filter(
     (path) => !/\.(?:stories|example|test)\.tsx$/.test(path) && inScope(path)
   )

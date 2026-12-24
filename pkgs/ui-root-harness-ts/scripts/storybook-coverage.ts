@@ -1,7 +1,15 @@
 // @io-wall-ok filesystem process
+
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { posix, relative as relativePath, resolve } from 'node:path';
 import { parseArgs } from 'node:util';
+import {
+  findWorkspaceRoot,
+  readWorkspaces,
+  workspaceCategory,
+  workspaceOwner,
+  workspaceTier,
+} from '@pkgs/fs-server-ts/workspaces';
 import { slashPath } from '@pkgs/os-shared-ts/slash-path';
 import ts from 'typescript';
 import { isStorybookSource } from '../storybook/entrypoints';
@@ -31,31 +39,50 @@ import {
   source,
 } from './storybook-source';
 
-const root = slashPath(resolve(import.meta.dirname, '../../..'));
+const root = slashPath(findWorkspaceRoot(import.meta.dirname));
 const harness = 'pkgs/ui-root-harness-ts/';
-const packageFiles = files(resolve(root, 'pkgs'));
-const libraryFiles = files(resolve(root, 'libs'));
+const workspaces = readWorkspaces(root);
+const ownerOf = workspaceOwner(workspaces, root);
+const libraryFiles = workspaces
+  .filter((workspace) => workspaceTier(workspace) !== 'apps')
+  .flatMap(({ directory }) => files(slashPath(directory)));
 const all = [
-  ...packageFiles,
   ...libraryFiles,
-  ...files(resolve(root, 'apps')),
+  ...workspaces
+    .filter((workspace) => workspaceTier(workspace) === 'apps')
+    .flatMap(({ directory }) => files(slashPath(directory))),
 ].filter((f) => /\.[cm]?tsx?$/.test(f));
 const parsed = all
   .filter((f) => componentModule(f.slice(root.length + 1)) !== null)
   .map((f) => ({ path: f.slice(root.length + 1), ast: source(f) }));
-const targets = componentTargets(root, [...packageFiles, ...libraryFiles]);
+const targets = componentTargets(root);
 const binding = publicBindings(parsed, targets);
 const parsedSources = new Map(
   parsed.map(({ path, ast }) => [resolve(root, path), ast])
 );
+const clientNames = workspaces
+  .filter((workspace) => workspaceCategory(workspace) === 'client')
+  .map(({ name }) => name);
+function isClientSource(file: string): boolean {
+  const workspace = ownerOf(file);
+  return (
+    workspace !== undefined &&
+    workspaceCategory(workspace) === 'client' &&
+    file.startsWith(slashPath(resolve(workspace.directory, 'src')) + '/')
+  );
+}
+function referencesClient(text: string): boolean {
+  return (
+    /storybook|\.example|\/fixtures\//.test(text) ||
+    clientNames.some((name) => text.includes(name + '/'))
+  );
+}
 const references = all
   .filter(
     (f) =>
       parsedSources.has(f) ||
-      f.includes('-client-ts/src/') ||
-      readFileSync(f, 'utf8').match(
-        /-client-ts\/|storybook|\.example|\/fixtures\//
-      )
+      isClientSource(f) ||
+      referencesClient(readFileSync(f, 'utf8'))
   )
   .flatMap((f) => {
     const ast = parsedSources.get(f) ?? source(f);
@@ -65,8 +92,8 @@ const references = all
       path: f.slice(root.length + 1),
     }));
   });
-const stories = all.filter((f) =>
-  /(?:pkgs|libs)\/[^/]+-client-ts\/src\/.+\.stories\.tsx$/.test(f)
+const stories = all.filter(
+  (f) => isClientSource(f) && f.endsWith('.stories.tsx')
 );
 const indexedStories = indexedStoryEntries(
   JSON.parse(
@@ -76,6 +103,22 @@ const indexedStories = indexedStoryEntries(
 );
 const errors = manifestErrors(resolve(root, harness, '.cache/storybook'));
 const edges = new Map<string, Set<string>>();
+const privateSourceOwners = [
+  'pkgs/ui-root-client-ts',
+  'pkgs/game-ui-client-ts',
+  'pkgs/game-board-ui-client-ts',
+  'pkgs/space-ui-client-ts',
+].map((path) => ownerOf(path));
+const singleEntryOwners = [
+  '@pkgs/ui-root-client-ts',
+  '@pkgs/ui-catalog-client-ts',
+  '@pkgs/ui-devtools-client-ts',
+  '@pkgs/chess-board-root-client-ts',
+  '@pkgs/assistant-client-ts',
+  '@pkgs/collab-ui-client-ts',
+  '@pkgs/feedback-client-ts',
+];
+
 for (const ref of references) {
   const from = moduleId(ref.path);
   const names = edges.get(from) ?? new Set<string>();
@@ -123,12 +166,17 @@ type ComponentCoverageState = {
   documented: boolean;
 };
 
+function isPlatformSource(path: string): boolean {
+  const owner = ownerOf(path);
+  return owner !== undefined && workspaceTier(owner) === 'platform';
+}
+
 function reportComponentGaps(
   path: string,
   name: string,
   state: ComponentCoverageState
 ): void {
-  const required = path.startsWith('pkgs/') || name.endsWith('ScreenView');
+  const required = isPlatformSource(path) || name.endsWith('ScreenView');
   const provider = name.endsWith('Provider');
   if (required && !state.coverage.length && !provider)
     errors.push(
@@ -254,17 +302,21 @@ const contracts = stories.map((story) => {
 errors.push(...storyExportErrors(contracts, indexedStories));
 for (const ref of references) {
   if (isStorybookSource(ref.path)) continue;
-  const internalPackage =
-    /\/(ui-root|game-ui|game-board-ui|space-ui)-client-ts\/src\//.exec(
-      ref.originalModule
-    )?.[1];
+  const internalPackage = privateSourceOwners.find(
+    (owner) =>
+      owner !== undefined &&
+      (ref.originalModule.includes('/' + owner.path + '/src/') ||
+        ref.originalModule.includes('/' + posix.basename(owner.path) + '/src/'))
+  );
   if (internalPackage !== undefined)
     errors.push(
-      `${ref.path}: use the supported public @pkgs/${internalPackage}-client-ts module exports`
+      `${ref.path}: use the supported public ${internalPackage.name} module exports`
     );
   if (
-    /^@pkgs\/(ui-root|ui-catalog|ui-devtools|chess-board-root|assistant|collab-ui|feedback)-client-ts\/[^/]+\//.test(
-      ref.originalModule
+    singleEntryOwners.some(
+      (name) =>
+        ref.originalModule.startsWith(name + '/') &&
+        ref.originalModule.slice(name.length + 1).includes('/')
     ) &&
     !testingEntrypoint(ref.path, ref.originalModule, targets)
   )
@@ -280,7 +332,7 @@ for (const ref of references) {
       `${ref.path}: ${ref.module} leaks preview infrastructure into production`
     );
 }
-for (const file of [...packageFiles, ...libraryFiles])
+for (const file of libraryFiles)
   if (file.includes('/baselines/') && file.endsWith('.png'))
     errors.push(
       `${file.slice(root.length + 1)}: stored screenshot reference. Stories are not compared against pictures; remove it and assert what the story must show in its play function.`

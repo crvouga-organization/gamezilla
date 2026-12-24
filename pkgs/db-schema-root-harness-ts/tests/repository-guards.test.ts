@@ -12,6 +12,7 @@ import {
   REPO_ROOT,
 } from '@pkgs/db-schema-root-harness-ts/toolchain';
 import { ENGINE_CAPS } from '@pkgs/db-schema-root-shared-ts/dialect-caps';
+import { readWorkspaces, workspaceOwner } from '@pkgs/fs-server-ts/workspaces';
 import { capture } from '@pkgs/os-server-ts/command';
 
 function trackedSources(): readonly string[] {
@@ -170,12 +171,22 @@ function staleExceptions(sources: readonly string[]): readonly string[] {
 }
 
 function familyHatchUsers(sources: readonly string[]): readonly string[] {
+  const family = new Set([
+    '@pkgs/db-schema-root-shared-ts',
+    '@pkgs/db-schema-postgres-shared-ts',
+    '@pkgs/db-schema-postgres-server-ts',
+    '@pkgs/db-schema-sqlite-shared-ts',
+  ]);
+  const ownerOf = workspaceOwner(readWorkspaces(REPO_ROOT), REPO_ROOT);
   return sources
-    .filter((path) =>
-      /^pkgs\/db-schema-(root|postgres|sqlite)-(shared|server)-ts\/src\//.test(
-        path
-      )
-    )
+    .filter((path) => {
+      const owner = ownerOf(path);
+      return (
+        owner !== undefined &&
+        family.has(owner.name) &&
+        path.startsWith(owner.path + '/src/')
+      );
+    })
     .filter((path) => HATCH.test(readText(path)));
 }
 
