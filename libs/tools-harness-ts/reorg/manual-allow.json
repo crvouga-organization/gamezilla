@@ -1,0 +1,10 @@
+[
+  {
+    "file": "libs/tools-harness-ts/reorg/*.test.ts",
+    "reason": "The mover's own tests use invented old paths and names."
+  },
+  {
+    "file": "libs/tools-harness-ts/reorg/reorg-fixture.ts",
+    "reason": "Builds the invented old layout those tests move."
+  }
+]

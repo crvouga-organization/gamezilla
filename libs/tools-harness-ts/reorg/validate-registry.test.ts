@@ -1,12 +1,9 @@
 import { expect, test } from 'bun:test';
 import { execFileSync } from 'node:child_process';
-import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import {
-  formatSummaryLine,
-  type Registry,
-  validateRegistry,
-} from './validate-registry';
+import { jsonField } from '../scripts/json-fields';
+import { type Registry, readRegistry } from './registry';
+import { formatSummaryLine, validateRegistry } from './validate-registry';
 
 const FIXTURES = join(import.meta.dirname, 'fixtures-validate');
 const REPO = join(FIXTURES, 'repo');
@@ -15,7 +12,7 @@ const REGISTRIES = join(FIXTURES, 'registries');
 const SCRIPT = join(import.meta.dirname, 'validate-registry.ts');
 
 function loadRegistry(file: string): Registry {
-  return JSON.parse(readFileSync(join(REGISTRIES, file), 'utf8')) as Registry;
+  return readRegistry(join(REGISTRIES, file));
 }
 
 function errorCodes(result: ReturnType<typeof validateRegistry>): string[] {
@@ -171,12 +168,9 @@ test('CLI supports --json and exits non-zero on failure', () => {
     ],
     { encoding: 'utf8' }
   );
-  const parsed = JSON.parse(stdout) as {
-    ok: boolean;
-    summary: { errors: number };
-  };
-  expect(parsed.ok).toBe(true);
-  expect(parsed.summary.errors).toBe(0);
+  const parsed: unknown = JSON.parse(stdout);
+  expect(jsonField(parsed, 'ok')).toBe(true);
+  expect(jsonField(jsonField(parsed, 'summary'), 'errors')).toBe(0);
 
   let failedExit = false;
   try {

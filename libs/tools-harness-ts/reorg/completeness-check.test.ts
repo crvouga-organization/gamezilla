@@ -1,69 +1,75 @@
-import { expect, test } from 'bun:test';
+import { afterEach, expect, test } from 'bun:test';
 import { execFileSync } from 'node:child_process';
-import {
-  mkdirSync,
-  mkdtempSync,
-  readdirSync,
-  rmdirSync,
-  unlinkSync,
-  writeFileSync,
-} from 'node:fs';
+import { mkdirSync, mkdtempSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
+import { removeTree } from '@pkgs/fs-server-ts/remove-tree';
 import {
-  buildOldRefPattern,
-  checkContextDirs,
   checkGitignoreBaseline,
   checkGitRenames,
+  computeRenamePercent,
+  parseRenameStatus,
+  writeIgnoreBaseline,
+} from './check-git';
+import {
+  checkContextDirs,
   checkManifestLayout,
   checkOldDirsRemoved,
-  checkOldReferences,
-  compareStoredNameLists,
-  computeRenamePercent,
-  countOldReferencesInText,
   type DiskManifest,
   evaluateTierAndGames,
+} from './check-layout';
+import {
+  buildOldRefPattern,
+  checkOldReferences,
+  compareStoredNameLists,
+  countOldReferencesInText,
   isExemptFromOldRefCheck,
-  mapOldPathThroughRegistry,
-  parseRenameStatus,
+} from './check-references';
+import { findRegistryPath } from './completeness-check';
+import { allowanceMatcher } from './manual-allow';
+import {
+  isDeletedPath,
   type Registry,
-  writeIgnoreBaseline,
-} from './completeness-check';
+  registryMoves,
+  reverseMoves,
+  translatePath,
+} from './registry';
 
 const SAMPLE_REGISTRY: Registry = {
   contexts: [
     {
-      id: 'billing',
+      id: 'ledger',
       tier: 'product',
-      test: 'Billing.',
-      specsFrom: 'specs/billing',
+      test: 'Ledger.',
+      specsFrom: 'specs/ledger',
     },
     { id: 'games', tier: 'product', test: 'Games.' },
     {
-      id: 'pong',
+      id: 'darts',
       tier: 'product',
-      test: 'Pong.',
+      test: 'Darts.',
       game: true,
-      specsFrom: 'specs/pong',
+      specsFrom: 'specs/darts',
     },
     { id: 'game-catalog', tier: 'product', test: 'Catalog.' },
     { id: 'payments', tier: 'platform', test: 'Payments.' },
+    { id: 'build', tier: 'platform', test: 'Build.' },
   ],
   packages: [
     {
-      oldPath: 'libs/billing-server-ts',
-      oldName: '@libs/billing-server-ts',
+      oldPath: 'libs/ledger-server-ts',
+      oldName: '@libs/ledger-server-ts',
       tier: 'product',
-      context: 'billing',
-      newName: 'billing-server',
+      context: 'ledger',
+      newName: 'ledger-server',
     },
     {
-      oldPath: 'libs/pong-client-ts',
-      oldName: '@libs/pong-client-ts',
+      oldPath: 'libs/darts-client-ts',
+      oldName: '@libs/darts-client-ts',
       tier: 'product',
       context: 'games',
-      game: 'pong',
-      newName: 'pong-client',
+      game: 'darts',
+      newName: 'darts-client',
     },
     {
       oldPath: 'pkgs/payments-root-shared-ts',
@@ -75,13 +81,13 @@ const SAMPLE_REGISTRY: Registry = {
   ],
   apps: [
     {
-      oldPath: 'apps/product-api-ts',
-      oldName: '@apps/product-api-ts',
+      oldPath: 'apps/old-api-ts',
+      oldName: '@apps/old-api-ts',
       newName: 'api',
     },
   ],
   specFiles: [
-    { from: 'specs/journeys.yaml', to: 'product/journeys/specs/journeys.yaml' },
+    { from: 'specs/voyages.yaml', to: 'product/voyages/specs/voyages.yaml' },
   ],
   deleted: ['libs/old-removed-ts'],
 };
@@ -94,6 +100,10 @@ const BASE_PKG = {
   language: 'typescript',
 };
 
+const MOVES = registryMoves(SAMPLE_REGISTRY);
+const ENGINE = 'platform/build/workspace-cli-harness/reorg';
+const toNewPath = (path: string) => translatePath(path, MOVES);
+
 function writeJson(file: string, data: unknown): void {
   mkdirSync(join(file, '..'), { recursive: true });
   writeFileSync(file, `${JSON.stringify(data, null, 2)}\n`, 'utf8');
@@ -104,16 +114,13 @@ function writeText(file: string, content: string): void {
   writeFileSync(file, content, 'utf8');
 }
 
-function cleanDir(dir: string): void {
-  for (const entry of readdirSync(dir, { withFileTypes: true })) {
-    const abs = join(dir, entry.name);
-    if (entry.isDirectory()) cleanDir(abs);
-    else unlinkSync(abs);
-  }
-  rmdirSync(dir);
+function setupMigratedRepo(dir: string, baselineFile: string): void {
+  writeOldLayout(dir);
+  expect(writeIgnoreBaseline(dir, baselineFile)).toBeGreaterThanOrEqual(3);
+  writeNewLayout(dir);
 }
 
-function setupMigratedRepo(dir: string, baselineFile: string): void {
+function writeOldLayout(dir: string): void {
   execFileSync('git', ['init', '-b', 'main'], { cwd: dir, stdio: 'pipe' });
   execFileSync('git', ['config', 'user.email', 'test@example.com'], {
     cwd: dir,
@@ -121,54 +128,52 @@ function setupMigratedRepo(dir: string, baselineFile: string): void {
   execFileSync('git', ['config', 'user.name', 'Test'], { cwd: dir });
   writeText(
     join(dir, '.gitignore'),
-    'libs/billing-server-ts/secret_override.tf\napps/product-api-ts/.wrangler/\n.env\n'
+    'libs/ledger-server-ts/secret_override.tf\napps/old-api-ts/.wrangler/\n.env\n'
   );
-  writeJson(join(dir, 'libs/billing-server-ts/package.json'), {
+  writeJson(join(dir, 'libs/ledger-server-ts/package.json'), {
     ...BASE_PKG,
-    name: '@libs/billing-server-ts',
+    name: '@libs/ledger-server-ts',
   });
   writeText(
-    join(dir, 'libs/billing-server-ts/src/index.ts'),
-    'export const billingVersion = 1;\nexport function charge() { return true; }\n'
+    join(dir, 'libs/ledger-server-ts/src/index.ts'),
+    'export const ledgerVersion = 1;\nexport function charge() { return true; }\n'
   );
-  writeJson(join(dir, 'libs/pong-client-ts/package.json'), {
+  writeJson(join(dir, 'libs/darts-client-ts/package.json'), {
     ...BASE_PKG,
-    name: '@libs/pong-client-ts',
+    name: '@libs/darts-client-ts',
   });
   writeJson(join(dir, 'pkgs/payments-root-shared-ts/package.json'), {
     ...BASE_PKG,
     name: '@pkgs/payments-root-shared-ts',
   });
-  writeJson(join(dir, 'apps/product-api-ts/package.json'), {
+  writeJson(join(dir, 'apps/old-api-ts/package.json'), {
     ...BASE_PKG,
-    name: '@apps/product-api-ts',
+    name: '@apps/old-api-ts',
   });
   execFileSync('git', ['add', '.'], { cwd: dir });
   execFileSync('git', ['commit', '-m', 'old'], { cwd: dir, stdio: 'pipe' });
-  expect(writeIgnoreBaseline(dir, baselineFile)).toBeGreaterThanOrEqual(3);
+}
 
+function writeNewLayout(dir: string): void {
   execFileSync('git', ['rm', '-rf', 'libs', 'pkgs', 'apps'], {
     cwd: dir,
     stdio: 'pipe',
   });
   writeText(
     join(dir, '.gitignore'),
-    'product/billing/billing-server/secret_override.tf\napps/api/.wrangler/\n.env\n'
+    'product/ledger/ledger-server/secret_override.tf\napps/api/.wrangler/\n.env\n'
   );
-  writeText(join(dir, 'product/billing/README.md'), '# billing\n');
-  writeText(join(dir, 'product/games/README.md'), '# games\n');
-  writeText(join(dir, 'platform/payments/README.md'), '# payments\n');
-  writeJson(join(dir, 'product/billing/billing-server/package.json'), {
+  writeJson(join(dir, 'product/ledger/ledger-server/package.json'), {
     ...BASE_PKG,
-    name: '@product/billing-server',
+    name: '@product/ledger-server',
   });
   writeText(
-    join(dir, 'product/billing/billing-server/src/index.ts'),
-    'export const billingVersion = 1;\nexport function charge() { return true; }\n'
+    join(dir, 'product/ledger/ledger-server/src/index.ts'),
+    'export const ledgerVersion = 1;\nexport function charge() { return true; }\n'
   );
-  writeJson(join(dir, 'product/games/pong/pong-client/package.json'), {
+  writeJson(join(dir, 'product/games/darts/darts-client/package.json'), {
     ...BASE_PKG,
-    name: '@product/pong-client',
+    name: '@product/darts-client',
   });
   writeJson(join(dir, 'platform/payments/payments-shared/package.json'), {
     ...BASE_PKG,
@@ -178,10 +183,7 @@ function setupMigratedRepo(dir: string, baselineFile: string): void {
     ...BASE_PKG,
     name: '@apps/api',
   });
-  writeJson(
-    join(dir, 'platform/payments/payments-shared/reorg/registry.json'),
-    SAMPLE_REGISTRY
-  );
+  writeJson(join(dir, `${ENGINE}/registry.json`), SAMPLE_REGISTRY);
   execFileSync('git', ['add', '.'], { cwd: dir });
   execFileSync('git', ['commit', '-m', 'new'], { cwd: dir, stdio: 'pipe' });
 }
@@ -189,20 +191,20 @@ function setupMigratedRepo(dir: string, baselineFile: string): void {
 test('matches old scopes, old root paths, and old app paths as whole tokens', () => {
   const pattern = buildOldRefPattern(SAMPLE_REGISTRY);
   expect(
-    countOldReferencesInText("import '@libs/billing-server-ts';", pattern)
+    countOldReferencesInText("import '@libs/ledger-server-ts';", pattern)
   ).toBe(1);
   expect(countOldReferencesInText("import '@pkgs/foo';", pattern)).toBe(1);
   expect(
-    countOldReferencesInText('path: libs/pong-client-ts/src/a.ts', pattern)
+    countOldReferencesInText('path: libs/darts-client-ts/src/a.ts', pattern)
   ).toBe(1);
   expect(
     countOldReferencesInText('path: pkgs/payments-root-shared-ts', pattern)
   ).toBe(1);
   expect(
-    countOldReferencesInText('apps/product-api-ts/wrangler.toml', pattern)
+    countOldReferencesInText('apps/old-api-ts/wrangler.toml', pattern)
   ).toBe(1);
   expect(
-    countOldReferencesInText('my-libs/foo and @product/billing-server', pattern)
+    countOldReferencesInText('my-libs/foo and @product/ledger-server', pattern)
   ).toBe(0);
   expect(countOldReferencesInText('apps/api/wrangler.toml', pattern)).toBe(0);
 });
@@ -220,75 +222,60 @@ test('exempts PACKAGE_REORGANIZATION.md, registry, and release history', () => {
   expect(isExemptFromOldRefCheck('CHANGELOG.md', null)).toBe(true);
   expect(isExemptFromOldRefCheck('docs/audits/bdd/RUN.md', null)).toBe(true);
   expect(
-    isExemptFromOldRefCheck('product/billing/billing-server/src/a.ts', null)
+    isExemptFromOldRefCheck('product/ledger/ledger-server/src/a.ts', null)
   ).toBe(false);
 });
 
-test('evaluates tier and games rules from disk manifests', () => {
-  const manifests: DiskManifest[] = [
+function onDisk(
+  relDir: string,
+  ...deps: readonly string[]
+): readonly DiskManifest[] {
+  const segments = relDir.split('/');
+  const tier = segments[0] === 'platform' ? 'platform' : 'product';
+  const dirName = segments.at(-1) ?? '';
+  return [
     {
-      relDir: 'platform/payments/payments-shared',
-      tier: 'platform',
-      context: 'payments',
-      game: null,
-      dirName: 'payments-shared',
-      name: '@platform/payments-shared',
-      deps: ['@product/billing-server'],
-    },
-    {
-      relDir: 'product/billing/billing-server',
-      tier: 'product',
-      context: 'billing',
-      game: null,
-      dirName: 'billing-server',
-      name: '@product/billing-server',
-      deps: ['@apps/api'],
-    },
-    {
-      relDir: 'product/games/pong/pong-client',
-      tier: 'product',
-      context: 'games',
-      game: 'pong',
-      dirName: 'pong-client',
-      name: '@product/pong-client',
-      deps: ['@product/chess-client', '@product/game-plugins-shared'],
-    },
-    {
-      relDir: 'product/games/chess/chess-client',
-      tier: 'product',
-      context: 'games',
-      game: 'chess',
-      dirName: 'chess-client',
-      name: '@product/chess-client',
-      deps: [],
-    },
-    {
-      relDir: 'product/game-catalog/game-plugins-shared',
-      tier: 'product',
-      context: 'game-catalog',
-      game: null,
-      dirName: 'game-plugins-shared',
-      name: '@product/game-plugins-shared',
-      deps: [],
-    },
-    {
-      relDir: 'apps/api',
-      tier: 'apps',
-      context: null,
-      game: null,
-      dirName: 'api',
-      name: '@apps/api',
-      deps: [],
+      relDir,
+      tier,
+      context: segments[1] ?? null,
+      game: segments[1] === 'games' ? (segments[2] ?? null) : null,
+      dirName,
+      name: `@${tier}/${dirName}`,
+      deps,
     },
   ];
+}
+
+test('evaluates tier and games rules from disk manifests', () => {
+  const app = {
+    relDir: 'apps/api',
+    tier: 'apps',
+    context: null,
+    game: null,
+    dirName: 'api',
+    name: '@apps/api',
+    deps: ['@apps/api', '@product/ledger-server'],
+  } as const;
+  const manifests = [
+    app,
+    onDisk('platform/payments/payments-shared', '@product/ledger-server'),
+    onDisk('product/ledger/ledger-server', '@apps/api'),
+    onDisk(
+      'product/games/darts/darts-client',
+      '@product/snooker-client',
+      '@product/game-plugins-shared'
+    ),
+    onDisk('product/games/snooker/snooker-client'),
+    onDisk('product/game-catalog/game-plugins-shared'),
+  ].flat();
   const { tierErrors, gamesErrors } = evaluateTierAndGames(manifests);
   expect(tierErrors).toEqual([
-    'platform/payments-shared -> product/billing-server',
-    'product/billing-server -> apps/api',
+    'platform/payments-shared -> product/ledger-server',
+    'product/ledger-server -> apps/api',
   ]);
   expect(gamesErrors).toEqual([
-    'product/games/pong/pong-client -> product/games/chess/chess-client',
-    'product/games/pong/pong-client -> product/game-catalog/game-plugins-shared',
+    'product/games/darts/darts-client -> product/games/snooker/snooker-client',
+    'product/games/darts/darts-client -> product/game-catalog/game-plugins-shared',
   ]);
 });
 
@@ -306,25 +293,30 @@ test('parses git rename status and computes rename percentage', () => {
 });
 
 test('maps old paths through registry and skips deleted paths', () => {
+  expect(toNewPath('libs/ledger-server-ts/dist/')).toBe(
+    'product/ledger/ledger-server/dist/'
+  );
+  expect(toNewPath('libs/darts-client-ts/cache.json')).toBe(
+    'product/games/darts/darts-client/cache.json'
+  );
+  expect(toNewPath('apps/old-api-ts/.wrangler/')).toBe('apps/api/.wrangler/');
+  expect(toNewPath('specs/ledger/foo.feature')).toBe(
+    'product/ledger/specs/foo.feature'
+  );
+  expect(toNewPath('specs/voyages.yaml')).toBe(
+    'product/voyages/specs/voyages.yaml'
+  );
+  expect(toNewPath('.env')).toBe('.env');
+});
+
+test('recognises deleted paths and maps new paths back to old ones', () => {
+  expect(isDeletedPath('libs/old-removed-ts/foo.ts', SAMPLE_REGISTRY)).toBe(
+    true
+  );
+  expect(isDeletedPath('libs/old-removed-tsx', SAMPLE_REGISTRY)).toBe(false);
   expect(
-    mapOldPathThroughRegistry('libs/billing-server-ts/dist/', SAMPLE_REGISTRY)
-  ).toBe('product/billing/billing-server/dist/');
-  expect(
-    mapOldPathThroughRegistry('libs/pong-client-ts/cache.json', SAMPLE_REGISTRY)
-  ).toBe('product/games/pong/pong-client/cache.json');
-  expect(
-    mapOldPathThroughRegistry('apps/product-api-ts/.wrangler/', SAMPLE_REGISTRY)
-  ).toBe('apps/api/.wrangler/');
-  expect(
-    mapOldPathThroughRegistry('specs/billing/foo.feature', SAMPLE_REGISTRY)
-  ).toBe('product/billing/specs/foo.feature');
-  expect(
-    mapOldPathThroughRegistry('specs/journeys.yaml', SAMPLE_REGISTRY)
-  ).toBe('product/journeys/specs/journeys.yaml');
-  expect(
-    mapOldPathThroughRegistry('libs/old-removed-ts/foo.ts', SAMPLE_REGISTRY)
-  ).toBeNull();
-  expect(mapOldPathThroughRegistry('.env', SAMPLE_REGISTRY)).toBe('.env');
+    translatePath('product/ledger/specs/a.feature', reverseMoves(MOVES))
+  ).toBe('specs/ledger/a.feature');
 });
 
 test('compares stored-names lists accurately', () => {
@@ -340,64 +332,114 @@ test('compares stored-names lists accurately', () => {
   expect(fail.details).toEqual(['- table\tb', '+ table\tc']);
 });
 
-test('end-to-end checks pass in a migrated temp git repo and support --only', () => {
-  const dir = mkdtempSync(join(tmpdir(), 'reorg-completeness-'));
-  const scratch = mkdtempSync(join(tmpdir(), 'reorg-scratch-'));
-  try {
-    const baselineFile = join(scratch, 'ignore-baseline.txt');
-    setupMigratedRepo(dir, baselineFile);
+const directories: string[] = [];
+afterEach(() => {
+  for (const directory of directories.splice(0)) removeTree(directory);
+});
 
-    expect(checkOldDirsRemoved(dir).status).toBe('PASS');
-    expect(
-      checkOldReferences(
-        dir,
-        SAMPLE_REGISTRY,
-        'platform/payments/payments-shared/reorg/registry.json'
-      ).status
-    ).toBe('PASS');
-    expect(checkManifestLayout(dir).status).toBe('PASS');
-    expect(checkContextDirs(dir, SAMPLE_REGISTRY).status).toBe('PASS');
-    expect(checkGitRenames(dir, 'HEAD~1', SAMPLE_REGISTRY).status).toBe('PASS');
-    expect(
-      checkGitignoreBaseline(dir, baselineFile, SAMPLE_REGISTRY).status
-    ).toBe('PASS');
+function temporary(name: string): string {
+  const directory = mkdtempSync(join(tmpdir(), name));
+  directories.push(directory);
+  return directory;
+}
 
-    const script = join(import.meta.dirname, 'completeness-check.ts');
-    const onlyOut = execFileSync(
-      'bun',
-      ['run', script, '--root', dir, '--only', 'manifest-layout'],
-      { encoding: 'utf8' }
-    );
-    expect(onlyOut).toContain('PASS manifest-layout:');
+function migratedRepo() {
+  const dir = temporary('reorg-completeness-');
+  const scratch = temporary('reorg-scratch-');
+  const baseline = join(scratch, 'ignore-baseline.txt');
+  setupMigratedRepo(dir, baseline);
+  return { dir, scratch, baseline };
+}
 
-    const beforeFile = join(scratch, 'stored-before.txt');
-    const afterFile = join(scratch, 'stored-after.txt');
-    writeText(beforeFile, 'table\tusers\n');
-    writeText(afterFile, 'table\tusers\n');
-    const fullOut = execFileSync(
-      'bun',
-      [
-        'run',
-        script,
-        '--root',
-        dir,
-        '--base',
-        'HEAD~1',
-        '--ignore-baseline',
-        baselineFile,
-        '--stored-before',
-        beforeFile,
-        '--stored-after',
-        afterFile,
-      ],
-      { encoding: 'utf8' }
-    );
-    expect(fullOut).toContain('PASS old-references:');
-    expect(fullOut).toContain('PASS git-renames:');
-    expect(fullOut).toContain('PASS gitignore:');
-    expect(fullOut).toContain('PASS stored-names:');
-  } finally {
-    cleanDir(dir);
-    cleanDir(scratch);
-  }
+function runCli(dir: string, ...args: readonly string[]) {
+  const { exitCode, stdout, stderr } = Bun.spawnSync([
+    process.execPath,
+    'run',
+    join(import.meta.dirname, 'completeness-check.ts'),
+    '--root',
+    dir,
+    ...args,
+  ]);
+  return { exitCode, stdout: stdout.toString(), stderr: stderr.toString() };
+}
+
+test('every check passes on a migrated repository', () => {
+  const { dir, scratch, baseline } = migratedRepo();
+  expect(findRegistryPath(dir)).toBe(`${ENGINE}/registry.json`);
+  expect(checkOldDirsRemoved(dir).status).toBe('PASS');
+  expect(checkManifestLayout(dir).status).toBe('PASS');
+  expect(checkContextDirs(dir, SAMPLE_REGISTRY)).toMatchObject({
+    status: 'PASS',
+    details: [],
+  });
+  expect(checkGitRenames(dir, 'HEAD~1', SAMPLE_REGISTRY).status).toBe('PASS');
+  expect(checkGitignoreBaseline(dir, baseline, SAMPLE_REGISTRY).status).toBe(
+    'PASS'
+  );
+  const stored = join(scratch, 'stored.txt');
+  writeText(stored, 'table\tusers\n');
+  const { exitCode, stdout } = runCli(
+    dir,
+    '--base',
+    'HEAD~1',
+    '--ignore-baseline',
+    baseline,
+    '--stored-before',
+    stored,
+    '--stored-after',
+    stored
+  );
+  expect(stdout.match(/^PASS/gm)).toHaveLength(9);
+  expect(exitCode).toBe(0);
+});
+
+test('--only runs the named checks and fails when their input is missing', () => {
+  const { dir } = migratedRepo();
+  const layout = runCli(dir, '--only', 'manifest-layout');
+  expect(layout.stdout).toBe('PASS manifest-layout: 4 manifests valid\n');
+  const renames = runCli(dir, '--only', 'git-renames');
+  expect(renames.stdout).toContain('FAIL git-renames: --base not provided');
+  expect(renames.exitCode).toBe(1);
+  expect(runCli(dir, '--only', 'nonsense').stderr).toContain(
+    "Unknown check 'nonsense'"
+  );
+});
+
+test('folders that are not registered contexts or games fail', () => {
+  const { dir } = migratedRepo();
+  for (const path of [
+    'product/payments/a.ts',
+    'product/darts/a.ts',
+    'product/games/snooker/a.ts',
+    'product/games/README.md',
+    'platform/ledger/a.ts',
+    'platform/build/.cache/a.ts',
+  ])
+    writeText(join(dir, path), 'x');
+  expect(checkContextDirs(dir, SAMPLE_REGISTRY).details).toEqual([
+    'product/darts: not a registered product context',
+    'product/payments: not a registered product context',
+    'platform/ledger: not a registered platform context',
+    'product/games/README.md: not a registered game',
+    'product/games/snooker: not a registered game',
+  ]);
+});
+
+test('old references honour allowances written with old paths', () => {
+  const { dir } = migratedRepo();
+  const fixture = 'product/ledger/ledger-server/tests/names.test.ts';
+  writeText(join(dir, fixture), "'@pkgs/zz'");
+  execFileSync('git', ['add', '.'], { cwd: dir });
+  const cli = () => runCli(dir, '--only', 'old-references').stdout;
+  expect(cli()).toContain(`${fixture}: 1`);
+  writeJson(join(dir, ENGINE, 'manual-allow.json'), [
+    { file: 'libs/*/tests/**', reason: 'invented names' },
+  ]);
+  expect(cli()).toBe('PASS old-references: no old refs found\n');
+  expect(
+    checkOldReferences(dir, SAMPLE_REGISTRY, {
+      registryPath: `${ENGINE}/registry.json`,
+      isAllowed: allowanceMatcher([]),
+    }).status
+  ).toBe('FAIL');
 });
