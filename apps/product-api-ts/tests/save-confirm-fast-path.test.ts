@@ -51,7 +51,7 @@ function assertStopSpaceCoalesced(saveTxStatements: readonly string[]): void {
   expect(stopWrite).toContain('INSERT INTO sync_engine_observability_events');
   expect(stopWrite).toContain('INSERT INTO sync_engine_topic_seq');
   expect(stopWrite.match(/UPDATE spaces\b/g)).toHaveLength(1);
-  expect(saveTxStatements.length).toBeLessThanOrEqual(4);
+  expect(saveTxStatements.length).toBeLessThanOrEqual(3);
 }
 
 // regression: storage-never-lags-mutation-pipeline-and-cron-spans
@@ -91,7 +91,7 @@ test('warm-isolate signed-in saves confirm profile, multiplayer commands, and sp
         s.startsWith('WITH _b0 AS MATERIALIZED')
       );
       expect(coalesced).toHaveLength(1);
-      expect(res.saveTxStatements.length).toBeLessThanOrEqual(4);
+      expect(res.saveTxStatements.length).toBeLessThanOrEqual(3);
       expect(
         res.saveTxStatements.filter((s) => s.includes('SAVEPOINT'))
       ).toEqual([]);
@@ -100,7 +100,8 @@ test('warm-isolate signed-in saves confirm profile, multiplayer commands, and sp
           (s) =>
             s.includes('FROM idp_sessions') &&
             s.includes('FROM chess_multiplayer_games') &&
-            s.includes('FROM chess_multiplayer_players')
+            s.includes('FROM chess_multiplayer_players') &&
+            s.includes('INSERT INTO sync_engine_mutations_applied')
         )
       ).toBe(true);
     }

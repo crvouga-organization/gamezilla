@@ -16,6 +16,7 @@ import {
   HUB_GRANTS_HEADER,
   PUBSUB_HUB_NAME,
 } from '@pkgs/pubsub-websocket-server-ts/hub-http';
+import { withPostgresReadBatching } from '@pkgs/sql-client-postgres-server-ts/coalesce-postgres-reads';
 import { isAuthErrorBody } from '@pkgs/sync-engine-server-ts/auth-error';
 import { Hono } from 'hono';
 import { PUBSUB_HEALTH_TOPIC } from './pubsub-health-topic';
@@ -32,6 +33,53 @@ function sessionRequest(request: Request): Request {
 
 function isWebSocketUpgrade(request: Request): boolean {
   return request.headers.get('upgrade')?.toLowerCase() === 'websocket';
+}
+
+async function handlePubSubUpgrade(
+  c: Parameters<Parameters<Hono<ApiHonoEnv>['get']>[1]>[0],
+  servers: ComposedSubServers
+): Promise<Response> {
+  const store = requireRequestStore();
+  const db = withPostgresReadBatching(store.sqlClient, { lanes: 1 });
+  const hub = c.env?.PUBSUB_HUB;
+  const shouldPrefetchConfig =
+    isWebSocketUpgrade(c.req.raw) && hub !== undefined;
+  const prefetchedConfig = shouldPrefetchConfig
+    ? readAccessConfig(db).catch(() => undefined)
+    : undefined;
+  let auth: Awaited<ReturnType<typeof resolveSessionReplayAuth>>;
+  try {
+    auth = await apiRequestAsyncLocalStorage.run(
+      { ...store, sqlClient: db },
+      () => resolveSessionReplayAuth(sessionRequest(c.req.raw))
+    );
+  } catch (error) {
+    await prefetchedConfig;
+    throw error;
+  }
+  if (isAuthErrorBody(auth)) {
+    await prefetchedConfig;
+    return c.json(auth, 401);
+  }
+  if (!isWebSocketUpgrade(c.req.raw)) {
+    return c.json({ error: 'upgrade_required' }, 426);
+  }
+  if (hub === undefined) return c.json({ error: 'unavailable' }, 503);
+  const featureTopics = await servers.pubsubTopics({
+    actorId: auth.actorId,
+    deviceId: auth.deviceId,
+    accountId: sessionAccountId(auth),
+    db,
+    nowMs: store.clock.now(),
+  });
+  const headers = new Headers(c.req.raw.headers);
+  headers.set(
+    HUB_GRANTS_HEADER,
+    encodeHubGrants(pubsubTopicsForActor(auth.actorId, featureTopics))
+  );
+  return hub
+    .get(hub.idFromName(PUBSUB_HUB_NAME))
+    .fetch(new Request(c.req.raw, { headers }));
 }
 
 export function createPubSubApp(
@@ -52,43 +100,5 @@ export function createPubSubApp(
       }
       return c.body(null, 204);
     })
-    .get('/pubsub', async (c) => {
-      const store = requireRequestStore();
-      const hub = c.env?.PUBSUB_HUB;
-      const shouldPrefetchConfig =
-        isWebSocketUpgrade(c.req.raw) && hub !== undefined;
-      const prefetchedConfig = shouldPrefetchConfig
-        ? readAccessConfig(store.sqlClient).catch(() => undefined)
-        : undefined;
-      let auth: Awaited<ReturnType<typeof resolveSessionReplayAuth>>;
-      try {
-        auth = await resolveSessionReplayAuth(sessionRequest(c.req.raw));
-      } catch (error) {
-        await prefetchedConfig;
-        throw error;
-      }
-      if (isAuthErrorBody(auth)) {
-        await prefetchedConfig;
-        return c.json(auth, 401);
-      }
-      if (!isWebSocketUpgrade(c.req.raw)) {
-        return c.json({ error: 'upgrade_required' }, 426);
-      }
-      if (hub === undefined) return c.json({ error: 'unavailable' }, 503);
-      const featureTopics = await servers.pubsubTopics({
-        actorId: auth.actorId,
-        deviceId: auth.deviceId,
-        accountId: sessionAccountId(auth),
-        db: store.sqlClient,
-        nowMs: store.clock.now(),
-      });
-      const headers = new Headers(c.req.raw.headers);
-      headers.set(
-        HUB_GRANTS_HEADER,
-        encodeHubGrants(pubsubTopicsForActor(auth.actorId, featureTopics))
-      );
-      return hub
-        .get(hub.idFromName(PUBSUB_HUB_NAME))
-        .fetch(new Request(c.req.raw, { headers }));
-    });
+    .get('/pubsub', (c) => handlePubSubUpgrade(c, servers));
 }
