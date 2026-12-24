@@ -19,7 +19,7 @@ function markerOf(directory: string): string {
   );
 }
 
-export function isRehearsal(directory: string): boolean {
+function isRehearsal(directory: string): boolean {
   if (!existsSync(join(directory, '.git'))) return false;
   return existsSync(markerOf(directory));
 }

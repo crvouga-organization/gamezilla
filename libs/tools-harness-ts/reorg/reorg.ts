@@ -20,7 +20,6 @@ import { formatChanged } from './format';
 import { purgeDestinations, purgeSources } from './leftovers';
 import { allowanceMatcher, readAllowances } from './manual-allow';
 import { type Plan, planMoves } from './plan';
-import planDocument from './plan-document.json';
 import { formatProblems, type Problem } from './problems';
 import { recordWorkspaceMoves } from './recorded-workspaces';
 import { type Registry, readRegistry } from './registry';
@@ -36,7 +35,6 @@ import { countProblem, loadTextEdits } from './text-edits';
 
 const MAX_TEXT_BYTES = 4 * 1024 * 1024;
 const REPORT_DIRECTORY = '.cache/reorg';
-const HISTORICAL_FILES = ['bun.lock', planDocument.path];
 const OLD_LAYOUT_DATA = [
   'gen-registry.py',
   'manual-allow.json',
@@ -68,7 +66,7 @@ function readText(file: string): string | undefined {
 
 function keepsOldNames(directory: string, registryFile: string) {
   const files = new Set([
-    ...HISTORICAL_FILES,
+    'bun.lock',
     ...OLD_LAYOUT_DATA.map((name) => `${directory}/${name}`),
     registryFile,
   ]);

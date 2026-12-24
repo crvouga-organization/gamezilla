@@ -31,7 +31,7 @@ function storedNamesIn(root: string, path: string): readonly string[] {
   return /\.openslo\.ya?ml$/.test(path) ? extractFromOpenSlo(read()) : [];
 }
 
-export function collectStoredNames(root: string): readonly string[] {
+function collectStoredNames(root: string): readonly string[] {
   return sortedNames(
     listFiles(root)
       .filter((path) => existsSync(join(root, path)))

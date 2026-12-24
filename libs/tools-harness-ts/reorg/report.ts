@@ -20,7 +20,7 @@ export function countKinds(edits: readonly Edit[], allowed: number): Counts {
 
 type FileFindings = readonly [file: string, findings: readonly Edit[]];
 
-export function manualByFile(edits: readonly Edit[]): readonly FileFindings[] {
+function manualByFile(edits: readonly Edit[]): readonly FileFindings[] {
   const byFile = new Map<string, Edit[]>();
   for (const edit of edits) {
     if (edit.kind !== 'manual') continue;
