@@ -16,8 +16,9 @@ import {
   DATA_TRANSPORT_OWNERS,
   DATA_TRANSPORT_PACKAGES,
 } from './data-transport-owners';
+import { REPO_ROOT } from './lint-package-inputs';
 
-const ROOT = join(import.meta.dir, '..', '..', '..');
+const ROOT = REPO_ROOT;
 const SCRATCH = join(ROOT, '.cache', 'data-boundaries-scratch');
 const PKG = 'libs/example-client-ts';
 

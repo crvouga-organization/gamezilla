@@ -55,7 +55,7 @@ const DESCRIPTIONS: Record<DataUseRule, string> = {
 
 const HTTP_CLIENT_MODULE = new RegExp(
   [
-    '^@pkgs/http-client-server-ts(/|$)',
+    '^@(?:pkgs/http-client-server-ts|platform/http-client-server)(/|$)',
     '^@pkgs/http-client-shared-ts/(types|global|deadline-fetch|fresh-connection|hono-http-client|origin-aware-fetch|origin-health-probe|response-scope|run-http-invocation|scoped-http-client)$',
   ].join('|')
 );
@@ -69,6 +69,7 @@ const RPC_CLIENT_PACKAGE = /^(hono\/client|@hono\/[^/]*client[^/]*)$/;
 const PROVIDER_PACKAGE = new RegExp(
   [
     '^@pkgs/billing-(stripe|paddle|providers)(-[a-z]+)*(/|$)',
+    '^@platform/payments-(stripe|paddle|providers)(-[a-z]+)*(/|$)',
     '^stripe(/|$)',
     '^@stripe/',
     '^@paddle/',
