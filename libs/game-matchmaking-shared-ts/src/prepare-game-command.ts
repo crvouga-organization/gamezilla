@@ -414,9 +414,24 @@ function resolveDecidedRoom(
     return { game: stored, decidedInRoom: true };
   }
   const decided = decision.game;
-  const forward =
-    decided.outcome !== 'ongoing' || decided.revision >= stored.revision;
-  return decided.id === stored.id && forward ? decision : undefined;
+  return decided.id === stored.id && isNotOlderThanRecord(decided, stored)
+    ? decision
+    : undefined;
+}
+
+function isNotOlderThanRecord(
+  decided: MultiplayerGame,
+  stored: MultiplayerGame
+): boolean {
+  if (decided.outcome !== 'ongoing') return true;
+  if (decided.revision !== stored.revision)
+    return decided.revision > stored.revision;
+  return (
+    decided.draw_offer_by === stored.draw_offer_by &&
+    decided.draw_votes === stored.draw_votes &&
+    decided.rematch_offer_by === stored.rematch_offer_by &&
+    decided.rematch_votes === stored.rematch_votes
+  );
 }
 
 async function resolveAuthoritativeRoom(input: {
