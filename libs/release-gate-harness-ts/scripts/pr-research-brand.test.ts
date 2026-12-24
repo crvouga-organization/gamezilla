@@ -98,7 +98,7 @@ test('the PR gate sends every changed workspace path and deployment identity to 
     expect(received).toEqual([
       {
         identity: '{"example":true}',
-        paths: ['README.md', RESEARCH_FILE, README_FILE, SOURCE_FILE],
+        paths: ['README.md', RESEARCH_FILE, README_FILE, SOURCE_FILE].sort(),
       },
     ]);
     const unchanged = readChangedFiles(base, base, cwd);

@@ -5,6 +5,7 @@ import {
   listFiles,
   REPO_ROOT,
 } from '@libs/tools-harness-ts/lint-package-inputs';
+import { sourceOwner } from '@libs/tools-harness-ts/workspace-model';
 import { present } from '@pkgs/assert-root-shared-ts/present';
 
 type Source = { readonly path: string; readonly text: string };
@@ -25,12 +26,21 @@ const INTERRUPTS =
 const HOLDS_PLAYER = /\buseRewardProvider\b/;
 const HOLDS_REQUESTS = /\buseRewardRequests\b/;
 
-const SHIPPED = /^(?:apps|libs|pkgs)\/[^/]+\/(?:src\/.+|index)\.(?:tsx?|html)$/;
+const SHIPPED = /^(?:src\/.+|index)\.(?:tsx?|html)$/;
 const NOT_SHIPPED = /\.(?:stories|example|test)\.tsx?$/;
 
+function isShipped(path: string): boolean {
+  const owner = sourceOwner(path);
+  return (
+    owner !== undefined &&
+    SHIPPED.test(path.slice(owner.dir.length + 1)) &&
+    !NOT_SHIPPED.test(path)
+  );
+}
+
 function shippedSources(): readonly Source[] {
-  return present(listFiles(['--', 'apps', 'libs', 'pkgs']), 'tracked files')
-    .filter((path) => SHIPPED.test(path) && !NOT_SHIPPED.test(path))
+  return present(listFiles(['--', '.']), 'tracked files')
+    .filter(isShipped)
     .map((path) => ({
       path,
       text: readFileSync(join(REPO_ROOT, path), 'utf8'),

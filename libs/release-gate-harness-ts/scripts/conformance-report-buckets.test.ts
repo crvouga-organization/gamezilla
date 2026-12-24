@@ -4,6 +4,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { removeTree } from '@pkgs/fs-server-ts/remove-tree';
 import { reportBuckets } from './conformance-report-buckets';
+import { writeWorkspaceRoot } from './workspace-root-fixture';
 
 test('conformance discovers live objective evidence beside feature and gate evidence', () => {
   // regression: conformance-live-objectives-undiscovered
@@ -15,6 +16,7 @@ test('conformance discovers live objective evidence beside feature and gate evid
     'libs/chess-root-harness-ts/.cache/harness-report/models',
   ];
   try {
+    writeWorkspaceRoot(root, ['apps/product-ts', 'libs/chess-root-harness-ts']);
     for (const bucket of [
       ...buckets,
       'libs/chess-root-harness-ts/.cache/harness-report/all',

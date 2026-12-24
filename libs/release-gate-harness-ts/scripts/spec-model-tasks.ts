@@ -1,7 +1,12 @@
 import { contextSpecPath } from '@pkgs/conformance-server-ts/spec-locations';
 import { contextSpecAt } from '@pkgs/conformance-shared-ts/spec-paths';
 import { formatPhaseArg, parsePhaseArg } from './model-phase';
-import { MAX_MODEL_PARTS, MODELS_RUNNER, REPO_ROOT } from './spec-constants';
+import {
+  MAX_MODEL_PARTS,
+  modelsRunner,
+  REPO_ROOT,
+  runsScript,
+} from './spec-constants';
 
 type ModelPackage = {
   readonly dir: string;
@@ -117,8 +122,8 @@ function proofScriptProblems(input: {
   }
   for (const [index, group] of groups.entries()) {
     const name = `verify:models:${String(index)}`;
-    const want = `${MODELS_RUNNER} --phase ${group}/${String(count)}`;
-    if (scripts[name] !== want)
+    const want = `${modelsRunner(pkg.dir)} --phase ${group}/${String(count)}`;
+    if (!runsScript(pkg.dir, scripts[name], want))
       out.push(`${pkg.dir}/package.json: "${name}" must be "${want}"`);
     out.push(...unhashedModel(pkg, name, parts.inputsOf(name), domains));
   }
@@ -172,9 +177,9 @@ function oneModelPart(input: {
   const phases = parts.phaseParts?.[String(index)];
   if (phases === undefined) {
     const name = `verify:models:${String(index)}`;
-    const want = `${MODELS_RUNNER} --part ${String(index)}/${String(count)}`;
+    const want = `${modelsRunner(pkg.dir)} --part ${String(index)}/${String(count)}`;
     return [
-      ...(scripts[name] === want
+      ...(runsScript(pkg.dir, scripts[name], want)
         ? []
         : [`${pkg.dir}/package.json: "${name}" must be "${want}"`]),
       ...unhashedModel(pkg, name, parts.inputsOf(name), domains),
@@ -194,8 +199,8 @@ function oneModelPart(input: {
   }
   for (let phase = 0; phase < phases; phase++) {
     const name = `${whole}:${String(phase)}`;
-    const want = `${MODELS_RUNNER} --part ${String(index)}/${String(count)} --phase ${String(phase)}/${String(phases)}`;
-    if (scripts[name] !== want)
+    const want = `${modelsRunner(pkg.dir)} --part ${String(index)}/${String(count)} --phase ${String(phase)}/${String(phases)}`;
+    if (!runsScript(pkg.dir, scripts[name], want))
       out.push(`${pkg.dir}/package.json: "${name}" must be "${want}"`);
     out.push(...unhashedModel(pkg, name, parts.inputsOf(name), domains));
   }
@@ -241,9 +246,9 @@ function unsplitModelProblems(
   inputs: readonly string[] | undefined
 ): readonly string[] {
   const { pkg, scripts, partNames, domains } = scope;
-  if (scripts['verify:models'] !== MODELS_RUNNER) {
+  if (!runsScript(pkg.dir, scripts['verify:models'], modelsRunner(pkg.dir))) {
     return [
-      `${pkg.dir}/package.json: "verify:models" must be "${MODELS_RUNNER}" — it has Quint models to verify`,
+      `${pkg.dir}/package.json: "verify:models" must be "${modelsRunner(pkg.dir)}" — it has Quint models to verify`,
     ];
   }
   return [

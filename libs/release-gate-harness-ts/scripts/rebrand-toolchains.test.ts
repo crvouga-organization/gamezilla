@@ -2,6 +2,7 @@ import { expect, test } from 'bun:test';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { deploymentTools } from '@libs/tools-harness-ts/verify-plan-transfer';
+import { repositoryWorkspace } from '@libs/tools-harness-ts/workspace-model';
 
 // regression: nightly-rebrand-missing-conftest
 test('a shard running the rebrand installs every CLI the suites it re-runs need', () => {
@@ -9,9 +10,9 @@ test('a shard running the rebrand installs every CLI the suites it re-runs need'
   const script = readFileSync(join(import.meta.dirname, 'verify-rebrand.ts'), {
     encoding: 'utf8',
   });
-  const suites = [
-    ...script.matchAll(/\[\s*'((?:apps|libs|pkgs)\/[a-z0-9-]+)',/g),
-  ].map((match) => match[1] ?? '');
+  const suites = [...script.matchAll(/\[\s*'((?:[a-z0-9-]+\/)+[a-z0-9-]+)',/g)]
+    .map((match) => match[1] ?? '')
+    .filter((dir) => repositoryWorkspace().byDir.has(dir));
   expect(suites).toContain('libs/infra-server-ts');
   const rebrand = new Set(
     deploymentTools([

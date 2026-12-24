@@ -251,10 +251,8 @@ function isScenarioCatalog(path: string): boolean {
   const model = repositoryWorkspace();
   if (!model.matchesDirectory(dir)) return false;
   const manifest = model.byDir.get(dir);
-  if (!manifest)
-    return /^(?:libs|product)\/.*-scenarios-harness(?:-ts)?$/.test(dir);
+  if (!manifest) return /-scenarios-harness(?:-ts)?$/.test(dir);
   return (
-    manifest.tier === 'product' &&
     manifest.layer === 'harness' &&
     typeof manifest.name === 'string' &&
     /-scenarios-harness(?:-ts)?$/.test(manifest.name)

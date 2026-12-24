@@ -6,6 +6,7 @@ import { campaignBindings } from '../conformance/campaigns';
 import { modelShapeProblems } from './model-shape';
 import { specCampaigns } from './spec-campaigns';
 import { REPO_ROOT } from './spec-constants';
+import { writeWorkspaceRoot } from './workspace-root-fixture';
 
 function writeCampaignFixture(root: string): { system: string } {
   const product = join(root, 'apps/product-ts');
@@ -72,6 +73,7 @@ test('registered campaign modules have their own checks and must run in the gate
   mkdirSync(cache, { recursive: true });
   const root = mkdtempSync(join(cache, 'model-shape-'));
   try {
+    writeWorkspaceRoot(root);
     writeCampaignFixture(root);
     const campaigns = new Set(
       specCampaigns(root).map((campaign) => campaign.domain)

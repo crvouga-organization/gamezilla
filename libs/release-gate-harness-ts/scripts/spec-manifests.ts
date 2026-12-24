@@ -1,9 +1,9 @@
 // @io-wall-ok filesystem
-import { existsSync, readdirSync, readFileSync } from 'node:fs';
-import { join } from 'node:path';
-import { REPO_ROOT } from './spec-constants';
 
-const TIERS = ['apps', 'libs', 'pkgs'] as const;
+import { existsSync, readFileSync } from 'node:fs';
+import { join } from 'node:path';
+import { workspaceDirectories } from '@libs/tools-harness-ts/workspace-globs';
+import { REPO_ROOT } from './spec-constants';
 
 export type Manifest = {
   readonly name?: string | undefined;
@@ -21,20 +21,7 @@ export type Manifest = {
 type TurboTaskInputs = { readonly inputs?: readonly string[] };
 
 export function packageDirs(): readonly string[] {
-  const out: string[] = [];
-  for (const tier of TIERS) {
-    const tierDir = join(REPO_ROOT, tier);
-    if (!existsSync(tierDir)) continue;
-    for (const entry of readdirSync(tierDir, { withFileTypes: true })) {
-      if (
-        entry.isDirectory() &&
-        existsSync(join(tierDir, entry.name, 'package.json'))
-      ) {
-        out.push(`${tier}/${entry.name}`);
-      }
-    }
-  }
-  return out.sort();
+  return workspaceDirectories(REPO_ROOT);
 }
 
 function isRecord(value: unknown): value is Record<string, unknown> {

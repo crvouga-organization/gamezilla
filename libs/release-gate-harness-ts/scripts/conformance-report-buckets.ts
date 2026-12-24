@@ -1,6 +1,8 @@
 // @io-wall-ok filesystem
+
 import { existsSync, readdirSync } from 'node:fs';
 import { join } from 'node:path';
+import { workspaceDirectories } from '@libs/tools-harness-ts/workspace-globs';
 import { lastSegment } from '@pkgs/os-shared-ts/slash-path';
 
 function subdirs(dir: string): readonly string[] {
@@ -38,14 +40,15 @@ function withEvidence(root: string, depth: number): readonly string[] {
 
 export function reportBuckets(repoRoot: string): readonly string[] {
   return [
-    ...['apps', 'libs', 'pkgs'].flatMap((tier) =>
-      subdirs(join(repoRoot, tier)).flatMap((pkg) => [
+    ...workspaceDirectories(repoRoot).flatMap((dir) => {
+      const pkg = join(repoRoot, dir);
+      return [
         ...subdirs(join(pkg, '.cache/harness-report')).filter((bucket) =>
           /^(part-\d+|models)$/.test(lastSegment(bucket))
         ),
         ...withEvidence(join(pkg, '.cache/health-report'), 2),
         ...withEvidence(join(pkg, '.cache/health-objectives-report'), 2),
-      ])
-    ),
+      ];
+    }),
   ];
 }

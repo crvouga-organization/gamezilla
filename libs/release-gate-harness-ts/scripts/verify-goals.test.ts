@@ -2,14 +2,15 @@ import { describe, expect, test } from 'bun:test';
 import { mkdirSync, mkdtempSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-
 import type { KnownBug } from '../goal/goal-manifest';
 import { validateGoalGate, validateRegister } from '../goal/goal-manifest';
 import { KNOWN_BUGS_DIR, readKnownBugs } from '../goal/known-bugs';
+import { writeWorkspaceRoot } from './workspace-root-fixture';
 
 describe('readKnownBugs', () => {
   test('each file is one bug and its name is the id', () => {
     const root = mkdtempSync(join(tmpdir(), 'known-bugs-'));
+    writeWorkspaceRoot(root);
     const dir = join(root, KNOWN_BUGS_DIR);
     mkdirSync(dir, { recursive: true });
     writeFileSync(
@@ -27,7 +28,9 @@ describe('readKnownBugs', () => {
 
 test('a recorded counterexample is a known bug without an entry of its own', () => {
   const root = mkdtempSync(join(tmpdir(), 'known-bugs-'));
-  const regressions = 'libs/dice-scenarios-harness-ts/regressions';
+  const dice = 'libs/arcade-scenarios-harness-ts';
+  const regressions = `${dice}/regressions`;
+  writeWorkspaceRoot(root, [dice]);
   mkdirSync(join(root, KNOWN_BUGS_DIR), { recursive: true });
   mkdirSync(join(root, regressions), { recursive: true });
   const body = JSON.stringify(
@@ -118,13 +121,14 @@ describe('validateRegister', () => {
 
   // regression: known-bug-proof-in-renamed-package
   test('a proof left behind in a package that no longer exists is reported missing', () => {
-    const moved = 'libs/chess-root-server-ts/tests/puzzle-load-job.test.ts';
+    const moved =
+      'product/play/chess-root-server/tests/puzzle-load-job.test.ts';
     expect(
       validateRegister({
         knownBugs: [
           bug(
             'deploy-empty-chess-puzzle-catalog',
-            'libs/chess-server/tests/puzzle-load-job.test.ts'
+            'product/play/chess-server/tests/puzzle-load-job.test.ts'
           ),
         ],
         read: (path) =>
@@ -133,22 +137,22 @@ describe('validateRegister', () => {
             : null,
       })
     ).toEqual([
-      'known-bugs:deploy-empty-chess-puzzle-catalog: regression test not found: libs/chess-server/tests/puzzle-load-job.test.ts',
+      'known-bugs:deploy-empty-chess-puzzle-catalog: regression test not found: product/play/chess-server/tests/puzzle-load-job.test.ts',
     ]);
   });
 
   test('every proof is verified once, inside a package or outside the tiers', () => {
     const proofs = new Map([
-      ['pkgs/a/tests/a.test.ts', '// regression: marked'],
-      ['pkgs/a/tests/b.test.ts', 'no marker'],
+      ['platform/db/a/tests/a.test.ts', '// regression: marked'],
+      ['platform/db/a/tests/b.test.ts', 'no marker'],
       ['specs/chess/play.feature', '@regression:tagged'],
       ['vendor/upstream/tests/c.test.ts', 'no marker'],
     ]);
     expect(
       validateRegister({
         knownBugs: [
-          bug('marked', 'pkgs/a/tests/a.test.ts'),
-          bug('unmarked', 'pkgs/a/tests/b.test.ts'),
+          bug('marked', 'platform/db/a/tests/a.test.ts'),
+          bug('unmarked', 'platform/db/a/tests/b.test.ts'),
           bug('tagged', 'specs/chess/play.feature'),
           bug('vendored', 'vendor/upstream/tests/c.test.ts'),
         ],
@@ -156,13 +160,14 @@ describe('validateRegister', () => {
       })
     ).toEqual([
       'known-bugs:vendored: vendor/upstream/tests/c.test.ts does not contain marker "regression: vendored"',
-      'known-bugs:unmarked: pkgs/a/tests/b.test.ts does not contain marker "regression: unmarked"',
+      'known-bugs:unmarked: platform/db/a/tests/b.test.ts does not contain marker "regression: unmarked"',
     ]);
   });
 });
 
 test('a recorded counterexample counts as proof only for the defect it names', () => {
-  const regressionTest = 'libs/games/regressions/board-lost-on-replay.json';
+  const regressionTest =
+    'product/play/games/regressions/board-lost-on-replay.json';
   const problems = (id: string) =>
     validateRegister({
       knownBugs: [{ id, summary: 'what broke', regressionTest }],

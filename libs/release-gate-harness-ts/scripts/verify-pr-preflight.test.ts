@@ -24,19 +24,24 @@ import {
   readRangeCommits,
   skipCiViolations,
 } from './verify-pr-preflight';
+import { writeWorkspaceRoot } from './workspace-root-fixture';
 
 describe('verify-pr-preflight', () => {
   test('parseChangedFiles separates deletions from added, modified, and type-changed files', () => {
     const raw =
-      'A\0libs/a/new.ts\0M\0libs/b/mod.ts\0T\0libs/c/link\0D\0libs/d/old.ts\0';
+      'A\0product/play/a/new.ts\0M\0product/play/b/mod.ts\0T\0product/play/c/link\0D\0product/play/d/old.ts\0';
     expect(parseChangedFiles(raw)).toEqual({
       allChanged: [
-        'libs/a/new.ts',
-        'libs/b/mod.ts',
-        'libs/c/link',
-        'libs/d/old.ts',
+        'product/play/a/new.ts',
+        'product/play/b/mod.ts',
+        'product/play/c/link',
+        'product/play/d/old.ts',
       ],
-      amtChanged: ['libs/a/new.ts', 'libs/b/mod.ts', 'libs/c/link'],
+      amtChanged: [
+        'product/play/a/new.ts',
+        'product/play/b/mod.ts',
+        'product/play/c/link',
+      ],
     });
   });
 
@@ -134,7 +139,7 @@ describe('readRangeCommits', () => {
 test('the documentation shortcut requires a nonempty, exclusively root documentation diff', () => {
   expect(isDocsOnly(['README.md', 'SECURITY.md'])).toBe(true);
   expect(isDocsOnly([])).toBe(false);
-  expect(isDocsOnly(['README.md', 'libs/a/code.ts'])).toBe(false);
+  expect(isDocsOnly(['README.md', 'product/play/a/code.ts'])).toBe(false);
   expect(isDocsOnly(['README.md\nSECURITY.md'])).toBe(false);
 });
 
@@ -143,6 +148,7 @@ test('preflight checks deleted and rewritten regression tests and new registrati
   const registration = join(KNOWN_BUGS_DIR, 'lost-move.json');
   const proof = 'move.test.ts';
   try {
+    writeWorkspaceRoot(root);
     mkdirSync(join(root, KNOWN_BUGS_DIR), { recursive: true });
     writeFileSync(
       join(root, registration),

@@ -10,6 +10,7 @@ import {
 } from '@libs/tools-harness-ts/checked-json';
 import { gameApiViolations } from '@libs/tools-harness-ts/package-boundaries';
 import { gameViolations } from '@libs/tools-harness-ts/package-game-rules';
+import { workspaceDirectories } from '@libs/tools-harness-ts/workspace-globs';
 import { present } from '@pkgs/assert-root-shared-ts/present';
 import { forbiddenGamePaths, type GamePackage } from './game-dependency-graph';
 
@@ -38,11 +39,9 @@ function gamePackageOf(file: string): GamePackage {
 }
 
 function workspaceManifests(): ReadonlyMap<string, GamePackage> {
-  const manifests = [
-    ...new Bun.Glob('{libs,pkgs,apps}/*/package.json').scanSync(ROOT),
-  ]
-    .sort()
-    .map(gamePackageOf);
+  const manifests = workspaceDirectories(ROOT).map((dir) =>
+    gamePackageOf(`${dir}/package.json`)
+  );
   return new Map(manifests.map((manifest) => [manifest.name, manifest]));
 }
 
@@ -57,23 +56,23 @@ test('every framework package and each independent game has no forbidden transit
 
 test('an intermediary or a cycle cannot conceal a concrete game or registry', () => {
   const framework: GamePackage = {
-    name: '@libs/framework-shared',
-    dependencies: { '@libs/helper-shared': 'workspace:*' },
+    name: '@product/framework-shared',
+    dependencies: { '@product/helper-shared': 'workspace:*' },
   };
   const helper: GamePackage = {
-    name: '@libs/helper-shared',
+    name: '@product/helper-shared',
     devDependencies: {
       [framework.name]: 'workspace:*',
-      '@pkgs/engine-shared': 'workspace:*',
-      '@libs/registry-shared': 'workspace:*',
+      '@platform/engine-shared': 'workspace:*',
+      '@product/registry-shared': 'workspace:*',
     },
   };
   const engine: GamePackage = {
-    name: '@pkgs/engine-shared',
+    name: '@platform/engine-shared',
     game: 'reference',
   };
   const registry: GamePackage = {
-    name: '@libs/registry-shared',
+    name: '@product/registry-shared',
     gameRegistry: true,
   };
   const workspace = new Map(
@@ -83,8 +82,8 @@ test('an intermediary or a cycle cannot conceal a concrete game or registry', ()
     ])
   );
   expect(forbiddenGamePaths(framework, workspace)).toEqual([
-    [framework.name, helper.name, registry.name],
     [framework.name, helper.name, engine.name],
+    [framework.name, helper.name, registry.name],
   ]);
   expect(forbiddenGamePaths(registry, workspace)).toEqual([]);
 });
@@ -104,7 +103,7 @@ test('a concrete engine cannot omit its ownership to pass framework boundaries',
   expect(
     gameViolations(
       {
-        name: '@libs/framework-shared',
+        name: '@product/framework-shared',
         dependencies: { [engine.name]: 'workspace:*' },
       },
       workspace
@@ -116,7 +115,7 @@ test('a framework API cannot evade independence by declaring itself a registry',
   expect(
     gameApiViolations(
       {
-        name: '@libs/framework-shared',
+        name: '@product/framework-shared',
         gameApi: ['contract'],
         gameRegistry: true,
       },
@@ -127,6 +126,6 @@ test('a framework API cannot evade independence by declaring itself a registry',
       }
     )
   ).toEqual([
-    '@libs/framework-shared offers a game API and composes concrete games: framework contracts must receive games through ports, never a registry',
+    '@product/framework-shared offers a game API and composes concrete games: framework contracts must receive games through ports, never a registry',
   ]);
 });

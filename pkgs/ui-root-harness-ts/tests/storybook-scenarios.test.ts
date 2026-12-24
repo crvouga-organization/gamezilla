@@ -1,6 +1,6 @@
 import { expect, test } from 'bun:test';
 import { readFileSync } from 'node:fs';
-import { resolve } from 'node:path';
+import { posix, resolve } from 'node:path';
 import {
   findWorkspaceRoot,
   readWorkspaces,
@@ -19,7 +19,10 @@ import {
 
 const APP_BAR = {
   id: 'screens-shell-app-bar--spaces-current',
-  importPath: '../../libs/app-root-client-ts/src/app-bar-view.stories.tsx',
+  importPath: posix.relative(
+    'pkgs/ui-root-harness-ts',
+    'libs/app-root-client-ts/src/app-bar-view.stories.tsx'
+  ),
   tags: ['viewport-desktop'],
 };
 

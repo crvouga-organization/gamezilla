@@ -152,7 +152,8 @@ function validateProofFiles(input: {
   return errors;
 }
 
-const PACKAGE = /^(?:apps|libs|pkgs)\/[^/]+(?=\/)/;
+const PACKAGE =
+  /^(?:(?:apps|libs|pkgs)|platform\/[^/]+|product\/(?:games\/[^/]+|(?!games\/)[^/]+))\/[^/]+(?=\/)/;
 
 export function validateRegister(input: {
   readonly knownBugs: readonly KnownBug[];

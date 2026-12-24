@@ -1,9 +1,10 @@
 #!/usr/bin/env bun
-// @io-wall-ok filesystem process
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { SPEC_PARAMETER_TYPES } from '@libs/harness-ts/spec-parameter-types';
 import { randomWalkViolations } from '@libs/tools-harness-ts/behavior-tests';
+// @io-wall-ok filesystem process
+import { workspaceDirectories } from '@libs/tools-harness-ts/workspace-globs';
 import {
   productSpecFile,
   specFolders,
@@ -57,19 +58,17 @@ const specFiles = specTreeFiles(REPO_ROOT).map((path) => ({
   path,
   text: readFileSync(join(REPO_ROOT, path), 'utf8'),
 }));
-const outsideSpecFiles = ['apps', 'libs', 'pkgs'].flatMap((tier) =>
+const outsideSpecFiles = workspaceDirectories(REPO_ROOT).flatMap((dir) =>
   [
     ...new Bun.Glob('**/*.{feature,qnt}').scanSync({
-      cwd: join(REPO_ROOT, tier),
+      cwd: join(REPO_ROOT, dir),
     }),
   ]
     .map(slashPath)
-    .filter(
-      (file) => !file.includes('/node_modules/') && !file.includes('/.cache/')
-    )
+    .filter((file) => !/(?:^|\/)(?:node_modules|\.cache)\//.test(file))
     .map((file) => ({
-      path: `${tier}/${file}`,
-      text: readFileSync(join(REPO_ROOT, tier, file), 'utf8'),
+      path: `${dir}/${file}`,
+      text: readFileSync(join(REPO_ROOT, dir, file), 'utf8'),
     }))
 );
 const specDomains = new Set(specFolders(REPO_ROOT).map(({ path }) => path));
