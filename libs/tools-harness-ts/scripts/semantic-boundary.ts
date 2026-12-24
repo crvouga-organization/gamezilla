@@ -23,7 +23,7 @@ import {
 } from './semantic-platform';
 import { walkSyntaxTree } from './source-imports';
 import { stateContractViolations } from './state-contract';
-import { moduleOwner, sourceOwner } from './workspace-model';
+import { sourceOwner } from './workspace-model';
 
 const ENTRY = '@pkgs/ui-shell-client-ts/report-entry';
 const RENDER_PACKAGES = new Set([
