@@ -185,7 +185,7 @@ function resolveToken(
 export function createRewriter(plan: Plan) {
   const names = alternatives(plan.names.keys());
   const paths = alternatives(plan.paths.keys());
-  const boundary = '(?<=^|[\\s\'"/(:=\\[,`])';
+  const boundary = '(?<=^|[\\s\'"/(:=!\\[,`])';
   const unknown = '(?:libs|pkgs|apps|specs)/[a-zA-Z0-9_.*${}-]*';
   // Consume a relative token before considering embedded repo paths. Anchored
   // alternatives make this a single scan independent of the registry size.

@@ -188,6 +188,7 @@ function writeProject(write: WriteFile) {
   write('docs/PACKAGE_REORGANIZATION.md', '@pkgs/x');
   write('bun.lock', '@pkgs/x');
   write('binary', '@pkgs/x\0');
+  write('ignores.json', '["!pkgs/x/gen/**", "!!pkgs/x/.cache"]');
 }
 
 test('plans before writing, moves itself with git, rewrites from old locations, then does nothing', () => {
@@ -264,6 +265,15 @@ test('plans before writing, moves itself with git, rewrites from old locations, 
   expect(rerun.code, rerun.stderr).toBe(0);
   expect(rerun.stdout).toContain('"moved":0');
   expect(git('diff', 'HEAD')).toBe(before);
+});
+
+test('rewrites a path that follows a negation mark', () => {
+  const { read, run } = fixture();
+  const write = run('--write');
+  expect(write.code, write.stderr).toBe(0);
+  expect(read('ignores.json')).toBe(
+    '["!product/games/demo/y/gen/**", "!!product/games/demo/y/.cache"]'
+  );
 });
 
 test('refuses destination and name collisions before writing', () => {
