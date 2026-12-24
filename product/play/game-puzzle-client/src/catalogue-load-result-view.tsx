@@ -1,0 +1,229 @@
+import { Trans, useLingui } from '@platform/lingui-solid-client/macro';
+import {
+  Collection,
+  Entry,
+} from '@platform/ui-semantic-client/semantic-collection';
+import { Phrase } from '@platform/ui-semantic-client/semantic-content';
+import { Section } from '@platform/ui-semantic-client/semantic-section';
+import { Progress } from '@platform/ui-semantic-client/semantic-session';
+import { Alert } from '@platform/ui-semantic-client/semantic-state';
+
+import type { JSX } from '@solidjs/web';
+import { Match, Show, Switch } from 'solid-js';
+import type { CatalogueLoadJob } from './catalogue-load-client';
+
+export function useCatalogueFormat(): {
+  readonly count: (value: number) => string;
+  readonly time: (iso: string) => string;
+} {
+  const { i18n } = useLingui();
+  return {
+    count: (value) => i18n().number(value),
+    time: (iso) => {
+      const at = new Date(iso);
+      return Number.isNaN(at.getTime())
+        ? iso
+        : i18n().date(at, { dateStyle: 'medium', timeStyle: 'short' });
+    },
+  };
+}
+
+function ResultStatus(props: { job: CatalogueLoadJob }): JSX.Element {
+  return (
+    <Section purpose="feedback" testId="puzzle-load-status">
+      <Alert
+        severity={
+          props.job.status === 'failed'
+            ? 'error'
+            : props.job.status === 'adding'
+              ? 'info'
+              : props.job.status === 'finished'
+                ? 'success'
+                : 'neutral'
+        }
+      >
+        <Switch>
+          <Match when={props.job.status === 'adding'}>
+            <Trans>Adding puzzles</Trans>
+          </Match>
+          <Match when={props.job.status === 'finished'}>
+            <Trans>Finished</Trans>
+          </Match>
+          <Match when={props.job.status === 'failed'}>
+            <Trans>Failed</Trans>
+          </Match>
+          <Match when={props.job.status === 'stopped'}>
+            <Trans>Stopped</Trans>
+          </Match>
+        </Switch>
+      </Alert>
+    </Section>
+  );
+}
+
+function FinishedNote(props: { job: CatalogueLoadJob }): JSX.Element {
+  const format = useCatalogueFormat();
+  const added = (): string => format.count(props.job.added);
+  const updated = (): string => format.count(props.job.updated);
+  const broken = (): string => format.count(props.job.broken);
+  const duplicates = (): string => format.count(props.job.duplicates);
+  return (
+    <Phrase purpose="citation" testId="puzzle-load-summary">
+      <Trans>
+        {added()} added and {updated()} updated. {broken()} broken and{' '}
+        {duplicates()} duplicate puzzles were left out.
+      </Trans>
+    </Phrase>
+  );
+}
+
+function ProgressNote(props: { job: CatalogueLoadJob }): JSX.Element {
+  return (
+    <Switch>
+      <Match when={props.job.status === 'finished'}>
+        <FinishedNote job={props.job} />
+      </Match>
+      <Match when={props.job.status === 'failed'}>
+        <Section purpose="sequence">
+          <Show when={props.job.error} keyed>
+            {(error) => (
+              <Phrase
+                purpose="citation"
+                meaning="failure"
+                testId="puzzle-load-error"
+              >
+                {error}
+              </Phrase>
+            )}
+          </Show>
+          <Trans>
+            Puzzles already added are kept. Load again, or replace the file if
+            it is damaged.
+          </Trans>
+        </Section>
+      </Match>
+      <Match when={props.job.status === 'adding'}>
+        <Trans>
+          Loading continues in the background. You can leave and come back to
+          follow it or stop it.
+        </Trans>
+      </Match>
+      <Match when={props.job.status === 'stopped'}>
+        <Trans>
+          Puzzles already added or updated are kept. Start loading again to add
+          the rest.
+        </Trans>
+      </Match>
+    </Switch>
+  );
+}
+
+function LoadHistory(props: { job: CatalogueLoadJob }): JSX.Element {
+  const format = useCatalogueFormat();
+  return (
+    <>
+      {' '}
+      <Entry
+        behavior="read"
+        title={<Trans>From</Trans>}
+        description={props.job.source}
+      />
+      <Entry
+        behavior="read"
+        title={<Trans>Last activity</Trans>}
+        description={format.time(props.job.updatedAt)}
+      />
+      <Show when={props.job.finishedAt} keyed>
+        {(finishedAt) => (
+          <Entry
+            behavior="read"
+            title={<Trans>Ended</Trans>}
+            description={format.time(finishedAt)}
+          />
+        )}
+      </Show>
+    </>
+  );
+}
+
+function LoadFigures(props: { job: CatalogueLoadJob }): JSX.Element {
+  const format = useCatalogueFormat();
+  return (
+    <Collection
+      scope="topic"
+      title={
+        props.job.status === 'adding' ? (
+          <Trans>This load so far</Trans>
+        ) : (
+          <Trans>Latest load</Trans>
+        )
+      }
+    >
+      <Entry
+        behavior="read"
+        title={<Trans>Processed</Trans>}
+        value={format.count(props.job.processed)}
+      />
+      <Entry
+        behavior="read"
+        title={<Trans>Added</Trans>}
+        value={format.count(props.job.added)}
+        dataSet={{ testid: 'puzzle-load-added' }}
+      />
+      <Entry
+        behavior="read"
+        title={<Trans>Updated</Trans>}
+        value={format.count(props.job.updated)}
+        dataSet={{ testid: 'puzzle-load-updated' }}
+      />
+      <Entry
+        behavior="read"
+        title={<Trans>Broken</Trans>}
+        value={format.count(props.job.broken)}
+        dataSet={{ testid: 'puzzle-load-broken' }}
+      />
+      <Entry
+        behavior="read"
+        title={<Trans>Duplicates skipped</Trans>}
+        value={format.count(props.job.duplicates)}
+      />
+      <LoadHistory job={props.job} />{' '}
+    </Collection>
+  );
+}
+
+/**
+ * The latest load, at the top of the loader's hub: how it stands and how
+ * far it is, what a running or stopped load means, why it failed; then
+ * `children` (the hub's command, near the top); then its figures in
+ * grouped digits and when it last moved.
+ */
+export function CatalogueLoadResultView(props: {
+  job: CatalogueLoadJob;
+  /** What follows how far it is and comes before its figures: the hub's command and rows. */
+  children?: JSX.Element;
+}): JSX.Element {
+  const { t } = useLingui();
+  return (
+    <Section purpose="chapter" testId="puzzle-load-result">
+      <Section purpose="workflow">
+        <ResultStatus job={props.job} />
+        <Progress
+          scope="job"
+          state={
+            props.job.status === 'failed'
+              ? 'failed'
+              : props.job.status === 'finished'
+                ? 'completed'
+                : 'active'
+          }
+          name={t`Puzzles processed`}
+          fraction={props.job.progress}
+          summary={<ProgressNote job={props.job} />}
+        />
+      </Section>
+      {props.children}
+      <LoadFigures job={props.job} />
+    </Section>
+  );
+}

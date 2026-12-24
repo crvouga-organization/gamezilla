@@ -1,0 +1,28 @@
+import { expect, test } from 'bun:test';
+import { HISTOGRAM_BOUNDARIES } from '@platform/observability-shared/metric-contract';
+import {
+  BUG_REPORT_SEND_DURATION_METRIC,
+  BUG_REPORT_SENDS_METRIC,
+  bugReportSendOutcome,
+  createBugReportSendMetrics,
+} from '@product/feedback-server/send-metrics';
+
+test('only a send the server could not take counts as failed', () => {
+  expect([200, 201].map(bugReportSendOutcome)).toEqual(['taken', 'taken']);
+  expect([400, 403, 409, 429].map(bugReportSendOutcome)).toEqual([
+    'refused',
+    'refused',
+    'refused',
+    'refused',
+  ]);
+  expect([500, 503].map(bugReportSendOutcome)).toEqual(['failed', 'failed']);
+});
+
+test('sends are counted and timed under the bounds the objectives read', () => {
+  expect(BUG_REPORT_SENDS_METRIC.type).toBe('counter');
+  expect(BUG_REPORT_SEND_DURATION_METRIC.unit).toBe('s');
+  expect(HISTOGRAM_BOUNDARIES).toContain(2.5);
+  expect(HISTOGRAM_BOUNDARIES).toContain(5);
+  const record = createBugReportSendMetrics();
+  expect(() => record({ status: 503, durationMs: -1 })).not.toThrow();
+});

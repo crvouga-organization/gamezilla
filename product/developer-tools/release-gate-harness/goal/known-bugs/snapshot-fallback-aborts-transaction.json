@@ -1,0 +1,4 @@
+{
+  "summary": "A result query that fell back on a missing optional table left its PostgreSQL snapshot transaction aborted, so every later statement failed",
+  "regressionTest": "platform/sync-engine/sync-engine-harness/tests/snapshot-optional-relation.test.ts"
+}

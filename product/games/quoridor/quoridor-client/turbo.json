@@ -1,0 +1,21 @@
+{
+  "$schema": "https://v2-11-3.turborepo.dev/schema.json",
+  "extends": ["//"],
+  "tasks": {
+    "src": {
+      "dependsOn": [
+        "@platform/assert-shared#src",
+        "@platform/async-client#src",
+        "@platform/clock-client#src",
+        "@platform/lingui-solid-client#src",
+        "@platform/turn-game-shared#src",
+        "@platform/ui-semantic-client#src",
+        "@product/game-menu-client#src",
+        "@product/how-to-play-client#src",
+        "@product/quoridor-board-client#src",
+        "@product/quoridor-shared#src",
+        "@product/turn-game-client#src"
+      ]
+    }
+  }
+}

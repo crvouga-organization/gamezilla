@@ -1,0 +1,4 @@
+{
+  "summary": "GitHub artifact listing can include two attempts with the same artifact name (IDs 11 and 12). Downloading both by name selects the same archive twice. ci-artifacts.ts lists every page of the run's artifacts, keeps the newest ID per name, and downloads each artifact into its own directory.",
+  "regressionTest": "product/developer-tools/release-gate-harness/scripts/ci-artifacts.test.ts"
+}

@@ -1,0 +1,32 @@
+{
+  "name": "@platform/room-adapter-durable-object-server",
+  "version": "0.0.0",
+  "private": true,
+  "exports": {
+    "./adapter": "./src/adapter.ts",
+    "./observability": "./src/observability.ts",
+    "./ping-auto-response": "./src/ping-auto-response.ts"
+  },
+  "scripts": {
+    "lint": "bun run ../../build/workspace-cli-harness/scripts/lint-package.ts",
+    "tc": "tsc --noEmit --incremental --tsBuildInfoFile .cache/tc.tsbuildinfo -p ./tsconfig.tc.json"
+  },
+  "dependencies": {
+    "@opentelemetry/api": "catalog:",
+    "@platform/assert-shared": "workspace:*",
+    "@platform/clock-shared": "workspace:*",
+    "@platform/observability-server": "workspace:*",
+    "@platform/observability-shared": "workspace:*",
+    "@platform/room-adapter-durable-object-shared": "workspace:*",
+    "@platform/room-server": "workspace:*",
+    "@platform/room-shared": "workspace:*",
+    "@platform/uuid-shared": "workspace:*"
+  },
+  "devDependencies": {
+    "@types/bun": "catalog:",
+    "@typescript/native": "catalog:",
+    "typescript": "catalog:"
+  },
+  "category": "server",
+  "language": "typescript"
+}

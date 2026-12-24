@@ -3,34 +3,34 @@
 set -euo pipefail
 cd "${MISE_PROJECT_ROOT:-$PWD}"
 bun test \
-  libs/release-gate-harness-ts/scripts/factory-readiness.test.ts \
-  libs/release-gate-harness-ts/scripts/verify-coverage.test.ts \
-  libs/release-gate-harness-ts/scripts/p10-config-policy.test.ts \
-  libs/tools-harness-ts/scripts/dbc-analyze.test.ts \
-  libs/tools-harness-ts/scripts/dbc-mutation.test.ts \
-  libs/tools-harness-ts/scripts/dbc-coverage.test.ts \
-  libs/tools-harness-ts/scripts/bun-test-batches.test.ts \
-  libs/release-gate-harness-ts/scripts/in-process-default.test.ts \
-  libs/tools-harness-ts/scripts/ci-budgets.test.ts \
-  libs/tools-harness-ts/scripts/ci-duration.test.ts \
-  libs/tools-harness-ts/scripts/workflow-budget-policy.test.ts \
-  libs/tools-harness-ts/scripts/workflow-deadline.test.ts \
-  libs/tools-harness-ts/scripts/workflow-pr-sizing.test.ts \
-  libs/tools-harness-ts/scripts/verify-nightly-workflow.test.ts \
-  libs/tools-harness-ts/scripts/workflow-cache.test.ts \
-  libs/release-gate-harness-ts/scripts/coverage-worker-scheduling.test.ts \
-  libs/tools-harness-ts/scripts/mise-setup-cache.test.ts \
-  libs/tools-harness-ts/scripts/nightly-game-spec-turn.test.ts \
-  libs/tools-harness-ts/scripts/chrome-for-testing.test.ts \
-  libs/release-gate-harness-ts/scripts/nightly-visual-guard.test.ts \
-  libs/tools-harness-ts/scripts/ci-stage.test.ts \
-  libs/release-gate-harness-ts/scripts/verify-profile.test.ts \
-  libs/tools-harness-ts/scripts/turbo-ci-plan.test.ts \
-  libs/tools-harness-ts/scripts/turbo-ci-balance.test.ts \
-  libs/release-gate-harness-ts/scripts/workflow-remote.test.ts \
-  libs/tools-harness-ts/scripts/pr-selection.test.ts \
-  libs/release-gate-harness-ts/scripts/verify-pr-preflight.test.ts \
-  libs/tools-harness-ts/scripts/verify-nightly-verdict.test.ts \
-  libs/tools-harness-ts/scripts/workflow-caller-permissions.test.ts \
-  libs/release-gate-harness-ts/scripts/ci-artifacts.test.ts
-exec bun libs/release-gate-harness-ts/scripts/verify-coverage.ts --critical
+  product/developer-tools/release-gate-harness/scripts/factory-readiness.test.ts \
+  product/developer-tools/release-gate-harness/scripts/verify-coverage.test.ts \
+  product/developer-tools/release-gate-harness/scripts/p10-config-policy.test.ts \
+  platform/build/workspace-cli-harness/scripts/dbc-analyze.test.ts \
+  platform/build/workspace-cli-harness/scripts/dbc-mutation.test.ts \
+  platform/build/workspace-cli-harness/scripts/dbc-coverage.test.ts \
+  platform/build/workspace-cli-harness/scripts/bun-test-batches.test.ts \
+  product/developer-tools/release-gate-harness/scripts/in-process-default.test.ts \
+  platform/build/workspace-cli-harness/scripts/ci-budgets.test.ts \
+  platform/build/workspace-cli-harness/scripts/ci-duration.test.ts \
+  platform/build/workspace-cli-harness/scripts/workflow-budget-policy.test.ts \
+  platform/build/workspace-cli-harness/scripts/workflow-deadline.test.ts \
+  platform/build/workspace-cli-harness/scripts/workflow-pr-sizing.test.ts \
+  platform/build/workspace-cli-harness/scripts/verify-nightly-workflow.test.ts \
+  platform/build/workspace-cli-harness/scripts/workflow-cache.test.ts \
+  product/developer-tools/release-gate-harness/scripts/coverage-worker-scheduling.test.ts \
+  platform/build/workspace-cli-harness/scripts/mise-setup-cache.test.ts \
+  platform/build/workspace-cli-harness/scripts/nightly-game-spec-turn.test.ts \
+  platform/build/workspace-cli-harness/scripts/chrome-for-testing.test.ts \
+  product/developer-tools/release-gate-harness/scripts/nightly-visual-guard.test.ts \
+  platform/build/workspace-cli-harness/scripts/ci-stage.test.ts \
+  product/developer-tools/release-gate-harness/scripts/verify-profile.test.ts \
+  platform/build/workspace-cli-harness/scripts/turbo-ci-plan.test.ts \
+  platform/build/workspace-cli-harness/scripts/turbo-ci-balance.test.ts \
+  product/developer-tools/release-gate-harness/scripts/workflow-remote.test.ts \
+  platform/build/workspace-cli-harness/scripts/pr-selection.test.ts \
+  product/developer-tools/release-gate-harness/scripts/verify-pr-preflight.test.ts \
+  platform/build/workspace-cli-harness/scripts/verify-nightly-verdict.test.ts \
+  platform/build/workspace-cli-harness/scripts/workflow-caller-permissions.test.ts \
+  product/developer-tools/release-gate-harness/scripts/ci-artifacts.test.ts
+exec bun product/developer-tools/release-gate-harness/scripts/verify-coverage.ts --critical

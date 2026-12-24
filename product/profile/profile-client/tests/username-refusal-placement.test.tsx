@@ -1,0 +1,349 @@
+import { afterEach, expect, mock, test } from 'bun:test';
+import { renderWithI18n } from '@platform/bun-test-solid-client/render';
+import { ClockProvider } from '@platform/clock-client/solid';
+import {
+  createSecureStorageStore,
+  SecureStorageStoreProvider,
+} from '@platform/secure-storage-client/solid';
+import type { MutationClient } from '@platform/sync-engine-client/create-mutation-client';
+import { MutationClientContext } from '@platform/sync-engine-client/mutation-client-context';
+import type { MutationFeedback } from '@platform/sync-engine-client/mutation-status';
+import { SyncEngineProvider } from '@platform/sync-engine-client/sync-engine-context';
+import type { SyncEngine } from '@platform/sync-engine-client/sync-engine-port';
+import {
+  INITIAL_SYNC_STATUS,
+  type SyncEngineStatus,
+} from '@platform/sync-engine-client/sync-status';
+import { acknowledgeWriteRejectionMutation } from '@platform/sync-engine-shared/acknowledge-write-rejection';
+import type { AppRouter } from '@platform/ui-semantic-client/semantic-navigation';
+import { TaskContext } from '@platform/ui-semantic-client/testing';
+import { AuthClientProvider } from '@product/auth-client/auth-client-provider';
+import { LAST_LOCAL_ACCOUNT_ID_KEY } from '@product/auth-shared/auth-storage-keys';
+import { ModerationProvider } from '@product/moderation-client/moderation-context';
+import { shippedModerationRules } from '@product/moderation-shared/moderation-rules';
+import { markWritten } from '@product/moderation-shared/user-written';
+import { ProfileHandleScreen } from '@product/profile-client/profile-handle-screen';
+import { ProfileScreen } from '@product/profile-client/profile-screen';
+import type { ProfileRow } from '@product/profile-shared/profile-row-sql';
+import { Handles } from '@product/test-ids-shared/handles';
+import { cleanup, fireEvent, screen } from '@solidjs/testing-library';
+import type { JSX } from '@solidjs/web';
+import { flush } from 'solid-js';
+import { profileRowSyncEngine } from './profile-row-sync-engine';
+
+afterEach(cleanup);
+
+type AuthPort = Parameters<typeof AuthClientProvider>[0]['port'];
+type StoreArg = Parameters<typeof createSecureStorageStore>[0];
+
+const PROFILE_ID = '08ec5255-3ed5-4d8c-9ad9-bd183cb34448';
+const PHONE = { width: 414, height: 714 };
+
+const ROUTER: AppRouter = {
+  push: () => undefined,
+  replace: () => undefined,
+  back: () => undefined,
+  canGoBack: () => false,
+};
+
+const STILL = {
+  clock: { now: () => Date.parse('2026-12-22T00:00:00.000Z') },
+  timers: {
+    setTimeout: () => 0,
+    clearTimeout: () => undefined,
+    setInterval: () => 0,
+    clearInterval: () => undefined,
+  },
+};
+
+const PROFILE_ROWS: readonly ProfileRow[] = [
+  {
+    id: PROFILE_ID,
+    created_at: '2026-10-01T00:00:00.000Z',
+    username: markWritten('username', 'alice_one'),
+    username_changed_at: '2026-12-21T20:00:00.000Z',
+    avatar_config: null,
+    account_kind: 'human',
+  },
+];
+
+function memoryStore(initial: Record<string, string>) {
+  const map = new Map<string, string>(Object.entries(initial));
+  const storage: StoreArg = {
+    getItem: async (key) => map.get(key) ?? null,
+    setItem: async (key, value) => {
+      map.set(key, value);
+    },
+    deleteItem: async (key) => {
+      map.delete(key);
+    },
+    peekItem: (key) => map.get(key) ?? null,
+  };
+  return createSecureStorageStore(storage);
+}
+
+function stubAuthClient(): AuthPort {
+  const snapshot = { session: null, isHydrated: true, error: null };
+  return {
+    provider: 'test',
+    session: {
+      getSnapshot: () => snapshot,
+      subscribe: () => () => undefined,
+      refresh: async () => undefined,
+    },
+    signIn: async () => undefined,
+    requestEmailLink: async () => undefined,
+    signInWithEmailLink: async () => undefined,
+    signOut: async () => undefined,
+    signOutEverywhere: async () => undefined,
+    listIdentities: async () => [],
+    prepareLink: async () => undefined,
+    linkProvider: async () => undefined,
+    unlinkProvider: async () => [],
+    createSeparateAccount: async () => undefined,
+    getFreshToken: async () => null,
+  };
+}
+
+function createFeedbackEngine(
+  initialFeedback: readonly MutationFeedback[],
+  online: boolean
+) {
+  let feedbackRows = initialFeedback;
+  const feedbackListeners = new Set<() => void>();
+  const statusSnapshot: SyncEngineStatus = {
+    ...INITIAL_SYNC_STATUS,
+    online,
+  };
+  const base = profileRowSyncEngine({
+    getSnapshot: () => PROFILE_ROWS,
+    getHydrated: () => true,
+    subscribe: () => () => undefined,
+    onWatch: () => undefined,
+  });
+  const engine: SyncEngine = {
+    ...base,
+    status: {
+      getSnapshot: () => statusSnapshot,
+      subscribe: () => () => undefined,
+    },
+    unheardRefusals: () => ({
+      getSnapshot: () => [],
+      getHydrated: () => true,
+      subscribe: () => () => undefined,
+    }),
+    mutationFeedback: () => ({
+      getSnapshot: () => feedbackRows,
+      getHydrated: () => true,
+      subscribe: (listener) => {
+        feedbackListeners.add(listener);
+        return () => feedbackListeners.delete(listener);
+      },
+    }),
+  };
+  const setFeedback = (next: readonly MutationFeedback[]) => {
+    feedbackRows = next;
+    for (const listener of feedbackListeners) listener();
+    flush();
+  };
+  return { engine, setFeedback };
+}
+
+function createSpyMutationClient() {
+  const mutate = mock(
+    async (_mutation: unknown, _args: unknown) =>
+      ({ ok: true, mutationId: 'ack-id' }) as const
+  );
+  const client: MutationClient = {
+    query: async () => [],
+    mutate,
+    drain: async () => undefined,
+  };
+  return { client, mutate };
+}
+
+async function mountWithProviders(
+  engine: SyncEngine,
+  client: MutationClient,
+  renderScreen: () => JSX.Element
+) {
+  const store = memoryStore({ [LAST_LOCAL_ACCOUNT_ID_KEY]: PROFILE_ID });
+  await store.hydrate(LAST_LOCAL_ACCOUNT_ID_KEY);
+  return renderWithI18n(() => (
+    <ClockProvider clock={STILL.clock} timers={STILL.timers}>
+      <SecureStorageStoreProvider value={store}>
+        <AuthClientProvider port={stubAuthClient()}>
+          <TaskContext viewport={PHONE} destination={ROUTER} collection={PHONE}>
+            <ModerationProvider rules={shippedModerationRules()}>
+              <SyncEngineProvider value={engine}>
+                <MutationClientContext value={client}>
+                  {renderScreen()}
+                </MutationClientContext>
+              </SyncEngineProvider>
+            </ModerationProvider>
+          </TaskContext>
+        </AuthClientProvider>
+      </SecureStorageStoreProvider>
+    </ClockProvider>
+  ));
+}
+
+function createHarness(
+  initialFeedback: readonly MutationFeedback[],
+  online = true
+) {
+  const { engine, setFeedback } = createFeedbackEngine(initialFeedback, online);
+  const { client, mutate } = createSpyMutationClient();
+  const mount = (renderScreen: () => JSX.Element) =>
+    mountWithProviders(engine, client, renderScreen);
+  return { mount, mutate, setFeedback };
+}
+
+test('profile screen omits username form refusal errors', async () => {
+  const { mount } = createHarness([
+    {
+      mutationId: 'taken-0',
+      status: 'rejected',
+      rejectionId: 'local:taken-0',
+      code: 'USERNAME_TAKEN',
+      message: 'Username is taken.',
+    },
+  ]);
+
+  await mount(() => <ProfileScreen />);
+
+  expect(screen.getByTestId(Handles.profileDisplayUsername).textContent).toBe(
+    '@alice_one'
+  );
+  expect(screen.queryByTestId(Handles.profileUsernameRefusal)).toBeNull();
+  expect(screen.queryByText(/Username is taken/)).toBeNull();
+  expect(
+    screen.queryByRole('button', { name: 'Choose a username' })
+  ).toBeNull();
+});
+
+test('profile screen still shows pending offline username sync status', async () => {
+  const { mount } = createHarness(
+    [
+      {
+        mutationId: 'pending-1',
+        status: 'pending',
+        rejectionId: null,
+        code: null,
+        message: null,
+      },
+    ],
+    false
+  );
+
+  await mount(() => <ProfileScreen />);
+
+  expect(
+    screen.getByTestId(Handles.profileUsernamePending).textContent
+  ).toContain(
+    'Your username change will be shared when the connection returns.'
+  );
+});
+
+test('username form shows an unacknowledged refusal inline and acknowledges it on edit', async () => {
+  const { mount, mutate } = createHarness([
+    {
+      mutationId: 'taken-1',
+      status: 'rejected',
+      rejectionId: 'local:taken-1',
+      code: 'USERNAME_TAKEN',
+      message: 'Username is taken.',
+    },
+  ]);
+
+  await mount(() => <ProfileHandleScreen />);
+
+  expect(
+    screen.getByTestId(Handles.profileUsernameRefusal).textContent
+  ).toContain('Username is taken');
+
+  const input = screen.getByRole('textbox', { name: 'Username' });
+  fireEvent.input(input, { target: { value: 'alice_two' } });
+  flush();
+
+  expect(screen.queryByTestId(Handles.profileUsernameRefusal)).toBeNull();
+  expect(mutate).toHaveBeenCalledWith(acknowledgeWriteRejectionMutation, {
+    mutationId: 'taken-1',
+  });
+});
+
+test('username form acknowledges a seen refusal when leaving, but leaves pending changes unacknowledged', async () => {
+  const refused = createHarness([
+    {
+      mutationId: 'taken-2',
+      status: 'rejected',
+      rejectionId: 'local:taken-2',
+      code: 'USERNAME_TAKEN',
+      message: 'Username is taken.',
+    },
+  ]);
+  const refusedRender = await refused.mount(() => <ProfileHandleScreen />);
+  expect(
+    screen.getByTestId(Handles.profileUsernameRefusal).textContent
+  ).toContain('Username is taken');
+  refusedRender.unmount();
+  expect(refused.mutate).toHaveBeenCalledWith(
+    acknowledgeWriteRejectionMutation,
+    { mutationId: 'taken-2' }
+  );
+
+  cleanup();
+
+  const pending = createHarness(
+    [
+      {
+        mutationId: 'offline-1',
+        status: 'pending',
+        rejectionId: null,
+        code: null,
+        message: null,
+      },
+    ],
+    false
+  );
+  const pendingRender = await pending.mount(() => <ProfileHandleScreen />);
+  expect(
+    screen.getByTestId(Handles.profileUsernamePending).textContent
+  ).toContain(
+    'Your username change will be shared when the connection returns.'
+  );
+  pendingRender.unmount();
+  expect(pending.mutate).not.toHaveBeenCalled();
+});
+
+test('username form acknowledges a refusal that arrives after the user already edited the field', async () => {
+  const { mount, mutate, setFeedback } = createHarness([
+    {
+      mutationId: 'in-flight-1',
+      status: 'pending',
+      rejectionId: null,
+      code: null,
+      message: null,
+    },
+  ]);
+
+  await mount(() => <ProfileHandleScreen />);
+  const input = screen.getByRole('textbox', { name: 'Username' });
+  fireEvent.input(input, { target: { value: 'alice_next' } });
+  flush();
+
+  setFeedback([
+    {
+      mutationId: 'in-flight-1',
+      status: 'rejected',
+      rejectionId: 'local:in-flight-1',
+      code: 'USERNAME_TAKEN',
+      message: 'Username is taken.',
+    },
+  ]);
+
+  expect(screen.queryByTestId(Handles.profileUsernameRefusal)).toBeNull();
+  expect(mutate).toHaveBeenCalledWith(acknowledgeWriteRejectionMutation, {
+    mutationId: 'in-flight-1',
+  });
+});

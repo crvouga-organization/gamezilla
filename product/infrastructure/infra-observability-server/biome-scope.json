@@ -1,0 +1,8 @@
+{
+  "plugin:./platform/build/workspace-cli-harness/biome-plugins/observability-boundary-imports.grit": [
+    "!**/product/infrastructure/infra-observability-server/src/person-trouble-document.ts",
+    "!**/product/infrastructure/infra-observability-server/src/person-trouble-probe.ts",
+    "!**/product/infrastructure/infra-observability-server/src/app-trace-probe.ts",
+    "!**/product/infrastructure/infra-observability-server/src/failing-span-site.ts"
+  ]
+}

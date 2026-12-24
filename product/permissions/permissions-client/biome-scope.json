@@ -1,0 +1,17 @@
+{
+  "plugin:./platform/build/workspace-cli-harness/biome-plugins/no-tier-vocabulary.grit": [
+    "!**/product/permissions/permissions-client/src/**"
+  ],
+  "plugin:./platform/build/workspace-cli-harness/biome-plugins/no-tier-vocabulary-string.grit": [
+    "!**/product/permissions/permissions-client/src/**"
+  ],
+  "plugin:./platform/build/workspace-cli-harness/biome-plugins/import-access-facts.grit": [
+    "!**/product/permissions/permissions-client/src/**"
+  ],
+  "plugin:./platform/build/workspace-cli-harness/biome-plugins/import-access-model.grit": [
+    "!**/product/permissions/permissions-client/src/**"
+  ],
+  "plugin:./platform/build/workspace-cli-harness/biome-plugins/no-access-state-vocabulary.grit": [
+    "!**/product/permissions/permissions-client/src/**"
+  ]
+}

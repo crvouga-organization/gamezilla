@@ -1,0 +1,26 @@
+{
+  "$schema": "https://v2-11-3.turborepo.dev/schema.json",
+  "extends": ["//"],
+  "tasks": {
+    "src": {
+      "dependsOn": [
+        "@platform/assert-shared#src",
+        "@platform/clock-shared#src",
+        "@platform/db-schema-shared#src",
+        "@platform/db-schema-sqlite-shared#src",
+        "@platform/deterministic-scenario-shared#src",
+        "@platform/logger-shared#src",
+        "@platform/object-store-shared#src",
+        "@platform/postgres-emulates-server#src",
+        "@platform/sql-client-postgres-server#src",
+        "@platform/sql-client-postgres-shared#src",
+        "@platform/sql-client-shared#src",
+        "@platform/sql-client-sqlite-server#src",
+        "@platform/sql-client-sqlite-web-client#src",
+        "@platform/sql-client-sqlite-web-shared#src",
+        "@platform/sql-shared#src",
+        "@platform/test-runtime-shared#src"
+      ]
+    }
+  }
+}

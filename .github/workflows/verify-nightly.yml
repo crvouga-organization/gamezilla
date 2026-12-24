@@ -196,9 +196,9 @@ jobs:
         id: plan
         env:
           VERIFY_ACTIVE_RUNS: ${{ steps.demand.outputs.runs }}
-        run: bun run libs/secrets-server-ts/scripts/secrets-run.ts --fixture -- bun run libs/tools-harness-ts/scripts/verify-plan.ts
+        run: bun run product/infrastructure/infra-secrets-server/scripts/secrets-run.ts --fixture -- bun run platform/build/workspace-cli-harness/scripts/verify-plan.ts
       - name: Export immutable plan
-        run: bun run libs/tools-harness-ts/scripts/verify-plan-transfer.ts --export
+        run: bun run platform/build/workspace-cli-harness/scripts/verify-plan-transfer.ts --export
       - name: Upload immutable plan
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
@@ -228,7 +228,7 @@ jobs:
           if-no-files-found: ignore
       - name: Build shared prerequisites and warm their cache
         continue-on-error: true
-        run: bun run libs/secrets-server-ts/scripts/secrets-run.ts --fixture -- env TURBO_CACHE=local:rw,remote:rw TURBO_CONCURRENCY="$VERIFY_CONCURRENCY" bun run libs/tools-harness-ts/scripts/verify-shard-run.ts "$VERIFY_SHARDS"
+        run: bun run product/infrastructure/infra-secrets-server/scripts/secrets-run.ts --fixture -- env TURBO_CACHE=local:rw,remote:rw TURBO_CONCURRENCY="$VERIFY_CONCURRENCY" bun run platform/build/workspace-cli-harness/scripts/verify-shard-run.ts "$VERIFY_SHARDS"
       - name: Transfer prerequisite outputs
         if: always() && !cancelled()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
@@ -311,10 +311,10 @@ jobs:
           product-identity-json: ${{ vars.PRODUCT_IDENTITY_JSON }}
           tools: ${{ steps.tools.outputs.install || '' }}
       - name: Restore immutable plan and required prerequisites
-        run: bun run libs/tools-harness-ts/scripts/verify-stage-transfer.ts
+        run: bun run platform/build/workspace-cli-harness/scripts/verify-stage-transfer.ts
       - name: Select task toolchains
         id: browser
-        run: bun run libs/tools-harness-ts/scripts/verify-browser-tasks.ts
+        run: bun run platform/build/workspace-cli-harness/scripts/verify-browser-tasks.ts
       - name: Install pinned solver for model checks
         if: steps.browser.outputs.solver == 'true'
         env:
@@ -322,7 +322,7 @@ jobs:
         run: mise install java http:apalache
       - name: Install pinned toolchain for formal verification
         if: steps.browser.outputs.formal == 'true'
-        working-directory: pkgs/db-schema-root-harness-ts
+        working-directory: platform/db/db-schema-harness
         env:
           GITHUB_TOKEN: ${{ github.token }}
         run: mise install --yes http:lean http:apalache java
@@ -332,7 +332,7 @@ jobs:
         uses: ./.github/actions/visual-renderer
       - name: verify
         timeout-minutes: 40
-        run: bun run libs/secrets-server-ts/scripts/secrets-run.ts --fixture -- env TURBO_CACHE=local:rw,remote:rw TURBO_CONCURRENCY="$VERIFY_CONCURRENCY" bun run libs/tools-harness-ts/scripts/verify-shard-run.ts "$VERIFY_SHARD"
+        run: bun run product/infrastructure/infra-secrets-server/scripts/secrets-run.ts --fixture -- env TURBO_CACHE=local:rw,remote:rw TURBO_CONCURRENCY="$VERIFY_CONCURRENCY" bun run platform/build/workspace-cli-harness/scripts/verify-shard-run.ts "$VERIFY_SHARD"
       - name: Upload queryable trace artifacts
         if: always() && !cancelled()
         continue-on-error: true
@@ -341,8 +341,9 @@ jobs:
           name: observability-traces-${{ github.run_id }}-${{ env.VERIFY_SHARD }}
           path: |
             apps/*/.cache/harness-report/*/traces/*.ndjson
-            libs/*/.cache/harness-report/*/traces/*.ndjson
-            pkgs/*/.cache/harness-report/*/traces/*.ndjson
+            product/*/*/.cache/harness-report/*/traces/*.ndjson
+            product/games/*/*/.cache/harness-report/*/traces/*.ndjson
+            platform/*/*/.cache/harness-report/*/traces/*.ndjson
           retention-days: 3
           overwrite: true
           include-hidden-files: true
@@ -408,7 +409,7 @@ jobs:
       - name: Run fan-in consumers
         if: needs.verify-nightly-gate-start.result == 'success'
         timeout-minutes: 40
-        run: bun run libs/secrets-server-ts/scripts/secrets-run.ts --fixture -- env TURBO_CACHE=local:rw,remote:rw TURBO_CONCURRENCY="$VERIFY_CONCURRENCY" bun run libs/tools-harness-ts/scripts/verify-consumers.ts
+        run: bun run product/infrastructure/infra-secrets-server/scripts/secrets-run.ts --fixture -- env TURBO_CACHE=local:rw,remote:rw TURBO_CONCURRENCY="$VERIFY_CONCURRENCY" bun run platform/build/workspace-cli-harness/scripts/verify-consumers.ts
       - name: Upload queryable trace artifacts
         if: always() && !cancelled()
         continue-on-error: true
@@ -417,8 +418,9 @@ jobs:
           name: observability-traces-${{ github.run_id }}-consumers
           path: |
             apps/*/.cache/harness-report/*/traces/*.ndjson
-            libs/*/.cache/harness-report/*/traces/*.ndjson
-            pkgs/*/.cache/harness-report/*/traces/*.ndjson
+            product/*/*/.cache/harness-report/*/traces/*.ndjson
+            product/games/*/*/.cache/harness-report/*/traces/*.ndjson
+            platform/*/*/.cache/harness-report/*/traces/*.ndjson
           retention-days: 3
           overwrite: true
           include-hidden-files: true
@@ -446,13 +448,13 @@ jobs:
           if-no-files-found: ignore
       - name: Transfer shard verdicts
         if: always() && !cancelled()
-        run: bun run libs/tools-harness-ts/scripts/verify-artifact-download.ts verify-results- .cache/verify-ci/transfers verdict || echo "::warning::No shard verdicts to aggregate"
+        run: bun run platform/build/workspace-cli-harness/scripts/verify-artifact-download.ts verify-results- .cache/verify-ci/transfers verdict || echo "::warning::No shard verdicts to aggregate"
       - name: Summarize every suite
         if: always() && !cancelled()
         env:
           START_RESULT: ${{ needs.verify-nightly-gate-start.result }}
           SHARD_RESULT: ${{ needs.verify-nightly-gate-shards.result }}
-        run: bun run libs/tools-harness-ts/scripts/verify-verdict.ts
+        run: bun run platform/build/workspace-cli-harness/scripts/verify-verdict.ts
       - name: Save measured task durations
         if: always() && !cancelled() && hashFiles('.cache/verify-ci/measured-costs.json') != ''
         uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
@@ -516,20 +518,20 @@ jobs:
       - name: Compare SQL emulators with disposable PostgreSQL
         if: matrix.shard == 1
         timeout-minutes: 2
-        run: bash pkgs/sql-client-contract-harness-ts/verify-postgres.sh
+        run: bash platform/sql/sql-client-contract-harness/verify-postgres.sh
       - name: verify-nightly:random
         timeout-minutes: 40
         env:
           TURBO_CONCURRENCY: '1'
           PBT_CONCURRENCY: '1'
-        run: bun run libs/secrets-server-ts/scripts/secrets-run.ts --fixture -- bun run libs/tools-harness-ts/scripts/turbo-ci-run.ts verify-nightly:random
+        run: bun run product/infrastructure/infra-secrets-server/scripts/secrets-run.ts --fixture -- bun run platform/build/workspace-cli-harness/scripts/turbo-ci-run.ts verify-nightly:random
       - name: Retain seeds and the run summary
         if: always() && !cancelled()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: verify-nightly-random-${{ github.run_id }}-${{ matrix.shard }}
           path: |
-            apps/product-ts/.cache/randomized
+            apps/stack/.cache/randomized
             .turbo/runs/*.json
           retention-days: 3
           overwrite: true
@@ -573,7 +575,7 @@ jobs:
         env:
           BROWSER_PARTITION: ${{ inputs.browser-partition }}
           NIGHTLY_NIGHT: ${{ steps.budget.outputs.utc_day }}
-        run: bun run libs/secrets-server-ts/scripts/secrets-run.ts --fixture -- bun run libs/tools-harness-ts/scripts/turbo-ci-run.ts verify-nightly:browser
+        run: bun run product/infrastructure/infra-secrets-server/scripts/secrets-run.ts --fixture -- bun run platform/build/workspace-cli-harness/scripts/turbo-ci-run.ts verify-nightly:browser
       - name: Verify requested browser feature
         if: ${{ inputs.group == 'browser' && inputs.browser-spec != '' }}
         timeout-minutes: 40
@@ -584,10 +586,10 @@ jobs:
           BROWSER_PARTITION: ${{ inputs.browser-partition }}
         run: |
           [[ -z "$BROWSER_JOURNEY" && -z "$BROWSER_PARTITION" ]]
-          [[ "$BROWSER_SPEC" =~ ^specs/[a-z0-9-]+/[a-z0-9-]+\.feature$ && -f "$BROWSER_SPEC" ]]
+          [[ "$BROWSER_SPEC" =~ ^(product/[a-z0-9-]+|product/games/[a-z0-9-]+|platform/[a-z0-9-]+)/specs/[a-z0-9-]+\.feature$ && -f "$BROWSER_SPEC" ]]
           args=(-- "$BROWSER_SPEC")
           if [[ -n "$BROWSER_SCENARIO" ]]; then args+=(-t "$BROWSER_SCENARIO"); fi
-          bun run libs/secrets-server-ts/scripts/secrets-run.ts --fixture -- bunx turbo run test:stack --filter=@apps/product-ts -- "${args[@]}"
+          bun run product/infrastructure/infra-secrets-server/scripts/secrets-run.ts --fixture -- bunx turbo run test:stack --filter=@apps/stack -- "${args[@]}"
       - name: Capture requested production browser journeys
         if: ${{ inputs.group == 'browser' && inputs.browser-journey != '' }}
         timeout-minutes: 40
@@ -602,12 +604,12 @@ jobs:
             if ((shard > 4)); then export JOURNEY_CAPTURE_VIEWPORT=desktop; fi
             journeys=(--game-table "--part=$(((shard - 1) % 4))/4")
           elif [[ "$BROWSER_JOURNEY" == boot-time ]]; then
-            journeys=(specs/journeys/first-opening.feature specs/journeys/reopening.feature)
+            journeys=(product/journeys/specs/first-opening.feature product/journeys/specs/reopening.feature)
           else
-            [[ "$BROWSER_JOURNEY" =~ ^specs/(journeys/[a-z0-9-]+|billing/open-provider-pages)\.feature$ ]]
+            [[ "$BROWSER_JOURNEY" =~ ^product/(journeys/specs/[a-z0-9-]+|billing/specs/open-provider-pages)\.feature$ ]]
             journeys=("$BROWSER_JOURNEY")
           fi
-          bun run libs/secrets-server-ts/scripts/secrets-run.ts --fixture -- bunx turbo run test:release-journeys --filter=@apps/product-ts -- "${journeys[@]}"
+          bun run product/infrastructure/infra-secrets-server/scripts/secrets-run.ts --fixture -- bunx turbo run test:release-journeys --filter=@apps/stack -- "${journeys[@]}"
       - name: Retain browser reports and traces
         if: always() && !cancelled()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
@@ -616,10 +618,11 @@ jobs:
           path: |
             .turbo/runs/*.json
             apps/*/.cache/harness-report
-            apps/product-ts/.cache/stack-shard
-            apps/product-ts/.cache/critical-journeys/release-*/*/steps
-            libs/*/.cache/harness-report
-            pkgs/*/.cache/harness-report
+            apps/stack/.cache/stack-shard
+            apps/stack/.cache/critical-journeys/release-*/*/steps
+            product/*/*/.cache/harness-report
+            product/games/*/*/.cache/harness-report
+            platform/*/*/.cache/harness-report
           retention-days: 3
           overwrite: true
           include-hidden-files: true
@@ -649,15 +652,15 @@ jobs:
         uses: ./.github/actions/visual-renderer
         timeout-minutes: 2
       - name: Verify diagnostic tooling
-        run: bunx turbo run lint tc test ci:goals --filter=@libs/tools-harness-ts --filter=@libs/release-gate-harness-ts --concurrency=1
+        run: bunx turbo run lint tc test ci:goals --filter=@platform/workspace-cli-harness --filter=@product/release-gate-harness --concurrency=1
       - name: Export retained Storybook evidence only
         if: ${{ inputs.storybook-evidence-run != '' }}
         env:
           GH_TOKEN: ${{ github.token }}
-        run: bun run libs/tools-harness-ts/scripts/storybook-evidence.ts --export
+        run: bun run platform/build/workspace-cli-harness/scripts/storybook-evidence.ts --export
       - name: Check PR Storybook states
         if: ${{ !inputs.storybook-evidence-run && !inputs.storybook-pattern }}
-        run: bunx turbo run ci:storybook:0 ci:storybook:1 ci:storybook:2 ci:storybook:3 ci:storybook:4 ci:storybook:5 ci:storybook:6 ci:storybook:7 ci:storybook:8 ci:storybook:9 ci:storybook:10 ci:storybook:11 ci:storybook:12 ci:storybook:13 --filter=@pkgs/ui-root-harness-ts --concurrency=1
+        run: bunx turbo run ci:storybook:0 ci:storybook:1 ci:storybook:2 ci:storybook:3 ci:storybook:4 ci:storybook:5 ci:storybook:6 ci:storybook:7 ci:storybook:8 ci:storybook:9 ci:storybook:10 ci:storybook:11 ci:storybook:12 ci:storybook:13 --filter=@product/storybook-harness --concurrency=1
       - name: Check selected Storybook states
         if: ${{ !inputs.storybook-evidence-run && inputs.storybook-pattern != '' }}
         run: bun run storybook:test --grep "$STORYBOOK_PATTERN"
@@ -666,7 +669,7 @@ jobs:
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: verify-nightly-storybook-${{ github.run_id }}
-          path: pkgs/ui-root-harness-ts/.cache/storybook-test-results
+          path: product/developer-tools/storybook-harness/.cache/storybook-test-results
           retention-days: 3
           overwrite: true
           include-hidden-files: true
@@ -698,7 +701,7 @@ jobs:
       - *renderer
       - name: verify-nightly:visual
         timeout-minutes: 40
-        run: bun run libs/secrets-server-ts/scripts/secrets-run.ts --fixture -- bun run libs/tools-harness-ts/scripts/turbo-ci-run.ts verify-nightly:visual
+        run: bun run product/infrastructure/infra-secrets-server/scripts/secrets-run.ts --fixture -- bun run platform/build/workspace-cli-harness/scripts/turbo-ci-run.ts verify-nightly:visual
       - name: Retain the run summaries
         if: always() && !cancelled()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
@@ -716,7 +719,7 @@ jobs:
         with:
           name: pong-rendering-${{ github.run_id }}-${{ matrix.shard }}
           overwrite: true
-          path: pkgs/ui-root-harness-ts/.cache/storybook-test-results/pong-live*1440*/**
+          path: product/developer-tools/storybook-harness/.cache/storybook-test-results/pong-live*1440*/**
           retention-days: 3
           include-hidden-files: true
           if-no-files-found: ignore
@@ -754,7 +757,7 @@ jobs:
           VERIFY_TEST_CONCURRENCY: '1'
           TURBO_LOG_ORDER: stream
           TURBO_OUTPUT_LOGS: full
-        run: bun run libs/secrets-server-ts/scripts/secrets-run.ts --fixture -- bun run libs/tools-harness-ts/scripts/turbo-ci-run.ts verify-nightly:coverage
+        run: bun run product/infrastructure/infra-secrets-server/scripts/secrets-run.ts --fixture -- bun run platform/build/workspace-cli-harness/scripts/turbo-ci-run.ts verify-nightly:coverage
       - name: Retain the coverage report
         if: always() && !cancelled()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
@@ -791,7 +794,7 @@ jobs:
         run: |
           set -o pipefail
           mkdir -p .cache/verify-nightly
-          bun run libs/secrets-server-ts/scripts/secrets-run.ts --fixture -- bun run libs/tools-harness-ts/scripts/turbo-ci-run.ts verify-nightly:performance 2>&1 | tee .cache/verify-nightly/performance.log
+          bun run product/infrastructure/infra-secrets-server/scripts/secrets-run.ts --fixture -- bun run platform/build/workspace-cli-harness/scripts/turbo-ci-run.ts verify-nightly:performance 2>&1 | tee .cache/verify-nightly/performance.log
       - name: Retain the benchmark results
         if: always() && !cancelled()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
@@ -835,7 +838,7 @@ jobs:
           set -euo pipefail
           [[ "$REVISION" =~ ^[a-f0-9]{40}$ ]]
           git merge-base --is-ancestor "$REVISION" origin/main
-          cp --parents workspace-tools.json libs/tools-harness-ts/scripts/{checked-shape,lint-package-inputs,workspace-tools,ci-stage,pr-load}.ts "$RUNNER_TEMP"
+          cp --parents workspace-tools.json platform/build/workspace-cli-harness/scripts/{checked-shape,lint-package-inputs,workspace-tools,ci-stage,pr-load}.ts "$RUNNER_TEMP"
           git switch --detach "$REVISION"
       - uses: ./.github/actions/setup
         timeout-minutes: ${{ fromJSON(steps.budget.outputs.minutes) }}
@@ -843,7 +846,7 @@ jobs:
           product-identity-json: ${{ vars.PRODUCT_IDENTITY_JSON }}
           tools: bun node gh opentofu gitleaks actionlint
       - name: Execute PR checks
-        run: bun "$RUNNER_TEMP/libs/tools-harness-ts/scripts/pr-load.ts"
+        run: bun "$RUNNER_TEMP/platform/build/workspace-cli-harness/scripts/pr-load.ts"
       - name: Retain measurements
         if: always() && !cancelled()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
@@ -896,7 +899,7 @@ jobs:
           tools: bun gh
       - name: verify-nightly:end
         id: verdict
-        run: bun run libs/tools-harness-ts/scripts/verify-nightly-verdict.ts
+        run: bun run platform/build/workspace-cli-harness/scripts/verify-nightly-verdict.ts
       - name: Record the verdict in the telemetry archive
         env:
           PASSED: ${{ steps.verdict.outputs.passed }}
@@ -907,7 +910,7 @@ jobs:
           S3_SECRET_ACCESS_KEY: ${{ secrets.S3_SECRET_ACCESS_KEY }}
         if: ${{ always() && !cancelled() && steps.verdict.outputs.passed != '' && github.ref == 'refs/heads/main' && env.NIGHTLY_GROUP == 'all' }}
         run: >-
-          bun run apps/product-ts/scripts/ci-workflow-result.ts --workflow verify-nightly
+          bun run apps/stack/scripts/ci-workflow-result.ts --workflow verify-nightly
           --passed "$PASSED"
           --envs '["prd"]'
       - name: Confirm completion within the workflow deadline

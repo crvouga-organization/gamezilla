@@ -1,0 +1,62 @@
+import { Trans } from '@platform/lingui-solid-client/macro';
+import { Phrase } from '@platform/ui-semantic-client/semantic-content';
+import { useMyId } from '@product/auth-client/use-current-user';
+import { PERMISSION } from '@product/permissions-shared/permission-catalog';
+import { useSpaceRoomSessionId } from '@product/spaces-client/space-room-context';
+import { useSpaceCan } from '@product/spaces-client/use-space-can';
+
+import type { JSX } from '@solidjs/web';
+import { Match, Show, Switch } from 'solid-js';
+import { useMultiplayerScopeQueries } from './use-multiplayer-data';
+import { holdsBack, useUnfinishedGame } from './use-unfinished-game';
+
+const FIND_OPPONENT_OFFER = 'game-choice-multiplayer-offer';
+
+/**
+ * What finding an opponent offers, said under its choice in the game's
+ * choices (`data-offer`): seeking for the host who may seek, finishing the
+ * unfinished game first (returning to it is offered in place of seeking),
+ * or watching the host's search and game for anyone else in the space.
+ */
+export function FindOpponentOffer(props: {
+  /** What seeking is for, as the game says it. */
+  readonly children: JSX.Element;
+}): JSX.Element {
+  const myId = useMyId();
+  const { game, isLoading } = useUnfinishedGame();
+  const spaceId = useSpaceRoomSessionId();
+  const seeks = useSpaceCan(
+    () => spaceId() ?? '',
+    PERMISSION.matchmakingSeekForSpace
+  );
+  const scope = useMultiplayerScopeQueries(myId, spaceId);
+  const searching = () => scope.searches.rows()[0]?.standing === 'waiting';
+  const offer = (): string => {
+    if (holdsBack(game())) return 'return';
+    return seeks() ? 'seek' : 'watch';
+  };
+  return (
+    <Show
+      when={!isLoading()}
+      fallback={<Phrase purpose="citation">{props.children}</Phrase>}
+    >
+      <Phrase
+        purpose="citation"
+        testId={FIND_OPPONENT_OFFER}
+        dataSet={{ offer: offer() }}
+      >
+        <Switch fallback={props.children}>
+          <Match when={game()?.kind === 'custom'}>
+            <Trans>Finish your game first</Trans>
+          </Match>
+          <Match when={game()?.kind === 'matched' && holdsBack(game())}>
+            <Trans>Finish your matched game first</Trans>
+          </Match>
+          <Match when={searching()}>
+            <Trans>Searching for an opponent…</Trans>
+          </Match>
+        </Switch>
+      </Phrase>
+    </Show>
+  );
+}

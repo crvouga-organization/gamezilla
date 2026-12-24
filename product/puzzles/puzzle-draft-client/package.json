@@ -1,0 +1,40 @@
+{
+  "name": "@product/puzzle-draft-client",
+  "version": "0.0.0",
+  "private": true,
+  "exports": {
+    "./*": [
+      "./src/*.ts",
+      "./src/*.tsx",
+      "./src/*.d.ts"
+    ]
+  },
+  "scripts": {
+    "lint": "bun run ../../../platform/build/workspace-cli-harness/scripts/lint-package.ts",
+    "tc": "tsc --noEmit --incremental --tsBuildInfoFile .cache/tc.tsbuildinfo -p ./tsconfig.tc.json"
+  },
+  "dependencies": {
+    "@platform/async-shared": "workspace:*",
+    "@platform/lingui-solid-client": "workspace:*",
+    "@platform/policy-shared": "workspace:*",
+    "@platform/solid-context-client": "workspace:*",
+    "@platform/sync-engine-client": "workspace:*",
+    "@platform/turn-game-shared": "workspace:*",
+    "@platform/ui-semantic-client": "workspace:*",
+    "@platform/uuid-client": "workspace:*",
+    "@product/auth-client": "workspace:*",
+    "@product/game-puzzle-shared": "workspace:*",
+    "@product/moderation-client": "workspace:*",
+    "@product/permissions-client": "workspace:*",
+    "@product/turn-game-client": "workspace:*",
+    "@solidjs/web": "catalog:",
+    "solid-js": "catalog:"
+  },
+  "devDependencies": {
+    "@types/bun": "catalog:",
+    "@typescript/native": "catalog:",
+    "typescript": "catalog:"
+  },
+  "category": "client",
+  "language": "typescript"
+}

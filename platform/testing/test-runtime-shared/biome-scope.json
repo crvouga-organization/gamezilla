@@ -1,0 +1,15 @@
+{
+  "plugin:./platform/build/workspace-cli-harness/biome-plugins/no-world-objects.grit": [
+    "!**/platform/testing/test-runtime-shared/**"
+  ],
+  "plugin:./platform/build/workspace-cli-harness/biome-plugins/import-no-ui-framework.grit": [
+    "**/platform/testing/test-runtime-shared/src/**/*.{ts,tsx}",
+    "**/platform/testing/test-runtime-shared/tests/scheduler.contract.test.ts",
+    "**/platform/testing/test-runtime-shared/tests/network.contract.test.ts"
+  ],
+  "plugin:./platform/build/workspace-cli-harness/biome-plugins/import-harness-core-no-fast-check.grit": [
+    "**/platform/testing/test-runtime-shared/src/**/*.{ts,tsx}",
+    "**/platform/testing/test-runtime-shared/tests/**/*.{ts,tsx}",
+    "!**/platform/testing/test-runtime-shared/src/fast-check.ts"
+  ]
+}

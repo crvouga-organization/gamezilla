@@ -1,0 +1,4 @@
+{
+  "summary": "Equivalent parent updates discard a selected piece.",
+  "regressionTest": "product/games/chess/specs/board-authority.feature"
+}

@@ -1,0 +1,46 @@
+{
+  "name": "@product/infra-secrets-server",
+  "version": "0.0.0",
+  "private": true,
+  "exports": {
+    "./*": [
+      "./src/*.ts",
+      "./src/*.tsx",
+      "./src/*.d.ts"
+    ]
+  },
+  "scripts": {
+    "lint": "bun run ../../../platform/build/workspace-cli-harness/scripts/lint-package.ts",
+    "tc": "tsc --noEmit --incremental --tsBuildInfoFile .cache/tc.tsbuildinfo -p ./tsconfig.tc.json",
+    "test": "bun test tests"
+  },
+  "dependencies": {
+    "@aws-sdk/client-s3": "catalog:",
+    "@platform/assert-shared": "workspace:*",
+    "@platform/database-url-policy-shared": "workspace:*",
+    "@platform/logger-shared": "workspace:*",
+    "@platform/os-server": "workspace:*",
+    "@platform/payments-providers-server": "workspace:*",
+    "@platform/payments-shared": "workspace:*",
+    "@platform/sql-client-postgres-server": "workspace:*",
+    "@product/app-root-server": "workspace:*",
+    "@product/infra-observability-shared": "workspace:*",
+    "@product/infra-secrets-shared": "workspace:*",
+    "@product/infra-shared": "workspace:*",
+    "@product/observability-cli-server": "workspace:*",
+    "@product/product-brand-shared": "workspace:*",
+    "@product/product-identity-shared": "workspace:*",
+    "picocolors": "catalog:"
+  },
+  "devDependencies": {
+    "@platform/fs-server": "workspace:*",
+    "@platform/property-shared": "workspace:*",
+    "@types/bun": "catalog:",
+    "@types/node": "catalog:",
+    "@typescript/native": "catalog:",
+    "fast-check": "catalog:",
+    "typescript": "catalog:"
+  },
+  "category": "server",
+  "language": "typescript"
+}

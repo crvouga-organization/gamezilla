@@ -1,0 +1,33 @@
+import { expect, test } from 'bun:test';
+import { defineEvent } from '@platform/observability-shared/event-contract';
+import { createEventOutbox } from '@platform/observability-shared/event-outbox';
+import { OutboxConsumerRegistry } from '@platform/outbox-shared/define-consumer';
+import { requestOutboxRegistry } from '@product/app-root-server/outbox-drain';
+
+test('request drains exclude telemetry network delivery and preserve product work', () => {
+  const all = new OutboxConsumerRegistry();
+  const event = createEventOutbox(
+    defineEvent({
+      name: 'example.work.completed',
+      version: 1,
+      owner: 'example',
+      description: 'Work completed.',
+      delivery: 'reliable',
+      attributes: {},
+    })
+  );
+  for (const id of ['telemetry:example:v1', 'example-business'])
+    all.register({ id, on: event.message, handler: async () => {} });
+  all.register({
+    id: 'example-background',
+    delivery: 'background',
+    on: event.message,
+    handler: async () => {},
+  });
+  expect(
+    requestOutboxRegistry(all)
+      .all()
+      .map((consumer) => consumer.id)
+  ).toEqual(['example-business']);
+  expect(all.all()).toHaveLength(3);
+});

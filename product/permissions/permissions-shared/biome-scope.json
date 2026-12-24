@@ -1,0 +1,27 @@
+{
+  "plugin:./platform/build/workspace-cli-harness/biome-plugins/no-tier-vocabulary.grit": [
+    "!**/product/permissions/permissions-shared/src/**",
+    "!**/product/permissions/permissions-shared/tests/**",
+    "!**/product/permissions/permissions-shared/turbo.json"
+  ],
+  "plugin:./platform/build/workspace-cli-harness/biome-plugins/no-tier-vocabulary-string.grit": [
+    "!**/product/permissions/permissions-shared/src/**",
+    "!**/product/permissions/permissions-shared/tests/**",
+    "!**/product/permissions/permissions-shared/turbo.json"
+  ],
+  "plugin:./platform/build/workspace-cli-harness/biome-plugins/import-access-facts.grit": [
+    "!**/product/permissions/permissions-shared/src/**",
+    "!**/product/permissions/permissions-shared/tests/**",
+    "!**/product/permissions/permissions-shared/turbo.json"
+  ],
+  "plugin:./platform/build/workspace-cli-harness/biome-plugins/import-access-model.grit": [
+    "!**/product/permissions/permissions-shared/src/**",
+    "!**/product/permissions/permissions-shared/tests/**",
+    "!**/product/permissions/permissions-shared/turbo.json"
+  ],
+  "plugin:./platform/build/workspace-cli-harness/biome-plugins/no-access-state-vocabulary.grit": [
+    "!**/product/permissions/permissions-shared/src/**",
+    "!**/product/permissions/permissions-shared/tests/**",
+    "!**/product/permissions/permissions-shared/turbo.json"
+  ]
+}

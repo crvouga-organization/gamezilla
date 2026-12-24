@@ -1,0 +1,71 @@
+import { describe, expect, test } from 'bun:test';
+import { assertProperty } from '@platform/property-shared/assert-property';
+import {
+  destinationsFromInternals,
+  destinationsFromPublicApi,
+  hasFastDestinations,
+} from '@product/chess-board-core-shared/destinations';
+import { ChessGame } from '@product/chess-board-core-shared/game';
+import type { Square } from '@product/chess-board-core-shared/types';
+import { Chess } from 'chess.js';
+import fc from 'fast-check';
+import { withMoveGenerationCounter } from './move-generation-counter';
+
+const START = 'rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1';
+
+const positions = fc.array(fc.nat(), { maxLength: 160 }).map((picks) => {
+  const chess = new Chess(START);
+  for (const pick of picks) {
+    const moves = chess.moves({ verbose: true });
+    const m = moves[pick % Math.max(1, moves.length)];
+    if (m === undefined) break;
+    chess.move(m);
+  }
+  return chess;
+});
+
+const sorted = (list: readonly { to: Square }[]) =>
+  [...list].sort((a, b) => a.to.localeCompare(b.to));
+
+describe('destinations', () => {
+  test('this chess.js has the fast path (a slow fallback must be a decision)', () => {
+    expect(hasFastDestinations(new Chess())).toBe(true);
+  });
+
+  test('the fast path answers exactly what chess.js public moves answer', () => {
+    assertProperty(
+      'destinations-equal',
+      fc.property(positions, (chess) => {
+        for (const row of chess.board()) {
+          for (const cell of row) {
+            if (cell === null || cell.color !== chess.turn()) continue;
+            const from = cell.square;
+            expect(
+              sorted(destinationsFromInternals(chess, from) ?? [])
+            ).toEqual(sorted(destinationsFromPublicApi(chess, from)));
+          }
+        }
+      })
+    );
+  });
+
+  test('a pick-up reuses the legal destinations already generated for status', () => {
+    const game = new ChessGame(
+      'r3k2r/pppqbppp/2n1bn2/3pp3/3PP3/2N1BN2/PPPQBPPP/R3K2R w KQkq - 0 1'
+    );
+    withMoveGenerationCounter((generations) => {
+      expect([...game.legalMovesFrom('e1')].sort()).toEqual([
+        'a1',
+        'c1',
+        'd1',
+        'f1',
+        'g1',
+        'h1',
+      ]);
+      expect(generations()).toBe(0);
+      game.legalMovesFrom('e1');
+      game.moveRequiresPromotion('e1', 'g1');
+      expect(generations()).toBe(0);
+    });
+  });
+});

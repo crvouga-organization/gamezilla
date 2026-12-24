@@ -1,0 +1,4 @@
+{
+  "summary": "Long code blocks and horizontal scroll views without focusable children could not be scrolled with a keyboard in Safari.",
+  "regressionTest": "product/developer-tools/storybook-harness/tests/hosts.test.tsx"
+}

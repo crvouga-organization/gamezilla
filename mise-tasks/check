@@ -7,7 +7,7 @@ if [[ $# -lt 1 ]]; then
   exit 2
 fi
 bun -e '
-  import { readWorkspaces } from "./pkgs/fs-server-ts/src/workspaces.ts";
+  import { readWorkspaces } from "./platform/system/fs-server/src/workspaces.ts";
   const names = new Set(readWorkspaces(process.cwd()).map(({ name }) => name));
   for (const name of Bun.argv.slice(1)) {
     if (names.has(name)) continue;

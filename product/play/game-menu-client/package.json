@@ -1,0 +1,80 @@
+{
+  "name": "@product/game-menu-client",
+  "version": "0.0.0",
+  "private": true,
+  "exports": {
+    "./*": [
+      "./src/*.ts",
+      "./src/*.tsx",
+      "./src/*.d.ts"
+    ]
+  },
+  "scripts": {
+    "lint": "bun run ../../../platform/build/workspace-cli-harness/scripts/lint-package.ts",
+    "tc": "tsc --noEmit --incremental --tsBuildInfoFile .cache/tc.tsbuildinfo -p ./tsconfig.tc.json",
+    "test": "bun test --tsconfig-override ../../../tsconfig.json --conditions=browser --conditions=development --preload @platform/bun-test-solid-client/preload tests"
+  },
+  "dependencies": {
+    "@lingui/core": "catalog:",
+    "@platform/assert-shared": "workspace:*",
+    "@platform/async-client": "workspace:*",
+    "@platform/clock-client": "workspace:*",
+    "@platform/clock-shared": "workspace:*",
+    "@platform/keyword-shared": "workspace:*",
+    "@platform/kv-client": "workspace:*",
+    "@platform/kv-shared": "workspace:*",
+    "@platform/lingui-solid-client": "workspace:*",
+    "@platform/sql-shared": "workspace:*",
+    "@platform/sync-engine-client": "workspace:*",
+    "@platform/turn-game-shared": "workspace:*",
+    "@platform/ui-semantic-client": "workspace:*",
+    "@product/auth-client": "workspace:*",
+    "@product/game-companion-client": "workspace:*",
+    "@product/game-matchmaking-client": "workspace:*",
+    "@product/game-matchmaking-shared": "workspace:*",
+    "@product/game-puzzle-client": "workspace:*",
+    "@product/game-puzzle-daily-shared": "workspace:*",
+    "@product/game-session-app-module-shared": "workspace:*",
+    "@product/game-session-client": "workspace:*",
+    "@product/game-session-shared": "workspace:*",
+    "@product/game-ui-client": "workspace:*",
+    "@product/how-to-play-client": "workspace:*",
+    "@product/permissions-client": "workspace:*",
+    "@product/permissions-shared": "workspace:*",
+    "@product/quick-play-client": "workspace:*",
+    "@product/spaces-client": "workspace:*",
+    "@product/spaces-shared": "workspace:*",
+    "@product/test-ids-shared": "workspace:*",
+    "@product/turn-game-client": "workspace:*",
+    "@solidjs/web": "catalog:",
+    "solid-js": "catalog:"
+  },
+  "devDependencies": {
+    "@platform/bun-test-solid-client": "workspace:*",
+    "@platform/property-shared": "workspace:*",
+    "@platform/ui-evidence-client": "workspace:*",
+    "@product/app-config-shared": "workspace:*",
+    "@product/app-module-shared": "workspace:*",
+    "@product/app-root-client": "workspace:*",
+    "@product/auth-shared": "workspace:*",
+    "@product/billing-shared": "workspace:*",
+    "@product/friends-shared": "workspace:*",
+    "@product/profile-client": "workspace:*",
+    "@product/profile-shared": "workspace:*",
+    "@types/bun": "catalog:",
+    "@typescript/native": "catalog:",
+    "fast-check": "catalog:",
+    "storybook": "catalog:",
+    "storybook-solidjs-vite": "catalog:",
+    "typescript": "catalog:"
+  },
+  "category": "client",
+  "gameApi": [
+    "game-client",
+    "game-preferences",
+    "game-preferences-device",
+    "game-settings",
+    "game-table-people.example"
+  ],
+  "language": "typescript"
+}

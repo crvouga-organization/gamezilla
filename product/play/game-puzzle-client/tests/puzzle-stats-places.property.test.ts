@@ -1,0 +1,109 @@
+import { describe, expect, test } from 'bun:test';
+import { assertProperty } from '@platform/property-shared/assert-property';
+import {
+  PUZZLE_STATS_PLACES,
+  type PuzzleStatsPlace,
+  type PuzzleStatsStage,
+  puzzleStatsStageOf,
+} from '@product/game-puzzle-client/puzzle-stats-places';
+import {
+  type OpenedPlace,
+  placeBehind,
+  placeIn,
+  stageShows,
+} from '@product/turn-game-client/screen-places';
+import fc from 'fast-check';
+
+const stage = fc.constantFrom<PuzzleStatsStage>('loading', 'ready');
+const place = fc.constantFrom<PuzzleStatsPlace>(
+  { screen: 'summary' },
+  { screen: 'trend' },
+  { screen: 'log' },
+  { screen: 'revisit' },
+  { screen: 'saved' }
+);
+
+type Step =
+  | { readonly kind: 'open'; readonly place: PuzzleStatsPlace }
+  | { readonly kind: 'back' }
+  | { readonly kind: 'stage'; readonly stage: PuzzleStatsStage };
+
+const step = fc.oneof(
+  place.map((opened): Step => ({ kind: 'open', place: opened })),
+  fc.constant<Step>({ kind: 'back' }),
+  stage.map((next): Step => ({ kind: 'stage', stage: next }))
+);
+
+type Seen = {
+  readonly stage: PuzzleStatsStage;
+  readonly place: PuzzleStatsPlace;
+};
+
+function walk(steps: readonly Step[]): Seen[] {
+  let at: PuzzleStatsStage = 'loading';
+  let opened: OpenedPlace<PuzzleStatsStage, PuzzleStatsPlace> | null = null;
+  const seen: Seen[] = [];
+  for (const next of steps) {
+    if (next.kind === 'stage' && next.stage !== at) {
+      at = next.stage;
+      opened = null;
+    }
+    if (next.kind === 'open') opened = { stage: at, place: next.place };
+    if (next.kind === 'back') {
+      const behind: PuzzleStatsPlace | null = placeBehind(
+        PUZZLE_STATS_PLACES,
+        at,
+        placeIn(PUZZLE_STATS_PLACES, at, opened)
+      );
+      opened = behind === null ? null : { stage: at, place: behind };
+    }
+    seen.push({ stage: at, place: placeIn(PUZZLE_STATS_PLACES, at, opened) });
+  }
+  return seen;
+}
+
+describe('the puzzle stats places', () => {
+  test('whatever is opened, backed out of or changed, the place shown is one its stage shows', () => {
+    assertProperty(
+      'whatever is opened, backed out of or changed, the place show',
+      fc.property(fc.array(step, { maxLength: 40 }), (steps) => {
+        for (const seen of walk(steps))
+          expect(stageShows(PUZZLE_STATS_PLACES, seen.stage, seen.place)).toBe(
+            true
+          );
+      })
+    );
+  });
+
+  test('while the history is unknown only the summary shows', () => {
+    assertProperty(
+      'while the history is unknown only the summary shows',
+      fc.property(fc.array(step, { maxLength: 40 }), (steps) => {
+        for (const seen of walk(steps))
+          if (seen.stage === 'loading')
+            expect(seen.place.screen).toBe('summary');
+      })
+    );
+  });
+
+  test('Back reaches the summary in one step', () => {
+    assertProperty(
+      'Back reaches the summary in one step',
+      fc.property(place, (opened) => {
+        const path: string[] = [];
+        let current: PuzzleStatsPlace | null = opened;
+        for (let depth = 0; depth < 5 && current !== null; depth++) {
+          path.push(current.screen);
+          current = placeBehind(PUZZLE_STATS_PLACES, 'ready', current);
+        }
+        expect(path.at(-1)).toBe('summary');
+        expect(path.length).toBeLessThanOrEqual(2);
+      })
+    );
+  });
+
+  test('the stage is whether the history has been read', () => {
+    expect(puzzleStatsStageOf({ loading: true })).toBe('loading');
+    expect(puzzleStatsStageOf({ loading: false })).toBe('ready');
+  });
+});

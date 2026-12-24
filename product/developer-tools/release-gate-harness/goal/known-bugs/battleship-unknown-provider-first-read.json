@@ -1,0 +1,4 @@
+{
+  "summary": "Alice's Battleship draw setup spent the entire first Google form wait evaluating a chooser marker on an unknown provider page.",
+  "regressionTest": "product/developer-tools/test-world-harness/tests/provider-chooser-navigation.test.ts"
+}

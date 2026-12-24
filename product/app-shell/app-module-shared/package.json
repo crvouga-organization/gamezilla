@@ -1,0 +1,43 @@
+{
+  "name": "@product/app-module-shared",
+  "version": "0.0.0",
+  "private": true,
+  "exports": {
+    "./*": [
+      "./src/*.ts",
+      "./src/*.tsx",
+      "./src/*.d.ts"
+    ]
+  },
+  "scripts": {
+    "lint": "bun run ../../../platform/build/workspace-cli-harness/scripts/lint-package.ts",
+    "tc": "tsc --noEmit --incremental --tsBuildInfoFile .cache/tc.tsbuildinfo -p ./tsconfig.tc.json",
+    "test": "bun test tests"
+  },
+  "dependencies": {
+    "@platform/assert-shared": "workspace:*",
+    "@platform/clock-shared": "workspace:*",
+    "@platform/db-schema-shared": "workspace:*",
+    "@platform/message-shared": "workspace:*",
+    "@platform/observability-shared": "workspace:*",
+    "@platform/outbox-shared": "workspace:*",
+    "@platform/pubsub-shared": "workspace:*",
+    "@platform/room-shared": "workspace:*",
+    "@platform/sign-in-shared": "workspace:*",
+    "@platform/sql-client-shared": "workspace:*",
+    "@platform/sync-engine-results-shared": "workspace:*",
+    "@platform/sync-engine-shared": "workspace:*",
+    "@platform/turn-game-shared": "workspace:*",
+    "@platform/uuid-shared": "workspace:*",
+    "@product/product-identity-shared": "workspace:*",
+    "hono": "catalog:"
+  },
+  "devDependencies": {
+    "@types/bun": "catalog:",
+    "@typescript/native": "catalog:",
+    "typescript": "catalog:",
+    "zod": "catalog:"
+  },
+  "category": "shared",
+  "language": "typescript"
+}

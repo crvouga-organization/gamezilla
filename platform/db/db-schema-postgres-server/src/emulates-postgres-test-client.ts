@@ -1,0 +1,46 @@
+import { SqlClientImplEmulatesPostgres } from '@platform/sql-client-postgres-server/impl-emulates-postgres';
+import type {
+  PostgresSqlClient,
+  SqlClient,
+} from '@platform/sql-client-shared/interface';
+import {
+  createPostgresDbScope,
+  quotePgIdent,
+} from '@platform/sql-client-shared/postgres-db-scope';
+import { raw } from '@platform/sql-shared/sql';
+
+export type EmulatesPostgresTestClientBundle = {
+  readonly sqlClient: PostgresSqlClient;
+  close(): Promise<void>;
+};
+
+export async function createEmulatesPostgresTestClient(
+  schema = 'app_schema'
+): Promise<EmulatesPostgresTestClientBundle> {
+  const dbScope = createPostgresDbScope(schema);
+  const base = SqlClientImplEmulatesPostgres.open({
+    seed: 1,
+    dbScope,
+    installSqliteCompat: false,
+  });
+  await base.connect();
+  const quoted = quotePgIdent(dbScope.schema);
+
+  await base.run(raw(`CREATE SCHEMA IF NOT EXISTS ${quoted}`));
+  await base.run(raw(`SET search_path TO ${quoted}`));
+
+  const sqlClient: PostgresSqlClient = {
+    dbScope,
+    connect: () => base.connect(),
+    disconnect: () => base.disconnect(),
+    query: (q) => base.query(q),
+    run: (q) => base.run(q),
+    prepare: (q) => base.prepare(q),
+    transaction: <T>(fn: (tx: SqlClient) => Promise<T>) => base.transaction(fn),
+  };
+
+  return {
+    sqlClient,
+    close: () => base.disconnect(),
+  };
+}

@@ -1,0 +1,62 @@
+import { expect, test } from 'bun:test';
+import { createHarnessClock } from '@platform/clock-shared/harness-clock';
+import { ROOM_PRESENCE_IDENTITY } from '@platform/room-shared/builtin';
+import { ROOM_SERVICE_IDENTITY } from '@platform/room-shared/service-identity';
+import { createInProcessRoomNode } from '@product/spaces-harness/in-process-room-node';
+import {
+  SpaceAwayChanged,
+  SpaceMembersRoomAttr,
+  SpaceSeatJoined,
+} from '@product/spaces-shared/space-members-messages';
+
+test('restoring a room immediately preserves its full pre-choice member history', async () => {
+  // regression: room-checkpoint-initial-hydration-race
+  const { clock, timers } = createHarnessClock({ startMs: 100 });
+  let id = 0;
+  const node = createInProcessRoomNode(
+    {
+      clock,
+      timers,
+      seed: 1n,
+      random: () => 0.5,
+      createId: () => `id-${id++}`,
+    },
+    { games: [], gateway: { roomGrants: async () => [] } }
+  );
+  const presence = { id: ROOM_PRESENCE_IDENTITY, clientId: 'scheduler' };
+  const entries = [
+    {
+      seq: 1,
+      event: SpaceSeatJoined({ memberId: 'alice' }),
+      actor: { id: ROOM_SERVICE_IDENTITY, clientId: 'scheduler' },
+      ts: 0,
+    },
+    {
+      seq: 2,
+      event: SpaceAwayChanged({ away: { alice: 2 } }),
+      actor: presence,
+      ts: 2,
+    },
+    {
+      seq: 3,
+      event: SpaceAwayChanged({ away: {} }),
+      actor: presence,
+      ts: 100,
+    },
+  ];
+  try {
+    await node.replaceTopic('space:paired', {
+      liveState: null,
+      entries,
+      dedup: {},
+    });
+    const state = await node.services.read('space:paired');
+    expect(node.exportTopic('space:paired')?.entries).toEqual(entries);
+    expect(Object.keys(SpaceMembersRoomAttr.seats.from(state))).toEqual([
+      'alice',
+    ]);
+    expect(SpaceMembersRoomAttr.away.from(state)).toEqual({});
+  } finally {
+    node.dispose();
+  }
+});

@@ -1,0 +1,16 @@
+{
+  "$schema": "https://v2-11-3.turborepo.dev/schema.json",
+  "extends": ["//"],
+  "tasks": {
+    "src": {
+      "dependsOn": [
+        "@platform/assert-shared#src",
+        "@platform/payments-app-stores-server#src",
+        "@platform/payments-paddle-shared#src",
+        "@platform/payments-shared#src",
+        "@platform/payments-stripe-server#src",
+        "@platform/secret-store-shared#src"
+      ]
+    }
+  }
+}

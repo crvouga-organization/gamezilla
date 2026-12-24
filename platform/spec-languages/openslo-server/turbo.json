@@ -1,0 +1,13 @@
+{
+  "$schema": "https://v2-11-3.turborepo.dev/schema.json",
+  "extends": ["//"],
+  "tasks": {
+    "src": {
+      "dependsOn": [
+        "@platform/conformance-server#src",
+        "@platform/conformance-shared#src",
+        "@platform/openslo-shared#src"
+      ]
+    }
+  }
+}

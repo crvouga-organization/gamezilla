@@ -1,0 +1,5 @@
+{
+  "plugin:./platform/build/workspace-cli-harness/biome-plugins/no-wall-io-defaults.grit": [
+    "!**/product/feedback/feedback-server/src/vite-handler.ts"
+  ]
+}

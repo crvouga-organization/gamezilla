@@ -1,0 +1,34 @@
+{
+  "$schema": "https://v2-11-3.turborepo.dev/schema.json",
+  "extends": ["//"],
+  "tasks": {
+    "src": {
+      "dependsOn": [
+        "@platform/a11y-shared#src",
+        "@platform/assert-shared#src",
+        "@platform/logger-shared#src",
+        "@platform/message-shared#src",
+        "@platform/object-store-node-fs-server#src",
+        "@platform/object-store-shared#src",
+        "@platform/room-harness#src",
+        "@platform/room-shared#src",
+        "@platform/sounds-shared#src",
+        "@platform/sql-client-shared#src",
+        "@platform/sql-shared#src",
+        "@platform/test-runtime-shared#src",
+        "@platform/ui-testing-shared#src",
+        "@platform/uuid-shared#src",
+        "@product/chess-board-core-shared#src",
+        "@product/chess-game-shared#src",
+        "@product/chess-puzzle-server#src",
+        "@product/chess-puzzle-shared#src",
+        "@product/chess-rules-shared#src",
+        "@product/game-puzzle-shared#src",
+        "@product/game-session-harness#src",
+        "@product/spaces-shared#src",
+        "@product/test-ids-shared#src",
+        "@product/test-world-harness#src"
+      ]
+    }
+  }
+}

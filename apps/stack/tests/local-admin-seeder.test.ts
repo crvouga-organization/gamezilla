@@ -1,0 +1,71 @@
+import { expect, test } from 'bun:test';
+import { LOCAL_ADMIN_ACCOUNTS } from '@apps/stack/scripts/local-admin-accounts';
+import { LocalAdminSeeder } from '@apps/stack/scripts/local-admin-seeder';
+import { createNoopLogger } from '@platform/logger-shared/logger';
+import { decide } from '@platform/policy-shared/decision';
+import { resolveSubject } from '@platform/policy-shared/resolve';
+import { createAuthServerAdapter } from '@platform/sign-in-inhouse-server/create-auth-server-adapter';
+import { HARNESS_AUTH_SECRET } from '@product/app-module-shared/harness-constants';
+import { EnsureInternalAccountUseCase } from '@product/auth-shared/ensure-internal-account-use-case';
+import { PERMISSION } from '@product/permissions-shared/permission-catalog';
+import { permissionPolicyForAdmins } from '@product/permissions-shared/permission-policy';
+import { localAdminFixture } from './local-admin-fixture';
+
+// regression: local-oauth-missing-admin-accounts
+test.each(['google', 'apple'] as const)(
+  'local admin %s sign-ins resolve to the seeded admins across restarts',
+  async (provider) => {
+    const { db, ports, signIn, identities } = await localAdminFixture();
+    try {
+      const auth = createAuthServerAdapter({
+        getSql: () => db,
+        ...ports,
+        secret: HARNESS_AUTH_SECRET,
+      });
+      const ensure = new EnsureInternalAccountUseCase(db, ports, auth);
+      const first = await signIn('admin@gmail.com');
+      const existingId = await ensure.execute({
+        externalUserId: first.user.id,
+      });
+      const seeder = new LocalAdminSeeder(ports, identities);
+      await seeder.seed({ sqlClient: db, logger: createNoopLogger() });
+      const originalIds = [...seeder.accountIds];
+      expect(originalIds).toHaveLength(2);
+      expect(originalIds).toContain(existingId);
+      await seeder.seed({ sqlClient: db, logger: createNoopLogger() });
+      expect(seeder.accountIds).toEqual(originalIds);
+      const policy = permissionPolicyForAdmins(seeder.accountIds);
+      for (const email of [
+        ...LOCAL_ADMIN_ACCOUNTS.map((a) => a.email),
+        'alice@gmail.com',
+      ]) {
+        const session = await signIn(email, provider);
+        const verified = await auth.verifySessionToken(session.token);
+        expect(verified?.externalUserId).toBe(session.user.id);
+        const accountId = await ensure.execute({
+          externalUserId: session.user.id,
+        });
+        const allowed = originalIds.includes(accountId);
+        expect(allowed).toBe(email !== 'alice@gmail.com');
+        const subject = resolveSubject(policy, {
+          auth: 'verified',
+          accountId,
+          membership: 'none',
+          subscription: 'none',
+          billing: 'off',
+        });
+        expect(decide(policy, subject, PERMISSION.puzzlesManage).allowed).toBe(
+          allowed
+        );
+        if (allowed) {
+          const user = await auth.getUser(session.user.id);
+          expect(
+            user?.identities?.map((identity) => identity.provider).sort()
+          ).toEqual(['apple', 'google']);
+        }
+      }
+    } finally {
+      await db.disconnect();
+    }
+  }
+);

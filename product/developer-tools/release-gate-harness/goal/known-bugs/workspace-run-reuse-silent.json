@@ -1,0 +1,4 @@
+{
+  "summary": "Starting an already running checkout used to exit without checking its services or printing URLs. The launcher now verifies checkout ownership, configuration, the web app, API nodes, load balancer and Storybook before reusing the stack and printing links. Failed checks and --restart trigger a fresh start after checkout-scoped cleanup.",
+  "regressionTest": "platform/build/workspace-cli-harness/scripts/workspace-run.test.ts"
+}

@@ -1,0 +1,44 @@
+import { expect, test } from 'bun:test';
+import {
+  openProfileEdit,
+  setUsername,
+} from '@product/profile-harness/profile-actions';
+import { profileIdOf } from '@product/profile-harness/profile-ui-reads';
+import {
+  joinViaLink,
+  openSpaceMembers,
+  startSpace,
+} from '@product/spaces-harness/space-actions';
+import {
+  readSpaceLink,
+  readSpacePresenceCount,
+  spaceMemberName,
+} from '@product/spaces-harness/spaces-ui-reads';
+import { focusActor } from '@product/test-world-harness/shell-actions';
+import { openHarness } from './open-friends-harness';
+
+test('a host sees the name of a person who joined by link', async () => {
+  // regression: isolated-solid-workspace-export-resolution
+  // regression: unconfirmed-join-keeps-preview-grants
+  // regression: space-link-member-profile-missing
+  await using s = await openHarness();
+  await s.apply(openProfileEdit, 'bob');
+  await s.apply(setUsername, 'bob', 'bob_w');
+  await s.apply(startSpace, 'alice');
+  const link = await s.read(readSpaceLink, 'alice');
+  if (link === null) throw new Error('Alice did not start a space');
+  await s.apply(joinViaLink, 'bob', link);
+  await s.apply(openSpaceMembers, 'alice');
+  await s.until((h) => readSpacePresenceCount(h, 'alice'), {
+    pred: (count) => count === 2,
+    maxMs: 20_000,
+  });
+  const member = await s.read(profileIdOf, 'bob');
+  if (member === null) throw new Error('Bob has no profile');
+  await s.apply(focusActor, 'alice');
+  const name = await s.until((h) => spaceMemberName(h, 'alice', member), {
+    pred: (shown) => shown === 'bob_w',
+    maxMs: 20_000,
+  });
+  expect(name).toBe('bob_w');
+}, 60_000);

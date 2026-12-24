@@ -1,0 +1,4 @@
+{
+  "summary": "Unavailable puzzle instructed retry but optional recovery callback hid the action.",
+  "regressionTest": "product/games/word-tiles/word-tiles-client/tests/word-tiles-puzzle-recovery.test.tsx"
+}

@@ -1,0 +1,4 @@
+{
+  "summary": "Bare progress tracks lacked the accessible name required by the progressbar role.",
+  "regressionTest": "product/developer-tools/storybook-harness/tests/hosts.test.tsx"
+}

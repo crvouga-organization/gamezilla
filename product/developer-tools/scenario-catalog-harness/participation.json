@@ -1,0 +1,287 @@
+{
+  "rules": {
+    "product/games/chess/chess-companion-shared": {
+      "excluded": "Gives advice about a position. Advice has no single right answer to compare with, and no rule of play depends on it.",
+      "checkedBy": "product/games/chess/chess-companion-shared/tests/engine.test.ts"
+    }
+  },
+  "systems": {
+    "product/games/chess/chess-puzzle-harness/src/chess-module.ts": {
+      "exploredAs": "puzzle-chess"
+    },
+    "product/games/chess/chess-puzzle-harness/src/chess-system.ts": {
+      "exploredAs": "puzzle-chess"
+    },
+    "product/play/game-matchmaking-shared/src/match-room.ts": {
+      "exploredAs": "matches.pairs"
+    },
+    "product/play/game-puzzle-harness/src/content-system.ts": {
+      "exploredAs": "puzzle-content"
+    },
+    "product/play/game-session-harness/src/live-network-system.ts": {
+      "exploredAs": "live-counting-race-network"
+    },
+    "product/developer-tools/test-world-harness/src/define-product-system.ts": {
+      "exploredAs": "journeys"
+    },
+    "product/games/light-cycles/light-cycles-harness/src/light-cycles-frame-probe.ts": {
+      "excluded": "Measures how smoothly frames are drawn. It is a measurement of one fixed ride and makes no decision that a scenario could vary.",
+      "checkedBy": "product/games/light-cycles/light-cycles-harness/tests/openslo/light-cycles-smooth-riding.binding.ts"
+    },
+    "product/games/light-cycles/light-cycles-harness/src/light-cycles-lifecycle-system.ts": {
+      "exploredAs": "light-cycles-room-lifecycle"
+    },
+    "product/games/light-cycles/light-cycles-harness/src/light-cycles-network-system.ts": {
+      "exploredAs": "light-cycles-quad-network"
+    },
+    "product/games/light-cycles/light-cycles-harness/src/light-cycles-room-profile.ts": {
+      "excluded": "Measures the work of a room with a fixed number of watchers. It is a benchmark and makes no decision that a scenario could vary.",
+      "checkedBy": "product/games/light-cycles/light-cycles-harness/tests/light-cycles-room-profile.test.ts"
+    },
+    "product/games/numberlink/numberlink-harness/src/numberlink-system.ts": {
+      "exploredAs": "puzzle-numberlink"
+    },
+    "product/games/pong/pong-harness/src/pong-frame-probe.ts": {
+      "excluded": "Measures how smoothly frames are drawn. It is a measurement of one fixed rally and makes no decision that a scenario could vary.",
+      "checkedBy": "product/games/pong/pong-harness/tests/openslo/pong-smooth-play.binding.ts"
+    },
+    "product/games/pong/pong-harness/src/pong-network-system.ts": {
+      "exploredAs": "pong-adverse-delivery"
+    },
+    "product/games/pong/pong-harness/src/pong-room-profile.ts": {
+      "excluded": "Measures the work of a room with a fixed number of watchers. It is a benchmark and makes no decision that a scenario could vary.",
+      "checkedBy": "product/games/pong/pong-harness/tests/pong-room-profile.test.ts"
+    },
+    "product/spaces/spaces-shared/src/space-module.ts": {
+      "exploredAs": "space.rooms"
+    },
+    "product/games/word-tiles/word-tiles-harness/src/word-tiles-system.ts": {
+      "exploredAs": "word-tiles-table"
+    },
+    "platform/sign-in/sign-in-harness/src/system.ts": {
+      "exploredAs": "services/sign-in"
+    },
+    "product/games/chess/chess-board-harness/src/chess-board.ts": {
+      "exploredAs": "chess-board"
+    },
+    "platform/db/db-indexes-harness/src/index-safety-system.ts": {
+      "exploredAs": "storage/index-safety"
+    },
+    "platform/db/db-schema-harness/src/reconcile-world.ts": {
+      "exploredAs": "db-schema-reconcile"
+    },
+    "product/feedback/feedback-harness/src/feedback-target.ts": {
+      "exploredAs": "journeys/feedback"
+    },
+    "platform/matchmaking/matchmaking-harness/src/system.ts": {
+      "exploredAs": "services/matchmaking"
+    },
+    "platform/room/room-harness/src/game-room.ts": {
+      "exploredAs": "room.example-app"
+    },
+    "platform/room/room-harness/src/module-conformance.ts": {
+      "excluded": "Already generates commands for every room module and compares two runs of its reducer. It is itself a property test, not a part of the product.",
+      "checkedBy": "platform/room/room-harness/tests/purity-and-seed.test.ts"
+    },
+    "platform/room/room-harness/src/system.ts": {
+      "exploredAs": "room.example-app"
+    },
+    "platform/sql/sql-client-harness/src/system.ts": {
+      "exploredAs": "sql-client.web"
+    },
+    "platform/sync-engine/sync-engine-harness/src/example-app-system.ts": {
+      "exploredAs": "services/sync"
+    }
+  },
+  "commands": {
+    "acknowledgeWriteRejection": {
+      "excluded": "A command of the sync engine itself: a device says that somebody read why a save was refused. It hides that message and changes nothing else.",
+      "checkedBy": "platform/sync-engine/sync-engine-harness/tests/write-refusal-acknowledgement.test.ts"
+    }
+  },
+  "boundaries": {
+    "platform/std/assert-shared": {
+      "excluded": "Checks contracts inside one process. It crosses no boundary, so no fault of the outside world can reach it.",
+      "checkedBy": "platform/std/assert-shared/tests/assert.property.test.ts"
+    },
+    "platform/std/async-shared": {
+      "excluded": "Orders deferred work inside one process. Every target runs on it under the simulated scheduler; there is nothing outside of it that could fail.",
+      "checkedBy": "platform/std/async-shared/tests/async-runner.property.test.ts"
+    },
+    "platform/sign-in/sign-in-shared": {
+      "exploredBy": ["services/sign-in"],
+      "faults": [
+        "clock-skew",
+        "disconnect",
+        "failed-request",
+        "latency",
+        "message-duplication",
+        "message-reordering",
+        "partial-completion",
+        "process-restart"
+      ]
+    },
+    "platform/payments/payments-shared": {
+      "exploredBy": ["services/membership"],
+      "faults": [
+        "failed-request",
+        "latency",
+        "message-duplication",
+        "partial-completion",
+        "process-restart"
+      ]
+    },
+    "platform/system/browser-shared": {
+      "exploredBy": [
+        "browser-database/leader-election",
+        "browser-database/shared-worker",
+        "browser-device/kept-values"
+      ],
+      "faults": [
+        "delayed-acknowledgement",
+        "failed-request",
+        "latency",
+        "lifecycle-race",
+        "memory-loss",
+        "persistence-failure",
+        "process-restart",
+        "resource-exhaustion"
+      ]
+    },
+    "product/games/chess/chess-board-shared": {
+      "excluded": "Draws a board inside one page. It crosses no boundary, so no fault of the outside world can reach it.",
+      "checkedBy": "product/games/chess/chess-board-harness/tests/move-emission.contract.test.tsx"
+    },
+    "platform/room/collab-shared": {
+      "excluded": "Pure functions that turn an event log into a list for display. They cross no boundary and keep no state.",
+      "checkedBy": "platform/room/collab-shared/tests/collab.test.ts"
+    },
+    "platform/db/db-indexes-shared": {
+      "exploredBy": ["storage/indexes", "storage/index-safety"],
+      "faults": ["process-restart", "partial-completion", "persistence-failure"]
+    },
+    "platform/db/db-schema-shared": {
+      "exploredBy": ["storage/schema"],
+      "faults": [
+        "process-restart",
+        "delayed-acknowledgement",
+        "partial-completion"
+      ]
+    },
+    "platform/std/response-rules-shared": {
+      "excluded": "Pure functions that choose the words of an answer. They cross no boundary and keep no state.",
+      "checkedBy": "platform/std/response-rules-shared/tests/response-rules.test.ts"
+    },
+    "platform/testing/test-runtime-shared": {
+      "excluded": "The simulation itself: it produces the faults for everything else. That it repeats every run exactly has its own tests and is audited during exploration.",
+      "checkedBy": "platform/testing/test-runtime-shared/tests/determinism.property.test.ts"
+    },
+    "platform/kv/kv-shared": {
+      "exploredBy": ["infrastructure/key-value"],
+      "faults": [
+        "delayed-acknowledgement",
+        "transaction-failure",
+        "disconnect",
+        "persistence-failure",
+        "process-restart"
+      ]
+    },
+    "platform/matchmaking/matchmaking-shared": {
+      "exploredBy": ["services/matchmaking"],
+      "faults": [
+        "partial-completion",
+        "disconnect",
+        "retry",
+        "transaction-failure"
+      ]
+    },
+    "platform/object-store/object-store-shared": {
+      "exploredBy": ["infrastructure/objects"],
+      "faults": [
+        "failed-request",
+        "delayed-acknowledgement",
+        "resource-exhaustion",
+        "partial-completion",
+        "disconnect"
+      ]
+    },
+    "platform/observability/observability-shared": {
+      "excluded": "Describes what happened. No state of the product depends on a signal, so a lost or late one breaks no contract that a scenario could judge.",
+      "checkedBy": "platform/observability/observability-harness/tests/business-signals.test.ts"
+    },
+    "platform/pubsub/pubsub-shared": {
+      "exploredBy": ["infrastructure/broadcast"],
+      "faults": [
+        "disconnect",
+        "latency",
+        "partition",
+        "memory-loss",
+        "process-restart",
+        "failed-request",
+        "delayed-acknowledgement",
+        "session-expiry"
+      ]
+    },
+    "platform/room/room-shared": {
+      "exploredBy": [
+        "services/room",
+        "services/space-rooms",
+        "services/live-games"
+      ],
+      "faults": [
+        "process-restart",
+        "memory-loss",
+        "disconnect",
+        "partition",
+        "delayed-acknowledgement",
+        "stale-response",
+        "failed-request",
+        "latency"
+      ]
+    },
+    "platform/secrets/secure-storage-shared": {
+      "excluded": "Keeps one value in the key store of a phone. The store exists only on a device; its order of reads and writes is tested against the in-memory one.",
+      "checkedBy": "platform/secrets/secure-storage-shared/tests/storage-ordering.test.ts"
+    },
+    "platform/sql/sql-client-shared": {
+      "exploredBy": [
+        "storage/transactions",
+        "storage/outbox",
+        "infrastructure/key-value"
+      ],
+      "faults": [
+        "retry",
+        "delayed-acknowledgement",
+        "transaction-failure",
+        "disconnect",
+        "persistence-failure",
+        "process-restart"
+      ]
+    },
+    "platform/sql/sql-client-sqlite-shared": {
+      "exploredBy": ["services/sync"],
+      "faults": [
+        "persistence-failure",
+        "resource-exhaustion",
+        "memory-loss",
+        "process-restart"
+      ]
+    },
+    "platform/sql/sql-shared": {
+      "excluded": "Builds and quotes statements and never runs one. It crosses no boundary and keeps no state.",
+      "checkedBy": "platform/sql/sql-shared/tests/sql.test.ts"
+    },
+    "platform/tts/tts-shared": {
+      "excluded": "Pure functions that turn a move into words to speak. They cross no boundary and keep no state.",
+      "checkedBy": "platform/tts/tts-shared/tests/speak-notation.test.ts"
+    },
+    "platform/ui/ui-shared": {
+      "excluded": "Describes components for the design system. It crosses no boundary, and how a component looks needs a real browser.",
+      "checkedBy": "product/developer-tools/ui-audit-harness/tests/state-coverage.test.ts"
+    },
+    "platform/testing/ui-testing-shared": {
+      "excluded": "The driver that scenarios use to act on a page. It is part of the tests, not of the product.",
+      "checkedBy": "platform/testing/ui-testing-shared/tests/recording-driver.test.ts"
+    }
+  }
+}

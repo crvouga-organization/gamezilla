@@ -1,0 +1,8 @@
+{
+  "plugin:./platform/build/workspace-cli-harness/biome-plugins/observability-boundary-imports.grit": [
+    "!**/platform/observability/observability-mcp-shared/src/**"
+  ],
+  "plugin:./platform/build/workspace-cli-harness/biome-plugins/observability-no-node-runtime.grit": [
+    "!**/platform/observability/observability-mcp-shared/src/**"
+  ]
+}

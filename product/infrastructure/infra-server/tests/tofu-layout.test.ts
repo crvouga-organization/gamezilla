@@ -1,0 +1,17 @@
+import { expect, test } from 'bun:test';
+import { existsSync } from 'node:fs';
+import { join, resolve } from 'node:path';
+import { tofuLayout } from '@product/infra-server/tofu-layout';
+import { stackDir } from '@product/infra-shared/tofu-command';
+
+// regression: infra-runtime-split-tofu-path
+test('the infra server executes the fleet stack from infra-shared', () => {
+  const serverDir = join(import.meta.dirname, '..');
+  const { paths, policyDir } = tofuLayout(serverDir);
+
+  expect(resolve(stackDir(paths, 'fleet'))).toBe(
+    resolve(serverDir, '../infra-shared-ts/tofu/stacks/fleet')
+  );
+  expect(existsSync(stackDir(paths, 'fleet'))).toBe(true);
+  expect(existsSync(join(policyDir, 'stateful.rego'))).toBe(true);
+});

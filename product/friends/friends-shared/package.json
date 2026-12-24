@@ -1,0 +1,44 @@
+{
+  "name": "@product/friends-shared",
+  "version": "0.0.0",
+  "private": true,
+  "exports": {
+    "./*": [
+      "./src/*.ts",
+      "./src/*.tsx",
+      "./src/*.d.ts"
+    ]
+  },
+  "scripts": {
+    "lint": "bun run ../../../platform/build/workspace-cli-harness/scripts/lint-package.ts",
+    "tc": "tsc --noEmit --incremental --tsBuildInfoFile .cache/tc.tsbuildinfo -p ./tsconfig.tc.json",
+    "test": "bun test tests"
+  },
+  "dependencies": {
+    "@platform/assert-shared": "workspace:*",
+    "@platform/db-schema-shared": "workspace:*",
+    "@platform/matchmaking-sql-shared": "workspace:*",
+    "@platform/message-shared": "workspace:*",
+    "@platform/outbox-shared": "workspace:*",
+    "@platform/sql-client-shared": "workspace:*",
+    "@platform/sql-shared": "workspace:*",
+    "@platform/sync-engine-shared": "workspace:*",
+    "@platform/uuid-shared": "workspace:*",
+    "@product/app-module-shared": "workspace:*",
+    "@product/moderation-shared": "workspace:*",
+    "@product/permissions-shared": "workspace:*",
+    "@product/profile-shared": "workspace:*",
+    "@product/user-search-shared": "workspace:*",
+    "@solidjs/web": "catalog:",
+    "solid-js": "catalog:",
+    "zod": "catalog:"
+  },
+  "devDependencies": {
+    "@product/billing-shared": "workspace:*",
+    "@types/bun": "catalog:",
+    "@typescript/native": "catalog:",
+    "typescript": "catalog:"
+  },
+  "category": "shared",
+  "language": "typescript"
+}

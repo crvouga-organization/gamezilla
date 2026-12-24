@@ -1,0 +1,50 @@
+{
+  "$schema": "https://v2-11-3.turborepo.dev/schema.json",
+  "extends": ["//"],
+  "tasks": {
+    "src": {
+      "dependsOn": [
+        "@platform/assert-shared#src",
+        "@platform/async-client#src",
+        "@platform/clock-client#src",
+        "@platform/clock-shared#src",
+        "@platform/device-client#src",
+        "@platform/intl-format-client#src",
+        "@platform/keyword-shared#src",
+        "@platform/kv-client#src",
+        "@platform/kv-shared#src",
+        "@platform/lingui-solid-client#src",
+        "@platform/message-shared#src",
+        "@platform/observability-shared#src",
+        "@platform/policy-shared#src",
+        "@platform/room-client#src",
+        "@platform/room-shared#src",
+        "@platform/sql-shared#src",
+        "@platform/sync-engine-client#src",
+        "@platform/sync-engine-shared#src",
+        "@platform/turn-game-shared#src",
+        "@platform/ui-semantic-client#src",
+        "@platform/uuid-client#src",
+        "@product/app-module-client#src",
+        "@product/auth-client#src",
+        "@product/collab-ui-client#src",
+        "@product/game-matchmaking-search-shared#src",
+        "@product/game-matchmaking-shared#src",
+        "@product/game-session-client#src",
+        "@product/game-session-shared#src",
+        "@product/game-simulation-shared#src",
+        "@product/game-ui-client#src",
+        "@product/moderation-client#src",
+        "@product/moderation-shared#src",
+        "@product/permissions-client#src",
+        "@product/permissions-shared#src",
+        "@product/profile-client#src",
+        "@product/profile-shared#src",
+        "@product/spaces-client#src",
+        "@product/spaces-device-shared#src",
+        "@product/turn-game-client#src",
+        "@product/ui-records-client#src"
+      ]
+    }
+  }
+}

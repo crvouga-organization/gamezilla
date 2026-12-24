@@ -1,0 +1,35 @@
+{
+  "plugin:./platform/build/workspace-cli-harness/biome-plugins/text-must-be-trans.grit": [
+    "**/apps/client/src/**/*.{ts,tsx}"
+  ],
+  "plugin:./platform/build/workspace-cli-harness/biome-plugins/text-must-be-trans-children.grit": [
+    "**/apps/client/src/**/*.{ts,tsx}"
+  ],
+  "plugin:./platform/build/workspace-cli-harness/biome-plugins/no-nested-await.grit": [
+    "**/apps/client/src/**/*.{ts,tsx}"
+  ],
+  "plugin:./platform/build/workspace-cli-harness/biome-plugins/lingui-no-trans-inside-trans.grit": [
+    "**/apps/client/**/*.{ts,tsx}"
+  ],
+  "plugin:./platform/build/workspace-cli-harness/biome-plugins/lingui-no-single-variables-to-translate.grit": [
+    "**/apps/client/**/*.{ts,tsx}"
+  ],
+  "plugin:./platform/build/workspace-cli-harness/biome-plugins/no-heavy-client-imports.grit": [
+    "**/apps/client/**/*.{ts,tsx}"
+  ],
+  "plugin:./platform/build/workspace-cli-harness/biome-plugins/no-bare-fs.grit": [
+    "!**/apps/client/src/main.tsx"
+  ],
+  "plugin:./platform/build/workspace-cli-harness/biome-plugins/no-wall-io-defaults.grit": [
+    "!**/apps/client/src/main.tsx"
+  ],
+  "plugin:./platform/build/workspace-cli-harness/biome-plugins/no-ci-verdict.grit": [
+    "!**/apps/client/scripts/verify-production-compression.ts"
+  ],
+  "plugin:./platform/build/workspace-cli-harness/biome-plugins/observability-boundary-imports.grit": [
+    "!**/apps/client/src/main.tsx"
+  ],
+  "plugin:./platform/build/workspace-cli-harness/biome-plugins/observability-no-browser-runtime.grit": [
+    "!**/apps/client/src/main.tsx"
+  ]
+}

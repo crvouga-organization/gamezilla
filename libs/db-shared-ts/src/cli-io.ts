@@ -1,6 +1,0 @@
-// @io-wall-ok clock timers network
-import { wallClock } from '@pkgs/clock-shared-ts/wall';
-import { createGlobalHttpClient } from '@pkgs/http-client-shared-ts/global';
-
-export const cliClock = wallClock;
-export const cliHttp = createGlobalHttpClient();

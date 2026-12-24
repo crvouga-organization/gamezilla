@@ -1,0 +1,120 @@
+import type { OnlineNowEntry } from '@product/observatory-shared/online-now-query';
+import { fn } from 'storybook/test';
+import type { OnlineNowScreenViewProps } from './online-now-screen-view';
+
+const STORYBOOK_CLOCK_START_MS = 1_700_000_000_000;
+const OBSERVED_AT_MS = STORYBOOK_CLOCK_START_MS;
+
+export function face(style: string, seed: string): string {
+  return JSON.stringify({ style, seed, options: {} });
+}
+
+const SESSIONS: Readonly<Record<number, readonly [string, string]>> = {
+  1: [
+    '0e7fedd8-5356-45d7-bee9-54bcdc1eec0f',
+    'cb397e88-99a0-4f95-8578-e3f8ab28999c',
+  ],
+  2: [
+    'a4eaf76f-d73d-44ed-8823-5ffe193c7085',
+    'db0aced3-4e62-433e-828a-ffacea33dd4e',
+  ],
+  3: [
+    '6dec637c-abd1-4111-86a3-6c81a72abdb4',
+    '2ecb14cd-ffce-4e22-8ead-2053a27441f1',
+  ],
+  4: [
+    '33828fa1-a1c7-4aca-9cb7-19767390fc9e',
+    '26ad4603-e4a3-4bb8-a33a-5be573cdb0a8',
+  ],
+  5: [
+    'fca12320-9452-4c6f-a62e-1103746a8ef0',
+    'd825d930-1446-4d06-923c-1cb7d2e26fbf',
+  ],
+  6: [
+    'a425a3f9-128e-4735-a9d9-2ba61b191bfb',
+    'c83f59b7-9e79-45c2-b92a-e8ec7fad8bad',
+  ],
+  7: [
+    'f4706f77-e3d7-4fb4-87e4-c03b0d74808c',
+    '43923a12-91b0-4590-acbf-c482f7cf4bf6',
+  ],
+  8: [
+    'cb397e88-99a0-4f95-8578-e3f8ab28999d',
+    'f4706f77-e3d7-4fb4-87e4-c03b0d74808d',
+  ],
+};
+
+export function onlineEntry(
+  index: number,
+  username: string,
+  overrides: Partial<OnlineNowEntry> = {}
+): OnlineNowEntry {
+  const [sessionId, accountId] = SESSIONS[index] ?? [
+    `e45f2336-af33-4a70-a713-${String(index).padStart(12, '0')}`,
+    `f9877d2a-66f8-4c80-8021-${String(index).padStart(12, '0')}`,
+  ];
+  return {
+    sessionId,
+    username,
+    avatarConfig: null,
+    accountId,
+    place: 'spaces',
+    activity: 'browsing',
+    game: null,
+    heartbeatAtMs: OBSERVED_AT_MS - 5_000,
+    ...overrides,
+  };
+}
+
+export const ONLINE_NOW: readonly OnlineNowEntry[] = [
+  onlineEntry(1, 'maria_k', {
+    avatarConfig: face('funEmoji', 'cb397e88-99a0-4f95-8578-e3f8ab28999c'),
+    place: 'space',
+    activity: 'looking',
+    game: 'Connect Four',
+  }),
+  onlineEntry(2, 'nightowl_88', {
+    avatarConfig: face('avataaars', '44aec88fd6f9'),
+    place: 'settings',
+  }),
+  onlineEntry(3, 'LenaPlays', {
+    avatarConfig: face('personas', 'c6783a6df92e'),
+  }),
+  onlineEntry(4, 'Tobi_plays', {
+    avatarConfig: face('adventurer', 'd930d20b4f83'),
+    place: 'space',
+    activity: 'playing',
+    game: 'Connect Four',
+  }),
+  onlineEntry(5, 'quietpawn', {
+    avatarConfig: face('notionists', '5f4e2124a33a'),
+    place: 'space',
+    activity: 'looking',
+    game: 'Quoridor',
+  }),
+  onlineEntry(6, 'sam_ortega', {
+    avatarConfig: face('micah', 'e69767d43cd4'),
+    place: 'people-search',
+  }),
+  onlineEntry(7, 'KofiGG', {
+    place: 'space',
+    activity: 'playing',
+    game: 'Hearts',
+  }),
+  onlineEntry(8, 'Lucia_m', {
+    avatarConfig: face('lorelei', '8b3a174dac0b'),
+    place: 'profile',
+  }),
+];
+
+export const ONLINE_NOW_SCREEN: OnlineNowScreenViewProps = {
+  search: '',
+  entries: ONLINE_NOW,
+  loading: false,
+  failed: false,
+  asOfMs: OBSERVED_AT_MS,
+  canWatch: true,
+  onSearchChange: fn().mockName('onSearchChange'),
+  onWatch: fn().mockName('onWatch'),
+  onRetry: fn().mockName('onRetry'),
+};

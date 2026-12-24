@@ -1,0 +1,61 @@
+{
+  "$schema": "https://turborepo.com/schema.json",
+  "extends": ["//"],
+  "tasks": {
+    "test:spec:0": {
+      "inputs": ["$TURBO_EXTENDS$"]
+    },
+    "test:spec:1": {
+      "inputs": ["$TURBO_EXTENDS$"]
+    },
+    "test:spec:2": {
+      "inputs": ["$TURBO_EXTENDS$"]
+    },
+    "test:spec:3": {
+      "inputs": ["$TURBO_EXTENDS$"]
+    },
+    "src": {
+      "dependsOn": [
+        "@platform/assert-shared#src",
+        "@platform/bun-test-solid-client#src",
+        "@platform/clock-client#src",
+        "@platform/clock-shared#src",
+        "@platform/db-schema-shared#src",
+        "@platform/deterministic-scenario-shared#src",
+        "@platform/device-client#src",
+        "@platform/dmn-shared#src",
+        "@platform/gherkin-server#src",
+        "@platform/logger-client#src",
+        "@platform/logger-shared#src",
+        "@platform/policy-shared#src",
+        "@platform/secure-storage-client#src",
+        "@platform/secure-storage-shared#src",
+        "@platform/sign-in-shared#src",
+        "@platform/sql-client-shared#src",
+        "@platform/sql-shared#src",
+        "@platform/sync-engine-client#src",
+        "@platform/sync-engine-harness#src",
+        "@platform/sync-engine-shared#src",
+        "@platform/test-runtime-shared#src",
+        "@platform/turn-game-shared#src",
+        "@platform/ui-semantic-client#src",
+        "@platform/ui-testing-shared#src",
+        "@platform/uuid-client#src",
+        "@product/auth-client#src",
+        "@product/auth-shared#src",
+        "@product/billing-shared#src",
+        "@product/game-puzzle-client#src",
+        "@product/game-puzzle-daily-shared#src",
+        "@product/game-puzzle-shared#src",
+        "@product/moderation-client#src",
+        "@product/moderation-shared#src",
+        "@product/permissions-client#src",
+        "@product/permissions-harness#src",
+        "@product/permissions-shared#src",
+        "@product/puzzle-catalogue-server#src",
+        "@product/spaces-client#src",
+        "@product/test-ids-shared#src"
+      ]
+    }
+  }
+}

@@ -1,0 +1,34 @@
+{
+  "$schema": "https://v2-11-3.turborepo.dev/schema.json",
+  "extends": ["//"],
+  "tasks": {
+    "src": {
+      "dependsOn": [
+        "@platform/async-client#src",
+        "@platform/browser-client#src",
+        "@platform/clock-client#src",
+        "@platform/http-client-shared#src",
+        "@platform/http-context-client#src",
+        "@platform/intl-format-client#src",
+        "@platform/lingui-solid-client#src",
+        "@platform/sql-shared#src",
+        "@platform/sync-engine-client#src",
+        "@platform/sync-engine-shared#src",
+        "@platform/sync-engine-snapshots-client#src",
+        "@platform/ui-semantic-client#src",
+        "@product/app-module-client#src",
+        "@product/auth-client#src",
+        "@product/auth-shared#src",
+        "@product/friends-shared#src",
+        "@product/observatory-server#src",
+        "@product/observatory-shared#src",
+        "@product/permissions-client#src",
+        "@product/permissions-shared#src",
+        "@product/profile-client#src",
+        "@product/profile-shared#src",
+        "@product/turn-game-client#src",
+        "@product/ui-records-client#src"
+      ]
+    }
+  }
+}

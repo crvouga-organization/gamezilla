@@ -1,0 +1,4 @@
+{
+  "summary": "Disabling input leaves the lifted avatar and pointer session alive.",
+  "regressionTest": "product/games/chess/specs/board-authority.feature"
+}

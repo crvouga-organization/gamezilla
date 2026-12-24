@@ -1,0 +1,52 @@
+{
+  "name": "@product/puzzle-catalogue-server",
+  "version": "0.0.0",
+  "private": true,
+  "exports": {
+    "./*": [
+      "./src/*.ts",
+      "./src/*.tsx",
+      "./src/*.d.ts"
+    ]
+  },
+  "scripts": {
+    "lint": "bun run ../../../platform/build/workspace-cli-harness/scripts/lint-package.ts",
+    "tc": "tsc --noEmit --incremental --tsBuildInfoFile .cache/tc.tsbuildinfo -p ./tsconfig.tc.json",
+    "test": "bun test tests"
+  },
+  "dependencies": {
+    "@platform/assert-shared": "workspace:*",
+    "@platform/clock-shared": "workspace:*",
+    "@platform/logger-shared": "workspace:*",
+    "@platform/object-store-shared": "workspace:*",
+    "@platform/outbox-shared": "workspace:*",
+    "@platform/pubsub-shared": "workspace:*",
+    "@platform/sql-client-shared": "workspace:*",
+    "@platform/sql-shared": "workspace:*",
+    "@platform/sync-engine-results-shared": "workspace:*",
+    "@platform/sync-engine-server": "workspace:*",
+    "@platform/turn-game-shared": "workspace:*",
+    "@product/app-module-shared": "workspace:*",
+    "@product/app-root-shared": "workspace:*",
+    "@product/game-puzzle-shared": "workspace:*",
+    "@product/permissions-shared": "workspace:*",
+    "@product/puzzle-import-shared": "workspace:*",
+    "csv-parse": "catalog:",
+    "zod": "catalog:"
+  },
+  "devDependencies": {
+    "@platform/db-schema-shared": "workspace:*",
+    "@platform/db-schema-sqlite-shared": "workspace:*",
+    "@platform/sql-client-sqlite-shared": "workspace:*",
+    "@platform/sync-engine-shared": "workspace:*",
+    "@product/app-config-shared": "workspace:*",
+    "@product/moderation-shared": "workspace:*",
+    "@types/bun": "catalog:",
+    "@types/pg": "catalog:",
+    "@typescript/native": "catalog:",
+    "typescript": "catalog:"
+  },
+  "category": "server",
+  "gameApi": [],
+  "language": "typescript"
+}

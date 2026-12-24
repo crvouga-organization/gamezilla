@@ -1,0 +1,21 @@
+{
+  "$schema": "https://v2-11-3.turborepo.dev/schema.json",
+  "extends": ["//"],
+  "tasks": {
+    "src": {
+      "dependsOn": [
+        "@platform/clock-client#src",
+        "@platform/keyword-shared#src",
+        "@platform/kv-client#src",
+        "@platform/kv-shared#src",
+        "@platform/turn-game-shared#src",
+        "@product/chess-companion-shared#src",
+        "@product/chess-match-shared#src",
+        "@product/chess-puzzle-shared#src",
+        "@product/chess-rules-shared#src",
+        "@product/product-identity-shared#src",
+        "@product/turn-game-client#src"
+      ]
+    }
+  }
+}

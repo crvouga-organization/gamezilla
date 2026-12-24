@@ -1,0 +1,34 @@
+{
+  "$schema": "https://v2-11-3.turborepo.dev/schema.json",
+  "extends": ["//"],
+  "tasks": {
+    "experience:coverage": {
+      "dependsOn": ["@product/storybook-harness#storybook:build"],
+      "cache": false,
+      "passThroughEnv": ["BUN_CHROME_PATH", "UI_QUALITY_VLM_*"]
+    },
+    "ui-quality": {
+      "dependsOn": ["@product/storybook-harness#storybook:build"],
+      "cache": false,
+      "passThroughEnv": ["BUN_CHROME_PATH"]
+    },
+    "ui-quality:prepare": {
+      "dependsOn": ["@product/storybook-harness#storybook:build"],
+      "cache": false
+    },
+    "ui-quality:shard": {
+      "cache": false,
+      "passThroughEnv": ["BUN_CHROME_PATH"]
+    },
+    "ui-quality:report": {
+      "cache": false
+    },
+    "src": {
+      "dependsOn": [
+        "@platform/assert-shared#src",
+        "@product/experience-coverage-harness#src",
+        "@product/ui-quality-shared#src"
+      ]
+    }
+  }
+}

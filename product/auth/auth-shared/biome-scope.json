@@ -1,0 +1,18 @@
+{
+  "plugin:./platform/build/workspace-cli-harness/biome-plugins/text-must-be-trans.grit": [
+    "**/product/auth/auth-shared/src/**/*.{ts,tsx}",
+    "**/product/auth/auth-shared/tests/**/*.{ts,tsx}"
+  ],
+  "plugin:./platform/build/workspace-cli-harness/biome-plugins/text-must-be-trans-children.grit": [
+    "**/product/auth/auth-shared/src/**/*.{ts,tsx}",
+    "**/product/auth/auth-shared/tests/**/*.{ts,tsx}"
+  ],
+  "plugin:./platform/build/workspace-cli-harness/biome-plugins/import-access-facts.grit": [
+    "!**/product/auth/auth-shared/src/**",
+    "!**/product/auth/auth-shared/tests/**"
+  ],
+  "plugin:./platform/build/workspace-cli-harness/biome-plugins/no-access-state-vocabulary.grit": [
+    "!**/product/auth/auth-shared/src/**",
+    "!**/product/auth/auth-shared/tests/**"
+  ]
+}

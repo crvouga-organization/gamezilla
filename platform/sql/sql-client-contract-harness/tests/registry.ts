@@ -1,0 +1,156 @@
+import { SqlClientImplEmulatesPostgres } from '@platform/sql-client-postgres-server/impl-emulates-postgres';
+import { createPostgresDbScope } from '@platform/sql-client-shared/postgres-db-scope';
+import { SqlClientImplBunSqlite } from '@platform/sql-client-sqlite-server/impl-bun-sqlite';
+import { SqlClientImplEmulatesSqlite } from '@platform/sql-client-sqlite-shared/impl-emulates-sqlite';
+import { dropTables } from './drop-tables';
+import { harnessLogger } from './harness-helpers';
+import type { BackendFactory, MatrixBackend } from './types';
+
+const FIXED_NOW = () => new Date('2020-01-01T00:00:00.000Z');
+
+type EphemeralArgs = {
+  readonly kind: MatrixBackend['kind'];
+  readonly name: string;
+  readonly dialect: MatrixBackend['dialect'];
+  readonly client: MatrixBackend['client'];
+  readonly disconnect: () => Promise<void>;
+};
+
+function ephemeral(args: EphemeralArgs): MatrixBackend {
+  const { kind, name, dialect, client, disconnect } = args;
+  return {
+    kind,
+    name,
+    dialect,
+    client,
+    cleanup: async (tables) => {
+      await dropTables(client, tables, dialect);
+    },
+    close: disconnect,
+  };
+}
+
+export const EMULATES_SQLITE_FACTORY: BackendFactory = {
+  kind: 'emulates-sqlite',
+  name: 'emulates-sqlite',
+  dialect: 'sqlite',
+  always: true,
+  open: async () => {
+    const client = SqlClientImplEmulatesSqlite.open({
+      seed: 1,
+      now: FIXED_NOW,
+    });
+    await client.connect();
+    return ephemeral({
+      kind: 'emulates-sqlite',
+      name: 'emulates-sqlite',
+      dialect: 'sqlite',
+      client,
+      disconnect: () => client.disconnect(),
+    });
+  },
+};
+
+export const BUN_SQLITE_FACTORY: BackendFactory = {
+  kind: 'bun-sqlite',
+  name: 'bun-sqlite',
+  dialect: 'sqlite',
+  always: true,
+  open: async () => {
+    const client = SqlClientImplBunSqlite.open(':memory:');
+    await client.connect();
+    return ephemeral({
+      kind: 'bun-sqlite',
+      name: 'bun-sqlite',
+      dialect: 'sqlite',
+      client,
+      disconnect: () => client.disconnect(),
+    });
+  },
+};
+
+export const EMULATES_POSTGRES_FACTORY: BackendFactory = {
+  kind: 'emulates-postgres',
+  name: 'emulates-postgres',
+  dialect: 'postgres',
+  always: true,
+  open: async () => {
+    const client = SqlClientImplEmulatesPostgres.open({
+      seed: 1,
+      now: FIXED_NOW,
+      dbScope: createPostgresDbScope('public'),
+    });
+    await client.connect();
+    return ephemeral({
+      kind: 'emulates-postgres',
+      name: 'emulates-postgres',
+      dialect: 'postgres',
+      client,
+      disconnect: () => client.disconnect(),
+    });
+  },
+};
+
+async function trySqliteWasm(): Promise<BackendFactory | null> {
+  try {
+    const { SqlClientImplSqliteWasm } = await import(
+      '@platform/sql-client-sqlite-client/impl-sqlite-wasm'
+    );
+    return {
+      kind: 'sqlite-wasm',
+      name: 'sqlite-wasm',
+      dialect: 'sqlite',
+      always: false,
+      open: async () => {
+        const client = await SqlClientImplSqliteWasm.open();
+        await client.connect();
+        return ephemeral({
+          kind: 'sqlite-wasm',
+          name: 'sqlite-wasm',
+          dialect: 'sqlite',
+          client,
+          disconnect: () => client.disconnect(),
+        });
+      },
+    };
+  } catch {
+    return null;
+  }
+}
+
+export const CONTRACT_FACTORIES: BackendFactory[] = [
+  EMULATES_SQLITE_FACTORY,
+  BUN_SQLITE_FACTORY,
+  EMULATES_POSTGRES_FACTORY,
+];
+
+async function probeSqliteWasm(): Promise<BackendFactory | null> {
+  const wasm = await trySqliteWasm();
+  if (wasm === null) return null;
+  try {
+    const probe = await wasm.open();
+    await probe.close();
+    return wasm;
+  } catch (error: unknown) {
+    harnessLogger.info('sqlite-wasm backend is unavailable', {
+      error: String(error),
+    });
+    return null;
+  }
+}
+
+export async function loadAvailableFactories(): Promise<
+  readonly BackendFactory[]
+> {
+  const wasm = await probeSqliteWasm();
+  return wasm === null
+    ? [...CONTRACT_FACTORIES]
+    : [...CONTRACT_FACTORIES, wasm];
+}
+
+export function factoriesForDialect(
+  factories: readonly BackendFactory[],
+  dialect: 'sqlite' | 'postgres'
+): BackendFactory[] {
+  return factories.filter((f) => f.dialect === dialect);
+}

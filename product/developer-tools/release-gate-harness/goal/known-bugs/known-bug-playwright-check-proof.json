@@ -1,0 +1,4 @@
+{
+  "summary": "The regression register rejected real Playwright adapter tests whose .checks.ts names keep them out of Bun test discovery.",
+  "regressionTest": "product/developer-tools/release-gate-harness/scripts/playwright-regression-proof.test.ts"
+}

@@ -1,0 +1,110 @@
+import { join } from 'node:path';
+import type { SigInfo } from '@platform/alloy-shared/sigs';
+import { stripAlloyComments } from '@platform/alloy-shared/sigs';
+import {
+  modelProblems,
+  renderSnapshot,
+  snapshotPredicate,
+  snapshotProblems,
+} from '@platform/alloy-shared/snapshot';
+import type { Snapshot } from '@platform/alloy-shared/world';
+import { execAlloy, probeSigs } from './alloy-cli';
+
+export type SnapshotVerdict = {
+  readonly label: string;
+  readonly legal: boolean;
+  readonly problems: readonly string[];
+};
+
+export type AuditOptions = {
+  readonly modelSource: string;
+  readonly snapshots: readonly Snapshot[];
+  readonly sigs?: readonly SigInfo[];
+  readonly name?: string;
+  readonly workDir?: string;
+};
+
+const ILLEGAL =
+  'Alloy finds no legal world equal to this snapshot: it breaks a fact or a field multiplicity of the model';
+
+function integerScope(source: string): number {
+  const scopes = [...stripAlloyComments(source).matchAll(/\b(\d+)\s+Int\b/g)];
+  return Math.max(4, ...scopes.map((scope) => Number(scope[1])));
+}
+
+export async function auditSnapshots(
+  options: AuditOptions
+): Promise<readonly SnapshotVerdict[]> {
+  const name = options.name ?? 'model';
+  const dirs =
+    options.workDir === undefined
+      ? {}
+      : { workDir: options.workDir, probeDir: join(options.workDir, 'probe') };
+  const sigs =
+    options.sigs ??
+    probeSigs({
+      source: options.modelSource,
+      name,
+      ...(dirs.probeDir === undefined ? {} : { workDir: dirs.probeDir }),
+    });
+  const blocked = modelProblems(sigs);
+  if (blocked.length > 0) {
+    throw new Error(
+      `alloy: snapshots of ${name} cannot be audited:\n  ${blocked.join('\n  ')}`
+    );
+  }
+  const problems = options.snapshots.map((s) => snapshotProblems(s, sigs));
+  const predicates = options.snapshots.flatMap((snapshot, i) =>
+    (problems[i] ?? []).length === 0
+      ? [
+          snapshotPredicate(
+            snapshot,
+            sigs,
+            i,
+            integerScope(options.modelSource)
+          ),
+        ]
+      : []
+  );
+  const solved =
+    predicates.length === 0
+      ? new Map<string, boolean>()
+      : new Map(
+          execAlloy({
+            source: `${options.modelSource}\n\n${predicates.join('\n')}`,
+            name: `${name}-snapshots`,
+            command: 'snapshot_*',
+            ...(dirs.workDir === undefined ? {} : { workDir: dirs.workDir }),
+          }).commands.map((command) => [command.name, command.sat])
+        );
+  return options.snapshots.map((snapshot, i) => {
+    const found = problems[i] ?? [];
+    if (found.length > 0) {
+      return { label: snapshot.label, legal: false, problems: found };
+    }
+    const sat = solved.get(`snapshot_${String(i)}`);
+    const legal = sat === true;
+    const why = sat === undefined ? 'Alloy did not run its predicate' : ILLEGAL;
+    return { label: snapshot.label, legal, problems: legal ? [] : [why] };
+  });
+}
+
+export function illegalSnapshotReport(
+  snapshots: readonly Snapshot[],
+  verdicts: readonly SnapshotVerdict[]
+): string | null {
+  const illegal = verdicts.flatMap((verdict, i) => {
+    const snapshot = snapshots[i];
+    if (verdict.legal || snapshot === undefined) return [];
+    const indent = (text: string) => text.replace(/^/gm, '    ');
+    return [
+      [
+        `snapshot "${verdict.label}" is not a legal world:`,
+        ...verdict.problems.map((p) => `  - ${p}`),
+        indent(renderSnapshot(snapshot)),
+      ].join('\n'),
+    ];
+  });
+  if (illegal.length === 0) return null;
+  return `${String(illegal.length)} of ${String(verdicts.length)} snapshots are not legal worlds:\n\n${illegal.join('\n\n')}`;
+}

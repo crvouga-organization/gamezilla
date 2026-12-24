@@ -1,0 +1,40 @@
+import type { Timers } from '@platform/clock-shared/types';
+import type { ClientTransport } from '@platform/room-shared/transport';
+import {
+  parseServerToClientWire,
+  ROOM_WIRE_KIND,
+  WIRE_VERSION,
+} from '@platform/room-shared/wire';
+
+export async function roomHistoryDisclosed(
+  transport: ClientTransport,
+  timers: Timers
+): Promise<boolean> {
+  let finish: (value: boolean) => void = () => {};
+  let refuse: (cause: Error) => void = () => {};
+  const answer = new Promise<boolean>((resolve, reject) => {
+    finish = resolve;
+    refuse = reject;
+  });
+  const deadline = timers.setTimeout(
+    () => refuse(new Error('room history did not answer')),
+    5_000
+  );
+  const unsubscribe = transport.subscribe((raw) => {
+    const frame = parseServerToClientWire(raw);
+    if (frame?.kind !== ROOM_WIRE_KIND.welcome) return;
+    finish(frame.entries.length > 0);
+  });
+  try {
+    await transport.connect();
+    transport.sendJson({
+      v: WIRE_VERSION,
+      kind: ROOM_WIRE_KIND.sync,
+      fromSeq: 0,
+    });
+    return await answer;
+  } finally {
+    timers.clearTimeout(deadline);
+    unsubscribe();
+  }
+}

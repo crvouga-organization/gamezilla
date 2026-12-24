@@ -1,0 +1,33 @@
+import { ObjectStoreImplInMemory } from '@platform/object-store-shared/impl-in-memory';
+import type { ObjectStore } from '@platform/object-store-shared/interface';
+import type { JSX } from '@solidjs/web';
+import {
+  type Accessor,
+  createContext,
+  createMemo,
+  type ParentProps,
+  useContext,
+} from 'solid-js';
+import type { NotebookStore } from './notebook-store';
+import { createNotebookStore } from './notebook-store';
+
+const Ctx = createContext<Accessor<NotebookStore> | null>(null);
+
+export function NotebookStoreProvider(
+  props: ParentProps<{ readonly store?: ObjectStore | undefined }>
+): JSX.Element {
+  const store = createMemo(() =>
+    createNotebookStore(props.store ?? new ObjectStoreImplInMemory())
+  );
+  return <Ctx value={store}>{props.children}</Ctx>;
+}
+
+export function useNotebookStoreSource(): Accessor<NotebookStore> {
+  const v = useContext(Ctx);
+  if (v === null) {
+    throw new Error(
+      'useNotebookStore: provider missing — mount NotebookStoreProvider'
+    );
+  }
+  return v;
+}

@@ -1,0 +1,4 @@
+{
+  "summary": "Dark Battleship open-cell boundaries were approximately 1.29:1 against water.",
+  "regressionTest": "product/developer-tools/storybook-harness/tests/storybook/board-regressions-games.checks.ts"
+}

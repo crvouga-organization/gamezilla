@@ -1,0 +1,5 @@
+{
+  "plugin:./platform/build/workspace-cli-harness/biome-plugins/import-no-ui-framework.grit": [
+    "**/platform/room/room-adapter-durable-object-shared/src/**/*.{ts,tsx}"
+  ]
+}

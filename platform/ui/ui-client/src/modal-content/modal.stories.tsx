@@ -1,0 +1,59 @@
+import { ModalButton, ModalFooter } from '@platform/ui-client/modal-parts';
+import { ResponsiveSurface } from '@platform/ui-client/responsive-surface';
+import { StackVertical } from '@platform/ui-client/stack';
+import { SuccessState } from '@platform/ui-client/success-state';
+import type { Meta, StoryObj } from 'storybook-solidjs-vite';
+import { ModalContent } from './index';
+import Example from './modal.example';
+
+const meta = {
+  id: 'components-overlay-modal',
+  title: 'Organisms/ModalContent',
+  component: ModalContent,
+  tags: ['autodocs'],
+} satisfies Meta;
+export default meta;
+
+export const States: StoryObj = {
+  parameters: { controls: { disable: true } },
+  render: () => <Example />,
+};
+
+/** The sign-in outcome must fit without scrolling when the viewport has room. */
+export const SignedIn: StoryObj = {
+  tags: ['viewport-responsive'],
+  render: () => (
+    <div class="box h-dvh">
+      <ResponsiveSurface visible title="Sign in" onClose={() => undefined}>
+        <StackVertical justify="center" minHeight="state">
+          <SuccessState
+            title="Signed in"
+            body="You're signed in on this device."
+          />
+        </StackVertical>
+        <ModalFooter>
+          <ModalButton label="Done" onClick={() => undefined} />
+        </ModalFooter>
+      </ResponsiveSurface>
+    </div>
+  ),
+};
+
+/** Long content still scrolls beneath the pinned title. */
+export const LongContent: StoryObj = {
+  tags: ['viewport-responsive'],
+  render: () => (
+    <div class="box h-dvh">
+      <ResponsiveSurface visible title="Long content" onClose={() => undefined}>
+        <StackVertical gap="lg">
+          {Array.from({ length: 30 }, (_, index) => (
+            <p class="text textBody">{`Item ${index + 1}`}</p>
+          ))}
+        </StackVertical>
+        <ModalFooter>
+          <ModalButton label="Done" onClick={() => undefined} />
+        </ModalFooter>
+      </ResponsiveSurface>
+    </div>
+  ),
+};

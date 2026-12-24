@@ -1,0 +1,4 @@
+{
+  "summary": "Tracing to an exact grid corner could visit cells beyond the pointer.",
+  "regressionTest": "product/developer-tools/storybook-harness/tests/path-grid-input.contract.test.tsx"
+}

@@ -1,0 +1,143 @@
+import { expect } from 'bun:test';
+import { proveAccount } from '@product/account-privacy-harness/privacy-actions';
+import {
+  closePuzzleFeedSettings,
+  openPuzzleFeedSettings,
+  raisePuzzleFeedCustomTarget,
+  readFeedTargetLabel,
+  setPuzzleFeedMode,
+} from '@product/game-session-harness/puzzle-feed';
+import { PUZZLE_RATING_SCALE } from '@product/game-session-harness/puzzle-fixtures';
+import { solveKnownPuzzle } from '@product/game-session-harness/puzzle-moves';
+import { seedPuzzleRating } from '@product/game-session-harness/puzzle-pool';
+import {
+  isGameLogEmpty,
+  leaveGamePuzzleStats,
+  readStatsFigures,
+  readStatsPuzzleRating,
+  readStatsRatingLabel,
+  showGamePuzzleStats,
+} from '@product/game-session-harness/puzzle-stats-records';
+import { Given, Then } from '@product/test-world-harness/define';
+import { localAccountIdOf } from '@product/test-world-harness/identity';
+import type { Actor } from '@product/test-world-harness/parameter-types';
+import { otherDevice } from '@product/test-world-harness/platform';
+import { focusActor } from '@product/test-world-harness/shell-actions';
+import { deviceShowsSignedIn } from '@product/test-world-harness/sign-in-state-reads';
+import type { HarnessWorld } from '@product/test-world-harness/spec-world';
+import {
+  recall,
+  remember,
+  signedInAccountKey,
+} from '@product/test-world-harness/spec-world';
+import {
+  enterPuzzles,
+  focusStats,
+  puzzleGameId,
+  SECOND_MS,
+} from './puzzle-world';
+
+const RECONNECT_MS = 150_000;
+
+const DELETED_RATING = 'deleted-puzzle-rating';
+const DELETED_LABEL = 'deleted-puzzle-label';
+const DELETED_SOLVED = 'deleted-puzzle-solved';
+const DELETED_FEED_TARGET = 'deleted-feed-target';
+
+export async function puzzleProgressBeforeDeletion(
+  w: HarnessWorld,
+  actor: string
+): Promise<void> {
+  await w.s.apply(proveAccount, actor);
+  await w.s.apply(seedPuzzleRating, actor, puzzleGameId(w), {
+    rating: 1800,
+    ratingDeviation: PUZZLE_RATING_SCALE.deviationFloor,
+    volatilityMicros: PUZZLE_RATING_SCALE.startVolatilityMicros,
+  });
+  await enterPuzzles(w, actor);
+  await w.s.apply(solveKnownPuzzle, actor, puzzleGameId(w));
+  await w.s.apply(openPuzzleFeedSettings, actor);
+  await w.s.apply(setPuzzleFeedMode, actor, 'custom');
+  await w.s.apply(raisePuzzleFeedCustomTarget, actor, 2);
+  await w.s.apply(closePuzzleFeedSettings, actor);
+  await w.s.apply(openPuzzleFeedSettings, actor);
+  remember(w, DELETED_FEED_TARGET, await w.s.read(readFeedTargetLabel, actor));
+  await focusStats(w, actor);
+  remember(w, DELETED_RATING, await w.s.read(readStatsPuzzleRating, actor));
+  remember(w, DELETED_LABEL, await w.s.read(readStatsRatingLabel, actor));
+  remember(w, DELETED_SOLVED, (await w.s.read(readStatsFigures, actor)).solved);
+  await w.s.apply(leaveGamePuzzleStats, actor);
+}
+
+Given('Alice had a settled puzzle rating on the deleted account', async (w) => {
+  expect(recall(w, DELETED_RATING)).toBeGreaterThan(1500);
+  expect(recall(w, DELETED_LABEL)).not.toContain('?');
+});
+
+Given(
+  "Alice's deleted account had solved puzzles in its game log",
+  async (w) => {
+    expect(recall(w, DELETED_SOLVED)).toBeGreaterThan(0);
+  }
+);
+
+Given("Alice's deleted account had saved a custom feed target", async (w) => {
+  expect(recall(w, DELETED_FEED_TARGET)).toMatchObject({ mode: 'custom' });
+});
+
+Then(
+  "{actor}'s other device cannot show the deleted account's puzzle rating, game log or stats within {int} seconds",
+  async (w, actor: Actor, seconds: number) => {
+    const device = otherDevice(actor);
+    await w.s.apply(focusActor, device);
+    await w.s.apply(showGamePuzzleStats, device, puzzleGameId(w));
+    await w.s.until(
+      async (surf) => ({
+        label: await readStatsRatingLabel(surf, device),
+        played: (await readStatsFigures(surf, device)).played,
+        empty: await isGameLogEmpty(surf, device),
+      }),
+      {
+        maxMs: seconds * SECOND_MS,
+        pred: (shown) =>
+          shown.label === '1500?' && shown.played === 0 && shown.empty,
+      }
+    );
+  }
+);
+
+Then(
+  "{actor}'s puzzle rating is 1500 and has not settled",
+  async (w, actor: Actor) => {
+    await focusStats(w, actor);
+    expect(await w.s.read(readStatsPuzzleRating, actor)).toBe(1500);
+    expect(await w.s.read(readStatsRatingLabel, actor)).toContain('?');
+  }
+);
+
+Then(
+  "{actor}'s game log cannot show the deleted account's attempts",
+  async (w, actor: Actor) => {
+    const deleted = recall(w, signedInAccountKey(actor));
+    await w.s.until(
+      async (surf) =>
+        (await deviceShowsSignedIn(surf, actor))
+          ? await localAccountIdOf(surf, actor)
+          : 'signed out',
+      {
+        maxMs: RECONNECT_MS,
+        pred: (account) => account !== null && account !== deleted,
+      }
+    );
+    await focusStats(w, actor);
+    expect(await w.s.read(isGameLogEmpty, actor)).toBe(true);
+  }
+);
+
+Then("{actor}'s stats show 0 played and 0 solved", async (w, actor: Actor) => {
+  await focusStats(w, actor);
+  expect(await w.s.read(readStatsFigures, actor)).toMatchObject({
+    played: 0,
+    solved: 0,
+  });
+});

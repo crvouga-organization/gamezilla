@@ -1,0 +1,22 @@
+import type { Run } from '@platform/test-runtime-shared/run-types';
+import { returnToTabs } from '@product/test-world-harness/auth-actions';
+import type { ProductHarness } from '@product/test-world-harness/harness';
+import { acceptFriendRequest, openFriendsList } from './friends-actions';
+import { friendRowVisible } from './friends-ui-reads';
+import { setupFriendRequest } from './setup-friend-request';
+
+export async function setupFriendsPair(
+  harness: Run<ProductHarness>,
+  a = 'alice',
+  b = 'bob'
+): Promise<void> {
+  await setupFriendRequest(harness, a, b);
+  await harness.apply(acceptFriendRequest, b, a);
+
+  await harness.apply(openFriendsList, a);
+  await harness.until((s) => friendRowVisible(s, a, b));
+  await harness.apply(returnToTabs, a);
+  await harness.apply(openFriendsList, b);
+  await harness.until((s) => friendRowVisible(s, b, a));
+  await harness.apply(returnToTabs, b);
+}

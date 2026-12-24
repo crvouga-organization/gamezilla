@@ -1,0 +1,4 @@
+{
+  "summary": "Enlarged Word Tiles lost whole-board context and did not visually distinguish its active mode.",
+  "regressionTest": "product/developer-tools/storybook-harness/tests/storybook/board-round-four.checks.ts"
+}

@@ -1,0 +1,4 @@
+{
+  "summary": "Icon, sparkline and text on-primary samples lacked a contrasting primary fill.",
+  "regressionTest": "product/developer-tools/storybook-harness/tests/storybook/gallery-round-eighteen.checks.ts"
+}

@@ -1,0 +1,4 @@
+{
+  "summary": "Finished Connect Four stories showed populated boards without their replayed move histories.",
+  "regressionTest": "product/developer-tools/storybook-harness/tests/storybook/content/integration.checks.ts"
+}

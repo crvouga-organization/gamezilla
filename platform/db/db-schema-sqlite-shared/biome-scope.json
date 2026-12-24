@@ -1,0 +1,8 @@
+{
+  "plugin:./platform/build/workspace-cli-harness/biome-plugins/no-raw-create-table.grit": [
+    "!**/platform/db/db-schema-sqlite-shared/src/emit.ts"
+  ],
+  "plugin:./platform/build/workspace-cli-harness/biome-plugins/import-no-ui-framework.grit": [
+    "**/platform/db/db-schema-sqlite-shared/src/**/*.{ts,tsx}"
+  ]
+}

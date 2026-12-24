@@ -1,0 +1,57 @@
+import { expect, test } from 'bun:test';
+import { requestGameOpponent } from '@product/game-matchmaking-harness/multiplayer-search-ui';
+import { withOpponentSearchCleanup } from '@product/game-matchmaking-harness/opponent-search-cleanup';
+import { fakeOpenHarness } from './fake-open-harness';
+import { partialProductHarness } from './partial-harness-fixture';
+import { searchHub } from './search-hub-fixture';
+
+// regression: matchmaking-scenario-leaks-waiting-player
+test('owned search cancellation reaches the server before its browser is disposed', async () => {
+  let waiting = false;
+  let pending = 0;
+  const events: string[] = [];
+  const hub = searchHub(
+    (id) => ['multiplayer-waiting', 'multiplayer-stop'].includes(id) && waiting
+  );
+  const ui = {
+    get: (id: string) => ({
+      ...hub.ui.get(id),
+      tap: async () => {
+        await hub.ui.get(id).tap();
+        if (id === 'multiplayer-find') waiting = true;
+        if (id === 'multiplayer-stop') {
+          waiting = false;
+          pending = 1;
+          events.push('stop');
+        }
+      },
+    }),
+  };
+  const harness = partialProductHarness({
+    actors: new Map([
+      ['alice', { ui, localSql: () => ({ query: async () => [{ pending }] }) }],
+    ]),
+    session: {
+      scheduler: { virtual: true, starvedAdvances: () => 0 },
+      advanceTime: async () => {
+        pending = 0;
+        events.push('acknowledged');
+      },
+      waitForIdle: async () => {},
+    },
+  });
+  await Promise.resolve(
+    requestGameOpponent.act(harness, 'alice', 'counting/5+0')
+  );
+  const run = withOpponentSearchCleanup(
+    fakeOpenHarness({
+      surface: harness,
+      dispose: async () => {
+        events.push('disposed');
+      },
+    })
+  );
+  await run[Symbol.asyncDispose]();
+  await run[Symbol.asyncDispose]();
+  expect(events).toEqual(['stop', 'acknowledged', 'disposed']);
+});

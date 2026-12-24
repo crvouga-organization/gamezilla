@@ -1,0 +1,32 @@
+{
+  "plugin:./platform/build/workspace-cli-harness/biome-plugins/no-locale-apis.grit": [
+    "**/platform/room/room-client/src/room-client-core.ts",
+    "**/platform/room/room-client/src/room-client-persist.ts",
+    "**/platform/room/room-client/src/room-client-wire.ts",
+    "**/platform/room/room-client/src/room-client.ts",
+    "**/platform/room/room-client/src/room-optimistic-effects.ts",
+    "**/platform/room/room-client/src/room-readable.ts",
+    "**/platform/room/room-client/src/room-receipt.ts",
+    "**/platform/room/room-client/src/wipe-local-cache.ts"
+  ],
+  "plugin:./platform/build/workspace-cli-harness/biome-plugins/no-optional-io.grit": [
+    "**/platform/room/room-client/src/room-client-core.ts",
+    "**/platform/room/room-client/src/room-client-persist.ts",
+    "**/platform/room/room-client/src/room-client-wire.ts",
+    "**/platform/room/room-client/src/room-client.ts",
+    "**/platform/room/room-client/src/room-optimistic-effects.ts",
+    "**/platform/room/room-client/src/room-readable.ts",
+    "**/platform/room/room-client/src/room-receipt.ts",
+    "**/platform/room/room-client/src/wipe-local-cache.ts"
+  ],
+  "plugin:./platform/build/workspace-cli-harness/biome-plugins/import-shared-no-wall-io.grit": [
+    "**/platform/room/room-client/src/room-client-core.ts",
+    "**/platform/room/room-client/src/room-client-persist.ts",
+    "**/platform/room/room-client/src/room-client-wire.ts",
+    "**/platform/room/room-client/src/room-client.ts",
+    "**/platform/room/room-client/src/room-optimistic-effects.ts",
+    "**/platform/room/room-client/src/room-readable.ts",
+    "**/platform/room/room-client/src/room-receipt.ts",
+    "**/platform/room/room-client/src/wipe-local-cache.ts"
+  ]
+}

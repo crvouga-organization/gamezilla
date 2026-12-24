@@ -1,0 +1,43 @@
+import { isPlainRecord } from '@platform/message-shared/message';
+import type {
+  RoomCommandPayload,
+  RoomEvent,
+  RoomModule,
+  RoomState,
+} from '@platform/room-shared/types';
+
+function isKeyOrderCopy<S extends RoomState>(
+  candidate: unknown,
+  original: S
+): candidate is S {
+  if (!isPlainRecord(candidate)) return false;
+  const originalEntries = Object.entries(original);
+  return (
+    originalEntries.length === Object.keys(candidate).length &&
+    originalEntries.every(([key, value]) => Object.is(candidate[key], value))
+  );
+}
+
+function reverseKeyCopy<S extends RoomState>(state: S): S {
+  const rebuilt: unknown = Object.fromEntries(Object.entries(state).reverse());
+  if (!isKeyOrderCopy(rebuilt, state)) {
+    throw new Error('assertHashCanonical: key-reversed copy diverged');
+  }
+  return rebuilt;
+}
+
+export function assertHashCanonical<
+  S extends RoomState,
+  C extends RoomCommandPayload = RoomCommandPayload,
+  E extends RoomEvent = RoomEvent,
+>(module: RoomModule<S, C, E, string>, states: readonly S[]): void {
+  for (const state of states) {
+    const expected = module.hash(state);
+    const actual = module.hash(reverseKeyCopy(state));
+    if (actual !== expected) {
+      throw new Error(
+        `assertHashCanonical: hash depends on key order expected=${expected} actual=${actual}`
+      );
+    }
+  }
+}

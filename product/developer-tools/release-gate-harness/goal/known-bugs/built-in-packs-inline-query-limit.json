@@ -1,0 +1,4 @@
+{
+  "summary": "The built-in packs query was rejected during sync because it set its row limit inside SQL.",
+  "regressionTest": "product/play/game-puzzle-shared/tests/query-database-page-bound.test.ts"
+}

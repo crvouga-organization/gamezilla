@@ -1,0 +1,46 @@
+// @io-wall-ok process
+import { join } from 'node:path';
+import { createNodeFsObjectStore } from '@platform/object-store-node-fs-server/impl-node-fs';
+import { wallNodeFs } from '@platform/object-store-node-fs-server/wall-node-fs';
+import {
+  assertLiveClientBuildEnv,
+  LiveBundleGuard,
+  productionClientApiOrigin,
+} from '@product/app-config-shared/live-client-bundle-guard';
+
+const clientRoot = join(import.meta.dirname, '..');
+const fs = wallNodeFs();
+
+const USAGE = `usage: live-bundle-guard-cli.ts <verify-env|verify-dist>
+
+  verify-env          Assert VITE_API_URL is the production API origin.
+  verify-dist         Scan apps/client/dist for a loopback inlined API URL.
+`;
+
+function dirStore(dir: string) {
+  return createNodeFsObjectStore({ rootDir: dir, fs, layout: 'tree' });
+}
+
+const subcommand = process.argv[2];
+if (subcommand === undefined) {
+  process.stderr.write(USAGE);
+  process.exit(1);
+}
+
+switch (subcommand) {
+  case 'verify-env':
+    assertLiveClientBuildEnv();
+    process.stdout.write(
+      `[live-bundle-guard] VITE_API_URL=${productionClientApiOrigin()}\n`
+    );
+    break;
+  case 'verify-dist':
+    await new LiveBundleGuard(dirStore(join(clientRoot, 'dist'))).assert(
+      'live web dist'
+    );
+    process.stdout.write('[live-bundle-guard] live web dist API URL OK\n');
+    break;
+  default:
+    process.stderr.write(USAGE);
+    process.exit(1);
+}

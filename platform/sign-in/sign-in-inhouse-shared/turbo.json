@@ -1,0 +1,14 @@
+{
+  "$schema": "https://v2-11-3.turborepo.dev/schema.json",
+  "extends": ["//"],
+  "tasks": {
+    "src": {
+      "dependsOn": [
+        "@platform/assert-shared#src",
+        "@platform/db-schema-shared#src",
+        "@platform/http-client-shared#src",
+        "@platform/sign-in-shared#src"
+      ]
+    }
+  }
+}

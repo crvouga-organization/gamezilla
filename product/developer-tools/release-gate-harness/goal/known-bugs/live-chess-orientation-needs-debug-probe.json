@@ -1,0 +1,4 @@
+{
+  "summary": "The live Game Session journey read game-session-board-probe to check Bob's Black orientation, but deployed builds omit the debug probe. The shipped corner squares already expose their rendered positions.",
+  "regressionTest": "product/app-shell/app-shell-harness/tests/game-session-journey-board-orientation.test.ts"
+}

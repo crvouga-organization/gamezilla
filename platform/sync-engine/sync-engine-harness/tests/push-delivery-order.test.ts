@@ -1,0 +1,97 @@
+import { expect, test } from 'bun:test';
+import { assertProperty } from '@platform/property-shared/assert-property';
+import sql from '@platform/sql-shared/sql';
+import { NOTES_ALL_TOPIC } from '@platform/sync-engine-harness/topics';
+import {
+  readLastPushSeq,
+  recordPushApplied,
+} from '@platform/sync-engine-shared/push-applied';
+import fc from 'fast-check';
+import { pushHost } from './push-delivery-fixture';
+
+async function burst(length: number) {
+  const host = await pushHost();
+  try {
+    const before = host.snapshots();
+    const receive = host.listeners.get(NOTES_ALL_TOPIC);
+    if (receive === undefined)
+      throw new Error('The notes topic was not subscribed');
+    for (let i = 0; i < length; i++)
+      receive({
+        pushSeq: String(i + 2),
+        tables: ['notes'],
+        rows: {
+          notes: [
+            {
+              id: 'note',
+              owner_id: 'alice',
+              title: 'A note',
+              body: `revision-${i}`,
+              folder_id: null,
+              space_id: null,
+              created_at: new Date(0).toISOString(),
+              updated_at: new Date(i + 1).toISOString(),
+              deleted_at: null,
+            },
+          ],
+        },
+      });
+    for (let i = 0; i < 5000; i++) {
+      await Promise.resolve();
+      if (i % 20 === 0) host.time.clock.advance(10);
+    }
+    const rows = await host.db.query(
+      sql<{ body: string }>`SELECT body FROM notes WHERE id = ${'note'}`
+    );
+    return {
+      body: rows[0]?.body,
+      seq: await readLastPushSeq(host.db, NOTES_ALL_TOPIC, {
+        now: host.time.clock.now,
+      }),
+      refetches: host.snapshots() - before,
+    };
+  } finally {
+    await host.engine.disconnect();
+    host.raw.close();
+  }
+}
+
+// regression: contiguous-pushes-race-their-applied-sequence
+test('two consecutive pushes apply in delivery order without another snapshot', async () => {
+  expect(await burst(2)).toEqual({
+    body: 'revision-1',
+    seq: '3',
+    refetches: 0,
+  });
+});
+
+test('every contiguous burst keeps its final row and sequence without refetching', async () => {
+  await assertProperty(
+    'contiguous push delivery order',
+    fc.asyncProperty(fc.integer({ min: 2, max: 8 }), async (length) => {
+      expect(await burst(length)).toEqual({
+        body: `revision-${length - 1}`,
+        seq: String(length + 1),
+        refetches: 0,
+      });
+    })
+  );
+});
+
+// regression: push-sequence-moves-back-when-two-writers-race
+test('two writers recording at once never move a topic back', async () => {
+  const host = await pushHost();
+  try {
+    const clock = { now: host.time.clock.now };
+    const record = (seq: string) =>
+      recordPushApplied(host.db, NOTES_ALL_TOPIC, seq, clock);
+    await record('2');
+
+    await Promise.all([record('10'), record('9')]);
+
+    expect(await readLastPushSeq(host.db, NOTES_ALL_TOPIC, clock)).toBe('10');
+  } finally {
+    await host.engine.disconnect();
+    host.raw.close();
+  }
+});

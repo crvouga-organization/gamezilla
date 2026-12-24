@@ -1,0 +1,44 @@
+{
+  "name": "@platform/turn-game-shared",
+  "version": "0.0.0",
+  "private": true,
+  "exports": {
+    "./*": [
+      "./src/*.ts",
+      "./src/*.tsx",
+      "./src/*.d.ts"
+    ]
+  },
+  "scripts": {
+    "lint": "bun run ../../build/workspace-cli-harness/scripts/lint-package.ts",
+    "tc": "tsc --noEmit --incremental --tsBuildInfoFile .cache/tc.tsbuildinfo -p ./tsconfig.tc.json",
+    "test": "bun test tests"
+  },
+  "dependencies": {
+    "@platform/assert-shared": "workspace:*",
+    "@platform/uuid-shared": "workspace:*"
+  },
+  "devDependencies": {
+    "@types/bun": "catalog:",
+    "@types/pg": "catalog:",
+    "@typescript/native": "catalog:",
+    "typescript": "catalog:"
+  },
+  "category": "shared",
+  "gameApi": [
+    "daily-puzzles",
+    "game-automation",
+    "game-companion",
+    "game-cue",
+    "game-frame",
+    "game-presentation",
+    "game-puzzles",
+    "game-rules",
+    "game-simulation",
+    "hint-area",
+    "puzzle-content",
+    "puzzle-content-catalog",
+    "simulation"
+  ],
+  "language": "typescript"
+}

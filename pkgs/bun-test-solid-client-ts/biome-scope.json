@@ -1,8 +1,0 @@
-{
-  "plugin:./libs/tools-harness-ts/biome-plugins/no-bare-rename-sync.grit": [
-    "!**/pkgs/bun-test-solid-client-ts/**"
-  ],
-  "plugin:./libs/tools-harness-ts/biome-plugins/no-bare-fs.grit": [
-    "!**/pkgs/bun-test-solid-client-ts/src/register.ts"
-  ]
-}

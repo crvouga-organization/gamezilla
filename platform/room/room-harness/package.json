@@ -1,0 +1,71 @@
+{
+  "name": "@platform/room-harness",
+  "version": "0.0.0",
+  "private": true,
+  "exports": {
+    "./api": "./src/api.ts",
+    "./args": "./src/args.ts",
+    "./assert-hash-canonical": "./src/assert-hash-canonical.ts",
+    "./boot": "./src/boot.ts",
+    "./boot-loopback": "./src/boot-loopback.ts",
+    "./commit-recovery": "./src/commit-recovery.ts",
+    "./connection-faults": "./src/connection-faults.ts",
+    "./create-room-harness": "./src/create-room-harness.ts",
+    "./effective-actions": "./src/effective-actions.ts",
+    "./example-app-app": "./src/example-app-app.ts",
+    "./expect-in-sync": "./src/expect-in-sync.ts",
+    "./game-room": "./src/game-room.ts",
+    "./game-room-notes": "./src/game-room-notes.ts",
+    "./handles": "./src/handles.ts",
+    "./harness": "./src/harness.ts",
+    "./malformed-messages": "./src/malformed-messages.ts",
+    "./module-conformance": "./src/module-conformance.ts",
+    "./network": "./src/network.ts",
+    "./observations": "./src/observations.ts",
+    "./read-state": "./src/read-state.ts",
+    "./room-actions": "./src/room-actions.ts",
+    "./scenario-app": "./src/scenario-app.ts",
+    "./system": "./src/system.ts",
+    "./testing/steps": "./tests/steps/index.ts",
+    "./wire-helpers": "./src/wire-helpers.ts"
+  },
+  "scripts": {
+    "bench": "bun tests/hot-paths.bench.ts",
+    "lint": "bun run ../../build/workspace-cli-harness/scripts/lint-package.ts",
+    "tc": "tsc --noEmit --incremental --tsBuildInfoFile .cache/tc.tsbuildinfo -p ./tsconfig.tc.json",
+    "test": "bun test --tsconfig-override ../../../tsconfig.json --conditions=browser --conditions=development --preload @platform/bun-test-solid-client/preload tests",
+    "test:spec": "bun run ../../../product/developer-tools/test-world-harness/scripts/test-spec.ts",
+    "test:spec:0": "bun run ../../../product/developer-tools/test-world-harness/scripts/test-spec.ts --part 0/1"
+  },
+  "dependencies": {
+    "@platform/assert-shared": "workspace:*",
+    "@platform/attribute-shared": "workspace:*",
+    "@platform/clock-shared": "workspace:*",
+    "@platform/deterministic-scenario-shared": "workspace:*",
+    "@platform/message-shared": "workspace:*",
+    "@platform/property-shared": "workspace:*",
+    "@platform/room-adapter-memory-shared": "workspace:*",
+    "@platform/room-client": "workspace:*",
+    "@platform/room-server": "workspace:*",
+    "@platform/room-shared": "workspace:*",
+    "@platform/test-runtime-shared": "workspace:*",
+    "@platform/uuid-shared": "workspace:*",
+    "fast-check": "catalog:"
+  },
+  "devDependencies": {
+    "@platform/bun-test-solid-client": "workspace:*",
+    "@platform/gherkin-shared": "workspace:*",
+    "@platform/keyword-shared": "workspace:*",
+    "@platform/kv-shared": "workspace:*",
+    "@platform/room-adapter-web-shared": "workspace:*",
+    "@types/bun": "catalog:",
+    "@typescript/native": "catalog:",
+    "typescript": "catalog:"
+  },
+  "category": "harness",
+  "language": "typescript",
+  "specDomains": [
+    "room"
+  ],
+  "specParts": 1
+}

@@ -1,0 +1,33 @@
+@layer ui-sdk;
+@import "tailwindcss" source(none);
+
+@import "../../ui-client/src/theme.css";
+
+@source "../../../../product/games/battleship/battleship-board-client/src/**/*.{ts,tsx,html}";
+@source "../../../../product/games/chess/chess-board-client/src/**/*.{ts,tsx,html}";
+@source "../../../../product/spaces/collab-ui-client/src/**/*.{ts,tsx,html}";
+@source "../../design-system-client/src/**/*.{ts,tsx,html}";
+@source "../../../../product/play/game-board-ui-client/src/**/*.{ts,tsx,html}";
+@source "../../../../product/play/game-companion-client/src/**/*.{ts,tsx,html}";
+@source "../../../../product/play/game-sensory-client/src/**/*.{ts,tsx,html}";
+@source "../../../../product/play/game-ui-client/src/**/*.{ts,tsx,html}";
+@source "../../../../product/games/hearts/hearts-board-client/src/**/*.{ts,tsx,html}";
+@source "../../../../product/games/quoridor/quoridor-board-client/src/**/*.{ts,tsx,html}";
+@source "../../../../product/games/sokoban/sokoban-board-client/src/**/*.{ts,tsx,html}";
+@source "../../../../product/spaces/space-ui-client/src/**/*.{ts,tsx,html}";
+@source "../../ui-catalog-client/src/**/*.{ts,tsx,html}";
+@source "../../ui-devtools-client/src/**/*.{ts,tsx,html}";
+@source "../../../../product/app-shell/ui-records-client/src/**/*.{ts,tsx,html}";
+@source "../../ui-recovery-client/src/**/*.{ts,tsx,html}";
+@source "../../ui-client/src/**/*.{ts,tsx,html}";
+@source "../../ui-semantic-client/src/**/*.{ts,tsx,html}";
+@source "../../../../product/app-shell/ui-shell-client/src/**/*.{ts,tsx,html}";
+@source "../../design-system-client/tests/example-host.tsx";
+
+@source not "../../../../**/*.generated.ts";
+@source not "../../../../**/*.test.*";
+@source not "../../../../**/*.spec.*";
+
+@utility color-scheme-system {
+  color-scheme: light dark;
+}

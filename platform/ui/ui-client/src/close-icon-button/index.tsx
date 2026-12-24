@@ -1,0 +1,57 @@
+import { useLingui } from '@platform/lingui-solid-client/macro';
+import type { ColorTokenName } from '@platform/ui-shared/colors-types';
+import type { ComponentDataSet } from '@platform/ui-shared/component-id';
+import type { JSX } from '@solidjs/web';
+import { XIcon } from '../create-icon/index';
+import { IconButton, iconButtonPixels } from '../icon-button/index';
+import type { UiCueChoice } from '../theme-context/index';
+
+export type CloseIconButtonProps = {
+  onClick: () => void;
+  /** Sound cue emitted on press. Defaults to `'none'`. */
+  cue?: UiCueChoice | undefined;
+  /** Diameter in pixels. Defaults to 40. */
+  size?: number | undefined;
+  /** Plate color token. Defaults to none (transparent). */
+  background?: ColorTokenName | undefined;
+  /** Label override. Defaults to localized "Close". */
+  label?: string | undefined;
+  /** DOM `data-*` identifiers (`data-component`, `data-src`, …). */
+  dataSet?: ComponentDataSet | undefined;
+};
+
+const ICON_SIZE = 'md';
+
+/**
+ * `CloseIconButton` -- circular icon button rendering an X.
+ *
+ * Centralizes the "close" affordance for surfaces (modals, sheets) so every
+ * dismiss control uses the same icon, size and accessible name: a plain 20px
+ * X in text color in a 40px disc, like the header controls; the press tint
+ * shows the hit area. Pass `background="surfaceMuted"` to put it on a plate
+ * over media.
+ *
+ * @example
+ * ```tsx
+ * <CloseIconButton onClick={onClose} />
+ * ```
+ */
+export function CloseIconButton(props: CloseIconButtonProps): JSX.Element {
+  const { t } = useLingui();
+  const size = (): number => props.size ?? 40;
+  const label = (): string => props.label ?? t`Close`;
+  return (
+    <IconButton
+      size={iconButtonPixels(size())}
+      background={props.background}
+      onClick={() => props.onClick()}
+      cue={props.cue ?? 'none'}
+      label={label()}
+      aria-label={label()}
+      tooltip="none"
+      dataSet={{ component: 'CloseIconButton', ...props.dataSet }}
+    >
+      <XIcon size={ICON_SIZE} tone="default" />
+    </IconButton>
+  );
+}

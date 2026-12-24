@@ -1,0 +1,19 @@
+{
+  "name": "@apps/client-swift",
+  "version": "0.0.0",
+  "private": true,
+  "scripts": {
+    "build": "bun run ../../platform/build/workspace-cli-harness/scripts/xcode-task.ts build",
+    "lint": "bun run ../../platform/build/workspace-cli-harness/scripts/lint-package.ts",
+    "test": "bun run ../../platform/build/workspace-cli-harness/scripts/xcode-task.ts test"
+  },
+  "dependencies": {
+    "@platform/clock-shared-swift": "workspace:*",
+    "@product/ui-semantic-client-swift": "workspace:*"
+  },
+  "category": "client",
+  "language": "swift",
+  "platforms": [
+    "ios"
+  ]
+}

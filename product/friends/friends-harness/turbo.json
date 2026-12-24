@@ -1,0 +1,83 @@
+{
+  "$schema": "https://turborepo.com/schema.json",
+  "extends": ["//"],
+  "tasks": {
+    "test:spec:0": {
+      "inputs": ["$TURBO_EXTENDS$"]
+    },
+    "test:spec:1": {
+      "inputs": ["$TURBO_EXTENDS$"]
+    },
+    "test:spec:10": {
+      "inputs": ["$TURBO_EXTENDS$"]
+    },
+    "test:spec:11": {
+      "inputs": ["$TURBO_EXTENDS$"]
+    },
+    "test:spec:12": {
+      "inputs": ["$TURBO_EXTENDS$"]
+    },
+    "test:spec:13": {
+      "inputs": ["$TURBO_EXTENDS$"]
+    },
+    "test:spec:14": {
+      "inputs": ["$TURBO_EXTENDS$"]
+    },
+    "test:spec:15": {
+      "inputs": ["$TURBO_EXTENDS$"]
+    },
+    "test:spec:16": {
+      "inputs": ["$TURBO_EXTENDS$"]
+    },
+    "test:spec:17": {
+      "inputs": ["$TURBO_EXTENDS$"]
+    },
+    "test:spec:18": {
+      "inputs": ["$TURBO_EXTENDS$"]
+    },
+    "test:spec:2": {
+      "inputs": ["$TURBO_EXTENDS$"]
+    },
+    "test:spec:3": {
+      "inputs": ["$TURBO_EXTENDS$"]
+    },
+    "test:spec:4": {
+      "inputs": ["$TURBO_EXTENDS$"]
+    },
+    "test:spec:5": {
+      "inputs": ["$TURBO_EXTENDS$"]
+    },
+    "test:spec:6": {
+      "inputs": ["$TURBO_EXTENDS$"]
+    },
+    "test:spec:7": {
+      "inputs": ["$TURBO_EXTENDS$"]
+    },
+    "test:spec:8": {
+      "inputs": ["$TURBO_EXTENDS$"]
+    },
+    "test:spec:9": {
+      "inputs": ["$TURBO_EXTENDS$"]
+    },
+    "src": {
+      "dependsOn": [
+        "@platform/quint-shared#src",
+        "@platform/sql-shared#src",
+        "@platform/sync-engine-shared#src",
+        "@platform/test-runtime-shared#src",
+        "@product/auth-shared#src",
+        "@product/billing-harness#src",
+        "@product/friends-client#src",
+        "@product/friends-server#src",
+        "@product/friends-shared#src",
+        "@product/notifications-harness#src",
+        "@product/profile-harness#src",
+        "@product/search-harness#src",
+        "@product/spaces-harness#src",
+        "@product/test-ids-shared#src",
+        "@product/test-world-harness#src",
+        "@product/user-search-shared#src"
+      ]
+    }
+  }
+}

@@ -1,0 +1,31 @@
+{
+  "name": "@platform/property-shared",
+  "version": "0.0.0",
+  "private": true,
+  "exports": {
+    "./mutation-runner": "./scripts/mutation-runner.ts",
+    "./*": [
+      "./src/*.ts",
+      "./src/*.tsx",
+      "./src/*.d.ts"
+    ]
+  },
+  "scripts": {
+    "lint": "bun run ../../build/workspace-cli-harness/scripts/lint-package.ts",
+    "tc": "tsc --noEmit --incremental --tsBuildInfoFile .cache/tc.tsbuildinfo -p ./tsconfig.tc.json",
+    "test": "bun test tests"
+  },
+  "dependencies": {
+    "fast-check": "catalog:"
+  },
+  "devDependencies": {
+    "@types/bun": "catalog:",
+    "@typescript/native": "catalog:",
+    "typescript": "catalog:"
+  },
+  "category": "shared",
+  "language": "typescript",
+  "wallModules": {
+    "src/assert-property.ts": "Reads the property seed and budget variables the runner is given."
+  }
+}

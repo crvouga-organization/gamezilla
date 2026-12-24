@@ -1,0 +1,4 @@
+{
+  "summary": "The literal Hill opening turn status used coordinate-only First to e5 wins for active, opponent and spectator views.",
+  "regressionTest": "product/games/quoridor/quoridor-client/tests/quoridor-hill-destination-regression.test.tsx"
+}

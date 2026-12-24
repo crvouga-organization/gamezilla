@@ -1,0 +1,4 @@
+{
+  "summary": "The first game menu destination was taller and highlighted above its peers.",
+  "regressionTest": "product/developer-tools/storybook-harness/tests/game-menu-screen.test.tsx"
+}

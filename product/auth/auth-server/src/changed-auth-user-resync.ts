@@ -1,0 +1,52 @@
+import type { AuthServerPort } from '@platform/sign-in-shared/auth-server-port';
+import type { SqlTx } from '@platform/sql-client-shared/interface';
+import type { CreateId } from '@platform/uuid-shared/create-id';
+import { AccountDeviceMembership } from '@product/auth-shared/account-device-membership';
+import {
+  type AuthRevocationPublisher,
+  publishAuthRevocation,
+} from '@product/auth-shared/account-privacy';
+import { ExternalAccountRepository } from '@product/auth-shared/external-account-repository';
+import { LinkedIdentityMirror } from './linked-identity-mirror';
+
+export class ChangedAuthUserResync {
+  constructor(
+    private readonly tx: SqlTx,
+    private readonly authServer: AuthServerPort,
+    private readonly time: {
+      readonly now: () => number;
+      readonly createId: CreateId;
+    },
+    private readonly revocationPublisher?: AuthRevocationPublisher | null
+  ) {}
+
+  async resync(externalUserId: string): Promise<string | null> {
+    const accountId = await new ExternalAccountRepository(
+      this.tx
+    ).findUserIdByProviderExternalId(this.authServer.provider, externalUserId);
+    if (accountId === null) return null;
+    const user = await this.authServer.getUser(externalUserId, this.tx);
+    if (user === null) return null;
+    await new LinkedIdentityMirror(this.tx, this.time).mirror(
+      accountId,
+      user.identities
+    );
+    if (user.identities.length === 0) {
+      await new AccountDeviceMembership(this.tx, this.time).endAll(accountId);
+      await publishAuthRevocation({
+        publisher: this.revocationPublisher,
+        accountId,
+        reason: 'session_revoked',
+        now: this.time.now,
+      });
+    } else {
+      await publishAuthRevocation({
+        publisher: this.revocationPublisher,
+        accountId,
+        reason: 'identity_unlinked',
+        now: this.time.now,
+      });
+    }
+    return accountId;
+  }
+}

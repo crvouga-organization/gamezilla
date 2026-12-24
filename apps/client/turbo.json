@@ -1,0 +1,79 @@
+{
+  "extends": ["//"],
+  "tasks": {
+    "pwa:generate": {
+      "cache": false
+    },
+    "build": {
+      "dependsOn": ["$TURBO_EXTENDS$", "//#task:i18n:compile"]
+    },
+    "src": {
+      "dependsOn": [
+        "@platform/assert-shared#src",
+        "@platform/browser-client#src",
+        "@platform/bun-test-solid-client#src",
+        "@platform/clock-shared#src",
+        "@platform/dev-owner-server#src",
+        "@platform/device-capacitor-client#src",
+        "@platform/fs-server#src",
+        "@platform/http-client-shared#src",
+        "@platform/object-store-node-fs-server#src",
+        "@platform/os-server#src",
+        "@platform/os-shared#src",
+        "@platform/polyfill-shared#src",
+        "@platform/ui-recovery-client#src",
+        "@platform/vite-exports-server#src",
+        "@product/app-config-shared#src",
+        "@product/app-root-client#src",
+        "@product/app-shell-client#src",
+        "@product/app-shell-shared#src",
+        "@product/app-shell-vite-server#src",
+        "@product/feedback-client#src",
+        "@product/product-identity-shared#src",
+        "@product/spaces-client#src",
+        "@product/ui-shell-client#src"
+      ]
+    },
+    "test": {
+      "dependsOn": ["^src"],
+      "inputs": [
+        "$TURBO_DEFAULT$",
+        "!**/*.md",
+        "$TURBO_ROOT$/turbo-platform-key.json",
+        "$TURBO_ROOT$/apps/{api,client,developer-console,stack}/package.json",
+        "$TURBO_ROOT$/product/app-shell/{app-shell-client,app-shell-harness,app-shell-server,app-shell-shared,command-scenarios-harness,command-server-harness,room-app-server}/package.json",
+        "$TURBO_ROOT$/product/developer-tools/competitive-intelligence-harness/package.json",
+        "$TURBO_ROOT$/product/game-catalog/{arcade-scenarios-harness,game-catalog-shared,game-plugins-client,game-plugins-harness,game-plugins-shared,game-scenarios-harness,match-scenarios-harness,puzzle-models-harness,puzzle-scenarios-harness,turn-game-scenarios-harness}/package.json",
+        "$TURBO_ROOT$/product/games/battleship/{battleship-board-client,battleship-client,battleship-harness,battleship-shared}/package.json",
+        "$TURBO_ROOT$/product/games/chess/{chess-board-client,chess-board-core-shared,chess-board-harness,chess-board-shared,chess-companion-shared,chess-game-shared,chess-match-shared,chess-puzzle-client,chess-puzzle-harness,chess-puzzle-server,chess-puzzle-shared,chess-root-client,chess-root-harness,chess-rules-shared,chess-study-client}/package.json",
+        "$TURBO_ROOT$/product/games/connect-four/{connect-four-client,connect-four-harness,connect-four-shared}/package.json",
+        "$TURBO_ROOT$/product/games/hearts/{hearts-board-client,hearts-client,hearts-harness,hearts-shared}/package.json",
+        "$TURBO_ROOT$/product/games/light-cycles/{light-cycles-client,light-cycles-harness,light-cycles-shared}/package.json",
+        "$TURBO_ROOT$/product/games/numberlink/{numberlink-client,numberlink-harness,numberlink-shared}/package.json",
+        "$TURBO_ROOT$/product/games/pong/{pong-client,pong-harness,pong-shared}/package.json",
+        "$TURBO_ROOT$/product/games/quoridor/{quoridor-board-client,quoridor-client,quoridor-harness,quoridor-shared}/package.json",
+        "$TURBO_ROOT$/product/games/sokoban/{sokoban-board-client,sokoban-client,sokoban-harness,sokoban-mechanics-shared,sokoban-shared}/package.json",
+        "$TURBO_ROOT$/product/games/word-tiles/{word-tiles-client,word-tiles-harness,word-tiles-shared}/package.json",
+        "$TURBO_ROOT$/product/journeys/journey-scenarios-harness/package.json",
+        "$TURBO_ROOT$/product/observatory/observatory-harness/package.json",
+        "$TURBO_ROOT$/product/spaces/spaces-shared/package.json"
+      ],
+      "env": ["HARNESS_FIDELITY", "PBT_NUM_RUNS", "PBT_RANDOM", "FC_SEED"],
+      "outputLogs": "errors-only",
+      "outputs": []
+    },
+    "dev": {
+      "dependsOn": ["setup"],
+      "persistent": true,
+      "cache": false,
+      "passThroughEnv": ["*"]
+    },
+    "setup": {
+      "dependsOn": ["//#task:i18n:compile"],
+      "cache": false,
+      "passThroughEnv": ["*"],
+      "inputs": ["$TURBO_DEFAULT$"],
+      "outputs": []
+    }
+  }
+}

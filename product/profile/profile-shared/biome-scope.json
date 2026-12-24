@@ -1,0 +1,10 @@
+{
+  "plugin:./platform/build/workspace-cli-harness/biome-plugins/text-must-be-trans.grit": [
+    "**/product/profile/profile-shared/src/**/*.{ts,tsx}",
+    "**/product/profile/profile-shared/tests/**/*.{ts,tsx}"
+  ],
+  "plugin:./platform/build/workspace-cli-harness/biome-plugins/text-must-be-trans-children.grit": [
+    "**/product/profile/profile-shared/src/**/*.{ts,tsx}",
+    "**/product/profile/profile-shared/tests/**/*.{ts,tsx}"
+  ]
+}

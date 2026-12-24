@@ -1,0 +1,119 @@
+import { authorJourneyPuzzle } from '@product/game-puzzle-harness/content-journey-authoring';
+import {
+  leaveContentStage,
+  type PublishedJourneyContent,
+} from '@product/game-puzzle-harness/content-journey-device';
+import { discoverJourneyContent } from '@product/game-puzzle-harness/content-journey-discovery';
+import {
+  authorJourneyPack,
+  observeJourneyPack,
+  type PublishedJourneyPack,
+} from '@product/game-puzzle-harness/content-journey-pack';
+import { withdrawJourneyPublications } from '@product/game-puzzle-harness/content-journey-withdraw';
+import {
+  drawNumberlinkJourneyRow,
+  NUMBERLINK_JOURNEY_BOARD,
+} from '@product/numberlink-harness/numberlink-journey-board';
+import {
+  hostSpace,
+  JOURNEY_WAIT_MS,
+  stopActiveSpace,
+} from './journey-gestures';
+import { hostDeferringStop } from './journey-space';
+import type { JourneyAccess, JourneyHost } from './journey-types';
+import { openNumberlinkLibrary } from './numberlink-journey-navigation';
+
+async function authorChallenges(
+  host: JourneyHost,
+  onCreated: (documentId: string) => void,
+  drawRow: typeof drawNumberlinkJourneyRow
+): Promise<readonly [PublishedJourneyContent, PublishedJourneyContent]> {
+  const puzzles: PublishedJourneyContent[] = [];
+  for (const name of ['River', 'Valley']) {
+    await host.act(`authorNumberlink${name}`, async (ui) => {
+      const device = { ui, timeoutMs: JOURNEY_WAIT_MS };
+      puzzles.push(
+        await authorJourneyPuzzle({
+          device,
+          title: `${name} ${host.runId}`,
+          board: {
+            ...NUMBERLINK_JOURNEY_BOARD,
+            async solve(device) {
+              for (const row of [0, 1, 2]) await drawRow(device, row);
+            },
+          },
+          onCreated,
+        })
+      );
+      await leaveContentStage(device);
+    });
+  }
+  const first = puzzles[0];
+  const second = puzzles[1];
+  if (first === undefined || second === undefined)
+    throw new Error('Both Numberlink challenges must be authored');
+  return [first, second];
+}
+
+export async function authorNumberlinkJourney(
+  host: JourneyHost,
+  peerAccess: JourneyAccess = 'anonymous',
+  owned: string[] = [],
+  drawRow = drawNumberlinkJourneyRow
+): Promise<PublishedJourneyPack> {
+  await host.open('anonymous');
+  const onCreated = (documentId: string): void => {
+    owned.push(documentId);
+  };
+  host.defer('numberlink-publications', async (ui) => {
+    if (owned.length === 0) return;
+    await host.online();
+    await withdrawJourneyPublications({
+      device: { ui, timeoutMs: JOURNEY_WAIT_MS },
+      documentIds: owned,
+    });
+  });
+  await hostDeferringStop({ journey: host });
+  await host.act('openNumberlink', (ui) => openNumberlinkLibrary(ui, 'build'));
+  const items = await authorChallenges(host, onCreated, drawRow);
+  let published: PublishedJourneyPack | undefined;
+  await host.act('authorNumberlinkPack', async (ui) => {
+    const device = { ui, timeoutMs: JOURNEY_WAIT_MS };
+    published = await authorJourneyPack({
+      device,
+      title: `Rivers ${host.runId}`,
+      items,
+      onCreated,
+      preview: () => NUMBERLINK_JOURNEY_BOARD.preview(device),
+    });
+  });
+  if (published === undefined)
+    throw new Error('The Numberlink pack was not published');
+  const { revisionId } = published;
+  await host.openPeer(peerAccess);
+  let peerLink = '';
+  host.defer('numberlink-guest-space', async () => {
+    await host.peerDevice.online();
+    if (peerLink !== '') await host.openGuest(peerLink);
+    await host.actAsGuest('endNumberlinkGuestSpace', stopActiveSpace);
+  });
+  await host.actAsGuest('hostNumberlinkGuestSpace', hostSpace);
+  peerLink = await host.peerDevice.spaceLink();
+  await host.actAsGuest('discoverNumberlinkPack', async (ui) => {
+    await openNumberlinkLibrary(ui, 'play');
+    await discoverJourneyContent(
+      { ui, timeoutMs: JOURNEY_WAIT_MS },
+      revisionId
+    );
+  });
+  return published;
+}
+
+export async function observeNumberlinkJourneyPack(
+  host: JourneyHost,
+  pack: PublishedJourneyPack
+): Promise<void> {
+  await host.actAsGuest('observePublishedNumberlinkPack', (ui) =>
+    observeJourneyPack({ ui, timeoutMs: JOURNEY_WAIT_MS }, pack)
+  );
+}
