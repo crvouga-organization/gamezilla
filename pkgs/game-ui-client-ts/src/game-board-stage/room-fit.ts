@@ -206,7 +206,7 @@ export function createStageRoomFit(
           setLimit(fit);
         }
       );
-      const cancelSettle = settleBeforePaint(view, read.measure);
+      const cancelSettle = settleBeforePaint(view, read.measure, { passes: 1 });
       const observer = createFitObserver(view, read.measure, {
         mutationsFilter: (record) => {
           const affects = roomFitMutationAffectsStage(surface, record);
@@ -426,6 +426,62 @@ function probeRoomFit(args: {
   return limit;
 }
 
+type RoomFitContext = {
+  readonly parts: RoomFitParts;
+  readonly fit: ReturnType<typeof createBoardRoomFitter>;
+  readonly proportional: ProportionalState;
+  readonly report: (limit: number | undefined, width?: number) => void;
+};
+
+type RoomCellState =
+  | { readonly kind: 'detached' }
+  | { readonly kind: 'unmanaged' }
+  | {
+      readonly kind: 'managed';
+      readonly cell: HTMLElement;
+      readonly style: CSSStyleDeclaration;
+    };
+
+function readRoomCellState(parts: RoomFitParts): RoomCellState {
+  const cell = parts.stage.parentElement;
+  if (!parts.stage.isConnected || cell === null) return { kind: 'detached' };
+  if (parts.surface.querySelector('[data-board-fits="itself"]') !== null) {
+    return { kind: 'unmanaged' };
+  }
+  const style = parts.view.getComputedStyle(cell);
+  return style.getPropertyValue('--game-stage-room').trim() === '1'
+    ? { kind: 'managed', cell, style }
+    : { kind: 'unmanaged' };
+}
+
+function measureManagedRoom(
+  ctx: RoomFitContext,
+  cell: HTMLElement,
+  style: CSSStyleDeclaration
+): number | undefined {
+  const { parts, fit, proportional, report } = ctx;
+  const fixedCell = parts.stage.closest('[data-game-fixed]') !== null;
+  const sample = readRoomSample(parts, cell, style, fixedCell);
+  if (sample.boardWidth <= 0 || sample.boardHeight <= 0) {
+    report(undefined);
+    return undefined;
+  }
+  if (fixedCell && isUnshrinkableOverflow(proportional, sample)) {
+    report(undefined);
+    return 0;
+  }
+  if (fixedCell) {
+    const fast = predictProportionalLimit(proportional, sample);
+    if (fast.hit) {
+      report(fast.limit, sample.width);
+      return fast.limit ?? 0;
+    }
+  }
+  const limit = probeRoomFit({ parts, fit, proportional, sample, fixedCell });
+  report(limit, sample.width);
+  return limit ?? 0;
+}
+
 function createRoomFitRead(
   parts: RoomFitParts,
   report: (limit: number | undefined, width?: number) => void
@@ -433,54 +489,29 @@ function createRoomFitRead(
   readonly measure: () => number | undefined;
   readonly invalidate: () => void;
 } {
-  const { stage, surface, view } = parts;
-  const fit = createBoardRoomFitter();
   const proportional: ProportionalState = {
     ratio: undefined,
     predicted: undefined,
     refusedHeight: undefined,
+  };
+  const ctx: RoomFitContext = {
+    parts,
+    fit: createBoardRoomFitter(),
+    proportional,
+    report,
   };
   return {
     invalidate: () => {
       proportional.refusedHeight = undefined;
     },
     measure: () => {
-      const cell = stage.parentElement;
-      const style =
-        cell === null ||
-        surface.querySelector('[data-board-fits="itself"]') !== null
-          ? null
-          : view.getComputedStyle(cell);
-      if (
-        cell === null ||
-        style?.getPropertyValue('--game-stage-room').trim() !== '1'
-      ) {
+      const state = readRoomCellState(parts);
+      if (state.kind !== 'managed') {
         resetProportional(proportional);
         report(undefined);
-        return undefined;
+        return state.kind === 'unmanaged' ? 0 : undefined;
       }
-      const fixedCell = stage.closest('[data-game-fixed]') !== null;
-      const sample = readRoomSample(parts, cell, style, fixedCell);
-      if (fixedCell && isUnshrinkableOverflow(proportional, sample)) {
-        report(undefined);
-        return undefined;
-      }
-      if (fixedCell) {
-        const fast = predictProportionalLimit(proportional, sample);
-        if (fast.hit) {
-          report(fast.limit, sample.width);
-          return fast.limit;
-        }
-      }
-      const limit = probeRoomFit({
-        parts,
-        fit,
-        proportional,
-        sample,
-        fixedCell,
-      });
-      report(limit, sample.width);
-      return limit;
+      return measureManagedRoom(ctx, state.cell, state.style);
     },
   };
 }
