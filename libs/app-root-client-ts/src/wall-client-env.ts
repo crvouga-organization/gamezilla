@@ -99,7 +99,10 @@ function pageHasBeenActivated(): boolean {
 
 export function wallWebAudioPort(
   fetch: WebAudioPlaybackOptions['fetch'],
-  frame: Pick<AnimationFramePort, 'request'> = wallWebAnimationFramePort()
+  frame: Pick<
+    AnimationFramePort,
+    'request' | 'beforePostPaint'
+  > = wallWebAnimationFramePort()
 ): AudioPlaybackPort {
   return createLazyWebAudioPlaybackPort({
     canPlayCues: pageHasBeenActivated,
@@ -217,6 +220,7 @@ export type WallClientEnvArgs = {
   readonly http: HttpClient;
   readonly objectStore?: ClientEnv['objectStore'];
   readonly room: CreateRoomTransport;
+  readonly frame?: AnimationFramePort | undefined;
 };
 
 function measuredApiFetch(args: WallClientEnvArgs, serverUrl: string) {
@@ -381,11 +385,12 @@ export function wallClientEnv(args: WallClientEnvArgs): ClientEnv {
   const pubsubLogger = createLogger({ name: 'pubsub', now: wallClock.now });
   const kv = new KvImplWeb();
   const geolocation = wallWebGeolocationPort();
+  const frame = args.frame ?? wallWebAnimationFramePort();
   const origin = (): string => readBrowserOrigin() ?? serverUrl;
   return assembleClientEnv({
     ...platform,
     ...webDevicePorts({
-      audio: wallWebAudioPort(innerFetch),
+      audio: wallWebAudioPort(innerFetch, frame),
       kv,
       clipboard: wallWebClipboard(),
       haptics: platform.haptics,
@@ -394,7 +399,7 @@ export function wallClientEnv(args: WallClientEnvArgs): ClientEnv {
     }),
     clock: wallClock,
     timers: wallTimers,
-    frame: wallWebAnimationFramePort(),
+    frame,
     createId: wallCreateId,
     random: () => Math.random(),
     seed: mintWallSeed(),

@@ -100,7 +100,7 @@ export function useBoardPx(
           raw > 0 ? raw : node.offsetWidth || node.getBoundingClientRect().width
         );
       });
-      onLayout();
+      if (typeof ResizeObserver === 'undefined') onLayout();
       node.addEventListener(ELEMENT_LAYOUT_EVENT, onLayout);
       return () => {
         stopResize();

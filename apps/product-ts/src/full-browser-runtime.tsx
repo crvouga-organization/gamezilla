@@ -1,5 +1,6 @@
 // @io-wall-ok clock
 
+import type { AnimationFramePort } from '@libs/app-env-client-ts/client-env';
 import { bootBrowserObservability } from '@libs/app-root-client-ts/boot-browser-observability';
 import {
   createClient,
@@ -60,7 +61,8 @@ type RuntimeInstance = {
 const runtimeHolder: { current?: RuntimeInstance } = {};
 
 export async function prepareFullBrowserRuntime(
-  http: BrowserHttpTransport
+  http: BrowserHttpTransport,
+  frame?: AnimationFramePort | undefined
 ): Promise<void> {
   if (runtimeHolder.current !== undefined) return;
   let offline: ReturnType<typeof wallOfflineNetworkController> | undefined;
@@ -72,6 +74,7 @@ export async function prepareFullBrowserRuntime(
         http,
         room: wallSpaceRoomTransport(http.fetch),
         offline: created,
+        ...(frame === undefined ? {} : { frame }),
       });
     },
     createClient: (env) => {

@@ -1,8 +1,4 @@
-import {
-  isDisabled,
-  sequentialFocusOrder,
-  tabIndexOf,
-} from '@pkgs/a11y-shared-ts/focus';
+import { isDisabled, tabIndexOf } from '@pkgs/a11y-shared-ts/focus';
 import type { JSX } from '@solidjs/web';
 import {
   type Accessor,
@@ -156,10 +152,7 @@ function hiddenInside(root: Element, element: Element): boolean {
   return false;
 }
 
-function focusableIndexWithoutLayout(
-  root: HTMLElement,
-  target: Element
-): number {
+function focusableCandidatesWithoutLayout(root: HTMLElement): Element[] {
   const candidates = [
     root,
     ...Array.from(root.querySelectorAll(FOCUSABLE_CANDIDATES)),
@@ -179,7 +172,14 @@ function focusableIndexWithoutLayout(
     )
     .map(({ element }) => element);
   const zero = candidates.filter((element) => tabIndexOf(element) === 0);
-  return [...positive, ...zero].indexOf(target);
+  return [...positive, ...zero];
+}
+
+function focusableIndexWithoutLayout(
+  root: HTMLElement,
+  target: Element
+): number {
+  return focusableCandidatesWithoutLayout(root).indexOf(target);
 }
 
 function resolveRememberedTarget(
@@ -197,7 +197,7 @@ function resolveRememberedTarget(
   ) {
     return focusableElement(saved);
   }
-  return focusableElement(sequentialFocusOrder(root)[place.index]);
+  return focusableElement(focusableCandidatesWithoutLayout(root)[place.index]);
 }
 
 function handOver(memory: ScreenFocusMemory): void {
