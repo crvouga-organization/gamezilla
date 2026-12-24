@@ -92,7 +92,7 @@ function rejectTxChunk(
   for (const item of chunk) item.reject(error);
 }
 
-export function dispatchTxChunk(
+function dispatchTxChunk(
   db: SqlTx,
   chunk: readonly DispatchableTxItem[],
   timestampColumns: ReadonlySet<string>

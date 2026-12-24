@@ -4,14 +4,14 @@ import { MAX_COMBINED_SQL_WEIGHT } from './read-weight';
 
 const MAX_COMBINED_VALUES = 2_000;
 
-export type PartitionableTxRead = {
+type PartitionableTxRead = {
   readonly kind: 'read';
   readonly query: Sql<Record<string, unknown>>;
   readonly readTables: ReadonlySet<string> | null;
   readonly sqlWeight: number;
 };
 
-export type PartitionableTxWrite = {
+type PartitionableTxWrite = {
   readonly kind: 'write';
   readonly query: Sql<Record<string, unknown>>;
   readonly writeTable: string;

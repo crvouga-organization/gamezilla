@@ -205,8 +205,8 @@ export const REPRESENTATIVE_MUTANTS: readonly Mutant[] = [
     id: 'storage/a-conflict-counts-as-a-failure',
     kind: 'wrong retry',
     file: 'pkgs/outbox-shared-ts/src/run-delivery.ts',
-    find: '    if (isTransientConflict(error)) throw error;\n',
-    replace: '',
+    find: '  } catch (error: unknown) {\n    if (isTransientConflict(error)) throw error;\n',
+    replace: '  } catch (error: unknown) {\n',
     breaks:
       'pkgs/sql-client-root-shared-ts/tests/conflict-retry.test.ts: a conflicting transaction runs again',
   },

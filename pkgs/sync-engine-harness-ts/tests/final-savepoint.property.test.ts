@@ -53,7 +53,7 @@ test('batch failures at every replay position leave no partial rows and retries 
             refused.filter(Boolean).length
           );
           expect(await h.observations()).toHaveLength(rows.length);
-          expect(h.maxDepth()).toBe(1);
+          expect(h.maxDepth()).toBe(rows.length === 1 ? 0 : 1);
         } finally {
           await h.db.disconnect();
         }

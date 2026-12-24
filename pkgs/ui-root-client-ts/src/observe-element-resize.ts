@@ -10,7 +10,6 @@ import {
 export {
   cancelFrameBatch,
   createFrameResizeObserver,
-  type FrameBatchPhase,
   observeElementResize,
   scheduleFrameBatch,
 } from './measure';

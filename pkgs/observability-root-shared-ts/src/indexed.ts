@@ -41,7 +41,7 @@ const KIND_ORDER = [
 
 const RECENT_LIMIT = 50;
 
-export const ADJACENT_REACH_MS = 6 * 60 * 60 * 1000;
+const ADJACENT_REACH_MS = 6 * 60 * 60 * 1000;
 
 export type SpanLoad = {
   readonly spans: readonly NarrateSpan[];

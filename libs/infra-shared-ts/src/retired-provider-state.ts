@@ -12,9 +12,7 @@ const BUILTIN_PROVIDER = /^terraform\.io\/builtin\//;
 
 const MAX_STATE_RESOURCES = 10_000;
 
-export const RETIRED_MODULES: readonly string[] = [
-  'module.observability_views',
-];
+const RETIRED_MODULES: readonly string[] = ['module.observability_views'];
 
 const resourceSchema = z
   .object({

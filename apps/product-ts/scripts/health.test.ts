@@ -194,9 +194,13 @@ test('live health avoids local UI steps while local specs preload the macro load
     join(import.meta.dir, '../tests/steps/live-index.ts'),
     'utf8'
   );
-  expect(
-    developer.indexOf("import '@pkgs/bun-test-solid-client-ts/preload'")
-  ).toBeLessThan(developer.indexOf('import { openHarness }'));
+  const preloadIndex = developer.indexOf(
+    "import '@pkgs/bun-test-solid-client-ts/preload'"
+  );
+  expect(preloadIndex).toBeGreaterThan(-1);
+  expect(preloadIndex).toBeLessThan(
+    developer.indexOf('import { useHarnessWorld }')
+  );
   expect(local).toContain("import './live-index'");
   expect(live).toContain('useLiveWorld()');
   expect(live).not.toContain('@pkgs/bun-test-solid-client-ts/preload');

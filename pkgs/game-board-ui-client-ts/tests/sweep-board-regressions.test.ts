@@ -17,9 +17,14 @@ test('word tiles keep single-row actions at 639px and contain More inside short 
   const css = await Bun.file(
     join(src, 'word-tile-workbench/word-tile-controls.module.css')
   ).text();
+  const tsx = await Bun.file(
+    join(src, 'word-tile-workbench/word-tile-moves.tsx')
+  ).text();
   expect(css).toMatch(
-    /@container word-room \(min-width: 39rem\) and \(max-width: 45rem\)[\s\S]*?grid-template-columns: 21\.5rem minmax\(0, 1fr\);[\s\S]*?\[data-panel-id="word-moves"\]:not\(\s*:has\(\[data-action="exchange-confirm"\]\)\s*\)\s*>\s*\*/
+    /@container word-room \(min-width: 39rem\) and \(max-width: 45rem\)[\s\S]*?grid-template-columns: 21\.5rem minmax\(0, 1fr\);[\s\S]*?\[data-panel-id="word-moves"\]\s*>\s*\[data-panel-id="word-moves-row"\]/
   );
+  expect(tsx).toContain("'word-moves-exchange-row'");
+  expect(tsx).toContain("'word-moves-row'");
   expect(css).toMatch(
     /& \.workbench\s*\{\s*position: static;\s*\}[\s\S]*?& \.workbench \[data-panel-id="more"\]\s*\{\s*inset: var\(--ui-space-1\) 0 auto;/
   );

@@ -1,7 +1,7 @@
 // @io-wall-ok random
 
 export type IdpStateMode = 'memory' | 'instance' | 'path';
-export type ObservabilityBackend = 'native' | 'off';
+type ObservabilityBackend = 'native' | 'off';
 
 export type StackOptions = {
   readonly instanceId: string;

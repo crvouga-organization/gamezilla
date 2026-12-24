@@ -36,7 +36,3 @@ export function ruleKey(policyName: string): string {
   }
   return `slo-${hash.toString(16).padStart(8, '0')}`;
 }
-
-export function percent(share: number): string {
-  return `${String(Math.round(share * 1000) / 10)}%`;
-}

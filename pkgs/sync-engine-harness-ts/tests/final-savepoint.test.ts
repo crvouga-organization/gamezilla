@@ -6,7 +6,7 @@ import {
   readBatchVerdicts,
 } from './final-savepoint-fixture';
 
-test('a single applied HTTP mutation commits without a separate final savepoint release', async () => {
+test('a single applied HTTP mutation commits directly in the outer transaction without savepoints', async () => {
   // regression: sync-final-applied-savepoint-release-round-trip
   const h = await openFinalSavepoint();
   try {
@@ -23,12 +23,13 @@ test('a single applied HTTP mutation commits without a separate final savepoint 
     expect(h.publications).toHaveLength(1);
     expect(
       h.statements.filter((text) => text === 'SAVEPOINT sync_engine_mutation')
-    ).toHaveLength(1);
+    ).toEqual([]);
     expect(
       h.statements.filter(
         (text) => text === 'RELEASE SAVEPOINT sync_engine_mutation'
       )
     ).toEqual([]);
+    expect(h.maxDepth()).toBe(0);
   } finally {
     await h.db.disconnect();
   }
@@ -101,7 +102,7 @@ for (const driver of ['sqlite', 'postgres'] as const) {
   });
 }
 
-test('a final duplicate, inline rejection and thrown refusal retain their releases across batches', async () => {
+test('a final duplicate, inline rejection and thrown refusal retain their releases across multi-mutation batches', async () => {
   const h = await openFinalSavepoint();
   try {
     await h.send([noteRow('milk', 1)]);
@@ -111,31 +112,40 @@ test('a final duplicate, inline rejection and thrown refusal retain their releas
       h.statements.filter(
         (text) => text === 'RELEASE SAVEPOINT sync_engine_mutation'
       )
-    ).toHaveLength(1);
+    ).toEqual([]);
+    h.statements.length = 0;
+    expect(
+      (await h.send([noteRow('milk', 1), noteRow('milk', 1)])).status
+    ).toBe(200);
+    expect(
+      h.statements.filter(
+        (text) => text === 'RELEASE SAVEPOINT sync_engine_mutation'
+      )
+    ).toHaveLength(2);
     for (const row of [
       { ...noteRow('bad', 2), name: 'unknown' },
       { ...noteRow('bad', 3), args: '{' },
       { ...noteRow('bad', 4), args: JSON.stringify({ id: 5 }) },
     ]) {
       h.statements.length = 0;
-      const response = await h.send([row]);
+      const response = await h.send([noteRow('milk', 1), row]);
       const result = await readBatchVerdicts(response);
-      expect(result.verdicts[0]?.status).toBe('rejected');
+      expect(result.verdicts[1]?.status).toBe('rejected');
       expect(
         h.statements.filter(
           (text) => text === 'RELEASE SAVEPOINT sync_engine_mutation'
         )
-      ).toHaveLength(1);
+      ).toHaveLength(2);
     }
     h.statements.length = 0;
-    const response = await h.send([noteRow('refused', 5)]);
+    const response = await h.send([noteRow('milk', 1), noteRow('refused', 5)]);
     const result = await readBatchVerdicts(response);
-    expect(result.verdicts[0]?.status).toBe('rejected');
+    expect(result.verdicts[1]?.status).toBe('rejected');
     expect(
       h.statements.filter(
         (text) => text === 'RELEASE SAVEPOINT sync_engine_mutation'
       )
-    ).toHaveLength(2);
+    ).toHaveLength(3);
     expect(await h.notes()).toEqual([{ id: 'note-1', body: 'milk' }]);
     expect(h.maxDepth()).toBe(1);
   } finally {
