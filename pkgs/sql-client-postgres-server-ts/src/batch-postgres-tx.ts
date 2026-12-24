@@ -8,8 +8,9 @@ import {
 } from '@pkgs/sql-client-root-shared-ts/interface';
 import { propagateRequestMeta } from '@pkgs/sql-client-root-shared-ts/statement-cache';
 import type { Sql } from '@pkgs/sql-root-shared-ts/sql';
-import sql, { join, raw, retypeSql } from '@pkgs/sql-root-shared-ts/sql';
+import { retypeSql } from '@pkgs/sql-root-shared-ts/sql';
 import { isCoalescableRead } from './coalesce-postgres-reads';
+import { createTxChunkScheduler } from './dispatch-postgres-tx-chunks';
 import { partitionTxWave } from './partition-postgres-tx-wave';
 import {
   collectReadTables,
@@ -43,6 +44,7 @@ export type PostgresTransactionBatchOptions = {
   readonly maxPerStatement?: number | undefined;
   readonly maxWritesPerStatement?: number | undefined;
   readonly timestampColumns?: ReadonlySet<string> | undefined;
+  readonly inTransaction?: boolean | undefined;
 };
 
 type QueuedTxRead = {
@@ -55,7 +57,7 @@ type QueuedTxRead = {
     timestampColumns: ReadonlySet<string>
   ) => () => void;
   readonly reject: (error: unknown) => void;
-  readonly runDirect: (db: SqlTx) => void;
+  readonly runDirect: (db: SqlTx) => Promise<void>;
 };
 
 type QueuedTxWrite = {
@@ -71,7 +73,7 @@ type QueuedTxWrite = {
     timestampColumns: ReadonlySet<string>
   ) => () => void;
   readonly reject: (error: unknown) => void;
-  readonly runDirect: (db: SqlTx) => void;
+  readonly runDirect: (db: SqlTx) => Promise<void>;
 };
 
 type QueuedTxItem = QueuedTxRead | QueuedTxWrite;
@@ -80,6 +82,7 @@ type TxBatchLimits = {
   readonly maxPerStatement: number;
   readonly maxWritesPerStatement: number;
   readonly timestampColumns: ReadonlySet<string>;
+  readonly inTransaction: boolean;
 };
 
 function isPostgresSqlTx(db: SqlTx): boolean {
@@ -99,98 +102,18 @@ function isFullSqlClient(db: SqlTx): db is SqlClient {
   );
 }
 
-function cteForItem(item: QueuedTxItem, index: number): Sql<unknown> {
-  if (item.kind === 'read') {
-    return sql`${raw(`_b${String(index)}`)} AS MATERIALIZED (${item.query})`;
-  }
-  return item.hasReturning
-    ? sql`${raw(`_w${String(index)}`)} AS (${item.query})`
-    : sql`${raw(`_w${String(index)}`)} AS (${item.query} RETURNING 1 AS _c)`;
-}
-
-function projectionForItem(item: QueuedTxItem, index: number): Sql<unknown> {
-  if (item.kind === 'read') {
-    return raw(
-      `(SELECT jsonb_agg(_r) FROM _b${String(index)} AS _r) AS _r${String(index)}`
-    );
-  }
-  return item.hasReturning
-    ? raw(
-        `(SELECT jsonb_agg(_r) FROM _w${String(index)} AS _r) AS _r${String(index)}`
-      )
-    : raw(`(SELECT count(*) FROM _w${String(index)}) AS _c${String(index)}`);
-}
-
-function cellKey(item: QueuedTxItem, index: number): string {
-  if (item.kind === 'read' || item.hasReturning) return `_r${String(index)}`;
-  return `_c${String(index)}`;
-}
-
-function buildCombinedTxSql(
-  chunk: readonly QueuedTxItem[]
-): Sql<Record<string, unknown>> {
-  const ctes = join(
-    chunk.map((item, index) => cteForItem(item, index)),
-    ', '
-  );
-  const projections = join(
-    chunk.map((item, index) => projectionForItem(item, index)),
-    ', '
-  );
-  return sql<Record<string, unknown>>`WITH ${ctes} SELECT ${projections}`;
-}
-
-function settleCombinedTxChunk(
-  chunk: readonly QueuedTxItem[],
-  container: Record<string, unknown>,
-  timestampColumns: ReadonlySet<string>
-): (() => void)[] | null {
-  const settlers: (() => void)[] = [];
-  try {
-    for (let index = 0; index < chunk.length; index += 1) {
-      const item = chunk[index];
-      if (item === undefined) continue;
-      settlers.push(
-        item.parseCell(container[cellKey(item, index)], timestampColumns)
-      );
-    }
-  } catch {
-    return null;
-  }
-  return settlers;
-}
-
-function rejectTxChunk(chunk: readonly QueuedTxItem[], error: unknown): void {
-  for (const item of chunk) item.reject(error);
-}
-
-function dispatchTxChunk(
-  db: SqlTx,
-  chunk: readonly QueuedTxItem[],
-  timestampColumns: ReadonlySet<string>
-): void {
-  if (chunk.length === 1) {
-    chunk[0]?.runDirect(db);
-    return;
-  }
-  db.query(buildCombinedTxSql(chunk)).then(
-    (rows) => {
-      const container = rows[0];
-      const settlers =
-        container === undefined
-          ? null
-          : settleCombinedTxChunk(chunk, container, timestampColumns);
-      if (settlers !== null) {
-        for (const settle of settlers) settle();
-        return;
-      }
-      rejectTxChunk(
-        chunk,
-        new Error('coalesced transaction batch returned malformed rows')
-      );
+function runDirectRequest<T>(
+  work: Promise<T>,
+  resolve: (value: T) => void,
+  reject: (error: unknown) => void
+): Promise<void> {
+  return work.then(
+    (value) => {
+      resolve(value);
     },
     (error: unknown) => {
-      rejectTxChunk(chunk, error);
+      reject(error);
+      throw error;
     }
   );
 }
@@ -210,9 +133,7 @@ function createQueuedTxRead<T extends Record<string, unknown>>(
       return () => resolve(rows);
     },
     reject,
-    runDirect: (inner) => {
-      inner.query(query).then(resolve, reject);
-    },
+    runDirect: (inner) => runDirectRequest(inner.query(query), resolve, reject),
   };
 }
 
@@ -235,9 +156,7 @@ function createQueuedTxWriteQuery<T extends Record<string, unknown>>(
       return () => resolve(rows);
     },
     reject,
-    runDirect: (inner) => {
-      inner.query(query).then(resolve, reject);
-    },
+    runDirect: (inner) => runDirectRequest(inner.query(query), resolve, reject),
   };
 }
 
@@ -268,9 +187,7 @@ function createQueuedTxWriteRun(
       return () => resolve({ changes, lastInsertRowid: 0 });
     },
     reject,
-    runDirect: (inner) => {
-      inner.run(query).then(resolve, reject);
-    },
+    runDirect: (inner) => runDirectRequest(inner.run(query), resolve, reject),
   };
 }
 
@@ -298,8 +215,43 @@ async function waitForQuietTxWave(
   return state.isActive() && state.pendingCount() > 0;
 }
 
+type EnqueueTx = <T>(
+  build: (
+    resolve: (value: T) => void,
+    reject: (error: unknown) => void
+  ) => QueuedTxItem
+) => Promise<T>;
+
+function buildQueueExec(
+  db: SqlTx,
+  enqueue: EnqueueTx,
+  afterChain: <T>(work: () => Promise<T>) => Promise<T>
+) {
+  return {
+    query: <T extends Record<string, unknown>>(q: Sql<T>): Promise<T[]> => {
+      if (isCoalescableRead(q))
+        return enqueue((res, rej) => createQueuedTxRead(q, res, rej));
+      const parsed = parseCoalescableWrite(q, 'query');
+      if (parsed !== null)
+        return enqueue((res, rej) =>
+          createQueuedTxWriteQuery(q, parsed, res, rej)
+        );
+      return afterChain(() => db.query(q));
+    },
+    run: (q: Sql<unknown>): Promise<RunResult> => {
+      const parsed = parseCoalescableWrite(q, 'run');
+      if (parsed !== null)
+        return enqueue((res, rej) =>
+          createQueuedTxWriteRun(q, parsed, res, rej)
+        );
+      return afterChain(() => db.run(q));
+    },
+  };
+}
+
 function createTxQueue(db: SqlTx, limits: TxBatchLimits) {
   const pending: QueuedTxItem[] = [];
+  const scheduler = createTxChunkScheduler(db, limits);
   let scheduled = false;
   let generation = 0;
 
@@ -307,11 +259,7 @@ function createTxQueue(db: SqlTx, limits: TxBatchLimits) {
     generation += 1;
     scheduled = false;
     if (pending.length === 0) return;
-    const wave = pending.splice(0);
-    const chunks = partitionTxWave(wave, limits);
-    for (const chunk of chunks) {
-      dispatchTxChunk(db, chunk, limits.timestampColumns);
-    }
+    scheduler.dispatch(partitionTxWave(pending.splice(0), limits));
   };
 
   const pushPending = (item: QueuedTxItem): void => {
@@ -327,39 +275,27 @@ function createTxQueue(db: SqlTx, limits: TxBatchLimits) {
     });
   };
 
-  const query = <T extends Record<string, unknown>>(
-    q: Sql<T>
-  ): Promise<T[]> => {
-    if (isCoalescableRead(q)) {
-      return new Promise<T[]>((resolve, reject) => {
-        pushPending(createQueuedTxRead(q, resolve, reject));
-      });
-    }
-    const parsedWrite = parseCoalescableWrite(q, 'query');
-    if (parsedWrite !== null) {
-      return new Promise<T[]>((resolve, reject) => {
-        pushPending(createQueuedTxWriteQuery(q, parsedWrite, resolve, reject));
-      });
-    }
+  const afterChain = <T>(work: () => Promise<T>): Promise<T> => {
     flush();
-    return db.query(q);
+    return scheduler.afterChain(work);
   };
 
-  const run = (q: Sql<unknown>): Promise<RunResult> => {
-    const parsedWrite = parseCoalescableWrite(q, 'run');
-    if (parsedWrite !== null) {
-      return new Promise<RunResult>((resolve, reject) => {
-        pushPending(createQueuedTxWriteRun(q, parsedWrite, resolve, reject));
-      });
-    }
-    flush();
-    return db.run(q);
-  };
+  const enqueue: EnqueueTx = (build) =>
+    new Promise((resolve, reject) => pushPending(build(resolve, reject)));
 
-  return { flush, query, run };
+  return {
+    flush,
+    afterChain,
+    scheduleCommit: (commit: () => void) => {
+      flush();
+      scheduler.scheduleCommit(commit);
+    },
+    ...buildQueueExec(db, enqueue, afterChain),
+  };
 }
 
 function resolveTxBatchLimits(
+  db: SqlTx,
   options: PostgresTransactionBatchOptions
 ): TxBatchLimits {
   return {
@@ -372,6 +308,7 @@ function resolveTxBatchLimits(
       options.maxWritesPerStatement ?? DEFAULT_MAX_WRITES_PER_STATEMENT
     ),
     timestampColumns: options.timestampColumns ?? DEFAULT_TIMESTAMP_COLUMNS,
+    inTransaction: options.inTransaction ?? hasPipelinedCommit(db),
   };
 }
 
@@ -381,7 +318,8 @@ function hasDefaultBatchOptions(
   return (
     options.maxPerStatement === undefined &&
     options.maxWritesPerStatement === undefined &&
-    options.timestampColumns === undefined
+    options.timestampColumns === undefined &&
+    options.inTransaction === undefined
   );
 }
 
@@ -403,12 +341,13 @@ function buildTxWrapper(
     disconnect: () => db.disconnect(),
     prepare: (q) => {
       queue.flush();
-      return db.prepare(q);
+      const prepared = db.prepare(q);
+      return {
+        query: (params) => queue.afterChain(() => prepared.query(params)),
+        run: (params) => queue.afterChain(() => prepared.run(params)),
+      };
     },
-    transaction: (fn, mode) => {
-      queue.flush();
-      return db.transaction(fn, mode);
-    },
+    transaction: (fn, mode) => queue.afterChain(() => db.transaction(fn, mode)),
   };
   return full;
 }
@@ -429,12 +368,11 @@ export function withPostgresTransactionBatching(
   if (isPostgresTransactionBatched(db) && hasDefaultBatchOptions(options)) {
     return db;
   }
-  const queue = createTxQueue(db, resolveTxBatchLimits(options));
+  const queue = createTxQueue(db, resolveTxBatchLimits(db, options));
   const wrapper = buildTxWrapper(db, queue);
   if (hasPipelinedCommit(db)) {
     attachPipelinedCommit(wrapper, () => {
-      queue.flush();
-      schedulePipelinedCommit(db);
+      queue.scheduleCommit(() => schedulePipelinedCommit(db));
     });
   }
   Reflect.set(wrapper, TX_BATCHED_SYMBOL, true);

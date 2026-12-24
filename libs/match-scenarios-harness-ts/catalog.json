@@ -740,6 +740,12 @@
       "replays": "a474d65f155cebdf",
       "minimumSteps": 5
     },
+    "break-after-answer-then-reconnect": {
+      "target": "matches/pairs",
+      "invariant": "matched-command.is-always-answered",
+      "replays": "21ec7070ba2e20ce",
+      "minimumSteps": 4
+    },
     "draw-offer-survives-reordered-move": {
       "target": "matches/pairs",
       "invariant": "matched-game.record-keeps-what-the-room-decided",
