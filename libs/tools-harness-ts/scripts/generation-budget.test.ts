@@ -8,7 +8,6 @@ import {
   fixture,
   rootTaskField,
 } from './turbo-cache-key-fixture';
-import { readTurboTasks } from './turbo-config';
 import { writeGenerated } from './write-generated';
 
 test('unchanged generated text and images cost zero writes, missing files are rebuilt', () => {
@@ -28,17 +27,6 @@ test('unchanged generated text and images cost zero writes, missing files are re
   } finally {
     removeTree(root);
   }
-});
-
-test('the infra map keys generated rules through their producer', () => {
-  const map =
-    readTurboTasks()['@libs/infra-report-shared-ts#generate:infra-map'];
-  expect(map?.dependsOn).toContain(
-    '@libs/observability-server-ts#generate:slo'
-  );
-  expect(map?.inputs).toContain(
-    '!$TURBO_ROOT$/libs/infra-shared-ts/tofu/modules/observability-views/alert-rules.generated.json'
-  );
 });
 
 test('spec root input sets budget zero unrelated misses and one direct miss per edit', () => {

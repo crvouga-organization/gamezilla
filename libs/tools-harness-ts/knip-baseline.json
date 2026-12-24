@@ -227,7 +227,6 @@
   "libs/infra-shared-ts/src/drift-process-policy.ts types DriftStopSignal",
   "libs/infra-shared-ts/src/env-file.ts exports envFileSchema",
   "libs/infra-shared-ts/src/env-file.ts exports statefulIdentities",
-  "libs/infra-shared-ts/src/grafana-retirement.ts exports GRAFANA_SCOPE",
   "libs/infra-shared-ts/src/hcl-ast.ts exports EMPTY_BODY",
   "libs/infra-shared-ts/src/hcl-eval.ts exports getAttr",
   "libs/infra-shared-ts/src/infra-config.ts exports leadingComment",

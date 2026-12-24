@@ -26,8 +26,6 @@ import { parseOpenSlo } from '@pkgs/openslo-shared-ts/parse';
 import { requiredValue } from './required-value';
 import { objectiveFiles, readRepoFile } from './specs';
 
-const MODULE = 'libs/infra-shared-ts/tofu/modules/observability-views';
-const RULES_FILE = `${MODULE}/alert-rules.generated.json`;
 const POLICIES_FILE =
   'libs/observability-server-ts/slo-alert-policies.openslo.yaml';
 const FIX = 'bun run libs/observability-server-ts/scripts/slo-generate.ts';
@@ -46,9 +44,6 @@ const good: AlertRule = requiredValue(objectiveRules()[0], 'an objective rule');
 // regression: grafana-alert-rules-hand-written
 describe('the generated artifacts', () => {
   test(`match the objective files and catalog; fix drift with: ${FIX}`, () => {
-    expect(readRepoFile(RULES_FILE)).toBe(
-      renderAlertRules(generateAlertRules(docs()))
-    );
     expect(readRepoFile(POLICIES_FILE)).toBe(
       renderAlertDocuments(sloAlertBundle(docs()))
     );
@@ -322,26 +317,6 @@ describe('a rule that would mislead: what it reads', () => {
 });
 
 describe('the OpenTofu module', () => {
-  const tf = readRepoFile(`${MODULE}/alerts.tf`);
-
-  test('reads the generated rules and no hand-written expression', () => {
-    expect(tf).toContain(
-      'jsondecode(file("${path.module}/alert-rules.generated.json"))'
-    );
-    expect(tf).toContain(
-      'replace(rule.value.expr, "__ENVIRONMENT__", var.environment)'
-    );
-    expect(tf).not.toMatch(/\bexpr\s*=\s*"/);
-    expect(tf).not.toContain('http_server_requests_total');
-  });
-
-  test('keeps the address the first group had, so applying updates it in place', () => {
-    expect(tf).toContain('from = grafana_rule_group.this');
-    expect(tf).toContain('to   = grafana_rule_group.groups["fast"]');
-    const fast = generateAlertRules(docs()).groups[0];
-    expect(fast?.name).toBe('Business observability');
-  });
-
   test('routes by the label every rule carries, from the stack-wide policy', () => {
     const routing = readRepoFile(
       'libs/infra-shared-ts/tofu/modules/alert-routing/main.tf'
