@@ -8,18 +8,6 @@ import {
   parseChecked,
 } from './checked-shape';
 
-/**
- * Pause and resume the software factory.
- *
- * The factory's single kill switch is an open issue labeled `factory-paused`.
- * Dispatch, the merge lane, automated releases and infra applies all read it.
- * Pausing is therefore "open one such issue"; resuming is "close them all".
- *
- * A pause that only stops new work is not enough for a large refactor: a PR
- * that already has GitHub auto-merge armed still lands the moment its checks
- * pass. Pausing therefore also disarms auto-merge on open PRs, and the merge
- * lane re-arms or merges them after the pause ends.
- */
 const PAUSE_LABEL = 'factory-paused';
 const PAUSE_TITLE = 'Software factory paused';
 
@@ -46,9 +34,7 @@ export type FactoryStatus = {
 
 export type PauseOptions = {
   readonly reason: string;
-  /** Disable auto-merge on open PRs so none lands during the pause. */
   readonly disarm: boolean;
-  /** PR numbers whose auto-merge stays armed, such as the refactor PR. */
   readonly except: readonly number[];
   readonly nowIso: string;
 };
@@ -121,7 +107,6 @@ function listArmed(repo: string, gh: Gh): readonly ArmedPull[] {
     .map(({ number, title, url }) => ({ number, title, url }));
 }
 
-/** Fails closed: an unreadable answer throws instead of reporting "running". */
 export function readStatus(repo: string, gh: Gh): FactoryStatus {
   const pauseIssues = listPauseIssues(repo, gh);
   return {
@@ -227,10 +212,6 @@ function noteDisarmed(
   ]);
 }
 
-/**
- * Idempotent. The pause issue is created first so dispatch and the merge lane
- * stop before any PR is touched; disarming then closes the last way work lands.
- */
 export function pauseFactory(
   repo: string,
   gh: Gh,
@@ -245,7 +226,6 @@ export function pauseFactory(
   return { issue, alreadyPaused: !!existing, disarmed, failed };
 }
 
-/** Closes every open pause issue. Safe to run when nothing is paused. */
 export function resumeFactory(
   repo: string,
   gh: Gh,
