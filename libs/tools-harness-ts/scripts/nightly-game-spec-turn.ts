@@ -1,8 +1,10 @@
 // @io-wall-ok filesystem
 import { readFileSync } from 'node:fs';
+import { join } from 'node:path';
 import { requireRecord } from './checked-json';
+import { workspaceDirectories } from './ci-workspace-path';
 
-const GAME_SPEC = /^@libs\/games-harness-ts#test:spec:(\d+)$/;
+const GAME_SPEC_PACKAGE = '@libs/games-harness-ts';
 export const GAME_SPEC_NIGHTS = 4;
 
 export function nightlyGameSpecTurn(createdAt: string) {
@@ -13,7 +15,8 @@ export function nightlyGameSpecTurn(createdAt: string) {
   return {
     turn,
     includes(taskId: string): boolean {
-      const part = GAME_SPEC.exec(taskId);
+      if (!taskId.startsWith(GAME_SPEC_PACKAGE + '#')) return true;
+      const part = /#test:spec:(\d+)$/.exec(taskId);
       return !part || Number(part[1]) % GAME_SPEC_NIGHTS === turn;
     },
   };
@@ -27,19 +30,19 @@ export function gameSpecPlanArgs(
   if (!createdAt) return args;
   const turn = nightlyGameSpecTurn(createdAt);
   const shared = new Set<string>();
-  const files = new Bun.Glob('{apps,libs,pkgs}/*/package.json');
-  for (const file of files.scanSync({ cwd: root, absolute: true })) {
+  for (const dir of workspaceDirectories(root)) {
+    const file = join(root, dir, 'package.json');
     const manifest = requireRecord(
       JSON.parse(readFileSync(file, 'utf8')),
       file
     );
-    if (manifest['name'] === '@libs/games-harness-ts') continue;
+    if (manifest['name'] === GAME_SPEC_PACKAGE) continue;
     for (const script of Object.keys(
       requireRecord(manifest['scripts'] ?? {}, file)
     ))
       shared.add(script);
   }
   return args.filter(
-    (arg) => shared.has(arg) || turn.includes('@libs/games-harness-ts#' + arg)
+    (arg) => shared.has(arg) || turn.includes(GAME_SPEC_PACKAGE + '#' + arg)
   );
 }

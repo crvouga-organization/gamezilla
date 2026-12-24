@@ -97,10 +97,10 @@ function contractTaskValid(text: string): boolean {
         line.includes('verify-coverage.test.ts') &&
         !/\|\||;\s*true\b/.test(line)
     ) &&
-    commands.some((line) =>
-      /^(?:exec\s+)?bun(?:\s+run)?\s+libs\/tools-harness-ts\/scripts\/verify-coverage\.ts\s+--critical$/.test(
-        line
-      )
+    commands.some(
+      (line) =>
+        /^(?:exec\s+)?bun(?:\s+run)?\s+(\S+)\s+--critical$/.exec(line)?.[1] ===
+        'libs/tools-harness-ts/scripts/verify-coverage.ts'
     )
   );
 }

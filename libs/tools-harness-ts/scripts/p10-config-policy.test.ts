@@ -448,6 +448,10 @@ test('impact discovery follows cyclic imports to dependent tests and stops', asy
     const pkg = 'libs/a-shared-ts';
     for (const base of ['apps', 'pkgs', pkg + '/src', pkg + '/tests'])
       mkdirSync(join(root, base), { recursive: true });
+    writeFileSync(
+      join(root, pkg, 'package.json'),
+      JSON.stringify({ name: '@libs/a-shared-ts', language: 'typescript' })
+    );
     const file = 'libs/a-shared-ts/src/value.ts';
     writeFileSync(join(root, file), "export * from './cycle';");
     const cycle = 'libs/a-shared-ts/src/cycle.ts';
@@ -474,7 +478,7 @@ test('CI contracts and merge verdicts cannot silently drop critical coverage', (
     [contracts, 'set -euo pipefail', 'set -uo pipefail'],
     [contracts, 'exec bun', 'exit 0\nexec bun'],
     [contracts, '--critical', '--critical || true'],
-    [contracts, './verify-coverage.test.ts', './some.test.ts'],
+    [contracts, 'verify-coverage.test.ts', 'some.test.ts'],
     [pr, 'bash mise-tasks/ci-contracts', 'echo bash mise-tasks/ci-contracts'],
     [pr, '- *contracts', '- *preflight'],
   ] as const) {

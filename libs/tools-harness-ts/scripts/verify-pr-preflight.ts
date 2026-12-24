@@ -2,20 +2,28 @@
 // @io-wall-ok process environment filesystem
 import { spawnSync } from 'node:child_process';
 import { existsSync, lstatSync, readFileSync } from 'node:fs';
-import { join } from 'node:path';
+import { dirname, join } from 'node:path';
 import { findNamingViolations } from '../naming/naming-rules';
+import {
+  ciWorkspaceRoot,
+  isWorkspaceDirectory,
+  workspaceManifest,
+} from './ci-workspace-path';
 import {
   governanceInvariantViolations,
   isWatchedGovernanceFile,
   reviewedFiles,
 } from './governance-violations';
 import { isRecord, isString, recordOf } from './json-narrow';
+import { impactReport } from './pr-impact-report';
 import { syncAgentCommands, trackedPaths } from './sync-agent-commands';
 import { syncAgentMcp } from './sync-agent-mcp';
 import { typecheckViolations } from './toolchain-policy';
 import { agentScopeViolations, parseLabelList } from './verify-agent-pr-scope';
 
-const ROOT = join(import.meta.dirname, '../../..');
+export { impactReport };
+
+const ROOT = ciWorkspaceRoot(import.meta.dirname);
 
 const SKIP_CI_PATTERN =
   /\[(skip ci|ci skip|no ci|skip actions|actions skip)\]|^\s*skip-checks\s*:\s*true\b/im;
@@ -229,13 +237,26 @@ async function dbcRegressionErrors(
   });
 }
 
-const SCENARIO_CATALOG = /^libs\/[^/]+-scenarios-harness-ts\/catalog\.json$/;
+function isScenarioCatalog(path: string): boolean {
+  if (!path.endsWith('/catalog.json')) return false;
+  const dir = dirname(path);
+  if (!isWorkspaceDirectory(dir)) return false;
+  const manifest = workspaceManifest(ROOT, dir);
+  if (!manifest)
+    return /^(?:libs|product)\/.*-scenarios-harness(?:-ts)?$/.test(dir);
+  return (
+    manifest.tier === 'product' &&
+    manifest.layer === 'harness' &&
+    typeof manifest.name === 'string' &&
+    /-scenarios-harness(?:-ts)?$/.test(manifest.name)
+  );
+}
 
 function lostScenarioCoverageErrors(
   base: string | undefined,
   paths: readonly string[]
 ): readonly string[] {
-  if (!base || !paths.some((path) => SCENARIO_CATALOG.test(path))) return [];
+  if (!base || !paths.some(isScenarioCatalog)) return [];
   const compared = spawnSync(
     process.execPath,
     [
@@ -324,13 +345,17 @@ function manifestDependencies(
 }
 
 function checkTypecheckCommands(paths: readonly string[]): readonly string[] {
-  return paths
-    .filter((path) =>
-      /^(?:apps|libs|pkgs)\/[^/]+-ts\/package\.json$/.test(path)
-    )
-    .flatMap((path) =>
-      manifestTypecheckErrors(path, readFileSync(join(ROOT, path), 'utf8'))
+  return paths.flatMap((path) => {
+    if (!path.endsWith('/package.json')) return [];
+    const dir = dirname(path);
+    if (!isWorkspaceDirectory(dir)) return [];
+    const manifest = workspaceManifest(ROOT, dir);
+    if (manifest?.language !== 'typescript') return [];
+    return manifestTypecheckErrors(
+      path,
+      readFileSync(join(ROOT, path), 'utf8')
     );
+  });
 }
 
 function scopeErrors(
@@ -377,47 +402,6 @@ function declarations(path: string, ts: typeof import('typescript')): string[] {
     }
   }
   return symbols;
-}
-
-export async function impactReport(paths: readonly string[], root: string) {
-  const { readImportGraph } = await import('./cache-file-reach');
-  const graph = readImportGraph(root);
-  const affected = new Set(paths);
-  for (const file of affected) {
-    for (const parent of graph.importersOf.get(file) ?? [])
-      affected.add(parent);
-  }
-  const groups = new Map<string, string[]>();
-  const owners = new Set(
-    paths.map((file) => file.split('/').slice(0, 2).join('/'))
-  );
-  for (const file of affected) {
-    const dir = file.split('/').slice(0, 2).join('/');
-    if (!/^(apps|pkgs|libs)\/[^/]+-ts$/.test(dir)) continue;
-    const tests = groups.get(dir) ?? [];
-    if (/\.(test|spec)\.[cm]?[jt]sx?$/.test(file)) tests.push(file);
-    groups.set(dir, tests);
-  }
-  return {
-    files: affected.size,
-    affectedPackages: groups.size,
-    packages: [...groups.entries()]
-      .filter(([dir]) => owners.has(dir))
-      .sort(([a], [b]) => a.localeCompare(b, 'en'))
-      .map(([dir, tests]) => ({
-        owner: '@' + dir,
-        testCount: tests.length,
-        tests: tests.sort().slice(0, 12),
-        check: 'mise run check -- @' + dir,
-      })),
-    consumers: [...groups.keys()]
-      .filter((dir) => !owners.has(dir))
-      .sort()
-      .map((dir) => '@' + dir),
-    verification: 'mise run verify-pr',
-    scope:
-      'Static import paths for navigation only. Dynamic consumers and deployment gates require full verification.',
-  };
 }
 
 async function reportSuccess(
