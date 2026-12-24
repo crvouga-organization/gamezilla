@@ -104,6 +104,7 @@ export class SqlClientImplBunSqlite implements SqlClient {
   private queryInConnection<T extends Record<string, unknown>>(
     query: Sql<T>
   ): Promise<T[]> {
+    try { this.db.query('SELECT 1').get(); } catch (e) { console.error('TRACE-CLOSED', query.sql.slice(0,120), new Error().stack); }
     const rows = this.db
       .query<T, SQLQueryBindings[]>(query.sql)
       .all(...toBunBindings(query.values));
