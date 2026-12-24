@@ -58,6 +58,7 @@ export type ProcessMutationsBatchDeps = {
   readonly authHint?: ReplayAuth | undefined;
   readonly mutations: readonly MutationRow[];
   readonly preparsedInputs?: ReadonlyMap<MutationRow, PreparedMutationInput>;
+  readonly preparedValues?: ReadonlyMap<MutationRow, unknown>;
   readonly now: () => number;
   readonly createId: CreateId;
   readonly authorize?: MutationAuthorize;
@@ -105,6 +106,7 @@ export async function processMutationsBatch<T = undefined>(
   for (const [index, row] of sorted.entries()) {
     const writes = heldWrites();
     const preparsedInput = deps.preparsedInputs?.get(row);
+    const preparedValue = deps.preparedValues?.get(row);
     const outcome: ReplayOutcome = await replayBehind(trailing, () =>
       replayMutation(
         replayDeps(
@@ -115,7 +117,7 @@ export async function processMutationsBatch<T = undefined>(
             withoutSavepoint: useOuterTxWithoutSavepoint,
           },
           row,
-          preparsedInput
+          { preparsedInput, preparedValue }
         ),
         row
       )
@@ -207,11 +209,19 @@ function replayDeps(
   deps: ProcessMutationsBatchDeps,
   held: HeldMutation,
   row: MutationRow,
-  preparsedInput: PreparedMutationInput | undefined
+  prepared: {
+    readonly preparsedInput: PreparedMutationInput | undefined;
+    readonly preparedValue: unknown;
+  }
 ): ReplayMutationDeps {
   return {
     ...savepointHooks(deps, held, row),
-    ...(preparsedInput === undefined ? {} : { preparsedInput }),
+    ...(prepared.preparsedInput === undefined
+      ? {}
+      : { preparsedInput: prepared.preparsedInput }),
+    ...(prepared.preparedValue === undefined
+      ? {}
+      : { preparedValue: prepared.preparedValue }),
     holdRecord: held.hold,
     registry: deps.registry,
     auth: deps.auth,

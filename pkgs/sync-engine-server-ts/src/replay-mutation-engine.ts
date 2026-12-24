@@ -310,7 +310,16 @@ async function applyOrAccept(args: {
       rawArgs: JSON.parse(m.args) as unknown,
       parsedArgs: parsedValue,
     });
-  await mutation.run({ tx: args.tx, env: args.env }, parsedValue);
+  await mutation.run(
+    {
+      tx: args.tx,
+      env: args.env,
+      ...(deps.preparedValue === undefined
+        ? {}
+        : { prepared: deps.preparedValue }),
+    },
+    parsedValue
+  );
   return args.wrapped.getCapture();
 }
 
