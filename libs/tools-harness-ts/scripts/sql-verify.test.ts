@@ -1,10 +1,6 @@
 import { expect, test } from 'bun:test';
 import { resetSqlAnalysisCache, sqlParseCount } from './sql-analyze';
-import {
-  type SqlCatalog,
-  type SqlColumnType,
-  type SqlTable,
-} from './sql-catalog';
+import type { SqlCatalog, SqlColumnType, SqlTable } from './sql-catalog';
 import { explainSql, sqlVerifyViolations } from './sql-verify';
 
 function table(
