@@ -1,0 +1,193 @@
+{
+  "schema": "regression-case",
+  "version": 1,
+  "id": "prepared-draw-older-than-record",
+  "summary": "matches/groups breaks matched-game.record-keeps-what-the-room-decided: the record goes back to an earlier state: {\"record\":{\"id\":\"match-9d7…",
+  "invariant": "matched-game.record-keeps-what-the-room-decided",
+  "issue": 3743,
+  "failedAt": "16167359349b5c64882b82bd978baacf8919efd4",
+  "minimumSteps": 23,
+  "supersededBy": null,
+  "replay": {
+    "schema": "scenario-replay",
+    "version": 1,
+    "fingerprint": "747990d754383a7c",
+    "scenario": {
+      "target": "matches/groups",
+      "fidelity": "in-process",
+      "seed": 434448546,
+      "input": {
+        "begins": "apart",
+        "choices": ["quoridor-hill/5+0"],
+        "opening": {
+          "from": null,
+          "line": 0,
+          "played": 8
+        }
+      },
+      "network": null,
+      "steps": [
+        {
+          "action": "findChessOpponent",
+          "args": ["cat-laptop", "quoridor-hill/5+0"]
+        },
+        {
+          "action": "nextRequestIsLost",
+          "args": ["cat-phone"]
+        },
+        {
+          "action": "together",
+          "args": [
+            [
+              {
+                "action": "findChessOpponent",
+                "args": ["bob-phone", "quoridor-hill/5+0"]
+              },
+              {
+                "action": "findChessOpponent",
+                "args": ["dan-phone", "quoridor-hill/5+0"]
+              },
+              {
+                "action": "findChessOpponent",
+                "args": ["dan-laptop", "quoridor-hill/5+0"]
+              }
+            ]
+          ]
+        },
+        {
+          "action": "nextSavesConflict",
+          "args": [6]
+        },
+        {
+          "action": "nextRequestArrivesAgain",
+          "args": ["ann-phone", 900]
+        },
+        {
+          "action": "nextRequestIsLost",
+          "args": ["bob-laptop"]
+        },
+        {
+          "action": "findChessOpponent",
+          "args": ["ann-phone", "quoridor-hill/5+0"]
+        },
+        {
+          "action": "nextRequestIsLate",
+          "args": ["dan-phone", 20000]
+        },
+        {
+          "action": "timePasses",
+          "args": [12000]
+        },
+        {
+          "action": "together",
+          "args": [
+            [
+              {
+                "action": "offerMultiplayerDraw",
+                "args": ["cat-phone"]
+              },
+              {
+                "action": "playMultiplayerMove",
+                "args": ["cat-laptop", "e4", 0]
+              },
+              {
+                "action": "playMultiplayerMove",
+                "args": ["cat-phone", "e4", 0]
+              },
+              {
+                "action": "playMultiplayerMove",
+                "args": ["cat-laptop", "e4", 0]
+              }
+            ]
+          ]
+        },
+        {
+          "action": "offerMultiplayerDraw",
+          "args": ["bob-laptop"]
+        },
+        {
+          "action": "playMultiplayerMove",
+          "args": ["dan-phone", "g8v", 0]
+        },
+        {
+          "action": "nextRoomCallIsLate",
+          "args": [900]
+        },
+        {
+          "action": "playMultiplayerMove",
+          "args": ["dan-laptop", "d5", 1]
+        },
+        {
+          "action": "together",
+          "args": [
+            [
+              {
+                "action": "moveInMatchRoom",
+                "args": ["dan-phone", "g7h", 0]
+              },
+              {
+                "action": "offerMultiplayerDraw",
+                "args": ["bob-phone"]
+              }
+            ]
+          ]
+        },
+        {
+          "action": "nextAnswerIsLost",
+          "args": ["dan-phone"]
+        },
+        {
+          "action": "moveInMatchRoom",
+          "args": ["dan-laptop", "d5", 0]
+        },
+        {
+          "action": "elapse",
+          "args": [309]
+        },
+        {
+          "action": "acceptMultiplayerDraw",
+          "args": ["ann-phone"]
+        },
+        {
+          "action": "nextRoomCallFails",
+          "args": []
+        },
+        {
+          "action": "elapse",
+          "args": [91]
+        },
+        {
+          "action": "playMultiplayerMove",
+          "args": ["dan-phone", "d5", 1]
+        },
+        {
+          "action": "timePasses",
+          "args": [12000]
+        }
+      ],
+      "decisions": {
+        "schedule": {
+          "rest": "first",
+          "picks": [
+            {
+              "at": 27,
+              "index": 1
+            },
+            {
+              "at": 39,
+              "index": 1
+            },
+            {
+              "at": 41,
+              "index": 1
+            }
+          ]
+        },
+        "network": {
+          "rest": "reliable",
+          "picks": []
+        }
+      }
+    }
+  }
+}
