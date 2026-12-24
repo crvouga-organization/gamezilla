@@ -13,7 +13,10 @@ import { ObjectStoreImplInMemory } from '@pkgs/object-store-root-shared-ts/impl-
 import { defineEvent } from '@pkgs/observability-root-shared-ts/event-contract';
 import { createEventOutbox } from '@pkgs/observability-root-shared-ts/event-outbox';
 import { installSyncPerformance } from '@pkgs/observability-root-shared-ts/metric-contract';
-import { OutboxConsumerRegistry } from '@pkgs/outbox-shared-ts/define-consumer';
+import {
+  defineOutboxPassOn,
+  OutboxConsumerRegistry,
+} from '@pkgs/outbox-shared-ts/define-consumer';
 import { Outbox } from '@pkgs/outbox-shared-ts/outbox';
 import { reconcileOutbox } from '@pkgs/outbox-shared-ts/reconcile';
 import {
@@ -45,7 +48,8 @@ async function openMeasuredOutbox() {
         outcomes.push(`${target}:${attrs['app.outcome']}`);
     })
   );
-  const clock = { now: () => SERVER_MS };
+  let nowMs = SERVER_MS;
+  const clock = { now: () => nowMs };
   const stop = installSyncPerformance(clock.now, { cohort: () => 'server' });
   const db = SqlClientImplBunSqlite.open(':memory:');
   await db.connect();
@@ -56,6 +60,9 @@ async function openMeasuredOutbox() {
   return {
     db,
     clock,
+    advance: (ms: number) => {
+      nowMs += ms;
+    },
     createId,
     registry,
     outcomes,
@@ -415,4 +422,62 @@ test('a slow afterCommit observer does not hold back a chained foreground delive
     'delivery-fast:good',
     'delivery-tail:good',
   ]);
+});
+
+test('a pass-on change that fails and retries is counted as held back once', async () => {
+  const h = await openMeasuredOutbox();
+  try {
+    let calls = 0;
+    h.registry.register(
+      defineOutboxPassOn({
+        id: 'room-pass-on',
+        on: Moved,
+        retryPolicy: { maxAttempts: 5, backoffMs: [1_000, 5_000] },
+        passOn: async () => {
+          calls += 1;
+          if (calls <= 2) throw new Error('internal error; reference = test');
+        },
+      })
+    );
+    await new Outbox({
+      tx: h.db,
+      env: { now: () => new Date(h.clock.now()), createId: h.createId },
+    }).send({ id: 'move-retry-1', message: Moved({ n: 1 }) });
+    expect(await h.drain()).toBe(0);
+    h.advance(1_200);
+    expect(await h.drain()).toBe(0);
+    h.advance(8_000);
+    expect(await h.drain()).toBe(1);
+    expect(calls).toBe(3);
+  } finally {
+    await h.close();
+  }
+  expect(h.outcomes).toEqual(['delivery-fast:bad', 'delivery-tail:bad']);
+});
+
+test('a transactional change that fails once and succeeds on retry is still counted bad once', async () => {
+  const h = await openMeasuredOutbox();
+  try {
+    let calls = 0;
+    h.registry.register({
+      id: 'tx-consumer',
+      on: Moved,
+      retryPolicy: { maxAttempts: 5, backoffMs: [1_000] },
+      handler: async () => {
+        calls += 1;
+        if (calls === 1) throw new Error('transient room outage');
+      },
+    });
+    await new Outbox({
+      tx: h.db,
+      env: { now: () => new Date(h.clock.now()), createId: h.createId },
+    }).send({ id: 'move-retry-2', message: Moved({ n: 1 }) });
+    expect(await h.drain()).toBe(0);
+    h.advance(1_000);
+    expect(await h.drain()).toBe(1);
+    expect(calls).toBe(2);
+  } finally {
+    await h.close();
+  }
+  expect(h.outcomes).toEqual(['delivery-fast:bad', 'delivery-tail:bad']);
 });
