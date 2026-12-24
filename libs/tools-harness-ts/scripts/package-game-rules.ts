@@ -2,6 +2,7 @@ import ts from 'typescript';
 import { walkAst } from './p10-walk';
 import { compact, type Manifest, type ModuleFile } from './package-manifest';
 import { sourceImports } from './source-imports';
+import { packageSpecifier } from './workspace-model';
 
 function gameNamingViolations(
   name: string,
@@ -11,8 +12,8 @@ function gameNamingViolations(
   return [...games]
     .filter(
       (game) =>
-        (name.startsWith(`@libs/${game}-`) ||
-          name.startsWith(`@pkgs/${game}-`)) &&
+        /^@(libs|pkgs)\//.test(name) &&
+        name.split('/')[1]?.startsWith(game + '-') &&
         manifest.game !== game
     )
     .map(
@@ -70,7 +71,8 @@ function dependencyGameViolations(
 
 export function gameViolations(
   manifest: Manifest,
-  workspace: ReadonlyMap<string, Manifest>
+  workspace: ReadonlyMap<string, Manifest>,
+  modern = false
 ): readonly string[] {
   const name = manifest.name ?? '';
   const games = new Set(
@@ -83,7 +85,7 @@ export function gameViolations(
     ...Object.keys(manifest.devDependencies ?? {}),
   ];
   return [
-    ...gameNamingViolations(name, manifest, games),
+    ...(modern ? [] : gameNamingViolations(name, manifest, games)),
     ...compact([gameRegistryGameViolation(name, manifest)]),
     ...declared.flatMap((dep) =>
       dependencyGameViolations(dep, manifest, workspace)
@@ -139,23 +141,27 @@ function stringLiterals(
   return out;
 }
 
-const DOMAIN_MODULES: readonly (readonly [RegExp, string])[] = [
-  [/^@pkgs\/sync-engine-shared-ts\/define-mutation$/, 'a mutation'],
-  [/^@pkgs\/sync-engine-shared-ts\/define-query$/, 'a query'],
-  [/^@pkgs\/sync-engine-shared-ts\/topic-map$/, 'a topic map'],
-  [/^@pkgs\/db-schema-root-shared-ts\/define-(table|schema)$/, 'a table'],
-  [/^@libs\/sub-shared-ts(\/|$)/, 'a sub'],
-  [/^@pkgs\/outbox-shared-ts\/define-consumer$/, 'an outbox consumer'],
-  [/^(hono|@hono\/[^/]+)(\/|$)/, 'an HTTP route'],
+const DOMAIN_MODULES: ReadonlyMap<string, string> = new Map([
+  ['@pkgs/sync-engine-shared-ts/define-mutation', 'a mutation'],
+  ['@pkgs/sync-engine-shared-ts/define-query', 'a query'],
+  ['@pkgs/sync-engine-shared-ts/topic-map', 'a topic map'],
+  ['@pkgs/db-schema-root-shared-ts/define-table', 'a table'],
+  ['@pkgs/db-schema-root-shared-ts/define-schema', 'a table'],
+  ['@pkgs/outbox-shared-ts/define-consumer', 'an outbox consumer'],
   [
-    /^@pkgs\/sync-engine-client-ts\/(mutation-client-context|create-mutation-client)$/,
+    '@pkgs/sync-engine-client-ts/mutation-client-context',
     'a client write path',
   ],
-  [
-    /^@pkgs\/sync-engine-client-ts\/(create-query|sql-watch)$/,
-    'a client read path',
-  ],
-];
+  ['@pkgs/sync-engine-client-ts/create-mutation-client', 'a client write path'],
+  ['@pkgs/sync-engine-client-ts/create-query', 'a client read path'],
+  ['@pkgs/sync-engine-client-ts/sql-watch', 'a client read path'],
+]);
+
+function domainOperation(specifier: string) {
+  if (packageSpecifier(specifier) === '@libs/sub-shared-ts') return 'a sub';
+  if (/^(hono|@hono\/[^/]+)(\/|$)/.test(specifier)) return 'an HTTP route';
+  return DOMAIN_MODULES.get(specifier);
+}
 
 export function gameDomainViolations(
   manifest: Manifest,
@@ -167,9 +173,7 @@ export function gameDomainViolations(
   const out: string[] = [];
   for (const file of options.sources)
     for (const { specifier } of sourceImports(file.text, file.path)) {
-      const creates = DOMAIN_MODULES.find(([module]) =>
-        module.test(specifier)
-      )?.[1];
+      const creates = domainOperation(specifier);
       if (creates === undefined) continue;
       out.push(
         `${file.path}: imports ${specifier}, which creates ${creates}: a game owns no domain. Games supply contracts (defineGame, defineGameClient, capabilities); the domain belongs in the framework packages (game-session, game-matchmaking, game-puzzle), parameterized by the game`
@@ -190,10 +194,11 @@ function pluginListViolation(
 function pluginDependencyViolations(
   name: string,
   manifest: Manifest,
-  workspace: ReadonlyMap<string, Manifest>
+  workspace: ReadonlyMap<string, Manifest>,
+  tier: string
 ): string[] {
   if (
-    !name.startsWith('@libs/') ||
+    tier !== 'product' ||
     manifest.game !== undefined ||
     manifest.category === 'harness' ||
     manifest.gamePlugins === true
@@ -211,11 +216,12 @@ function pluginDependencyViolations(
 
 export function gamePluginViolations(
   manifest: Manifest,
-  workspace: ReadonlyMap<string, Manifest>
+  workspace: ReadonlyMap<string, Manifest>,
+  tier = 'product'
 ): readonly string[] {
   const name = manifest.name ?? '';
   return [
     ...compact([pluginListViolation(name, manifest)]),
-    ...pluginDependencyViolations(name, manifest, workspace),
+    ...pluginDependencyViolations(name, manifest, workspace, tier),
   ];
 }

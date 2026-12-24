@@ -1,14 +1,15 @@
 // @io-wall-ok filesystem
+
 import { existsSync, readFileSync } from 'node:fs';
 import { dirname, join, relative } from 'node:path';
 import { slashPath } from '@pkgs/os-shared-ts/slash-path';
 import ts from 'typescript';
 import { jsonRecordField } from './json-fields';
+import { readWorkspaceModel, type WorkspaceModel } from './workspace-model';
 
 const RESET = 'pkgs/ts-reset-shared-ts/src/ts-reset.ts';
 const DECLARATION_FILE = /\.d\.[cm]?ts$/;
 const GLOBAL_DECLARATION = /^declare (?:global|module)\b/m;
-const WORKSPACE = /^@((?:apps|libs|pkgs)\/[a-z0-9-]+)(?:\/(.+))?$/;
 const DEPENDENCY_FIELDS = [
   'dependencies',
   'devDependencies',
@@ -56,26 +57,31 @@ function rootFileReader(root: string) {
   };
 }
 
-function referencedDeclarations(file: string, root: string): string[] {
+function referencedDeclarations(
+  file: string,
+  root: string,
+  model: WorkspaceModel
+): string[] {
   if (!DECLARATION_FILE.test(file)) return [];
   const text = readFileSync(join(root, file), 'utf8');
   return ts
     .preProcessFile(text)
     .typeReferenceDirectives.flatMap(({ fileName }) => {
-      const [, directory, entry] = WORKSPACE.exec(fileName) ?? [];
+      const [, name, entry] = /^(@[^/]+\/[^/]+)\/(.+)$/.exec(fileName) ?? [];
+      const directory = model.byName.get(name ?? '')?.dir;
       if (directory === undefined || entry === undefined) return [];
       return [`${directory}/src/${entry}.d.ts`];
     });
 }
 
-function dependencyReader(root: string) {
+function dependencyReader(root: string, model: WorkspaceModel) {
   const direct = memoize((directory: string): readonly string[] => {
     const path = join(root, directory, 'package.json');
     if (!existsSync(path)) return [];
     const manifest: unknown = JSON.parse(readFileSync(path, 'utf8'));
     return DEPENDENCY_FIELDS.flatMap((field) =>
       Object.keys(jsonRecordField(manifest, field) ?? {})
-    ).flatMap((name) => WORKSPACE.exec(name)?.[1] ?? []);
+    ).flatMap((name) => model.byName.get(name)?.dir ?? []);
   });
   return (directory: string): ReadonlySet<string> => {
     const reached = new Set(direct(directory));
@@ -90,8 +96,11 @@ export function typePrograms(
   edited: readonly string[],
   root: string
 ): readonly TypeProgram[] {
+  const model = readWorkspaceModel(root);
   const rootFiles = rootFileReader(root);
-  const references = memoize((file) => referencedDeclarations(file, root));
+  const references = memoize((file) =>
+    referencedDeclarations(file, root, model)
+  );
   const visible = memoize((directory) => {
     const files = rootFiles(directory);
     return new Set([...files, ...files.flatMap(references)]);
@@ -104,7 +113,7 @@ export function typePrograms(
       .filter((name) => existsSync(join(root, name, 'tsconfig.tc.json')))
       .map((name) => [name, [...visible(name)].filter(declares)])
   );
-  const reachedBy = dependencyReader(root);
+  const reachedBy = dependencyReader(root, model);
   const programs = new Map<
     string,
     { packages: string[]; files: Set<string> }

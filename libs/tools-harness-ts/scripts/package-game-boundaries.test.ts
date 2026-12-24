@@ -337,7 +337,13 @@ describe('game plugins', () => {
         devDependencies: { '@libs/race-shared': 'workspace:*' },
       },
     ])
-      expect(gamePluginViolations(manifest, workspace)).toEqual([]);
+      expect(
+        gamePluginViolations(
+          manifest,
+          workspace,
+          manifest.name.startsWith('@apps/') ? 'apps' : 'product'
+        )
+      ).toEqual([]);
   });
   test('a plugin list is a game registry', () => {
     expect(

@@ -18,7 +18,7 @@ const FORBIDDEN_DIRS: readonly RegExp[] = [
   /^\.roo\/(?:commands|rules)(?:\/|$)/,
   /^\.opencode\/(?:commands|rules|agents)(?:\/|$)/,
   /^\.serena\/memories(?:\/|$)/,
-  /^(?:apps|libs|pkgs)\/[^/]+\/docs\//,
+  /^(?:apps|libs|pkgs|product|platform)\/(?:[^/]+\/)+docs\//,
   /^skills-lock\.json$/,
   /(?:^|\/)(?:\.cursorrules|\.windsurfrules|\.clinerules|\.aider\.conf\.yml|AGENTS|CLAUDE|GEMINI|COPILOT)$/,
 ];
@@ -32,6 +32,7 @@ const GENERATED_DOC =
 export const ALLOWED_MARKDOWN_BYTES: Readonly<Record<string, number>> = {
   'AGENTS.md': 2560,
   'docs/AGENT.md': 9216,
+  'docs/PACKAGE_REORGANIZATION.md': 61440,
   '.agents/skills/workspace-change/SKILL.md': 1536,
   '.agents/skills/workspace-review/SKILL.md': 1536,
   'README.md': 512,
@@ -166,7 +167,7 @@ export const HARNESS_CONFIG_PATHS: readonly string[] =
 
 const DANGLING_DOC_SKIP_PATHS: readonly RegExp[] = [
   /\.test\.[cm]?[jt]sx?$/,
-  /^specs\//,
+  /(?:^|\/)specs\//,
 ];
 
 const DANGLING_DOC_EXACT_SKIP: ReadonlySet<string> = new Set([
@@ -174,7 +175,7 @@ const DANGLING_DOC_EXACT_SKIP: ReadonlySet<string> = new Set([
 ]);
 
 const DANGLING_DOC_PATTERNS: readonly RegExp[] = [
-  /\b(?:apps|libs|pkgs)\/[^/"'` )]+\/(?:README\.md|docs\/[^/"'` )]+\.md)\b/g,
+  /\b(?:(?:apps|libs|pkgs)|(?:product|platform)\/[^/ ]+|product\/games\/[^/ ]+)\/[^/"'` )]+\/(?:README\.md|docs\/[^/"'` )]+\.md)\b/g,
   /\bdocs\/[A-Za-z0-9_-]+(?:\/[A-Za-z0-9_-]+)*\.md\b/g,
   /\bspecs\/README\.md\b/g,
   /\bformal\/README\.md\b/g,

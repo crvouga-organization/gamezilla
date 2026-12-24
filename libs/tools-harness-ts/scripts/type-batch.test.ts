@@ -23,6 +23,7 @@ import {
   TYPE_BATCH_TASK,
 } from './type-batch-plan';
 import { typePrograms } from './type-batch-programs';
+import { readWorkspaceModel } from './workspace-model';
 
 const RESET = '../../pkgs/ts-reset-shared-ts/src/ts-reset.ts';
 const STYLES = '../../pkgs/theme-client-ts/src/styles.d.ts';
@@ -69,6 +70,7 @@ function writePackage(name: string, fixture: Fixture): string {
   return directory;
 }
 
+write('package.json', { workspaces: ['pkgs/*'] });
 write('tsconfig.base.json', {
   compilerOptions: {
     strict: true,
@@ -169,11 +171,16 @@ describe('which type checks run together', () => {
   test('the assignment carries every package and its content hash', () => {
     const env: NodeJS.ProcessEnv = {};
     const tasks = [check(packages.page, 'one'), check(packages.report, 'two')];
-    expect(configureTypeBatch(tasks, [edit(packages.card)], env)).toEqual([
-      TYPE_BATCH_TASK,
-    ]);
+    expect(
+      configureTypeBatch(
+        tasks,
+        [edit(packages.card)],
+        env,
+        readWorkspaceModel(root)
+      )
+    ).toEqual([TYPE_BATCH_TASK]);
     expect(env[TYPE_BATCH_ENV]).toContain('"hashes":["one","two"]');
-    expect(readTypeBatch(env)).toEqual({
+    expect(readTypeBatch(env, readWorkspaceModel(root))).toEqual({
       packages: [packages.page, packages.report],
       edited: [packages.card],
     });

@@ -1,7 +1,7 @@
 // @io-wall-ok filesystem
 
-import { existsSync, readdirSync, readFileSync } from 'node:fs';
-import { join, posix } from 'node:path';
+import { readdirSync, readFileSync } from 'node:fs';
+import { join, posix, relative } from 'node:path';
 import { slashPath } from '@pkgs/os-shared-ts/slash-path';
 import {
   languageViolations,
@@ -19,20 +19,29 @@ import {
   compact,
   type Manifest,
   type ModuleFile,
-  readManifest,
 } from './package-manifest';
-import { CATEGORIES, type Category, categoryOfName } from './package-names';
+import { CATEGORIES, type Category } from './package-names';
 import { platformLoadViolation } from './package-platform-loads';
 import { privatePackageImports } from './private-package-imports';
 import { isProductionSource } from './production-source';
 import { reviewBoundaryViolations } from './review-boundaries';
 import { type SourceImport, sourceImports } from './source-imports';
+import { workspaceImportViolations } from './workspace-edges';
+import {
+  readWorkspaceModel,
+  tierOf,
+  type WorkspaceModel,
+  type WorkspacePackage,
+  workspaceName,
+  workspaceRoot,
+} from './workspace-model';
 
 const ALLOWED: Readonly<Record<Category, readonly Category[]>> = {
-  isomorphic: ['isomorphic'],
-  client: ['client', 'isomorphic'],
-  server: ['server', 'isomorphic'],
-  harness: ['harness', 'client', 'server', 'isomorphic'],
+  shared: ['shared', 'isomorphic'],
+  isomorphic: ['shared', 'isomorphic'],
+  client: ['client', 'shared', 'isomorphic'],
+  server: ['server', 'shared', 'isomorphic'],
+  harness: CATEGORIES,
 };
 
 const PLATFORM = ['auth', 'app-config', 'permissions', 'test-ids'] as const;
@@ -116,11 +125,8 @@ type ImportContext = {
   readonly path: string;
   readonly category: Category;
   readonly rule: Rule | undefined;
+  readonly workspace: ReadonlyMap<string, Manifest>;
 };
-
-function dependencyOf(specifier: string): string | undefined {
-  return /^(@(?:apps|libs|pkgs)\/[^/]+)/.exec(specifier)?.[1];
-}
 
 function leavesPackageViolation(
   path: string,
@@ -147,7 +153,10 @@ function categoryImportViolation(
   context: ImportContext,
   dep: string | undefined
 ): string | undefined {
-  const depCategory = dep === undefined ? undefined : categoryOfName(dep);
+  const depCategory =
+    dep === undefined
+      ? undefined
+      : categoryOf(context.workspace.get(dep) ?? {});
   if (
     depCategory === undefined ||
     ALLOWED[context.category].includes(depCategory)
@@ -167,7 +176,7 @@ function sourceImportViolation(
   context: ImportContext
 ): string | undefined {
   const spec = reference.specifier;
-  const dep = dependencyOf(spec);
+  const dep = workspaceName(spec);
   return (
     leavesPackageViolation(context.path, spec) ??
     forbiddenFamilyImportViolation(context, dep) ??
@@ -189,6 +198,7 @@ function forbiddenDeclarationViolation(
 type CategoryContext = {
   readonly category: Category;
   readonly rule: Rule | undefined;
+  readonly workspace: ReadonlyMap<string, Manifest>;
   readonly neutral: ReadonlySet<string> | undefined;
 };
 
@@ -198,9 +208,9 @@ function workspaceLinkViolation(
   version: string,
   context: CategoryContext
 ): string | undefined {
-  if (!version.startsWith('workspace:') || !/^@(apps|libs|pkgs)\//.test(dep))
+  if (!version.startsWith('workspace:') || !workspaceName(dep))
     return undefined;
-  const depCategory = categoryOfName(dep);
+  const depCategory = categoryOf(context.workspace.get(dep) ?? {});
   if (depCategory === undefined)
     return context.neutral?.has(dep)
       ? undefined
@@ -247,7 +257,7 @@ function isComponentSlice(
 ): boolean {
   return (
     category === 'client' &&
-    tier === 'pkgs' &&
+    tierOf(tier) === 'platform' &&
     /^src\/[^/]+\/[^/]+$/.test(path) &&
     componentSlices.has(path.split('/')[1])
   );
@@ -272,6 +282,7 @@ export function categoryViolations(
     readonly tier: string;
     readonly sources: readonly ModuleFile[];
     readonly neutral?: ReadonlySet<string>;
+    readonly workspace?: ReadonlyMap<string, Manifest>;
   }
 ): readonly string[] {
   const category = categoryOf(manifest);
@@ -284,6 +295,7 @@ export function categoryViolations(
     category,
     rule: RULES.get(familyOf(manifest.name ?? '') ?? ''),
     neutral: options.neutral,
+    workspace: options.workspace ?? new Map(),
   };
   const componentSlices = componentSliceNames(options.sources);
   return [
@@ -302,6 +314,7 @@ export function categoryViolations(
             path: file.path,
             category,
             rule: context.rule,
+            workspace: context.workspace,
           }),
         ])
       ),
@@ -337,7 +350,7 @@ function gameApiImportViolation(
   specifier: string,
   workspace: ReadonlyMap<string, Manifest>
 ): string | undefined {
-  const match = /^(@(?:libs|pkgs)\/[^/]+)\/(.+)$/.exec(specifier);
+  const match = /^(@[^/]+\/[^/]+)\/(.+)$/.exec(specifier);
   if (match === null) return undefined;
   const [, dependency = '', module = ''] = match;
   const api = workspace.get(dependency)?.gameApi;
@@ -371,28 +384,6 @@ export function gameApiViolations(
       ? []
       : importedGameApiViolations(options.sources, options.workspace)),
   ];
-}
-
-function workspaceManifests(pkgDir: string): {
-  readonly byName: ReadonlyMap<string, Manifest>;
-  readonly byDir: ReadonlyMap<string, string>;
-} {
-  const root = join(pkgDir, '..', '..');
-  const byName = new Map<string, Manifest>();
-  const byDir = new Map<string, string>();
-  for (const tier of ['apps', 'libs', 'pkgs']) {
-    const dir = join(root, tier);
-    if (!existsSync(dir)) continue;
-    for (const entry of readdirSync(dir)) {
-      const file = join(dir, entry, 'package.json');
-      if (!existsSync(file)) continue;
-      const other = readManifest(file);
-      if (other?.name === undefined) continue;
-      byName.set(other.name, other);
-      byDir.set(`${tier}/${entry}`, other.name);
-    }
-  }
-  return { byName, byDir };
 }
 
 const NOT_OWNED = new Set([
@@ -430,18 +421,23 @@ function packageFiles(dir: string): string[] {
 
 function languageAndNativeViolations(
   pkgDir: string,
-  manifest: Manifest,
-  workspace: ReturnType<typeof workspaceManifests>
+  manifest: WorkspacePackage,
+  workspace: WorkspaceModel
 ): readonly string[] {
-  const tier = slashPath(pkgDir).split('/').at(-2) ?? '';
   const native = {
-    dir: `${tier}/${slashPath(pkgDir).split('/').at(-1) ?? ''}`,
+    dir: manifest.dir,
     files: manifest.language === 'typescript' ? [] : packageFiles(pkgDir),
     read: (path: string) => readFileSync(join(pkgDir, path), 'utf8'),
-    packagesByDir: workspace.byDir,
+    packagesByDir: new Map(
+      workspace.packages.map((pkg) => [pkg.dir, pkg.name])
+    ),
   };
   return [
-    ...languageViolations(manifest, { tier, workspace: workspace.byName }),
+    ...languageViolations(manifest, {
+      tier: manifest.tier ?? '',
+      workspace: workspace.byName,
+      modern: workspace.modern,
+    }),
     ...nativeGraphViolations(manifest, native),
     ...nativeSourceViolations(manifest, native),
   ];
@@ -452,21 +448,32 @@ export function packageBoundaryViolations(
   modules: readonly { readonly path: string; readonly text: string }[],
   stylesheets: readonly ModuleFile[] = []
 ): readonly string[] {
-  const dir = slashPath(pkgDir).split('/').slice(-2).join('/');
-  const tier = dir.split('/')[0] ?? '';
-  const manifests = workspaceManifests(pkgDir);
+  const root = workspaceRoot(pkgDir);
+  const dir = slashPath(relative(root, pkgDir));
+  const manifests = readWorkspaceModel(root);
   const workspace = manifests.byName;
-  const manifest = workspace.get(`@${dir}`);
+  const manifest = manifests.byDir.get(dir);
   if (!manifest) return [`missing workspace package for ${dir}`];
+  const tier = manifest.tier ?? '';
   const src = modules.filter((file) => file.path.startsWith('src/'));
   const production = src.filter(
     (file) => !/\.test\.[cm]?[jt]sx?$/.test(file.path)
   );
   return [
-    ...reviewBoundaryViolations(manifest, [...modules, ...stylesheets]),
-    ...privatePackageImports({ dir, files: modules, workspace }),
+    ...reviewBoundaryViolations(
+      manifest,
+      [...modules, ...stylesheets],
+      manifests
+    ),
+    ...privatePackageImports({
+      dir,
+      files: modules,
+      workspace,
+      owner: manifests.owner,
+    }),
     ...categoryViolations(manifest, {
       tier,
+      workspace,
       neutral: new Set(
         [...workspace]
           .filter(([, other]) => other.language === 'neutral')
@@ -475,9 +482,10 @@ export function packageBoundaryViolations(
       sources: production,
     }),
     ...languageAndNativeViolations(pkgDir, manifest, manifests),
-    ...gameViolations(manifest, workspace),
+    ...gameViolations(manifest, workspace, manifests.modern),
+    ...workspaceImportViolations(manifest, modules, manifests),
     ...gameDomainViolations(manifest, { sources: production }),
-    ...gamePluginViolations(manifest, workspace),
+    ...gamePluginViolations(manifest, workspace, tier),
     ...gameApiViolations(manifest, {
       workspace,
       modules: new Set(
@@ -487,7 +495,7 @@ export function packageBoundaryViolations(
         /^(src|tests|scripts)\//.test(path)
       ),
     }),
-    ...(tier === 'libs'
+    ...(tier === 'product'
       ? gameIdentityViolations(manifest, {
           gameIds: new Set(
             [...workspace.values()].flatMap((other) =>

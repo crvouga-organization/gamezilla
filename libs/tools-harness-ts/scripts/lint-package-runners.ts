@@ -1,17 +1,19 @@
 // @io-wall-ok filesystem process environment
+
 import { spawn } from 'node:child_process';
-import { existsSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
+import { existsSync, rmSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { argumentBatches } from './argument-batches';
 import type { WorkspacePackage } from './biome-scope';
 import { scopedBiomeConfig, workspaceDeps } from './biome-scope';
-import { REPO_ROOT, readChecked, readText } from './lint-package-inputs';
+import { REPO_ROOT, readChecked } from './lint-package-inputs';
 import {
   isBiomeFile,
   isPackageManifest,
   isSolidScope,
 } from './lint-package-shapes';
 import { tcProject } from './tc-scope';
+import { repositoryWorkspace } from './workspace-model';
 
 function run(tool: string, args: readonly string[]): Promise<boolean> {
   return new Promise((resolveRun) => {
@@ -39,17 +41,11 @@ export function solidTargets(pkg: string): readonly string[] {
 
 function workspacePackages(): ReadonlyMap<string, WorkspacePackage> {
   const packages = new Map<string, WorkspacePackage>();
-  for (const tier of ['apps', 'libs', 'pkgs']) {
-    for (const name of readdirSync(join(REPO_ROOT, tier))) {
-      const dir = `${tier}/${name}`;
-      const manifest = readText(join(REPO_ROOT, dir, 'package.json'));
-      if (manifest === null) continue;
-      const parsed: unknown = JSON.parse(manifest);
-      if (!isPackageManifest(parsed))
-        throw new Error(`${dir}/package.json does not have the expected shape`);
-      if (parsed.name === undefined) continue;
-      packages.set(parsed.name, { dir, deps: workspaceDeps(parsed) });
-    }
+  for (const { dir, raw } of repositoryWorkspace().packages) {
+    if (!isPackageManifest(raw))
+      throw new Error(dir + '/package.json does not have the expected shape');
+    if (raw.name !== undefined)
+      packages.set(raw.name, { dir, deps: workspaceDeps(raw) });
   }
   return packages;
 }

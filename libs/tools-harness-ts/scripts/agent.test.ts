@@ -64,7 +64,8 @@ function fixture(root: string) {
   const files = {
     '.gitignore': '.cache/',
     '.ignore': '*.generated.*',
-    'package.json': '{"name":"fixture"}',
+    'package.json':
+      '{"name":"fixture","workspaces":["apps/*","libs/*","pkgs/*"]}',
     'bun.lock': '{}',
     'tsconfig.json': '{}',
     'tsconfig.base.json': '{}',

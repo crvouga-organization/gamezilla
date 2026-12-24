@@ -11,9 +11,17 @@ export const CATEGORIES = [
   'client',
   'server',
   'isomorphic',
+  'shared',
   'harness',
 ] as const;
 export type Category = (typeof CATEGORIES)[number];
+
+export function layerOf(
+  category: unknown
+): Exclude<Category, 'isomorphic'> | undefined {
+  if (category === 'isomorphic') return 'shared';
+  return isCategory(category) ? category : undefined;
+}
 
 const RUNTIME_SUFFIX: Readonly<Record<string, Category>> = {
   client: 'client',
@@ -44,6 +52,7 @@ export type NamedPackage = {
   readonly name?: unknown;
   readonly category?: unknown;
   readonly language?: unknown;
+  readonly game?: unknown;
 };
 
 const NAME = /^@(apps|libs|pkgs)\/([a-z0-9]+(?:-[a-z0-9]+)*)$/;
@@ -72,7 +81,7 @@ function categoryViolation(
 ): string | undefined {
   if (tier === 'apps' || pkg.language === NEUTRAL) return undefined;
   if (!isCategory(pkg.category)) return undefined;
-  if (categoryOfName(name) === pkg.category) return undefined;
+  if (layerOf(categoryOfName(name)) === layerOf(pkg.category)) return undefined;
   return `${name} is ${pkg.category}, so its name ends in ${runtimeSuffix(pkg.category)} before any language suffix`;
 }
 
@@ -97,17 +106,46 @@ function packageViolations(pkg: NamedPackage): readonly string[] {
 }
 
 export function packageNameViolations(
-  packages: readonly NamedPackage[]
+  packages: readonly NamedPackage[],
+  modern = false
 ): readonly string[] {
   const byName = new Map<string, NamedPackage>();
   const out: string[] = [];
   for (const pkg of packages) {
-    out.push(...packageViolations(pkg));
+    out.push(...(modern ? modernViolations(pkg) : packageViolations(pkg)));
     if (typeof pkg.name !== 'string') continue;
     const twin = byName.get(pkg.name);
     if (twin !== undefined)
       out.push(`${pkg.name} is the name of both ${twin.dir} and ${pkg.dir}`);
     byName.set(pkg.name, pkg);
   }
+  return out;
+}
+
+const MODERN_PATH =
+  /^(?:apps|product\/(?!games\/)[a-z0-9-]+|product\/games\/[a-z0-9-]+|platform\/[a-z0-9-]+)\/[a-z0-9]+(?:-[a-z0-9]+)*$/;
+
+function modernViolations(pkg: NamedPackage): string[] {
+  const parts = pkg.dir.split('/');
+  const [root, context, game] = parts;
+  const name = parts.at(-1) ?? '';
+  const out: string[] = [];
+  if (!MODERN_PATH.test(pkg.dir))
+    out.push(`${pkg.dir}: invalid workspace placement`);
+  if (pkg.name !== `@${root}/${name}`)
+    out.push(`${pkg.dir}: expected package name @${root}/${name}`);
+  if (root === 'product' && context === 'games' && pkg.game !== game)
+    out.push(`${pkg.dir}: game must be ${game}`);
+  const layer = layerOf(pkg.category);
+  if (!isDeclaredLanguage(pkg.language) || !layer)
+    return [...out, `${pkg.dir}: declare a language and category`];
+  const suffix = pkg.language === 'typescript' ? '' : '-' + pkg.language;
+  if (root !== 'apps' && !name.endsWith('-' + layer + suffix))
+    out.push(`${pkg.dir}: expected suffix -${layer}${suffix}`);
+  if (
+    root === 'apps' &&
+    (suffix ? !name.endsWith(suffix) : languageOfName(name) !== undefined)
+  )
+    out.push(`${pkg.dir}: incorrect language suffix`);
   return out;
 }

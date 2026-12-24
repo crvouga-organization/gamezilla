@@ -1,4 +1,5 @@
 import { DESIGN_SYSTEM_PACKAGES } from './design-vocabulary';
+import { sourceOwner } from './workspace-model';
 
 const SOURCE = /\.(?:[cm]?[jt]sx?|css|html|svg)$/;
 const NOT_SOURCE =
@@ -31,7 +32,7 @@ export function isAestheticSource(path: string): boolean {
 }
 
 export function isDesignOwner(path: string): boolean {
-  return DESIGN_SYSTEM_PACKAGES.has(path.split('/').slice(0, 2).join('/'));
+  return DESIGN_SYSTEM_PACKAGES.has(sourceOwner(path)?.dir ?? '');
 }
 
 export function boundaryHits(path: string, text: string): string[] {

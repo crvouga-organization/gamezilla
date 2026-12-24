@@ -1,4 +1,7 @@
 // @io-wall-ok filesystem
+
+import { posix } from 'node:path';
+
 export const GATE_TEST_SCRIPTS = [
   'test',
   'test:contract',
@@ -113,13 +116,11 @@ function filesRunBy(
 
 const CONTRACT_PART_SCRIPT = /^test:contract:[0-4]$/;
 
-function solidWithoutCompilerConfig(script: string): boolean {
+function solidWithoutCompilerConfig(script: string, config: string): boolean {
   return (
     /(?:^|\s)bun\s/.test(script) &&
     script.includes('@pkgs/bun-test-solid-client-ts/') &&
-    !/--tsconfig-override(?:=|\s+)\.\.\/\.\.\/tsconfig\.json(?:\s|$)/.test(
-      script
-    )
+    /--tsconfig-override(?:=|\s+)(\S+)/.exec(script)?.[1] !== config
   );
 }
 
@@ -129,11 +130,15 @@ function harnessWithoutTimeout(script: string): boolean {
   );
 }
 
-function scriptViolations(name: string, script: string): string[] {
+function scriptViolations(
+  name: string,
+  script: string,
+  config: string
+): string[] {
   const out: string[] = [];
-  if (solidWithoutCompilerConfig(script))
+  if (solidWithoutCompilerConfig(script, config))
     out.push(
-      `"${name}" loads Solid without the canonical compiler config — add --tsconfig-override ../../tsconfig.json so isolated runs resolve the same workspace modules`
+      `"${name}" loads Solid without the canonical compiler config — add --tsconfig-override ${config} so isolated runs resolve the same workspace modules`
     );
   if (!name.startsWith('test')) return out;
   if (/(?:^|\s)(?:--only|--test-name-pattern|-t)(?:=|\s|$)/.test(script))
@@ -248,10 +253,14 @@ function gateViolations(
 }
 
 export function testScriptViolations(input: {
+  readonly dir?: string;
   readonly scripts: Readonly<Record<string, string>>;
   readonly files: readonly string[];
   readonly specDomains?: readonly string[];
 }): readonly string[] {
+  const config = input.dir
+    ? posix.relative(input.dir, 'tsconfig.json')
+    : '../../tsconfig.json';
   const testFiles = input.files.filter(
     (file) =>
       (TEST_FILE.test(file) || NATIVE_TEST_FILE.test(file)) &&
@@ -261,7 +270,7 @@ export function testScriptViolations(input: {
   const orphans = testFiles.filter((file) => !gate.reached.has(file));
   return [
     ...Object.entries(input.scripts).flatMap(([name, script]) =>
-      scriptViolations(name, script)
+      scriptViolations(name, script, config)
     ),
     ...gate.problems,
     ...suitesMissingFromPullRequests(input.scripts, testFiles),

@@ -26,7 +26,12 @@ const workspace = new Map<string, WorkspaceExports>([
   ],
 ]);
 const apply = (path: string, text: string) =>
-  privatePackageImports({ dir, files: [{ path, text }], workspace });
+  privatePackageImports({
+    owner: fixtureOwner,
+    dir,
+    files: [{ path, text }],
+    workspace,
+  });
 const access = 'import "../../../pkgs/widget-client-ts/private/helper"';
 
 test('private paths are rejected in fixtures, scripts and production modules', () => {
@@ -84,6 +89,7 @@ test('deployment reaches the worker operation through its package export', () =>
   // regression: deploy-scripts-bypass-infra-package
   const check = (text: string) =>
     privatePackageImports({
+      owner: fixtureOwner,
       dir: 'apps/product-ts',
       files: [{ path: 'scripts/deploy.ts', text }],
       workspace: new Map([
@@ -124,6 +130,7 @@ test.each([
       target
     );
     const violations = privatePackageImports({
+      owner: fixtureOwner,
       dir: consumer,
       files: [{ path, text: 'import ' + JSON.stringify(specifier) }],
       workspace: new Map([['@' + owner, {}]]),
@@ -132,3 +139,8 @@ test.each([
     expect(violations[0]).toContain('reaches into @' + owner);
   }
 });
+
+function fixtureOwner(path: string) {
+  const dir = path.split('/').slice(0, 2).join('/');
+  return { name: '@' + dir };
+}

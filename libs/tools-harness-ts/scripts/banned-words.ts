@@ -2,16 +2,21 @@ type BannedWord = {
   readonly word: string;
   readonly pattern: RegExp;
   readonly instead: string;
-  readonly exempt?: RegExp;
+  readonly exempt?: ReadonlySet<string>;
 };
 
 const NO_DEBT =
   'the finished design now: delete the code or move it onto its owner in this change; the repo keeps no debt markers, ledgers, baselines or pinned counts';
-const DEBT_POLICY_FILES =
-  /^libs\/tools-harness-ts\/cache-hygiene\.json$|^libs\/tools-harness-ts\/scripts\/cache-(hygiene(\.test)?|policy-json)\.ts$/;
+const DEBT_POLICY_FILES = new Set([
+  'libs/tools-harness-ts/cache-hygiene.json',
+  'libs/tools-harness-ts/scripts/cache-hygiene.ts',
+  'libs/tools-harness-ts/scripts/cache-hygiene.test.ts',
+  'libs/tools-harness-ts/scripts/cache-policy-json.ts',
+]);
 
-const WORD_GAME_DICTIONARY =
-  /^libs\/word-tiles-shared-ts\/src\/word-tiles-lexicon-enable-data\.ts$/;
+const WORD_GAME_DICTIONARY = new Set([
+  'libs/word-tiles-shared-ts/src/word-tiles-lexicon-enable-data.ts',
+]);
 
 const BANNED: readonly BannedWord[] = [
   {
@@ -55,11 +60,12 @@ export type TextFile = { readonly path: string; readonly text: string };
 
 const TEXT_FILE =
   /\.(ts|tsx|js|mjs|cjs|mts|cts|json|jsonc|md|yml|yaml|feature|qnt|html|css|sh|toml|grit)$/;
-const EXEMPT =
-  /(^|\/)libs\/tools-harness-ts\/scripts\/banned-words(\.test)?\.ts$|^scripts\/banned-words(\.test)?\.ts$/;
+const EXEMPT = /^scripts\/banned-words(\.test)?\.ts$/;
 
 export function isWordedFile(path: string): boolean {
-  return TEXT_FILE.test(path) && !EXEMPT.test(path);
+  const own = 'libs/tools-harness-ts/';
+  const relative = path.startsWith(own) ? path.slice(own.length) : path;
+  return TEXT_FILE.test(path) && !EXEMPT.test(relative);
 }
 
 function pathViolations(
@@ -72,7 +78,7 @@ function pathViolations(
 }
 
 function lineViolations(banned: BannedWord, file: TextFile): string[] {
-  if (banned.exempt?.test(file.path)) return [];
+  if (banned.exempt?.has(file.path)) return [];
   const out: string[] = [];
   const lines = file.text.split('\n');
   for (let i = 0; i < lines.length; i++) {

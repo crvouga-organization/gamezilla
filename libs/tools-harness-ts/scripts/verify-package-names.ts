@@ -1,33 +1,17 @@
 #!/usr/bin/env bun
 // @io-wall-ok filesystem process
-import { existsSync, readdirSync, readFileSync } from 'node:fs';
+
+import { readdirSync } from 'node:fs';
 import { join } from 'node:path';
-import { asRecord } from './json-checks';
-import {
-  LICENSE_FILE,
-  type LicensedPackage,
-  packageLicenseViolations,
-} from './package-licensing';
-import { type NamedPackage, packageNameViolations } from './package-names';
+import { LICENSE_FILE, packageLicenseViolations } from './package-licensing';
+import { workspaceLayoutViolations } from './workspace-layout';
+import { repositoryWorkspace } from './workspace-model';
 
 const ROOT = join(import.meta.dirname, '../../..');
 
-function workspacePackages(): readonly (NamedPackage & LicensedPackage)[] {
-  const out: (NamedPackage & LicensedPackage)[] = [];
-  for (const tier of ['apps', 'libs', 'pkgs'])
-    for (const entry of readdirSync(join(ROOT, tier)).sort()) {
-      const file = join(ROOT, tier, entry, 'package.json');
-      if (!existsSync(file)) continue;
-      out.push({
-        ...asRecord(JSON.parse(readFileSync(file, 'utf8')), file),
-        dir: `${tier}/${entry}`,
-      });
-    }
-  return out;
-}
-
-const packages = workspacePackages();
-const violations = packageNameViolations(packages);
+const model = repositoryWorkspace();
+const packages = model.packages.map(({ raw, dir }) => ({ ...raw, dir }));
+const violations = workspaceLayoutViolations(model);
 if (violations.length > 0) {
   console.error(
     `package names (libs/tools-harness-ts/scripts/package-names.ts):\n  ${violations.join('\n  ')}`

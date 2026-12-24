@@ -1,30 +1,7 @@
 // @io-wall-ok process filesystem
 import { spawnSync } from 'node:child_process';
-import { lstatSync } from 'node:fs';
 import { git, owner, workspaces } from './agent-files';
 import type { Report } from './agent-output';
-
-function manifests() {
-  return git(
-    'ls-files',
-    '-z',
-    '--cached',
-    '--others',
-    '--exclude-standard',
-    '--',
-    ':(glob)apps/*/package.json',
-    ':(glob)libs/*/package.json',
-    ':(glob)pkgs/*/package.json'
-  )
-    .split('\0')
-    .filter(
-      (p) =>
-        p &&
-        !p.includes('/.') &&
-        lstatSync(p, { throwIfNoEntry: false })?.isFile()
-    )
-    .sort();
-}
 
 function committedChange(dir: string, tip: string) {
   return spawnSync(
@@ -80,8 +57,8 @@ function overlaps(dir: string) {
 
 export function scope(path?: string): Report {
   const dir = owner(path ?? '');
-  if (!dir) throw new Error('Use scope --path inside apps, libs or pkgs');
-  const all = workspaces(manifests());
+  if (!dir) throw new Error('Use scope --path inside a workspace');
+  const all = workspaces();
   const target = all.find((w) => w.dir === dir);
   if (!target) throw new Error('Unknown workspace ' + dir);
   const users = all.filter((w) => Object.hasOwn(w.deps, target.name));

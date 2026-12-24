@@ -35,6 +35,7 @@ test('the source graph excludes verification edges and includes side-effect impo
   mkdirSync(cache, { recursive: true });
   const root = mkdtempSync(join(cache, 'package-graph-'));
   const files = {
+    'package.json': '{"workspaces":["apps/*","libs/*","pkgs/*"]}',
     'apps/a/package.json': JSON.stringify({
       name: '@apps/a',
       devDependencies: { '@libs/test': 'workspace:*' },

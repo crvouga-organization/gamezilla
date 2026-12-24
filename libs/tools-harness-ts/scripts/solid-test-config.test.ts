@@ -73,3 +73,18 @@ test('the config flag preserves every selected test for filtered and unfiltered 
     )
   );
 });
+
+test('the compiler override is relative to the actual workspace directory', () => {
+  const scan = (config: string) =>
+    testScriptViolations({
+      dir: 'product/games/race/track-client',
+      scripts: {
+        test: 'bun test --tsconfig-override ' + config + ' ' + preload,
+      },
+      files: ['tests/view.test.tsx'],
+    });
+  expect(scan('../../../../tsconfig.json')).toEqual([]);
+  expect(scan('../../tsconfig.json').join()).toContain(
+    '../../../../tsconfig.json'
+  );
+});

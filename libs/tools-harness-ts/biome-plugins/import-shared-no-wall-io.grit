@@ -3,8 +3,8 @@ language js
 file($body) where {
   not $body <: includes "@io-wall-ok",
   $body <: or {
-    includes "@pkgs/http-client",
-    includes "@pkgs/pubsub-",
+    includes "http-client",
+    includes "pubsub-",
     includes "/wall"
   },
   $body <: contains bubble or {
@@ -12,9 +12,9 @@ file($body) where {
     JsImportCallExpression() as $call where { $call <: `import($src)` },
     JsCallExpression() as $call where { $call <: `require($src)` }
   } where {
-    $src <: r"^['\"](?:@pkgs/(?:http-client|pubsub)(?:-[a-z]+)+(?:/[^'\"]*)?|[^'\"]*/wall-io|[^'\"]*/wall)['\"]$",
-    not $src <: r".*@pkgs/http-client-shared-ts/types['\"]$",
-    not $src <: r".*@pkgs/pubsub-root-shared-ts/(?:interface|topic)['\"]$",
+    $src <: r"^['\"](?:@(?:pkgs|platform)/(?:http-client|pubsub)(?:-[a-z]+)+(?:/[^'\"]*)?|[^'\"]*/wall-io|[^'\"]*/wall)['\"]$",
+    not $src <: r".*(?:@pkgs/http-client-shared-ts|@platform/http-client-shared)/types['\"]$",
+    not $src <: r".*(?:@pkgs/pubsub-root-shared-ts|@platform/pubsub-shared)/(?:interface|topic)['\"]$",
     register_diagnostic(span=$src, message="Shared game/domain logic must not import networking or wall Io construction. Inject Io ports from composition roots.", severity="error")
   }
 }

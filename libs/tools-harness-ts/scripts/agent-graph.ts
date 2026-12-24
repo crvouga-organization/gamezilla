@@ -1,12 +1,14 @@
 // @io-wall-ok filesystem process
+
 import { lstatSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { relative, resolve } from 'node:path';
 import { renameReplacing } from '@pkgs/fs-server-ts/rename-replacing';
 import { slashPath } from '@pkgs/os-shared-ts/slash-path';
 import ts from 'typescript';
-import { isSource } from './agent-files';
+import { agentWorkspace, isSource } from './agent-files';
 import { arrayOf, isString, recordOf } from './json-narrow';
 import { sourceImports } from './source-imports';
+import { packageSpecifier } from './workspace-model';
 
 type Graph = Map<string, string[]>;
 const cacheFile = '.cache/agent-imports.json';
@@ -98,7 +100,11 @@ function resolver(files: Set<string>) {
   const opts = compilerOptions();
   const cache = ts.createModuleResolutionCache(process.cwd(), (x) => x, opts);
   return (path: string, specifier: string) => {
-    if (!/^(\.|@(?:libs|pkgs|apps)\/)/.test(specifier)) return;
+    if (
+      !specifier.startsWith('.') &&
+      !agentWorkspace().byName.has(packageSpecifier(specifier))
+    )
+      return;
     const resolved = ts.resolveModuleName(
       specifier,
       resolve(path),

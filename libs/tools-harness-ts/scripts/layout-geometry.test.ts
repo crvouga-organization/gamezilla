@@ -3,13 +3,13 @@ import { layoutGeometryViolations } from './layout-geometry';
 
 function css(text: string): readonly string[] {
   return layoutGeometryViolations([
-    { path: 'pkgs/x-client-ts/src/x.css', text },
+    { path: 'pkgs/device-client-ts/src/x.css', text },
   ]);
 }
 
 function tsx(
   text: string,
-  path = 'libs/x-client-ts/src/x.tsx'
+  path = 'libs/friends-client-ts/src/x.tsx'
 ): readonly string[] {
   return layoutGeometryViolations([{ path, text }]);
 }

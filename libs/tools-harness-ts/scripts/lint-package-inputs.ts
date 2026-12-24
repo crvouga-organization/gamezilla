@@ -62,3 +62,12 @@ export function readSources(
     text: readFileSync(join(REPO_ROOT, pkg, path), 'utf8'),
   }));
 }
+
+export function commandFile(path: string): boolean {
+  const hooks = 'libs/tools-harness-ts/workspace/';
+  if (path.startsWith(hooks))
+    return /^[^/]+\.sh$/.test(path.slice(hooks.length));
+  return /^(\.github\/(?:workflows\/(?!.+\.lock\.yml$).+|actions\/.+)\.ya?ml|mise-tasks\/[^/]+)$/.test(
+    path
+  );
+}

@@ -1,7 +1,7 @@
 import type { FileCoverage } from './lcov';
 import { countBranches, countFunctions, countLines, isReached } from './lcov';
 import type { PackagePlan } from './packages';
-import { listSourceFiles, WORKSPACE_ROOTS } from './packages';
+import { listSourceFiles } from './packages';
 
 function emptyCounts() {
   return {
@@ -86,7 +86,7 @@ export function summarize(
   const packages = plans.map((plan) => summarizePackage(plan, index));
   const zero = emptyCounts();
   const totals = { name: 'all', tier: 'all', ...zero };
-  const tiers = WORKSPACE_ROOTS.map((tier) => ({
+  const tiers = [...new Set(plans.map(plan=>plan.tier))].map((tier) => ({
     name: tier,
     tier,
     ...zero,

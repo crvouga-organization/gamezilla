@@ -2,7 +2,7 @@
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { requireRecord } from './checked-json';
-import { workspaceDirectories } from './ci-workspace-path';
+import { workspaceDirectories } from './workspace-globs';
 
 const GAME_SPEC_PACKAGE = '@libs/games-harness-ts';
 export const GAME_SPEC_NIGHTS = 4;

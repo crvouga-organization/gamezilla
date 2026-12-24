@@ -1,15 +1,11 @@
 // @io-wall-ok filesystem
-import { readdirSync, readFileSync, statSync } from 'node:fs';
+
+import { readdirSync, statSync } from 'node:fs';
 import { join } from 'node:path';
-import {
-  jsonField,
-  jsonRecordField,
-  jsonString,
-} from '@libs/tools-harness-ts/json-fields';
+import { jsonRecordField, jsonString } from '@libs/tools-harness-ts/json-fields';
+import { readWorkspaceModel, type WorkspacePackage } from '@libs/tools-harness-ts/workspace-model';
 
-export const WORKSPACE_ROOTS = ['apps', 'libs', 'pkgs'] as const;
-
-export type Tier = (typeof WORKSPACE_ROOTS)[number];
+export type Tier = NonNullable<WorkspacePackage['tier']>;
 
 export type PackagePlan = {
   readonly name: string;
@@ -17,11 +13,6 @@ export type PackagePlan = {
   readonly dir: string;
   readonly coverageRoot: string;
   readonly commands: readonly string[];
-};
-
-type Manifest = {
-  readonly name: string | undefined;
-  readonly testScript: string | undefined;
 };
 
 const BUN_TEST_SEGMENT = /(?:^|\s)bun test(?:\s|$)/;
@@ -48,21 +39,6 @@ export function splitScriptSegments(script: string): string[] {
     .filter((segment) => segment !== '');
 }
 
-function manifestFrom(value: unknown): Manifest {
-  return {
-    name: jsonString(jsonField(value, 'name')),
-    testScript: jsonString(jsonRecordField(value, 'scripts')?.['test']),
-  };
-}
-
-function readManifest(path: string): Manifest | undefined {
-  try {
-    return manifestFrom(JSON.parse(readFileSync(path, 'utf8')));
-  } catch {
-    return undefined;
-  }
-}
-
 function directoryEntries(path: string): string[] {
   try {
     return readdirSync(path).sort();
@@ -73,24 +49,25 @@ function directoryEntries(path: string): string[] {
 
 export function listPackagePlans(repoRoot: string): PackagePlan[] {
   const plans: PackagePlan[] = [];
-  for (const tier of WORKSPACE_ROOTS) {
-    const tierRoot = join(repoRoot, tier);
-    for (const entry of directoryEntries(tierRoot)) {
-      const dir = join(tierRoot, entry);
-      if (!statSync(dir).isDirectory()) continue;
-      const manifest = readManifest(join(dir, 'package.json'));
-      const script = manifest?.testScript;
-      if (script === undefined) continue;
-      plans.push({
-        name: manifest?.name ?? `${tier}/${entry}`,
-        tier,
-        dir,
-        coverageRoot: join(repoRoot, '.cache', 'coverage', `${tier}__${entry}`),
-        commands: splitScriptSegments(script).filter((segment) =>
-          BUN_TEST_SEGMENT.test(segment)
-        ),
-      });
-    }
+  for (const workspace of readWorkspaceModel(repoRoot).packages) {
+    const script = jsonString(
+      jsonRecordField(workspace.raw, 'scripts')?.['test']
+    );
+    if (script === undefined || !workspace.tier) continue;
+    plans.push({
+      name: workspace.name || workspace.dir,
+      tier: workspace.tier,
+      dir: join(repoRoot, workspace.dir),
+      coverageRoot: join(
+        repoRoot,
+        '.cache',
+        'coverage',
+        workspace.dir.replaceAll('/', '__')
+      ),
+      commands: splitScriptSegments(script).filter((segment) =>
+        BUN_TEST_SEGMENT.test(segment)
+      ),
+    });
   }
   return plans;
 }

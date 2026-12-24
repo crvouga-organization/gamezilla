@@ -1,7 +1,14 @@
 // @io-wall-ok filesystem
 import { readFileSync } from 'node:fs';
 import { context, testFile } from './agent-context';
-import { inPath, inventory, isSource, owner, workspaces } from './agent-files';
+import {
+  agentWorkspace,
+  inPath,
+  inventory,
+  isSource,
+  owner,
+  workspaces,
+} from './agent-files';
 import { graph, traverse } from './agent-graph';
 import type { Options, Report } from './agent-output';
 import { semantic } from './agent-semantic';
@@ -53,7 +60,7 @@ function dependencySummary(
     );
   }
   const deps = Object.keys(w.deps)
-    .filter((d) => /^@(apps|libs|pkgs)\//.test(d))
+    .filter((d) => agentWorkspace().byName.has(d))
     .sort();
   return o.verbose ? deps.join(' ') : String(deps.length);
 }

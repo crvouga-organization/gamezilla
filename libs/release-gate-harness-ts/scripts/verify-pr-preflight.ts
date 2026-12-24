@@ -1,13 +1,10 @@
 #!/usr/bin/env bun
 // @io-wall-ok process environment filesystem
+
 import { spawnSync } from 'node:child_process';
 import { existsSync, lstatSync, readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
-import {
-  ciWorkspaceRoot,
-  isWorkspaceDirectory,
-  workspaceManifest,
-} from '@libs/tools-harness-ts/ci-workspace-path';
+import { ciWorkspaceRoot } from '@libs/tools-harness-ts/ci-workspace-path';
 import {
   governanceInvariantViolations,
   isWatchedGovernanceFile,
@@ -30,6 +27,7 @@ import {
   agentScopeViolations,
   parseLabelList,
 } from '@libs/tools-harness-ts/verify-agent-pr-scope';
+import { repositoryWorkspace } from '@libs/tools-harness-ts/workspace-model';
 
 export { impactReport };
 
@@ -250,8 +248,9 @@ async function dbcRegressionErrors(
 function isScenarioCatalog(path: string): boolean {
   if (!path.endsWith('/catalog.json')) return false;
   const dir = dirname(path);
-  if (!isWorkspaceDirectory(dir)) return false;
-  const manifest = workspaceManifest(ROOT, dir);
+  const model = repositoryWorkspace();
+  if (!model.matchesDirectory(dir)) return false;
+  const manifest = model.byDir.get(dir);
   if (!manifest)
     return /^(?:libs|product)\/.*-scenarios-harness(?:-ts)?$/.test(dir);
   return (
@@ -358,8 +357,7 @@ function checkTypecheckCommands(paths: readonly string[]): readonly string[] {
   return paths.flatMap((path) => {
     if (!path.endsWith('/package.json')) return [];
     const dir = dirname(path);
-    if (!isWorkspaceDirectory(dir)) return [];
-    const manifest = workspaceManifest(ROOT, dir);
+    const manifest = repositoryWorkspace().byDir.get(dir);
     if (manifest?.language !== 'typescript') return [];
     return manifestTypecheckErrors(
       path,

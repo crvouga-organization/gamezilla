@@ -66,6 +66,7 @@
     "./workflow-run-bodies": "./scripts/workflow-run-bodies.ts",
     "./workflow-shape": "./scripts/workflow-shape.ts",
     "./workflow-yaml": "./scripts/workflow-yaml.ts",
+    "./workspace-model": "./scripts/workspace-model.ts",
     "./workspace-tools": "./scripts/workspace-tools.ts",
     "./write-generated": "./scripts/write-generated.ts",
     "./yaml-fixture": "./scripts/yaml-fixture.ts"

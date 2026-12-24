@@ -1,3 +1,5 @@
 export function isSpecFile(path: string): boolean {
-  return /\.feature$|^specs\//.test(path);
+  return /\.feature$|^(?:(?:product|platform)\/[^/]+\/|product\/games\/[^/]+\/)?specs\//.test(
+    path
+  );
 }

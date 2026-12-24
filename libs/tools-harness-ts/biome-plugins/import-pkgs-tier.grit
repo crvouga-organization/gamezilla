@@ -3,6 +3,7 @@ language js
 file($body) where {
   $body <: or {
     includes "libs/",
+    includes "product/",
     includes "apps/"
   },
   $body <: contains bubble or {
@@ -10,7 +11,7 @@ file($body) where {
     JsImportCallExpression() as $call where { $call <: `import($src)` },
     JsCallExpression() as $call where { $call <: `require($src)` }
   } where {
-    $src <: r"^['\"](?:@libs/|@apps/|(?:\.\./)+(?:libs|apps)/)[^'\"]*['\"]$",
-    register_diagnostic(span=$src, message="pkgs/ must not import libs/ or apps/ (tier boundary). Move the importer to libs/, or invert the dependency.", severity="error")
+    $src <: r"^['\"](?:@(?:libs|product|apps)/|(?:\.\./)+(?:libs|product|apps)/)[^'\"]*['\"]$",
+    register_diagnostic(span=$src, message="pkgs/ must not import libs/ or apps/ (tier boundary). Platform packages depend only on platform packages.", severity="error")
   }
 }

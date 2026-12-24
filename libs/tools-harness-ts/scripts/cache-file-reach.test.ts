@@ -6,9 +6,14 @@ import {
   fileReachWithin,
 } from './cache-file-reach';
 
+const byName = new Map([['@pkgs/ui-client-ts', { dir: 'pkgs/ui-client-ts' }]]);
+const owner = (file: string) => file.split('/src/')[0] ?? file;
 function graph(files: Record<string, string>) {
-  return buildImportGraph(new Set(Object.keys(files)), (file) =>
-    present(files[file], 'files[file]')
+  return buildImportGraph(
+    new Set(Object.keys(files)),
+    (file) => present(files[file], 'files[file]'),
+    byName,
+    owner
   );
 }
 
@@ -32,7 +37,7 @@ test('cohesion classification stops once a file exceeds the light-file threshold
     probes++;
     return lookup(key);
   };
-  expect(fileReachWithin({ importersOf }, file, 2)).toBeNull();
+  expect(fileReachWithin({ importersOf, owner }, file, 2)).toBeNull();
   expect(probes).toBeLessThanOrEqual(2);
 });
 
@@ -46,10 +51,10 @@ test('bounded reach preserves threshold decisions through cycles and same-packag
     [consumer, new Set(['libs/two-client-ts/src/index.ts'])],
   ]);
   for (const limit of [0, 1, 2, 3, 10])
-    expect(fileReachWithin({ importersOf }, file, limit)).toEqual(
-      fileReach({ importersOf }, file).packages > limit
+    expect(fileReachWithin({ importersOf, owner }, file, limit)).toEqual(
+      fileReach({ importersOf, owner }, file).packages > limit
         ? null
-        : fileReach({ importersOf }, file)
+        : fileReach({ importersOf, owner }, file)
     );
 });
 
@@ -94,8 +99,11 @@ test('many consumers of one module share one resolution search', () => {
     probes++;
     return contains(file);
   };
-  const result = buildImportGraph(files, (file) =>
-    present(sources[file], 'sources[file]')
+  const result = buildImportGraph(
+    files,
+    (file) => present(sources[file], 'sources[file]'),
+    byName,
+    owner
   );
   expect(
     result.importersOf.get('pkgs/ui-client-ts/src/button/index.tsx')?.size

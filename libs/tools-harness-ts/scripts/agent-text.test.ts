@@ -10,6 +10,10 @@ import {
 } from './agent-text';
 
 const FORBIDDEN_SAMPLE_PATHS = [
+  'product/play/README.md',
+  'platform/std/README.md',
+  'product/games/race/track-shared/docs/a.json',
+  'platform/std/time-shared/docs/a.json',
   'libs/a/AGENTS.md',
   'AGENTS',
   'CLAUDE',
@@ -57,6 +61,7 @@ const FORBIDDEN_SAMPLE_PATHS = [
 const ALLOWED_SAMPLE_PATHS = [
   'AGENTS.md',
   'docs/AGENT.md',
+  'docs/PACKAGE_REORGANIZATION.md',
   '.agents/skills/workspace-change/SKILL.md',
   '.agents/skills/workspace-review/SKILL.md',
   'README.md',

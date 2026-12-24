@@ -3,7 +3,7 @@ import tokenize from 'postcss/lib/tokenize';
 import { CST, isMap, isScalar, Lexer, LineCounter, parseDocument } from 'yaml';
 
 export function isStylesheetOrConfig(path: string): boolean {
-  return /\.(?:css|ya?ml)$/.test(path) && !path.startsWith('specs/');
+  return /\.(?:css|ya?ml)$/.test(path) && !/(?:^|\/)specs\//.test(path);
 }
 
 function cssCommentOffsets(path: string, text: string): number[] {

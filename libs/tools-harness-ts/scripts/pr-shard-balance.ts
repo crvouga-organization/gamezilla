@@ -2,7 +2,7 @@
 
 import { existsSync } from 'node:fs';
 import { join } from 'node:path';
-import { readWorkspaces, workspaceTier } from '@pkgs/fs-server-ts/workspaces';
+import { readWorkspaceModel } from './workspace-model';
 import { workspace } from './workspace-tools';
 
 const SOLO_PACKAGES: ReadonlySet<string> = new Set(workspace.soloPackages);
@@ -11,20 +11,18 @@ export function batchableUnitTasks<T extends { readonly taskId: string }>(
   tasks: readonly T[],
   root: string
 ): T[] {
-  const byName = new Map(
-    readWorkspaces(root).map((workspace) => [workspace.name, workspace])
-  );
+  const { byName } = readWorkspaceModel(root);
   return tasks.filter((task) => {
     if (!task.taskId.startsWith('@') || !task.taskId.endsWith('#test'))
       return true;
     const workspace = byName.get(task.taskId.slice(0, -'#test'.length));
     if (
       workspace === undefined ||
-      workspaceTier(workspace) === 'apps' ||
-      workspace.manifest['language'] !== 'typescript'
+      workspace.tier === 'apps' ||
+      workspace.language !== 'typescript'
     )
       return true;
-    const dir = workspace.path;
+    const dir = workspace.dir;
     if (SOLO_PACKAGES.has(dir)) return false;
     return !existsSync(join(root, dir, 'tests/mutation.test.ts'));
   });

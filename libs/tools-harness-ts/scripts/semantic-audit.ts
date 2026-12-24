@@ -20,7 +20,7 @@ function selected(path: string, scope: Scope) {
   if (scope === 'fixtures') return fixtureSource(path);
   if (scope === 'production')
     return applicationSource(path) || toolScript(path);
-  const pkg = path.split('/').slice(0, 2).join('/');
+  const pkg = sourcePackage(path);
   if (
     DESIGN_SYSTEM_PACKAGES.has(pkg) ||
     (scope === 'support' && applicationSource(path)) ||

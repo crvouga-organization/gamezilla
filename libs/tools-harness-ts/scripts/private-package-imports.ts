@@ -36,13 +36,18 @@ function privateNamedImport(
 
 type ImportScan = {
   readonly dir: string;
+  readonly owner: (path: string) => { name: string } | undefined;
   readonly workspace: ReadonlyMap<string, WorkspaceExports>;
   readonly named: Map<string, boolean>;
   readonly violations: Set<string>;
 };
 
-function isOwnScope(specifier: string, dir: string): boolean {
-  return specifier === `@${dir}` || specifier.startsWith(`@${dir}/`);
+function isOwnScope(specifier: string, scan: ImportScan): boolean {
+  const name = scan.owner(scan.dir)?.name;
+  return (
+    name !== undefined &&
+    (specifier === name || specifier.startsWith(name + '/'))
+  );
 }
 
 function isPrivateImport(scan: ImportScan, specifier: string): boolean {
@@ -56,18 +61,11 @@ function checkNamedImport(
   file: File,
   specifier: string
 ): void {
-  if (!specifier.startsWith('@') || isOwnScope(specifier, scan.dir)) return;
+  if (!specifier.startsWith('@') || isOwnScope(specifier, scan)) return;
   if (!isPrivateImport(scan, specifier)) return;
   scan.violations.add(
     `${file.path}: ${specifier} is private; import a declared package export`
   );
-}
-
-function owningPackage(target: string): string {
-  const installed = /(?:^|\/)node_modules\/@((?:apps|libs|pkgs)\/[^/]+)/.exec(
-    target
-  );
-  return installed?.[1] ?? target.split('/').slice(0, 2).join('/');
 }
 
 function checkRelativeImport(
@@ -76,26 +74,34 @@ function checkRelativeImport(
   specifier: string
 ): void {
   const target = posix.join(scan.dir, posix.dirname(file.path), specifier);
-  const owner = owningPackage(target);
-  if (owner === scan.dir || !scan.workspace.has(`@${owner}`)) return;
+  const installed = /(?:^|\/)node_modules\/(@[^/]+\/[^/]+)/.exec(target)?.[1];
+  const owner = installed ?? scan.owner(target)?.name;
+  if (
+    !owner ||
+    owner === scan.owner(scan.dir)?.name ||
+    !scan.workspace.has(owner)
+  )
+    return;
   scan.violations.add(
-    `${file.path}: ${specifier} reaches into @${owner}; import a declared package export`
+    `${file.path}: ${specifier} reaches into ${owner}; import a declared package export`
   );
 }
 
 export function privatePackageImports(options: {
   readonly dir: string;
+  readonly owner: (path: string) => { name: string } | undefined;
   readonly files: readonly File[];
   readonly workspace: ReadonlyMap<string, WorkspaceExports>;
 }): readonly string[] {
   const scan: ImportScan = {
     dir: options.dir,
+    owner: options.owner,
     workspace: options.workspace,
     named: new Map<string, boolean>(),
     violations: new Set<string>(),
   };
   for (const file of options.files) {
-    if (!/\.\.\/|@(?:apps|libs|pkgs)\/|\\/.test(file.text)) continue;
+    if (!/\.\.\/|@|\\/.test(file.text)) continue;
     for (const { specifier } of sourceImports(file.text, file.path)) {
       if (specifier.startsWith('.')) checkRelativeImport(scan, file, specifier);
       else checkNamedImport(scan, file, specifier);

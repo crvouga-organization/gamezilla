@@ -1,4 +1,5 @@
 // @io-wall-ok filesystem
+
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import {
@@ -6,6 +7,7 @@ import {
   firstResult,
   walkSyntax,
 } from '@libs/tools-harness-ts/bounded-walk';
+import { workspaceSource } from '@libs/tools-harness-ts/workspace-model';
 import ts from 'typescript';
 
 export type SourceText = { readonly path: string; readonly text: string };
@@ -46,11 +48,19 @@ const NAME =
 const PROSE = /^(title|description)$/;
 const PROSE_TABLES = /\b(spaces|puzzle_content_\w+)\b/;
 
-const SCOPE = /^libs\/[\w-]+-(client|shared)-ts\/src\/.*\.tsx?$/;
+function inScope(path: string) {
+  const pkg = workspaceSource(path);
+  return (
+    pkg?.tier === 'product' &&
+    (pkg.layer === 'client' || pkg.layer === 'shared') &&
+    /\.tsx?$/.test(path)
+  );
+}
+
 const NOT_APP = /(\.stories\.|\.example\.|harness|\.test\.)/;
 
 export function inUserTextScope(path: string): boolean {
-  return SCOPE.test(path) && !NOT_APP.test(path);
+  return inScope(path) && !NOT_APP.test(path);
 }
 
 function isRawStringType(type: ts.TypeNode): boolean {
@@ -152,7 +162,8 @@ export function rawUserTextFields(source: SourceText): readonly string[] {
 
 function unwraps(source: SourceText): boolean {
   return (
-    source.path.includes('-client-ts/') && /\bstoredText\(/.test(source.text)
+    workspaceSource(source.path)?.layer === 'client' &&
+    /\bstoredText\(/.test(source.text)
   );
 }
 

@@ -1,5 +1,6 @@
 // @io-wall-ok filesystem
-import { existsSync, readdirSync, readFileSync } from 'node:fs';
+
+import { existsSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import {
   arrayOf,
@@ -9,6 +10,7 @@ import {
   parseJson,
 } from './json-narrow';
 import { productionFilesUnder } from './src-task-edges';
+import { workspaceDirectories } from './workspace-globs';
 
 export type GraphPackage = {
   readonly name: string;
@@ -71,8 +73,6 @@ export function srcDependents(
     .map((pkg) => pkg.name)
     .sort();
 }
-
-const TIERS = ['apps', 'libs', 'pkgs'] as const;
 
 export function toRepoPath(root: string, file: string): string {
   return file.slice(root.length + 1).replaceAll('\\', '/');
@@ -152,16 +152,10 @@ function readManifest(file: string): Manifest {
 }
 
 export function readGraph(root: string): GraphPackage[] {
-  const manifests: { dir: string; manifest: Manifest }[] = [];
-  for (const tier of TIERS)
-    for (const entry of readdirSync(join(root, tier)).sort()) {
-      const file = join(root, tier, entry, 'package.json');
-      if (existsSync(file))
-        manifests.push({
-          dir: `${tier}/${entry}`,
-          manifest: readManifest(file),
-        });
-    }
+  const manifests = workspaceDirectories(root).map((dir) => ({
+    dir,
+    manifest: readManifest(join(root, dir, 'package.json')),
+  }));
   const names = new Set(manifests.map(({ manifest }) => manifest.name));
   return manifests.map(({ dir, manifest }) => {
     const declared = declaredDependencies(manifest).filter((name) =>

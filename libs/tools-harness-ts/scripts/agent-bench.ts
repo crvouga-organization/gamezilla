@@ -1,7 +1,14 @@
 // @io-wall-ok process clock
+
 import { spawnSync } from 'node:child_process';
 import type { Options } from './agent-output';
+import { repositoryWorkspace } from './workspace-model';
 
+const roots = [
+  ...new Set(
+    repositoryWorkspace().packages.map((p) => p.dir.split('/')[0] ?? '')
+  ),
+];
 const pkg = 'libs/pong-shared-ts';
 const state = pkg + '/src/pong-state.ts';
 const step = pkg + '/src/pong-step.ts';
@@ -18,9 +25,7 @@ const tasks: readonly [string, string[], string[], string[]][] = [
       '-n',
       '-A2',
       'function ' + symbol,
-      'libs',
-      'pkgs',
-      'apps',
+      ...roots,
       '-g',
       '!agent-bench.ts',
     ],
@@ -35,17 +40,7 @@ const tasks: readonly [string, string[], string[], string[]][] = [
   ],
   [
     'callers',
-    [
-      'rg',
-      '-n',
-      '-F',
-      symbol + '(',
-      'libs',
-      'pkgs',
-      'apps',
-      '-g',
-      '!agent-bench.ts',
-    ],
+    ['rg', '-n', '-F', symbol + '(', ...roots, '-g', '!agent-bench.ts'],
     ['callers', symbol],
     ['pong-step.ts:143', 'pong-companion.tsx:22', 'pong-variant.ts:309'],
   ],
@@ -63,13 +58,13 @@ const tasks: readonly [string, string[], string[], string[]][] = [
   ],
   [
     'refactor',
-    ['rg', '-n', '-F', symbol, 'libs', 'pkgs', 'apps', '-g', '!agent-bench.ts'],
+    ['rg', '-n', '-F', symbol, ...roots, '-g', '!agent-bench.ts'],
     ['refs', symbol],
     ['pong-step.ts:18', 'pong-status.tsx:53'],
   ],
   [
     'tests',
-    ['rg', '-l', 'pong-state', '-g', '*.test.ts*', 'libs'],
+    ['rg', '-l', 'pong-state', '-g', '*.test.ts*', ...roots],
     ['tests', state, '--depth', '1'],
     ['pong-variant.test.ts', 'pong-geometry.test.ts'],
   ],

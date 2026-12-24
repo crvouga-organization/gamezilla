@@ -1,9 +1,9 @@
 import ts from 'typescript';
 import { collect } from './platform-syntax';
 
-const SOUND_PACKAGE = /^@pkgs\/sounds-(client|shared)-ts\//;
+const SOUND_SHARED = '@pkgs/sounds-shared-ts/';
 const SOUND_PLAYBACK_MODULE =
-  /^@pkgs\/sounds-shared-ts\/(sound-id|sound-urls|sound-volumes|sound-layers|sound-engine|sound-presets|sounds\.generated|feedback-decision|sound-evidence|manifest|chess-sound-urls|web-audio-[a-z-]+|[a-z-]*audio-playback-port|play-from-start|safe-audio-play)$/;
+  /^(sound-id|sound-urls|sound-volumes|sound-layers|sound-engine|sound-presets|sounds\.generated|feedback-decision|sound-evidence|manifest|chess-sound-urls|web-audio-[a-z-]+|[a-z-]*audio-playback-port|play-from-start|safe-audio-play)$/;
 const RAW_SOUND_ASSET_IMPORT =
   /(?:\.(?:mp3|wav|ogg|flac|m4a|opus)|(?:^|\/)sounds\.(?:yaml|lock\.json|schema\.json))(?:\?.*)?$/i;
 const SOUND_PLAYBACK_NAMES: ReadonlySet<string> = new Set([
@@ -28,9 +28,18 @@ function importsSoundPlayback(declaration: ts.ImportDeclaration): boolean {
     ? declaration.moduleSpecifier.text
     : '';
   const clause = declaration.importClause;
-  if (!SOUND_PACKAGE.test(from) || clause === undefined || clause.isTypeOnly)
+  if (
+    (!from.startsWith(SOUND_SHARED) &&
+      !from.startsWith('@pkgs/sounds-client-ts/')) ||
+    clause === undefined ||
+    clause.isTypeOnly
+  )
     return false;
-  if (SOUND_PLAYBACK_MODULE.test(from)) return true;
+  if (
+    from.startsWith(SOUND_SHARED) &&
+    SOUND_PLAYBACK_MODULE.test(from.slice(SOUND_SHARED.length))
+  )
+    return true;
   const named = clause.namedBindings;
   if (named === undefined || !ts.isNamedImports(named)) return false;
   return named.elements.some(

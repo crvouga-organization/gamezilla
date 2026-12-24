@@ -16,6 +16,7 @@ import {
   rootOf,
 } from './platform-syntax';
 import { isProductionSource } from './production-source';
+import { sourceOwner } from './workspace-model';
 
 export type PlatformSource = { readonly path: string; readonly text: string };
 
@@ -194,7 +195,12 @@ function locationAssignments(source: ts.SourceFile): readonly ts.Node[] {
 }
 
 const PLATFORM = ['pkgs/device-client-ts', 'pkgs/device-capacitor-client-ts'];
-const WEB_ADAPTER_PACKAGE = /-web-client-ts$|^pkgs\/browser-client-ts$/;
+const WEB_ADAPTERS = new Set([
+  'pkgs/browser-client-ts',
+  'pkgs/kv-web-client-ts',
+  'pkgs/secure-storage-web-client-ts',
+  'pkgs/sql-client-sqlite-web-client-ts',
+]);
 const GESTURE_PACKAGES = [
   'pkgs/battleship-board-client-ts',
   'pkgs/chess-board-root-client-ts',
@@ -413,9 +419,7 @@ function isOwnedByRule(rule: Rule, pkgDir: string, path: string): boolean {
   const inOwner = rule.owners.some(
     (owner) => pkgDir === owner || path.startsWith(`${owner}/`)
   );
-  return (
-    inOwner || (rule.adapters === true && WEB_ADAPTER_PACKAGE.test(pkgDir))
-  );
+  return inOwner || (rule.adapters === true && WEB_ADAPTERS.has(pkgDir));
 }
 
 function ruleViolations(rule: Rule, check: RuleCheck): readonly string[] {
@@ -480,11 +484,11 @@ export function platformBoundaryViolations(args: {
   return out;
 }
 
-const GOVERNED_PACKAGE = /^(apps|libs|pkgs)\/[^/]+-client-ts$/;
 const NON_PRODUCT_FILE = /(^|\/)tests\/|\.checks\.tsx?$|\.d\.ts$/;
 
 export function isPlatformGoverned(pkgDir: string): boolean {
-  return GOVERNED_PACKAGE.test(pkgDir);
+  const pkg = sourceOwner(pkgDir);
+  return pkg?.language === 'typescript' && pkg.layer === 'client';
 }
 
 export function platformSources(

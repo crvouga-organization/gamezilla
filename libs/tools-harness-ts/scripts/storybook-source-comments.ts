@@ -1,4 +1,5 @@
 import ts from 'typescript';
+import { workspaceSource } from './workspace-model';
 
 function exported(node: ts.Node): boolean {
   return (
@@ -119,7 +120,11 @@ function isPropsMember(path: string, owner: ts.PropertySignature): boolean {
 
 export function isStorybookDocumentation(path: string, doc: ts.JSDoc): boolean {
   const owner = doc.parent;
-  if (!/^(?:pkgs|libs)\/[^/]+-(?:client|shared)-ts\/src\//.test(path))
+  const pkg = workspaceSource(path);
+  if (
+    pkg?.tier === 'apps' ||
+    (pkg?.layer !== 'client' && pkg?.layer !== 'shared')
+  )
     return false;
   if (path.endsWith('.stories.tsx')) return storyExport(owner);
   if (path.endsWith('.example.tsx')) return false;

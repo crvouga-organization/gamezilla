@@ -74,7 +74,7 @@ test('classifying a heavily shared file stops once it cannot be light', () => {
     reads++;
     return get(name);
   };
-  const graph = { importersOf };
+  const graph = { importersOf, owner: (path: string) => path };
   expect(fileReachWithin(graph, file(0), 3)).toBeNull();
   expect(reads).toBe(3);
   expect(fileReach(graph, file(0)).packages).toBe(501);
@@ -101,10 +101,11 @@ test('bounded reach preserves exact light counts across cycles and test leaves',
           importersOf.set(file(from), importers);
         }
         for (let i = 0; i < 16; i++) {
-          const full = fileReach({ importersOf }, file(i));
-          expect(fileReachWithin({ importersOf }, file(i), maximum)).toEqual(
-            full.packages > maximum ? null : full
-          );
+          const owner = (path: string) => path.split('/src/')[0] ?? path;
+          const full = fileReach({ importersOf, owner }, file(i));
+          expect(
+            fileReachWithin({ importersOf, owner }, file(i), maximum)
+          ).toEqual(full.packages > maximum ? null : full);
         }
       }
     )

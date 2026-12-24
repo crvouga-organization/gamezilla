@@ -35,6 +35,7 @@ function writeFakeTools(dir: string): void {
   writeExecutable(
     join(dir, '.bin/bun'),
     '#!/usr/bin/env bash\n' +
+      'if [[ "$1" == */workspace-globs.ts ]]; then exec "$WORKSPACE_TEST_BUN" "$@"; fi\n' +
       'if [ -n "${WORKSPACE_RUN_TEST_RECORD_UI:-}" ]; then\n' +
       '  printf "bun %s TURBO_UI=%s\\n" "$*" "${TURBO_UI-}" >> "$WORKSPACE_RUN_TEST_CALLS"\n' +
       'else\n' +
@@ -96,12 +97,20 @@ export function checkout(prefix = 'workspace-run-') {
   cpSync(hooks, join(dir, 'libs/tools-harness-ts/workspace'), {
     recursive: true,
   });
+  mkdirSync(join(dir, 'libs/tools-harness-ts/scripts'), { recursive: true });
+  cpSync(
+    join(import.meta.dirname, 'workspace-globs.ts'),
+    join(dir, 'libs/tools-harness-ts/scripts/workspace-globs.ts')
+  );
   writeFakeTools(dir);
   mkdirSync(join(dir, 'apps/product-ts'), { recursive: true });
   mkdirSync(join(dir, '.cache'), { recursive: true });
   writeFileSync(join(dir, 'bun.lock'), '{}\n');
   writeFileSync(join(dir, 'mise.toml'), '[tools]\nbun = "1.4.3"\n');
-  writeFileSync(join(dir, 'package.json'), '{"name":"root"}\n');
+  writeFileSync(
+    join(dir, 'package.json'),
+    '{"name":"root","workspaces":["apps/*"]}\n'
+  );
   writeFileSync(join(dir, 'apps/product-ts/package.json'), '{"name":"app"}\n');
   const script = (name: string, args: readonly string[] = []) => {
     return (env: Record<string, string> = {}, input?: string) => {
@@ -119,6 +128,7 @@ export function checkout(prefix = 'workspace-run-') {
             PATH: `${join(dir, '.bin')}:/usr/bin:/bin`,
             VITE_PORT: '5800',
             WORKSPACE_RUN_TEST_CALLS: calls,
+            WORKSPACE_TEST_BUN: process.execPath,
           },
         }
       );

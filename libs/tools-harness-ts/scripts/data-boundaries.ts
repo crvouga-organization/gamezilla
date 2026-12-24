@@ -1,6 +1,7 @@
 import ts from 'typescript';
 import { lineOf, walk } from './platform-syntax';
 import { isProductionSource } from './production-source';
+import { packageSpecifier, sourceOwner } from './workspace-model';
 
 export const DATA_TRANSPORT_CATEGORIES = [
   'ENGINE_TRANSPORT',
@@ -58,9 +59,11 @@ const HTTP_CLIENT_MODULE = new RegExp(
     '^@pkgs/http-client-shared-ts/(types|global|deadline-fetch|fresh-connection|hono-http-client|origin-aware-fetch|origin-health-probe|response-scope|run-http-invocation|scoped-http-client)$',
   ].join('|')
 );
-const SOCKET_MODULE =
-  /^@pkgs\/(room-adapter-web-shared-ts\/websocket-transport|pubsub-websocket-shared-ts\/(create-websocket-pubsub|socket))$/;
-const HTTP_CLIENT_CONTEXT = /^@pkgs\/http-client-client-ts(\/|$)/;
+const SOCKET_MODULE = new Set([
+  '@pkgs/room-adapter-web-shared-ts/websocket-transport',
+  '@pkgs/pubsub-websocket-shared-ts/create-websocket-pubsub',
+  '@pkgs/pubsub-websocket-shared-ts/socket',
+]);
 const HTTP_CLIENT_NAMES = new Set(['useHttpClient', 'HttpClientProvider']);
 const RPC_CLIENT_PACKAGE = /^(hono\/client|@hono\/[^/]*client[^/]*)$/;
 const PROVIDER_PACKAGE = new RegExp(
@@ -142,9 +145,10 @@ function moduleUse(
   const name = specifier.text;
   const client =
     HTTP_CLIENT_MODULE.test(name) ||
-    (HTTP_CLIENT_CONTEXT.test(name) && importsHttpClientContext(node));
+    (packageSpecifier(name) === '@pkgs/http-client-client-ts' &&
+      importsHttpClientContext(node));
   if (client) return { rule: 'http-client', construct: `imports ${name}` };
-  if (SOCKET_MODULE.test(name))
+  if (SOCKET_MODULE.has(name))
     return { rule: 'socket', construct: `imports ${name}` };
   if (RPC_CLIENT_PACKAGE.test(name))
     return { rule: 'rpc-client', construct: `imports ${name}` };
@@ -294,14 +298,14 @@ function injectedOnly(path: string, uses: readonly DataUse[]): string[] {
     );
 }
 
-const GOVERNED_PACKAGE = [
-  /^libs\/[^/]+-(client|shared)-ts$/,
-  /^apps\/product-(client-)?ts$/,
-  /^pkgs\/[^/]+-client-ts$/,
-];
-
 export function isDataGoverned(pkgDir: string): boolean {
-  return GOVERNED_PACKAGE.some((pattern) => pattern.test(pkgDir));
+  if (pkgDir === 'apps/product-ts' || pkgDir === 'apps/product-client-ts')
+    return true;
+  const pkg = sourceOwner(pkgDir);
+  if (pkg?.language !== 'typescript' || pkg.tier === 'apps') return false;
+  return (
+    pkg.layer === 'client' || (pkg.tier === 'product' && pkg.layer === 'shared')
+  );
 }
 
 export function dataSources(

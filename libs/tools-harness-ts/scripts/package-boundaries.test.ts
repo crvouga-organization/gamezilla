@@ -6,7 +6,13 @@ import {
   familyOf,
 } from './package-boundaries';
 
-const lib = { tier: 'libs', sources: [] };
+const workspace = new Map([
+  ['@libs/y-client', { category: 'client' }],
+  ['@libs/y-shared', { category: 'shared' }],
+  ['@libs/y-server', { category: 'server' }],
+  ['@libs/y-harness', { category: 'harness' }],
+]);
+const lib = { tier: 'libs', sources: [], workspace };
 
 // regression: external-workspace-category
 test('upstream workspace packages do not adopt product package categories', () => {
@@ -47,7 +53,7 @@ test('upstream workspace packages do not adopt product package categories', () =
 describe('package categories', () => {
   test('a package declares a category', () => {
     expect(categoryViolations({ name: '@libs/x-client' }, lib)).toEqual([
-      'package.json declares no category (one of client, server, isomorphic, harness)',
+      'package.json declares no category (one of client, server, isomorphic, shared, harness)',
     ]);
   });
 

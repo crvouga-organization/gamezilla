@@ -1,5 +1,6 @@
 // @io-wall-ok filesystem
-import { existsSync, readdirSync, readFileSync } from 'node:fs';
+
+import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import type { PathConditions } from 'resolve-pkg-maps';
 import { browserBoundaryViolations } from './browser-boundary';
@@ -15,6 +16,7 @@ import {
   isPolicedSource,
 } from './determinism-policy';
 import { nondeterministicSqlLiterals } from './determinism-sql';
+import { readWorkspaceModel } from './workspace-model';
 
 type JsonObject = Readonly<Record<string, unknown>>;
 
@@ -75,15 +77,14 @@ function isExportsField(value: unknown): value is PathConditions | null {
 }
 
 function workspaceEntry(
-  tier: string,
-  name: string,
+  dir: string,
   path: string,
   manifest: JsonObject
 ): WorkspaceEntry {
   const exportsField = manifest['exports'];
   const wallModules = manifest['wallModules'];
   return {
-    dir: `${tier}/${name}`,
+    dir,
     exports: isExportsField(exportsField) ? exportsField : undefined,
     wallModules:
       wallModules === undefined
@@ -94,18 +95,13 @@ function workspaceEntry(
 
 function workspaceEntries(root: string): Map<string, WorkspaceEntry> {
   const entries = new Map<string, WorkspaceEntry>();
-  for (const tier of ['apps', 'libs', 'pkgs']) {
-    for (const name of readdirSync(join(root, tier))) {
-      const path = join(root, tier, name, 'package.json');
-      if (!existsSync(path)) continue;
-      const manifest = jsonObject(JSON.parse(readFileSync(path, 'utf8')), path);
-      const packageName = manifest['name'];
-      if (packageName !== undefined)
-        entries.set(
-          requiredString(packageName, `${path} name`),
-          workspaceEntry(tier, name, path, manifest)
-        );
-    }
+  for (const { dir, raw } of readWorkspaceModel(root).packages) {
+    const path = join(root, dir, 'package.json');
+    if (raw['name'] !== undefined)
+      entries.set(
+        requiredString(raw['name'], path + ' name'),
+        workspaceEntry(dir, path, raw)
+      );
   }
   return entries;
 }

@@ -1,5 +1,6 @@
 #!/usr/bin/env bun
 // @io-wall-ok filesystem process
+
 import {
   type Dirent,
   existsSync,
@@ -11,6 +12,7 @@ import {
 import { join } from 'node:path';
 import { present } from '@pkgs/assert-root-shared-ts/present';
 import { isProductionSource } from './production-source';
+import { workspaceDirectories } from './workspace-globs';
 
 export type SrcPackage = {
   readonly name: string;
@@ -63,9 +65,8 @@ export function withSrcDependsOn(
 }
 
 const ROOT = join(import.meta.dirname, '../../..');
-const TIERS = ['apps', 'libs', 'pkgs'] as const;
 const NAMED_WORKSPACE_PACKAGE =
-  /['"](@(?:apps|libs|pkgs)\/[a-z0-9-]+)(?:\/[^'"]*)?['"]/g;
+  /['"](@[a-z0-9-]+\/[a-z0-9-]+)(?:\/[^'"]*)?['"]/g;
 
 const MAX_WALK_NODES = 100_000;
 
@@ -125,7 +126,7 @@ export function visibleDirectories(exports: unknown): string[] {
 function importedBySource(dir: string, exports: unknown): Set<string> {
   const names = new Set<string>();
   for (const visible of visibleDirectories(exports))
-    for (const file of productionFilesUnder(join(ROOT, dir, visible)))
+    for (const file of productionFilesUnder(join(dir, visible)))
       for (const [, name] of readFileSync(file, 'utf8').matchAll(
         NAMED_WORKSPACE_PACKAGE
       ))
@@ -160,25 +161,23 @@ function readManifest(file: string): Manifest {
 
 export function readWorkspace(root = ROOT): SrcPackage[] {
   const packages: SrcPackage[] = [];
-  for (const tier of TIERS)
-    for (const entry of readdirSync(join(root, tier)).sort()) {
-      const file = join(root, tier, entry, 'package.json');
-      if (!existsSync(file)) continue;
-      const manifest = readManifest(file);
-      packages.push({
-        name: manifest.name,
-        dir: `${tier}/${entry}`,
-        declared: new Set(
-          [
-            'dependencies',
-            'devDependencies',
-            'optionalDependencies',
-            'peerDependencies',
-          ].flatMap((section) => keysOf(manifest[section]))
-        ),
-        imported: importedBySource(`${tier}/${entry}`, manifest.exports),
-      });
-    }
+  for (const dir of workspaceDirectories(root)) {
+    const file = join(root, dir, 'package.json');
+    const manifest = readManifest(file);
+    packages.push({
+      name: manifest.name,
+      dir,
+      declared: new Set(
+        [
+          'dependencies',
+          'devDependencies',
+          'optionalDependencies',
+          'peerDependencies',
+        ].flatMap((section) => keysOf(manifest[section]))
+      ),
+      imported: importedBySource(join(root, dir), manifest.exports),
+    });
+  }
   return packages;
 }
 

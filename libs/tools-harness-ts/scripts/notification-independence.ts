@@ -7,6 +7,7 @@ import {
 } from './outbox-consumer-obligations';
 import { isProductionSource } from './production-source';
 import { walkSyntaxTree } from './source-imports';
+import { moduleOwner, workspaceSource } from './workspace-model';
 
 export type PolicySource = { readonly path: string; readonly text: string };
 
@@ -26,7 +27,16 @@ const ROUTE_METHODS = new Set([
 ]);
 
 const WRITE_ACCESS_IMPORT =
-  /^@pkgs\/(sql-|outbox-|pubsub-)|\/define-mutation$|(^|[/-])repository$|notify-(user-)?channels$/;
+  /\/define-mutation$|(^|[/-])repository$|notify-(user-)?channels$/;
+
+function writeAccessImport(specifier: string) {
+  if (WRITE_ACCESS_IMPORT.test(specifier)) return true;
+  const pkg = moduleOwner(specifier);
+  return (
+    pkg?.tier === 'platform' &&
+    /^(?:sql|outbox|pubsub)-/.test(pkg.dir.split('/').at(-1) ?? '')
+  );
+}
 
 const WRITE_ACCESS_NAMES = new Set([
   'getSqlClient',
@@ -143,7 +153,7 @@ function writeAccess(file: ts.SourceFile): Finding[] {
     if (
       ts.isImportDeclaration(statement) &&
       ts.isStringLiteral(statement.moduleSpecifier) &&
-      WRITE_ACCESS_IMPORT.test(statement.moduleSpecifier.text)
+      writeAccessImport(statement.moduleSpecifier.text)
     )
       findings.push({
         node: statement,
@@ -308,10 +318,11 @@ function located(file: ts.SourceFile, findings: readonly Finding[]): string[] {
 }
 
 function governed(path: string): boolean {
+  const pkg = workspaceSource(path);
   return (
+    pkg !== undefined &&
+    pkg.layer !== 'harness' &&
     isProductionSource(path) &&
-    /^(apps|libs|pkgs)\/[^/]+\/src\//.test(path) &&
-    !/^(apps|libs|pkgs)\/[^/]+-harness-ts\//.test(path) &&
     /\.tsx?$/.test(path)
   );
 }

@@ -1,7 +1,8 @@
 // @io-wall-ok filesystem platform
+
 import { readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { workspaceDirectories } from './ci-workspace-path';
+import { workspaceDirectories, workspaceGlobs } from './workspace-globs';
 
 export const PLATFORMS = {
   linux: { host: 'linux' },
@@ -59,30 +60,17 @@ function optionalName(value: unknown, what: string): string | undefined {
 }
 
 export function workspaceManifests(root: string): readonly Manifest[] {
-  return [...workspaceDirectories(root)].sort().map((dir) => {
+  return workspaceDirectories(root).map((dir) => {
     const file = join(root, dir, 'package.json');
     return manifestOf(JSON.parse(readFileSync(file, 'utf8')), file);
   });
 }
 
-function workspaceFilters(manifests: readonly Manifest[]): string[] {
-  const relocated = manifests.some(
-    ({ name }) =>
-      name?.startsWith('@product/') || name?.startsWith('@platform/')
+function workspaceFilters() {
+  return workspaceGlobs(join(import.meta.dirname, '../../..')).map(
+    (glob) =>
+      '--filter=' + (glob.startsWith('!') ? '!./' + glob.slice(1) : './' + glob)
   );
-  const legacy = manifests.some(
-    ({ name }) => name?.startsWith('@libs/') || name?.startsWith('@pkgs/')
-  );
-  const filters = ['--filter=./apps/*'];
-  if (legacy || !relocated)
-    filters.push('--filter=./libs/*', '--filter=./pkgs/*');
-  if (relocated)
-    filters.push(
-      '--filter=./product/*/*',
-      '--filter=./product/games/*/*',
-      '--filter=./platform/*/*'
-    );
-  return filters;
 }
 
 export function hostFilters(
@@ -94,7 +82,7 @@ export function hostFilters(
   const off = manifests.filter((m) => named(m) && !hostsOf(m).includes(host));
   if (DEFAULT_HOSTS.includes(host))
     return [
-      ...workspaceFilters(manifests),
+      ...workspaceFilters(),
       ...off.map((manifest) => `--filter=!${manifest.name}`),
     ];
   return on.map((manifest) => `--filter=${manifest.name}`);
@@ -106,7 +94,7 @@ function hasDeclaredPlatforms(manifest: Manifest): boolean {
 
 export function ciFilters(manifests: readonly Manifest[]): readonly string[] {
   return [
-    ...workspaceFilters(manifests),
+    ...workspaceFilters(),
     ...manifests
       .filter(
         (manifest) =>

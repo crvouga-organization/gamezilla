@@ -146,6 +146,10 @@
     },
     "ci:cache-hygiene": {
       "inputs": [
+        "$TURBO_ROOT$/package.json",
+        "scripts/workspace-{globs,model}.ts",
+        "scripts/{json-narrow,package-manifest}.ts",
+        "scripts/{languages,package-names}.ts",
         "$TURBO_ROOT$/turbo.json",
         "$TURBO_ROOT$/tsconfig.base.json",
         "$TURBO_ROOT$/biome.json",
@@ -172,6 +176,10 @@
     },
     "ci:package-names": {
       "inputs": [
+        "$TURBO_ROOT$/package.json",
+        "scripts/workspace-{globs,layout,model}.ts",
+        "reorg/registry.json",
+        "scripts/{json-narrow,package-manifest}.ts",
         "$TURBO_ROOT$/apps/*/package.json",
         "$TURBO_ROOT$/libs/*/package.json",
         "$TURBO_ROOT$/pkgs/*/package.json",
@@ -227,6 +235,10 @@
     },
     "verify:type-batch": {
       "inputs": [
+        "$TURBO_ROOT$/package.json",
+        "scripts/workspace-{globs,model}.ts",
+        "scripts/{json-narrow,package-manifest}.ts",
+        "scripts/{languages,package-names}.ts",
         "scripts/type-batch.ts",
         "scripts/type-batch-plan.ts",
         "scripts/type-batch-programs.ts",

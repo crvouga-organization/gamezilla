@@ -452,8 +452,16 @@ test('impact discovery follows cyclic imports to dependent tests and stops', asy
     for (const base of ['apps', 'pkgs', pkg + '/src', pkg + '/tests'])
       mkdirSync(join(root, base), { recursive: true });
     writeFileSync(
+      join(root, 'package.json'),
+      JSON.stringify({ workspaces: ['libs/*'] })
+    );
+    writeFileSync(
       join(root, pkg, 'package.json'),
-      JSON.stringify({ name: '@libs/a-shared-ts', language: 'typescript' })
+      JSON.stringify({
+        name: '@libs/a-shared-ts',
+        language: 'typescript',
+        category: 'shared',
+      })
     );
     const file = 'libs/a-shared-ts/src/value.ts';
     writeFileSync(join(root, file), "export * from './cycle';");

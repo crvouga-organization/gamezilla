@@ -1,22 +1,37 @@
+// @io-wall-ok filesystem
+
 import { capture } from '@pkgs/os-server-ts/command';
 import { isBlockingCiTask, PR_TASKS } from './ci-stage';
-import { isProductInfrastructure, workspaceOwner } from './ci-workspace-path';
+import { isProductInfrastructure } from './ci-workspace-path';
 import { lockScope } from './pr-lock-scope';
 import { toolchainsFor } from './task-toolchains';
 import type { DryRunTask, TurboDryRun } from './turbo-dry-run-projection';
 import { browserTask, solverTask } from './verify-browser-tasks';
 import type { TaskCosts } from './verify-task-costs';
+import { workspaceDirectories } from './workspace-globs';
+import { ownerDirectory, repositoryWorkspace } from './workspace-model';
 import { workspace } from './workspace-tools';
 
 export const PR_TASK_SECONDS = 60;
 
-const PLAYS_SCENARIOS = /-scenarios-harness(?:-ts)?#test(?::unit:\d+)?$/;
+function scenarioTest(taskId: string) {
+  const [name, task] = taskId.split('#');
+  if (!name || !task || !/^test(?::unit:\d+)?$/.test(task)) return false;
+  const pkg = repositoryWorkspace().byName.get(name);
+  const scripts = pkg?.raw['scripts'];
+  return (
+    pkg?.layer === 'harness' &&
+    !!scripts &&
+    typeof scripts === 'object' &&
+    'test:exploratory' in scripts
+  );
+}
 
 export function tooSlowForPullRequests(
   taskId: string,
   seconds: number
 ): boolean {
-  return seconds > PR_TASK_SECONDS && !PLAYS_SCENARIOS.test(taskId);
+  return seconds > PR_TASK_SECONDS && !scenarioTest(taskId);
 }
 
 export type Change = {
@@ -149,7 +164,7 @@ function unboundedChange(
     if (global.has(path)) return `${path} is a global turbo input`;
     if (!(path.includes('/') || path.endsWith('.md')))
       return `${path} configures every package`;
-    if (deleted && workspaceOwner(path, packages) === undefined)
+    if (deleted && !ownerDirectory(path, packages))
       return `${path} was deleted outside every package`;
   }
   return null;
@@ -273,4 +288,6 @@ export function prChanges(range: string, cwd: string): readonly Change[] {
   ];
 }
 
-export { workspaceDirectories as packageDirectories } from './ci-workspace-path';
+export function packageDirectories(root: string): ReadonlySet<string> {
+  return new Set(workspaceDirectories(root));
+}
