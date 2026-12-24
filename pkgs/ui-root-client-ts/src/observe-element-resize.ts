@@ -1,15 +1,9 @@
 import {
+  cancelFrameBatch,
   type FitReader,
   type FitResults,
-  recordAffectsLayout,
-  SETTLE_PASSES,
-  settle,
-  settleGroupOnce,
-  settlePrioritized,
-} from './fit-settle-helpers';
-import {
-  cancelFrameBatch,
   type FrameScheduler,
+  fitSettle,
   scheduleFrameBatch,
 } from './measure';
 
@@ -62,7 +56,11 @@ function syncSettledFitting(view: FrameScheduler, results: FitResults): void {
 function runPendingSettle(view: FrameScheduler, started: Settling): void {
   const pending = unsettledReaders(started);
   if (pending.size === 0) return;
-  const results = settlePrioritized(pending, started.deferred, settle);
+  const results = fitSettle.settlePrioritized(
+    pending,
+    started.deferred,
+    fitSettle.settle
+  );
   syncSettledFitting(view, results);
   if (started.results === undefined) {
     started.results = results;
@@ -95,7 +93,7 @@ function startSettling(view: FrameScheduler): Settling {
     if (pending.size > 0) {
       syncSettledFitting(
         view,
-        settlePrioritized(pending, started.deferred, settle)
+        fitSettle.settlePrioritized(pending, started.deferred, fitSettle.settle)
       );
     }
   });
@@ -117,7 +115,7 @@ export function settleBeforePaint(
   options?: SettleOptions
 ): () => void {
   const current = settling.get(view) ?? startSettling(view);
-  current.readers.set(read, options?.passes ?? SETTLE_PASSES);
+  current.readers.set(read, options?.passes ?? fitSettle.passes);
   if (options?.after === true) current.deferred.add(read);
   else current.deferred.delete(read);
   current.results?.delete(read);
@@ -180,7 +178,11 @@ function finishFitting(shared: Fitting, results: FitResults): FitResults {
 function settleFitting(shared: Fitting): FitResults {
   return finishFitting(
     shared,
-    settlePrioritized(shared.readers, shared.deferred, settle)
+    fitSettle.settlePrioritized(
+      shared.readers,
+      shared.deferred,
+      fitSettle.settle
+    )
   );
 }
 
@@ -224,7 +226,7 @@ function settleOncePerFrame(view: FrameScheduler, shared: Fitting): FitResults {
   const combined: FitResults = new Map();
   let primaryChanged = false;
   if (primary.size > 0) {
-    const settled = settleGroupOnce(primary, shared.last);
+    const settled = fitSettle.settleGroupOnce(primary, shared.last);
     primaryChanged = settled.changed;
     mergeResults(combined, settled.results);
   }
@@ -234,7 +236,10 @@ function settleOncePerFrame(view: FrameScheduler, shared: Fitting): FitResults {
       queueAfterFrame(view, shared);
     } else {
       shared.afterPending = false;
-      mergeResults(combined, settleGroupOnce(after, shared.last).results);
+      mergeResults(
+        combined,
+        fitSettle.settleGroupOnce(after, shared.last).results
+      );
     }
   }
   return finishFitting(shared, combined);
@@ -246,7 +251,7 @@ function settleDeferredOnly(shared: Fitting): FitResults {
     if (shared.readers.has(read)) after.add(read);
   }
   if (after.size === 0) return new Map();
-  const { results } = settleGroupOnce(after, shared.last);
+  const { results } = fitSettle.settleGroupOnce(after, shared.last);
   shared.last ??= new Map();
   for (const [read, value] of results) shared.last.set(read, value);
   for (const observer of shared.mutations) observer.takeRecords();
@@ -337,7 +342,8 @@ function watchChanges(
   return new MutationObserver((records) => {
     const relevant = records.some(
       (record) =>
-        recordAffectsLayout(record) && (filter === undefined || filter(record))
+        fitSettle.recordAffectsLayout(record) &&
+        (filter === undefined || filter(record))
     );
     if (relevant) settleAtNextPaint(view, current);
   });
