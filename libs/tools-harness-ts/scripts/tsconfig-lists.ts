@@ -197,7 +197,7 @@ export function readAliasPackages(root: string): readonly AliasPackage[] {
   });
 }
 
-export function derivedProjects(root: string): ReadonlyMap<string, JsonRecord> {
+function derivedProjects(root: string): ReadonlyMap<string, JsonRecord> {
   const packages = readAliasPackages(root);
   const globs = workspaceGlobs(root);
   const files = new Map<string, JsonRecord>([
