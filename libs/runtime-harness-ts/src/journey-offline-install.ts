@@ -2,6 +2,7 @@
 import { expect } from 'bun:test';
 import { runInNewContext } from 'node:vm';
 import { offlineWorkerSource } from '@libs/harness-ts/product-journey';
+import { findWorkspaceRoot } from '@pkgs/fs-server-ts/workspaces';
 
 type FetchEvent = {
   request: { url: string; mode: string; method: string; destination: string };
@@ -9,7 +10,7 @@ type FetchEvent = {
 };
 export async function firstVisit() {
   const source = await Bun.file(
-    import.meta.dir + '/../../../' + offlineWorkerSource
+    `${findWorkspaceRoot(import.meta.dir)}/${offlineWorkerSource}`
   ).text();
   const origin = 'https://games.example';
   const files = new Map<string, Response>();
