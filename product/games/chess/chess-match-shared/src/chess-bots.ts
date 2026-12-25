@@ -37,7 +37,6 @@ export type ChessReply = {
   readonly alternative: string | null;
 };
 
-// The worker can precompute both branches and leave the random draw to the caller.
 export function searchChessReply(
   position: string,
   difficulty: 'medium' | 'hard',

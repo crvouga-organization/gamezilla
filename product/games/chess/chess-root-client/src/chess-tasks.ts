@@ -21,7 +21,7 @@ function remote() {
     if (actor.remote) return actor;
     actor.stop();
   } catch {
-    // Hosts without worker support keep the incremental reviewer.
+    return null;
   }
   return null;
 }
