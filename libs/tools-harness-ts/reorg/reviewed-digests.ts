@@ -65,10 +65,6 @@ function rewritePins(
   return undefined;
 }
 
-/**
- * The move renames paths inside reviewed files, so their digests change. A
- * file is pinned again only when its committed content was the reviewed one.
- */
 export function repinReviewedFiles(root: string): readonly string[] {
   const [file] = listFiles(root, '--', PINS);
   if (file === undefined || !existsSync(join(root, MIRROR))) return [];
