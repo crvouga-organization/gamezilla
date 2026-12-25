@@ -4,6 +4,8 @@ import type {
 } from '@product/feedback-shared/browser';
 import { copyPicture, savePicture } from '@product/ui-shell-client/evidence';
 
+import { feedbackMedia } from './feedback-media';
+
 const SEARCH = 'https://duckduckgo.com/?q=';
 
 type HostWindow = Window & typeof globalThis;
@@ -45,8 +47,11 @@ function clipboardPort(
     },
     copyImage: async (url) => {
       try {
-        const response = await window.fetch(url);
-        return await copyPicture(window, await response.blob());
+        return await copyPicture(
+          window,
+          window.fetch(url).then((response) => response.blob()),
+          feedbackMedia
+        );
       } catch {
         return false;
       }

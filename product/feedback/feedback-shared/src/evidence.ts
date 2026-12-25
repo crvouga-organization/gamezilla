@@ -59,3 +59,23 @@ export type VideoCompressionPort = {
     options: VideoCompressionOptions
   ): Promise<CompressedVideo | null>;
 };
+
+export const DEFAULT_MAX_DIMENSION = 1920;
+export const JPEG_QUALITIES = [0.86, 0.72, 0.56] as const;
+
+export type EvidenceMediaPort = {
+  read(
+    source: Blob,
+    signal?: AbortSignal
+  ): Promise<Uint8Array<ArrayBuffer> | null>;
+  decodeNative(
+    source: string,
+    signal?: AbortSignal
+  ): Promise<Uint8Array<ArrayBuffer> | null>;
+  png(source: Blob): Promise<Blob | null>;
+  jpeg(
+    source: Blob,
+    background: string,
+    options: ImageNormalizationOptions
+  ): Promise<ScreenshotFile | null>;
+};

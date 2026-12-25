@@ -5958,6 +5958,7 @@
       "version": "0.0.0",
       "dependencies": {
         "@lingui/core": "catalog:",
+        "@platform/actor-shared": "workspace:*",
         "@platform/assert-shared": "workspace:*",
         "@platform/browser-client": "workspace:*",
         "@platform/clock-client": "workspace:*",
@@ -9492,6 +9493,7 @@
       "name": "@product/account-privacy-client",
       "version": "0.0.0",
       "dependencies": {
+        "@platform/actor-shared": "workspace:*",
         "@platform/async-client": "workspace:*",
         "@platform/clock-client": "workspace:*",
         "@platform/intl-format-client": "workspace:*",

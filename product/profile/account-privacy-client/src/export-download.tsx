@@ -12,7 +12,19 @@ import {
   Restriction,
 } from '@platform/ui-semantic-client/semantic-state';
 import type { JSX } from '@solidjs/web';
-import { Match, Show, Switch } from 'solid-js';
+import {
+  createEffect,
+  createMemo,
+  createSignal,
+  Match,
+  Show,
+  Switch,
+} from 'solid-js';
+import {
+  type DownloadLinks,
+  inlineDownloads,
+  prepareDownloads,
+} from './prepare-downloads';
 import {
   EXPORT_DOWNLOADABLE_MS,
   formatPrivacyMoment,
@@ -42,6 +54,44 @@ function ExportFile(props: {
   );
 }
 
+function useDownloads(props: {
+  readonly summary: string;
+  readonly detail: string;
+}) {
+  const source = createMemo(() => ({
+    summary: props.summary,
+    detail: props.detail,
+  }));
+  const inline = createMemo(() => inlineDownloads(source()));
+  const [prepared, setPrepared] = createSignal<{
+    source: ReturnType<typeof source>;
+    links: DownloadLinks;
+  } | null>(null);
+  createEffect(
+    () => (inline() ? null : source()),
+    (files) => {
+      if (!files) return;
+      const controller = new AbortController();
+      let links: DownloadLinks | null = null;
+      void prepareDownloads(files, controller.signal).then((result) => {
+        if (!result) return;
+        if (controller.signal.aborted) return result.release();
+        links = result;
+        setPrepared({ source: files, links });
+      });
+      return () => {
+        controller.abort();
+        links?.release();
+        setPrepared(null);
+      };
+    }
+  );
+  return () => {
+    const current = prepared();
+    return inline() ?? (current?.source === source() ? current.links : null);
+  };
+}
+
 function ExportReady(props: {
   readonly summary: string;
   readonly detail: string;
@@ -49,6 +99,7 @@ function ExportReady(props: {
 }): JSX.Element {
   const { t } = useLingui();
   const { i18n } = useLinguiRuntime();
+  const downloads = useDownloads(props);
   const until = (): string | null => {
     const ms = timestampMs(props.readyAt);
     return ms === null
@@ -56,38 +107,42 @@ function ExportReady(props: {
       : formatPrivacyMoment(ms + EXPORT_DOWNLOADABLE_MS, i18n().locale);
   };
   return (
-    <Section purpose="description" testId="privacy-export-ready">
-      <Narrative purpose="label" meaning="success">
-        <Trans>Your export is ready</Trans>
-      </Narrative>
-      <ExportFile
-        href={`data:text/plain;charset=utf-8,${encodeURIComponent(props.summary)}`}
-        testId="privacy-export-summary"
-        file="personal-data-summary.txt"
-        name={<Trans>Download readable summary</Trans>}
-        contents={<Trans>A text file to read yourself.</Trans>}
-      />
-      <ExportFile
-        href={`data:application/json;charset=utf-8,${encodeURIComponent(props.detail)}`}
-        testId="privacy-export-detail"
-        file="personal-data.json"
-        name={<Trans>Download reusable detail</Trans>}
-        contents={<Trans>A JSON file other tools can read.</Trans>}
-      />
-      <Narrative purpose="explanation">
-        <Trans>
-          Downloads are private to your recently proven account and expire 7
-          days after becoming ready.
-        </Trans>
-      </Narrative>
-      <Show when={until()}>
-        {(moment) => (
-          <Narrative purpose="explanation" testId="privacy-export-until">
-            {t`Available until ${moment()}`}
+    <Show when={downloads()} fallback={<ExportArriving />}>
+      {(links) => (
+        <Section purpose="description" testId="privacy-export-ready">
+          <Narrative purpose="label" meaning="success">
+            <Trans>Your export is ready</Trans>
           </Narrative>
-        )}
-      </Show>
-    </Section>
+          <ExportFile
+            href={links().summary}
+            testId="privacy-export-summary"
+            file="personal-data-summary.txt"
+            name={<Trans>Download readable summary</Trans>}
+            contents={<Trans>A text file to read yourself.</Trans>}
+          />
+          <ExportFile
+            href={links().detail}
+            testId="privacy-export-detail"
+            file="personal-data.json"
+            name={<Trans>Download reusable detail</Trans>}
+            contents={<Trans>A JSON file other tools can read.</Trans>}
+          />
+          <Narrative purpose="explanation">
+            <Trans>
+              Downloads are private to your recently proven account and expire 7
+              days after becoming ready.
+            </Trans>
+          </Narrative>
+          <Show when={until()}>
+            {(moment) => (
+              <Narrative purpose="explanation" testId="privacy-export-until">
+                {t`Available until ${moment()}`}
+              </Narrative>
+            )}
+          </Show>
+        </Section>
+      )}
+    </Show>
   );
 }
 
