@@ -7597,6 +7597,8 @@
         "@pkgs/sql-client-root-shared-ts": "workspace:*",
       },
       "devDependencies": {
+        "@pkgs/sql-client-sqlite-root-shared-ts": "workspace:*",
+        "@pkgs/sql-root-shared-ts": "workspace:*",
         "@types/bun": "catalog:",
         "@typescript/native": "catalog:",
         "typescript": "catalog:",
