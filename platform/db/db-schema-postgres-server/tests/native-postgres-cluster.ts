@@ -1,7 +1,9 @@
+// @io-wall-ok timers
 import { expect } from 'bun:test';
 import { execFileSync } from 'node:child_process';
 import * as fs from 'node:fs';
 import { join } from 'node:path';
+import { awaitConnections } from './await-connections';
 
 const restores = ['missing-wal', 'replay', 'end-of-log'] as const;
 const clusters = ['source', 'recovered', ...restores] as const;
@@ -114,16 +116,20 @@ export async function withCluster<T>(
       join(root, name + '.log'),
       'start'
     );
-    const settings = cmd(
-      'psql',
-      '-X',
-      '-A',
-      '-t',
-      '-w',
-      '-v',
-      'ON_ERROR_STOP=1',
-      '-c',
-      "SELECT current_setting('data_directory') WHERE inet_client_addr() IS NULL AND current_setting('listen_addresses') = ''"
+    const settings = await awaitConnections(
+      () =>
+        cmd(
+          'psql',
+          '-X',
+          '-A',
+          '-t',
+          '-w',
+          '-v',
+          'ON_ERROR_STOP=1',
+          '-c',
+          "SELECT current_setting('data_directory') WHERE inet_client_addr() IS NULL AND current_setting('listen_addresses') = ''"
+        ),
+      Bun.sleep
     );
     expect(settings.trim()).toBe(dir);
     return await body(cmd);
