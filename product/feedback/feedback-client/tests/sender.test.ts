@@ -64,7 +64,7 @@ describe('sending a bug report', () => {
           {
             name: 'froze.mp4',
             contentType: 'video/mp4',
-            bytes: new Uint8Array([1, 2, 3]),
+            bytes: new Uint8Array([99, 1, 2, 3, 99]).subarray(1, 4),
           },
         ],
       })
@@ -84,6 +84,9 @@ describe('sending a bug report', () => {
       throw new Error('the attachment was not sent as a file');
     expect(attachment.name).toBe('froze.mp4');
     expect(attachment.type).toBe('video/mp4');
+    expect(new Uint8Array(await attachment.arrayBuffer())).toEqual(
+      new Uint8Array([1, 2, 3])
+    );
   });
 });
 

@@ -16,6 +16,7 @@ import type {
   FeedbackCategory,
   ScreenshotFile,
 } from '@product/feedback-shared/types';
+import { readMediaBatch } from './media-bytes';
 import {
   type Check,
   hasFields,
@@ -254,15 +255,18 @@ export class BugReportStorage {
       isBugReportSubmission
     );
     if (!submission) return null;
-    const pictures: ScreenshotFile[] = [];
-    for (const key of await this.store.listKeys(`${folder}/pictures/`)) {
-      const object = await this.store.get(key);
-      if (object)
-        pictures.push({
-          contentType: object.contentType,
-          bytes: await readBytes(object.body),
-        });
-    }
+    const pictures = await readMediaBatch(
+      await this.store.listKeys(`${folder}/pictures/`),
+      async (key) => {
+        const object = await this.store.get(key);
+        return object
+          ? {
+              contentType: object.contentType,
+              bytes: await readBytes(object.body),
+            }
+          : null;
+      }
+    );
     return {
       submission,
       files: { pictures, attachments: await this.readKeptAttachments(folder) },
@@ -277,15 +281,13 @@ export class BugReportStorage {
         `${folder}/attachments.json`,
         isKeptAttachmentList
       )) ?? [];
-    const attachments: AttachmentFile[] = [];
-    for (const [index, description] of described.entries()) {
+    return readMediaBatch(described, async (description, index) => {
       const bytes = await readObjectBytes(
         this.store,
         `${folder}/attachments/${index}`
       ).catch(() => null);
-      if (bytes) attachments.push({ ...description, bytes });
-    }
-    return attachments;
+      return bytes ? { ...description, bytes } : null;
+    });
   }
 
   async dropWaiting(id: string): Promise<void> {

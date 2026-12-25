@@ -283,3 +283,35 @@ test('stops cloning mid-capture and cleans up the sandbox iframe when aborted', 
     render.mockRestore();
   }
 });
+
+test('native screenshot decodes binary bytes with private regions hidden during capture', async () => {
+  const region = document.createElement('div');
+  region.setAttribute('data-feedback-private', '');
+  region.style.visibility = 'visible';
+  document.body.append(region);
+  const original = Object.getOwnPropertyDescriptor(window, 'Capacitor');
+  let visibility = '';
+  Reflect.defineProperty(window, 'Capacitor', {
+    configurable: true,
+    value: {
+      isNativePlatform: () => true,
+      Plugins: {
+        FeedbackCapture: {
+          captureScreen: () => {
+            visibility = region.style.visibility;
+            return { base64: '/9j/AA==' };
+          },
+        },
+      },
+    },
+  });
+  try {
+    const file = await captureEvidence(document).screenshot.capture();
+    expect(visibility).toBe('hidden');
+    expect(region.style.visibility).toBe('visible');
+    expect(file?.bytes).toEqual(new Uint8Array([255, 216, 255, 0]));
+  } finally {
+    if (original) Reflect.defineProperty(window, 'Capacitor', original);
+    else Reflect.deleteProperty(window, 'Capacitor');
+  }
+});
