@@ -65,15 +65,21 @@ export function exportLine(
   moves: readonly StudyMove[],
   notes: Notes = {}
 ): string | null {
-  const entry: Entry = {
-    position,
-    actions: moves.map((move) => move.uci),
+  return exportStudy([
+    lineEntry({ position, actions: moves.map((move) => move.uci) }, notes),
+  ]);
+}
+
+export function lineEntry(path: StudyPath, notes: Notes = {}): Entry {
+  return {
+    ...path,
     result: 'branch',
     notes: Object.fromEntries(
-      Object.entries(notes).filter(([ply]) => Number(ply) <= moves.length)
+      Object.entries(notes).filter(
+        ([ply]) => Number(ply) <= path.actions.length
+      )
     ),
   };
-  return exportVariations([entry], entry);
 }
 
 function startingPosition(tags: Map<string, string>) {
@@ -337,23 +343,38 @@ export function exportVariations(
   book: readonly Entry[],
   path: StudyPath
 ): string | null {
+  return exportStudy(variationLines(book, path));
+}
+
+export function variationLines(book: readonly Entry[], path: StudyPath) {
   const lines = savedBranches(book, path.position);
   const main = lines.findIndex((line) => startsWith(line, path));
   if (main > 0) lines.unshift(...lines.splice(main, 1));
-  return exportStudy(lines);
+  return lines;
 }
 
 export function exportStudy(
   book: readonly Entry[],
   names: 'private' | 'include' = 'private'
 ): string | null {
+  const games: string[] = [];
+  return visitStudy(book, names, (game) => games.push(game))
+    ? games.join('\n\n')
+    : null;
+}
+
+export function visitStudy(
+  book: readonly Entry[],
+  names: 'private' | 'include',
+  emit: (game: string) => void
+) {
   if (!isBook(book)) return null;
   const branches = book.filter((entry) => entry.result === 'branch');
   if (!branches.length) return null;
   const roots = Map.groupBy(branches, (line) =>
     canonicalPosition(line.position)
   );
-  const games: string[] = [];
+  let length = 0;
   let remaining = MAX_MOVES;
   for (const [position, lines] of roots) {
     if (!position) return null;
@@ -365,10 +386,12 @@ export function exportStudy(
       return null;
     remaining -= tree.count;
     const tags = names === 'include' ? nameTags(tree.names) : '';
-    games.push(gameText(position, tree.moves, tags));
+    const game = gameText(position, tree.moves, tags);
+    length += game.length + (length ? 2 : 0);
+    if (length > PGN_LIMIT) return null;
+    emit(game);
   }
-  const text = games.join('\n\n');
-  return text.length <= PGN_LIMIT ? text : null;
+  return roots.size;
 }
 
 type NotedMove = Pick<StudyMove, 'fen' | 'san' | 'uci'> & { note: MoveNote };

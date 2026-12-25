@@ -4,7 +4,7 @@ import { Action } from '@platform/ui-semantic-client/semantic-action';
 import { Narrative } from '@platform/ui-semantic-client/semantic-content';
 import { ResponseField } from '@platform/ui-semantic-client/semantic-field';
 import { Section } from '@platform/ui-semantic-client/semantic-section';
-import { readNotation, writePgn } from '@product/chess-rules-shared/notation';
+import { readNotation } from '@product/chess-rules-shared/notation';
 import type { variantLine } from '@product/chess-rules-shared/variant';
 import {
   type Entry,
@@ -19,17 +19,18 @@ import {
 } from '@product/chess-study-client/study-notes';
 import {
   canonicalPosition,
-  exportLine,
-  exportStudy,
-  exportVariations,
   FEN_LIMIT,
-  importPgn,
+  lineEntry,
   MAX_MOVES,
   PGN_LIMIT,
   type PgnGame,
-  parseGames,
   pgnHeader,
+  variationLines,
 } from '@product/chess-study-client/study-pgn';
+import {
+  createPgnRunner,
+  type PgnJob,
+} from '@product/chess-study-client/study-pgn-jobs';
 import {
   analysis,
   type Session,
@@ -37,7 +38,7 @@ import {
   savedBranches,
 } from '@product/chess-study-client/study-session';
 import type { JSX } from '@solidjs/web';
-import { createMemo, createSignal, For, Show } from 'solid-js';
+import { createMemo, createSignal, For, onCleanup, Show } from 'solid-js';
 import { StudyCopy } from './study-annotation';
 
 function FenCopy(props: {
@@ -190,7 +191,10 @@ function GamePicker(props: {
   );
 }
 
-function useGamePicker(report: (problem?: 'invalid') => void) {
+function useGamePicker(
+  report: (problem?: 'invalid') => void,
+  run: ReturnType<typeof createPgnRunner>['run']
+) {
   const [games, setGames] = createSignal<readonly PgnGame[]>();
   const [selected, setSelected] = createSignal<readonly PgnGame[]>([]);
   const select = (items: readonly PgnGame[]) => {
@@ -201,14 +205,18 @@ function useGamePicker(report: (problem?: 'invalid') => void) {
     setGames(undefined);
     select([]);
   };
-  const preview = (text: string) => {
-    const items = parseGames(text);
-    if (!items) return report('invalid');
-    setGames(items);
-    select(items);
+  const preview = (source: string) =>
+    run({ kind: 'parse', source }, (items) => {
+      if (!Array.isArray(items)) return report('invalid');
+      setGames(items);
+      select(items);
+    });
+  const lines = (source: string, load: (entries: Entry[] | null) => void) => {
+    if (games()) return load(selected().flatMap((game) => game.entries));
+    run({ kind: 'parse', source }, (items) =>
+      load(Array.isArray(items) ? items.flatMap((game) => game.entries) : null)
+    );
   };
-  const lines = (source: string) =>
-    games() ? selected().flatMap((game) => game.entries) : importPgn(source);
   return { games, selected, select, preview, reset, lines };
 }
 
@@ -248,7 +256,7 @@ function StudyImport(props: {
         disabled={
           picker.games() ? !picker.selected().length : !props.source.trim()
         }
-        run={() => props.load(picker.lines(props.source))}
+        run={() => picker.lines(props.source, props.load)}
       />
     </>
   );
@@ -284,10 +292,17 @@ function problemText(problem: PgnProblem) {
     : undefined;
 }
 
-function currentPgn(state: StudyState) {
+function currentPgn(state: StudyState): PgnJob {
   if (state.variant)
-    return writePgn({ ...state.path(), variant: state.variant });
-  return exportLine(state.line.position, state.moves(), state.branch()?.notes);
+    return {
+      kind: 'writeVariant',
+      line: { ...state.path(), variant: state.variant },
+    };
+  return {
+    kind: 'export',
+    book: [lineEntry(state.path(), state.branch()?.notes)],
+    names: 'private',
+  };
 }
 
 type PgnProps = {
@@ -299,7 +314,7 @@ type PgnProps = {
 function StudyExports(props: {
   study: PgnProps;
   disabled: boolean;
-  write: (text: string | null, failure?: PgnProblem) => void;
+  write: (job: PgnJob, failure?: PgnProblem) => void;
 }): JSX.Element {
   const { book, state } = props.study;
   const branches = () => savedBranches(book.entries(), state.line.position);
@@ -319,7 +334,11 @@ function StudyExports(props: {
           label={t`Export all saved variations from this starting position`}
           disabled={props.disabled}
           run={() =>
-            props.write(exportVariations(book.entries(), state.path()))
+            props.write({
+              kind: 'export',
+              book: variationLines(book.entries(), state.path()),
+              names: 'private',
+            })
           }
         />
       </Show>
@@ -328,14 +347,26 @@ function StudyExports(props: {
           purpose="alternative"
           label={t`Export entire study`}
           disabled={props.disabled}
-          run={() => props.write(exportStudy(book.entries()))}
+          run={() =>
+            props.write({
+              kind: 'export',
+              book: book.entries(),
+              names: 'private',
+            })
+          }
         />
         <Show when={book.entries().some((line) => line.lineName)}>
           <Action
             purpose="alternative"
             label={t`Export entire study with line names`}
             disabled={props.disabled}
-            run={() => props.write(exportStudy(book.entries(), 'include'))}
+            run={() =>
+              props.write({
+                kind: 'export',
+                book: book.entries(),
+                names: 'include',
+              })
+            }
           />
           <Narrative purpose="metadata">
             <Trans>
@@ -363,29 +394,49 @@ function variantGame(source: string) {
   );
 }
 
-function loadVariant(text: string, open: PgnProps['open']) {
-  const line = readNotation(text, MAX_MOVES);
-  if (!line?.variant) return 'invalid';
-  open(analysis(line.position, line.actions, line.variant));
-  return undefined;
-}
-
 export function StudyPgn(props: PgnProps): JSX.Element {
   const [expanded, setExpanded] = createSignal(false);
   const [source, setSource] = createSignal('');
   const [problem, setProblem] = createSignal<PgnProblem>();
-  const write = (text: string | null, failure: PgnProblem = 'export') => {
-    setProblem(text === null ? failure : undefined);
-    if (text !== null) setSource(text);
+  const runner = createPgnRunner();
+  onCleanup(runner.cancel);
+  const run: typeof runner.run = (job, done) => {
+    const path = props.state.path();
+    const book = props.book.entries();
+    runner.run(job, (result) => {
+      if (path === props.state.path() && book === props.book.entries())
+        done(result);
+    });
   };
-  const picker = useGamePicker(setProblem);
+  const write = (job: PgnJob, failure: PgnProblem = 'export') =>
+    run(job, (text) => {
+      if (typeof text !== 'string') {
+        setProblem(failure);
+        return;
+      }
+      setProblem(undefined);
+      setSource(text);
+    });
+  const picker = useGamePicker(setProblem, run);
+  const loadVariant = () =>
+    run({ kind: 'variant', source: source() }, (line) => {
+      if (!line || typeof line === 'string' || Array.isArray(line)) {
+        setProblem('invalid');
+        return;
+      }
+      setProblem(undefined);
+      props.open(analysis(line.position, line.actions, line.variant));
+    });
   return (
     <Section purpose="form">
       <Action
         purpose="support"
         expanded={expanded()}
         label={expanded() ? t`Hide PGN` : t`Import or export PGN`}
-        run={() => setExpanded((v) => !v)}
+        run={() => {
+          runner.cancel();
+          setExpanded((v) => !v);
+        }}
       />
       <Show when={expanded()}>
         <Show when={!props.state.practice}>
@@ -398,6 +449,7 @@ export function StudyPgn(props: PgnProps): JSX.Element {
           value={source()}
           limit={PGN_LIMIT + 1}
           onEdit={(value) => {
+            runner.cancel();
             picker.reset();
             setSource(value);
           }}
@@ -421,7 +473,7 @@ export function StudyPgn(props: PgnProps): JSX.Element {
           <Action
             purpose="primary"
             label={t`Import and analyze`}
-            run={() => setProblem(loadVariant(source(), props.open))}
+            run={loadVariant}
           />
         </Show>
       </Show>
