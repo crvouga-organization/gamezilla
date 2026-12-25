@@ -19,15 +19,13 @@ import { expect, fn, userEvent, within } from 'storybook/test';
 import type { Meta, StoryObj } from 'storybook-solidjs-vite';
 import { numberlinkContentFrame } from './numberlink-content-frame';
 import { cutThroughWithPointer } from './numberlink-cut-through.example';
-import {
-  DENSE_NUMBERLINK,
-  LONG_LABEL_NUMBERLINK,
-} from './numberlink-extremes.example';
 import { numberlinkGameClient } from './numberlink-game-client';
 import { numberlinkGeometry } from './numberlink-geometry.example';
 import { NumberlinkPlayer } from './numberlink-player';
 import {
+  DENSE_NUMBERLINK,
   FIVE_BY_FIVE,
+  LONG_LABEL_NUMBERLINK,
   PATH_1,
   PATH_3,
   PATH_4,

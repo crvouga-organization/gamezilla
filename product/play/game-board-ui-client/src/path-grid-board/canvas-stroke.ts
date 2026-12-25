@@ -1,11 +1,11 @@
 import type { PathGridBoardProps } from '../path-grid-pointer';
+import { createBackground } from './background-painter';
 import {
   activeBounds,
   type CanvasPalette,
   type DirtyRect,
   drawActivePath,
-  drawGhosts,
-  drawSavedPath,
+  drawBackground,
   readCanvasPalette,
 } from './canvas-draw';
 import type { LiveStroke, LiveStrokeFrame } from './live-stroke';
@@ -13,6 +13,7 @@ import type { LiveStroke, LiveStrokeFrame } from './live-stroke';
 const MAX_DPR = 3;
 
 type CanvasState = {
+  readonly background: ReturnType<typeof createBackground>;
   mode: 'idle' | 'active' | 'all';
   rafId: number;
   pending: LiveStrokeFrame | null;
@@ -81,8 +82,9 @@ function canUseCanvas(board: PathGridBoardProps, root: HTMLElement): boolean {
   );
 }
 
-function createCanvasState(): CanvasState {
+function createCanvasState(port: LiveStroke): CanvasState {
   return {
+    background: createBackground(port.openBackgroundPainter),
     mode: 'idle',
     rafId: 0,
     pending: null,
@@ -120,6 +122,7 @@ function sizeCanvas(
     source.grid.rows === state.lastRows
   )
     return false;
+  state.background.clear();
   state.lastWidth = pxW;
   state.lastHeight = pxH;
   state.lastCols = source.grid.columns;
@@ -149,22 +152,17 @@ function renderAll(
   if (!pal) return;
   ctx.clearRect(0, 0, grid.columns * 100, grid.rows * 100);
   state.lastDirty = null;
-  drawGhosts(ctx, frame, pal);
-  for (const path of frame.paths) {
-    if (path.pairId === frame.pairId) continue;
-    const style = frame.styles.get(path.pairId);
-    if (!style) continue;
-    drawSavedPath(
-      ctx,
-      {
-        cells: path.cells,
-        color: pal.tones.get(style.tone) ?? pal.text,
-        stitch: style.stitch,
-        connected: frame.connected.has(path.pairId),
-      },
-      pal
-    );
-  }
+  const bitmap = state.background.take(frame);
+  if (bitmap) {
+    try {
+      ctx.drawImage(bitmap, 0, 0, grid.columns * 100, grid.rows * 100);
+    } catch {
+      state.background.dispose();
+      drawBackground(ctx, frame, pal);
+    } finally {
+      bitmap.close();
+    }
+  } else drawBackground(ctx, frame, pal);
   const activeStyle = frame.styles.get(frame.pairId);
   if (activeStyle) {
     drawActivePath(
@@ -257,6 +255,7 @@ function resetCanvas(
     state.rafId = 0;
   }
   state.pending = null;
+  state.background.clear();
   state.palette = null;
   state.buttons = null;
   state.lastDirty = null;
@@ -303,7 +302,7 @@ export function attachCanvasStroke(
   const ctx = canvas.getContext('2d');
   if (!ctx) return () => undefined;
   const context = ctx;
-  const state = createCanvasState();
+  const state = createCanvasState(port);
 
   function flushFrame() {
     state.rafId = 0;
@@ -335,6 +334,8 @@ export function attachCanvasStroke(
     }
     const view = root.ownerDocument.defaultView;
     if (view?.requestAnimationFrame) {
+      if (state.palette && (state.mode === 'all' || frame.severed.length > 0))
+        state.background.prepare(frame, state.palette, state);
       if (!state.rafId) state.rafId = view.requestAnimationFrame(flushFrame);
     } else flushFrame();
     return true;
@@ -345,6 +346,7 @@ export function attachCanvasStroke(
   port.clearFrame = clearFrame;
   return () => {
     clearFrame();
+    state.background.dispose();
     if (port.paintFrame === paintFrame) delete port.paintFrame;
     if (port.clearFrame === clearFrame) delete port.clearFrame;
   };

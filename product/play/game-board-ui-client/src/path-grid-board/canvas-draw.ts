@@ -1,8 +1,12 @@
 import {
   PATH_ART,
   type PathTone,
-} from '@product/game-ui-client/game-tile/board-art';
+} from '@product/game-ui-client/game-tile/path-art';
 import type { LiveStrokeFrame } from './live-stroke';
+
+type DrawingContext =
+  | CanvasRenderingContext2D
+  | OffscreenCanvasRenderingContext2D;
 
 const STITCH_DASHES: readonly (readonly number[])[] = PATH_ART.stitches.map(
   (pattern) =>
@@ -70,10 +74,7 @@ function isCollinear(cells: readonly Cell[], index: number): boolean {
   );
 }
 
-function tracePolyline(
-  ctx: CanvasRenderingContext2D,
-  cells: readonly Cell[]
-): void {
+function tracePolyline(ctx: DrawingContext, cells: readonly Cell[]): void {
   const first = cells[0];
   if (!first || cells.length < 2) return;
   ctx.beginPath();
@@ -108,7 +109,7 @@ export function activeBounds(cells: readonly Cell[]): DirtyRect | null {
 }
 
 function drawTip(
-  ctx: CanvasRenderingContext2D,
+  ctx: DrawingContext,
   cell: Cell,
   options: {
     readonly radius: number;
@@ -126,8 +127,8 @@ function drawTip(
   ctx.stroke();
 }
 
-export function drawGhosts(
-  ctx: CanvasRenderingContext2D,
+function drawGhosts(
+  ctx: DrawingContext,
   frame: LiveStrokeFrame,
   palette: CanvasPalette
 ): void {
@@ -146,8 +147,8 @@ export function drawGhosts(
   ctx.setLineDash([]);
 }
 
-export function drawSavedPath(
-  ctx: CanvasRenderingContext2D,
+function drawSavedPath(
+  ctx: DrawingContext,
   stroke: StrokeDraw,
   palette: CanvasPalette
 ): void {
@@ -179,7 +180,7 @@ export function drawSavedPath(
 }
 
 export function drawActivePath(
-  ctx: CanvasRenderingContext2D,
+  ctx: DrawingContext,
   stroke: StrokeDraw,
   palette: CanvasPalette
 ): void {
@@ -198,3 +199,41 @@ export function drawActivePath(
     });
   }
 }
+
+export function drawBackground(
+  ctx: DrawingContext,
+  frame: LiveStrokeFrame,
+  pal: CanvasPalette
+) {
+  drawGhosts(ctx, frame, pal);
+  for (const path of frame.paths) {
+    if (path.pairId === frame.pairId) continue;
+    const style = frame.styles.get(path.pairId);
+    if (!style) continue;
+    drawSavedPath(
+      ctx,
+      {
+        cells: path.cells,
+        color: pal.tones.get(style.tone) ?? pal.text,
+        stitch: style.stitch,
+        connected: frame.connected.has(path.pairId),
+      },
+      pal
+    );
+  }
+}
+
+export type Background = {
+  readonly width: number;
+  readonly height: number;
+  readonly columns: number;
+  readonly rows: number;
+  readonly frame: LiveStrokeFrame;
+  readonly palette: CanvasPalette;
+};
+
+export type BackgroundPainter = {
+  ask(input: Background): Promise<ImageBitmap>;
+  pending(): number;
+  stop(): void;
+};

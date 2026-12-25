@@ -50,6 +50,7 @@
     "./game-tile/board-art": "./src/game-tile/board-art.tsx",
     "./game-tile/court-art": "./src/game-tile/court-art.tsx",
     "./game-tile/game-tile.module.css": "./src/game-tile/game-tile.module.css",
+    "./game-tile/path-art": "./src/game-tile/path-art.ts",
     "./game-tile/puzzle-art": "./src/game-tile/puzzle-art.tsx",
     "./game-turn-pill": "./src/game-turn-pill/index.tsx",
     "./game-ui.module.css": "./src/game-ui.module.css",

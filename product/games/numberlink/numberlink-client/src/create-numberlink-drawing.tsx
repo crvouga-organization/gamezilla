@@ -38,6 +38,7 @@ import {
   createMemo,
   createSignal,
 } from 'solid-js';
+import { openBackgroundPainter } from './path-background.actor';
 
 type DrawingPorts = {
   readonly definition: Accessor<NumberlinkDefinition>;
@@ -211,7 +212,7 @@ function createGestureViews(
 }
 
 function createGesture(ports: DrawingPorts) {
-  const liveStroke: LiveStroke = {};
+  const liveStroke: LiveStroke = { openBackgroundPainter };
   const snapshot = createSnapshot(ports);
   const paintCanvas = createCanvasPainter(ports, liveStroke);
   const position = createMemo(
