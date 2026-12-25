@@ -97,3 +97,29 @@ test('watch versions are isolated across reorders, deletes and independent reade
   });
   expect(await watch('three', 'six')).toEqual([{ id: 2 }]);
 });
+
+test('legacy SQLite workers return ordinary watch rows and a harmless hash probe', async () => {
+  await using db = await openBatchFixture(true);
+  const project = queryProjector(db.client);
+  if (project === undefined) throw new Error('web projector unavailable');
+  const statement = { sql: 'SELECT id FROM batch_rows', values: [] };
+  const watch = (base: string | null, version: string) =>
+    project.read({
+      ...statement,
+      projection: { kind: 'watch', base, version },
+    });
+  expect(await watch(null, 'first')).toEqual([]);
+  await db.client.run(insertRow(7));
+  expect(await watch('first', 'second')).toEqual([{ id: 7 }]);
+  expect(
+    await project.read({
+      sql: 'SELECT 1',
+      values: [],
+      projection: {
+        kind: 'hash',
+        tables: [['batch_rows', statement]],
+        limit: 1,
+      },
+    })
+  ).toEqual([{ '1': 1 }]);
+});

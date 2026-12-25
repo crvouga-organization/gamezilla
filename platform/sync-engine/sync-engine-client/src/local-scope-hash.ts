@@ -1,6 +1,7 @@
 import type { SqlClient } from '@platform/sql-client-shared/interface';
 import { queryProjector } from '@platform/sql-client-shared/query-projection';
 import { Sql } from '@platform/sql-shared/sql';
+import { applyHardLimit } from '@platform/sync-engine-shared/apply-hard-limit';
 import { hashQueryTables } from '@platform/sync-engine-shared/canonical';
 import type { MutationEnv } from '@platform/sync-engine-shared/mutations-types';
 import type {
@@ -38,24 +39,8 @@ export async function computeLocalScopeHash(args: {
   };
 
   const limit = args.query.limit ?? DEFAULT_QUERY_LIMIT;
-  const projector = queryProjector(args.db);
-  if (projector !== undefined) {
-    const plan = await captureTables(args.query, ctx.env, parsed);
-    if (plan !== null) {
-      try {
-        // Older owners ignore the extension and execute only this harmless read.
-        const hash = await projector.read({
-          sql: 'SELECT 1',
-          values: [],
-          projection: { kind: 'hash', tables: plan, limit },
-        });
-        if (typeof hash === 'string' && /^[a-f0-9]{64}$/.test(hash))
-          return hash;
-      } catch {
-        return null;
-      }
-    }
-  }
+  const hash = await projectedHash(args.db, args.query, ctx.env, parsed, limit);
+  if (hash !== undefined) return hash;
   let tables: Readonly<Record<string, readonly QueryRow[]>>;
   try {
     tables = await args.query.run(ctx, parsed);
@@ -63,19 +48,34 @@ export async function computeLocalScopeHash(args: {
     return null;
   }
 
-  const limited: Record<string, readonly QueryRow[]> = Object.create(null);
-  let remaining = limit;
-  for (const [name, rows] of Object.entries(tables)) {
-    const kept =
-      rows.length <= remaining ? rows : rows.slice(0, Math.max(0, remaining));
-    limited[name] = kept;
-    remaining -= kept.length;
-  }
-  return hashQueryTables(limited);
+  return hashQueryTables(applyHardLimit(tables, limit));
 }
 
-// Only direct table reads can be replayed in SQLite. A query which inspects,
-// changes or combines its results needs the ordinary row-returning client.
+async function projectedHash(
+  db: SqlClient,
+  query: QueryDef<unknown>,
+  env: QueryCtx['env'],
+  params: unknown,
+  limit: number
+): Promise<string | null | undefined> {
+  const projector = queryProjector(db);
+  if (projector === undefined) return undefined;
+  const plan = await captureTables(query, env, params);
+  if (plan === null) return undefined;
+  try {
+    const hash = await projector.read({
+      sql: 'SELECT 1',
+      values: [],
+      projection: { kind: 'hash', tables: plan, limit },
+    });
+    return typeof hash === 'string' && /^[a-f0-9]{64}$/.test(hash)
+      ? hash
+      : undefined;
+  } catch {
+    return null;
+  }
+}
+
 async function captureTables(
   query: QueryDef<unknown>,
   env: QueryCtx['env'],

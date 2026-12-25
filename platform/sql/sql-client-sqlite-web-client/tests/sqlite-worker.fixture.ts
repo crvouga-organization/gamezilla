@@ -33,6 +33,10 @@ export function createFakeWorker(
   const detach = attachSqliteWorkerHost(channel.port2, {
     handle: async (request) => {
       trace?.requests.push(request);
+      if (trace?.legacy && request.op === 'query') {
+        const { sql, values } = request.args;
+        return host.handle({ ...request, args: { sql, values } });
+      }
       const response = await host.handle(request);
       if (trace?.legacy && request.op === 'open' && response.ok)
         return {

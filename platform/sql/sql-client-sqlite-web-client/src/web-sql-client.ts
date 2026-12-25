@@ -445,6 +445,20 @@ function createChangeFeed(dbName: string, transport: WebSqlTransport) {
   };
 }
 
+function attachWebProjections(
+  client: WebSqlClient,
+  transport: WebSqlTransport,
+  gate: ConnectionGate
+): void {
+  attachQueryProjector(client, {
+    version: () => crypto.randomUUID(),
+    read: (query) =>
+      query.projection.kind === 'forget'
+        ? transport.request('query', query)
+        : gate.use(() => transport.request('query', query)),
+  });
+}
+
 export function createWebSqlClient(
   dbName: string,
   options: WebSqlClientOptions
@@ -501,14 +515,7 @@ export function createWebSqlClient(
         mode,
       }),
   };
-  attachQueryProjector(client, {
-    version: () => crypto.randomUUID(),
-    // Best-effort release must never reconnect a detached page.
-    read: (query) =>
-      query.projection.kind === 'forget'
-        ? transport.request('query', query)
-        : gate.use(() => transport.request('query', query)),
-  });
+  attachWebProjections(client, transport, gate);
   attachLifecycle(client, transport, options, gate);
   return client;
 }
