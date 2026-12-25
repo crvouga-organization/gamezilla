@@ -2,7 +2,6 @@ import type { Assert } from '@platform/assert-shared/assert';
 import { hotAssert } from '@platform/assert-shared/hot-asserts';
 import { present } from '@platform/assert-shared/present';
 import { isNamespacedKeyword } from '@platform/keyword-shared/keyword';
-import { isMessageEnvelope } from '@platform/message-shared/message';
 import { RoomCacheInvalidated } from '@platform/room-shared/cache-invalidation';
 import type { QueuedCommand } from '@platform/room-shared/core-storage';
 import { plainDeepEqual } from '@platform/room-shared/plain-deep-equal';
@@ -115,27 +114,16 @@ function reduceAll<S extends RoomState, E extends RoomEvent>(
   return s;
 }
 
-export function assertHydratable(entries: readonly LogEntry[]): void {
-  for (const [index, entry] of entries.entries()) {
-    if (!isMessageEnvelope(entry.event)) {
-      throw new Error(
-        `persisted committed entry must carry a valid message envelope (seq=${String(entry.seq)})`
-      );
-    }
-    if (entry.seq !== index + 1) {
-      throw new Error(
-        `persisted committed log must be contiguous from seq 1 (index=${String(index)} seq=${String(entry.seq)})`
-      );
-    }
-  }
-}
-
 export function appendCommitted<
   S extends RoomState,
   C extends RoomCommandPayload,
   E extends RoomEvent,
   Identity,
->(core: ClientCore<S, C, E, Identity>, batch: readonly LogEntry<E>[]): void {
+>(
+  core: ClientCore<S, C, E, Identity>,
+  batch: readonly LogEntry<E>[],
+  replaySkips?: ReadonlySet<number>
+): void {
   if (batch.length === 0) return;
   const a: Assert = hotAssert();
   let state = core.committed;
@@ -147,7 +135,11 @@ export function appendCommitted<
       'log entries must extend lastSeq contiguously',
       { lastSeq, got: e.seq }
     );
-    if (!RoomCacheInvalidated.is(e.event) && !RoomEventWithheld.is(e.event))
+    if (
+      replaySkips
+        ? !replaySkips.has(i)
+        : !RoomCacheInvalidated.is(e.event) && !RoomEventWithheld.is(e.event)
+    )
       state = core.module.reduce(state, e.event);
     core.entries.push(e);
     lastSeq = e.seq;

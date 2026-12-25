@@ -1,6 +1,9 @@
 import { expect, test } from 'bun:test';
 import { present } from '@platform/assert-shared/present';
+import { installActorHost } from '@platform/async-shared/actor';
+import { localPorts } from '@platform/async-shared/actor-protocol';
 import { ROOM_WIRE_KIND, WIRE_VERSION } from '@platform/room-shared/wire';
+import decodeEntry from '../src/room-decode.actor';
 import { Socket, websocketRig } from './reference-websocket';
 
 test('the existing foreground heartbeat measures one round trip on the injected client clock', async () => {
@@ -153,5 +156,66 @@ test('a failed ping send reconnects and leaves no sample from the failed socket'
     expect(rig.clock.pendingOneShotCount()).toBe(0);
   } finally {
     rig.dispose();
+  }
+});
+
+test('a bulk welcome orders subsequent acknowledgements without delaying heartbeat or leaking across reconnect', async () => {
+  const rig = await websocketRig();
+  const names: string[] = [];
+  const uninstall = installActorHost((name) => {
+    names.push(name);
+    const [client, worker] = localPorts();
+    decodeEntry(worker);
+    return client;
+  });
+  try {
+    const seen: unknown[] = [];
+    rig.transport.subscribe((value) => seen.push(value));
+    const welcome = { kind: 'welcome', padding: 'w'.repeat(20000) };
+    const ack = { kind: 'committed' };
+    rig.socket.onmessage?.({ data: JSON.stringify(ack) });
+    expect(names).toEqual([]);
+    rig.socket.onmessage?.({ data: JSON.stringify(welcome) });
+    rig.socket.onmessage?.({ data: JSON.stringify(ack) });
+    rig.transport.probeLiveness();
+    rig.clock.advance(3);
+    rig.socket.pong();
+    expect(rig.milliseconds).toEqual([3]);
+    expect(seen).toEqual([ack]);
+    for (let i = 0; i < 20; i++) await Promise.resolve();
+    expect(seen).toEqual([ack, welcome, ack]);
+    expect(names).toEqual(['room-decode']);
+    rig.socket.onmessage?.({ data: JSON.stringify(welcome) });
+    rig.transport.reconnectNow();
+    for (let i = 0; i < 20; i++) await Promise.resolve();
+    const replacement = present(Socket.instances[1], 'replacement');
+    replacement.open();
+    replacement.onmessage?.({ data: '42' });
+    expect(seen).toEqual([ack, welcome, ack, 42]);
+  } finally {
+    rig.dispose();
+    uninstall();
+  }
+});
+
+test('a stalled room decoder replays the original backlog once in order', async () => {
+  const rig = await websocketRig();
+  const uninstall = installActorHost(() => ({
+    listen: () => {},
+    post: () => {},
+    close: () => {},
+  }));
+  try {
+    const seen: unknown[] = [];
+    rig.transport.subscribe((value) => seen.push(value));
+    rig.socket.onmessage?.({ data: ' '.repeat(20000) + '1' });
+    rig.socket.onmessage?.({ data: '2' });
+    expect(seen).toEqual([]);
+    rig.clock.advance(1000);
+    await Promise.resolve();
+    expect(seen).toEqual([1, 2]);
+  } finally {
+    rig.dispose();
+    uninstall();
   }
 });

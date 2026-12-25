@@ -2,21 +2,21 @@ import { assert } from '@platform/assert-shared/singleton';
 import type { Timers } from '@platform/clock-shared/types';
 import type { Logger } from '@platform/logger-shared/logger';
 import type { PubSub, PubSubStatus } from '@platform/pubsub-shared/interface';
-import { decodePayload, encodePayload } from '@platform/pubsub-shared/payload';
+import { encodePayload } from '@platform/pubsub-shared/payload';
 import { PubSubClosedError } from '@platform/pubsub-shared/pubsub-closed-error';
 import { PubSubPublishError } from '@platform/pubsub-shared/pubsub-publish-error';
 import type { Topic } from '@platform/pubsub-shared/topic';
 import { assertValidTopic } from '@platform/pubsub-shared/topic';
+import { type DecodedHubFrame, decodeHub, hubDecode } from './hub-decode.actor';
+import { OrderedDecoder } from './ordered-decoder';
 import { fullJitterDelayMs } from './reconnect-backoff';
 import type { OpenSocket, SocketConnection } from './socket';
 import { TopicGrants } from './topic-grants';
 import {
   type ClientFrame,
   encodeFrame,
-  type HubFrame,
   KEEPALIVE_PING,
   KEEPALIVE_PONG,
-  parseHubFrame,
 } from './wire';
 
 type Handler = (data: unknown) => void;
@@ -41,6 +41,7 @@ export function createWebSocketPubSub(options: WebSocketPubSubOptions): PubSub {
 }
 
 type Live = {
+  readonly decoder: OrderedDecoder<DecodedHubFrame>;
   readonly socket: SocketConnection;
   readonly wantedAtConnect: readonly Topic[];
   readonly unanswered: Topic[];
@@ -67,7 +68,8 @@ class WebSocketPubSub implements PubSub {
   private reconnectAttempt = 0;
   private reconnectTimer: unknown | null = null;
   private keepaliveTimer: unknown | null = null;
-  private readonly topics = new Map<Topic, Set<Handler>>();
+  private subscriptionEpoch = 0;
+  private readonly topics = new Map<Topic, Map<Handler, number>>();
   private readonly grants = new TopicGrants();
   private readonly statusListeners = new Set<(s: PubSubStatus) => void>();
   private readonly connectWaiters = new Set<() => void>();
@@ -124,10 +126,10 @@ class WebSocketPubSub implements PubSub {
     let set = this.topics.get(topic);
     const isFirst = !set;
     if (!set) {
-      set = new Set();
+      set = new Map();
       this.topics.set(topic, set);
     }
-    set.add(handler);
+    if (!set.has(handler)) set.set(handler, ++this.subscriptionEpoch);
     if (isFirst && this.live?.admitted) this.subscribeWanted(topic);
     return () => this.unsubscribeHandler(topic, handler);
   }
@@ -158,6 +160,7 @@ class WebSocketPubSub implements PubSub {
     this.currentStatus = 'down';
     const live = this.live;
     this.live = null;
+    live?.decoder.stop();
     live?.socket.close();
     this.flushConnectWaiters();
     assert.ok(
@@ -216,6 +219,15 @@ class WebSocketPubSub implements PubSub {
       },
     });
     live = {
+      decoder: new OrderedDecoder(
+        hubDecode,
+        decodeHub,
+        (frame, epoch) => {
+          if (live !== null && this.live === live)
+            this.onFrame(live, frame, epoch);
+        },
+        this.options.timers
+      ),
       socket,
       wantedAtConnect,
       unanswered: [],
@@ -228,15 +240,15 @@ class WebSocketPubSub implements PubSub {
   private receive(live: Live, raw: string): void {
     live.awaitingPong = false;
     if (raw === KEEPALIVE_PONG) return;
-    const frame = parseHubFrame(raw);
+    live.decoder.receive(raw, this.subscriptionEpoch);
+  }
+
+  private onFrame(live: Live, frame: DecodedHubFrame, epoch: number): void {
     if (frame === null) {
       this.options.logger.warn('malformed hub frame dropped');
       return;
     }
-    this.onFrame(live, frame);
-  }
 
-  private onFrame(live: Live, frame: HubFrame): void {
     assert.equals(
       this.live,
       live,
@@ -266,7 +278,8 @@ class WebSocketPubSub implements PubSub {
       this.scheduleReconnect();
       return;
     }
-    this.dispatch(frame.topic, frame.data);
+    if (live.admitted && this.grants.isGranted(frame.topic))
+      this.dispatch(frame.topic, frame.data, epoch);
   }
 
   private subscribeGranted(): void {
@@ -324,12 +337,16 @@ class WebSocketPubSub implements PubSub {
     this.flushConnectWaiters();
   }
 
-  private dispatch(topic: Topic, raw: string): void {
+  private dispatch(topic: Topic, data: unknown, epoch: number): void {
     const set = this.topics.get(topic);
     if (!set) return;
-    const data = decodePayload(raw, this.options.logger);
-    if (data === undefined) return;
-    for (const handler of [...set]) {
+    if (data === undefined) {
+      this.options.logger.warn('malformed payload dropped');
+      return;
+    }
+    // A new subscription cannot receive a frame already in flight at join.
+    for (const [handler, joined] of [...set]) {
+      if (joined > epoch) continue;
       try {
         handler(data);
       } catch (error) {
@@ -365,6 +382,7 @@ class WebSocketPubSub implements PubSub {
 
   private connectionLost(live: Live | null): void {
     if (this.closed) return;
+    live?.decoder.stop();
     if (live !== null && !live.admitted) this.renewCredentials = true;
     this.clearTimer('keepaliveTimer');
     assert.equals(
@@ -399,6 +417,7 @@ class WebSocketPubSub implements PubSub {
       const old = this.live;
       this.live = null;
       this.clearTimer('keepaliveTimer');
+      old?.decoder.stop();
       old?.socket.close();
       this.linkEvents.reconnectDue();
     }, delay);
