@@ -10,6 +10,7 @@ import {
   type TurnGames,
 } from '@platform/turn-game-shared/game-rules';
 import { replayOpponentSearchReceipt } from '@product/game-matchmaking-search-shared/opponent-search-receipt';
+import { isMonitorAccount } from '@product/game-matchmaking-search-shared/ready-opponent-pools';
 import {
   OPPONENT_POOL_KEY,
   OPPONENT_RATING_KEY,
@@ -44,7 +45,6 @@ import {
 } from './multiplayer-space-access';
 import { OpponentRequested } from './opponent-requested';
 import { publishMatchGame } from './publish-match-game';
-import { isMonitorAccount } from './ready-opponent-pools';
 import { readOngoingGames, reconcileLiveGames } from './reconcile-live-games';
 import {
   projectOpponentSearch,

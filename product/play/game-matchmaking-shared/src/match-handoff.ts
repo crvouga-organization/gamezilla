@@ -12,6 +12,7 @@ import {
   gameSides,
   type TurnGames,
 } from '@platform/turn-game-shared/game-rules';
+import { readyOpponentPools } from '@product/game-matchmaking-search-shared/ready-opponent-pools';
 import {
   OPPONENT_SEARCH_RADIUS,
   OPPONENT_TIME_CONTROL_KEY,
@@ -31,7 +32,6 @@ import {
   stakesOf,
 } from './match-choice';
 import { multiplayerSeatOwners } from './multiplayer-roster';
-import { readyOpponentPools } from './ready-opponent-pools';
 import { projectFormedOpponentSearches } from './search-projection';
 
 type ColourTieBreak = () => boolean;

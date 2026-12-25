@@ -1,7 +1,7 @@
 import { deleteWaitingIdsQuery } from '@platform/matchmaking-sql-shared/matchmaker-queries';
 import type { SqlTx } from '@platform/sql-client-shared/interface';
 import sql, { join } from '@platform/sql-shared/sql';
-import { MONITOR_SIGNATURE_PATTERN } from '@product/game-matchmaking-search-shared/monitor-pool';
+import { MONITOR_SIGNATURE_PATTERN } from './monitor-pool';
 
 const MONITOR_WAIT_MS = 120_000;
 
