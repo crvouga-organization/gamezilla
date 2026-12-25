@@ -8,9 +8,9 @@ import { isWritten } from '@product/moderation-shared/stored-text';
 import { usernameRuleSnapshot } from '@product/moderation-shared/username-rules';
 import type { UserSearchResult } from '@product/user-search-shared/user-search-types';
 import {
+  completeOrder,
   profileOrder,
   profilesAt,
-  rankProfiles,
   type SearchHitRow,
 } from './profile-order';
 
@@ -73,12 +73,12 @@ type Ranking = {
 type Delivery = {
   timers: Timers | undefined;
   now: (() => number) | undefined;
-  done: (results: readonly UserSearchResult[]) => void;
+  done: (order: Uint32Array) => void;
 };
 
 function local(job: Ranking, { now, timers, done }: Delivery) {
   if (!timers) {
-    done(rankProfiles(job.rows, job.query, job.policy, job.limit));
+    done(completeOrder(job.rows, job.query, job.policy, job.limit));
     return;
   }
   const work = profileOrder(job.rows, job.query, job.policy, job.limit);
@@ -88,7 +88,7 @@ function local(job: Ranking, { now, timers, done }: Delivery) {
       const step = work.next();
       if (step.done) {
         timers.clearInterval(timer);
-        done(profilesAt(job.rows, step.value));
+        done(step.value);
         return;
       }
       if (start === undefined || !now || now() - start >= 2) break;
@@ -97,7 +97,7 @@ function local(job: Ranking, { now, timers, done }: Delivery) {
   return () => timers.clearInterval(timer);
 }
 
-export function loadProfileRanking(job: Ranking, delivery: Delivery) {
+export function loadProfileOrder(job: Ranking, delivery: Delivery) {
   const rules = usernameRuleSnapshot(job.policy);
   if (!rules) return local(job, delivery);
   const actor = openRemoteActor(rankingContract);
@@ -122,7 +122,7 @@ export function loadProfileRanking(job: Ranking, delivery: Delivery) {
         cancel = local(job, delivery);
         return;
       }
-      delivery.done(profilesAt(job.rows, order));
+      delivery.done(order);
     },
     () => {
       actor.stop();
@@ -134,4 +134,16 @@ export function loadProfileRanking(job: Ranking, delivery: Delivery) {
     actor.stop();
     cancel?.();
   };
+}
+
+export function loadProfileRanking(
+  job: Ranking,
+  delivery: Omit<Delivery, 'done'> & {
+    done: (results: readonly UserSearchResult[]) => void;
+  }
+) {
+  return loadProfileOrder(job, {
+    ...delivery,
+    done: (order) => delivery.done(profilesAt(job.rows, order)),
+  });
 }

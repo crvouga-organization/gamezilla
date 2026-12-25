@@ -3,14 +3,10 @@ import {
   createAsync,
 } from '@platform/async-client/solid';
 import { usePendingOperation } from '@platform/ui-semantic-client/semantic-action';
-import {
-  storedText,
-  type UserWritten,
-} from '@product/moderation-shared/user-written';
-import { useKnownUserProfiles } from '@product/user-search-client/use-known-user-profiles';
+import { storedText } from '@product/moderation-shared/user-written';
 import {
   UserSearchDenied,
-  useDebouncedUserSearchEffect,
+  usePeoplePicker,
 } from '@product/user-search-client/use-user-search';
 import type { JSX } from '@solidjs/web';
 import { type Accessor, createMemo, createSignal, untrack } from 'solid-js';
@@ -25,36 +21,26 @@ import {
 } from './space-share-add-people-view';
 import { useAddSpaceUser } from './use-add-space-user';
 
-type FoundProfile = {
-  readonly userId: string;
-  readonly username: UserWritten<'username'>;
-  readonly avatarConfig?: string | null | undefined;
-};
-
-function useAddCandidates(
-  listedIds: () => ReadonlySet<string>,
-  known: ReturnType<typeof useKnownUserProfiles>,
-  search: ReturnType<typeof useDebouncedUserSearchEffect>
-): Accessor<readonly SpaceAddCandidate[]> {
-  return createMemo((): readonly SpaceAddCandidate[] => {
-    const listed = listedIds();
-    const byId = new Map<string, FoundProfile>();
-    for (const profile of known.profiles()) byId.set(profile.userId, profile);
-    for (const profile of search.results) byId.set(profile.userId, profile);
-    const candidates: SpaceAddCandidate[] = [];
-    for (const profile of byId.values()) {
-      if (listed.has(profile.userId)) continue;
+function addCandidates(
+  picker: ReturnType<typeof usePeoplePicker>
+): SpaceShareAddPeopleViewProps['candidates'] {
+  return {
+    get length() {
+      return picker.choices()?.length ?? 0;
+    },
+    at(index: number): SpaceAddCandidate | undefined {
+      const profile = picker.choices()?.at(index);
+      if (!profile) return undefined;
       const name = storedText(profile.username);
-      candidates.push({
+      return {
         id: profile.userId,
         name,
-        avatarConfig: profile.avatarConfig ?? null,
+        avatarConfig: profile.avatarConfig,
         bot: false,
         searchText: name,
-      });
-    }
-    return candidates;
-  });
+      };
+    },
+  };
 }
 
 type Addition = CreateAsyncResult<string, [id: string, name: string]>;
@@ -83,8 +69,7 @@ function useSpaceAddPeople(
 ): SpaceShareAddPeopleViewProps {
   const add = useAddSpaceUser();
   const [query, setQuery] = createSignal('');
-  const search = useDebouncedUserSearchEffect(query);
-  const known = useKnownUserProfiles(query);
+  const picker = usePeoplePicker(query, listedIds);
   const [lastPick, setLastPick] = createSignal<SpaceAddCandidate | null>(null);
   const addition = createAsync({
     operation: async (_context, id: string, name: string) => {
@@ -96,8 +81,6 @@ function useSpaceAddPeople(
   usePendingOperation(addition.loading, () =>
     addition.cancelAll('Leaving while adding a person')
   );
-
-  const candidates = useAddCandidates(listedIds, known, search);
 
   const run = (person: SpaceAddCandidate): void => {
     setLastPick(person);
@@ -114,17 +97,16 @@ function useSpaceAddPeople(
       return query();
     },
     onQueryChange: setQuery,
-    get candidates() {
-      return candidates();
-    },
+    onOpenChange: picker.setOpen,
+    candidates: addCandidates(picker),
     get searching() {
-      return search.searching || known.isLoading();
+      return picker.searching();
     },
     get adding() {
       return addition.loading();
     },
     get access() {
-      return search.canSearch
+      return picker.canSearch()
         ? { allowed: true as const }
         : { allowed: false as const, notice: <UserSearchDenied /> };
     },
@@ -153,6 +135,7 @@ export function SpaceShareAddPeople(props: {
       <SpaceShareAddPeopleView
         query={state.query}
         onQueryChange={state.onQueryChange}
+        onOpenChange={state.onOpenChange}
         candidates={state.candidates}
         searching={state.searching}
         adding={state.adding}

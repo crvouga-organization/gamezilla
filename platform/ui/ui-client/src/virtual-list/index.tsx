@@ -26,6 +26,7 @@ import styles from './virtual-list.module.css';
 import {
   createListVirtualizer,
   type ListVirtualizer,
+  useActiveList,
   type VirtualItem,
 } from './virtualizer';
 
@@ -354,8 +355,9 @@ function VirtualListHost<ItemT>(props: {
  * `onRefresh` to enable pull-to-refresh.
  */
 export function VirtualList<ItemT>(
-  props: VirtualListProps<ItemT>
+  input: VirtualListProps<ItemT>
 ): JSX.Element {
+  const props = useActiveList(input);
   const edge = useContentEdgePadding();
   const active = useScreenActive();
   let scroller: HTMLDivElement | undefined;

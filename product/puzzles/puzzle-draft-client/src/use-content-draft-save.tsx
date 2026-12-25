@@ -131,7 +131,14 @@ export function useContentDraftSave(
     unsavedMessage: () => t`The draft could not be saved. Try saving again.`,
   });
   const change = (next: ContentBody): void => {
-    if (JSON.stringify(next) === JSON.stringify(kept.body)) return;
+    const current = kept.body;
+    if (
+      next.title === current.title &&
+      next.description === current.description &&
+      next.difficulty === current.difficulty &&
+      next.definition === current.definition
+    )
+      return;
     keep({ body: next, dirty: true });
     drain.resume();
     void drain.save();

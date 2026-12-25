@@ -1,3 +1,8 @@
+import { foregroundInput } from '@platform/clock-client/display-refresh';
+import {
+  useOptionalVisibilityPort,
+  type VisibilityPort,
+} from '@platform/clock-client/solid';
 import type { MotionPreferencePort } from '@platform/device-shared/motion-preference';
 import { KvProvider } from '@platform/kv-client/solid';
 import { useTestViewport } from '@platform/ui-client/test-viewport';
@@ -21,6 +26,12 @@ export function AppPreferences(props: {
   const ownsDocument = untrack(() => props.location !== 'embedded');
   const [reduced, setReduced] = createSignal(motion.reduced());
   onCleanup(motion.subscribe(setReduced));
+  onCleanup(
+    followForegroundInput(
+      globalThis.document,
+      untrack(useOptionalVisibilityPort)
+    )
+  );
   return (
     <KvProvider value={kv}>
       <ThemeProvider
@@ -32,4 +43,46 @@ export function AppPreferences(props: {
       </ThemeProvider>
     </KvProvider>
   );
+}
+
+export function followForegroundInput(
+  page: Document | undefined,
+  visibility?: VisibilityPort
+) {
+  const input = foregroundInput();
+  if (!input || typeof page === 'undefined') return () => undefined;
+  const work = input;
+  const view = page.defaultView;
+  if (!view) return () => undefined;
+  const listeners = new AbortController();
+  const options = { capture: true, passive: true, signal: listeners.signal };
+  const pressed = new Map<number, () => void>();
+  function reset() {
+    for (const release of pressed.values()) release();
+    pressed.clear();
+  }
+  function end(event: PointerEvent) {
+    work.interact();
+    pressed.get(event.pointerId)?.();
+    pressed.delete(event.pointerId);
+  }
+  for (const event of ['keydown', 'input', 'wheel', 'scroll'])
+    view.addEventListener(event, work.interact, options);
+  view.addEventListener(
+    'pointerdown',
+    (event) => {
+      end(event);
+      pressed.set(event.pointerId, work.hold());
+    },
+    options
+  );
+  view.addEventListener('pointerup', end, options);
+  view.addEventListener('pointercancel', end, options);
+  view.addEventListener('blur', reset, { signal: listeners.signal });
+  const stop = visibility?.subscribe(reset);
+  return () => {
+    stop?.();
+    listeners.abort();
+    reset();
+  };
 }

@@ -1,9 +1,10 @@
 import { afterEach, expect, test } from 'bun:test';
 import { ClockProvider, type FramePort } from '@platform/clock-client/solid';
 import { createHarnessClock } from '@platform/clock-shared/harness-clock';
+import { KeepAlivePane } from '@platform/ui-client/screen-focus';
 import { cleanup, render } from '@solidjs/testing-library';
 import { createSignal, flush, Show } from 'solid-js';
-import { useDrawingTurn } from '../src/screen-slot';
+import { useDrawingTurn, useStageReady } from '../src/screen-slot';
 
 afterEach(cleanup);
 
@@ -126,4 +127,48 @@ test('useDrawingTurn skips unmounted queued drawings and cancels timers when emp
   time.clock.advance(200);
   flush();
   expect(pendingFrames()).toBe(0);
+});
+
+test('screen artwork waits for its visible turn and completed drawings stay mounted', () => {
+  const { clock, timers } = createHarnessClock();
+  const { frame, flushFrame, pendingFrames } = createControlledFramePort();
+  const [active, show] = createSignal(true);
+  function Artwork() {
+    const ready = useStageReady('after-controls');
+    return <span data-testid="art">{ready() ? 'ready' : 'waiting'}</span>;
+  }
+  const view = render(() => (
+    <ClockProvider clock={clock} timers={timers} frame={frame}>
+      <KeepAlivePane paneId="library" active={active}>
+        <Artwork />
+        <DrawingSlot id="first" />
+        <DrawingSlot id="next" />
+      </KeepAlivePane>
+    </ClockProvider>
+  ));
+  const paint = () => {
+    flushFrame();
+    clock.advance(0);
+    flush();
+  };
+  show(false);
+  flush();
+  expect(pendingFrames()).toBe(0);
+  expect(clock.nextDueAt()).toBeNull();
+  show(true);
+  flush();
+  paint();
+  expect(view.getByTestId('art').textContent).toBe('ready');
+  expect(view.getByTestId('first').textContent).toBe('ready');
+  show(false);
+  flush();
+  expect(clock.nextDueAt()).toBeNull();
+  clock.advance(1000);
+  expect(view.getByTestId('first').textContent).toBe('ready');
+  expect(view.getByTestId('next').textContent).toBe('waiting');
+  show(true);
+  flush();
+  paint();
+  expect(view.getByTestId('next').textContent).toBe('ready');
+  expect(clock.nextDueAt()).toBeNull();
 });

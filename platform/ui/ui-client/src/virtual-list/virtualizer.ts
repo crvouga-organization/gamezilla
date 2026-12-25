@@ -1,3 +1,4 @@
+import { useScreenActive } from '@platform/solid-context-client/screen-activity';
 import {
   defaultRangeExtractor,
   elementScroll,
@@ -11,13 +12,28 @@ import {
 } from '@tanstack/virtual-core';
 import {
   type Accessor,
+  createEffect,
   createMemo,
   createSignal,
-  onSettled,
+  merge,
   untrack,
 } from 'solid-js';
 
 export type { VirtualItem };
+
+export function useActiveList<
+  Props extends { readonly items: readonly unknown[] },
+>(props: Props) {
+  const active = useScreenActive();
+  const items = createMemo<Props['items']>((previous) =>
+    active() ? props.items : (previous ?? [])
+  );
+  return merge(props, {
+    get items() {
+      return items();
+    },
+  });
+}
 
 export type ListVirtualizerOptions = Pick<
   VirtualizerOptions<HTMLElement, HTMLDivElement>,
@@ -66,10 +82,43 @@ function includeFocus(index: number | null) {
   };
 }
 
+function useListMeasurements(
+  instance: Virtualizer<HTMLElement, HTMLDivElement>,
+  active: Accessor<boolean>,
+  report: () => void
+): ListVirtualizer['measureElement'] {
+  const pending = new Set<HTMLDivElement>();
+  createEffect(active, (visible) => {
+    if (!visible) return undefined;
+    const unmount = instance._didMount();
+    const resuming = instance.elementsCache.size > 0;
+    if (resuming) instance.measureElement(null);
+    untrack(() => instance._willUpdate());
+    for (const element of pending) {
+      if (element.isConnected) instance.measureElement(element);
+    }
+    pending.clear();
+    report();
+    if (resuming) {
+      queueMicrotask(() => {
+        if (instance.scrollElement !== null) instance.measureElement(null);
+      });
+    }
+    return unmount;
+  });
+  return (element) => {
+    if (!element.isConnected) return;
+    if (instance.scrollElement === null) pending.add(element);
+    else instance.measureElement(element);
+  };
+}
+
 export function createListVirtualizer(
   options: Accessor<ListVirtualizerOptions>
 ): ListVirtualizer {
+  const active = useScreenActive();
   const [reports, setReports] = createSignal(0);
+  const report = () => setReports((count) => count + 1);
   const [focused, focus] = createSignal<number | null>(null);
   const base = createMemo(options);
   let deriving = false;
@@ -83,20 +132,21 @@ export function createListVirtualizer(
       ...base(),
       rangeExtractor: includeFocus(focused()),
       onChange: () => {
-        if (!deriving) setReports((count) => count + 1);
+        if (!deriving) report();
       },
     })
   );
   const instance = new Virtualizer<HTMLElement, HTMLDivElement>(
     untrack(resolved)
   );
-  const items = createMemo(
-    (): readonly VirtualItem[] => {
+  const items = createMemo<readonly VirtualItem[]>(
+    (previous) => {
+      if (!active()) return previous ?? [];
       reports();
       deriving = true;
       try {
         instance.setOptions(resolved());
-        instance._willUpdate();
+        if (instance.scrollElement !== null) instance._willUpdate();
         return instance.getVirtualItems();
       } finally {
         deriving = false;
@@ -104,22 +154,11 @@ export function createListVirtualizer(
     },
     { equals: false }
   );
-  const totalSize = createMemo(() => {
+  const totalSize = createMemo<number>((previous) => {
+    if (!active()) return previous ?? 0;
     items();
     return instance.getTotalSize();
   });
-  onSettled(() => {
-    const unmount = instance._didMount();
-    instance._willUpdate();
-    setReports((count) => count + 1);
-    return unmount;
-  });
-  return {
-    items,
-    totalSize,
-    focus,
-    measureElement: (element) => {
-      instance.measureElement(element);
-    },
-  };
+  const measureElement = useListMeasurements(instance, active, report);
+  return { items, totalSize, focus, measureElement };
 }

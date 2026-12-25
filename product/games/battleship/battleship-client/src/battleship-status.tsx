@@ -1,9 +1,6 @@
 import { t } from '@lingui/core/macro';
-import {
-  createTimedValue,
-  useClock,
-  useTimers,
-} from '@platform/clock-client/solid';
+import { createDisplayTimedValue } from '@platform/clock-client/display-refresh';
+import { useClock, useTimers } from '@platform/clock-client/solid';
 import type { GameSide } from '@platform/turn-game-shared/game-rules';
 import { Action } from '@platform/ui-semantic-client/semantic-action';
 import { Narrative } from '@platform/ui-semantic-client/semantic-content';
@@ -465,7 +462,7 @@ export function createTurnFocus(source: TurnFocusSource) {
 }
 
 function createLockCountdown(deadline: () => number | null) {
-  return createTimedValue(
+  return createDisplayTimedValue(
     (now) => {
       const until = deadline();
       return until === null

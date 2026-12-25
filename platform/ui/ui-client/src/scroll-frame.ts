@@ -1,3 +1,4 @@
+import { useScreenActive } from '@platform/solid-context-client/screen-activity';
 import type { ComponentDataSet } from '@platform/ui-shared/component-id';
 import type { SurfaceTone } from '@platform/ui-shared/token-names';
 import type { JSX } from '@solidjs/web';
@@ -132,10 +133,11 @@ export function createScrollStop(
   onResize?: () => void,
   enabled?: () => boolean
 ) {
+  const active = useScreenActive();
   const [target, ref] = createSignal<HTMLElement>();
   const [tabIndex, setTabIndex] = createSignal<0>();
   createEffect(
-    () => (enabled && !enabled() ? undefined : target()),
+    () => (active() && (enabled?.() ?? true) ? target() : undefined),
     (element) => {
       if (!element) return undefined;
       const view = element.ownerDocument.defaultView;

@@ -1,4 +1,5 @@
 // @io-wall-ok platform
+import { observeWhileActive } from '@platform/solid-context-client/screen-activity';
 import { type Accessor, createSignal, onCleanup } from 'solid-js';
 
 export type MediaQuerySource = {
@@ -21,13 +22,18 @@ export function createMediaQuery(
 ): Accessor<boolean> {
   if (matchMedia === undefined) return () => false;
   const mq = matchMedia(query);
-  const [matches, setMatches] = createSignal(mq.matches);
-  const onChange = (): void => {
-    setMatches(mq.matches);
-  };
-  mq.addEventListener('change', onChange);
-  onCleanup(() => mq.removeEventListener('change', onChange));
-  return matches;
+  return observeWhileActive(
+    () => {
+      const [matches, setMatches] = createSignal(mq.matches);
+      const onChange = (): void => {
+        setMatches(mq.matches);
+      };
+      mq.addEventListener('change', onChange);
+      onCleanup(() => mq.removeEventListener('change', onChange));
+      return matches;
+    },
+    () => mq.matches
+  );
 }
 
 const HOVER_CAPABLE_QUERY = '(hover: hover) and (pointer: fine)';

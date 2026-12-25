@@ -1,7 +1,7 @@
 import { isDeferredDownloadError } from '@platform/async-client/deferred-component';
 import { createOriginAvailabilitySnapshot } from '@platform/http-context-client/solid';
 import { Trans, useLingui } from '@platform/lingui-solid-client/macro';
-import { createSubscriptionSignal } from '@platform/solid-context-client/subscription-signal';
+import { createDisplaySubscription } from '@platform/solid-context-client/subscription-signal';
 import { useSyncEngine } from '@platform/sync-engine-client/sync-engine-context';
 import {
   useLocalSearchParams,
@@ -218,7 +218,7 @@ function useSelectSpaceAction(chooseGame: (game: SelectedGameId) => void): {
   readonly onSelectAction: (gameId: string, screen: string) => void;
 } {
   const rooms = useSpaceOpenRooms();
-  const recentActionKeys = createSubscriptionSignal(rooms.recentActions);
+  const recentActionKeys = createDisplaySubscription(rooms.recentActions);
   const dispatch = useSpaceRoomDispatch();
   const onSelectAction = (gameId: string, screen: string): void => {
     const key = encodeSpaceActionKey(gameId, screen);

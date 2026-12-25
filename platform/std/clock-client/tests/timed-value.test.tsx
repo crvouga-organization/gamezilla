@@ -1,10 +1,13 @@
 // regression: grace-end-never-reached-open-screen
 import { describe, expect, test } from 'bun:test';
+import { createDisplayTimedValue } from '@platform/clock-client/display-refresh';
 import { ClockProvider, createTimedValue } from '@platform/clock-client/solid';
 import { createHarnessClock } from '@platform/clock-shared/harness-clock';
+import { ScreenActivityContext } from '@platform/solid-context-client/screen-activity';
 import { Observation } from '@platform/ui-evidence-client/testing';
 import { render } from '@solidjs/testing-library';
 import type { Accessor } from 'solid-js';
+import { createSignal, flush } from 'solid-js';
 
 const LAPSE_MS = 1_000;
 
@@ -32,4 +35,36 @@ describe('createTimedValue', () => {
     expect(read()).toBe('free');
     expect(clock.pendingOneShotCount()).toBe(0);
   });
+});
+
+test('hidden display clocks release deadlines and catch up once when shown', () => {
+  const { clock, timers } = createHarnessClock({ startMs: 0 });
+  const [active, show] = createSignal(false);
+  function Probe() {
+    const read = createDisplayTimedValue(
+      (now) => now,
+      (_, now) => now + 1000
+    );
+    return <Observation testId="now">{read()}</Observation>;
+  }
+  const view = render(() => (
+    <ClockProvider clock={clock} timers={timers}>
+      <ScreenActivityContext value={{ active }}>
+        <Probe />
+      </ScreenActivityContext>
+    </ClockProvider>
+  ));
+  expect(clock.pendingOneShotCount()).toBe(0);
+  show(true);
+  flush();
+  expect(clock.pendingOneShotCount()).toBe(1);
+  show(false);
+  flush();
+  expect(clock.pendingOneShotCount()).toBe(0);
+  clock.advance(5050);
+  show(true);
+  flush();
+  expect(view.getByTestId('now')).toHaveTextContent('5050');
+  view.unmount();
+  expect(clock.pendingOneShotCount()).toBe(0);
 });

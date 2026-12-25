@@ -1,3 +1,4 @@
+import { whenForegroundIdle } from '@platform/clock-client/display-refresh';
 import {
   afterPaint,
   useOptionalFramePort,
@@ -156,8 +157,14 @@ function useIdleWarm(
       setWarm(false);
       return undefined;
     }
-    const handle = timers.setTimeout(() => setWarm(true), delayMs);
-    return () => timers.clearTimeout(handle);
+    let stop = (): void => undefined;
+    const handle = timers.setTimeout(() => {
+      stop = whenForegroundIdle(() => setWarm(true));
+    }, delayMs);
+    return () => {
+      timers.clearTimeout(handle);
+      stop();
+    };
   });
   return warm;
 }

@@ -3,10 +3,11 @@ import {
   useOptionalTimers,
 } from '@platform/clock-client/solid';
 import {
-  rankProfiles,
+  completeOrder,
+  profilesAt,
   type SearchHitRow,
 } from '@product/local-profiles-client/profile-order';
-import { loadProfileRanking } from '@product/local-profiles-client/profile-ranking';
+import { loadProfileOrder } from '@product/local-profiles-client/profile-ranking';
 import type { AppModeration } from '@product/moderation-shared/policy';
 import type { UserSearchResult } from '@product/user-search-shared/user-search-types';
 import {
@@ -15,6 +16,18 @@ import {
   createMemo,
   createSignal,
 } from 'solid-js';
+
+function rankedMatches(rows: readonly SearchHitRow[], order: Uint32Array) {
+  let all: readonly UserSearchResult[] | undefined;
+  return {
+    length: order.length,
+    at(index: number) {
+      const position = order[index];
+      return position === undefined ? undefined : rows[position];
+    },
+    profiles: () => (all ??= profilesAt(rows, order)),
+  };
+}
 
 export function useRankedProfiles(
   rows: Accessor<readonly SearchHitRow[]>,
@@ -33,28 +46,38 @@ export function useRankedProfiles(
   const large = createMemo(() => (job().rows.length >= 64 ? job() : undefined));
   const [last, setLast] = createSignal<{
     job: ReturnType<typeof job>;
-    hits: readonly UserSearchResult[];
+    order: Uint32Array;
   }>();
   createEffect(large, (current) => {
     if (!current) {
       setLast(undefined);
       return;
     }
-    return loadProfileRanking(current, {
+    return loadProfileOrder(current, {
       now,
       timers,
-      done: (hits) => setLast({ job: current, hits }),
+      done: (order) => setLast({ job: current, order }),
     });
   });
-  const results = createMemo(() => {
+  const matches = createMemo(() => {
     const current = job();
-    if (!large())
-      return rankProfiles(current.rows, current.query, current.policy, limit);
+    if (!large()) {
+      const order = completeOrder(
+        current.rows,
+        current.query,
+        current.policy,
+        limit
+      );
+      return rankedMatches(current.rows, order);
+    }
     const answer = last();
-    return answer?.job === current ? answer.hits : undefined;
+    return answer?.job === current
+      ? rankedMatches(current.rows, answer.order)
+      : undefined;
   });
   return {
-    profiles: () => results() ?? [],
-    isLoading: () => results() === undefined,
+    matches,
+    profiles: () => matches()?.profiles() ?? [],
+    isLoading: () => matches() === undefined,
   };
 }

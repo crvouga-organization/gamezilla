@@ -1,3 +1,4 @@
+import { ScreenActivityContext } from '@platform/solid-context-client/screen-activity';
 import { componentId } from '@platform/ui-shared/component-id';
 import {
   firstEnabledIndex,
@@ -10,7 +11,7 @@ import {
   TabsPanel,
   TabsTab,
 } from '@ui-sdk/solid/tabs';
-import { createMemo, createSignal, For, Show } from 'solid-js';
+import { createMemo, createSignal, For, Show, useContext } from 'solid-js';
 import { Badge } from '../badge/index';
 import { spaced } from '../layout-classes';
 import { useUiCue } from '../theme-context/index';
@@ -148,6 +149,9 @@ function TabsPanelItem<V extends string>(props: {
 }): JSX.Element {
   const isSelected = (): boolean => props.value === props.selectedValue;
   const visited = createMemo<boolean>((was) => was === true || isSelected());
+  const screen = useContext(ScreenActivityContext);
+  const active = createMemo(() => isSelected() && (screen?.active() ?? true));
+  const panel = { active, refresh: screen?.refresh };
   return (
     <TabsPanel
       keepMounted
@@ -160,7 +164,9 @@ function TabsPanelItem<V extends string>(props: {
       tabindex={0}
     >
       <Show when={isSelected() || (props.keepMounted && visited())}>
-        {props.render?.(props.value)}
+        <ScreenActivityContext value={panel}>
+          {props.render?.(props.value)}
+        </ScreenActivityContext>
       </Show>
     </TabsPanel>
   );

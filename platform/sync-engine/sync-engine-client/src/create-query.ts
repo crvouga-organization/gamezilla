@@ -23,7 +23,9 @@ import {
   useContext,
 } from 'solid-js';
 import {
+  connectRead,
   observeQueryRead,
+  observeScreenQuery,
   resolveScreenQueryOpening,
   ScreenQueryOpening,
 } from './screen-query-opening';
@@ -127,19 +129,24 @@ function createDefinedQuery<D extends ObservableQuery>(
   const key = createMemo(() => canonicalJson(params()));
   const watch = createMemo(() => {
     key();
-    const sub = untrack(() => engine.openQuery(def, params()));
-    const changes = observeQueryRead(
-      sub.subscribe,
-      () => sub.getSnapshot().availability !== 'reading',
-      timers
+    return observeScreenQuery<QueryState<QueryValue<D>>>(
+      () => {
+        const sub = untrack(() => engine.openQuery(def, params()));
+        const changes = connectRead(
+          sub.subscribe,
+          () => sub.getSnapshot().availability !== 'reading',
+          timers,
+          undefined
+        );
+        return () => {
+          changes();
+          return sub.getSnapshot();
+        };
+      },
+      () => ({ availability: 'reading' })
     );
-    return { sub, changes };
   });
-  return createMemo(() => {
-    const current = watch();
-    current.changes();
-    return current.sub.getSnapshot();
-  });
+  return createMemo(() => watch()());
 }
 
 export function createQuery<T extends Record<string, unknown>>(

@@ -1,4 +1,5 @@
 import { isDisabled, tabIndexOf } from '@platform/a11y-shared/focus';
+import { useDisplayRefresh } from '@platform/clock-client/display-refresh';
 import {
   afterPaint,
   type FramePort,
@@ -6,6 +7,10 @@ import {
   useOptionalTimers,
 } from '@platform/clock-client/solid';
 import type { Timers } from '@platform/clock-shared/types';
+import {
+  ScreenActivityContext,
+  useScreenActive,
+} from '@platform/solid-context-client/screen-activity';
 import type { JSX } from '@solidjs/web';
 import {
   type Accessor,
@@ -18,11 +23,7 @@ import {
 import { flushPendingSettle } from '../observe-element-resize';
 import { FreezeThemeLayout } from '../theme-context/index';
 
-const ScreenActiveContext = createContext<Accessor<boolean>>(() => true);
-
-export function useScreenActive(): Accessor<boolean> {
-  return useContext(ScreenActiveContext);
-}
+export { useScreenActive } from '@platform/solid-context-client/screen-activity';
 
 export type KeepAlivePaneProps = {
   readonly active: Accessor<boolean>;
@@ -38,11 +39,12 @@ export type KeepAlivePaneProps = {
 
 /**
  * Keeps a top-level screen mounted in the DOM when inactive so switching back
- * is a single visibility toggle without tearing down DOM or subscriptions.
+ * preserves local state while display subscriptions can pause.
  */
 export function KeepAlivePane(props: KeepAlivePaneProps): JSX.Element {
   const parentActive = useScreenActive();
   const isActive = createMemo(() => parentActive() && props.active());
+  const activity = { active: isActive, refresh: useDisplayRefresh() };
   const contentSized = () => props.size === 'content';
   return (
     <div
@@ -58,11 +60,11 @@ export function KeepAlivePane(props: KeepAlivePaneProps): JSX.Element {
       data-tab-pane={props.paneId}
       data-tab-active={isActive() ? 'true' : 'false'}
     >
-      <ScreenActiveContext value={isActive}>
+      <ScreenActivityContext value={activity}>
         <FreezeThemeLayout active={isActive}>
           {props.children}
         </FreezeThemeLayout>
-      </ScreenActiveContext>
+      </ScreenActivityContext>
     </div>
   );
 }
@@ -184,34 +186,42 @@ function hiddenInside(root: Element, element: Element): boolean {
   return false;
 }
 
-function focusableCandidatesWithoutLayout(root: HTMLElement): Element[] {
-  const candidates = [
-    root,
-    ...Array.from(root.querySelectorAll(FOCUSABLE_CANDIDATES)),
-  ].filter(
-    (element) =>
-      (tabIndexOf(element) ?? -1) >= 0 &&
-      !isDisabled(element) &&
-      !hiddenInside(root, element)
-  );
-  const positive = candidates
-    .filter((element) => (tabIndexOf(element) ?? 0) > 0)
-    .map((element, index) => ({ element, index }))
-    .sort(
-      (a, b) =>
-        (tabIndexOf(a.element) ?? 0) - (tabIndexOf(b.element) ?? 0) ||
-        a.index - b.index
-    )
-    .map(({ element }) => element);
-  const zero = candidates.filter((element) => tabIndexOf(element) === 0);
-  return [...positive, ...zero];
+function eligibleTabIndex(
+  root: HTMLElement,
+  element: Element,
+  positiveOnly: boolean
+): number | undefined {
+  if (positiveOnly && !element.hasAttribute('tabindex')) return undefined;
+  const priority = tabIndexOf(element) ?? -1;
+  if (priority < (positiveOnly ? 1 : 0)) return undefined;
+  if (isDisabled(element) || hiddenInside(root, element)) return undefined;
+  return priority;
 }
 
-function focusableIndexWithoutLayout(
+function focusOrderThrough(
   root: HTMLElement,
-  target: Element
-): number {
-  return focusableCandidatesWithoutLayout(root).indexOf(target);
+  wanted: Element | number
+): Element[] {
+  if (typeof wanted !== 'number' && !root.contains(wanted)) return [];
+  const positive: { element: Element; priority: number }[] = [];
+  const ordinary: Element[] = [];
+  let reachedPosition = false;
+  const visit = (element: Element): void => {
+    const priority = eligibleTabIndex(root, element, reachedPosition);
+    if (priority === undefined) return;
+    if (priority > 0) positive.push({ element, priority });
+    else ordinary.push(element);
+    if (wanted === element || wanted === positive.length + ordinary.length - 1)
+      reachedPosition = true;
+  };
+  visit(root);
+  for (const element of root.querySelectorAll(FOCUSABLE_CANDIDATES))
+    visit(element);
+  if (positive.length === 0) return ordinary;
+  return positive
+    .sort((a, b) => a.priority - b.priority)
+    .map((stop) => stop.element)
+    .concat(ordinary);
 }
 
 function resolveRememberedTarget(
@@ -229,7 +239,7 @@ function resolveRememberedTarget(
   ) {
     return focusableElement(saved);
   }
-  return focusableElement(focusableCandidatesWithoutLayout(root)[place.index]);
+  return focusableElement(focusOrderThrough(root, place.index)[place.index]);
 }
 
 function handOver(memory: ScreenFocusMemory): void {
@@ -286,7 +296,8 @@ function rememberPlace(
 ): RememberedPlace | undefined {
   const target = tracked.lastTarget;
   if (target === undefined) return undefined;
-  const index = tracked.lastIndex ?? focusableIndexWithoutLayout(root, target);
+  const index =
+    tracked.lastIndex ?? focusOrderThrough(root, target).indexOf(target);
   if (index < 0) return undefined;
   return {
     index,

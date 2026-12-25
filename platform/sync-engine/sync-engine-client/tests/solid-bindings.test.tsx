@@ -1,12 +1,16 @@
 import { describe, expect, test } from 'bun:test';
 import { createHarnessClock } from '@platform/clock-shared/harness-clock';
+import { ScreenActivityContext } from '@platform/solid-context-client/screen-activity';
 import type { Sql } from '@platform/sql-shared/sql';
 import sql from '@platform/sql-shared/sql';
 import {
   createMappedQuery,
   createQuery,
 } from '@platform/sync-engine-client/create-query';
-import { ScreenQueryOpening } from '@platform/sync-engine-client/screen-query-opening';
+import {
+  LiveQueryScope,
+  ScreenQueryOpening,
+} from '@platform/sync-engine-client/screen-query-opening';
 // regression: sync-engine-self-export-skips-tsx
 import {
   SyncEnginePaintGateProvider,
@@ -303,4 +307,99 @@ test('mapped SQL watches project each new row once across sparse updates and mov
   expect(projections).toBe(5001);
   view.unmount();
   expect(watch.listenerCount()).toBe(0);
+});
+
+test('retained screens release watches, fold visible bursts and reveal only the current query', () => {
+  const fake = createFakeEngine();
+  const [active, show] = createSignal(true);
+  const [owner, select] = createSignal('alice');
+  const waiting = new Set<() => void>();
+  const refresh = (run: () => void) => {
+    waiting.add(run);
+    return () => waiting.delete(run);
+  };
+  const view = render(() => (
+    <SyncEngineProvider value={fake.engine}>
+      <ScreenActivityContext value={{ active, refresh }}>
+        <Rows owner={owner} />
+      </ScreenActivityContext>
+    </SyncEngineProvider>
+  ));
+  const [alice] = fake.watches.values();
+  if (!alice) throw new Error('missing alice watch');
+  alice.emit([{ id: 'initial' }]);
+  flush();
+  expect(screen.getByRole('listitem')).toHaveTextContent('initial');
+  for (let i = 0; i < 50; i++) alice.emit([{ id: 'row' + String(i) }]);
+  flush();
+  expect(waiting.size).toBe(1);
+  expect(screen.getByRole('listitem')).toHaveTextContent('initial');
+  for (const run of waiting) run();
+  waiting.clear();
+  flush();
+  expect(screen.getByRole('listitem')).toHaveTextContent('row49');
+  alice.emit([{ id: 'queued' }]);
+  show(false);
+  flush();
+  expect(waiting.size).toBe(0);
+  expect(alice.listenerCount()).toBe(0);
+  alice.emit([{ id: 'fresh' }]);
+  flush();
+  expect(screen.queryByText('fresh')).toBeNull();
+  show(true);
+  flush();
+  expect(alice.listenerCount()).toBe(1);
+  expect(screen.getByRole('listitem')).toHaveTextContent('fresh');
+  show(false);
+  flush();
+  select('bob');
+  flush();
+  const bob = [...fake.watches.values()][1];
+  if (!bob) throw new Error('missing bob watch');
+  expect(bob.listenerCount()).toBe(0);
+  bob.emit([{ id: 'other' }]);
+  show(true);
+  flush();
+  expect(alice.listenerCount()).toBe(0);
+  expect(bob.listenerCount()).toBe(1);
+  expect(screen.getByRole('listitem')).toHaveTextContent('other');
+  view.unmount();
+  expect(bob.listenerCount()).toBe(0);
+});
+
+test('a hidden navigation controller follows the match immediately while its screen stops reading', () => {
+  const fake = createFakeEngine();
+  const [active, show] = createSignal(true);
+  const waiting = new Set<() => void>();
+  const refresh = (run: () => void) => {
+    waiting.add(run);
+    return () => waiting.delete(run);
+  };
+  const view = render(() => (
+    <SyncEngineProvider value={fake.engine}>
+      <ScreenActivityContext value={{ active, refresh }}>
+        <Rows owner={() => 'alice'} />
+        <LiveQueryScope value={true}>
+          <Rows owner={() => 'alice'} />
+        </LiveQueryScope>
+      </ScreenActivityContext>
+    </SyncEngineProvider>
+  ));
+  const [match] = fake.watches.values();
+  if (!match) throw new Error('missing match watch');
+  match.emit([{ id: 'playing' }]);
+  flush();
+  expect(match.listenerCount()).toBe(2);
+  show(false);
+  flush();
+  expect(match.listenerCount()).toBe(1);
+  match.emit([{ id: 'finished' }]);
+  flush();
+  expect(waiting.size).toBe(0);
+  expect(screen.getAllByText('finished')).toHaveLength(1);
+  show(true);
+  flush();
+  expect(screen.getAllByText('finished')).toHaveLength(2);
+  view.unmount();
+  expect(match.listenerCount()).toBe(0);
 });

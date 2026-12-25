@@ -7,12 +7,15 @@ import type {
 } from '@platform/ui-shared/combobox-types';
 import { dataAttrs } from '@platform/ui-shared/component-id';
 import type { JSX } from '@solidjs/web';
-import { createMemo, createUniqueId, Show } from 'solid-js';
+import { createMemo, createUniqueId, merge, Show } from 'solid-js';
 import { ComboboxBody } from '../combobox-body/index';
 import { ComboboxLabel, ComboboxTrigger } from '../combobox-trigger/index';
 import { ComboboxParts, pickerItems } from '../picker-parts';
 import { ResponsiveSurface } from '../responsive-surface/index';
-import { useComboboxController } from '../use-combobox-controller';
+import {
+  type ComboboxResults,
+  useComboboxController,
+} from '../use-combobox-controller';
 
 function resolveSurfaceTitle(
   surfaceTitle: JSX.Element | undefined,
@@ -134,6 +137,14 @@ function customTriggerProps<T extends ComboboxValue>(
   };
 }
 
+type SearchProps<T extends ComboboxValue> = Omit<
+  Extract<ComboboxProps<T>, { selectionMode?: 'single' | undefined }>,
+  'options' | 'value' | 'filterOption' | 'renderTrigger'
+> & {
+  readonly results: ComboboxResults<T>;
+  readonly renderTrigger: (trigger: ComboboxCustomTriggerProps) => JSX.Element;
+};
+
 /**
  * `Combobox` -- trigger row that opens a {@link ResponsiveSurface} with a
  * searchable, filterable option list (single or multiple select).
@@ -142,8 +153,9 @@ function customTriggerProps<T extends ComboboxValue>(
  * and search stay pinned.
  */
 export function Combobox<T extends ComboboxValue = string>(
-  props: ComboboxProps<T>
+  input: ComboboxProps<T> | SearchProps<T>
 ): JSX.Element {
+  const props = merge({ options: [] }, input);
   const { t } = useLingui();
   const placeholderText = (): string => t`Select…`;
   const listboxId = `combobox-listbox-${createUniqueId()}`;

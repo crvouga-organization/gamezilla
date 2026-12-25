@@ -42,6 +42,10 @@ import {
   createSignal,
   untrack,
 } from 'solid-js';
+import {
+  createProfileChoices,
+  useKnownUserProfiles,
+} from './use-known-user-profiles';
 import { useRankedProfiles } from './use-ranked-profiles';
 
 function useDebouncedSearchQuery(
@@ -50,7 +54,7 @@ function useDebouncedSearchQuery(
 ): Accessor<string> {
   const timers = useTimers();
   const [debouncedQuery, setDebouncedQuery] = createSignal('');
-  const wanted = createMemo(() => query().trim());
+  const wanted = createMemo(() => (canSearch() ? query().trim() : ''));
   createEffect(
     () => ({ trimmed: wanted(), allowed: canSearch() }),
     ({ trimmed, allowed }) => {
@@ -299,10 +303,19 @@ export function useDebouncedUserSearchEffect(
   onCompleted?: (query: string) => void
 ) {
   const canSearch = useCan(PERMISSION.peopleSearch);
+  const debouncedQuery = useDebouncedSearchQuery(query, canSearch);
+  return usePeopleSearch(query, debouncedQuery, canSearch, onCompleted);
+}
+
+function usePeopleSearch(
+  query: Accessor<string>,
+  debouncedQuery: Accessor<string>,
+  canSearch: Accessor<boolean>,
+  onCompleted?: (query: string) => void
+) {
   const myId = useMyId();
   const engine = useSyncEngine();
   const moderation = useModeration();
-  const debouncedQuery = useDebouncedSearchQuery(query, canSearch);
   const remoteState = useRemotePeopleSearch(
     debouncedQuery,
     canSearch,
@@ -346,6 +359,53 @@ export function useDebouncedUserSearchEffect(
       void engine.refreshQueries();
     },
   });
+}
+
+export function createPickerSession<T>(
+  active: Accessor<boolean>,
+  query: Accessor<string>,
+  debounced: Accessor<string>,
+  load: (query: Accessor<string>) => T
+) {
+  const term = createMemo(() => (active() ? query().trim() : undefined));
+  return createMemo(() => {
+    const text = term();
+    if (text === undefined || (text && debounced() !== text)) return undefined;
+    return untrack(() => load(() => text));
+  });
+}
+
+export function usePeoplePicker(
+  query: Accessor<string>,
+  listedIds: Accessor<ReadonlySet<string>>
+) {
+  const canSearch = useCan(PERMISSION.peopleSearch);
+  const [open, setOpen] = createSignal(() => {
+    canSearch();
+    return false;
+  });
+  const active = createMemo(() => canSearch() && open());
+  const debounced = useDebouncedSearchQuery(query, active);
+  const session = createPickerSession(active, query, debounced, (current) => {
+    const known = useKnownUserProfiles(current);
+    const search = current()
+      ? usePeopleSearch(current, current, canSearch)
+      : undefined;
+    return {
+      choices: createProfileChoices(
+        known.matches,
+        listedIds,
+        () => search?.results ?? []
+      ),
+      loading: () => known.isLoading() || search?.searching === true,
+    };
+  });
+  return {
+    canSearch,
+    setOpen,
+    choices: () => session()?.choices(),
+    searching: () => active() && (session()?.loading() ?? true),
+  };
 }
 
 export function useUserSearchDenial(): Accessor<DenialView> {

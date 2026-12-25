@@ -1,3 +1,4 @@
+import { assert } from '@platform/assert-shared/singleton';
 import { ariaBoolean } from '@platform/ui-shared/aria-boolean';
 import { isValueSelected } from '@platform/ui-shared/combobox-selection';
 import type {
@@ -10,8 +11,9 @@ import { cssPx } from '@platform/ui-shared/css-px';
 import type { VirtualListViewport } from '@platform/ui-shared/virtual-list-types';
 import type { JSX } from '@solidjs/web';
 import { Button as SdkButton } from '@ui-sdk/solid/button';
-import { createEffect, Show, untrack } from 'solid-js';
+import { createEffect, createMemo, Show, untrack } from 'solid-js';
 import { CheckIcon } from '../icons';
+import type { ComboboxResults } from '../use-combobox-controller';
 import { VirtualList } from '../virtual-list/index';
 
 const COMBOBOX_OPTION_MIN_HEIGHT = 44;
@@ -23,7 +25,7 @@ export function comboboxOptionId(listboxId: string, index: number): string {
 }
 
 export type ComboboxListProps<T extends ComboboxValue> = {
-  options: readonly ComboboxOption<T>[];
+  options: ComboboxResults<T>;
   value: T | null;
   values: ReadonlySet<T> | undefined;
   highlightedIndex: number;
@@ -73,7 +75,8 @@ function DefaultOptionRow<T extends ComboboxValue>(props: {
 function scrollHighlightedIntoView(
   scroller: HTMLElement | undefined,
   rowId: string,
-  index: number
+  index: number,
+  count: number
 ): void {
   const row = document.getElementById(rowId);
   if (row !== null && typeof row.scrollIntoView === 'function') {
@@ -81,7 +84,11 @@ function scrollHighlightedIntoView(
     return;
   }
   if (scroller === undefined) return;
-  scroller.scrollTop = index * COMBOBOX_OPTION_ESTIMATE;
+  const estimate = index * (COMBOBOX_OPTION_ESTIMATE + COMBOBOX_OPTION_GAP);
+  scroller.scrollTop =
+    index === count - 1 && scroller.scrollHeight > 0
+      ? scroller.scrollHeight
+      : estimate;
 }
 
 function ComboboxRow<T extends ComboboxValue>(props: {
@@ -134,6 +141,43 @@ function ComboboxRow<T extends ComboboxValue>(props: {
   );
 }
 
+const slot = Symbol('indexed result');
+type ListItem<T extends ComboboxValue> = ComboboxOption<T> | typeof slot;
+
+function listItems<T extends ComboboxValue>(props: ComboboxListProps<T>) {
+  const source = createMemo(() =>
+    'map' in props.options ? props.options : props.options.length
+  );
+  return createMemo((): readonly ListItem<T>[] => {
+    const rows = source();
+    if (typeof rows !== 'number') return rows;
+    assert.nonNegativeInteger(rows, 'combobox count must be nonnegative');
+    return new Array<typeof slot>(rows).fill(slot);
+  });
+}
+
+function optionRenderer<T extends ComboboxValue>(
+  props: ComboboxListProps<T>,
+  onHover: (index: number) => void
+) {
+  return function renderRow(item: ListItem<T>, index: number): JSX.Element {
+    const row = (option: ComboboxOption<T>) => (
+      <ComboboxRow
+        list={props}
+        option={option}
+        index={index}
+        onHover={onHover}
+      />
+    );
+    if (item !== slot) return row(item);
+    return (
+      <Show when={props.options.at(index)} keyed>
+        {row}
+      </Show>
+    );
+  };
+}
+
 /**
  * Option list for {@link Combobox}: a windowed {@link VirtualList} exposed as
  * `role="listbox"` whose rows are `role="option"` buttons with
@@ -154,24 +198,27 @@ export function ComboboxList<T extends ComboboxValue>(
       const index = props.highlightedIndex;
       return untrack(() => ({
         index,
-        empty: props.options.length === 0,
+        count: props.options.length,
         rowId: comboboxOptionId(props.listboxId, index),
       }));
     },
     (highlight) => {
-      if (highlight.empty) return;
+      if (highlight.count === 0) return;
       if (hoveredIndex === highlight.index) {
         hoveredIndex = null;
         return;
       }
       hoveredIndex = null;
-      scrollHighlightedIntoView(scroller, highlight.rowId, highlight.index);
+      scrollHighlightedIntoView(
+        scroller,
+        highlight.rowId,
+        highlight.index,
+        highlight.count
+      );
     },
     { defer: true }
   );
-  const renderRow = (option: ComboboxOption<T>, index: number): JSX.Element => (
-    <ComboboxRow list={props} option={option} index={index} onHover={onHover} />
-  );
+  const items = listItems(props);
   return (
     <VirtualList
       ref={(el) => {
@@ -181,9 +228,11 @@ export function ComboboxList<T extends ComboboxValue>(
       role="listbox"
       aria-label={props.label}
       aria-multiselectable={props.multiple ? true : undefined}
-      items={props.options}
-      keyExtractor={(option) => String(option.value)}
-      renderItem={renderRow}
+      items={items()}
+      keyExtractor={(option, index) =>
+        String(option === slot ? index : option.value)
+      }
+      renderItem={optionRenderer(props, onHover)}
       estimateSize={COMBOBOX_OPTION_ESTIMATE}
       gap={COMBOBOX_OPTION_GAP}
       fixedViewport={props.viewport}

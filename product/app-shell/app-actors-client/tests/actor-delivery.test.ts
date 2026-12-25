@@ -114,3 +114,70 @@ test('a missed 120Hz cadence constrains background work and recovers after smoot
   expect(callbacks.size).toBe(0);
   delivery.dispose();
 });
+
+test('charges promise application and its first reactive checkpoint against the same paint', async () => {
+  const { delivery, clock, paint, connect } = fixture();
+  let reply: (value: unknown) => void = () => undefined;
+  const port = delivery.pace(() => ({
+    post() {},
+    close() {},
+    listen(receive) {
+      reply = receive;
+    },
+  }))('review');
+  const applied: number[] = [];
+  function flushDisplay() {
+    clock.advance(0.5);
+    applied.push(clock.now());
+  }
+  port?.listen(
+    () => {
+      void Promise.resolve().then(() => {
+        clock.advance(0.5);
+        queueMicrotask(flushDisplay);
+      });
+    },
+    (error) => {
+      throw error;
+    }
+  );
+  for (let id = 1; id <= 12; id++) reply({ kind: 'result', id, data: id });
+  connect('pong-simulation').send('interactive');
+  for (let frame = 1; frame <= 12; frame++) {
+    await Promise.resolve();
+    await Promise.resolve();
+    expect(applied).toHaveLength(frame);
+    if (frame < 12) paint(16 * frame);
+  }
+  expect(delivery.inspect()).toMatchObject({
+    worstMs: 1,
+    overBudget: 12,
+    pending: 0,
+  });
+  delivery.dispose();
+});
+
+test('quick answers continue within a paint and cancelling a port cuts off queued replies', async () => {
+  const { delivery, connect, updates } = fixture();
+  const port = connect('review');
+  for (let id = 1; id <= 3; id++) port.send({ kind: 'result', id, data: id });
+  await Promise.resolve();
+  await Promise.resolve();
+  expect(updates).toHaveLength(2);
+  port.stop();
+  await Promise.resolve();
+  await Promise.resolve();
+  expect(updates).toHaveLength(2);
+  expect(delivery.inspect().pending).toBe(0);
+  delivery.dispose();
+});
+
+test('a slow idle display never keeps the sampler or reduced worker limit alive forever', () => {
+  const { connect, paint, callbacks, pressure, delivery } = fixture();
+  connect('review').send(1);
+  paint(0);
+  for (let i = 1; i <= 55; i++) paint(i * 80);
+  expect(callbacks.size).toBe(0);
+  expect(pressure).toEqual([true, false]);
+  delivery.dispose();
+});

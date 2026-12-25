@@ -6,6 +6,7 @@ import {
   rangesOfMatch,
 } from '@platform/ui-client/highlighted-text';
 import { SquarePenIcon } from '@platform/ui-client/icons';
+import type { ComboboxOption } from '@platform/ui-shared/combobox-types';
 import type { JSX } from '@solidjs/web';
 import { createMemo, Show } from 'solid-js';
 import { portraitPolicy } from './content-policy';
@@ -97,8 +98,9 @@ function MemberSearchTrigger(props: {
   );
 }
 
-export function MemberSearch<T extends Candidate>(props: {
-  results: readonly T[];
+type MemberSearchProps<T extends Candidate> = {
+  results: Pick<readonly T[], 'length' | 'at'>;
+  onOpenChange?: ((open: boolean) => void) | undefined;
   query: string;
   change: (value: string) => void;
   select: (person: T) => void;
@@ -107,35 +109,56 @@ export function MemberSearch<T extends Candidate>(props: {
   identify: (id: string) => string;
   testId: string;
   queryId: string;
-}): JSX.Element {
+};
+
+function memberResults<T extends Candidate>(props: MemberSearchProps<T>) {
+  const options = new WeakMap<T, ComboboxOption<number>>();
+  return {
+    get length() {
+      return props.results.length;
+    },
+    at(index: number) {
+      const person = props.results.at(index);
+      if (!person) return undefined;
+      const previous = options.get(person);
+      if (previous?.value === index) return previous;
+      const option = {
+        value: index,
+        label: person.name,
+        get dataSet() {
+          return { testid: props.identify(person.id) };
+        },
+        get preview() {
+          return props.portrait(person, 'candidate');
+        },
+      };
+      options.set(person, option);
+      return option;
+    },
+  };
+}
+
+export function MemberSearch<T extends Candidate>(
+  props: MemberSearchProps<T>
+): JSX.Element {
   const { t } = useLingui();
-  const options = createMemo(() =>
-    props.results.map((person) => ({
-      value: person.id,
-      label: person.name,
-      searchText: person.searchText,
-      dataSet: { testid: props.identify(person.id) },
-      get preview() {
-        return props.portrait(person, 'candidate');
-      },
-    }))
-  );
-  function select(id: string) {
-    const member = props.results.find((result) => result.id === id);
+  const results = memberResults(props);
+  function select(index: number) {
+    const member = props.results.at(index);
     if (member) props.select(member);
   }
   return (
     <Combobox
       label={t`Add person`}
       surfaceTitle={<Trans>Add person</Trans>}
-      options={options()}
+      results={results}
+      onOpenChange={props.onOpenChange}
       onValueChange={select}
       query={props.query}
       onQueryChange={props.change}
-      filterOption={() => true}
       placeholder={t`Search by username`}
       searchPlaceholder={t`Search by username`}
-      loading={props.state === 'searching' && options().length === 0}
+      loading={props.state === 'searching' && results.length === 0}
       disabled={props.state === 'adding'}
       emptyMessage={
         props.query.trim().length > 0 && props.state === 'ready' ? (

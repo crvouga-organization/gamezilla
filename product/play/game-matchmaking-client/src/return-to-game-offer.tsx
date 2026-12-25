@@ -1,3 +1,4 @@
+import { LiveQueryScope } from '@platform/sync-engine-client/screen-query-opening';
 import { useSyncEngine } from '@platform/sync-engine-client/sync-engine-context';
 import { useMutationFeedback } from '@platform/sync-engine-client/use-mutation-feedback';
 import { useRouter } from '@platform/ui-semantic-client/semantic-navigation';
@@ -31,7 +32,10 @@ import {
   createSignal,
   Show,
 } from 'solid-js';
-import { useMultiplayerSpaceWarming } from './use-multiplayer-data';
+import {
+  useMultiplayerHost,
+  useMultiplayerSpaceWarming,
+} from './use-multiplayer-data';
 import { useShownName } from './use-shown-name';
 import {
   type DailyMatchPreview,
@@ -256,7 +260,16 @@ export function matchedGameToRestore(input: {
  * seeking). A seek refused for the game is told even on its board.
  */
 export function ReturnToGameInSpace(): JSX.Element {
-  const hosting = useMultiplayerSpaceWarming();
+  useMultiplayerSpaceWarming();
+  return (
+    <LiveQueryScope value={true}>
+      <MatchReturnController />
+    </LiveQueryScope>
+  );
+}
+
+function MatchReturnController(): JSX.Element {
+  const hosting = useMultiplayerHost();
   const { game } = useUnfinishedGame();
   const seek = useRefusedSeek();
   const onReturn = useSpaceReturn(game, seek.hear);

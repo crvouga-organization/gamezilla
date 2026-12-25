@@ -1,3 +1,4 @@
+import { useScreenActive } from '@platform/solid-context-client/screen-activity';
 import { type Accessor, createEffect, createSignal, flush } from 'solid-js';
 import type { ElementHandle } from './element-handle';
 import { createElementHandle } from './element-handle';
@@ -171,26 +172,30 @@ function readEntryBox(
 export function createMeasure(
   initial: 'immediate' | 'resize' = 'immediate'
 ): Measure {
+  const active = useScreenActive();
   const source = createElementHandle<'measure'>();
   const [width, setWidth] = createSignal(0);
   const [height, setHeight] = createSignal(0);
-  createEffect(source.element, (element) => {
-    if (element === undefined) return undefined;
-    const apply = (entry?: ResizeObserverEntry): void => {
-      const box = readEntryBox(element, entry);
-      setWidth(box.width);
-      setHeight(box.height);
-    };
-    const onLayout = (): void => apply();
-    if (initial === 'immediate' || typeof ResizeObserver === 'undefined')
-      apply();
-    element.addEventListener(ELEMENT_LAYOUT_EVENT, onLayout);
-    const stop = observeElementResize(element, apply);
-    return () => {
-      element.removeEventListener(ELEMENT_LAYOUT_EVENT, onLayout);
-      stop();
-    };
-  });
+  createEffect(
+    () => (active() ? source.element() : undefined),
+    (element) => {
+      if (element === undefined) return undefined;
+      const apply = (entry?: ResizeObserverEntry): void => {
+        const box = readEntryBox(element, entry);
+        setWidth(box.width);
+        setHeight(box.height);
+      };
+      const onLayout = (): void => apply();
+      if (initial === 'immediate' || typeof ResizeObserver === 'undefined')
+        apply();
+      element.addEventListener(ELEMENT_LAYOUT_EVENT, onLayout);
+      const stop = observeElementResize(element, apply);
+      return () => {
+        element.removeEventListener(ELEMENT_LAYOUT_EVENT, onLayout);
+        stop();
+      };
+    }
+  );
   return { target: source.handle, width, height };
 }
 

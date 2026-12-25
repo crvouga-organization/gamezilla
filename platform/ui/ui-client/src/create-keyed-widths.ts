@@ -1,10 +1,5 @@
-import {
-  type Accessor,
-  createEffect,
-  createSignal,
-  onCleanup,
-  onSettled,
-} from 'solid-js';
+import { useScreenActive } from '@platform/solid-context-client/screen-activity';
+import { type Accessor, createEffect, createSignal } from 'solid-js';
 import {
   createFrameResizeObserver,
   observeElementResize,
@@ -24,6 +19,7 @@ function entryInlineWidth(el: Element, entry?: ResizeObserverEntry): number {
 }
 
 export function createKeyedWidths(): KeyedWidths {
+  const active = useScreenActive();
   const [widths, setWidths] = createSignal<ReadonlyMap<string, number>>(
     new Map()
   );
@@ -41,13 +37,12 @@ export function createKeyedWidths(): KeyedWidths {
     });
   };
   let observer: ReturnType<typeof createFrameResizeObserver>;
-  onCleanup(() => observer?.disconnect());
   return {
     track: (key) => {
       let tracked: HTMLElement | undefined;
-      onSettled(() => {
+      createEffect(active, (visible) => {
         const el = tracked;
-        if (el === undefined) return undefined;
+        if (!visible || el === undefined) return undefined;
         keys.set(el, key);
         const view = el.ownerDocument.defaultView;
         if (observer === undefined && view !== null) {
@@ -58,8 +53,12 @@ export function createKeyedWidths(): KeyedWidths {
         observer?.observe(el);
         record(el);
         return () => {
-          observer?.unobserve(el);
           keys.delete(el);
+          if (keys.size > 0) observer?.unobserve(el);
+          else {
+            observer?.disconnect();
+            observer = undefined;
+          }
         };
       });
       return (el) => {
@@ -73,14 +72,18 @@ export function createKeyedWidths(): KeyedWidths {
 export function createElementWidth(
   el: Accessor<HTMLElement | null>
 ): Accessor<number> {
+  const active = useScreenActive();
   const [width, setWidth] = createSignal(0);
-  createEffect(el, (node) => {
-    if (node === null) return undefined;
-    const apply = (entry?: ResizeObserverEntry): void => {
-      setWidth(Math.floor(entryInlineWidth(node, entry)));
-    };
-    apply();
-    return observeElementResize(node, apply);
-  });
+  createEffect(
+    () => (active() ? el() : null),
+    (node) => {
+      if (node === null) return undefined;
+      const apply = (entry?: ResizeObserverEntry): void => {
+        setWidth(Math.floor(entryInlineWidth(node, entry)));
+      };
+      apply();
+      return observeElementResize(node, apply);
+    }
+  );
   return width;
 }

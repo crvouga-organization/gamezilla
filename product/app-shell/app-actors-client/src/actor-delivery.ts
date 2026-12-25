@@ -1,4 +1,5 @@
 import type { ActorHost, ActorPort } from '@platform/actor-shared/actor';
+import { envelope } from '@platform/actor-shared/actor-protocol';
 import { frameCadence } from '@platform/clock-shared/frame-cadence';
 import type { Clock, Timers } from '@platform/clock-shared/types';
 
@@ -39,6 +40,8 @@ function pressure(set: (value: boolean) => void) {
     }
   }
   function reset() {
+    if (constrained) set(false);
+    constrained = false;
     last = undefined;
     slow = 0;
     stable = 0;
@@ -55,23 +58,40 @@ type Options = {
   setPressure: (value: boolean) => void;
 };
 
-function budget(clock: Clock) {
+function budget(clock: Clock, resume: () => void) {
+  let applying = false;
   let spent = 0;
   let count = 0;
   let overBudget = 0;
   let worstMs = 0;
-  function deliver(receive: (value: unknown) => void, value: unknown) {
-    const start = clock.now();
-    count++;
-    receive(value);
+  function charge(start: number) {
     const cost = clock.now() - start;
     spent += cost;
     worstMs = Math.max(worstMs, cost);
     if (cost >= DELIVERY_MS) overBudget++;
   }
+  function deliver(receive: (value: unknown) => void, value: unknown) {
+    const start = clock.now();
+    count++;
+    const kind = envelope(value)?.kind;
+    applying = kind === 'result' || kind === 'event' || kind === 'failure';
+    try {
+      receive(value);
+    } finally {
+      if (applying) {
+        queueMicrotask(() =>
+          queueMicrotask(() => {
+            charge(start);
+            applying = false;
+            resume();
+          })
+        );
+      } else charge(start);
+    }
+  }
   return {
     deliver,
-    room: () => count < MAX_PER_FRAME && spent < DELIVERY_MS,
+    room: () => !applying && count < MAX_PER_FRAME && spent < DELIVERY_MS,
     reset() {
       spent = 0;
       count = 0;
@@ -95,7 +115,12 @@ function pump(options: Options, drain: () => boolean) {
       activity.sample(at);
       tail--;
       const more = drain();
-      if (more || tail > 0) schedule(more);
+      if (
+        more ||
+        tail > 0 ||
+        (activity.constrained() && tail > -RECOVERY_FRAMES)
+      )
+        schedule(more);
       else activity.reset();
     },
     suspended() {
@@ -132,17 +157,20 @@ type Staged = {
 type Pending = Set<Staged>;
 function deliveryQueue(options: Options) {
   const queue: Pending = new Set();
-  const slice = budget(options.clock);
+  const slice = budget(options.clock, runAvailable);
   let deferred = 0;
   let peak = 0;
-  function drain() {
-    slice.reset();
+  function runAvailable() {
     for (const item of queue) {
       if (!slice.room()) break;
       queue.delete(item);
       item.port.delete(item);
       slice.deliver(item.receive, item.value);
     }
+  }
+  function drain() {
+    slice.reset();
+    runAvailable();
     return queue.size > 0;
   }
   const frames = pump(options, drain);

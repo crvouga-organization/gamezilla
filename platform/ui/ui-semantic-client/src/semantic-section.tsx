@@ -1,3 +1,4 @@
+import { whenForegroundIdle } from '@platform/clock-client/display-refresh';
 import {
   afterPaint,
   useOptionalFramePort,
@@ -360,19 +361,25 @@ function useIdleTabPrewarm<T extends Destination>(args: {
         mounted.length <= 1 ? PREWARM_INITIAL_DELAY_MS : PREWARM_STEP_DELAY_MS;
       let cancelled = false;
       let stopPaint = (): void => undefined;
+      let stopIdle = (): void => undefined;
       const mount = () => {
-        if (!cancelled) args.onPrewarm(next);
+        if (!cancelled)
+          stopIdle = whenForegroundIdle(() => args.onPrewarm(next));
       };
       const mountAfterPaint = () => {
         if (!cancelled) stopPaint = afterPaint(frame, timers, mount);
       };
-      const handle = timers.setTimeout(() => {
+      const load = () => {
         const loading = next.component?.preload?.();
         if (loading === undefined) mountAfterPaint();
         else void loading.then(mountAfterPaint, () => undefined);
+      };
+      const handle = timers.setTimeout(() => {
+        stopIdle = whenForegroundIdle(load);
       }, delay);
       return () => {
         cancelled = true;
+        stopIdle();
         timers.clearTimeout(handle);
         stopPaint();
       };

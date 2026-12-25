@@ -1,4 +1,5 @@
 import { type Accessor, createMemo, createSignal, onCleanup } from 'solid-js';
+import { observeWhileActive } from './screen-activity';
 
 export type ExternalSubscription<T> = {
   readonly getSnapshot: () => T;
@@ -17,4 +18,13 @@ export function createSubscriptionSignal<T>(
     changes();
     return source.getSnapshot();
   });
+}
+
+export function createDisplaySubscription<T>(
+  source: ExternalSubscription<T>
+): Accessor<T> {
+  return observeWhileActive(
+    () => createSubscriptionSignal(source),
+    source.getSnapshot
+  );
 }
