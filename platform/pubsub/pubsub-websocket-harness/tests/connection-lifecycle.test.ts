@@ -1,8 +1,11 @@
 import { expect, test } from 'bun:test';
 import { present } from '@platform/assert-shared/present';
+import { installActorHost } from '@platform/async-shared/actor';
+import { localPorts } from '@platform/async-shared/actor-protocol';
 import { createHarnessClock } from '@platform/clock-shared/harness-clock';
 import { createNoopLogger, type Logger } from '@platform/logger-shared/logger';
 import { createWebSocketPubSub } from '@platform/pubsub-websocket-shared/create-websocket-pubsub';
+import decodeEntry from '@platform/pubsub-websocket-shared/hub-decode.actor';
 import type {
   OpenSocket,
   SocketHandlers,
@@ -217,3 +220,68 @@ test('credentials travel as query parameters on the hub address', async () => {
     pubsub.close();
   }
 });
+
+test.each([true, false])(
+  'bulk pubsub messages precede small messages and stop at disconnect (failed worker %s)',
+  async (fail) => {
+    const hub = manualHub();
+    const time = createHarnessClock();
+    const names: string[] = [];
+    const uninstall = installActorHost((name) => {
+      names.push(name);
+      if (fail)
+        return {
+          listen: () => {},
+          post: () => {
+            throw new Error('closed');
+          },
+          close: () => {},
+        };
+      const [client, worker] = localPorts();
+      decodeEntry(worker);
+      return client;
+    });
+    const pubsub = createWebSocketPubSub({
+      url: 'ws://app.example/api/pubsub',
+      credentials: async () => ({}),
+      openSocket: hub.openSocket,
+      timers: time.timers,
+      random: () => 0,
+      logger: createNoopLogger(),
+    });
+    try {
+      const seen: unknown[] = [];
+      const topic = 'room:space';
+      pubsub.subscribe(topic, (value) => seen.push(value));
+      await settle();
+      const socket = present(hub.sockets[0], 'socket');
+      socket.handlers.onMessage(encodeFrame({ op: 'grants', topics: null }));
+      socket.handlers.onMessage(encodeFrame({ op: 'suback', topic }));
+      const send = (value: string) =>
+        socket.handlers.onMessage(
+          encodeFrame({ op: 'msg', topic, data: JSON.stringify(value) })
+        );
+      send('first');
+      expect(names).toEqual([]);
+      const large = 'a'.repeat(20000);
+      send(large);
+      const late: unknown[] = [];
+      pubsub.subscribe(topic, (value) => late.push(value));
+      send('last');
+      expect(seen).toEqual(['first']);
+      await settle();
+      expect(late).toEqual(['last']);
+      expect(names).toEqual(['hub-decode']);
+      expect(seen).toEqual(['first', large, 'last']);
+      if (!fail) send(large);
+      socket.handlers.onClose();
+      time.clock.advance(1);
+      await settle();
+      expect(hub.sockets).toHaveLength(2);
+      expect(seen).toEqual(['first', large, 'last']);
+    } finally {
+      pubsub.close();
+      uninstall();
+    }
+  }
+);

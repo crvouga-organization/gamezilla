@@ -27,7 +27,6 @@ import type { ClientCore } from './room-client-core';
 import {
   appendCommitted,
   applyDispatch,
-  assertHydratable,
   createClientCore,
   rebase,
   resetCommitted,
@@ -64,6 +63,7 @@ import {
 } from './room-client-wire';
 import { OptimisticEffectSession } from './room-optimistic-effects';
 import { createReadmission } from './room-readmission';
+import { prepareReplay } from './room-replay.actor';
 import { RoomSignalSubscriptions } from './room-signal-subscriptions';
 import { createSyncRetry, type SyncRetry } from './room-sync-retry';
 
@@ -292,11 +292,11 @@ export class RoomClient<
 
   private async hydrateLocal(): Promise<void> {
     const { lastSeq, entries } = await this.storage.loadCommitted();
-    assertHydratable(entries);
+    const skips = await prepareReplay(entries, this.timers);
     const queued = await this.storage.loadQueued();
     resetCommitted(this.core);
     if (entries.length > 0) {
-      appendCommitted(this.core, entries);
+      appendCommitted(this.core, entries, skips);
     } else {
       this.core.lastSeq = Math.max(0, Math.floor(lastSeq));
     }
