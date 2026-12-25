@@ -444,3 +444,39 @@ test('an approved refund covering one item leaves exactly the unpaid items withi
     },
   });
 });
+
+test('unsigned or malformed callbacks cannot trigger a subscription read', async () => {
+  const { billing, reads } = fixture();
+  const valid = delivery('subscription.updated', subscription);
+  const rawBody = '{';
+  const header = signPaddlePayload({
+    secret: 'fixture',
+    payload: rawBody,
+    timestampS: now / 1000,
+  });
+  for (const input of [
+    { rawBody: valid.rawBody, headers: new Headers() },
+    { rawBody, headers: new Headers({ 'paddle-signature': header }) },
+  ]) {
+    expect(await billing.readCallback(input)).toEqual({ kind: 'unverified' });
+  }
+  expect(reads).toEqual([]);
+});
+
+test('unrelated events and subscriptions without an ID are ignored before lookup', async () => {
+  const { billing, reads } = fixture();
+  for (const input of [
+    delivery('customer.updated', { id: customer }),
+    delivery('subscription.updated', { customer_id: customer }),
+  ]) {
+    expect(await billing.readCallback(input)).toEqual({ kind: 'ignored' });
+  }
+  expect(reads).toEqual([]);
+});
+
+test('a subscription without a customer cannot change membership', async () => {
+  const { billing } = fixture({
+    subscription: { ...subscription, customer_id: '' },
+  });
+  expect(await billing.readSubscription(subscription.id)).toBeNull();
+});
