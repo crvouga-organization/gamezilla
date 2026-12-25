@@ -17,7 +17,6 @@ import { DEFAULT_RETENTION_LIMITS } from '@platform/sync-engine-snapshots-client
 import type { ScopeActivityStore } from '@platform/sync-engine-snapshots-client/scope-activity';
 import { createScopeActivity } from '@platform/sync-engine-snapshots-client/scope-activity';
 import * as queryRetry from '@platform/sync-engine-wire-client/query-network-retry';
-import { createQueryRetryOutcomes } from '@platform/sync-engine-wire-client/query-retry-outcomes';
 import { waitForFirstAnswers } from './first-answers';
 import { detachScope } from './merge';
 import {
@@ -68,7 +67,7 @@ type Entry = SweepEntry;
 const STOPPED_QUERY = new Error('Subscription query lifecycle stopped');
 
 export class SubscriptionRuntime {
-  private readonly queryOutcomes: ReturnType<typeof createQueryRetryOutcomes>;
+  private readonly queryOutcomes: queryRetry.QueryRetryOutcomes;
   private readonly entries = new Map<string, Entry>();
   private readonly changeListeners = new Set<() => void>();
   private afterSweep: ((scopes: readonly string[]) => void) | null = null;
@@ -111,7 +110,7 @@ export class SubscriptionRuntime {
     this.lifecycle = options.lifecycle ?? alwaysOnLifecycle();
     this.timers = options.timers;
     this.now = options.now;
-    this.queryOutcomes = createQueryRetryOutcomes(
+    this.queryOutcomes = queryRetry.createQueryRetryOutcomes(
       this.timers,
       (scope) => this.enqueue([scope]),
       (scope, notice) =>

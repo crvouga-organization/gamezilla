@@ -46,6 +46,7 @@ import { traceBrowserStartup } from './browser-boundaries';
 import {
   appHeldTopicProgram,
   type ClientPubSubArgs,
+  createMembershipChannels,
   readPubSubUrlFromLocalDb,
   sessionPubSubCredentials,
 } from './create-client-pubsub';
@@ -135,21 +136,6 @@ function sessionQuerySpecs(
       actorId: mutationEnv(args, app).actorId,
     }),
   ];
-}
-
-function createMembershipChannels(args: {
-  readonly auth: SyncClientAuth;
-  readonly userId: string;
-}): {
-  readonly getChannelsCtx: () => ChannelsCtx;
-  readonly onBindTopicRefresh: (refresh: () => void) => void;
-} {
-  return {
-    onBindTopicRefresh: (_refresh) => undefined,
-    getChannelsCtx: () => ({
-      actorId: args.auth.getAccountId() ?? args.userId,
-    }),
-  };
 }
 
 function pushOptions(

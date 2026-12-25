@@ -12,6 +12,7 @@ import type { Random } from '@platform/uuid-shared/create-id';
 import { ClientConfigKey } from '@product/app-config-shared/client-config-keys';
 import { parseClientConfigRows } from '@product/app-config-shared/parse-client-config';
 import type { ComposedSubs } from '@product/app-module-shared/compose';
+import type { ChannelsCtx } from '@product/app-module-shared/sync';
 import { canSubscribeToTopic } from '@product/app-module-shared/sync';
 
 export async function readPubSubUrlFromLocalDb(
@@ -77,4 +78,19 @@ export function appHeldTopicProgram(
   )
     return;
   return { module, filter: canSubscribe === canSubscribeToTopic };
+}
+
+export function createMembershipChannels(args: {
+  readonly auth: SyncClientAuth;
+  readonly userId: string;
+}): {
+  readonly getChannelsCtx: () => ChannelsCtx;
+  readonly onBindTopicRefresh: (refresh: () => void) => void;
+} {
+  return {
+    onBindTopicRefresh: (_refresh) => undefined,
+    getChannelsCtx: () => ({
+      actorId: args.auth.getAccountId() ?? args.userId,
+    }),
+  };
 }

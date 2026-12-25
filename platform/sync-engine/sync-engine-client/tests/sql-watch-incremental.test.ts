@@ -1,6 +1,9 @@
 import { expect, test } from 'bun:test';
 import { createHarnessClock } from '@platform/clock-shared/harness-clock';
-import { attachQueryProjector } from '@platform/sql-client-shared/interface';
+import {
+  attachQueryProjector,
+  type QueryProjection,
+} from '@platform/sql-client-shared/interface';
 import sql from '@platform/sql-shared/sql';
 import { createSqlWatchRegistry } from '@platform/sync-engine-client/shared-watch-registry';
 import { createTableChangeBus } from '@platform/sync-engine-client/table-change-bus';
@@ -21,6 +24,7 @@ function fixture(
     run: async () => ({ changes: 0, lastInsertRowid: 0 }),
   });
   const bus = createTableChangeBus();
+  const requests: QueryProjection[] = [];
   const bases: (string | null)[] = [];
   const forgotten: string[] = [];
   const replies: unknown[] = [initial];
@@ -28,6 +32,7 @@ function fixture(
   attachQueryProjector(db, {
     version: () => String(++version),
     read: async ({ projection }) => {
+      requests.push(projection);
       if (projection.kind === 'forget') forgotten.push(projection.base);
       if (projection.kind !== 'watch') return null;
       bases.push(projection.base);
@@ -41,14 +46,33 @@ function fixture(
     scheduleNotify: undefined,
   });
   const open = () =>
-    registry.watch(sql<Row>`SELECT id, body AS label FROM notes ORDER BY id`);
+    registry.watch(
+      sql<Row>`SELECT id, created_at AS label FROM notes ORDER BY id`
+    );
   const emit = () => bus.emit(['notes']);
-  return { open, replies, bases, forgotten, emit };
+  return { open, replies, bases, forgotten, emit, requests };
 }
 
 async function settle() {
   for (let i = 0; i < 10; i++) await Promise.resolve();
 }
+
+test('only the last subscriber releases the latest worker snapshot', async () => {
+  const { open, requests, replies, emit } = fixture(rows(300));
+  const stop = open().subscribe(() => {});
+  const close = open().subscribe(() => {});
+  await settle();
+  stop();
+  replies.push({ base: '1', length: 300, changes: [] });
+  emit();
+  await settle();
+  close();
+  expect(requests).toEqual([
+    { kind: 'watch', base: null, version: '1' },
+    { kind: 'watch', base: '1', version: '2' },
+    { kind: 'forget', base: '2' },
+  ]);
+});
 
 test('sparse publication and shared readers leave untouched rows alone', async () => {
   const initial = rows(5000);

@@ -12,8 +12,6 @@ import {
 import type { MergeProgramInput } from './merge-preparation';
 import { transactionView } from './run-merge-program';
 
-/** The broker owns BEGIN and COMMIT. Nested reconciliation and replay use its
- * transaction, so a failed repair leaves the previous epoch and queue intact. */
 export async function runLocalSchemaProgram(
   tx: SqlClient,
   input: MergeProgramInput,

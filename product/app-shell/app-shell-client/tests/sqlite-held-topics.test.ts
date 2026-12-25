@@ -1,7 +1,8 @@
 import { expect, test } from 'bun:test';
-import { raw } from '@platform/sql-shared/sql';
+import sql from '@platform/sql-shared/sql';
+import { getLocalSchemaTargetVersion } from '@platform/sync-engine-client/local-schema-version';
 import { appHeldTopicProgram } from '@product/app-env-client/create-client-pubsub';
-import { run } from '@product/app-shell-client/sqlite-merge-program';
+import { run } from '@product/app-shell-client/sqlite-program';
 import {
   APP,
   SQLITE_HELD_TOPICS,
@@ -32,17 +33,17 @@ test('the SQLite subscription program is bound to the boot map and exact channel
 
 async function seed(db: Parameters<typeof run>[0]) {
   for (const statement of [
-    'CREATE TABLE sync_engine_mutations (deleted_at TEXT)',
-    'CREATE TABLE spaces (id TEXT, ended_at TEXT, deleted_at TEXT)',
-    'CREATE TABLE spaces_users (space_id TEXT, user_id TEXT, deleted_at TEXT)',
-    'CREATE TABLE profile (id TEXT, deleted_at TEXT)',
-    'CREATE TABLE profile_details (owner_id TEXT, deleted_at TEXT)',
-    "INSERT INTO spaces VALUES ('one', NULL, NULL), ('over', 'ended', NULL)",
-    "INSERT INTO spaces_users VALUES ('one','me',NULL),('one','peer',NULL),('over','me',NULL),('removed','me','deleted')",
-    "INSERT INTO profile VALUES ('peer',NULL),('me',NULL)",
-    "INSERT INTO profile_details VALUES ('me',NULL), ('peer',NULL)",
+    sql`CREATE TABLE sync_engine_mutations (deleted_at TEXT)`,
+    sql`CREATE TABLE spaces (id TEXT, ended_at TEXT, deleted_at TEXT)`,
+    sql`CREATE TABLE spaces_users (space_id TEXT, user_id TEXT, deleted_at TEXT)`,
+    sql`CREATE TABLE profile (id TEXT, deleted_at TEXT)`,
+    sql`CREATE TABLE profile_details (owner_id TEXT, deleted_at TEXT)`,
+    sql`INSERT INTO spaces VALUES ('one', NULL, NULL), ('over', 'ended', NULL)`,
+    sql`INSERT INTO spaces_users VALUES ('one','me',NULL),('one','peer',NULL),('over','me',NULL),('removed','me','deleted')`,
+    sql`INSERT INTO profile VALUES ('peer',NULL),('me',NULL)`,
+    sql`INSERT INTO profile_details VALUES ('me',NULL), ('peer',NULL)`,
   ])
-    await db.run(raw(statement));
+    await db.run(statement);
 }
 
 test('the production program respects cross-table grants and returns only affected topics', async () => {
@@ -62,16 +63,66 @@ test('the production program respects cross-table grants and returns only affect
       pending: false,
       updates: [['user:me', 'user:peer']],
     });
-    await db.run(raw("UPDATE spaces SET ended_at = 'done'"));
-    await db.run(raw('DROP TABLE profile_details'));
+    await db.run(sql`UPDATE spaces SET ended_at = 'done'`);
+    await db.run(sql`DROP TABLE profile_details`);
     const changed = { ...input, changed: ['spaces'], cached: input.tables };
     expect(await db.transaction((tx) => run(tx, changed))).toEqual({
       pending: false,
       updates: [[], ['user:me'], null],
     });
-    await db.run(raw('INSERT INTO sync_engine_mutations VALUES (NULL)'));
+    await db.run(sql`INSERT INTO sync_engine_mutations VALUES (NULL)`);
     expect(await db.transaction((tx) => run(tx, input))).toEqual({
       pending: true,
+    });
+  } finally {
+    await harness.dispose();
+  }
+});
+
+test('cold and warm startup use the same shipped program as membership refresh and revocation', async () => {
+  const harness = await harnessClientEnv();
+  try {
+    const db = await harness.env.openSqlClient();
+    const targetVersion = getLocalSchemaTargetVersion();
+    const migrate = () =>
+      db.transaction((tx) =>
+        run(tx, {
+          clientId: 'device',
+          identity: {
+            actorId: 'me',
+            deviceId: 'device',
+            accountId: 'me',
+            isAnon: false,
+          },
+          gamesLoaded: false,
+          nowIso: '2026-01-01T00:00:00.000Z',
+          work: { kind: 'schema', action: 'migrate', targetVersion },
+        })
+      );
+    const expected = { action: 'migrate', outcome: 'applied', targetVersion };
+    expect(await migrate()).toMatchObject(expected);
+    await db.run(sql`INSERT INTO profile(id) VALUES ('peer'),('me')`);
+    await db.run(
+      sql`INSERT INTO spaces(id,host_account_id) VALUES ('room','peer')`
+    );
+    await db.run(
+      sql`INSERT INTO spaces_users(id,space_id,user_id) VALUES ('link','room','me')`
+    );
+    expect(await migrate()).toMatchObject(expected);
+    expect(await db.transaction((tx) => run(tx, input))).toEqual({
+      pending: false,
+      updates: [['room:room'], ['room:room', 'user:me'], []],
+    });
+    await db.run(
+      sql`UPDATE spaces_users SET deleted_at = 'now' WHERE id='link'`
+    );
+    expect(
+      await db.transaction((tx) =>
+        run(tx, { ...input, changed: ['spaces_users'], cached: input.tables })
+      )
+    ).toEqual({
+      pending: false,
+      updates: [[], ['user:me'], null],
     });
   } finally {
     await harness.dispose();

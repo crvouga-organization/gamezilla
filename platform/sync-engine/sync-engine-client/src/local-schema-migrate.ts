@@ -84,7 +84,6 @@ const DURABLE_TABLES = new Set<string>(FRAMEWORK_DURABLE_TABLE_NAMES);
 
 export type LocalDomainSchema = {
   readonly domainSchema: Schema;
-  /** The installed SQLite program owns this exact schema and cache list. */
   readonly ownerProgram?: boolean;
   readonly cacheTableNames: readonly string[];
 };

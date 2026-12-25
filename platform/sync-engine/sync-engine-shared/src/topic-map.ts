@@ -43,6 +43,11 @@ export type TopicMapEntry = {
     ctx: TopicMapCtx,
     held: HeldRows
   ) => readonly Topic[];
+  readonly subscribeTopicsForRows?: (
+    rows: readonly QueryRow[],
+    ctx: TopicMapCtx,
+    held: HeldRows
+  ) => readonly Topic[];
   readonly fallbackTopics?: (ctx: TopicMapCtx) => readonly Topic[];
   readonly rowImage?: TopicMapRowImageGuard;
 };
@@ -56,7 +61,7 @@ export function defineTopicMap(map: TopicMap): TopicMap {
 export function subscribeTables(topicMap: TopicMap): ReadonlySet<string> {
   const out = new Set<string>();
   for (const [table, entry] of Object.entries(topicMap)) {
-    if (entry.subscribeTopics !== undefined) out.add(table);
+    if (entry.subscribeTopics || entry.subscribeTopicsForRows) out.add(table);
   }
   return out;
 }
@@ -133,6 +138,27 @@ export async function topicsFromWriteCapture(args: {
   return out.sort((a, b) => (a < b ? -1 : a > b ? 1 : 0));
 }
 
+export function collectSubscriptionTopics(
+  entry: Pick<TopicMapEntry, 'subscribeTopics' | 'subscribeTopicsForRows'>,
+  {
+    rows,
+    ctx,
+    held,
+  }: {
+    readonly rows: readonly QueryRow[];
+    readonly ctx: TopicMapCtx;
+    readonly held: HeldRows;
+  },
+  add: (topics: readonly Topic[]) => void
+): void {
+  if (!rows.length) return;
+  if (entry.subscribeTopicsForRows)
+    return add(entry.subscribeTopicsForRows(rows, ctx, held));
+  if (entry.subscribeTopics) {
+    for (const row of rows) add(entry.subscribeTopics(row, ctx, held));
+  }
+}
+
 export function topicsFromHeldRows(args: {
   readonly topicMap: TopicMap;
   readonly liveRowsByTable: HeldRows;
@@ -153,10 +179,8 @@ export function topicsFromHeldRows(args: {
   add(args.entryTopics);
   for (const [table, rows] of Object.entries(args.liveRowsByTable)) {
     const entry = args.topicMap[table];
-    if (entry === undefined || entry.subscribeTopics === undefined) continue;
-    for (const row of rows) {
-      add(entry.subscribeTopics(row, args.ctx, held));
-    }
+    if (entry)
+      collectSubscriptionTopics(entry, { rows, ctx: args.ctx, held }, add);
   }
   return out.sort((a, b) => (a < b ? -1 : a > b ? 1 : 0));
 }

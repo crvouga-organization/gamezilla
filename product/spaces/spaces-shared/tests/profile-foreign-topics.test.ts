@@ -1,7 +1,10 @@
 import { expect, test } from 'bun:test';
 import { SqlClientImplBunSqlite } from '@platform/sql-client-sqlite-server/impl-bun-sqlite';
 import sql from '@platform/sql-shared/sql';
-import type { TopicMapCtx } from '@platform/sync-engine-shared/topic-map';
+import {
+  type TopicMapCtx,
+  topicsFromHeldRows,
+} from '@platform/sync-engine-shared/topic-map';
 import { SPACES_FOREIGN_TOPICS } from '@product/spaces-shared/topic-map';
 
 const ALICE_CTX: TopicMapCtx = {
@@ -116,4 +119,44 @@ test('peer profile subscriptions bind to shared open space rooms only', () => {
       held
     )
   ).toEqual([]);
+});
+
+test('a profile refresh visits memberships once and drops revoked access on the next refresh', () => {
+  let visits = 0;
+  let revoked = false;
+  const membership = {
+    user_id: 'alice',
+    get space_id() {
+      visits++;
+      return 'shared';
+    },
+    get deleted_at() {
+      return revoked ? 'now' : null;
+    },
+  };
+  const held = {
+    profile: Array.from({ length: 512 }, (_, i) => ({ id: 'peer' + i })),
+    spaces: [
+      { id: 'shared', host_member_id: 'peer3' },
+      { id: 'private', host_member_id: 'peer4' },
+      { id: 'closed', host_account_id: 'alice', stopped_at: 'now' },
+    ],
+    spaces_users: [
+      membership,
+      { space_id: 'private', user_id: 'alice', deleted_at: 'then' },
+      { space_id: 'closed', user_id: 'peer9' },
+    ],
+  };
+  const read = (ctx: TopicMapCtx) =>
+    topicsFromHeldRows({
+      topicMap: SPACES_FOREIGN_TOPICS,
+      ctx,
+      entryTopics: [],
+      liveRowsByTable: held,
+    });
+  expect(read(ALICE_CTX)).toEqual(['room:shared']);
+  expect(visits).toBeLessThanOrEqual(2);
+  expect(read(BOB_CTX)).toEqual([]);
+  revoked = true;
+  expect(read(ALICE_CTX)).toEqual([]);
 });

@@ -36,7 +36,6 @@ async function runOnOwner(
   return outcome === 'applied';
 }
 
-/** Returns whether the caller still needs to replay marked mutations. */
 export async function initializeLocalSchema(
   options: ResolvedLocalSyncEngineOptions,
   bus: TableChangeBus
@@ -76,4 +75,17 @@ export async function emptyLocalCache(
     if (isSqliteClosedError(error)) return 'closed';
     throw error;
   }
+}
+
+export function mergeDeps(state: {
+  readonly options: ResolvedLocalSyncEngineOptions;
+  readonly bus: TableChangeBus;
+}) {
+  return {
+    db: state.options.db,
+    registry: state.options.mutationRegistry,
+    env: state.options.getMutationEnv(),
+    bus: state.bus,
+    clientId: state.options.getClientId(),
+  };
 }

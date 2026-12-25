@@ -16,12 +16,12 @@ import {
   SYNC_PROTOCOL_VERSION,
 } from '@platform/sync-engine-shared/v2';
 import { postQueriesVia } from '@platform/sync-engine-wire-client/post-query-batch';
-import { createBlobTransport } from '@platform/sync-engine-wire-client/sync-blob-transport';
-import { SyncHttpServerError } from '@platform/sync-engine-wire-client/sync-http-server-error';
 import {
+  createBlobTransport,
   decodeSync,
   encodedUpload,
   syncLimitError,
+  throwForServerError,
 } from '@platform/sync-engine-wire-client/sync-wire-client';
 import { validMutationResponse } from '@platform/sync-engine-wire-client/valid-mutation-response';
 import type { MutationUploadRow } from './mutation-upload-queue';
@@ -254,14 +254,6 @@ async function throwForUnauthorized(response: Response): Promise<never> {
     json.reason === 'revoked' ? 'revoked' : 'expired',
     typeof json.message === 'string' ? json.message : undefined
   );
-}
-
-async function throwForServerError(
-  response: Response,
-  path: string
-): Promise<never> {
-  const text = await response.text().catch(() => '');
-  throw new SyncHttpServerError(path, response.status, text);
 }
 
 async function throwForFailedStatus(

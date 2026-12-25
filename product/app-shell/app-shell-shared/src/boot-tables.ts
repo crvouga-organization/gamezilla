@@ -16,7 +16,6 @@ import { PROFILE_TABLES } from '@product/profile-shared/tables';
 import { catalogueLoadTable } from '@product/puzzle-import-shared/catalogue-load-table';
 import { SPACES_TABLES } from '@product/spaces-shared/tables';
 
-/** Shared by the app manifest and the SQLite worker without loading queries or topics. */
 export const BOOT_TABLES = {
   auth: AUTH_TABLES,
   accountPrivacy: ACCOUNT_PRIVACY_TABLES,
