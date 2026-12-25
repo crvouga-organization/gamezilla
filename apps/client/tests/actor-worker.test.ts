@@ -1,7 +1,7 @@
 import { expect, test } from 'bun:test';
 import { installActorHost, openActor } from '@platform/async-shared/actor';
 import { browserActorHost } from '@platform/browser-client/actor-transport';
-import { wallTimers } from '@platform/clock-shared/wall';
+import { createHarnessClock } from '@platform/clock-shared/harness-clock';
 
 const url = new URL('./actor-fixture.ts', import.meta.url).href;
 const number = (value: unknown): value is number => typeof value === 'number';
@@ -17,7 +17,7 @@ function definition(name: string) {
 
 test('installed host routes early asks and events to a dedicated worker and keeps unregistered actors local', async () => {
   const uninstall = installActorHost(
-    browserActorHost(url, new Set(['counter']), wallTimers)
+    browserActorHost(url, new Set(['counter']), createHarnessClock().timers)
   );
   const counter = openActor(definition('counter'));
   const local = openActor(definition('local'));
@@ -42,16 +42,16 @@ for (const [name, reason] of [
   ['mismatch', 'Unexpected actor reply'],
 ] as const) {
   test(`worker startup rejects pending calls for ${name}`, async () => {
+    const { clock, timers } = createHarnessClock();
     const actor = openActor(definition(name), {
-      host: browserActorHost(
-        url,
-        new Set([name]),
-        wallTimers,
-        name === 'silent' ? 100 : 3000
-      ),
+      host: browserActorHost(url, new Set([name]), timers, {
+        timeoutMs: name === 'silent' ? 100 : 3000,
+      }),
     });
     try {
-      await expect(actor.ask(1)).rejects.toThrow(reason);
+      const request = actor.ask(1);
+      if (name === 'silent') clock.advance(100);
+      await expect(request).rejects.toThrow(reason);
       expect(actor.pending()).toBe(0);
       await expect(actor.ask(2)).rejects.toThrow('stopped');
     } finally {
@@ -59,3 +59,24 @@ for (const [name, reason] of [
     }
   });
 }
+
+test('a reused computation worker gets a fresh mailbox and isolated state', async () => {
+  const names = new Set(['counter']);
+  const host = browserActorHost(url, names, createHarnessClock().timers, {
+    timeoutMs: 3000,
+    pooled: names,
+  });
+  try {
+    for (const value of [2, 7, 9]) {
+      const ref = openActor(definition('counter'), { host });
+      expect(await ref.ask(value)).toBe(value);
+      ref.stop();
+    }
+    const active = openActor(definition('counter'), { host });
+    const pending = active.ask(1);
+    host.dispose();
+    await expect(pending).rejects.toThrow('disposed');
+  } finally {
+    host.dispose();
+  }
+});

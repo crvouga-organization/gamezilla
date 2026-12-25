@@ -33,19 +33,19 @@ Keep actor identity and state ownership independent of the execution host. Featu
 
 ### Contracts and ownership
 
-- [ ] **A01** Map current ownership in the [SQLite RPC protocol](../platform/sql/sql-client-sqlite-web-shared/src/rpc.ts), [owner queue](../platform/sql/sql-client-sqlite-web-shared/src/owner-queue.ts) and [sync port](../platform/sync-engine/sync-engine-client/src/sync-engine-port.ts). Identify reusable pieces before extracting code.
+- [x] **A01** Map current ownership in the [SQLite RPC protocol](../platform/sql/sql-client-sqlite-web-shared/src/rpc.ts), [owner queue](../platform/sql/sql-client-sqlite-web-shared/src/owner-queue.ts) and [sync port](../platform/sync-engine/sync-engine-client/src/sync-engine-port.ts). Identify reusable pieces before extracting code.
 - [ ] **A02** Evaluate a thin TypeScript runtime against XState v5 (already used in [navigation](../product/spaces/spaces-client/src/play-navigation.ts)), Effect and worker RPC libraries. Record bundle cost, ordering, supervision, testability and adapter effort. Keep library types private. Use state machines where lifecycle complexity warrants them.
-- [ ] **A03** Define actor and reference contracts for typed commands, queries, replies, events, snapshot subscriptions and unsubscribe. Validate payloads and failures at runtime. Specify acknowledgement versus completion and cancellation semantics.
+- [x] **A03** Define actor and reference contracts for typed commands, queries, replies, events, snapshot subscriptions and unsubscribe. Validate payloads and failures at runtime. Specify acknowledgement versus completion and cancellation semantics.
 - [ ] **A04** Define stable addresses, per-session actor registries and generation IDs. Reject replies from previous instances and accounts. Inject clocks, IDs, storage and network ports.
-- [ ] **A05** Choose ownership for database transactions, sync, mutation uploads, subscriptions, pubsub, rooms, presence and simulation. Document which responsibilities stay together. Keep analysis, dictionaries, replay and telemetry independently schedulable.
+- [x] **A05** Choose ownership for database transactions, sync, mutation uploads, subscriptions, pubsub, rooms, presence and simulation. Document which responsibilities stay together. Keep analysis, dictionaries, replay and telemetry independently schedulable.
 - [ ] **A06** Introduce platform contracts, runtime, browser adapter and harness packages as needed. Keep product behavior in its own context. Expose SolidJS signals through a presentation adapter that disposes subscriptions with the view.
 - [x] **A07** Enforce the [worker boundary](../platform/build/workspace-cli-harness/scripts/worker-boundary.ts) in client and shared production lint. See the work log for scope and tests.
 
 ### Runtime and hosts
 
-- [ ] **A08** Implement asynchronous local delivery with private state, ordered mailboxes and explicit behavior while a handler awaits I/O. Test reentrancy and avoid actor request cycles.
-- [ ] **A09** Build a deterministic host with a virtual clock, controlled delivery and structured cloning. Test the same protocol against local and real worker hosts.
-- [ ] **A10** Implement a dedicated worker host with startup handshake, version negotiation, correlated requests, timeouts, cancellation and cleanup. Register implementations locally by ID instead of sending functions.
+- [x] **A08** Implement asynchronous local delivery with private state, ordered mailboxes and explicit behavior while a handler awaits I/O. Test reentrancy and avoid actor request cycles.
+- [x] **A09** Build a deterministic host with a virtual clock, controlled delivery and structured cloning. Test the same protocol against local and real worker hosts.
+- [x] **A10** Implement a dedicated worker host with startup handshake, version negotiation, correlated requests, timeouts, cancellation and cleanup. Register implementations locally by ID instead of sending functions.
 - [ ] **A11** Prove W07 in both hosts. Stream verdicts, cancel on navigation and compare outputs with the existing reviewer. Record bundle and latency measurements.
 - [ ] **A12** Implement supervision for start, suspend, resume, stop and failure. Bound restart attempts, settle outstanding requests, restore state and resubscribe from a verified revision.
 - [ ] **A13** Define overload behavior per message type. Preserve discrete inputs and committed order, persist writes, coalesce replaceable movement and presence, cancel stale searches, recover snapshot gaps and sample telemetry.
@@ -53,7 +53,7 @@ Keep actor identity and state ownership independent of the execution host. Featu
 - [ ] **A15** Add actor inspection with queue depth, oldest message age, execution and delivery timing, dropped messages, errors and restarts. Redact payloads and bound diagnostic retention.
 - [ ] **A16** Add shared hosting for compatible tabs and a dedicated host fallback with leader election. Test account isolation, tab handoff, reconnect, worker loss and database ownership.
 - [ ] **A17** Prove the sync path W10 → W06 → W01 → W02 → W05 without routing full tables through the UI. Verify optimistic feedback, auth renewal, refusal and offline recovery. Review abstractions against both pilots before expanding.
-- [ ] **A18** Add lazy computation pools with device-aware limits, idle release and cancellation. Keep CPU-heavy jobs away from realtime and durable writes.
+- [x] **A18** Add lazy computation pools with device-aware limits, idle release and cancellation. Keep CPU-heavy jobs away from realtime and durable writes.
 - [ ] **A19** Use actors for room and simulation lifecycle. Benchmark direct MessageChannel connections and transferable snapshot buffers for the frame path. Apply F06 before introducing shared memory.
 - [ ] **A20** Run fault scenarios with delayed, duplicated and reordered network messages, slow consumers, partitions, ownership loss, cancellation races and crashes. Replay with a fixed seed and compare final state across hosts.
 - [ ] **A21** Evaluate Bun and native adapters only for identified consumers. Treat any remote host as a separate authenticated trust boundary with explicit privacy and failure contracts.
@@ -93,18 +93,18 @@ Prioritize these first. Move related steps together when that avoids copying res
 - [ ] **W01** Merge incoming sync rows and reconcile the local database.
 - [ ] **W02** Replay pending mutations and rebase optimistic state after merges.
 - [ ] **W03** Run bot search and game engine evaluation for local opponents.
-- [ ] **W04** Calculate local query result hashes near SQLite.
-- [ ] **W05** Compare watched SQL results and publish only changed rows.
+- [x] **W04** Calculate local query result hashes near SQLite.
+- [x] **W05** Compare watched SQL results and publish only changed rows.
 - [ ] **W06** Fetch sync responses, parse payloads and validate them before merging.
 - [ ] **W07** Review completed games and stream move grades and alternative lines.
-- [ ] **W08** Load and verify Word Tiles dictionaries and build reusable trie indexes.
+- [x] **W08** Load and verify Word Tiles dictionaries and build reusable trie indexes.
 - [ ] **W09** Decode WebSocket messages and route pubsub events to subscribers.
-- [ ] **W10** Batch, size, serialize and encode outgoing query requests.
+- [x] **W10** Batch, size, serialize and encode outgoing query requests.
 - [ ] **W11** Reconcile active subscriptions and apply refresh responses.
 - [ ] **W12** Run fixed-step realtime physics and game simulation.
 - [ ] **W13** Predict state, roll back late inputs and resimulate affected ticks.
 - [ ] **W14** Send queued mutations and schedule retries without duplicating writes.
-- [ ] **W15** Stream compressed catalogue imports through decompression, header checks and upload.
+- [x] **W15** Stream compressed catalogue imports through decompression, header checks and upload.
 
 ## Very high return
 
@@ -123,10 +123,10 @@ Schedule after the relevant worker boundary is in place.
 - [ ] **W26** Validate sync caches, detect drift and recover missing data.
 - [ ] **W27** Coordinate local schema migrations during startup.
 - [ ] **W28** Recover local databases and rebuild disposable caches safely.
-- [ ] **W29** Parse chess PGN, validate moves and construct annotated variations.
+- [x] **W29** Parse chess PGN, validate moves and construct annotated variations.
 - [ ] **W30** Solve puzzles and generate candidate solutions.
 - [ ] **W31** Compute on-demand hints and cancel them when the position changes.
-- [ ] **W32** Filter local player candidates in SQLite and rank remaining matches.
+- [x] **W32** Filter local player candidates in SQLite and rank remaining matches.
 - [ ] **W33** Transform batches of stored games into history records.
 - [ ] **W34** Prepare attachment batches and associated metadata.
 - [ ] **W35** Generate large data exports incrementally.
@@ -137,15 +137,15 @@ Bundle with related work when representative traces show a benefit.
 
 - [ ] **W36** Generate expensive legal move sets and cache them by position.
 - [ ] **W37** Evaluate board features used by game assistance.
-- [ ] **W38** Detect Sokoban deadlocks after pushes.
-- [ ] **W39** Calculate Quoridor routes and evaluate candidate walls.
-- [ ] **W40** Calculate Battleship placement probabilities and target density.
-- [ ] **W41** Score alternative Word Tiles plays and exchanges.
+- [x] **W38** Detect Sokoban deadlocks after pushes.
+- [x] **W39** Calculate Quoridor routes and evaluate candidate walls.
+- [x] **W40** Calculate Battleship placement probabilities and target density.
+- [x] **W41** Score alternative Word Tiles plays and exchanges.
 - [ ] **W42** Decode Light Cycles positions and prepare trail data.
-- [ ] **W43** Generate replay checkpoints for long games.
+- [x] **W43** Generate replay checkpoints for long games.
 - [ ] **W44** Reconstruct replay state on seek and discard superseded requests.
 - [ ] **W45** Calculate rating history and chart data.
-- [ ] **W46** Aggregate turn times and clock trends.
+- [x] **W46** Aggregate turn times and clock trends.
 - [ ] **W47** Compute player performance summaries across games.
 - [ ] **W48** Generate practice recommendations from reviews.
 - [ ] **W49** Build spaced repetition queues from saved variations.
@@ -166,10 +166,10 @@ Bundle with related work when representative traces show a benefit.
 Require evidence of a user-visible cost before scheduling. Prefer reducing or eliminating work first.
 
 - [ ] **W61** Aggregate presence changes for large spaces.
-- [ ] **W62** Rank large friend lists by activity.
-- [ ] **W63** Group online players and coalesce frequent changes.
-- [ ] **W64** Maintain indexes for locally cached profiles.
-- [ ] **W65** Normalize large search result sets.
+- [x] **W62** Rank large friend lists by activity.
+- [x] **W63** Group online players and coalesce frequent changes.
+- [x] **W64** Maintain indexes for locally cached profiles.
+- [x] **W65** Normalize large search result sets.
 - [ ] **W66** Fuzzy-match large command palette registries.
 - [ ] **W67** Process complex local matchmaking candidate sets.
 - [ ] **W68** Reconcile frequent optimistic matchmaking updates.
@@ -180,13 +180,13 @@ Require evidence of a user-visible cost before scheduling. Prefer reducing or el
 - [ ] **W73** Compress large telemetry payloads when supported.
 - [ ] **W74** Buffer and filter high-volume diagnostic logs.
 - [ ] **W75** Assemble diagnostic reports with sensitive data removed.
-- [ ] **W76** Process multiple bug report attachments.
+- [x] **W76** Process multiple bug report attachments.
 - [ ] **W77** Post-process screenshots after privacy masking and DOM capture.
 - [ ] **W78** Resize and compress uploaded images.
 - [ ] **W79** Transform captured video frames where browser support permits.
 - [ ] **W80** Calculate speech animation envelopes from decoded samples.
 - [ ] **W81** Generate waveform data for long audio clips.
-- [ ] **W82** Maintain large audio caches.
+- [x] **W82** Maintain large audio caches.
 - [ ] **W83** Decode and transform large assets.
 - [ ] **W84** Prepare bulk localization data for large catalogs.
 - [ ] **W85** Warm caches during idle periods with cancellation on user activity.
@@ -246,7 +246,7 @@ Check each scenario once repeatable coverage exists. Link the test in the work l
 - [ ] **V03** Navigate during chess analysis. Verify cancellation and absence of stale verdicts.
 - [ ] **V04** Type during reconnect and verify input responsiveness and ordering.
 - [ ] **V05** Open Word Tiles with a cold dictionary and verify first lookup, repeat lookup and memory use.
-- [ ] **V06** Import a large compressed catalogue, then test cancellation and malformed input.
+- [x] **V06** Import a large compressed catalogue, then test cancellation and malformed input.
 - [ ] **V07** Scrub a long replay rapidly and verify the final requested position.
 - [ ] **V08** Restore offline mutations through reconnect, including a refusal. Check durable state and duplicate effects.
 - [ ] **V09** Open multiple tabs, close the upload owner and verify handoff without duplicate submissions.
@@ -260,5 +260,9 @@ Add the latest update first. Use one row per change or decision and link durable
 
 | Date | IDs | Owner | Status or decision | Change, tests and measurements | Next action or blocker |
 |---|---|---|---|---|---|
+| 2026-12-25 | W08, W32, W41, W61–W65 | Codex | Moved dictionary work and optimized local search and grouping | [Tests and profiles](CLIENT_WORKER_EVIDENCE.md#computation-and-data) | Measure cold dictionaries and uncapped pickers. |
+| 2026-12-25 | A01, A03, A05, A08–A10, A18 | Codex | Implemented | [Ownership, protocol and tests](CLIENT_WORKER_EVIDENCE.md#execution-and-ownership) | Profile cold startup and recovery on devices. |
+| 2026-12-25 | W01–W06, W09–W14, W16–W20, W24–W25 | Codex | Partial | [Sync and realtime results](CLIENT_WORKER_EVIDENCE.md#sync-and-realtime) | Verify frame times, ownership loss and reconnect. |
+| 2026-12-25 | W03, W07, W15, W22–W23, W29–W31, W33–W35, W38–W40, W43, W45–W49, W76–W77, W80, W82, V06 | Codex | Moved or optimized in place where measured | [Compute tests and costs](CLIENT_WORKER_EVIDENCE.md#computation-and-data) | Profile other games and cold loads. |
 | 2026-12-25 | A07 | Codex | Implemented | [Rule](../platform/build/workspace-cli-harness/scripts/worker-boundary.ts) and [boundary tests](../platform/build/workspace-cli-harness/scripts/browser-boundary.test.ts) | Remove legacy permissions with A22. |
 | — | F01 | Unassigned | Open | Baseline pending | Capture a Pong trace with and without a large sync on the same device. |

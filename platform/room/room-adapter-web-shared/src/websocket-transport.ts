@@ -326,6 +326,7 @@ export class WebSocketRoomTransport implements ClientTransport {
     ws: WebSocket,
     generation: number
   ): OrderedDecoder<unknown> {
+    crash.positiveInteger(generation, 'decoder needs a live socket generation');
     this.frames?.stop();
     const frames = new OrderedDecoder(
       roomDecode,

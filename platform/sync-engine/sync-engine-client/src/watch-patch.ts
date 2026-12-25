@@ -1,4 +1,4 @@
-import type { WatchPatch } from '@platform/sql-client-shared/query-projection';
+import type { WatchPatch } from '@platform/sql-client-shared/interface';
 
 type Row = Record<string, unknown>;
 function isRow<T extends Row>(value: unknown): value is T {

@@ -1,7 +1,8 @@
-// @io-wall-ok build
 import type { ActorEntry } from '@platform/async-shared/actor';
-import { serveActorWorker } from '@platform/browser-client/actor-transport';
-import { actorName } from './actor-names';
+import {
+  actorName,
+  serveActorWorker,
+} from '@platform/browser-client/actor-transport';
 
 const entries = import.meta.glob<ActorEntry>(
   '../../../{platform,product}/**/src/*.actor.ts',

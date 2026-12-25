@@ -1,3 +1,20 @@
+const ACTOR_PROTOCOL_VERSION = 1;
+
+export function readyFrame(name: string) {
+  return { kind: 'ready', id: ACTOR_PROTOCOL_VERSION, data: name };
+}
+
+export function isReadyFrame(
+  msg: NonNullable<ReturnType<typeof envelope>>,
+  name: string
+) {
+  return (
+    msg.kind === 'ready' &&
+    msg.id === ACTOR_PROTOCOL_VERSION &&
+    msg.data === name
+  );
+}
+
 export type ActorPort = {
   readonly post: (value: unknown) => void;
   readonly listen: (
@@ -57,7 +74,9 @@ export function envelope(value: unknown) {
   };
 }
 
-export function localPorts(): readonly [ActorPort, ActorPort] {
+export function localPorts(
+  schedule?: (deliver: () => void) => void
+): readonly [ActorPort, ActorPort] {
   type Inbox = {
     receive?: (value: unknown) => void;
     fail?: (error: Error) => void;
@@ -72,11 +91,14 @@ export function localPorts(): readonly [ActorPort, ActorPort] {
       },
       post(value) {
         const copy = structuredClone(value);
-        void Promise.resolve()
-          .then(() => other.receive?.(copy))
-          .catch(() => {
-            own.fail?.(new Error('Local actor delivery failed'));
-          });
+        const deliver = () =>
+          void Promise.resolve()
+            .then(() => other.receive?.(copy))
+            .catch(() => {
+              own.fail?.(new Error('Local actor delivery failed'));
+            });
+        if (schedule) schedule(deliver);
+        else deliver();
       },
       close() {
         delete own.receive;

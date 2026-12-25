@@ -4,7 +4,7 @@ import type {
   ProjectedQuery,
   ProjectionResult,
   WatchPatch,
-} from '@platform/sql-client-shared/query-projection';
+} from '@platform/sql-client-shared/interface';
 import { applyHardLimit } from '@platform/sync-engine-shared/apply-hard-limit';
 import { hashQueryTables } from '@platform/sync-engine-shared/canonical';
 import type { SqlWire } from './rpc';

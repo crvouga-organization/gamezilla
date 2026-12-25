@@ -1,3 +1,4 @@
+import { assert } from '@platform/assert-shared/singleton';
 import {
   type ActorDefinition,
   type ActorRef,
@@ -24,6 +25,10 @@ export class OrderedDecoder<T> {
 
   receive(raw: string, epoch = 0): void {
     if (this.stopped) return;
+    assert.ok(
+      this.pending.length < MAX_BACKLOG,
+      'decoder queue must have space'
+    );
     if (this.pending.length) {
       this.pending.push({ raw, epoch });
       if (this.pending.length >= MAX_BACKLOG) this.fallback();
@@ -42,6 +47,7 @@ export class OrderedDecoder<T> {
   }
 
   stop(): void {
+    assert.ok(this.pending.length <= MAX_BACKLOG, 'decoder backlog exceeded');
     this.stopped = true;
     this.pending.length = 0;
     this.release();
@@ -52,9 +58,17 @@ export class OrderedDecoder<T> {
     this.timeout = undefined;
     this.actor?.stop();
     this.actor = undefined;
+    assert.ok(
+      this.stopped || this.local,
+      'only inactive decoders release workers'
+    );
   }
 
   private async drain(actor: ActorRef<string, T>): Promise<void> {
+    assert.ok(
+      actor === this.actor,
+      'only the current decoder can drain frames'
+    );
     for (let i = 0; i < MAX_BACKLOG; i++) {
       const next = this.pending[0];
       if (!next) return;
@@ -82,6 +96,10 @@ export class OrderedDecoder<T> {
 
   private fallback(): void {
     if (this.stopped || this.local) return;
+    assert.ok(
+      this.pending.length <= MAX_BACKLOG,
+      'local drain must be bounded'
+    );
     this.local = true;
     this.release();
     for (const { raw, epoch } of this.pending.splice(0)) {

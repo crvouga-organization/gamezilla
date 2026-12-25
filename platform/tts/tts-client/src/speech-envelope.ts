@@ -60,13 +60,16 @@ function decodeAudio(
 
 function smoothAndNormalize(levels: number[], peak: number): readonly number[] {
   if (peak <= 0) return levels.fill(0);
+  assert.positive(peak, 'normalization requires a positive peak');
+  const gain = 1 / peak;
   const range = 1 - NOISE_FLOOR;
   assert.positive(range, 'speech envelope noise floor span must be positive');
+  const scale = 1 / range;
   const normalize = (value: number) => {
-    const scaled = value / peak;
+    const scaled = value * gain;
     return scaled <= NOISE_FLOOR
       ? 0
-      : Math.min(1, (scaled - NOISE_FLOOR) / range);
+      : Math.min(1, (scaled - NOISE_FLOOR) * scale);
   };
 
   let current = normalize(levels[0] ?? 0);

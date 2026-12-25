@@ -1,11 +1,11 @@
-import { openActor, type ActorRef } from '@platform/async-shared/actor';
+import { type ActorRef, openActor } from '@platform/async-shared/actor';
 import type { SqlClient } from '@platform/sql-client-shared/interface';
 import type { QueryRow } from '@platform/sync-engine-shared/v2';
 import {
   MAX_SQLITE_VARS,
-  mergePlan,
   type MergeBatch,
   type MergeGroup,
+  mergePlan,
 } from './merge-plan';
 import { prefetchTableColumns } from './merge-upsert';
 

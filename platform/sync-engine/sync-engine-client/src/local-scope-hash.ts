@@ -1,5 +1,5 @@
 import type { SqlClient } from '@platform/sql-client-shared/interface';
-import { queryProjector } from '@platform/sql-client-shared/query-projection';
+import { queryProjector } from '@platform/sql-client-shared/interface';
 import { Sql } from '@platform/sql-shared/sql';
 import { applyHardLimit } from '@platform/sync-engine-shared/apply-hard-limit';
 import { hashQueryTables } from '@platform/sync-engine-shared/canonical';
@@ -39,7 +39,7 @@ export async function computeLocalScopeHash(args: {
   };
 
   const limit = args.query.limit ?? DEFAULT_QUERY_LIMIT;
-  const hash = await projectedHash(args.db, args.query, ctx.env, parsed, limit);
+  const hash = await projectedHash(args.db, args.query, ctx.env, parsed);
   if (hash !== undefined) return hash;
   let tables: Readonly<Record<string, readonly QueryRow[]>>;
   try {
@@ -55,10 +55,10 @@ async function projectedHash(
   db: SqlClient,
   query: QueryDef<unknown>,
   env: QueryCtx['env'],
-  params: unknown,
-  limit: number
+  params: unknown
 ): Promise<string | null | undefined> {
   const projector = queryProjector(db);
+  const limit = query.limit ?? DEFAULT_QUERY_LIMIT;
   if (projector === undefined) return undefined;
   const plan = await captureTables(query, env, params);
   if (plan === null) return undefined;

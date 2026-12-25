@@ -2,6 +2,7 @@ import {
   type ActorDefinition,
   type ActorEntry,
   envelope,
+  readyFrame,
 } from './actor-protocol';
 
 export const MAX_ACTOR_PENDING = 128;
@@ -63,6 +64,6 @@ export function actorEntry<I, O, E>(
         .then(() => run(msg.id, msg.data, controller.signal))
         .catch(stop);
     }, stop);
-    port.post({ kind: 'ready', id: 1, data: definition.name });
+    port.post(readyFrame(definition.name));
   };
 }

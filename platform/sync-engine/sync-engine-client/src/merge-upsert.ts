@@ -2,7 +2,13 @@
 
 import { assert } from '@platform/assert-shared/singleton';
 import type { SqlClient } from '@platform/sql-client-shared/interface';
-import sql, { bulk, ident, join, Sql, unsafe } from '@platform/sql-shared/sql';
+import sql, {
+  bulk,
+  ident,
+  join,
+  rebindSql,
+  unsafe,
+} from '@platform/sql-shared/sql';
 import { querySqlChunks } from '@platform/sql-shared/sql-batches';
 
 import type { MutationEnv } from '@platform/sync-engine-shared/mutations-types';
@@ -101,6 +107,7 @@ function statementForGroup(
 ) {
   assertTableName(table);
   assert.ok(cols.includes('id'), `${table}: id required`);
+  assert.positiveInteger(cols.length, 'upsert requires columns');
   const rowCount = bindings.length / cols.length;
   assert.positiveInteger(rowCount, 'upsert requires complete rows');
   const data = Array.from({ length: rowCount }, (_, index) =>
@@ -137,13 +144,13 @@ async function executeGroups(
 ): Promise<boolean> {
   const pending: Promise<{ readonly changes: number }>[] = [];
   for (const { cols, chunks } of groups) {
-    let template: readonly string[] | undefined;
+    let template: ReturnType<typeof statementForGroup> | undefined;
     for (const bindings of chunks) {
       const statement =
-        template?.length === bindings.length + 1
-          ? new Sql(template, bindings)
+        template?.values.length === bindings.length
+          ? rebindSql(template, bindings)
           : statementForGroup(table, cols, bindings, keepHeldRows);
-      template = statement.strings;
+      template = statement;
       pending.push(tx.run(statement));
     }
   }

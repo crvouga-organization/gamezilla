@@ -101,7 +101,7 @@ test('a sweep resolves held rows once for all scopes but keeps their entry chann
         },
       },
       defaultEntryChannel: (params) =>
-        !!params && typeof params === 'object' && 'a' in params
+        params && typeof params === 'object' && 'a' in params
           ? ['room:a']
           : ['room:b'],
       channelsCtx: { actorId: 'me' },

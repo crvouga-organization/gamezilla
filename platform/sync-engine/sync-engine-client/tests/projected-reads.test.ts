@@ -1,6 +1,6 @@
 import { expect, test } from 'bun:test';
 import { createHarnessClock } from '@platform/clock-shared/harness-clock';
-import { attachQueryProjector } from '@platform/sql-client-shared/query-projection';
+import { attachQueryProjector } from '@platform/sql-client-shared/interface';
 import { SqlClientImplEmulatesSqlite } from '@platform/sql-client-sqlite-shared/impl-emulates-sqlite';
 import sql from '@platform/sql-shared/sql';
 import { computeLocalScopeHash } from '@platform/sync-engine-client/local-scope-hash';

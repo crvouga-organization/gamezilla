@@ -424,6 +424,18 @@ assert.equals(empty.strings[0], '', 'empty string must be ""', {
   strings: empty.strings,
 });
 
+export function rebindSql<T>(
+  statement: Sql<T>,
+  values: readonly Value[]
+): Sql<T> {
+  assert.equals(
+    values.length,
+    statement.values.length,
+    'rebinding must preserve SQL arity'
+  );
+  return new Sql<T>(statement.strings, values);
+}
+
 export function retypeSql<T>(statement: Sql<unknown>): Sql<T> {
   return new Sql<T>(statement.strings, statement.values);
 }

@@ -7270,7 +7270,6 @@
       "version": "0.0.0",
       "dependencies": {
         "@platform/assert-shared": "workspace:*",
-        "@platform/async-shared": "workspace:*",
         "@platform/turn-game-shared": "workspace:*",
         "@platform/uuid-shared": "workspace:*",
         "@product/game-session-shared": "workspace:*",
@@ -7284,6 +7283,21 @@
         "@types/bun": "catalog:",
         "@typescript/native": "catalog:",
         "fast-check": "catalog:",
+        "typescript": "catalog:",
+      },
+    },
+    "product/games/light-cycles/light-cycles-simulation-shared": {
+      "name": "@product/light-cycles-simulation-shared",
+      "version": "0.0.0",
+      "dependencies": {
+        "@platform/assert-shared": "workspace:*",
+        "@platform/async-shared": "workspace:*",
+        "@product/game-simulation-shared": "workspace:*",
+        "@product/light-cycles-shared": "workspace:*",
+      },
+      "devDependencies": {
+        "@types/bun": "catalog:",
+        "@typescript/native": "catalog:",
         "typescript": "catalog:",
       },
     },
@@ -11725,6 +11739,8 @@
     "@product/light-cycles-harness": ["@product/light-cycles-harness@workspace:product/games/light-cycles/light-cycles-harness"],
 
     "@product/light-cycles-shared": ["@product/light-cycles-shared@workspace:product/games/light-cycles/light-cycles-shared"],
+
+    "@product/light-cycles-simulation-shared": ["@product/light-cycles-simulation-shared@workspace:product/games/light-cycles/light-cycles-simulation-shared"],
 
     "@product/live-game-scenarios-harness": ["@product/live-game-scenarios-harness@workspace:product/play/live-game-scenarios-harness"],
 

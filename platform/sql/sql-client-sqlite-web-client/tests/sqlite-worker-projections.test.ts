@@ -1,12 +1,21 @@
 import { expect, test } from 'bun:test';
-import { queryProjector } from '@platform/sql-client-shared/query-projection';
+import { queryProjector } from '@platform/sql-client-shared/interface';
 import sql from '@platform/sql-shared/sql';
 import { insertRow, openBatchFixture } from './sqlite-worker.fixture';
 
+async function seedRows(db: Awaited<ReturnType<typeof openBatchFixture>>) {
+  await db.client.transaction(async (tx) => {
+    for (let id = 1; id <= 2000; id++) {
+      await tx.run(
+        sql`INSERT INTO batch_rows (id,label) VALUES (${id},${String(id).padStart(64, '0')})`
+      );
+    }
+  });
+}
+
 test('SQLite worker sends one changed row and hashes a bounded result without returning rows', async () => {
   await using db = await openBatchFixture();
-  await db.client.run(sql`WITH RECURSIVE seq(i) AS (VALUES(1) UNION ALL SELECT i+1 FROM seq WHERE i<2000)
- INSERT INTO batch_rows SELECT i,printf('%064d',i) FROM seq`);
+  await seedRows(db);
   const project = queryProjector(db.client);
   if (project === undefined) throw new Error('web projector unavailable');
   const statement = {

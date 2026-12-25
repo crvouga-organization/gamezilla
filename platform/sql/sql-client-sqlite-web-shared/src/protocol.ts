@@ -1,8 +1,8 @@
-import type { RunResult } from '@platform/sql-client-shared/interface';
 import type {
   ProjectedQuery,
   ProjectionResult,
-} from '@platform/sql-client-shared/query-projection';
+  RunResult,
+} from '@platform/sql-client-shared/interface';
 import type { SerializedError, SqlWire } from './rpc';
 
 export type SqliteWorkerOp = keyof SqliteWorkerOps;

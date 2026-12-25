@@ -14,7 +14,6 @@
   },
   "dependencies": {
     "@platform/assert-shared": "workspace:*",
-    "@platform/async-shared": "workspace:*",
     "@platform/turn-game-shared": "workspace:*",
     "@platform/uuid-shared": "workspace:*",
     "@product/game-session-shared": "workspace:*",

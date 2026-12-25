@@ -8,12 +8,12 @@ import type { Timers } from '@platform/clock-shared/types';
 import type { Logger } from '@platform/logger-shared/logger';
 import {
   attachPipelinedCommit,
+  attachQueryProjector,
   type PreparedStatement,
   type RunResult,
   type SqlClient,
   type SqlTransactionMode,
 } from '@platform/sql-client-shared/interface';
-import { attachQueryProjector } from '@platform/sql-client-shared/query-projection';
 import type {
   CreateOwnerRuntimeArgs,
   TransportOwnerRuntimeFactory,

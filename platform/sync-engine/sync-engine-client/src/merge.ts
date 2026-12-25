@@ -30,8 +30,9 @@ import {
   deleteEvictedResults,
   readRetainedResults,
 } from '@platform/sync-engine-snapshots-client/result-retention';
-import { prepareBulkMerge, type PreparedTables } from './merge-preparation';
 import type { MutationRegistrySource } from './framework-options';
+import { mergeGateFor } from './merge-gate';
+import { type PreparedTables, prepareBulkMerge } from './merge-preparation';
 import {
   assertCompleteNewRowImages,
   bindTxToDb,
@@ -81,17 +82,6 @@ export type MergeApplierDeps = {
   readonly bus: TableChangeBus;
   readonly clientId: string;
 };
-
-type MergeGate = { chain: Promise<void> };
-const mergeGates = new WeakMap<object, MergeGate>();
-
-function mergeGateFor(db: object): MergeGate {
-  const existing = mergeGates.get(db);
-  if (existing !== undefined) return existing;
-  const created: MergeGate = { chain: Promise.resolve() };
-  mergeGates.set(db, created);
-  return created;
-}
 
 export async function withMergeSingleFlight<T>(
   db: object,

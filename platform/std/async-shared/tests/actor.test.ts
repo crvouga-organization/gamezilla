@@ -1,10 +1,13 @@
 import { expect, test } from 'bun:test';
+import { createHarnessClock } from '@platform/clock-shared/harness-clock';
 import {
   type ActorDefinition,
   actorEntry,
   installActorHost,
   openActor,
 } from '../src/actor';
+import { controlledActorHost } from '../src/actor-harness';
+import { actorPool } from '../src/actor-pool';
 import { localPorts } from '../src/actor-protocol';
 
 const number = (v: unknown): v is number => typeof v === 'number';
@@ -83,4 +86,75 @@ test('invalid input rejects one request and leaves the mailbox usable', async ()
   await expect(ref.ask(-1)).rejects.toThrow('Invalid actor input');
   expect(await ref.ask(3)).toBe(3);
   ref.stop();
+});
+
+test('bounded leases cancel while queued, discard unhealthy hosts and retire idle ones', async () => {
+  const { timers, clock } = createHarnessClock();
+  const retired: number[] = [];
+  let created = 0;
+  const pool = actorPool({
+    open: () => ({ id: ++created }),
+    close: (item) => {
+      retired.push(item.id);
+    },
+    limit: 1,
+    backlog: 1,
+    timers,
+    idleMs: 100,
+  });
+  const signal = new AbortController().signal;
+  const a = await pool.acquire(signal);
+  const abort = new AbortController();
+  const queued = pool.acquire(abort.signal);
+  await expect(pool.acquire(signal)).rejects.toThrow('full');
+  abort.abort();
+  await expect(queued).rejects.toThrow('Cancelled');
+  const next = pool.acquire(signal);
+  a.release(true);
+  const b = await next;
+  expect(b.resource).toBe(a.resource);
+  a.release(false);
+  b.release(false);
+  const c = await pool.acquire(signal);
+  expect(c.resource.id).toBe(2);
+  c.release(true);
+  clock.advance(100);
+  expect(retired).toEqual([1, 2]);
+  expect(pool.stats()).toEqual({ live: 0, idle: 0, waiting: 0 });
+  pool.dispose();
+  await expect(pool.acquire(signal)).rejects.toThrow('disposed');
+});
+
+test('the virtual clock controls both hops and isolates late frames from a replacement', async () => {
+  const { timers, clock } = createHarnessClock();
+  const host = controlledActorHost(
+    new Map([[counter.name, actorEntry(counter)]]),
+    timers,
+    10
+  );
+  const old = openActor(counter, { host });
+  const stale = old.ask(44);
+  old.stop();
+  await expect(stale).rejects.toThrow('stopped');
+  const ref = openActor(counter, { host });
+  const result = ref.ask(9);
+  clock.advance(10);
+  for (let step = 0; step < 10; step++) {
+    if (clock.pendingOneShotCount() === 2) break;
+    await Promise.resolve();
+  }
+  expect(clock.pendingOneShotCount()).toBe(2);
+  expect(ref.pending()).toBe(1);
+  clock.advance(10);
+  expect(await result).toBe(9);
+  ref.stop();
+});
+
+test('an incompatible host cannot acknowledge requests', async () => {
+  const [client, server] = localPorts();
+  const ref = openActor(counter, { host: () => client });
+  const result = ref.ask(2);
+  server.post({ kind: 'ready', id: 999, data: counter.name });
+  await expect(result).rejects.toThrow('Unexpected actor reply');
+  expect(ref.pending()).toBe(0);
 });

@@ -1,7 +1,7 @@
 export function toBlobPart(bytes: Uint8Array): BlobPart {
   return bytes.buffer instanceof ArrayBuffer
     ? new Uint8Array(bytes.buffer, bytes.byteOffset, bytes.byteLength)
-    : new Uint8Array(bytes);
+    : Uint8Array.from(bytes);
 }
 
 export async function readMediaBatch<T, U>(
@@ -10,7 +10,7 @@ export async function readMediaBatch<T, U>(
 ): Promise<U[]> {
   const files: U[] = [];
   const width = 2;
-  const count = Math.ceil(entries.length / width);
+  const count = Math.ceil(entries.length / 2);
   for (let i = 0; i < count; i++) {
     const start = i * width;
     const batch = await Promise.all(

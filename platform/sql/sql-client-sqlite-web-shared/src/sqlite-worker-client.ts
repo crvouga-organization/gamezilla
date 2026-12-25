@@ -1,12 +1,10 @@
 import type {
   PreparedStatement,
+  ProjectedQuery,
+  ProjectionResult,
   RunResult,
   SqlClient,
 } from '@platform/sql-client-shared/interface';
-import type {
-  ProjectedQuery,
-  ProjectionResult,
-} from '@platform/sql-client-shared/query-projection';
 import { createSerializedSqliteClient } from '@platform/sql-client-sqlite-shared/serialized-sqlite-client';
 import { createTransactionChain } from '@platform/sql-client-sqlite-shared/transaction-chain';
 import type { Sql, Value } from '@platform/sql-shared/sql';

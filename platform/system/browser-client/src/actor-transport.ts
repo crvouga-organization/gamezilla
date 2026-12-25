@@ -1,16 +1,23 @@
-// @io-wall-ok coordination
+// @io-wall-ok platform
 import type {
   ActorEntry,
   ActorHost,
   ActorPort,
 } from '@platform/async-shared/actor';
+import { actorPool } from '@platform/async-shared/actor-pool';
+import { envelope } from '@platform/async-shared/actor-protocol';
 import type { Timers } from '@platform/clock-shared/types';
 import { hasWorkers, startWorker } from './web-tab-workers';
 
 const STARTUP_TIMEOUT_MS = 15_000;
+const UNRESPONSIVE_MS = 60_000;
+type Resource = ReturnType<typeof startWorker>;
+type Lease = {
+  readonly resource: Resource;
+  readonly release: (reuse: boolean) => void;
+};
+type Acquire = (signal: AbortSignal) => Promise<Lease>;
 
-// MessagePort queues asks and cancellations until the lazy entry starts listening.
-// A null frame signals peer shutdown, which MessagePort.close doesn't report.
 function endpoint(port: MessagePort, dispose: () => void): ActorPort {
   return {
     post: (value) => port.postMessage(value),
@@ -29,55 +36,145 @@ function endpoint(port: MessagePort, dispose: () => void): ActorPort {
   };
 }
 
+type Failure = (error: Error) => void;
+function connect(name: string, lease: Lease, port: MessagePort, fail: Failure) {
+  const worker = lease.resource;
+  worker.onerror = () => fail(new Error('Actor worker failed'));
+  worker.onmessageerror = () => fail(new Error('Actor worker startup failed'));
+  try {
+    worker.postMessage({ name, port }, [port]);
+  } catch {
+    fail(new Error('Actor worker startup failed'));
+  }
+}
+
+function returnSlot(current: Lease, port: MessagePort, reuse: boolean) {
+  current.resource.onerror = null;
+  current.resource.onmessageerror = null;
+  if (reuse) port.postMessage(null);
+  current.release(reuse);
+}
+
+function watchdog(timers: Timers) {
+  let timer: unknown;
+  const clear = () => timers.clearTimeout(timer);
+  function arm(ms: number, reason: string, fail: Failure) {
+    clear();
+    timer = timers.setTimeout(() => fail(new Error(reason)), ms);
+  }
+  return { clear, arm };
+}
+
+function clientPort(
+  name: string,
+  acquire: Acquire,
+  timers: Timers,
+  { timeout, active }: { timeout: number; active: Set<Failure> }
+): ActorPort {
+  const { port1, port2 } = new MessageChannel();
+  const controller = new AbortController();
+  let current: Lease | undefined;
+  const { clear, arm } = watchdog(timers);
+  let pending = 0;
+  const state = { ready: false, completed: false };
+  let fail: Failure = () => {};
+  const port = endpoint(port1, () => {
+    controller.abort();
+    active.delete(fail);
+    clear();
+    if (!current) return port2.close();
+    returnSlot(current, port1, state.completed && pending === 0);
+  });
+  return {
+    ...port,
+    post(data) {
+      port.post(data);
+      if (envelope(data)?.kind !== 'ask') return;
+      pending++;
+      if (pending === 1 && state.ready)
+        arm(UNRESPONSIVE_MS, 'Actor worker stalled', fail);
+    },
+    listen(receive, reject) {
+      fail = (error) => {
+        state.completed = false;
+        reject(error);
+      };
+      active.add(fail);
+      arm(timeout, 'Actor worker startup timed out', fail);
+      port.listen((data) => {
+        const kind = envelope(data)?.kind;
+        if (kind === 'ready') state.ready = true;
+        if (kind === 'result' || kind === 'failure') {
+          pending--;
+          state.completed = true;
+        }
+        clear();
+        if (pending > 0) arm(UNRESPONSIVE_MS, 'Actor worker stalled', fail);
+        receive(data);
+      }, fail);
+      void acquire(controller.signal)
+        .then((lease) => {
+          if (controller.signal.aborted) return lease.release(false);
+          current = lease;
+          connect(name, lease, port2, fail);
+        })
+        .catch(() => fail(new Error('Actor worker unavailable')));
+    },
+  };
+}
+
 export function browserActorHost(
   url: string,
   names: ReadonlySet<string>,
   timers: Timers,
-  timeoutMs = STARTUP_TIMEOUT_MS
-): ActorHost {
-  return (name) => {
+  {
+    timeoutMs = STARTUP_TIMEOUT_MS,
+    pooled = new Set(),
+  }: { timeoutMs?: number; pooled?: ReadonlySet<string> } = {}
+): ActorHost & { dispose: () => void } {
+  let disposed = false;
+  const active = new Set<Failure>();
+  const cores =
+    typeof navigator === 'undefined' ? 1 : navigator.hardwareConcurrency;
+  const pool = actorPool({
+    open: () => startWorker(url, 'computation'),
+    close: (worker) => worker.terminate(),
+    limit: cores >= 6 ? 2 : 1,
+    backlog: 8,
+    idleMs: 15_000,
+    timers,
+  });
+  const host: ActorHost = (name) => {
     if (
+      disposed ||
       !names.has(name) ||
       !hasWorkers() ||
       typeof MessageChannel === 'undefined'
     )
       return null;
-    const worker = startWorker(url, name);
-    const { port1, port2 } = new MessageChannel();
-    let timer: unknown;
-    function clearStartupTimer() {
-      if (timer === undefined) return;
-      timers.clearTimeout(timer);
-      timer = undefined;
+    if (pooled.has(name))
+      return clientPort(name, pool.acquire, timers, {
+        timeout: timeoutMs,
+        active,
+      });
+    try {
+      const worker = startWorker(url, name);
+      const acquire = async () => ({
+        resource: worker,
+        release: () => worker.terminate(),
+      });
+      return clientPort(name, acquire, timers, { timeout: timeoutMs, active });
+    } catch {
+      return null;
     }
-    const port = endpoint(port1, () => {
-      clearStartupTimer();
-      worker.terminate();
-    });
-    return {
-      ...port,
-      listen(receive, fail) {
-        timer = timers.setTimeout(
-          () => fail(new Error('Actor worker startup timed out')),
-          timeoutMs
-        );
-        worker.onerror = () => fail(new Error('Actor worker failed'));
-        worker.onmessageerror = () =>
-          fail(new Error('Actor worker startup failed'));
-        port.listen((value) => {
-          // The shared runtime validates the first frame as ready for this name.
-          clearStartupTimer();
-          receive(value);
-        }, fail);
-        try {
-          worker.postMessage({ name, port: port2 }, [port2]);
-        } catch {
-          port2.close();
-          fail(new Error('Actor worker startup failed'));
-        }
-      },
-    };
   };
+  return Object.assign(host, {
+    dispose() {
+      disposed = true;
+      for (const fail of active) fail(new Error('Actor host disposed'));
+      pool.dispose();
+    },
+  });
 }
 
 export function serveActorWorker(
@@ -90,7 +187,9 @@ export function serveActorWorker(
       void load(data.name)
         .then((entry) => entry(port))
         .catch(port.close);
-    },
-    { once: true }
+    }
   );
+}
+export function actorName(path: string): string {
+  return path.slice(path.lastIndexOf('/') + 1, -'.actor.ts'.length);
 }

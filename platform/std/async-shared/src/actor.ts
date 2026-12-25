@@ -6,6 +6,7 @@ import {
   type ActorPort,
   type ActorRef,
   envelope,
+  isReadyFrame,
   localPorts,
 } from './actor-protocol';
 
@@ -87,11 +88,7 @@ class Reference<I, O, E> implements ActorRef<I, O, E> {
     try {
       const msg = envelope(raw);
       if (!msg) throw new Error('Invalid actor frame');
-      if (
-        !this.ready &&
-        msg.kind === 'ready' &&
-        msg.data === this.definition.name
-      ) {
+      if (!this.ready && isReadyFrame(msg, this.definition.name)) {
         this.ready = true;
         return;
       }

@@ -1,3 +1,4 @@
+import { assert } from '@platform/assert-shared/singleton';
 import type { Kv } from '@platform/kv-shared/interface';
 import { readVariations, type SavedVariation } from './analysis-notebook';
 
@@ -56,6 +57,7 @@ export async function readDueGames(
     }
     return Promise.all(pending);
   }
+  assert.positiveInteger(width, 'load batches require at least one slot');
   const batches = Math.ceil(unique.length / width);
   for (let batch = 0; batch < batches; batch++) {
     const results = await loadBatch(batch * width);
