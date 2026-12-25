@@ -245,68 +245,6 @@
   }
 }
 
-.activityPlace {
-  position: relative;
-  display: inline-flex;
-  flex: none;
-}
-
-.activityTold {
-  position: absolute;
-  inset-block-start: 50%;
-  inset-inline-end: 0;
-  translate: 0 -50%;
-  max-width: min(24rem, 50cqw);
-  z-index: var(--ui-layer-overlay);
-  display: none;
-  align-items: center;
-  gap: var(--ui-space-xs);
-  width: max-content;
-  min-width: 100%;
-  min-height: var(--ui-control-size-md);
-  padding: var(--ui-space-xs) var(--ui-space-md) var(--ui-space-xs)
-    var(--ui-space-sm);
-  border: var(--ui-space-hairline) solid var(--ui-color-border);
-  border-radius: var(--ui-radius-full);
-  background-color: var(--ui-color-surface-overlay);
-  box-shadow: var(--ui-elev-overlay);
-  color: var(--ui-color-text);
-  font-family: var(--ui-font-sans);
-  font-weight: var(--ui-font-weight-semibold);
-  font-size: var(--ui-font-size-sm);
-  line-height: var(--ui-leading-sm);
-  pointer-events: none;
-}
-
-.activityTold[data-open="true"] {
-  display: inline-flex;
-}
-
-.activityTold[data-tone="arrival"] {
-  color: var(--ui-color-mint);
-}
-.activityTold[data-tone="departure"] {
-  color: var(--ui-color-amber);
-}
-.activityTold[data-tone="ending"] {
-  color: var(--ui-color-coral);
-}
-.activityTold[data-tone="game"] {
-  color: var(--ui-color-primary-glow);
-}
-
-.shell[data-layout="compact"] .activityTold {
-  max-width: calc(100cqw - 3 * var(--ui-control-size-md) - var(--ui-space-sm));
-}
-
-.activityText {
-  min-width: 0;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-  color: var(--ui-color-text);
-}
-
 .shell:has([data-action="focus-board"][aria-pressed="true"]) [data-game-fixed] {
   &::before {
     display: none;

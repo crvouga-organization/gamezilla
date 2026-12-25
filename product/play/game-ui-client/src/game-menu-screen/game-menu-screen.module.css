@@ -96,3 +96,47 @@
     font-size: var(--ui-text-body-strong-size);
   }
 }
+
+.roster {
+  width: 100%;
+  table-layout: fixed;
+  border-collapse: collapse;
+  color: var(--ui-color-text);
+  border-block-end: var(--ui-space-hairline) solid var(--ui-color-border);
+}
+.registration {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: var(--ui-space-2);
+  padding-block-end: var(--ui-space-2);
+}
+.roster tr {
+  border-block-start: var(--ui-space-hairline) solid var(--ui-color-border);
+}
+.ordinal {
+  width: 2rem;
+  text-align: center;
+  color: var(--ui-color-text-secondary);
+}
+.entrant {
+  display: flex;
+  align-items: center;
+  gap: var(--ui-space-3);
+  padding-block: var(--ui-space-2);
+  text-align: start;
+}
+.entrantName {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.self {
+  flex-shrink: 0;
+  max-width: 40%;
+  margin-inline-start: auto;
+  padding: var(--ui-space-1) var(--ui-space-2);
+  border-radius: var(--ui-radius-full);
+  background: var(--ui-color-tint-active);
+  overflow-wrap: anywhere;
+}

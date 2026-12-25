@@ -269,7 +269,7 @@ export const GuestHostOffline: Story = {
   render: (args, context) => home(args, context, { people: [] }),
 };
 
-/** Something just happened in the space: the activity button tells it in a few words. */
+/** Screen readers announce a new arrival without another toolbar button. */
 export const WithActivity: Story = {
   render: (args, context) =>
     home(args, context, {
@@ -323,13 +323,14 @@ export const FirstGuestVisits: Story = {
       (await canvas.findByText('Play now')).getBoundingClientRect().top;
     const before = await top();
     advanceStoryTime(canvasElement, 600);
-    await expect(await canvas.findByText(JORDAN.name)).toBeVisible();
-    const roster = canvas.getByRole('region', { name: 'In this space' });
-    const members = within(roster).getByRole('button');
-    await expect(members.getBoundingClientRect().width).toBe(
-      roster.getBoundingClientRect().width
-    );
-    await expect(await top()).toBe(before);
+    await expect(
+      await canvas.findByRole('button', { name: 'People, 2 in this space' })
+    ).toBeVisible();
+    await expect(canvas.queryByTestId(SPACE_HOME_INVITE_TEST_ID)).toBeNull();
+    await expect(
+      canvas.queryByRole('region', { name: 'In this space' })
+    ).toBeNull();
+    await expect(await top()).toBeLessThan(before);
     advanceStoryTime(canvasElement, 600);
     await expect(await invite()).toBeVisible();
     await expect(await top()).toBe(before);

@@ -30,7 +30,6 @@ import {
   type SpaceLauncherAction,
   type SpaceLauncherGame,
   type SpaceLauncherInvite,
-  type SpaceLauncherPerson,
 } from './space-launcher';
 import { type SpaceScreenChrome, SpaceShell } from './space-shell';
 import { SpaceStageTemplate } from './space-stage-template';
@@ -39,11 +38,18 @@ import type { SpaceViewerCan } from './space-types';
 export type {
   SpaceLauncherAction as GameShortcut,
   SpaceLauncherGame as AvailableGame,
-  SpaceLauncherPerson as SpacePresencePerson,
 } from './space-launcher';
 export type { SpacePersonCapability } from './space-person-actions';
 export type { SpaceShellTestIds as SpaceReferences } from './space-shell';
 export type { SpacePerson, SpaceUpdate, SpaceViewerCan } from './space-types';
+
+export type SpacePresencePerson = {
+  readonly id: string;
+  readonly name: string;
+  readonly you?: boolean | undefined;
+  readonly host?: boolean | undefined;
+  readonly active: boolean;
+};
 
 type Visit = Omit<SpaceScreenChrome, 'notice'> & { hostName: string };
 type Room = { visit: Visit; notice: JSX.Element };
@@ -97,7 +103,12 @@ function visitShellDataSet(
 }
 
 /** Scope room navigation and participation to the current visit. */
-export function SpaceVisit(props: Room & { children: JSX.Element }) {
+export function SpaceVisit(
+  props: Room & {
+    children: JSX.Element;
+    peopleChange?: { text: string } | undefined;
+  }
+) {
   useActivityNavigation();
   const overrides = createVisitShellOverrides();
   const active = overrides.current;
@@ -113,6 +124,7 @@ export function SpaceVisit(props: Room & { children: JSX.Element }) {
             backDisabled={props.visit.backDisabled}
             onMembers={props.visit.onMembers}
             presentCount={props.visit.presentCount}
+            peopleChange={props.peopleChange}
             inviting={props.visit.inviting}
             onActivity={props.visit.onActivity}
             activity={props.visit.activity}
@@ -176,7 +188,6 @@ type Gathering = Room & {
   offer: JSX.Element;
   permissions: SpaceViewerCan;
   present: number;
-  people?: readonly SpaceLauncherPerson[] | undefined;
   games: readonly SpaceLauncherGame[];
   quickActions: readonly SpaceLauncherAction[];
   /** Offered to a host who is alone: opens the space link. */
@@ -186,7 +197,6 @@ type Gathering = Room & {
   open: (action: SpaceLauncherAction) => void;
   references: {
     waiting: string;
-    presence?: string | undefined;
     shortcuts: string;
     loading: string;
   };
@@ -232,8 +242,6 @@ function GatherBody(props: Gathering): JSX.Element {
         can={props.permissions}
         hostName={props.visit.hostName}
         present={props.present}
-        people={props.people}
-        onMembers={props.visit.onMembers}
         games={props.games}
         quickActions={props.quickActions}
         invite={props.invite}
@@ -245,7 +253,6 @@ function GatherBody(props: Gathering): JSX.Element {
           status: props.permissions.chooseGame
             ? undefined
             : props.references.waiting,
-          presence: props.references.presence,
           quickActions: props.references.shortcuts,
         }}
       />
@@ -322,8 +329,7 @@ export function Gather(props: Gathering): JSX.Element {
 export function ClosedSpace(props: {
   name: string;
   leave: () => void;
-  onActivity: () => void;
-  references: { back: string; name: string; stopped: string; activity: string };
+  references: { back: string; name: string; stopped: string };
   children: JSX.Element;
 }) {
   const { t } = useLingui();
@@ -332,7 +338,6 @@ export function ClosedSpace(props: {
       spaceName={props.name}
       onBack={props.leave}
       backLabel={t`Back to Spaces`}
-      onActivity={props.onActivity}
       nameAs="context"
       onRefresh={false}
       testIds={props.references}

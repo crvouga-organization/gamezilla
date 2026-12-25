@@ -297,6 +297,12 @@ test('registration, close, and live fixture controls render as solid or outlined
   });
 
   expectFlatRegistrationLayout();
+  const roster = screen.getByRole('table', { name: 'Registered players' });
+  expect(roster).toHaveTextContent('2/6 players');
+  const rows = screen.getAllByRole('row');
+  expect(rows).toHaveLength(2);
+  expect(rows[0]).toHaveTextContent('You');
+  expect(rows[1]).not.toHaveTextContent('You');
   expect(screen.getByTestId('tournament-start')).toHaveAttribute(
     'data-face',
     'primary'
@@ -334,6 +340,34 @@ test('registration, close, and live fixture controls render as solid or outlined
       '[data-component="Button"][data-variant="ghost"]'
     )
   ).toHaveLength(0);
+});
+
+test('a full arena lists every entrant in registration order and disables joining', () => {
+  const players = Array.from({ length: 8 }, (_, i) => `player-${i}`);
+  renderTournament({
+    entries: [
+      {
+        id: 'full',
+        game: 'race',
+        seats: 2,
+        players,
+        format: 'arena',
+        durationMinutes: 5,
+        createdAt: 1,
+        first: null,
+        limit: null,
+      },
+    ],
+    host: false,
+  });
+  expect(screen.getByTestId('tournament-registration')).toHaveTextContent(
+    '8/8 players'
+  );
+  expect(screen.getAllByRole('cell').map((cell) => cell.textContent)).toEqual(
+    players.map((_, i) => String(i + 1))
+  );
+  expect(screen.queryByText('You')).toBeNull();
+  expect(screen.getByTestId('tournament-join')).toBeDisabled();
 });
 
 test('guests joining open registration see Join tournament as a primary button', () => {

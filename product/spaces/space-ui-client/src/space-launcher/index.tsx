@@ -4,7 +4,6 @@ import { Button } from '@platform/ui-client/button';
 import { OutlineHeading } from '@platform/ui-client/heading';
 import { UserPlusIcon } from '@platform/ui-client/icons';
 import { useStageReady } from '@platform/ui-client/screen-slot';
-import { createScrollStop } from '@platform/ui-client/scroll-frame';
 import { Spinner } from '@platform/ui-client/spinner';
 import { SwapText } from '@platform/ui-client/text';
 import { useUiCue } from '@platform/ui-client/theme-context';
@@ -22,10 +21,6 @@ import {
   spaceGameFitDimmed,
   spaceGameFitWithBots,
 } from '../space-game-fit';
-import {
-  type SpaceLauncherPerson,
-  SpaceLauncherPresenceSection,
-} from '../space-people-row/space-person-badges';
 import type { SpaceGame, SpaceViewerCan } from '../space-types';
 import styles from './space-launcher.module.css';
 
@@ -43,8 +38,6 @@ export type SpaceLauncherAction = {
   readonly testId?: string | undefined;
 };
 
-export type { SpaceLauncherPerson } from '../space-people-row/space-person-badges';
-
 export type SpaceLauncherProps = {
   /** The host already painted its navigation before mounting the launcher. */
   controlsPainted?: boolean;
@@ -54,10 +47,6 @@ export type SpaceLauncherProps = {
   hostName: string;
   /** How many people are in the space, for each game's fit. */
   present: number;
-  /** People currently in the space and whether each is active or idle. */
-  people?: readonly SpaceLauncherPerson[] | undefined;
-  /** Opens the full People sheet for the space. */
-  onMembers?: (() => void) | undefined;
   /** Every game, one tile each, in the order given. */
   games: readonly SpaceLauncherGame[];
   /** A guest sees the tile the host is on (its `key`). */
@@ -83,7 +72,6 @@ export type SpaceLauncherProps = {
   testIds?:
     | {
         status?: string | undefined;
-        presence?: string | undefined;
         quickActions?: string | undefined;
       }
     | undefined;
@@ -123,10 +111,6 @@ function useCopy(props: SpaceLauncherProps) {
         return t`The game will appear here when it starts.`;
       return guestHint();
     },
-    showPresence: () =>
-      session?.paused !== true &&
-      props.invite === undefined &&
-      (props.people?.length ?? 0) > 0,
     showActions: host,
     section: () => (host() || !suggests() ? t`Games` : t`Suggest a game`),
     quickActions: () => t`Play now`,
@@ -178,9 +162,6 @@ function orderedGames(
  */
 export function SpaceLauncher(props: SpaceLauncherProps): JSX.Element {
   const copy = useCopy(props);
-  const hasRoster = () =>
-    props.people !== undefined || props.invite !== undefined;
-  const roster = createScrollStop(undefined, hasRoster);
   const artwork = useStageReady('after-controls');
   const Actions = () => (
     <Show when={copy.showActions()}>
@@ -203,26 +184,9 @@ export function SpaceLauncher(props: SpaceLauncherProps): JSX.Element {
       {...dataAttrs({ component: 'SpaceLauncher', ...props.dataSet })}
     >
       <LauncherStatus launcher={props} copy={copy} />
-      <div
-        class={styles['presenceSlot']}
-        data-guest={String(!props.can.chooseGame)}
-        data-reserved={String(hasRoster())}
-        ref={roster.ref}
-        tabindex={hasRoster() ? roster.tabIndex() : undefined}
-      >
-        <div class={styles['presenceContent']}>
-          <Show when={props.invite} keyed>
-            {(invite) => <InviteLine invite={invite} />}
-          </Show>
-          <Show when={copy.showPresence()}>
-            <SpaceLauncherPresenceSection
-              people={props.people ?? []}
-              onMembers={props.onMembers}
-              testId={props.testIds?.presence}
-            />
-          </Show>
-        </div>
-      </div>
+      <Show when={props.invite} keyed>
+        {(invite) => <InviteLine invite={invite} />}
+      </Show>
       <Actions />
       <Show when={props.controlsPainted === true || artwork()}>
         <SpaceLauncherGamesSection

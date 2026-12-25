@@ -206,6 +206,60 @@ export function TournamentSetup(props: {
   );
 }
 
+export function TournamentRoster(props: {
+  players: readonly string[];
+  limit: number;
+  me: string;
+  avatar: (id: string) => JSX.Element;
+  name: (id: string) => JSX.Element;
+}): JSX.Element {
+  const { t } = useLingui();
+  return (
+    <table
+      class={styles['roster']}
+      data-testid="tournament-registration"
+      aria-label={t`Registered players`}
+    >
+      <caption>
+        <span class={styles['registration']} role="status">
+          <span class="text textLabel">
+            <Trans>Registration open</Trans>
+          </span>
+          <span class="text textCaption textNumeral">
+            <Trans>
+              {props.players.length}/{props.limit} players
+            </Trans>
+          </span>
+        </span>
+      </caption>
+      <tbody>
+        <For each={props.players}>
+          {(id, index) => (
+            <tr>
+              <td class={styles['ordinal']}>
+                <span class="text textCaption textNumeral">{index() + 1}</span>
+              </td>
+              <th scope="row">
+                <div class={styles['entrant']}>
+                  <span aria-hidden="true" class="flex shrink-0">
+                    {props.avatar(id)}
+                  </span>
+                  <bdi class={styles['entrantName']}>{props.name(id)}</bdi>
+                  <Show when={id === props.me}>
+                    <span class={`${styles['self']} text textCaption`}>
+                      <Trans>You</Trans>
+                    </span>
+                  </Show>
+                </div>
+              </th>
+            </tr>
+          )}
+        </For>
+      </tbody>
+    </table>
+  );
+}
+
 type PreparationRequest =
   | { activity: 'puzzle'; help?: JSX.Element }
   | { activity: 'table'; id: string }

@@ -20,6 +20,7 @@ export type SpaceManagementViewProps = {
   readonly onNavigate: (next: SpaceManagementPage) => void;
   readonly onClose: () => void;
   readonly people: JSX.Element;
+  readonly onActivity?: (() => void) | undefined;
   readonly presenceOnly?: boolean | undefined;
   readonly spaceName: string;
   readonly onRename?: (() => void) | undefined;
@@ -111,7 +112,21 @@ export function SpaceManagementView(
     >
       <Show
         when={settings()}
-        fallback={<Section purpose="members">{props.people}</Section>}
+        fallback={
+          <Section purpose="members">
+            {props.people}
+            <Show when={props.onActivity} keyed>
+              {(open) => (
+                <Action
+                  purpose="alternative"
+                  label={<Trans>See activity</Trans>}
+                  run={open}
+                  dataSet={{ testid: Handles.spaceActivityButton }}
+                />
+              )}
+            </Show>
+          </Section>
+        }
       >
         <Topics
           purpose="sections"

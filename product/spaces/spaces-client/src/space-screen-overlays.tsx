@@ -121,6 +121,10 @@ export function SpaceScreenOverlays(
             spaceName={props.spaceName}
             page={current()}
             onNavigate={props.overlays.navigate}
+            onActivity={() => {
+              props.overlays.navigate(null);
+              props.overlays.openActivity();
+            }}
             onClose={() => props.overlays.navigate(null)}
             onRename={canRename() ? () => setRenaming(true) : undefined}
             canManage={canManage()}

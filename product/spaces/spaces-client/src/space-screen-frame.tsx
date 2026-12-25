@@ -1,4 +1,5 @@
 import { DeferredFallback } from '@platform/async-client/deferred-component';
+import { useLingui } from '@platform/lingui-solid-client/macro';
 import { Loading } from '@platform/ui-semantic-client/semantic-state';
 import { SpaceVisit } from '@product/space-ui-client/visit';
 import { Handles } from '@product/test-ids-shared/handles';
@@ -6,16 +7,66 @@ import type { JSX } from '@solidjs/web';
 import { createMemo, Show, Loading as Suspense } from 'solid-js';
 import { SpaceScreenNotice, useSpaceScreenChrome } from './space-screen-chrome';
 
+type Roster = {
+  room: string;
+  names: Map<string, string>;
+  update?: { text: string } | undefined;
+};
+
+function usePeopleChange(chrome: ReturnType<typeof useSpaceScreenChrome>) {
+  const { t } = useLingui();
+  function describe(previous: Roster, names: Map<string, string>) {
+    const joined = [...names.keys()].filter((id) => !previous.names.has(id));
+    const left = [...previous.names.keys()].filter((id) => !names.has(id));
+    if (!joined.length && !left.length) return previous.update;
+    const arrival = names.get(joined[0] ?? '') || t`Someone`;
+    const departure = previous.names.get(left[0] ?? '') || t`Someone`;
+    const changes = [];
+    if (joined.length)
+      changes.push(
+        joined.length === 1
+          ? t`${arrival} joined`
+          : t`${joined.length} people joined`
+      );
+    if (left.length)
+      changes.push(
+        left.length === 1 ? t`${departure} left` : t`${left.length} people left`
+      );
+    return { text: changes.join(' · ') };
+  }
+  const roster = createMemo<Roster | undefined>((previous) => {
+    if (
+      chrome.status !== 'ready' ||
+      !chrome.presentPeople?.some((person) => person.you)
+    )
+      return undefined;
+    const room = chrome.spaceId;
+    const names = new Map(
+      chrome.presentPeople
+        .filter((person) => !person.you)
+        .map(({ id, name }) => [id, name])
+    );
+    if (!previous || previous.room !== room) return { room, names };
+    return { room, names, update: describe(previous, names) };
+  });
+  return () => roster()?.update;
+}
+
 export function SpaceScreenFrame(props: {
   readonly children: JSX.Element;
 }): JSX.Element {
   const chrome = useSpaceScreenChrome();
+  const change = usePeopleChange(chrome);
   const spinner = createMemo(
     () => <Loading scope="page" dataSet={{ testid: Handles.spaceLoading }} />,
     { lazy: true }
   );
   return (
-    <SpaceVisit visit={chrome} notice={<SpaceScreenNotice />}>
+    <SpaceVisit
+      peopleChange={change()}
+      visit={chrome}
+      notice={<SpaceScreenNotice />}
+    >
       <DeferredFallback value={null}>
         <Suspense fallback={spinner()}>
           <Show when={chrome.status === 'ready'} fallback={spinner()}>
