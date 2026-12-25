@@ -30,7 +30,7 @@ type ChipGroupCommonProps<K extends string> = {
 type ChipGroupSingleProps<K extends string = string> =
   ChipGroupCommonProps<K> & {
     selection?: 'single' | undefined;
-    /** Share one row equally, allowing long labels to wrap inside each chip. */
+    /** Fit each label and icon first, then share the remaining row space. */
     inline?: boolean | undefined;
     selected: K;
     onSelect: (key: K) => void;
@@ -101,7 +101,8 @@ function SingleChips<K extends string>(props: {
             class={[
               CHIP_CLASS,
               {
-                'flex-1 min-w-0 self-stretch min-h-11 px-1': props.group.inline,
+                'flex-auto min-w-0 self-stretch min-h-11 px-3':
+                  props.group.inline,
               },
             ]}
             {...dataAttrs({ component: 'Chip', ...optionDataSet(option) })}

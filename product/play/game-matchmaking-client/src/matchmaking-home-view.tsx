@@ -233,7 +233,7 @@ function StakesLine(props: {
 function StakesChoice(props: { readonly match: FindProps }): JSX.Element {
   return (
     <SetupChoice<PlayStakes>
-      accessibleName={t`Casual or rated`}
+      label={t`Rating`}
       options={[
         {
           key: 'casual',

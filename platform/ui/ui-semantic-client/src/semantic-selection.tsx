@@ -124,7 +124,7 @@ export function Membership(
     <Checkbox
       checked={props.value}
       onToggle={props.change}
-      label={props.label}
+      label={props.label ?? props.accessibleName}
       aria-label={props.accessibleName}
       disabled={props.disabled}
       dataSet={props.dataSet}
@@ -213,7 +213,7 @@ export function SetupChoice<K extends string>(
       fallback={
         <Select
           size="lg"
-          label={props.label}
+          label={props.label ?? props.accessibleName}
           aria-label={props.accessibleName}
           placeholder={props.placeholder}
           surfacePresentation={presentation()}
@@ -242,7 +242,7 @@ export function SetupChoice<K extends string>(
         selected={props.value}
         onSelect={props.change}
         disabled={props.disabled}
-        label={props.label}
+        label={props.label ?? props.accessibleName}
         aria-label={props.accessibleName}
         dataSet={{ ...props.dataSet, value: props.value }}
       />
@@ -252,7 +252,8 @@ export function SetupChoice<K extends string>(
 
 /** One of a small set of named alternatives that can be compared directly. */
 export function Choice<K extends string>(
-  props: Alternatives<K> & Value<K> & { purpose: ChoicePurpose }
+  props: Alternatives<K> &
+    Value<K> & { purpose: ChoicePurpose; labelledByHeading?: true }
 ): JSX.Element {
   const mark = useChoiceArtwork(() => props.options);
   const together = () =>
@@ -270,20 +271,28 @@ export function Choice<K extends string>(
           selected={props.value}
           onSelect={props.change}
           disabled={props.disabled}
-          label={props.label}
+          label={
+            props.label ??
+            (props.labelledByHeading ? undefined : props.accessibleName)
+          }
           aria-label={props.accessibleName}
           dataSet={props.dataSet}
         />
       }
     >
-      <SegmentedControl
-        segments={props.options}
-        selected={props.value}
-        onSelect={props.change}
-        disabled={props.disabled}
-        aria-label={props.accessibleName}
-        dataSet={props.dataSet}
-      />
+      <StackVertical gap="xs">
+        <Show when={!props.labelledByHeading}>
+          <span class="text textLabel">{props.accessibleName}</span>
+        </Show>
+        <SegmentedControl
+          segments={props.options}
+          selected={props.value}
+          onSelect={props.change}
+          disabled={props.disabled}
+          aria-label={props.accessibleName}
+          dataSet={props.dataSet}
+        />
+      </StackVertical>
     </Show>
   );
 }
@@ -322,7 +331,7 @@ export function Subset<K extends string>(
       selected={props.value}
       onSelect={props.change}
       disabled={props.disabled}
-      label={props.label}
+      label={props.label ?? props.accessibleName}
       aria-label={props.accessibleName}
       dataSet={props.dataSet}
     />
@@ -332,6 +341,7 @@ export function Subset<K extends string>(
 type SelectionProps<K extends SelectValue> = Named &
   Value<K> & {
     options: readonly Omit<SelectOption<K>, 'preview'>[];
+    labelledByHeading?: true;
     question?: JSX.Element;
     placeholder?: LocalizedString;
     lookup?: boolean;
@@ -376,7 +386,10 @@ export function Selection<K extends SelectValue>(
       size={plan().size}
       searchable={plan().searchable}
       surfaceTitle={props.question}
-      label={props.label}
+      label={
+        props.label ??
+        (props.labelledByHeading ? undefined : props.accessibleName)
+      }
       aria-label={props.accessibleName}
       placeholder={props.placeholder}
       disabled={props.disabled}
@@ -523,6 +536,7 @@ export function PreferenceSelection<K extends string>(props: {
           <Section purpose="preferenceAnswer">
             <Selection<K>
               purpose="answer"
+              labelledByHeading
               value={props.value}
               change={props.change}
               options={props.options}

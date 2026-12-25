@@ -40,6 +40,7 @@ for (const [width, placement] of [
       flush();
       const mode = view.getByTestId('mode');
       const time = view.getByTestId('time');
+      expect(view.getByText('Time').closest('[hidden]')).toBeNull();
       expect(time.className).toBe(mode.className);
       for (const field of [mode, time]) {
         field.click();

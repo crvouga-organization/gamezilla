@@ -369,8 +369,10 @@ export function GameSetupDetails(props: {
           setOpen((value) => !value);
         }}
       >
-        {props.title}
-        <span class={styles['detailsValue']}>{props.value}</span>
+        <span class="box flex-1 min-w-0 gap-1 text-left">
+          {props.title}
+          <span class={styles['detailsValue']}>{props.value}</span>
+        </span>
         <ChevronRightIcon size="md" />
       </SdkButton>
       <Show when={open()}>

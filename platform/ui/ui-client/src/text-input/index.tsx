@@ -222,10 +222,13 @@ export function TextInput(props: TextInputProps): JSX.Element {
   const hasAdornment = () =>
     props.startAdornment !== undefined && props.startAdornment !== null;
   const field = useFormField();
+  const label = () =>
+    props.label ??
+    (field || rest['aria-labelledby'] ? undefined : props['aria-label']);
   const inputId = () =>
     props.id ??
     field?.id ??
-    (props.label !== undefined ? `${labelId}-input` : undefined);
+    (label() !== undefined ? `${labelId}-input` : undefined);
   const invalid = () => Boolean(props.error) || props.invalid === true;
   useValidationCue(() => field === null && invalid());
   return (
@@ -237,9 +240,9 @@ export function TextInput(props: TextInputProps): JSX.Element {
       ])}
       {...dataAttrs({ component: 'TextInput', ...props.dataSet })}
     >
-      <Show when={props.label !== undefined}>
+      <Show when={label() !== undefined}>
         <label id={labelId} for={inputId()} class="text textLabel">
-          {props.label}
+          {label()}
         </label>
       </Show>
       <div class="box relative">
@@ -255,7 +258,7 @@ export function TextInput(props: TextInputProps): JSX.Element {
             required: props.required ?? field?.required,
             'aria-labelledby':
               rest['aria-labelledby'] ??
-              (props.label !== undefined ? labelId : undefined),
+              (label() !== undefined ? labelId : undefined),
           }}
         />
         <Show when={hasAdornment()}>

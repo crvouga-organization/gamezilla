@@ -310,7 +310,7 @@ function lightCyclesOptions(
     {
       kind: 'count',
       id: 'target-score',
-      label: () => t`Round wins to win`,
+      label: () => t`Rounds to win`,
       min: 1,
       max: 9,
       default: LIGHT_CYCLES_CONFIG.targetScore,

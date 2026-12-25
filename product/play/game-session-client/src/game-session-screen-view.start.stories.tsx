@@ -213,9 +213,15 @@ export const KingOfTheHill: Story = {
   ),
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
-    await expect(canvas.getByTestId('game-modes')).toHaveTextContent(
-      'King of the Hill'
-    );
+    const hill = canvas.getByRole('radio', { name: 'King of the Hill' });
+    const classic = canvas.getByRole('radio', { name: 'Classic' });
+    const bounds = hill.getBoundingClientRect();
+    await expect(bounds.top).toBe(classic.getBoundingClientRect().top);
+    await expect(
+      bounds.right -
+        canvas.getByText('King of the Hill').getBoundingClientRect().right
+    ).toBeGreaterThanOrEqual(12);
+    await expect(hill.scrollWidth).toBeLessThanOrEqual(hill.clientWidth);
     await expect(canvas.getByTestId('game-session-create')).toBeVisible();
   },
 };

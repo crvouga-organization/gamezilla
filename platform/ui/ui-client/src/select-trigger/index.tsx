@@ -59,26 +59,28 @@ export function SelectDialogTrigger(props: {
   const titleId = createUniqueId();
   const valueId = createUniqueId();
   return (
-    <button
-      type="button"
-      class={triggerClass('lg')}
-      {...dataAttrs({ component: 'SelectTrigger', ...props.dataSet })}
-      aria-labelledby={`${titleId} ${valueId}`}
-      aria-haspopup="dialog"
-      aria-expanded={props.open ? 'true' : 'false'}
-      onClick={() => props.onOpen()}
-    >
-      <span hidden id={titleId}>
+    <div class="box min-w-0">
+      <span class="text textLabel mb-1" id={titleId}>
         {props.title}
       </span>
-      <span
-        id={valueId}
-        class="text controlLabel flex-1 min-w-0 shrink textBody text-text"
+      <button
+        type="button"
+        class={triggerClass('lg')}
+        {...dataAttrs({ component: 'SelectTrigger', ...props.dataSet })}
+        aria-labelledby={`${titleId} ${valueId}`}
+        aria-haspopup="dialog"
+        aria-expanded={props.open ? 'true' : 'false'}
+        onClick={() => props.onOpen()}
       >
-        {props.label}
-      </span>
-      <ChevronDownIcon size={iconPixels(20)} />
-    </button>
+        <span
+          id={valueId}
+          class="text controlLabel flex-1 min-w-0 shrink textBody text-text"
+        >
+          {props.label}
+        </span>
+        <ChevronDownIcon size={iconPixels(20)} />
+      </button>
+    </div>
   );
 }
 

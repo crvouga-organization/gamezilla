@@ -9,7 +9,7 @@ const meta = {
   component: PuzzleSetupView,
   tags: ['autodocs'],
   parameters: {
-    appViewport: true,
+    appRouter: true,
     controls: { exclude: ['feed', 'notices', 'probe'] },
   },
   args: {

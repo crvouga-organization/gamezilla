@@ -273,7 +273,7 @@ export function MultiplayerTimeControlView(
   const speed = () => timeControlOf(props.timeControl)?.speed ?? '';
   return (
     <SetupChoice
-      title={t`Choose time`}
+      title={t`Time control`}
       dataSet={{ testid: 'multiplayer-clock-select' }}
       value={props.timeControl}
       label={

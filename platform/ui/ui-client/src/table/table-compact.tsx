@@ -93,7 +93,7 @@ function SortField<R>(props: CompactSortProps<R>): JSX.Element {
   const { t } = useLingui();
   return (
     <Select
-      aria-label={t`Sort by`}
+      label={t`Sort by`}
       surfaceTitle={t`Sort by`}
       placeholder={t`Sort by`}
       size="sm"

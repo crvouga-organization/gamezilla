@@ -262,12 +262,12 @@
   background: var(--ui-color-surface);
   box-shadow: var(--ui-elev-card);
 }
+.detailsValue:empty {
+  display: none;
+}
 .detailsValue {
-  margin-inline-start: auto;
-  min-width: 0;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
+  white-space: normal;
+  overflow-wrap: anywhere;
   color: var(--ui-color-text-secondary);
 }
 .details > [data-component="Icon"] {

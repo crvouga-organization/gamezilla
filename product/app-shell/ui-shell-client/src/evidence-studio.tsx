@@ -421,15 +421,19 @@ function PickerTray(props: {
       </div>
       <Show when={selected()}>
         {(active) => (
-          <input
-            type="text"
-            class={styles['noteInput']}
-            data-testid="element-picker-note"
-            aria-label={`Note for pin ${active().index}`}
-            placeholder={`Optional note for #${active().index}…`}
-            value={active().note ?? ''}
-            onInput={(e) => props.onNote(active().index, e.currentTarget.value)}
-          />
+          <label class="box gap-1 text textLabel">
+            Note for pin {active().index}
+            <input
+              type="text"
+              class={styles['noteInput']}
+              data-testid="element-picker-note"
+              placeholder="Optional"
+              value={active().note ?? ''}
+              onInput={(e) =>
+                props.onNote(active().index, e.currentTarget.value)
+              }
+            />
+          </label>
         )}
       </Show>
     </div>
