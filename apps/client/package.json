@@ -33,6 +33,7 @@
     "@capacitor/share": "9.0.2",
     "@capgo/capacitor-updater": "9.1.2",
     "@platform/assert-shared": "workspace:*",
+    "@platform/async-shared": "workspace:*",
     "@platform/browser-client": "workspace:*",
     "@platform/clock-shared": "workspace:*",
     "@platform/device-capacitor-client": "workspace:*",
