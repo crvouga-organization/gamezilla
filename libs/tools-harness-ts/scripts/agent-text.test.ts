@@ -184,7 +184,7 @@ test('dangling references to removed docs are detected in non-test sources', () 
         text: '{"note": "docs/CI_REQUIREMENTS.md"}',
       },
       {
-        path: 'libs/release-gate-harness-ts/scripts/verify-spec-ownership.ts',
+        path: 'libs/tools-harness-ts/scripts/spec-ownership.ts',
         text: "const x = 'specs/README.md';",
       },
       { path: 'specs/product.machine.json', text: '"specs/README.md"' },
