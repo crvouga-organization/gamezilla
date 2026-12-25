@@ -1,3 +1,4 @@
+import { assert } from '@platform/assert-shared/singleton';
 import type { Drive } from './light-cycles-arcade';
 import {
   type LightCyclesConfig,
@@ -61,6 +62,27 @@ export const EMPTY_CELL = '.';
 
 export function trailMark(seat: LightCyclesSeat): string {
   return String(lightCyclesSeatIndex(seat));
+}
+
+export type TrailChange = { readonly at: number; readonly mark: string };
+
+// A move writes only a handful of cells. Copy the untouched spans once,
+// without materializing a character array for the whole arena.
+export function patchTrails(trails: string, changes: TrailChange[]): string {
+  if (changes.length === 0) return trails;
+  let next = '';
+  let start = 0;
+  for (const { at, mark } of changes.sort((a, b) => a.at - b.at)) {
+    assert.inRange(
+      at,
+      start,
+      trails.length - 1,
+      'distinct trail cells within arena'
+    );
+    next += trails.slice(start, at) + mark;
+    start = at + 1;
+  }
+  return next + trails.slice(start);
 }
 
 export function cellIndex(

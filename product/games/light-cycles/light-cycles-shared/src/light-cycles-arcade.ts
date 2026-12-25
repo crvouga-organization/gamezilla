@@ -12,8 +12,11 @@ import {
 import { lightCyclesStarts } from './light-cycles-spawns';
 import {
   cellIndex,
+  EMPTY_CELL,
+  patchTrails,
   type LightCyclesRider as Rider,
   type LightCyclesState as State,
+  type TrailChange,
   trailMark,
 } from './light-cycles-state';
 
@@ -150,13 +153,18 @@ export function finishDrive(state: State): State {
 
 function erase(state: State, removed: Set<number>) {
   if (!removed.size) return state;
-  const cells = state.trails.split('');
+  const changes: TrailChange[] = [];
   for (const r of state.riders) removed.delete(cellIndex(state, r.x, r.y));
-  for (const index of removed) cells[index] = '.';
+  for (const at of removed)
+    if (state.trails[at] !== EMPTY_CELL) changes.push({ at, mark: EMPTY_CELL });
   const tails = state.tails?.map((t) =>
     t.filter((index) => !removed.has(index))
   );
-  return { ...state, trails: cells.join(''), ...(tails ? { tails } : {}) };
+  return {
+    ...state,
+    trails: patchTrails(state.trails, changes),
+    ...(tails ? { tails } : {}),
+  };
 }
 
 function cut(state: State, r: Rider, removed: Set<number>) {

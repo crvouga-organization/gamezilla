@@ -11,13 +11,6 @@ type Glided = {
 
 type Indexed = Glided & { readonly index: number };
 
-export function glideTrailCells(
-  riders: readonly Indexed[],
-  index: number
-): number {
-  return riders.some((rider) => rider.index === index && rider.drawn) ? 2 : 0;
-}
-
 export function headTransform(rider: Glided, scale: number): string {
   const at = rider.drawn ?? rider;
   return `translate(${at.x + 0.5} ${at.y + 0.5}) scale(${scale})`;
@@ -44,34 +37,6 @@ export function glideTip(rider: Glided) {
   };
 }
 
-export function withoutGlidingHeads(
-  cells: string,
-  board: {
-    readonly riders: readonly Indexed[];
-    readonly width: number;
-    readonly height?: number;
-  }
-): string {
-  assert.positiveInteger(
-    board.width,
-    'trail arena width must be a positive integer'
-  );
-  const height = board.height ?? Math.floor(cells.length / board.width);
-  let masked = cells;
-  for (const rider of board.riders) {
-    const from = glideFrom(rider);
-    if (from === undefined) continue;
-    for (const cell of [rider, from]) {
-      if (cell.x < 0 || cell.y < 0 || cell.x >= board.width || cell.y >= height)
-        continue;
-      const at = cell.y * board.width + cell.x;
-      if (owner(masked.charCodeAt(at)) !== rider.index) continue;
-      masked = `${masked.slice(0, at)}.${masked.slice(at + 1)}`;
-    }
-  }
-  return masked;
-}
-
 const OWNERS = 4;
 
 function owner(code: number): number {
@@ -79,10 +44,97 @@ function owner(code: number): number {
   return index >= 0 && index < OWNERS ? index : -1;
 }
 
+type PreparedTrails = {
+  readonly shapes: readonly TrailShape[];
+  readonly radar: readonly TrailShape[];
+};
+
+function maskHeads(
+  mask: Int32Array,
+  cells: string,
+  riders: readonly Indexed[],
+  width: number,
+  height: number
+) {
+  function ownedCell(index: number, x: number, y: number) {
+    if (x < 0 || y < 0 || x >= width || y >= height) return -1;
+    const at = y * width + x;
+    return owner(cells.charCodeAt(at)) === index ? at : -1;
+  }
+
+  mask.fill(-1);
+  for (const { index, x, y, drawn } of riders) {
+    if (!drawn) continue;
+    const head = ownedCell(index, x, y);
+    const from = ownedCell(
+      index,
+      x + Math.sign(drawn.x - x),
+      y + Math.sign(drawn.y - y)
+    );
+    mask[index * 2] = head;
+    if (from !== head) mask[index * 2 + 1] = from;
+  }
+}
+
+// Restore the integer cells covered by the animated tips on the main field.
+// The radar uses solid fills, so it can reuse the rest of each path verbatim.
+function radarShapes(
+  shapes: readonly TrailShape[],
+  masked: Int32Array,
+  width: number
+) {
+  assert.positiveInteger(width, 'trail radar width must be a positive integer');
+  const radar: TrailShape[] = [];
+  for (const [index, shape] of shapes.entries()) {
+    let d = shape.d;
+    for (let i = index * 2; i < index * 2 + 2; i++) {
+      const at = masked[i] ?? -1;
+      if (at >= 0) d += `M${at % width} ${Math.floor(at / width)}h1v1h-1z`;
+    }
+    radar.push(d === shape.d ? shape : { d, count: shape.count });
+  }
+  return radar;
+}
+
+// Each arena owns its two tiny masks. Fractional movement changes the tip
+// rectangle but neither of its endpoints, so all SVG paths stay intact.
+export function createTrailGeometry() {
+  const masked = new Int32Array(OWNERS * 2);
+  const next = new Int32Array(masked.length);
+  let previous:
+    | { cells: string; width: number; height: number; trails: PreparedTrails }
+    | undefined;
+  return (
+    cells: string,
+    width: number,
+    height: number,
+    riders: readonly Indexed[]
+  ): PreparedTrails => {
+    assert.positiveInteger(
+      width,
+      'trail arena width must be a positive integer'
+    );
+    maskHeads(next, cells, riders, width, height);
+    if (
+      previous?.cells === cells &&
+      previous.width === width &&
+      previous.height === height &&
+      next.every((at, index) => at === masked[index])
+    )
+      return previous.trails;
+    masked.set(next);
+    const shapes = trailShapes(cells, width, height, masked);
+    const trails = { shapes, radar: radarShapes(shapes, masked, width) };
+    previous = { cells, width, height, trails };
+    return trails;
+  };
+}
+
 export function trailShapes(
   cells: string,
   width: number,
-  height: number
+  height: number,
+  masked?: Int32Array
 ): readonly TrailShape[] {
   type Run = {
     x: number;
@@ -103,13 +155,18 @@ export function trailShapes(
     columns[x] = run;
     parts[rider]?.push(run);
   }
+  function hidden(at: number, rider: number) {
+    return masked && (masked[2 * rider] === at || masked[2 * rider + 1] === at);
+  }
   const counts = [0, 0, 0, 0];
   for (let y = 0; y < height; y++) {
     let start = 0;
     let current = -1;
     for (let x = 0; x <= width; x++) {
-      const next = x < width ? owner(cells.charCodeAt(y * width + x)) : -1;
-      if (next >= 0) counts[next] = (counts[next] ?? 0) + 1;
+      const at = y * width + x;
+      const rider = x < width ? owner(cells.charCodeAt(at)) : -1;
+      if (rider >= 0) counts[rider] = (counts[rider] ?? 0) + 1;
+      const next = rider >= 0 && hidden(at, rider) ? -1 : rider;
       if (next === current) continue;
       if (current >= 0) appendSpan(current, start, x, y);
       start = x;

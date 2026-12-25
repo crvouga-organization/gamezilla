@@ -6,8 +6,8 @@ import {
   type TrailRider,
 } from '@product/game-board-ui-client/trail-arena';
 import {
+  createTrailGeometry,
   trailShapes,
-  withoutGlidingHeads,
 } from '@product/game-board-ui-client/trail-arena/geometry';
 import { GameSeatSwatch } from '@product/game-ui-client/game-seat-swatch';
 import { GameTile } from '@product/game-ui-client/game-tile';
@@ -461,8 +461,33 @@ test('picker and arena share both pilot hulls and the striped trail', () => {
 
 test('a gliding head never hides the cell of another rider behind it', () => {
   const gliding = { index: 0 as const, x: 2, y: 0, drawn: { x: 3, y: 0 } };
-  const masked = (cells: string) =>
-    withoutGlidingHeads(cells, { riders: [gliding], width: 5 });
-  expect(masked('..00.')).toBe('.....');
-  expect(masked('..01.')).toBe('...1.');
+  const prepare = createTrailGeometry();
+  const own = prepare('..00.', 5, 1, [gliding]);
+  expect(own.shapes[0]).toEqual({ count: 2, d: '' });
+  expect(own.radar[0]?.d).toBe('M2 0h1v1h-1zM3 0h1v1h-1z');
+  const other = prepare('..01.', 5, 1, [gliding]);
+  expect(other.shapes[0]).toEqual({ count: 1, d: '' });
+  expect(other.shapes[1]).toEqual({ count: 1, d: 'M3 0h1v1h-1z' });
+  expect(other.radar[0]?.d).toBe('M2 0h1v1h-1z');
+});
+
+test('trail paths stay prepared across a glide and refresh on corrections, resizing and replay', () => {
+  const prepare = createTrailGeometry();
+  const gliding = (x: number) => [{ index: 0, x: 2, y: 0, drawn: { x, y: 0 } }];
+  const cells = '000.1.1.';
+  const first = prepare(cells, 4, 2, gliding(1));
+  expect(prepare(cells, 4, 2, gliding(1.9))).toBe(first);
+  expect(first.shapes[0]).toEqual({ count: 3, d: 'M0 0h1v1h-1z' });
+  const turn = prepare(cells, 4, 2, gliding(2.1));
+  expect(turn.shapes[0]).toEqual({ count: 3, d: 'M0 0h2v1h-2z' });
+  expect(prepare(cells, 2, 4, []).shapes).toEqual(trailShapes(cells, 2, 4));
+  expect(prepare(cells, 4, 2, []).shapes).toEqual(trailShapes(cells, 4, 2));
+  expect(prepare(cells, 4, 2, gliding(1.5))).toEqual(first);
+});
+
+test('a gliding rider crossing a wall leaves the cell in the adjacent row visible', () => {
+  const gliding = { index: 0, x: 0, y: 1, drawn: { x: -0.5, y: 1 } };
+  const { shapes, radar } = createTrailGeometry()('..00..', 3, 2, [gliding]);
+  expect(shapes[0]).toEqual({ count: 2, d: 'M2 0h1v1h-1z' });
+  expect(radar[0]?.d).toBe('M2 0h1v1h-1zM0 1h1v1h-1z');
 });

@@ -140,32 +140,40 @@ export function lightCyclesStart(
   };
 }
 
-function decodeUncachedLightCyclesPosition(
-  position: string
-): LightCyclesState | null {
-  const split = position.indexOf(':');
-  if (split < 1) return null;
-  const encoded = position.slice(split + 1);
-  const [, width, height, target, rounds] = encoded.split(';', 5).map(Number);
-  if (
-    width === undefined ||
-    height === undefined ||
-    target === undefined ||
-    rounds === undefined
-  ) {
-    return null;
-  }
-  try {
-    const config = lightCyclesConfig({
-      width,
-      height,
-      targetScore: target,
-      maxRounds: rounds,
-    });
-    return lightCyclesCodec(config).decode(encoded);
-  } catch {
-    return null;
-  }
+function createBoardReader() {
+  let latest:
+    | { key: string; codec: SimulationCodec<LightCyclesState> }
+    | undefined;
+  return (position: string): LightCyclesState | null => {
+    const split = position.indexOf(':');
+    if (split < 1) return null;
+    const encoded = position.slice(split + 1);
+    const [, width, height, targetScore, maxRounds] = encoded
+      .split(';', 5)
+      .map(Number);
+    if (
+      width === undefined ||
+      height === undefined ||
+      targetScore === undefined ||
+      maxRounds === undefined
+    )
+      return null;
+    const key = codecKey(width, height, targetScore) + ':' + maxRounds;
+    try {
+      if (latest?.key !== key) {
+        const config = lightCyclesConfig({
+          width,
+          height,
+          targetScore,
+          maxRounds,
+        });
+        latest = { key, codec: lightCyclesCodec(config) };
+      }
+      return latest.codec.decode(encoded);
+    } catch {
+      return null;
+    }
+  };
 }
 
 export function lightCyclesSimulationCodec(
@@ -191,6 +199,7 @@ export function lightCyclesSimulationCodec(
 function createLightCyclesPositionDecoder() {
   let latest: { position: string; state: LightCyclesState } | undefined;
   let previous: typeof latest;
+  const readBoard = createBoardReader();
 
   function remember(position: string, state: LightCyclesState) {
     if (position !== latest?.position) previous = latest;
@@ -200,7 +209,7 @@ function createLightCyclesPositionDecoder() {
   function decode(position: string): LightCyclesState | null {
     if (position === latest?.position) return latest.state;
     if (position === previous?.position) return previous.state;
-    const decoded = decodeUncachedLightCyclesPosition(position);
+    const decoded = readBoard(position);
     if (decoded !== null) remember(position, decoded);
     return decoded;
   }
