@@ -22,6 +22,10 @@ export type PgnJob =
 
 type Result = PgnGame[] | ChessLine | number | null;
 
+function boundedText(value: unknown, limit: number): value is string {
+  return typeof value === 'string' && value.length <= limit;
+}
+
 function variantLine(value: unknown): value is ChessLine {
   if (
     !value ||
@@ -36,33 +40,37 @@ function variantLine(value: unknown): value is ChessLine {
     (variant === 'Chess960' ||
       variant === 'King of the Hill' ||
       variant === 'Three-check') &&
-    typeof position === 'string' &&
-    position.length <= FEN_LIMIT &&
+    boundedText(position, FEN_LIMIT) &&
+    validMoves(actions)
+  );
+}
+
+function validMoves(actions: unknown) {
+  return (
     Array.isArray(actions) &&
     actions.length <= MAX_PLIES &&
-    actions.every(
-      (move: unknown) =>
-        typeof move === 'string' && move.length <= 5 && !!parseUci(move)
-    )
+    actions.every((move: unknown) => boundedText(move, 5) && !!parseUci(move))
+  );
+}
+
+function validExport(value: object) {
+  return (
+    'book' in value &&
+    isBook(value.book) &&
+    'names' in value &&
+    (value.names === 'include' || value.names === 'private')
   );
 }
 
 function validJob(value: unknown): value is PgnJob {
   if (!value || typeof value !== 'object' || !('kind' in value)) return false;
-  if (value.kind === 'export')
-    return (
-      'book' in value &&
-      isBook(value.book) &&
-      'names' in value &&
-      (value.names === 'include' || value.names === 'private')
-    );
+  if (value.kind === 'export') return validExport(value);
   if (value.kind === 'writeVariant')
     return 'line' in value && variantLine(value.line);
   return (
     (value.kind === 'parse' || value.kind === 'variant') &&
     'source' in value &&
-    typeof value.source === 'string' &&
-    value.source.length <= PGN_LIMIT
+    boundedText(value.source, PGN_LIMIT)
   );
 }
 
@@ -71,15 +79,19 @@ function validGame(game: unknown): game is PgnGame {
     !!game &&
     typeof game === 'object' &&
     'event' in game &&
-    (game.event === undefined ||
-      (typeof game.event === 'string' && game.event.length <= PGN_LIMIT)) &&
+    (game.event === undefined || boundedText(game.event, PGN_LIMIT)) &&
     'opening' in game &&
-    typeof game.opening === 'string' &&
-    game.opening.length <= 100 &&
+    boundedText(game.opening, 100) &&
     'entries' in game &&
-    isBook(game.entries) &&
-    game.entries.length > 0 &&
-    game.entries.every(
+    validEntries(game.entries)
+  );
+}
+
+function validEntries(entries: unknown) {
+  return (
+    isBook(entries) &&
+    entries.length > 0 &&
+    entries.every(
       (entry) => entry.result === 'branch' && entry.actions.length <= MAX_MOVES
     )
   );
@@ -101,6 +113,16 @@ function execute(job: PgnJob, emit: (game: string) => void): Result {
   }
 }
 
+function validGames(value: unknown): value is PgnGame[] {
+  return (
+    Array.isArray(value) &&
+    value.length > 0 &&
+    value.length <= LIMIT &&
+    value.every(validGame) &&
+    value.flatMap((game) => game.entries).length <= LIMIT
+  );
+}
+
 export const studyPgn: ActorDefinition<PgnJob, Result, string> = {
   name: 'chess-study-pgn',
   input: validJob,
@@ -112,11 +134,7 @@ export const studyPgn: ActorDefinition<PgnJob, Result, string> = {
       Number.isInteger(value) &&
       value > 0 &&
       value <= LIMIT) ||
-    (Array.isArray(value) &&
-      value.length > 0 &&
-      value.length <= LIMIT &&
-      value.every(validGame) &&
-      value.flatMap((game) => game.entries).length <= LIMIT) ||
+    validGames(value) ||
     variantLine(value),
   create:
     () =>
@@ -160,7 +178,6 @@ export function createPgnRunner() {
         .then(finish, () => finish(null));
       return;
     }
-    // Preserve immediate results on hosts without workers.
     let result: Result;
     try {
       result = validJob(job) ? execute(job, collect) : null;

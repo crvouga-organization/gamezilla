@@ -374,7 +374,7 @@ export function visitStudy(
   const roots = Map.groupBy(branches, (line) =>
     canonicalPosition(line.position)
   );
-  let length = 0;
+  let length = (roots.size - 1) * '\n\n'.length;
   let remaining = MAX_MOVES;
   for (const [position, lines] of roots) {
     if (!position) return null;
@@ -387,7 +387,7 @@ export function visitStudy(
     remaining -= tree.count;
     const tags = names === 'include' ? nameTags(tree.names) : '';
     const game = gameText(position, tree.moves, tags);
-    length += game.length + (length ? 2 : 0);
+    length += game.length;
     if (length > PGN_LIMIT) return null;
     emit(game);
   }

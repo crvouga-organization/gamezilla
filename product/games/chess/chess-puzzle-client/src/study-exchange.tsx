@@ -311,11 +311,13 @@ type PgnProps = {
   state: StudyState;
 };
 
-function StudyExports(props: {
+type ExportProps = {
   study: PgnProps;
   disabled: boolean;
   write: (job: PgnJob, failure?: PgnProblem) => void;
-}): JSX.Element {
+};
+
+function StudyExports(props: ExportProps): JSX.Element {
   const { book, state } = props.study;
   const branches = () => savedBranches(book.entries(), state.line.position);
   return (
@@ -342,48 +344,49 @@ function StudyExports(props: {
           }
         />
       </Show>
-      <Show when={book.entries().some((line) => line.result === 'branch')}>
+      <BookExports
+        study={props.study}
+        disabled={props.disabled}
+        write={props.write}
+      />
+    </>
+  );
+}
+
+function BookExports(props: ExportProps): JSX.Element {
+  const { book } = props.study;
+  const write = (names: 'private' | 'include') =>
+    props.write({ kind: 'export', book: book.entries(), names });
+  return (
+    <Show when={book.entries().some((line) => line.result === 'branch')}>
+      <Action
+        purpose="alternative"
+        label={t`Export entire study`}
+        disabled={props.disabled}
+        run={() => write('private')}
+      />
+      <Show when={book.entries().some((line) => line.lineName)}>
         <Action
           purpose="alternative"
-          label={t`Export entire study`}
+          label={t`Export entire study with line names`}
           disabled={props.disabled}
-          run={() =>
-            props.write({
-              kind: 'export',
-              book: book.entries(),
-              names: 'private',
-            })
-          }
+          run={() => write('include')}
         />
-        <Show when={book.entries().some((line) => line.lineName)}>
-          <Action
-            purpose="alternative"
-            label={t`Export entire study with line names`}
-            disabled={props.disabled}
-            run={() =>
-              props.write({
-                kind: 'export',
-                book: book.entries(),
-                names: 'include',
-              })
-            }
-          />
-          <Narrative purpose="metadata">
-            <Trans>
-              Only the export with line names includes them. Anyone with that
-              PGN can read the names. Other chess apps may ignore these tags.
-            </Trans>
-          </Narrative>
-        </Show>
         <Narrative purpose="metadata">
           <Trans>
-            One game per starting position, including variations, comments,
-            symbols and board markings. Practice results and review dates stay
-            private.
+            Only the export with line names includes them. Anyone with that PGN
+            can read the names. Other chess apps may ignore these tags.
           </Trans>
         </Narrative>
       </Show>
-    </>
+      <Narrative purpose="metadata">
+        <Trans>
+          One game per starting position, including variations, comments,
+          symbols and board markings. Practice results and review dates stay
+          private.
+        </Trans>
+      </Narrative>
+    </Show>
   );
 }
 
@@ -394,8 +397,7 @@ function variantGame(source: string) {
   );
 }
 
-export function StudyPgn(props: PgnProps): JSX.Element {
-  const [expanded, setExpanded] = createSignal(false);
+function usePgnExchange(props: PgnProps) {
   const [source, setSource] = createSignal('');
   const [problem, setProblem] = createSignal<PgnProblem>();
   const runner = createPgnRunner();
@@ -427,6 +429,28 @@ export function StudyPgn(props: PgnProps): JSX.Element {
       setProblem(undefined);
       props.open(analysis(line.position, line.actions, line.variant));
     });
+  const edit = (value: string) => {
+    runner.cancel();
+    picker.reset();
+    setSource(value);
+  };
+  const load = (lines: Entry[] | null) => setProblem(loadStudy(props, lines));
+  return {
+    source,
+    problem,
+    cancel: runner.cancel,
+    write,
+    picker,
+    loadVariant,
+    edit,
+    load,
+  };
+}
+
+export function StudyPgn(props: PgnProps): JSX.Element {
+  const [expanded, setExpanded] = createSignal(false);
+  const exchange = usePgnExchange(props);
+  const { source, problem, write, picker, loadVariant } = exchange;
   return (
     <Section purpose="form">
       <Action
@@ -434,7 +458,7 @@ export function StudyPgn(props: PgnProps): JSX.Element {
         expanded={expanded()}
         label={expanded() ? t`Hide PGN` : t`Import or export PGN`}
         run={() => {
-          runner.cancel();
+          exchange.cancel();
           setExpanded((v) => !v);
         }}
       />
@@ -448,11 +472,7 @@ export function StudyPgn(props: PgnProps): JSX.Element {
           placeholder={t`Paste PGN`}
           value={source()}
           limit={PGN_LIMIT + 1}
-          onEdit={(value) => {
-            runner.cancel();
-            picker.reset();
-            setSource(value);
-          }}
+          onEdit={exchange.edit}
           help={t`Paste one or more games. For multiple games, end each with a result or * and start the next on a new line. Preview to choose games or import them all. Up to ${LIMIT} lines and ${MAX_MOVES} half-moves in total, including variations. Each move can have up to ${MARK_LIMIT} board markings, ${NAG_LIMIT} symbols and a ${COMMENT_LIMIT}-character comment. Clear the field before exporting another line.`}
           invalid={!!problem()}
           error={problemText(problem())}
@@ -466,7 +486,7 @@ export function StudyPgn(props: PgnProps): JSX.Element {
             <StudyImport
               picker={picker}
               source={source()}
-              load={(lines) => setProblem(loadStudy(props, lines))}
+              load={exchange.load}
             />
           }
         >
