@@ -1,10 +1,10 @@
 import { expect, test } from 'bun:test';
-import { postQueryBatch } from '@platform/sync-engine-client/post-query-batch';
 import {
   MAX_QUERY_BATCH,
   MAX_QUERY_BODY_BYTES,
   type QueryRequestItem,
 } from '@platform/sync-engine-shared/v2';
+import { postQueryBatch } from '@platform/sync-engine-wire-client/post-query-batch';
 
 async function sentBatches(requests: readonly QueryRequestItem[]) {
   const batches: number[] = [];

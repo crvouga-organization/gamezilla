@@ -16,10 +16,10 @@ import {
 import { DEFAULT_RETENTION_LIMITS } from '@platform/sync-engine-snapshots-client/result-retention';
 import type { ScopeActivityStore } from '@platform/sync-engine-snapshots-client/scope-activity';
 import { createScopeActivity } from '@platform/sync-engine-snapshots-client/scope-activity';
+import * as queryRetry from '@platform/sync-engine-wire-client/query-network-retry';
+import { createQueryRetryOutcomes } from '@platform/sync-engine-wire-client/query-retry-outcomes';
 import { waitForFirstAnswers } from './first-answers';
 import { detachScope } from './merge';
-import * as queryRetry from './query-network-retry';
-import { createQueryRetryOutcomes } from './query-retry-outcomes';
 import {
   applyBusTableVersions,
   resolveScopeTables,

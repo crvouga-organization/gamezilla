@@ -13,6 +13,7 @@ import type {
 } from '@platform/sync-engine-shared/v2';
 import type { RetentionLimits } from '@platform/sync-engine-snapshots-client/result-retention';
 import type { ScopeActivityStore } from '@platform/sync-engine-snapshots-client/scope-activity';
+import { postQueryBatch } from '@platform/sync-engine-wire-client/post-query-batch';
 import {
   askedFor,
   isHttpNetworkError,
@@ -24,7 +25,6 @@ import { stampScopesConfirmed } from './last-synced';
 import type { MergeApplierDeps } from './merge';
 import { applyFullMerge, applyResultSnapshot, denyScope } from './merge';
 import { isOptimisticPeerCacheKnownEmpty } from './optimistic-peer-rows';
-import { postQueryBatch } from './post-query-batch';
 import { type Held, readHeld, readHeldOf } from './scope-progress';
 import {
   ensureMissingEntitySnapshots,
