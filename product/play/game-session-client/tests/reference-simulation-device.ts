@@ -91,14 +91,14 @@ export class SimulationDevice {
     }
     return rig.nextId();
   }
-  connect() {
+  connect(rules = createTurnGames([raceGame.registration])) {
     const rig = this.rig;
     return connectRoomSimulation({
       room: this.room,
       game: rig.game,
       owner: 'alice',
       clientId: this.clientId,
-      rules: createTurnGames([raceGame.registration]),
+      rules,
       ...rig.time,
       frames: virtualFrames(rig.time),
       visibility: { isVisible: () => true, subscribe: () => () => {} },

@@ -23,6 +23,7 @@ import {
   PreviewPuzzlePath,
   SpaceDeviceCommand,
   SpaceDeviceControlAttr,
+  spaceDeviceControlFor,
   UseSpaceDevice,
 } from '../src/space-device-control';
 import { deviceControlledRuntime } from '../src/space-device-runtime';
@@ -37,6 +38,24 @@ import {
 const a = { id: 'alice', clientId: 'first' };
 const b = { id: 'alice', clientId: 'second' };
 const c = { id: 'bob', clientId: 'third' };
+
+test('a single control lookup respects the same entry rules and sees replacements immediately', () => {
+  const controls = {
+    alice: { clientId: 'first', token: 'original' },
+    bob: { clientId: 'second', token: '' },
+  };
+  const state = { [SpaceDeviceControlAttr.controls.key]: controls };
+  Object.defineProperty(controls, 'hidden', { value: controls.alice });
+  for (const id of ['alice', 'bob', 'missing', 'hidden']) {
+    expect(spaceDeviceControlFor(state, id)).toEqual(
+      SpaceDeviceControlAttr.controls.from(state)[id]
+    );
+  }
+  controls.alice = { clientId: 'phone', token: 'next' };
+  expect(spaceDeviceControlFor(state, 'alice')).toEqual(controls.alice);
+  expect(spaceDeviceControlFor({}, 'alice')).toBeUndefined();
+});
+
 function room() {
   const module = createSpaceModule(assertRoomModuleName('space'), [], {
     now: () => 100,

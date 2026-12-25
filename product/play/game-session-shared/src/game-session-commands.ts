@@ -7,9 +7,10 @@ import { gameSessionAbsenceSchema } from './game-session-absence';
 import type { GameSessionChoice } from './game-session-choice';
 import { gameSessionChoiceSchema } from './game-session-choice';
 import {
+  type GameSessions,
   gameSessionSchema,
   gameSessionSideSchema,
-  gameSessionsSchema,
+  validateGameSessions,
 } from './game-session-state';
 
 export const gameSessionCmdNs = createMessageNamespace('chess-custom-cmd');
@@ -75,7 +76,7 @@ export const EndGameSessionOnTime = gameSessionCmdNs(
 
 const changedSchema = z
   .object({
-    games: gameSessionsSchema,
+    games: z.custom<GameSessions>(validateGameSessions),
     commandId: z.string(),
     reason: z.string(),
   })

@@ -27,7 +27,10 @@ export type {
   SpaceDeviceControl,
   SpaceDeviceControls,
 } from '@product/spaces-device-shared/space-device-state';
-export { SpaceDeviceControlAttr } from '@product/spaces-device-shared/space-device-state';
+export {
+  SpaceDeviceControlAttr,
+  spaceDeviceControlFor,
+} from '@product/spaces-device-shared/space-device-state';
 
 const nonempty = (value: unknown): value is string =>
   typeof value === 'string' && value.length > 0;
