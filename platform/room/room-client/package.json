@@ -4,6 +4,7 @@
   "private": true,
   "exports": {
     "./keys": "./src/keys.ts",
+    "./room-actor": "./src/room-actor.ts",
     "./room-client": "./src/room-client.ts",
     "./room-client-persist": "./src/room-client-persist.ts",
     "./room-clients-context": "./src/room-clients-context.tsx",

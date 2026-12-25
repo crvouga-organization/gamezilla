@@ -19,6 +19,7 @@ export type RoomClientConfig<
   Identity,
 > = {
   topic: string;
+  stateActor?: string;
   module: RoomModule<S, C, E, Identity>;
   storage: ClientRoomStorage;
   transport: ClientTransport;
