@@ -62,7 +62,7 @@ function writePackage(name: string, fixture: Fixture): string {
     ),
   });
   write(`${directory}/tsconfig.tc.json`, {
-    extends: '../../../tsconfig.base.json',
+    extends: fromFixture('tsconfig.base.json'),
     compilerOptions: fixture.options ?? {},
     include: [...(fixture.lists ?? [RESET]), './src/**/*.ts'],
   });

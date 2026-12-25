@@ -10,7 +10,7 @@ import {
   writeFileSync,
 } from 'node:fs';
 import { tmpdir } from 'node:os';
-import { join } from 'node:path';
+import { join, posix } from 'node:path';
 import {
   governanceInvariantViolations,
   reviewedFiles,
@@ -140,6 +140,8 @@ test('the base is rejected when it drops or flips a required option', () => {
   ]);
 });
 
+const ROOT_CONFIG = posix.relative('platform/db/a', 'tsconfig.base.json');
+
 test('a package configuration may not weaken the base in any known way', () => {
   for (const weaker of [
     { strict: false },
@@ -154,7 +156,7 @@ test('a package configuration may not weaken the base in any known way', () => {
     { suppressImplicitAnyIndexErrors: true },
   ]) {
     const text = JSON.stringify({
-      extends: '../../../tsconfig.base.json',
+      extends: ROOT_CONFIG,
       compilerOptions: weaker,
     });
     expect(
@@ -165,14 +167,14 @@ test('a package configuration may not weaken the base in any known way', () => {
     '{}',
     '{',
     '{"extends":"./other.json"}',
-    '{"extends":["../../../tsconfig.base.json","./override.json"]}',
+    JSON.stringify({ extends: [ROOT_CONFIG, './override.json'] }),
   ]) {
     expect(
       tsconfigViolations('platform/db/a/tsconfig.tc.json', text).length
     ).toBeGreaterThan(0);
   }
   const harmless = JSON.stringify({
-    extends: '../../../tsconfig.base.json',
+    extends: ROOT_CONFIG,
     compilerOptions: { strict: true, types: [] },
   });
   expect(
