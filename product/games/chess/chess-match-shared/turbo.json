@@ -5,6 +5,7 @@
     "src": {
       "dependsOn": [
         "@platform/assert-shared#src",
+        "@platform/async-shared#src",
         "@platform/turn-game-shared#src",
         "@platform/uuid-shared#src",
         "@product/chess-companion-shared#src",

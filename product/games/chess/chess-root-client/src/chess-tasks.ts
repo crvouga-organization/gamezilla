@@ -12,7 +12,7 @@ import {
   chessComputation,
   type Result,
   type Search,
-} from './chess-computation';
+} from '@product/chess-match-shared/chess-computation';
 import { describeChessHint } from './chess-hints';
 
 function remote() {
