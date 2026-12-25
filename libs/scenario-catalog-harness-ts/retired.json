@@ -43,5 +43,75 @@
     "retired": "regression a-stored-resignation-was-answered-with-game-over",
     "reason": "The corpus keeps one active case per fingerprint, and the case a-stored-draw-agreement-was-answered-with-game-over (issue 3670) has the same fingerprint (eceef7f5b90538a3) and the same broken contract (commands.overlapping-saves-act-in-turn) on commands/everybody, exposing the underlying DO-authoritative room replay omission for any command (not only resignation) whose room end was stored by a concurrent synchronizeLiveMatch.",
     "evidence": "libs/command-scenarios-harness-ts/regressions/a-stored-resignation-was-answered-with-game-over.json is marked superseded by a-stored-draw-agreement-was-answered-with-game-over. Resignation idempotency is still checked by libs/game-matchmaking-shared-ts/tests/match-lifecycle.test.ts, and both a-stored-draw-agreement-was-answered-with-game-over and libs/game-matchmaking-shared-ts/tests/live-ended-command-replay.test.ts fail without the fix."
+  },
+  {
+    "retired": "target commands/everybody performs commandAllSyntheticUsers",
+    "reason": "The synthetic population was removed. commands/everybody no longer has a commandAllSyntheticUsers operation to exercise.",
+    "evidence": "fc8a9a7eae deleted commandAllSyntheticUsers from population-operations.ts in synthetic-population-shared-ts and its entry in libs/command-scenarios-harness-ts/catalog.json."
+  },
+  {
+    "retired": "target commands/everybody performs commandSyntheticUser",
+    "reason": "The synthetic population was removed. commands/everybody no longer has a commandSyntheticUser operation to exercise.",
+    "evidence": "fc8a9a7eae deleted commandSyntheticUser from population-operations.ts in synthetic-population-shared-ts and its entry in libs/command-scenarios-harness-ts/catalog.json."
+  },
+  {
+    "retired": "target commands/everybody performs configureSyntheticPopulation",
+    "reason": "The synthetic population was removed. commands/everybody no longer has a configureSyntheticPopulation operation to exercise.",
+    "evidence": "fc8a9a7eae deleted configureSyntheticPopulation from population-operations.ts in synthetic-population-shared-ts and its entry in libs/command-scenarios-harness-ts/catalog.json."
+  },
+  {
+    "retired": "target commands/everybody performs inspectSyntheticUser",
+    "reason": "The synthetic population was removed. commands/everybody no longer has a inspectSyntheticUser operation to exercise.",
+    "evidence": "fc8a9a7eae deleted inspectSyntheticUser from population-operations.ts in synthetic-population-shared-ts and its entry in libs/command-scenarios-harness-ts/catalog.json."
+  },
+  {
+    "retired": "target commands/everybody performs replaySyntheticUser",
+    "reason": "The synthetic population was removed. commands/everybody no longer has a replaySyntheticUser operation to exercise.",
+    "evidence": "fc8a9a7eae deleted replaySyntheticUser from population-operations.ts in synthetic-population-shared-ts and its entry in libs/command-scenarios-harness-ts/catalog.json."
+  },
+  {
+    "retired": "target commands/rights performs commandAllSyntheticUsers",
+    "reason": "The synthetic population was removed. commands/rights no longer has a commandAllSyntheticUsers operation to exercise.",
+    "evidence": "fc8a9a7eae deleted commandAllSyntheticUsers from population-operations.ts in synthetic-population-shared-ts and its entry in libs/command-scenarios-harness-ts/catalog.json."
+  },
+  {
+    "retired": "target commands/rights performs commandSyntheticUser",
+    "reason": "The synthetic population was removed. commands/rights no longer has a commandSyntheticUser operation to exercise.",
+    "evidence": "fc8a9a7eae deleted commandSyntheticUser from population-operations.ts in synthetic-population-shared-ts and its entry in libs/command-scenarios-harness-ts/catalog.json."
+  },
+  {
+    "retired": "target commands/rights performs configureSyntheticPopulation",
+    "reason": "The synthetic population was removed. commands/rights no longer has a configureSyntheticPopulation operation to exercise.",
+    "evidence": "fc8a9a7eae deleted configureSyntheticPopulation from population-operations.ts in synthetic-population-shared-ts and its entry in libs/command-scenarios-harness-ts/catalog.json."
+  },
+  {
+    "retired": "target commands/rights performs inspectSyntheticUser",
+    "reason": "The synthetic population was removed. commands/rights no longer has a inspectSyntheticUser operation to exercise.",
+    "evidence": "fc8a9a7eae deleted inspectSyntheticUser from population-operations.ts in synthetic-population-shared-ts and its entry in libs/command-scenarios-harness-ts/catalog.json."
+  },
+  {
+    "retired": "target commands/rights performs replaySyntheticUser",
+    "reason": "The synthetic population was removed. commands/rights no longer has a replaySyntheticUser operation to exercise.",
+    "evidence": "fc8a9a7eae deleted replaySyntheticUser from population-operations.ts in synthetic-population-shared-ts and its entry in libs/command-scenarios-harness-ts/catalog.json."
+  },
+  {
+    "retired": "regression a-stored-draw-agreement-was-answered-with-game-over replays 84a5080138c625af for at least 1 steps",
+    "reason": "This replay hash included inspectSyntheticUser in a concurrent step. Removing the synthetic population removed only that command from the replay.",
+    "evidence": "fc8a9a7eae changed only that nested action in libs/command-scenarios-harness-ts/regressions/a-stored-draw-agreement-was-answered-with-game-over.json. Replay cab891b0dcffa0f2 keeps synchronizeLiveMatch racing acceptMultiplayerDraw, the same schedule, commands.overlapping-saves-act-in-turn and the original minimum of 1 step."
+  },
+  {
+    "retired": "regression checkout-retry-across-hour-keeps-one-pending-row replays 9586ab7a237c8fd8 for at least 22 steps",
+    "reason": "This replay hash included commandAllSyntheticUsers in a concurrent step. Removing the synthetic population removed only that command from the replay.",
+    "evidence": "fc8a9a7eae changed only that nested action in libs/command-scenarios-harness-ts/regressions/checkout-retry-across-hour-keeps-one-pending-row.json. Replay 761a728c76927edb keeps startCheckout alongside ratePuzzleAttempt and the retry across the hour, the same schedule, commands.trouble-changes-no-outcome and the original minimum of 22 steps."
+  },
+  {
+    "retired": "regression configure-synthetic-population-with-lone-surrogate",
+    "reason": "The synthetic population was removed, including the configureSyntheticPopulation input whose validation this case exercised.",
+    "evidence": "fc8a9a7eae deleted libs/command-scenarios-harness-ts/regressions/configure-synthetic-population-with-lone-surrogate.json together with the configuration schema in config.ts in synthetic-population-shared-ts."
+  },
+  {
+    "retired": "regression configure-synthetic-population-with-nul-refused-before-rights",
+    "reason": "The synthetic population was removed, including the configureSyntheticPopulation input whose validation this case exercised.",
+    "evidence": "fc8a9a7eae deleted libs/command-scenarios-harness-ts/regressions/configure-synthetic-population-with-nul-refused-before-rights.json together with the configuration schema in config.ts in synthetic-population-shared-ts."
   }
 ]
