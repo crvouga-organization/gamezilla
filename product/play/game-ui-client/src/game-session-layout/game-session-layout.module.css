@@ -169,6 +169,23 @@
     clip-path: inset(50%);
   }
 }
+.turnLineSample {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  contain: strict;
+  visibility: hidden;
+  pointer-events: none;
+}
+.turnLineSample > [data-words]::after {
+  content: attr(data-words);
+}
+.turnLineSample > [data-words] span {
+  animation: none;
+  will-change: auto;
+}
+
 .yours[data-turn-pill-surface] {
   box-shadow: inset 0 0 0 var(--ui-ring-hairline) var(--ui-color-tint);
 }

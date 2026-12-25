@@ -5,7 +5,7 @@ import type { ComponentDataSet } from '@platform/ui-shared/component-id';
 import { dataAttrs } from '@platform/ui-shared/component-id';
 import type { JSX } from '@solidjs/web';
 import { type Accessor, createMemo, Show } from 'solid-js';
-import styles from './board-fit.module.css';
+import styles from '../game-board-stage/game-board-stage.module.css';
 
 export type PointerHandlers = {
   readonly onPointerDown?: ((event: PointerEvent) => void) | undefined;

@@ -3,7 +3,7 @@ import type { ComponentDataSet } from '@platform/ui-shared/component-id';
 import { dataAttrs } from '@platform/ui-shared/component-id';
 import type { JSX } from '@solidjs/web';
 import { Show } from 'solid-js';
-import styles from './game-facts.module.css';
+import styles from '../game-screen/game-screen.module.css';
 
 function GameFacts(props: {
   children: JSX.Element;
@@ -12,7 +12,7 @@ function GameFacts(props: {
 }): JSX.Element {
   return (
     <span
-      class={styles['facts']}
+      class={styles['terms']}
       data-testid={props.testId}
       {...dataAttrs({ component: 'GameFacts', ...props.dataSet })}
     >
