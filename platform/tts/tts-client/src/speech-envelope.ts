@@ -68,7 +68,7 @@ function smoothAndNormalize(levels: number[], peak: number): readonly number[] {
       ? 0
       : Math.min(1, (scaled - NOISE_FLOOR) / range);
   };
-  // Keep the unsmoothed neighbours while overwriting each completed window.
+
   let current = normalize(levels[0] ?? 0);
   let previous = current;
   for (let index = 0; index < levels.length; index++) {

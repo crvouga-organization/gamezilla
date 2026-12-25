@@ -12,7 +12,7 @@ import {
 import { createEffect, createMemo, createSignal, For, Show } from 'solid-js';
 import { requestRelaySolution } from './relay-solver';
 
-export function RelayReplay(props: { rows: string[]; close: () => void }) {
+function useRelayReplay(props: { rows: string[] }) {
   const { t } = useLingui();
   const board = createMemo(() => readDepot(props.rows));
   const [result, setResult] = createSignal<
@@ -43,6 +43,12 @@ export function RelayReplay(props: { rows: string[]; close: () => void }) {
     const value = result();
     return Array.isArray(value) ? value : [];
   });
+  return { board, path, index, setIndex, message };
+}
+
+export function RelayReplay(props: { rows: string[]; close: () => void }) {
+  const { t } = useLingui();
+  const { board, path, index, setIndex, message } = useRelayReplay(props);
   const frame = () => path()[index()];
   const end = () => path().length - 1;
   const summary = (current: Frame) =>

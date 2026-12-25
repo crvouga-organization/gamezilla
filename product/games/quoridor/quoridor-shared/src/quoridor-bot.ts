@@ -134,8 +134,6 @@ function race(game: Quoridor, random: () => number): string | null {
   );
 }
 
-// Classic counterplay considers only walls touching the runner. Generate
-// those anchors in board order before doing any path checks.
 function counterReplies(game: Quoridor, x: number, y: number) {
   const replies = pawnMoves(game).map((cell) =>
     quoridorCellName(cell, game.size)

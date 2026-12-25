@@ -27,7 +27,7 @@ function shuffleWalk(walk: Cell[], random: () => number) {
   for (let step = 0; step < walk.length * 3; step++) {
     if (random() < 0.5) walk.reverse();
     const head = present(walk[0], 'walk head');
-    // Keep candidates in walk order so a seeded draw picks the same cut.
+
     options.length = 0;
     for (let i = 2; i < walk.length; i++) {
       const cell = present(walk[i], 'walk cell');
@@ -36,7 +36,9 @@ function shuffleWalk(walk: Cell[], random: () => number) {
     }
     const cut = options[Math.floor(random() * options.length)];
     if (cut === undefined) continue;
-    for (let left = 0, right = cut - 1; left < right; left++, right--) {
+    const half = Math.floor(cut / 2);
+    for (let left = 0; left < half; left++) {
+      const right = cut - 1 - left;
       const first = present(walk[left], 'prefix start');
       walk[left] = present(walk[right], 'prefix end');
       walk[right] = first;

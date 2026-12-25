@@ -137,7 +137,7 @@ export class TtsAudioCache {
         !this.entries.has(key) &&
         !this.writing.has(key)
     );
-    // Rebuild the index once, including any entries recovered before an I/O failure.
+
     let adopted = false;
     try {
       for (const key of strays) {
