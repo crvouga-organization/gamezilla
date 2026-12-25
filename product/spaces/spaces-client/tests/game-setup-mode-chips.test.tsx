@@ -18,7 +18,7 @@ function renderSetup(content: () => JSX.Element) {
   ));
 }
 
-test('mode shows the current game and opens supported alternatives', () => {
+test('mode shows both supported games inline', () => {
   const onSelect = mock((_game: string) => {});
   renderSetup(() => (
     <GameSetupModeContext
@@ -34,14 +34,12 @@ test('mode shows the current game and opens supported alternatives', () => {
       <GameSetupMode activity="vs-bot" />
     </GameSetupModeContext>
   ));
-  const trigger = screen.getByRole('button', { name: 'Mode Duel' });
-  expect(screen.queryByRole('option')).toBeNull();
-  fireEvent.click(trigger);
-  expect(screen.getByRole('option', { name: 'Duel' })).toHaveAttribute(
-    'aria-selected',
+  expect(screen.getByRole('radiogroup', { name: 'Mode' })).toBeVisible();
+  expect(screen.getByRole('radio', { name: 'Duel' })).toHaveAttribute(
+    'aria-checked',
     'true'
   );
-  fireEvent.click(screen.getByRole('option', { name: 'Trio' }));
+  fireEvent.click(screen.getByRole('radio', { name: 'Trio' }));
   expect(onSelect).toHaveBeenCalledWith('trio');
 });
 

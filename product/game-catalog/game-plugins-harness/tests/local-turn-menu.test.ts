@@ -24,7 +24,6 @@ test('one-device setup lets the second player win Connect Four on the shared boa
   const ui = await s.read(actorUi, 'alice');
   await ui.get(Handles.gameChoice('one-device')).expect.hidden();
   await s.apply(openGameChoice, 'alice', 'vs-human');
-  await ui.get('friend-device').tap();
   await ui.get('friend-device-local').tap();
   await ui.get('game-session-create').tap();
   await ui.get('game-session-board').expect.visible();

@@ -172,7 +172,6 @@ test('Light Cycles configures player count and Arena before setup, including aft
   await s.apply(openGameChoice, 'alice', 'vs-human');
   await s.apply(tap, Handles.gameModes);
   await s.apply(tap, Handles.gameMode('light-cycles'));
-  await s.apply(tap, 'friend-device');
   await s.apply(tap, 'friend-device-local');
   await ui.get('game-session-option-arena').expect.visible();
   await s.apply(tap, 'game-session-option-arena');

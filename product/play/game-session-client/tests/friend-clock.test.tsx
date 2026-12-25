@@ -134,7 +134,6 @@ test.each([
     fireEvent.click(screen.getByTestId('friend-time-custom'));
     edit('minutes', String(minutes));
     edit('increment', String(increment));
-    fireEvent.click(screen.getByTestId('friend-device'));
     fireEvent.click(screen.getByTestId('friend-device-local'));
     expect(screen.queryByTestId('play-friend-challenge')).toBeNull();
     fireEvent.click(openTable());
@@ -180,7 +179,6 @@ test('switching to an untimed mode drops invalid custom time and re-enables invi
 
 test('invalid time keeps the local Start game label and blocks play', () => {
   friendEntry(390);
-  fireEvent.click(screen.getByTestId('friend-device'));
   fireEvent.click(screen.getByTestId('friend-device-local'));
   fireEvent.click(screen.getByTestId('friend-time'));
   fireEvent.click(screen.getByTestId('friend-time-custom'));

@@ -94,6 +94,8 @@ const GESTURE_EVENTS: ReadonlySet<string> = new Set([
 const SILENT: Readonly<Record<string, string>> = {
   'platform/ui/ui-client/src/combobox-list/index.tsx':
     'an option press is cued by the Combobox controller (picker-select) that owns the pick',
+  'platform/ui/ui-client/src/select-trigger/index.tsx':
+    'the grouped picker opens a ResponsiveSurface, which cues its own opening',
   'platform/ui/ui-client/src/select-options/index.tsx':
     'an option press is cued by Select (picker-select) that owns the pick',
   'platform/ui/ui-client/src/command-palette-row/index.tsx':

@@ -178,7 +178,7 @@ function SetupPicker(props: GroupedChoice): JSX.Element {
   );
 }
 
-/** Keep setup compact and show one current value, even for two choices. */
+/** Compare two setup choices in one row and open larger sets on demand. */
 export function SetupChoice<K extends string>(
   props:
     | (Alternatives<K, JSX.Element> &
@@ -188,24 +188,44 @@ export function SetupChoice<K extends string>(
   if ('children' in props) return <SetupPicker {...props} />;
   const { layout } = useThemeLayout();
   const placement = () => surfacePolicy.choice(layout(), props.options.length);
+  const presentation = () => {
+    const surface = placement();
+    return surface === 'inline' ? undefined : surface;
+  };
   return (
-    <Select
-      size="lg"
-      label={props.label}
-      aria-label={props.accessibleName}
-      placeholder={props.placeholder}
-      surfacePresentation={placement()}
-      surfaceTitle={props.label ?? props.accessibleName}
-      triggerDataSet={{ ...props.dataSet, value: props.value }}
-      options={props.options.map(({ key, label, testid }) => ({
-        value: key,
-        label,
-        dataSet: testid ? { testid } : undefined,
-      }))}
-      value={props.value}
-      onValueChange={props.change}
-      disabled={props.disabled}
-    />
+    <Show
+      when={placement() === 'inline'}
+      fallback={
+        <Select
+          size="lg"
+          label={props.label}
+          aria-label={props.accessibleName}
+          placeholder={props.placeholder}
+          surfacePresentation={presentation()}
+          surfaceTitle={props.label ?? props.accessibleName}
+          triggerDataSet={{ ...props.dataSet, value: props.value }}
+          options={props.options.map(({ key, label, testid }) => ({
+            value: key,
+            label,
+            dataSet: testid ? { testid } : undefined,
+          }))}
+          value={props.value}
+          onValueChange={props.change}
+          disabled={props.disabled}
+        />
+      }
+    >
+      <ChipGroup
+        inline
+        options={props.options}
+        selected={props.value}
+        onSelect={props.change}
+        disabled={props.disabled}
+        label={props.label}
+        aria-label={props.accessibleName}
+        dataSet={{ ...props.dataSet, value: props.value }}
+      />
+    </Show>
   );
 }
 

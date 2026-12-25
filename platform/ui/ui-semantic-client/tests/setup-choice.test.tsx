@@ -66,3 +66,34 @@ for (const [width, placement] of [
     }
   });
 }
+
+for (const width of [320, 1280]) {
+  test(`two setup choices share one row at ${width}px`, () => {
+    const changes: string[] = [];
+    const view = renderWithI18n(() => (
+      <TaskContext viewport={{ width, height: 720 }}>
+        <SetupChoice
+          label="Mode"
+          options={[
+            { key: 'classic', label: 'Classic' },
+            { key: 'hill', label: 'King of the Hill' },
+          ]}
+          value="hill"
+          change={(value) => changes.push(value)}
+        />
+      </TaskContext>
+    ));
+    try {
+      flush();
+      const group = view.getByRole('radiogroup', { name: 'Mode' });
+      expect(group.classList.contains('flex-wrap')).toBe(false);
+      const hill = view.getByRole('radio', { name: 'King of the Hill' });
+      expect(hill.getAttribute('aria-checked')).toBe('true');
+      view.getByRole('radio', { name: 'Classic' }).click();
+      expect(changes).toEqual(['classic']);
+      expect(view.queryByRole('listbox')).toBeNull();
+    } finally {
+      view.unmount();
+    }
+  });
+}

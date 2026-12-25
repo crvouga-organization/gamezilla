@@ -21,7 +21,6 @@ async function startFriendly(s: OpenHarness, id: string, timed: boolean) {
   await s.apply(startSpace, 'alice');
   await s.apply(openGameSessions, 'alice', id);
   const ui = await s.read(actorUi, 'alice');
-  await ui.get('friend-device').tap();
   await ui.get('friend-device-local').tap();
   await ui.get('friend-time').tap();
   await ui.get(timed ? 'friend-time-3+2' : 'friend-time-none').tap();

@@ -355,8 +355,7 @@ describe('pre-setup game options', () => {
       })
     );
     expect(shown('play-bots-white')).toBe(false);
-    expect(shown('game-session-option-arena-labyrinth')).toBe(false);
-    fireEvent.click(screen.getByTestId('game-session-option-arena'));
+    expect(shown('game-session-option-arena-labyrinth')).toBe(true);
     fireEvent.click(screen.getByTestId('game-session-option-arena-labyrinth'));
     expect(chosen).toEqual([{ operation: 'rules', choice: 'labyrinth' }]);
 
@@ -379,8 +378,7 @@ describe('pre-setup game options', () => {
         },
       })
     );
-    expect(shown('game-session-option-arena-labyrinth')).toBe(false);
-    fireEvent.click(screen.getByTestId('game-session-option-arena'));
+    expect(shown('game-session-option-arena-labyrinth')).toBe(true);
     fireEvent.click(screen.getByTestId('game-session-option-arena-labyrinth'));
     expect(chosen).toEqual([{ operation: 'rules', choice: 'labyrinth' }]);
     fireEvent.click(screen.getByTestId('game-session-options'));

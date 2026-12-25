@@ -88,7 +88,6 @@ export const ChallengePerson: Story = {
 export const OneDevice: Story = {
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
-    await userEvent.click(await canvas.findByTestId('friend-device'));
     await userEvent.click(
       await within(canvasElement.ownerDocument.body).findByTestId(
         'friend-device-local'

@@ -346,6 +346,7 @@ test('time control, preset, and increment inputs render directly without card pa
         presets: [
           { id: 'quick/3+2', name: 'Quick 8×8' },
           { id: 'salvo/5+3', name: 'Salvo 10×10' },
+          { id: 'armada/15+10', name: 'Armada 12×12' },
         ],
         timeControl: '5+0',
       },
@@ -434,8 +435,7 @@ test('casual or rated is chosen with the other settings, and setup help says wha
       'Your rating stays the same, win or lose.'
     );
     closeHelp();
-    screen.getByTestId('multiplayer-stakes').click();
-    expect(choice('casual').getAttribute('aria-selected')).toBe('true');
+    expect(choice('casual').getAttribute('aria-checked')).toBe('true');
     expect(screen.getByTestId('multiplayer-stakes').textContent).toContain(
       'Casual'
     );

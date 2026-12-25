@@ -123,6 +123,7 @@ function panel(view: Viewport, content: 'help' | 'grouped' | 'directory') {
 }
 
 function choice(view: Viewport, rows: number) {
+  if (rows === 2) return 'inline';
   const listHeight = rows * 48;
   if (listHeight <= Math.min(288, view.height * 0.4)) return 'dropdown';
   const fitsDialog = listHeight + 96 <= view.height * 0.85;

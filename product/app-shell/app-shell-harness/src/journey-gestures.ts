@@ -48,7 +48,8 @@ export async function openGameSetupInSpace(
   await tap(ui, Handles.gameChoice(destination));
   if (gameId === family) return;
   const mode = ui.get(Handles.gameModes);
-  await tap(ui, Handles.gameModes);
+  if (!(await ui.get(Handles.gameMode(gameId)).isVisible()))
+    await tap(ui, Handles.gameModes);
   await tap(ui, Handles.gameMode(gameId));
   for (let read = 0; read < MODE_READS; read += 1) {
     if ((await mode.attribute('data-value')) === gameId) return;

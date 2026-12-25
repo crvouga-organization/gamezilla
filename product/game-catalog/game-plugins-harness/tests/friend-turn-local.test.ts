@@ -30,7 +30,6 @@ test.each([
     await ui.get(Handles.gameChoice('vs-human')).expect.visible();
     await s.apply(openGameSessions, 'alice', id);
     const local = ui.get('friend-device-local');
-    await ui.get('friend-device').tap();
     await local.expect.text('One device');
     await local.tap();
     if (id.startsWith('quoridor'))

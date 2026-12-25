@@ -266,12 +266,7 @@ export const Casual: Story = {
       canvas.getByTestId('multiplayer-stakes-note')
     ).toHaveTextContent('Your rating stays the same, win or lose.');
     await userEvent.keyboard('{Escape}');
-    await userEvent.click(canvas.getByTestId('multiplayer-stakes'));
-    await userEvent.click(
-      await within(canvasElement.ownerDocument.body).findByRole('option', {
-        name: 'Rated',
-      })
-    );
+    await userEvent.click(canvas.getByRole('radio', { name: 'Rated' }));
     await expect(args.onChooseStakes).toHaveBeenCalledWith('rated');
     await userEvent.click(await canvas.findByTestId('multiplayer-guide'));
     await expect(
@@ -352,8 +347,8 @@ export const KingOfTheHill: Story = {
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
     await expect(
-      canvas.getByRole('button', { name: /King of the Hill/ })
-    ).toHaveAttribute('data-value', 'hill');
+      canvas.getByRole('radio', { name: /King of the Hill/ })
+    ).toHaveAttribute('aria-checked', 'true');
   },
 };
 

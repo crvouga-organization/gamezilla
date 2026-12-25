@@ -30,6 +30,8 @@ type ChipGroupCommonProps<K extends string> = {
 type ChipGroupSingleProps<K extends string = string> =
   ChipGroupCommonProps<K> & {
     selection?: 'single' | undefined;
+    /** Share one row equally, allowing long labels to wrap inside each chip. */
+    inline?: boolean | undefined;
     selected: K;
     onSelect: (key: K) => void;
   };
@@ -73,7 +75,7 @@ function SingleChips<K extends string>(props: {
   const cue = useUiCue();
   return (
     <RadioGroup
-      class="box flex-row flex-wrap gap-2"
+      class={['box flex-row gap-2', { 'flex-wrap': !props.group.inline }]}
       aria-label={props.group['aria-label']}
       aria-labelledby={props.labelledBy}
       value={props.group.selected}
@@ -96,7 +98,10 @@ function SingleChips<K extends string>(props: {
           <Radio
             value={option.key}
             disabled={option.disabled === true}
-            class={CHIP_CLASS}
+            class={[
+              CHIP_CLASS,
+              { 'flex-1 min-w-0 self-stretch min-h-11': props.group.inline },
+            ]}
             {...dataAttrs({ component: 'Chip', ...optionDataSet(option) })}
             render={(part, state) => (
               <button

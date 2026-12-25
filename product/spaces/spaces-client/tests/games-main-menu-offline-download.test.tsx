@@ -550,8 +550,7 @@ test('a loaded game menu gains and loses related modes without reopening', async
     },
   ]);
   flush();
-  fireEvent.click(screen.getByTestId(Handles.gameModes));
-  expect(screen.getByRole('option', { name: 'Duo' })).toBeTruthy();
+  expect(screen.getByRole('radio', { name: 'Duo' })).toBeTruthy();
   mounted.setGames([game]);
   flush();
   expect(screen.queryByTestId(Handles.gameModes)).toBeNull();

@@ -245,7 +245,8 @@ test('a menu fits beside the field, a longer list takes the available edge', () 
   const phone = { width: 390, height: 844 };
   const desktop = { width: 1280, height: 800 };
   for (const view of [phone, desktop]) {
-    expect(surfacePolicy.choice(view, 2)).toBe('dropdown');
+    expect(surfacePolicy.choice(view, 2)).toBe('inline');
+    expect(surfacePolicy.choice(view, 3)).toBe('dropdown');
     expect(surfacePolicy.panel(view, 'help')).toBe('modal');
     expect(surfacePolicy.choice(view, 24)).toBe('responsive');
   }

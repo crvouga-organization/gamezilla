@@ -70,9 +70,6 @@ Given(
   async (w, actor: string, asked: string) => {
     await w.s.apply(openFindingAnOpponent, actor, gameOf(w).shared.id);
     await w.s.read((s) =>
-      tapMultiplayerControl(s, actor, 'multiplayer-stakes')
-    );
-    await w.s.read((s) =>
       tapMultiplayerControl(
         s,
         actor,

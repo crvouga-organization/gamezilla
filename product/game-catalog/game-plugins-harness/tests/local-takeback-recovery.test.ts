@@ -23,7 +23,6 @@ async function localChess(s: OpenHarness) {
   const link = present(await s.read(readSpaceLink, 'alice'), 'space link');
   await s.apply(openGameSessions, 'alice', 'chess');
   const ui = await s.read(actorUi, 'alice');
-  await ui.get('friend-device').tap();
   await ui.get('friend-device-local').tap();
   await ui.get('friend-time').tap();
   await ui.get('friend-time-none').tap();

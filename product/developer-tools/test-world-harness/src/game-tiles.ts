@@ -21,8 +21,9 @@ export async function chooseGameMode(
   const trigger = ui.get(Handles.gameModes);
   if (!(await trigger.isVisible()) || (await selectedSetupMode(ui, gameId)))
     return false;
-  await trigger.tap();
-  await ui.get(Handles.gameMode(gameId)).tap();
+  const option = ui.get(Handles.gameMode(gameId));
+  if (!(await option.isVisible())) await trigger.tap();
+  await option.tap();
   return true;
 }
 

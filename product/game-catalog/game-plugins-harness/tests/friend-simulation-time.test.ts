@@ -39,7 +39,6 @@ async function checkEntry(s: OpenHarness, id: string, local: boolean) {
     await ui.get('friend-device').expect.hidden();
     return;
   }
-  await ui.get('friend-device').tap();
   await oneDevice.expect.text('One device');
   await oneDevice.tap();
   await create.expect.text('Start game');

@@ -138,7 +138,6 @@ test.each(['pong', 'light-cycles'])(
     await using s = await openGameMenu(game);
     const ui = await s.read((world) => actorUi(world, 'alice'));
     await s.apply(tap, Handles.gameChoice('vs-human'));
-    await s.apply(tap, 'friend-device');
     await s.apply(tap, 'friend-device-local');
     await s.apply(tap, 'game-session-create');
     await ui.get('game-session-board').expect.visible();
