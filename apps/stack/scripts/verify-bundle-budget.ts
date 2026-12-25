@@ -3,6 +3,8 @@
 import { readdirSync, readFileSync, statSync } from 'node:fs';
 import { join } from 'node:path';
 import {
+  actorBootReference,
+  actorBundleViolations,
   BUNDLE_BUDGETS,
   budgetsWithoutReleaseConfiguration,
   bundleBudgetViolations,
@@ -26,6 +28,7 @@ const files = readdirSync(dist, { recursive: true, withFileTypes: true })
       path,
       bytes: statSync(absolute).size,
       imports: staticChunkImports(source),
+      actorBoot: actorBootReference(source),
       preloads: dynamicChunkPreloads(source),
     };
   });
@@ -38,12 +41,10 @@ const stylesheets = files
 const budgets = process.argv.includes('--release')
   ? BUNDLE_BUDGETS
   : budgetsWithoutReleaseConfiguration();
+const html = readFileSync(join(dist, 'index.html'), 'utf8');
 const violations = [
-  ...bundleBudgetViolations(
-    files,
-    readFileSync(join(dist, 'index.html'), 'utf8'),
-    budgets
-  ),
+  ...bundleBudgetViolations(files, html, budgets),
+  ...actorBundleViolations(files, html),
   ...chunkImportCycles(files),
   ...stylesheetViolations(stylesheets),
 ];

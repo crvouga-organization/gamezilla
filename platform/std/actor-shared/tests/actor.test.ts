@@ -1,6 +1,7 @@
 import { expect, test } from 'bun:test';
 import { createHarnessClock } from '@platform/clock-shared/harness-clock';
 import {
+  type ActorContext,
   type ActorDefinition,
   actorEntry,
   installActorHost,
@@ -44,6 +45,31 @@ test('serializes asynchronous state changes, preserves instance isolation and un
   expect(await other.ask(2)).toBe(2);
   ref.stop();
   other.stop();
+});
+
+test('stopping a running request aborts the handler context and suppresses new events', async () => {
+  const started = Promise.withResolvers<ActorContext<number>>();
+  const finished = Promise.withResolvers<number>();
+  const ref = openActor({
+    ...counter,
+    create: () => (_, context) => {
+      started.resolve(context);
+      return finished.promise;
+    },
+  });
+  const events: number[] = [];
+  ref.subscribe((value) => events.push(value));
+  const request = ref.ask(1);
+  const context = await started.promise;
+  const aborted = Promise.withResolvers<void>();
+  context.signal.addEventListener('abort', () => aborted.resolve());
+  ref.stop();
+  await expect(request).rejects.toThrow();
+  await aborted.promise;
+  context.emit(1);
+  finished.resolve(1);
+  await Promise.resolve();
+  expect(events).toEqual([]);
 });
 
 test('aborts queued work without mutating state and enforces capacity', async () => {

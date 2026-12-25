@@ -95,7 +95,6 @@ export class LocalSimulationSession {
     assert.ok(this.ready, 'local game selection requires completed recovery');
     const state = this.options.room.state.read();
     const current = GameSessionsAttr.from(state).current;
-    // A running local view depends only on the game. Control is checked on every update.
     if (this.receiving && this.current === current) return;
     this.current = current;
     this.session.stateChanged(state);

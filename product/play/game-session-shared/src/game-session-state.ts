@@ -172,7 +172,6 @@ function rememberGameSessions(
 }
 
 export function validateGameSessions(value: unknown): boolean {
-  // Always validate a new event, then share the normalized result with its reducer.
   if (typeof value !== 'object' || value === null) return false;
   const checked = gameSessionsSchema.safeParse(value);
   if (!checked.success) return false;
