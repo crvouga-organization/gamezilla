@@ -1,23 +1,104 @@
 import { Trans, useLingui } from '@platform/lingui-solid-client/macro';
 import { Avatar, avatarInitials } from '@platform/ui-client/avatar';
-import { PlusIcon } from '@platform/ui-client/icons';
+import {
+  CheckIcon,
+  CrownIcon,
+  EllipsisIcon,
+  EyeIcon,
+  LayoutGridIcon,
+  MicOffIcon,
+  MoonIcon,
+  PlayIcon,
+  PlusIcon,
+  SlidersHorizontalIcon,
+} from '@platform/ui-client/icons';
 import { useUiCue } from '@platform/ui-client/theme-context';
 import type { ComponentDataSet } from '@platform/ui-shared/component-id';
 import { dataAttrs } from '@platform/ui-shared/component-id';
 import { GameSeatSwatch } from '@product/game-ui-client/game-seat-swatch';
 import type { JSX } from '@solidjs/web';
 import { Button as SdkButton } from '@ui-sdk/solid/button';
-import { For, Show } from 'solid-js';
+import { For, Match, Show, Switch } from 'solid-js';
 import type {
   SpaceGameSeat,
   SpacePerson,
   SpacePersonData,
+  SpacePersonStatus,
   SpacePersonWords,
   SpacePhase,
 } from '../space-types';
 import { spaceDataSet, useSpacePersonWords } from '../space-types';
 import styles from './space-people-row.module.css';
-import { SpacePersonBadges } from './space-person-badges';
+
+const GLYPH = 'xs';
+
+function statusTone(status: SpacePersonStatus): string {
+  if (status === 'choosing' || status === 'settingUp') return 'busy';
+  if (status === 'ready') return 'ready';
+  if (status === 'turn') return 'turn';
+  return 'quiet';
+}
+
+function StatusGlyph(props: { status: SpacePersonStatus }): JSX.Element {
+  return (
+    <Switch>
+      <Match when={props.status === 'choosing'}>
+        <LayoutGridIcon size={GLYPH} tone="inherit" bold />
+      </Match>
+      <Match when={props.status === 'watching'}>
+        <EyeIcon size={GLYPH} tone="inherit" bold />
+      </Match>
+      <Match when={props.status === 'settingUp'}>
+        <SlidersHorizontalIcon size={GLYPH} tone="inherit" bold />
+      </Match>
+      <Match when={props.status === 'notReady'}>
+        <EllipsisIcon size={GLYPH} tone="inherit" bold />
+      </Match>
+      <Match when={props.status === 'ready'}>
+        <CheckIcon size={GLYPH} tone="inherit" bold />
+      </Match>
+      <Match when={props.status === 'turn'}>
+        <PlayIcon size={GLYPH} tone="inherit" bold />
+      </Match>
+      <Match when={props.status === 'away'}>
+        <MoonIcon size={GLYPH} tone="inherit" bold />
+      </Match>
+    </Switch>
+  );
+}
+
+function SpacePersonBadges(props: {
+  host: boolean;
+  status: SpacePersonStatus | undefined;
+  muted: boolean;
+}): JSX.Element {
+  return (
+    <>
+      <Show when={props.host}>
+        <span class={styles['badge']} data-slot="role" data-badge="host">
+          <CrownIcon size={GLYPH} tone="inherit" bold />
+        </span>
+      </Show>
+      <Show when={props.status}>
+        {(status) => (
+          <span
+            class={styles['badge']}
+            data-slot="status"
+            data-badge={status()}
+            data-tone={statusTone(status())}
+          >
+            <StatusGlyph status={status()} />
+          </span>
+        )}
+      </Show>
+      <Show when={props.muted}>
+        <span class={styles['badge']} data-slot="mute" data-badge="muted">
+          <MicOffIcon size={GLYPH} tone="inherit" bold />
+        </span>
+      </Show>
+    </>
+  );
+}
 
 type SpacePersonCellProps = {
   person: SpacePerson;
