@@ -1,0 +1,25 @@
+{
+  "name": "@platform/ui-testing-bun-webview-harness",
+  "version": "0.0.0",
+  "private": true,
+  "scripts": {
+    "lint": "bun run ../../build/workspace-cli-harness/scripts/lint-package.ts",
+    "tc": "tsc --noEmit --incremental --tsBuildInfoFile .cache/tc.tsbuildinfo -p ./tsconfig.tc.json",
+    "test": "bun test tests"
+  },
+  "dependencies": {
+    "@platform/assert-shared": "workspace:*"
+  },
+  "devDependencies": {
+    "@happy-dom/global-registrator": "catalog:",
+    "@platform/clock-shared": "workspace:*",
+    "@platform/property-shared": "workspace:*",
+    "@platform/ui-testing-bun-webview-shared": "workspace:*",
+    "@types/bun": "catalog:",
+    "@typescript/native": "catalog:",
+    "fast-check": "catalog:",
+    "typescript": "catalog:"
+  },
+  "category": "harness",
+  "language": "typescript"
+}

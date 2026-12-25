@@ -1,0 +1,279 @@
+import { afterAll, describe, expect, test } from 'bun:test';
+import { randomUUID } from 'node:crypto';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import { freePostgresPort } from '@platform/postgres-emulates-server/free-port';
+import { startEmulatesPostgres } from '@platform/postgres-emulates-server/start';
+import {
+  createPgPool,
+  isLoopbackPostgresUrl,
+  openPgClient,
+} from '@platform/sql-client-postgres-server/connect';
+import { SqlClientImplBunPostgres } from '@platform/sql-client-postgres-server/impl-bun-postgres';
+import { ensurePostgresSchema } from '@platform/sql-client-postgres-shared/ensure-schema';
+import { createPostgresDbScope } from '@platform/sql-client-shared/postgres-db-scope';
+import { raw } from '@platform/sql-shared/sql';
+
+const TEST_SCHEMA = 'acme_test_scope';
+const REMOTE_DB_TIMEOUT_MS = 30_000;
+const dbScope = createPostgresDbScope(TEST_SCHEMA);
+
+const pg = await startEmulatesPostgres({
+  port: await freePostgresPort(),
+  dataDir: join(tmpdir(), `pg-contract-${randomUUID()}`),
+});
+const databaseUrl = pg.url;
+
+afterAll(async () => {
+  await pg.stop();
+});
+
+describe('postgres-connect (DATABASE_URL contract)', () => {
+  registerConnectionUrlTests();
+  registerSchemaBootstrapTests();
+  registerPoolSchemaPinTests();
+  registerPooledSessionTests();
+  registerClientAndDriverTests();
+  registerInt8Tests();
+});
+
+function registerConnectionUrlTests(): void {
+  // regression: cached-contract-external-credentials
+  test('injected DATABASE_URL cannot select an external fixture', () => {
+    expect(isLoopbackPostgresUrl(databaseUrl)).toBe(true);
+  });
+  test('DATABASE_URL is a postgres wire URL', () => {
+    expect(
+      databaseUrl.startsWith('postgres://') ||
+        databaseUrl.startsWith('postgresql://')
+    ).toBe(true);
+    expect(typeof isLoopbackPostgresUrl(databaseUrl)).toBe('boolean');
+  });
+}
+
+function registerSchemaBootstrapTests(): void {
+  test(
+    'ensurePostgresSchema skips CREATE SCHEMA for public',
+    async () => {
+      const publicScope = createPostgresDbScope('public');
+      const { pool, sqlClient } = createPgPool({
+        connectionString: databaseUrl,
+        dbScope: publicScope,
+        max: 1,
+      });
+      try {
+        await ensurePostgresSchema(sqlClient, publicScope);
+        const rows = await sqlClient.query(
+          raw<{ current_schema: string | null }>(
+            'SELECT current_schema() AS current_schema'
+          )
+        );
+        const current = rows[0]?.current_schema ?? null;
+        expect(current === 'public' || current === null).toBe(true);
+      } finally {
+        await pool.end();
+      }
+    },
+    REMOTE_DB_TIMEOUT_MS
+  );
+
+  // regression: emulates-postgres-startup-search-path
+  test(
+    'ensurePostgresSchema creates the schema and is idempotent',
+    async () => {
+      const { pool, sqlClient } = createPgPool({
+        connectionString: databaseUrl,
+        dbScope,
+        max: 1,
+      });
+      try {
+        await ensurePostgresSchema(sqlClient, dbScope);
+        await ensurePostgresSchema(sqlClient, dbScope);
+        const rows = await sqlClient.query(
+          raw<{ exists: boolean }>(
+            `SELECT EXISTS (SELECT 1 FROM information_schema.schemata WHERE schema_name = '${TEST_SCHEMA}') AS exists`
+          )
+        );
+        expect(rows[0]?.exists).toBe(true);
+      } finally {
+        await pool.end();
+      }
+    },
+    REMOTE_DB_TIMEOUT_MS
+  );
+}
+
+function registerPoolSchemaPinTests(): void {
+  test(
+    'createPgPool pins every pooled connection to the schema',
+    async () => {
+      const { pool, sqlClient } = createPgPool({
+        connectionString: databaseUrl,
+        dbScope,
+        max: 1,
+      });
+      try {
+        await ensurePostgresSchema(sqlClient, dbScope);
+        for (let i = 0; i < 3; i++) {
+          const rows = await sqlClient.query(
+            raw<{ current_schema: string }>(
+              'SELECT current_schema() AS current_schema'
+            )
+          );
+          expect(rows[0]?.current_schema).toBe(TEST_SCHEMA);
+        }
+      } finally {
+        await pool.end();
+      }
+    },
+    REMOTE_DB_TIMEOUT_MS
+  );
+}
+
+function registerPooledSessionTests(): void {
+  // regression: postgres-pool-missing-schema-hook
+  test('new pooled sessions are pinned before concurrent checkout', async () => {
+    const { pool, sqlClient } = createPgPool({
+      connectionString: databaseUrl,
+      dbScope,
+      max: 3,
+    });
+    try {
+      await ensurePostgresSchema(sqlClient, dbScope);
+      const clients = await Promise.all([
+        pool.connect(),
+        pool.connect(),
+        pool.connect(),
+      ]);
+      try {
+        const results = await Promise.all(
+          clients.map((client) =>
+            client.query('SELECT current_schema() AS current_schema')
+          )
+        );
+        expect(
+          results.map((result) => result.rows?.[0]?.['current_schema'])
+        ).toEqual([TEST_SCHEMA, TEST_SCHEMA, TEST_SCHEMA]);
+      } finally {
+        for (const client of clients) client.release();
+      }
+    } finally {
+      await pool.end();
+    }
+  });
+}
+
+function registerClientAndDriverTests(): void {
+  test(
+    'openPgClient pins the session and can self-bootstrap the schema',
+    async () => {
+      const { client, sqlClient } = await openPgClient({
+        connectionString: databaseUrl,
+        dbScope,
+        ensureSchema: true,
+      });
+      try {
+        const rows = await sqlClient.query(
+          raw<{ current_schema: string }>(
+            'SELECT current_schema() AS current_schema'
+          )
+        );
+        expect(rows[0]?.current_schema).toBe(TEST_SCHEMA);
+      } finally {
+        await client.end();
+      }
+    },
+    REMOTE_DB_TIMEOUT_MS
+  );
+
+  // regression: postgres-bun-startup-option-ignored
+  // regression: postgres-bun-contract-shared-session-state
+  test(
+    'SqlClientImplBunPostgres pins every query to its schema',
+    async () => {
+      const bunPg = await startEmulatesPostgres({
+        port: 0,
+        dataDir: join(tmpdir(), `pg-bun-contract-${randomUUID()}`),
+      });
+      const sqlClient = SqlClientImplBunPostgres.connect(bunPg.url, dbScope);
+      try {
+        await sqlClient.connect();
+        await ensurePostgresSchema(sqlClient, dbScope);
+        for (let i = 0; i < 3; i++) {
+          const rows = await sqlClient.query(
+            raw<{ current_schema: string }>(
+              'SELECT current_schema() AS current_schema'
+            )
+          );
+          expect(rows[0]?.current_schema).toBe(TEST_SCHEMA);
+        }
+      } finally {
+        try {
+          await sqlClient.disconnect();
+        } finally {
+          await bunPg.stop();
+        }
+      }
+    },
+    REMOTE_DB_TIMEOUT_MS
+  );
+}
+
+function registerInt8Tests(): void {
+  test(
+    'int8 rows are JSON-safe (no bigint) on pool + client',
+    async () => {
+      const { pool, sqlClient } = createPgPool({
+        connectionString: databaseUrl,
+        dbScope,
+        max: 1,
+      });
+      try {
+        await ensurePostgresSchema(sqlClient, dbScope);
+        const rows = await sqlClient.query<{ n: number | string }>(
+          raw(`SELECT 42::int8 AS n`)
+        );
+        expect(typeof rows[0]?.n).not.toBe('bigint');
+        expect(() => JSON.stringify(rows)).not.toThrow();
+        expect(Math.max(0, Number(rows[0]?.n))).toBe(42);
+
+        const { client, sqlClient: oneShot } = await openPgClient({
+          connectionString: databaseUrl,
+          dbScope,
+          ensureSchema: true,
+        });
+        try {
+          const again = await oneShot.query<{ n: number | string }>(
+            raw(`SELECT 42::int8 AS n`)
+          );
+          expect(typeof again[0]?.n).not.toBe('bigint');
+          expect(() => JSON.stringify(again)).not.toThrow();
+        } finally {
+          await client.end();
+        }
+      } finally {
+        await pool.end();
+      }
+    },
+    REMOTE_DB_TIMEOUT_MS
+  );
+}
+
+test('read-only CLI array queries preserve duplicate column names and extended protocol', async () => {
+  const { client } = await openPgClient({
+    connectionString: databaseUrl,
+    dbScope: createPostgresDbScope('public'),
+    skipDefaultPublicPin: true,
+  });
+  try {
+    const result = await client.queryArray({
+      text: 'SELECT 1::int4 AS n, 2::int4 AS n',
+      rowMode: 'array',
+      queryMode: 'extended',
+    });
+    expect(result.fields.map((field) => field.name)).toEqual(['n', 'n']);
+    expect(result.rows).toEqual([[1, 2]]);
+  } finally {
+    await client.end();
+  }
+});

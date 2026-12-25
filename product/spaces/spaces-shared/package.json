@@ -1,0 +1,57 @@
+{
+  "name": "@product/spaces-shared",
+  "version": "0.0.0",
+  "private": true,
+  "exports": {
+    "./*": [
+      "./src/*.ts",
+      "./src/*.tsx",
+      "./src/*.d.ts"
+    ]
+  },
+  "scripts": {
+    "lint": "bun run ../../../platform/build/workspace-cli-harness/scripts/lint-package.ts",
+    "tc": "tsc --noEmit --incremental --tsBuildInfoFile .cache/tc.tsbuildinfo -p ./tsconfig.tc.json",
+    "test": "bun test tests"
+  },
+  "dependencies": {
+    "@platform/assert-shared": "workspace:*",
+    "@platform/async-shared": "workspace:*",
+    "@platform/attribute-shared": "workspace:*",
+    "@platform/db-schema-shared": "workspace:*",
+    "@platform/message-shared": "workspace:*",
+    "@platform/observability-shared": "workspace:*",
+    "@platform/outbox-shared": "workspace:*",
+    "@platform/pubsub-shared": "workspace:*",
+    "@platform/room-shared": "workspace:*",
+    "@platform/sql-client-shared": "workspace:*",
+    "@platform/sql-shared": "workspace:*",
+    "@platform/sync-engine-shared": "workspace:*",
+    "@platform/turn-game-shared": "workspace:*",
+    "@platform/uuid-shared": "workspace:*",
+    "@product/app-module-shared": "workspace:*",
+    "@product/game-simulation-protocol-shared": "workspace:*",
+    "@product/infra-observability-shared": "workspace:*",
+    "@product/moderation-shared": "workspace:*",
+    "@product/permissions-shared": "workspace:*",
+    "@product/spaces-device-shared": "workspace:*",
+    "@solidjs/web": "catalog:",
+    "solid-js": "catalog:",
+    "zod": "catalog:"
+  },
+  "devDependencies": {
+    "@platform/property-shared": "workspace:*",
+    "@platform/sql-client-postgres-server": "workspace:*",
+    "@platform/sql-client-sqlite-server": "workspace:*",
+    "@product/game-simulation-shared": "workspace:*",
+    "@typescript/native": "catalog:",
+    "fast-check": "catalog:",
+    "typescript": "catalog:"
+  },
+  "category": "shared",
+  "gameApi": [
+    "game",
+    "game-room.example"
+  ],
+  "language": "typescript"
+}

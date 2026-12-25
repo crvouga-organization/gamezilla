@@ -1,0 +1,16 @@
+{
+  "plugin:./platform/build/workspace-cli-harness/biome-plugins/no-locale-apis.grit": [
+    "!**/platform/policy/policy-shared/src/quota-window.ts"
+  ],
+  "plugin:./platform/build/workspace-cli-harness/biome-plugins/no-tier-vocabulary.grit": [
+    "!**/platform/policy/policy-shared/src/**",
+    "!**/platform/policy/policy-shared/tests/**"
+  ],
+  "plugin:./platform/build/workspace-cli-harness/biome-plugins/no-tier-vocabulary-string.grit": [
+    "!**/platform/policy/policy-shared/src/**",
+    "!**/platform/policy/policy-shared/tests/**"
+  ],
+  "plugin:./platform/build/workspace-cli-harness/biome-plugins/import-no-ui-framework.grit": [
+    "**/platform/policy/policy-shared/src/**/*.{ts,tsx}"
+  ]
+}

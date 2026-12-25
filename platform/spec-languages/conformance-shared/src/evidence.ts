@@ -1,0 +1,81 @@
+import { isRecord } from './records';
+import { specKey } from './spec-paths';
+
+const SPEC_KINDS = [
+  'behavior',
+  'dynamics',
+  'decisions',
+  'structure',
+  'objectives',
+] as const;
+export type SpecKind = (typeof SPEC_KINDS)[number];
+
+const LAYERS = [
+  'specification',
+  'implementation',
+  'system',
+  'release',
+  'completeness',
+] as const;
+export type Layer = (typeof LAYERS)[number];
+
+type ObligationStatus = 'pass' | 'fail';
+
+export type Obligation = {
+  readonly id: string;
+  readonly layer: Layer;
+  readonly status: ObligationStatus;
+  readonly detail?: string;
+  readonly cases?: readonly string[];
+  readonly outputs?: readonly string[];
+};
+
+export type EvidenceRecord = {
+  readonly specUri: string;
+  readonly kind: SpecKind;
+  readonly specSha256: string;
+  readonly packageName: string;
+  readonly obligations: readonly Obligation[];
+};
+
+export function sha256(text: string): string {
+  return new Bun.CryptoHasher('sha256').update(text).digest('hex');
+}
+
+export function evidenceKey(specUri: string): string {
+  return specKey(specUri)
+    .replace(/[^a-zA-Z0-9]+/g, '-')
+    .replace(/^-|-$/g, '');
+}
+
+export function isEvidenceRecord(value: unknown): value is EvidenceRecord {
+  if (!isRecord(value)) return false;
+  return (
+    typeof value['specUri'] === 'string' &&
+    typeof value['kind'] === 'string' &&
+    SPEC_KINDS.includes(value['kind']) &&
+    typeof value['specSha256'] === 'string' &&
+    typeof value['packageName'] === 'string' &&
+    Array.isArray(value['obligations']) &&
+    value['obligations'].every(isObligation)
+  );
+}
+
+function isObligation(value: unknown): value is Obligation {
+  if (!isRecord(value)) return false;
+  return (
+    typeof value['id'] === 'string' &&
+    typeof value['layer'] === 'string' &&
+    LAYERS.includes(value['layer']) &&
+    (value['detail'] === undefined || typeof value['detail'] === 'string') &&
+    ['cases', 'outputs'].every((field) => {
+      const entries = value[field];
+      return (
+        entries === undefined ||
+        (Array.isArray(entries) &&
+          entries.every((entry) => typeof entry === 'string'))
+      );
+    }) &&
+    (value['status'] === 'pass' || value['status'] === 'fail')
+  );
+}

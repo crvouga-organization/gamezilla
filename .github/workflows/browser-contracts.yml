@@ -10,10 +10,10 @@ on:
     branches: [main]
     types: [opened, synchronize, reopened]
     paths: &paths
-      - 'pkgs/browser-root-shared-ts/**'
-      - 'pkgs/browser-client-ts/**'
-      - 'pkgs/browser-model-harness-ts/**'
-      - 'pkgs/browser-contract-harness-ts/**'
+      - 'platform/system/browser-shared/**'
+      - 'platform/system/browser-client/**'
+      - 'platform/system/browser-model-harness/**'
+      - 'platform/system/browser-contract-harness/**'
       - '.github/workflows/browser-contracts.yml'
   push:
     branches: [main]
@@ -54,18 +54,18 @@ jobs:
         uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
           path: ~/.cache/ms-playwright
-          key: playwright-v1-${{ runner.os }}-${{ runner.arch }}-${{ matrix.shard }}-${{ hashFiles('bun.lock', 'pkgs/browser-contract-harness-ts/package.json') }}
+          key: playwright-v1-${{ runner.os }}-${{ runner.arch }}-${{ matrix.shard }}-${{ hashFiles('bun.lock', 'platform/system/browser-contract-harness/package.json') }}
       - name: Install Playwright system dependencies
         if: steps.playwright-cache.outputs.cache-hit == 'true'
         env:
           ENGINE: ${{ matrix.shard }}
-        run: bun run --cwd pkgs/browser-contract-harness-ts playwright install-deps "$ENGINE"
+        run: bun run --cwd platform/system/browser-contract-harness playwright install-deps "$ENGINE"
       - name: Install the browser of the pinned Playwright
         if: steps.playwright-cache.outputs.cache-hit != 'true'
         env:
           ENGINE: ${{ matrix.shard }}
-        run: bun run --cwd pkgs/browser-contract-harness-ts playwright install --with-deps "$ENGINE"
+        run: bun run --cwd platform/system/browser-contract-harness playwright install --with-deps "$ENGINE"
       - name: Compare the real browser with the contract
         env:
           ENGINE: ${{ matrix.shard }}
-        run: bun run --cwd pkgs/browser-contract-harness-ts real --engine "$ENGINE" --lanes 3
+        run: bun run --cwd platform/system/browser-contract-harness real --engine "$ENGINE" --lanes 3

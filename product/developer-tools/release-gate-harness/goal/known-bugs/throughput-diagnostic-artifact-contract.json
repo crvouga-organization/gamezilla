@@ -1,0 +1,4 @@
+{
+  "summary": "Release 45755911736 rejected the PR throughput diagnostic's artifact contract. A rerun must replace its named measurements and fail when the requested metrics are missing.",
+  "regressionTest": "product/developer-tools/release-gate-harness/scripts/ci-artifacts.test.ts"
+}

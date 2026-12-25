@@ -1,0 +1,20 @@
+{
+  "$schema": "https://turborepo.com/schema.json",
+  "extends": ["//"],
+  "tasks": {
+    "test:spec:0": {
+      "inputs": ["$TURBO_EXTENDS$"]
+    },
+    "src": {
+      "dependsOn": [
+        "@platform/assert-shared#src",
+        "@platform/deterministic-scenario-shared#src",
+        "@platform/test-runtime-shared#src",
+        "@platform/turn-game-shared#src",
+        "@product/game-puzzle-harness#src",
+        "@product/sokoban-client#src",
+        "@product/sokoban-shared#src"
+      ]
+    }
+  }
+}

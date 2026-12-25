@@ -1,0 +1,483 @@
+{
+  "$schema": "https://turborepo.com/schema.json",
+  "extends": ["//"],
+  "tasks": {
+    "test:spec:0": {
+      "inputs": [
+        "$TURBO_EXTENDS$",
+        "$TURBO_ROOT$/product/friends/specs/**",
+        "$TURBO_ROOT$/product/spaces/specs/**"
+      ]
+    },
+    "test:spec:1": {
+      "inputs": [
+        "$TURBO_EXTENDS$",
+        "$TURBO_ROOT$/product/friends/specs/**",
+        "$TURBO_ROOT$/product/spaces/specs/**"
+      ]
+    },
+    "test:spec:2": {
+      "inputs": [
+        "$TURBO_EXTENDS$",
+        "$TURBO_ROOT$/product/friends/specs/**",
+        "$TURBO_ROOT$/product/spaces/specs/**"
+      ]
+    },
+    "test:spec:3": {
+      "inputs": [
+        "$TURBO_EXTENDS$",
+        "$TURBO_ROOT$/product/friends/specs/**",
+        "$TURBO_ROOT$/product/spaces/specs/**"
+      ]
+    },
+    "test:spec:4": {
+      "inputs": [
+        "$TURBO_EXTENDS$",
+        "$TURBO_ROOT$/product/friends/specs/**",
+        "$TURBO_ROOT$/product/spaces/specs/**"
+      ]
+    },
+    "test:spec:5": {
+      "inputs": [
+        "$TURBO_EXTENDS$",
+        "$TURBO_ROOT$/product/friends/specs/**",
+        "$TURBO_ROOT$/product/spaces/specs/**"
+      ]
+    },
+    "test:spec:6": {
+      "inputs": [
+        "$TURBO_EXTENDS$",
+        "$TURBO_ROOT$/product/friends/specs/**",
+        "$TURBO_ROOT$/product/spaces/specs/**"
+      ]
+    },
+    "test:spec:7": {
+      "inputs": [
+        "$TURBO_EXTENDS$",
+        "$TURBO_ROOT$/product/friends/specs/**",
+        "$TURBO_ROOT$/product/spaces/specs/**"
+      ]
+    },
+    "test:spec:8": {
+      "inputs": [
+        "$TURBO_EXTENDS$",
+        "$TURBO_ROOT$/product/friends/specs/**",
+        "$TURBO_ROOT$/product/spaces/specs/**"
+      ]
+    },
+    "test:spec:9": {
+      "inputs": [
+        "$TURBO_EXTENDS$",
+        "$TURBO_ROOT$/product/friends/specs/**",
+        "$TURBO_ROOT$/product/spaces/specs/**"
+      ]
+    },
+    "test:spec:10": {
+      "inputs": [
+        "$TURBO_EXTENDS$",
+        "$TURBO_ROOT$/product/friends/specs/**",
+        "$TURBO_ROOT$/product/spaces/specs/**"
+      ]
+    },
+    "test:spec:11": {
+      "inputs": [
+        "$TURBO_EXTENDS$",
+        "$TURBO_ROOT$/product/friends/specs/**",
+        "$TURBO_ROOT$/product/spaces/specs/**"
+      ]
+    },
+    "test:spec:12": {
+      "inputs": [
+        "$TURBO_EXTENDS$",
+        "$TURBO_ROOT$/product/friends/specs/**",
+        "$TURBO_ROOT$/product/spaces/specs/**"
+      ]
+    },
+    "test:spec:13": {
+      "inputs": [
+        "$TURBO_EXTENDS$",
+        "$TURBO_ROOT$/product/friends/specs/**",
+        "$TURBO_ROOT$/product/spaces/specs/**"
+      ]
+    },
+    "test:spec:14": {
+      "inputs": [
+        "$TURBO_EXTENDS$",
+        "$TURBO_ROOT$/product/friends/specs/**",
+        "$TURBO_ROOT$/product/spaces/specs/**"
+      ]
+    },
+    "test:spec:15": {
+      "inputs": [
+        "$TURBO_EXTENDS$",
+        "$TURBO_ROOT$/product/friends/specs/**",
+        "$TURBO_ROOT$/product/spaces/specs/**"
+      ]
+    },
+    "test:spec:16": {
+      "inputs": [
+        "$TURBO_EXTENDS$",
+        "$TURBO_ROOT$/product/friends/specs/**",
+        "$TURBO_ROOT$/product/spaces/specs/**"
+      ]
+    },
+    "test:spec:17": {
+      "inputs": [
+        "$TURBO_EXTENDS$",
+        "$TURBO_ROOT$/product/friends/specs/**",
+        "$TURBO_ROOT$/product/spaces/specs/**"
+      ]
+    },
+    "test:spec:18": {
+      "inputs": [
+        "$TURBO_EXTENDS$",
+        "$TURBO_ROOT$/product/friends/specs/**",
+        "$TURBO_ROOT$/product/spaces/specs/**"
+      ]
+    },
+    "test:spec:19": {
+      "inputs": [
+        "$TURBO_EXTENDS$",
+        "$TURBO_ROOT$/product/friends/specs/**",
+        "$TURBO_ROOT$/product/spaces/specs/**"
+      ]
+    },
+    "test:spec:20": {
+      "inputs": [
+        "$TURBO_EXTENDS$",
+        "$TURBO_ROOT$/product/friends/specs/**",
+        "$TURBO_ROOT$/product/spaces/specs/**"
+      ]
+    },
+    "test:spec:21": {
+      "inputs": [
+        "$TURBO_EXTENDS$",
+        "$TURBO_ROOT$/product/friends/specs/**",
+        "$TURBO_ROOT$/product/spaces/specs/**"
+      ]
+    },
+    "test:spec:22": {
+      "inputs": [
+        "$TURBO_EXTENDS$",
+        "$TURBO_ROOT$/product/friends/specs/**",
+        "$TURBO_ROOT$/product/spaces/specs/**"
+      ]
+    },
+    "test:spec:23": {
+      "inputs": [
+        "$TURBO_EXTENDS$",
+        "$TURBO_ROOT$/product/friends/specs/**",
+        "$TURBO_ROOT$/product/spaces/specs/**"
+      ]
+    },
+    "test:spec:24": {
+      "inputs": [
+        "$TURBO_EXTENDS$",
+        "$TURBO_ROOT$/product/friends/specs/**",
+        "$TURBO_ROOT$/product/spaces/specs/**"
+      ]
+    },
+    "test:spec:25": {
+      "inputs": [
+        "$TURBO_EXTENDS$",
+        "$TURBO_ROOT$/product/friends/specs/**",
+        "$TURBO_ROOT$/product/spaces/specs/**"
+      ]
+    },
+    "test:spec:26": {
+      "inputs": [
+        "$TURBO_EXTENDS$",
+        "$TURBO_ROOT$/product/friends/specs/**",
+        "$TURBO_ROOT$/product/spaces/specs/**"
+      ]
+    },
+    "test:spec:27": {
+      "inputs": [
+        "$TURBO_EXTENDS$",
+        "$TURBO_ROOT$/product/friends/specs/**",
+        "$TURBO_ROOT$/product/spaces/specs/**"
+      ]
+    },
+    "test:spec:28": {
+      "inputs": [
+        "$TURBO_EXTENDS$",
+        "$TURBO_ROOT$/product/friends/specs/**",
+        "$TURBO_ROOT$/product/spaces/specs/**"
+      ]
+    },
+    "test:spec:29": {
+      "inputs": [
+        "$TURBO_EXTENDS$",
+        "$TURBO_ROOT$/product/friends/specs/**",
+        "$TURBO_ROOT$/product/spaces/specs/**"
+      ]
+    },
+    "test:spec:30": {
+      "inputs": [
+        "$TURBO_EXTENDS$",
+        "$TURBO_ROOT$/product/friends/specs/**",
+        "$TURBO_ROOT$/product/spaces/specs/**"
+      ]
+    },
+    "test:spec:31": {
+      "inputs": [
+        "$TURBO_EXTENDS$",
+        "$TURBO_ROOT$/product/friends/specs/**",
+        "$TURBO_ROOT$/product/spaces/specs/**"
+      ]
+    },
+    "test:spec:32": {
+      "inputs": [
+        "$TURBO_EXTENDS$",
+        "$TURBO_ROOT$/product/friends/specs/**",
+        "$TURBO_ROOT$/product/spaces/specs/**"
+      ]
+    },
+    "test:spec:33": {
+      "inputs": [
+        "$TURBO_EXTENDS$",
+        "$TURBO_ROOT$/product/friends/specs/**",
+        "$TURBO_ROOT$/product/spaces/specs/**"
+      ]
+    },
+    "test:spec:34": {
+      "inputs": [
+        "$TURBO_EXTENDS$",
+        "$TURBO_ROOT$/product/friends/specs/**",
+        "$TURBO_ROOT$/product/spaces/specs/**"
+      ]
+    },
+    "test:spec:35": {
+      "inputs": [
+        "$TURBO_EXTENDS$",
+        "$TURBO_ROOT$/product/friends/specs/**",
+        "$TURBO_ROOT$/product/spaces/specs/**"
+      ]
+    },
+    "test:spec:36": {
+      "inputs": [
+        "$TURBO_EXTENDS$",
+        "$TURBO_ROOT$/product/friends/specs/**",
+        "$TURBO_ROOT$/product/spaces/specs/**"
+      ]
+    },
+    "test:spec:37": {
+      "inputs": [
+        "$TURBO_EXTENDS$",
+        "$TURBO_ROOT$/product/friends/specs/**",
+        "$TURBO_ROOT$/product/spaces/specs/**"
+      ]
+    },
+    "test:spec:38": {
+      "inputs": [
+        "$TURBO_EXTENDS$",
+        "$TURBO_ROOT$/product/friends/specs/**",
+        "$TURBO_ROOT$/product/spaces/specs/**"
+      ]
+    },
+    "test:spec:39": {
+      "inputs": [
+        "$TURBO_EXTENDS$",
+        "$TURBO_ROOT$/product/friends/specs/**",
+        "$TURBO_ROOT$/product/spaces/specs/**"
+      ]
+    },
+    "test:spec:40": {
+      "inputs": [
+        "$TURBO_EXTENDS$",
+        "$TURBO_ROOT$/product/friends/specs/**",
+        "$TURBO_ROOT$/product/spaces/specs/**"
+      ]
+    },
+    "test:spec:41": {
+      "inputs": [
+        "$TURBO_EXTENDS$",
+        "$TURBO_ROOT$/product/friends/specs/**",
+        "$TURBO_ROOT$/product/spaces/specs/**"
+      ]
+    },
+    "test:spec:42": {
+      "inputs": [
+        "$TURBO_EXTENDS$",
+        "$TURBO_ROOT$/product/friends/specs/**",
+        "$TURBO_ROOT$/product/spaces/specs/**"
+      ]
+    },
+    "test:spec:43": {
+      "inputs": [
+        "$TURBO_EXTENDS$",
+        "$TURBO_ROOT$/product/friends/specs/**",
+        "$TURBO_ROOT$/product/spaces/specs/**"
+      ]
+    },
+    "test:spec:44": {
+      "inputs": [
+        "$TURBO_EXTENDS$",
+        "$TURBO_ROOT$/product/friends/specs/**",
+        "$TURBO_ROOT$/product/spaces/specs/**"
+      ]
+    },
+    "test:spec:45": {
+      "inputs": [
+        "$TURBO_EXTENDS$",
+        "$TURBO_ROOT$/product/friends/specs/**",
+        "$TURBO_ROOT$/product/spaces/specs/**"
+      ]
+    },
+    "test:spec:46": {
+      "inputs": [
+        "$TURBO_EXTENDS$",
+        "$TURBO_ROOT$/product/friends/specs/**",
+        "$TURBO_ROOT$/product/spaces/specs/**"
+      ]
+    },
+    "test:spec:47": {
+      "inputs": [
+        "$TURBO_EXTENDS$",
+        "$TURBO_ROOT$/product/friends/specs/**",
+        "$TURBO_ROOT$/product/spaces/specs/**"
+      ]
+    },
+    "test:spec:48": {
+      "inputs": [
+        "$TURBO_EXTENDS$",
+        "$TURBO_ROOT$/product/friends/specs/**",
+        "$TURBO_ROOT$/product/spaces/specs/**"
+      ]
+    },
+    "test:spec:49": {
+      "inputs": [
+        "$TURBO_EXTENDS$",
+        "$TURBO_ROOT$/product/friends/specs/**",
+        "$TURBO_ROOT$/product/spaces/specs/**"
+      ]
+    },
+    "test:spec:50": {
+      "inputs": [
+        "$TURBO_EXTENDS$",
+        "$TURBO_ROOT$/product/friends/specs/**",
+        "$TURBO_ROOT$/product/spaces/specs/**"
+      ]
+    },
+    "test:spec:51": {
+      "inputs": [
+        "$TURBO_EXTENDS$",
+        "$TURBO_ROOT$/product/friends/specs/**",
+        "$TURBO_ROOT$/product/spaces/specs/**"
+      ]
+    },
+    "test:spec:52": {
+      "inputs": [
+        "$TURBO_EXTENDS$",
+        "$TURBO_ROOT$/product/friends/specs/**",
+        "$TURBO_ROOT$/product/spaces/specs/**"
+      ]
+    },
+    "test:spec:53": {
+      "inputs": [
+        "$TURBO_EXTENDS$",
+        "$TURBO_ROOT$/product/friends/specs/**",
+        "$TURBO_ROOT$/product/spaces/specs/**"
+      ]
+    },
+    "test:spec:54": {
+      "inputs": [
+        "$TURBO_EXTENDS$",
+        "$TURBO_ROOT$/product/friends/specs/**",
+        "$TURBO_ROOT$/product/spaces/specs/**"
+      ]
+    },
+    "test:spec:55": {
+      "inputs": [
+        "$TURBO_EXTENDS$",
+        "$TURBO_ROOT$/product/friends/specs/**",
+        "$TURBO_ROOT$/product/spaces/specs/**"
+      ]
+    },
+    "test:spec:56": {
+      "inputs": [
+        "$TURBO_EXTENDS$",
+        "$TURBO_ROOT$/product/friends/specs/**",
+        "$TURBO_ROOT$/product/spaces/specs/**"
+      ]
+    },
+    "test:spec:57": {
+      "inputs": [
+        "$TURBO_EXTENDS$",
+        "$TURBO_ROOT$/product/friends/specs/**",
+        "$TURBO_ROOT$/product/spaces/specs/**"
+      ]
+    },
+    "test:spec:58": {
+      "inputs": [
+        "$TURBO_EXTENDS$",
+        "$TURBO_ROOT$/product/friends/specs/**",
+        "$TURBO_ROOT$/product/spaces/specs/**"
+      ]
+    },
+    "test:spec:59": {
+      "inputs": [
+        "$TURBO_EXTENDS$",
+        "$TURBO_ROOT$/product/friends/specs/**",
+        "$TURBO_ROOT$/product/spaces/specs/**"
+      ]
+    },
+    "test:spec:60": {
+      "inputs": [
+        "$TURBO_EXTENDS$",
+        "$TURBO_ROOT$/product/friends/specs/**",
+        "$TURBO_ROOT$/product/spaces/specs/**"
+      ]
+    },
+    "test:spec:61": {
+      "inputs": [
+        "$TURBO_EXTENDS$",
+        "$TURBO_ROOT$/product/friends/specs/**",
+        "$TURBO_ROOT$/product/spaces/specs/**"
+      ]
+    },
+    "test:spec:62": {
+      "inputs": [
+        "$TURBO_EXTENDS$",
+        "$TURBO_ROOT$/product/friends/specs/**",
+        "$TURBO_ROOT$/product/spaces/specs/**"
+      ]
+    },
+    "test:spec:63": {
+      "inputs": [
+        "$TURBO_EXTENDS$",
+        "$TURBO_ROOT$/product/friends/specs/**",
+        "$TURBO_ROOT$/product/spaces/specs/**"
+      ]
+    },
+    "src": {
+      "dependsOn": [
+        "@platform/assert-shared#src",
+        "@platform/async-client#src",
+        "@platform/intl-format-client#src",
+        "@platform/lingui-solid-client#src",
+        "@platform/sql-shared#src",
+        "@platform/sync-engine-client#src",
+        "@platform/ui-semantic-client#src",
+        "@platform/uuid-client#src",
+        "@product/app-env-client#src",
+        "@product/app-module-client#src",
+        "@product/auth-client#src",
+        "@product/friends-shared#src",
+        "@product/moderation-client#src",
+        "@product/moderation-shared#src",
+        "@product/notifications-client#src",
+        "@product/notifications-shared#src",
+        "@product/permissions-client#src",
+        "@product/permissions-shared#src",
+        "@product/profile-client#src",
+        "@product/profile-shared#src",
+        "@product/search-client#src",
+        "@product/spaces-client#src",
+        "@product/test-ids-shared#src",
+        "@product/ui-records-client#src",
+        "@product/user-search-shared#src"
+      ]
+    }
+  }
+}

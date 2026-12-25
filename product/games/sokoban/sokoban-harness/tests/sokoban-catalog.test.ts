@@ -1,0 +1,23 @@
+import { expect, test } from 'bun:test';
+import { readFileSync } from 'node:fs';
+import { join } from 'node:path';
+
+const catalog = readFileSync(
+  join(
+    import.meta.dir,
+    '../../../../app-shell/app-root-shared/locales/en/messages.po'
+  ),
+  'utf8'
+);
+
+// regression: sokoban-counts-show-raw-placeholders
+test('the close view and its alerts read as words in the built app, not placeholders', () => {
+  for (const message of [
+    'Look closer',
+    'Show whole board',
+    'Not added: four moves waiting.',
+    'More puzzles',
+  ]) {
+    expect(catalog).toContain(`msgid "${message}"\nmsgstr "${message}"`);
+  }
+});

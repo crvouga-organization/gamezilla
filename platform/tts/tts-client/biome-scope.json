@@ -1,0 +1,13 @@
+{
+  "plugin:./platform/build/workspace-cli-harness/biome-plugins/text-must-be-trans.grit": [
+    "**/platform/tts/tts-client/src/**/*.{ts,tsx}",
+    "**/platform/tts/tts-client/tests/**/*.{ts,tsx}"
+  ],
+  "plugin:./platform/build/workspace-cli-harness/biome-plugins/text-must-be-trans-children.grit": [
+    "**/platform/tts/tts-client/src/**/*.{ts,tsx}",
+    "**/platform/tts/tts-client/tests/**/*.{ts,tsx}"
+  ],
+  "plugin:./platform/build/workspace-cli-harness/biome-plugins/import-no-ui-framework.grit": [
+    "**/platform/tts/tts-client/src/tts-player-controller.ts"
+  ]
+}

@@ -1,0 +1,4 @@
+{
+  "summary": "Pinching around H8 on the enlarged phone board snapped the midpoint to I8.",
+  "regressionTest": "product/developer-tools/storybook-harness/tests/storybook/word-tiles-gestures/phone/integration.checks.ts"
+}

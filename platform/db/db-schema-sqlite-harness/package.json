@@ -1,0 +1,21 @@
+{
+  "name": "@platform/db-schema-sqlite-harness",
+  "version": "0.0.0",
+  "private": true,
+  "scripts": {
+    "lint": "bun run ../../build/workspace-cli-harness/scripts/lint-package.ts",
+    "tc": "tsc --noEmit --incremental --tsBuildInfoFile .cache/tc.tsbuildinfo -p ./tsconfig.tc.json",
+    "test": "bun test tests"
+  },
+  "devDependencies": {
+    "@platform/db-schema-shared": "workspace:*",
+    "@platform/db-schema-sqlite-shared": "workspace:*",
+    "@platform/sql-client-sqlite-server": "workspace:*",
+    "@platform/sql-shared": "workspace:*",
+    "@types/bun": "catalog:",
+    "@typescript/native": "catalog:",
+    "typescript": "catalog:"
+  },
+  "category": "harness",
+  "language": "typescript"
+}

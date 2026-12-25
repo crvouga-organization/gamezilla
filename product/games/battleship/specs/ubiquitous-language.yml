@@ -1,0 +1,237 @@
+context: Battleship
+purpose: >-
+  Classic two-player Battleship in a space: its boards, fleets, shots, hits,
+  misses, sinkings, victory and bots. What every game offers alike, private
+  setups included, is the games context's.
+terms:
+  - term: Battleship
+    definition: >-
+      A game for two players. Both players use the same board size and fleet composition.
+      Each layout stays private until a fleet is sunk.
+      Once both are ready, players take turns firing at the opposing board.
+      Classic play allows one shot per turn. Sinking every opposing ship wins.
+      Battleship has no draw.
+    published: true
+
+  - term: player
+    definition: >-
+      One of the two people or bots in a Battleship game. The first player
+      shoots first.
+    forms: [players, player's, the other player, the other player's, first player, first player's, second player, second player's]
+
+  - term: board
+    definition: >-
+      Each player has a separate square grid. Quick uses A to H and rows 1 to 8,
+      Classic and Russian use A to J and rows 1 to 10, and Armada uses
+      A to L and rows 1 to 12.
+    forms: [boards, column, columns, row, rows]
+
+  - term: cell
+    definition: >-
+      One place on a board, named by its column and row, such as B7. A cell
+      nobody has shot at yet is untargeted.
+    forms: [cells, untargeted, untargeted cell, untargeted cells]
+
+  - term: own board
+    definition: >-
+      A player's board as they see it: their whole fleet, and every shot the
+      other player has made at it, as a hit or a miss.
+    forms: [own boards]
+
+  - term: targeting board
+    definition: >-
+      A player's view of the other player's board: each cell they have shot
+      at, marked as a hit or a miss, and the ships they have sunk. It shows
+      nothing else of the other player's fleet.
+    forms: [targeting boards]
+
+  - term: fleet
+    definition: >-
+      A classic fleet contains a carrier of 5 cells, a battleship of 4, a
+      cruiser of 3, a submarine of 3 and a destroyer of 2, 17 cells in all.
+      Quick uses lengths 4, 3 and 2. Russian uses 4, 3, 3, 2, 2, 2, 1, 1, 1, 1
+      and starts with a one-cell buffer. Armada uses 5, 4, 3, 3, 2, 2, 2, 1, 1.
+      A custom fleet has at least one ship. From longest to shortest, the maximum
+      counts are 1, 1, 2, 3 and 4 on any supported grid.
+      It is a complete fleet once all ships are placed, and an incomplete
+      fleet until then. Only its own player sees it, becoming ready confirms
+      it, and a ready player's ships cannot be placed again or rotated.
+    forms: [fleets, complete fleet, incomplete fleet]
+
+  - term: ship
+    definition: >-
+      A member of a fleet. It lies in a straight line of cells,
+      horizontally along a row or vertically along a column, entirely inside
+      the board, and never on a cell of another ship; in classic play ships may touch side by
+      side or corner to corner. A ship stays afloat until every one of its
+      cells is hit.
+    forms: [ships, carrier, battleship, cruiser, submarine, destroyer, afloat, horizontal, horizontally, vertical, vertically]
+
+  - term: setup
+    definition: >-
+      The part of a Battleship game before the first shot, when each player
+      places their fleet on their own board. Shooting begins once both
+      players are ready and the game starts, and the game is over once a
+      player has won.
+    forms: [setups]
+
+  - term: place
+    definition: >-
+      Put one of one's ships on one's own board during setup, starting at a
+      cell and running horizontally or vertically. Placing a ship again
+      changes where it lies. A ship that would run off the board or lie on
+      another ship is refused, and the ships stay where they were.
+    forms: [places, placed, placing]
+
+  - term: rotate
+    definition: >-
+      Turn a placed ship between horizontal and vertical during setup, keeping its
+      first cell. A rotation that would run off the board or lie on another
+      ship is refused, and the ship stays where it was.
+    forms: [rotates, rotated, rotating, rotation]
+
+  - term: random fleet
+    definition: >-
+      A complete fleet the app arranges for a player who asks for one during
+      setup, by the same rules as placing, in place of the ships they had
+      placed. Which cells it uses is not promised.
+    forms: [random fleets]
+
+
+  - term: ready
+    definition: >-
+      A player whose complete fleet is confirmed for the game, which needs a
+      connection. Only a complete fleet can be ready, and a ready player's
+      ships cannot be placed again or rotated. In a game session a bot is
+      ready once the game session starts.
+    forms: [readiness, becomes ready, become ready, not ready]
+
+  - term: start
+    definition: >-
+      Begin shooting once both players are ready. In a game session its
+      creator starts it; any other Battleship game starts by itself. The
+      first player then has the first turn.
+    forms: [starts, started, starting]
+
+  - term: turn
+    definition: >-
+      The player who may make the next shot. The first player shoots first,
+      and the turn passes to the other player after every hit and every
+      miss: a hit gives no extra shot, and nobody may pass their turn.
+    forms: [turns]
+
+  - term: shot
+    definition: >-
+      A player's one choice on their turn: one untargeted cell of the other
+      player's board. A shot at a cell already shot at, out of turn, or once
+      the game is over is refused; it changes nothing, keeps the turn and
+      says nothing about the other player's fleet. Both players see what
+      every shot found: a hit or a miss, and which ship it sank.
+    forms: [shots, shoot, shoots, shooting, shot at, shoots at, has shot at]
+
+  - term: hit
+    definition: >-
+      A shot at a cell with a ship on it. It shows that cell holds a ship,
+      but not which one, until the ship sinks.
+    forms: [hits, has hit, hitting]
+
+  - term: miss
+    definition: >-
+      A shot at a cell with no ship on it. It shows only that this cell is
+      empty.
+    forms: [misses, missed, has missed]
+
+  - term: sunk
+    definition: >-
+      A ship whose every cell is hit. The shot that hits its last cell sinks
+      it and names it, so both players know which ship sank, and nothing
+      else about the fleet.
+    forms: [sink, sinks, sinking, sank]
+
+  - term: victory
+    definition: >-
+      Sinking the last opposing ship ends the game at once. In Classic this
+      takes 17 hits.
+    forms: [wins, winner, won, win]
+
+  - term: over
+    definition: >-
+      A Battleship game that has a victory. It takes no more shots.
+    forms: [is over]
+
+  - term: bot
+    definition: >-
+      An automated player. A bot places a complete fleet and becomes ready
+      by itself, and it shoots only at untargeted cells on its turn, knowing
+      no more of the other player's fleet than its own shots showed. Easy,
+      Medium and Hard play from weakest to strongest, and a Hard bot follows
+      up a hit by shooting next to it while that ship is afloat.
+    forms: [bots, the bots, Easy, Medium, Hard, difficulty, difficulties]
+
+  - term: reduced motion
+    definition: >-
+      A person's preference to avoid decorative movement while keeping every
+      game action available.
+
+  - term: game
+    from: play
+  - term: game session
+    from: play
+  - term: space
+    from: spaces
+  - term: host
+    from: spaces
+  - term: connection
+    from: kernel
+  - term: keyboard
+    from: app-shell
+  - term: control
+    from: app-shell
+  - term: listen to the app
+    from: app-shell
+    forms: [is listening to the app, listening to the app, listens to the app, hears]
+
+  - term: Salvo
+    definition: >-
+      One simultaneous round of distinct targets, one per surviving ship
+      in the firing fleet, limited by open cells. Results appear only after
+      confirmation. The last sinking ends the game immediately.
+
+  - term: No touching
+    definition: >-
+      A placement rule requiring one empty cell between ships, even at
+      corners. After a sinking, unshot cells around the wreck are marked
+      as water and excluded from future shots without counting as misses.
+
+  - term: Fleet review
+    definition: >-
+      After the final sinking, both formations are visible. Players can step
+      through individual shots and see each fleet's hits, misses, sinkings
+      and hit percentage. Downloaded records omit surviving formations.
+
+  - term: Radar
+    definition: >-
+      A once-per-player tactical shot. In place of a normal shot or salvo,
+      fire at one cell and count occupied cells in the surrounding three by
+      three square, including the center. Edges clip the square. Zero marks
+      the remaining cells as clear water. Only the center shot can earn a
+      bonus turn.
+
+  - term: Shot analysis
+    definition: >-
+      A comparison of the chosen cell with the highest placement density
+      available before the round. All shots in a volley use the same prior
+      information. The score measures how well a target fits the evidence.
+      A miss can score as well as a hit. Hit percentage counts actual hits.
+
+  - term: Shots per sinking
+    definition: >-
+      In review, the number of resolved shots fired by one side divided by
+      the ships it has sunk so far, rounded to one decimal place. This value
+      appears after its first sinking. Inferred water never counts as a shot.
+
+  - term: Matchmaking preset
+    definition: >-
+      A public queue for one ruleset and one clock. Quick uses 3 minutes
+      plus 2 seconds per turn, Salvo 5 plus 3, Russian 10 plus 5 and Armada
+      15 plus 10. A standard game at the same clock has a separate queue.

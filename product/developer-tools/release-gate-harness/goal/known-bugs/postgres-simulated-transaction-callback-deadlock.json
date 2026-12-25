@@ -1,0 +1,4 @@
+{
+  "summary": "A simulated transaction deadlocks when its callback calls another adapter over the same session, preventing account deletion and recovery from finishing.",
+  "regressionTest": "platform/sql/sql-client-contract-harness/tests/postgres-transaction-isolation.test.ts"
+}

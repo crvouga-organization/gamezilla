@@ -1,0 +1,49 @@
+context: Connect Four
+purpose: Two-player Connect Four in a space, its board, drops, endings and bots. What every game offers alike is the games context's.
+terms:
+  - term: Connect Four
+    definition: The classic game uses seven columns and six rows. The wide board has eight columns and seven rows. Connect Five uses nine columns and seven rows and requires five consecutive discs. Two players alternate dropping a disc into a column. The first to connect four wins; a full board without a winner is a draw.
+    published: true
+  - term: disc
+    definition: One player's mark, supported by the bottom of the board or the disc below it.
+    forms: [discs]
+  - term: column
+    definition: One vertical stack, numbered starting at one from left to right.
+    forms: [columns, full column]
+  - term: drop
+    definition: Place one disc in the lowest empty place in a column on your turn.
+    forms: [drops, dropping, dropped]
+  - term: turn
+    definition: The player who may drop or pop the next disc. Red opens the first round.
+    forms: [turns, Red, Yellow]
+  - term: winning alignment
+    definition: At least the target number of consecutive discs of one player, horizontally, vertically or diagonally, without gaps or wrapping around the board.
+    forms: [winning alignments]
+  - term: victory
+    definition: The completed result when a player creates a winning alignment.
+    forms: [wins, winner, won]
+  - term: draw
+    definition: A completed game with no winner, including a full board with no winning alignment.
+    forms: [drawn, draws]
+  - term: bot
+    definition: An automated player. Easy chooses legal columns, Medium sees immediate victories and threats, and Hard plans several turns ahead within a fixed amount of thinking.
+    forms: [bots, Easy, Medium, Hard, difficulty]
+  - term: space
+    from: spaces
+  - term: host
+    from: spaces
+  - term: game
+    from: play
+  - term: connection
+    from: kernel
+  - term: board
+    definition: The seven-column, six-row playing area, with stable column numbers regardless of who is watching.
+  - term: keyboard
+    from: app-shell
+  - term: reduced motion
+    definition: A person's preference to avoid decorative movement while keeping every game action available.
+  - term: control
+    from: app-shell
+  - term: end
+    definition: Complete this game with its final result.
+    forms: [ends, ended, ending]

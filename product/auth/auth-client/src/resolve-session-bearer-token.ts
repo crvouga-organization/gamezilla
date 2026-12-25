@@ -1,0 +1,33 @@
+import type { Timers } from '@platform/clock-shared/types';
+import type { AuthClientPort } from '@platform/sign-in-shared/auth-client-port';
+
+const BEARER_RETRY_DELAYS_MS = [0, 300, 1000, 2000] as const;
+
+async function sleepMs(ms: number, timers: Timers): Promise<void> {
+  await new Promise<void>((resolve) => {
+    timers.setTimeout(resolve, ms);
+  });
+}
+
+export type ResolveSessionBearerTokenOptions = {
+  readonly delaysMs?: readonly number[];
+};
+
+export class SessionBearerTokenResolver {
+  constructor(private readonly timers: Timers) {}
+
+  async resolve(
+    port: Pick<AuthClientPort, 'getFreshToken'>,
+    options?: ResolveSessionBearerTokenOptions
+  ): Promise<string | null> {
+    const delays = options?.delaysMs ?? BEARER_RETRY_DELAYS_MS;
+    for (const delay of delays) {
+      if (delay > 0) await sleepMs(delay, this.timers);
+      const cached = await port.getFreshToken();
+      if (cached !== null) return cached;
+      const minted = await port.getFreshToken({ skipCache: true });
+      if (minted !== null) return minted;
+    }
+    return null;
+  }
+}

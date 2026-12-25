@@ -4,12 +4,28 @@ title = "product monorepo gitleaks config"
 useDefault = true
 
 [[allowlists]]
+description = "Cloudflare resource ids in libs/infra-shared-ts/tofu env files, at its path before the reorganization"
+targetRules = ["generic-api-key"]
+condition = "AND"
+paths = ['''(?:^|/)libs/infra-shared-ts/tofu/envs/[a-z0-9-]+\.tfvars\.json$''']
+regexes = ['''"[a-z_]+":\s*"[0-9a-f]{32}/[0-9a-f]{32,40}"''']
+regexTarget = "line"
+
+[[allowlists]]
 description = "Cloudflare resource ids in libs/infra-shared-ts/tofu env files"
 targetRules = ["generic-api-key"]
 condition = "AND"
 paths = ['''(?:^|/)libs/infra-shared-ts/tofu/envs/[a-z0-9-]+\.tfvars\.json$''']
 regexes = ['''"[a-z_]+":\s*"[0-9a-f]{32}/[0-9a-f]{32,40}"''']
 regexTarget = "line"
+
+[[allowlists]]
+description = "Fixed in-memory OAuth handoff signing fixture, at its path before the reorganization"
+targetRules = ["generic-api-key"]
+condition = "AND"
+paths = ['''^pkgs/auth-inhouse-server-ts/tests/oauth-cross-origin-handoff\.test\.ts$''']
+regexes = ['''^handoff-test-secret-0123456789abcdef$''']
+regexTarget = "secret"
 
 [[allowlists]]
 description = "Fixed in-memory OAuth handoff signing fixture"
@@ -20,12 +36,28 @@ regexes = ['''^handoff-test-secret-0123456789abcdef$''']
 regexTarget = "secret"
 
 [[allowlists]]
+description = "Fixed in-memory IdP route audit signing fixture, at its path before the reorganization"
+targetRules = ["generic-api-key"]
+condition = "AND"
+paths = ['''^pkgs/auth-inhouse-server-ts/tests/notification-routes\.test\.ts$''']
+regexes = ['''^notification-routes-secret-0123456789$''']
+regexTarget = "secret"
+
+[[allowlists]]
 description = "Fixed in-memory IdP route audit signing fixture"
 targetRules = ["generic-api-key"]
 condition = "AND"
 paths = ['''^pkgs/auth-inhouse-server-ts/tests/notification-routes\.test\.ts$''']
 regexes = ['''^notification-routes-secret-0123456789$''']
 regexTarget = "secret"
+
+[[allowlists]]
+description = "Word Tiles lexicon keys (word list id and checksum prefix), at its path before the reorganization"
+targetRules = ["generic-api-key"]
+condition = "AND"
+paths = ['''^libs/word-tiles-shared-ts/src/word-tiles-lexicon\.ts$''']
+regexes = ['''^\s*key:\s*'[a-z0-9]+\.[0-9a-f]{12}',?$''']
+regexTarget = "line"
 
 [[allowlists]]
 description = "Word Tiles lexicon keys (word list id and checksum prefix)"
@@ -39,7 +71,7 @@ regexTarget = "line"
 description = "Synthetic harness session tokens in fixture snapshots"
 targetRules = ["generic-api-key"]
 condition = "AND"
-paths = ['''^libs/[a-z0-9-]+-harness-ts/fixtures/snapshots/[a-z0-9-]+\.json$''']
+paths = ['''^(?:libs/[a-z0-9-]+-harness-ts|product/(?:games/)?[a-z0-9-]+/[a-z0-9-]+-harness)/fixtures/snapshots/[a-z0-9-]+\.json$''']
 regexes = ['''^\s*"(?:sessionToken|[{}a-z0-9-]+\.auth\.bearer)":\s*"[^"]+",?$''']
 regexTarget = "line"
 

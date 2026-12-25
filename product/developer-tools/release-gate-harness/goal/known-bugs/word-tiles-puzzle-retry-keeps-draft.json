@@ -1,0 +1,4 @@
+{
+  "summary": "Puzzle word-list failure had no usable retry and no initial failure explanation.",
+  "regressionTest": "product/developer-tools/storybook-harness/tests/storybook/board-regressions-games.checks.ts"
+}

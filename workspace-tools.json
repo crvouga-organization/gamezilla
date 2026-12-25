@@ -1,0 +1,203 @@
+{
+  "requiredFiles": [
+    "product/brand/product-identity-shared-neutral/product-identity.json"
+  ],
+  "knownBugsDir": "product/developer-tools/release-gate-harness/goal/known-bugs",
+  "verificationNamespace": {
+    "files": [
+      "product/brand/product-identity-shared-neutral/product-identity.json",
+      "product/brand/product-identity-shared-neutral/fixtures/verification-identity.json"
+    ],
+    "path": ["technical", "namespace"]
+  },
+  "cacheInputs": "product/developer-tools/test-world-harness/scripts/spec-inputs.ts",
+  "browserVersion": "apps/stack/scripts/browser-version.ts",
+  "soloPackages": [
+    "product/app-shell/app-shell-server",
+    "product/games/numberlink/numberlink-shared",
+    "product/games/sokoban/sokoban-shared",
+    "platform/sync-engine/sync-engine-server"
+  ],
+  "taskCostFloors": {
+    "@product/journey-scenarios-harness#test": 60,
+    "@product/journey-scenarios-harness#test:unit:1": 85,
+    "@product/command-scenarios-harness#test:unit:2": 115,
+    "@product/journey-scenarios-harness#test:unit:2": 75,
+    "@product/journey-scenarios-harness#test:unit:3": 55,
+    "@product/journey-scenarios-harness#test:unit:4": 55,
+    "@product/command-scenarios-harness#test": 80,
+    "@platform/workspace-cli-harness#test": 78,
+    "@product/match-scenarios-harness#test": 77,
+    "@product/membership-scenarios-harness#test": 47,
+    "@product/app-shell-server#test": 74,
+    "@platform/service-scenarios-harness#test": 48,
+    "@platform/service-scenarios-harness#test:unit:1": 48,
+    "@platform/service-scenarios-harness#test:unit:2": 48,
+    "@product/command-scenarios-harness#test:unit:1": 41,
+    "@product/turn-game-scenarios-harness#test": 30,
+    "@product/turn-game-scenarios-harness#test:unit:1": 30,
+    "@product/turn-game-scenarios-harness#test:unit:2": 45,
+    "@platform/workspace-cli-harness#verify:type-batch": 31,
+    "@product/app-shell-server#lint": 28,
+    "@platform/workspace-cli-harness#lint": 85,
+    "@product/chess-board-harness#test": 65,
+    "@product/spaces-harness#tc": 50,
+    "@product/spaces-client#tc": 45,
+    "@product/chess-root-client#tc": 43,
+    "@product/profile-harness#tc": 42,
+    "@apps/stack#tc": 65,
+    "@product/friends-harness#test": 75,
+    "@product/profile-harness#test": 55,
+    "@product/hearts-harness#test": 52,
+    "@product/game-session-client#lint": 42,
+    "@product/storybook-harness#lint": 45,
+    "@product/game-session-client#test": 45,
+    "@product/app-shell-harness#lint": 26,
+    "@product/game-board-ui-client#lint": 26,
+    "@product/game-session-shared#lint": 25,
+    "@product/spaces-client#lint": 27,
+    "@product/game-matchmaking-client#lint": 31,
+    "@product/game-puzzle-client#lint": 33,
+    "@product/test-world-harness#lint": 27,
+    "@product/permissions-harness#test": 40,
+    "@product/spaces-client#test": 24,
+    "@product/app-shell-harness#tc": 40,
+    "@product/light-cycles-harness#tc": 45,
+    "@product/game-plugins-harness#tc": 47,
+    "@product/pong-harness#tc": 44,
+    "@product/battleship-harness#tc": 41,
+    "@product/hearts-harness#tc": 41,
+    "@product/connect-four-harness#tc": 39,
+    "@product/quoridor-harness#test": 56,
+    "@product/quoridor-harness#tc": 55,
+    "@product/app-shell-client#tc": 54,
+    "@product/game-plugins-harness#lint": 91,
+    "@product/light-cycles-harness#lint": 33,
+    "@product/game-scenarios-harness#lint": 30,
+    "@product/chess-root-harness#test": 47,
+    "@product/connect-four-harness#test": 40,
+    "@product/pong-harness#test": 55,
+    "@product/word-tiles-client#tc": 32,
+    "@product/battleship-client#test": 65,
+    "@apps/stack#verify:bundle-budget": 25,
+    "@apps/stack#verify:worker-bundle": 25,
+    "@apps/stack#verify:worker-retirement": 25
+  },
+  "verification": {
+    "releaseJourneys": [
+      "@apps/stack#test:release-journeys:0",
+      "@apps/stack#test:release-journeys:1",
+      "@apps/stack#test:release-journeys:2"
+    ],
+    "root": [
+      "@platform/workspace-cli-harness#verify:root-lint",
+      "@platform/workspace-cli-harness#ci:syncpack",
+      "@platform/workspace-cli-harness#ci:audit",
+      "@product/release-gate-harness#ci:i18n",
+      "@platform/workspace-cli-harness#ci:agent-commands",
+      "@platform/workspace-cli-harness#ci:workspace-lifecycle",
+      "@product/infra-server#verify:repository-policy",
+      "@platform/workspace-cli-harness#ci:cache-hygiene",
+      "@platform/workspace-cli-harness#ci:package-names",
+      "@platform/workspace-cli-harness#ci:technology-footprint",
+      "@product/release-gate-harness#ci:goals",
+      "@product/release-gate-harness#ci:specs",
+      "@product/release-gate-harness#ci:conformance",
+      "@product/release-gate-harness#ci:spec-ownership"
+    ],
+    "beforeJourneys": ["@apps/stack#verify:worker-retirement"],
+    "packages": [
+      "@apps/stack#verify:bundle-budget",
+      "@apps/stack#verify:worker-bundle",
+      "@apps/stack#verify:rendered-worker",
+      "@product/app-shell-server#verify:schema-evolution"
+    ],
+    "identity": [
+      "@product/release-gate-harness#verify:brand-policy",
+      "@product/release-gate-harness#verify:rebrand"
+    ],
+    "prRoot": ["@product/release-gate-harness#ci:conformance"],
+    "prPackages": [
+      "@apps/stack#verify:worker-retirement",
+      "@apps/stack#verify:bundle-budget",
+      "@apps/stack#verify:worker-bundle",
+      "@product/app-shell-server#verify:schema-evolution"
+    ],
+    "deploymentPrefix": "@apps/stack#verify:",
+    "deploymentChecks": [
+      "@product/infra-server#verify:repository-policy",
+      "@product/app-shell-server#verify:schema-evolution",
+      "@platform/workspace-cli-harness#ci:audit",
+      "@platform/workspace-cli-harness#verify:workflow-security",
+      "@platform/workspace-cli-harness#verify:holdouts",
+      "@platform/workspace-cli-harness#verify:secrets",
+      "@platform/workspace-cli-harness#verify:actionlint"
+    ],
+    "deploymentTests": [
+      "@apps/stack#test:release-journeys:critical",
+      "@apps/api#test",
+      "@product/billing-harness#test",
+      "@product/permissions-harness#test",
+      "@product/infra-server#test",
+      "@platform/db-seed-shared#test",
+      "@platform/sign-in-harness#test"
+    ],
+    "prPrerequisites": [
+      "@apps/stack#build",
+      "@product/release-gate-harness#generate:identity",
+      "@product/release-gate-harness#generate:brand-artifacts"
+    ],
+    "tools": {
+      "@platform/workspace-cli-harness#verify:actionlint": ["actionlint"],
+      "@platform/workspace-cli-harness#verify:secrets": ["gitleaks"],
+      "@platform/workspace-cli-harness#verify:workflow-security": ["zizmor"],
+      "@product/infra-server#verify:repository-policy": [
+        "opentofu",
+        "conftest"
+      ],
+      "@product/infra-server#test": ["opentofu", "conftest"],
+      "@product/release-gate-harness#verify:rebrand": ["opentofu", "conftest"],
+      "@platform/sign-in-harness#test": ["java", "http:alloy", "http:apalache"],
+      "@platform/alloy-server#test": ["java", "http:alloy"],
+      "@platform/room-formal-harness#test": [
+        "java",
+        "http:alloy",
+        "http:apalache",
+        "http:lean"
+      ],
+      "@platform/db-schema-harness#test": [
+        "java",
+        "http:apalache",
+        "http:lean"
+      ],
+      "@platform/sync-engine-harness#test": [
+        "java",
+        "http:apalache",
+        "http:lean"
+      ],
+      "@platform/db-indexes-formal-harness#test": [
+        "java",
+        "http:apalache",
+        "http:lean"
+      ],
+      "@product/game-session-formal-harness#test": [
+        "java",
+        "http:apalache",
+        "http:lean"
+      ],
+      "@platform/matchmaking-formal-harness#test": [
+        "java",
+        "http:apalache",
+        "http:lean"
+      ],
+      "@platform/outbox-formal-harness#test": [
+        "java",
+        "http:apalache",
+        "http:lean"
+      ],
+      "@platform/quint-server#test": ["java", "http:apalache"],
+      "@product/billing-harness#test": ["java", "http:apalache"],
+      "//#task:verify:coverage": ["java", "http:apalache", "http:lean"]
+    }
+  }
+}

@@ -1,4 +1,0 @@
-{
-  "summary": "An offline local game showed whose turn it was without saying that play could continue offline.",
-  "regressionTest": "libs/game-session-client-ts/tests/game-frame-play-places.test.tsx"
-}

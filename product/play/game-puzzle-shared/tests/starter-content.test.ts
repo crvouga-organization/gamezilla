@@ -1,0 +1,134 @@
+import { expect, test } from 'bun:test';
+import sql, { type Sql } from '@platform/sql-shared/sql';
+import type { QueryRow } from '@platform/sync-engine-shared/v2';
+import type { PuzzleContent } from '@platform/turn-game-shared/puzzle-content';
+import { puzzleContentPublished } from '@product/game-puzzle-shared/content-queries';
+import { PUBLISHED_PAGE_START } from '@product/game-puzzle-shared/content-query-scope';
+import {
+  STARTER_CONTENT_OWNER,
+  seedStarterContent,
+  starterContentProblems,
+} from '@product/game-puzzle-shared/starter-content';
+import { type ContentFixture, withContentFixture } from './content-fixture';
+import { pileContent } from './pile-game';
+import { rowQuery } from './query-rows';
+
+function shipping(witness: readonly string[]): {
+  id: string;
+  puzzleContent: PuzzleContent;
+} {
+  const base = pileContent();
+  return {
+    id: 'pile',
+    puzzleContent: {
+      ...base,
+      validatePublication: (definition, solution) =>
+        solution !== undefined &&
+        base.rules.complete(definition, solution.state)
+          ? { valid: true }
+          : {
+              valid: false,
+              issues: [{ code: 'witness', message: 'not solved' }],
+            },
+      starter: {
+        id: 'first-piles',
+        title: 'First piles',
+        description: 'Two piles.',
+        puzzles: [
+          {
+            id: 'one',
+            title: 'One stone',
+            description: '',
+            difficulty: 'easy',
+            definition: 'pile:1:white',
+            witness,
+          },
+          {
+            id: 'two',
+            title: 'Two stones',
+            description: '',
+            difficulty: 'easy',
+            definition: 'pile:2:white',
+            witness: ['take2'],
+          },
+        ],
+      },
+    },
+  };
+}
+
+function published(fixture: ContentFixture) {
+  return puzzleContentPublished.run(
+    {
+      db: { query: (q: Sql<unknown>) => fixture.db.query(rowQuery(q)) },
+      env: { ...fixture.env, actorId: 'bob', deviceId: 'bob-phone' },
+    },
+    { gameId: 'pile', ...PUBLISHED_PAGE_START }
+  );
+}
+
+async function revisions(fixture: ContentFixture): Promise<unknown> {
+  return fixture.db.query(sql<QueryRow>`
+    SELECT id, edition, definition, rules_version FROM puzzle_content_revisions
+    WHERE owner_id = ${STARTER_CONTENT_OWNER} ORDER BY id`);
+}
+
+test('starter content is proven, then published in bulk once for everyone, and seeding again changes nothing', async () => {
+  await withContentFixture(async (fixture) => {
+    const game = shipping(['take1']);
+    expect(starterContentProblems(game)).toEqual([]);
+    let statements = 0;
+    await fixture.db.transaction((tx) =>
+      seedStarterContent(
+        {
+          ...tx,
+          run: (query) => {
+            statements += 1;
+            return tx.run(query);
+          },
+        },
+        [game],
+        0
+      )
+    );
+    expect(statements).toBe(4);
+    const first = await revisions(fixture);
+    expect(first).toHaveLength(3);
+    expect(JSON.stringify(first)).toContain('"rules_version":1');
+    expect(JSON.stringify(await published(fixture))).toContain('First piles');
+    await fixture.db.transaction((tx) => seedStarterContent(tx, [game], 1000));
+    expect(await revisions(fixture)).toEqual(first);
+  });
+});
+
+test('an unproven starter puzzle publishes nothing', async () => {
+  await withContentFixture(async (fixture) => {
+    const game = shipping([]);
+    expect(starterContentProblems(game)).toEqual(['pile/one: not solved']);
+    await expect(
+      fixture.db.transaction((tx) => seedStarterContent(tx, [game], 0))
+    ).rejects.toThrow('not proven');
+    expect(await revisions(fixture)).toEqual([]);
+  });
+});
+
+test('games without starter content issue no database writes', async () => {
+  await withContentFixture(async (fixture) => {
+    let statements = 0;
+    await fixture.db.transaction((tx) =>
+      seedStarterContent(
+        {
+          ...tx,
+          run: (query) => {
+            statements += 1;
+            return tx.run(query);
+          },
+        },
+        [{ id: 'plain' }],
+        0
+      )
+    );
+    expect(statements).toBe(0);
+    expect(await revisions(fixture)).toEqual([]);
+  });
+});

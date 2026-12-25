@@ -1,0 +1,610 @@
+[
+  {
+    "file": "biome.json",
+    "find": "\"!**/*-harness-ts/**\"",
+    "replace": "\"!**/*-harness/**\"",
+    "count": 18
+  },
+  {
+    "file": "biome.json",
+    "find": "\"!**/build/**\"",
+    "replace": "\"!**/apps/**/build/**\",\n        \"!**/product/**/build/**\",\n        \"!**/platform/*/*/**/build/**\"",
+    "count": 2
+  },
+  {
+    "file": "biome.json",
+    "find": "\"!**/pkgs/billing*/**\"",
+    "replace": "\"!**/platform/payments/**\"",
+    "count": 2
+  },
+  {
+    "file": "biome.json",
+    "find": "\"**/libs/**/*.{ts,tsx}\"",
+    "replace": "\"**/product/**/*.{ts,tsx}\"",
+    "count": 28
+  },
+  {
+    "file": "biome.json",
+    "find": "\"**/libs/**/*.{tsx}\"",
+    "replace": "\"**/product/**/*.{tsx}\""
+  },
+  {
+    "file": "biome.json",
+    "find": "\"**/libs/**/mutations/**/*.{ts,tsx}\"",
+    "replace": "\"**/product/**/mutations/**/*.{ts,tsx}\""
+  },
+  {
+    "file": "biome.json",
+    "find": "\"**/libs/**/src/**/*.tsx\"",
+    "replace": "\"**/product/**/src/**/*.tsx\"",
+    "count": 2
+  },
+  {
+    "file": "biome.json",
+    "find": "\"**/libs/**/src/**/*.{ts,tsx}\"",
+    "replace": "\"**/product/**/src/**/*.{ts,tsx}\"",
+    "count": 11
+  },
+  {
+    "file": "biome.json",
+    "find": "\"**/libs/**/use-cases/**/shared/**/*.{ts,tsx}\"",
+    "replace": "\"**/product/**/use-cases/**/shared/**/*.{ts,tsx}\""
+  },
+  {
+    "file": "biome.json",
+    "find": "\"**/libs/*-harness-ts/**/*.steps.{ts,tsx}\"",
+    "replace": "\"**/product/**/*-harness/**/*.steps.{ts,tsx}\""
+  },
+  {
+    "file": "biome.json",
+    "find": "\"**/libs/*-harness-ts/**/*.{ts,tsx}\"",
+    "replace": "\"**/product/**/*-harness/**/*.{ts,tsx}\""
+  },
+  {
+    "file": "biome.json",
+    "find": "\"**/libs/*-shared-ts/src/**/*.{ts,tsx}\"",
+    "replace": "\"**/product/*/*-shared/src/**/*.{ts,tsx}\",\n        \"**/product/games/*/*-shared/src/**/*.{ts,tsx}\"",
+    "count": 3
+  },
+  {
+    "file": "biome.json",
+    "find": "\"**/libs/*-shared-ts/src/*.{ts,tsx}\"",
+    "replace": "\"**/product/*/*-shared/src/*.{ts,tsx}\",\n        \"**/product/games/*/*-shared/src/*.{ts,tsx}\"",
+    "count": 2
+  },
+  {
+    "file": "biome.json",
+    "find": "\"**/libs/*/scripts/**/*.{ts,tsx}\"",
+    "replace": "\"**/product/*/*/scripts/**/*.{ts,tsx}\",\n        \"**/product/games/*/*/scripts/**/*.{ts,tsx}\"",
+    "count": 2
+  },
+  {
+    "file": "biome.json",
+    "find": "\"**/libs/*/src/**/*.{ts,tsx}\"",
+    "replace": "\"**/product/*/*/src/**/*.{ts,tsx}\",\n        \"**/product/games/*/*/src/**/*.{ts,tsx}\"",
+    "count": 4
+  },
+  {
+    "file": "biome.json",
+    "find": "\"**/libs/*/tests/**/*.{ts,tsx}\"",
+    "replace": "\"**/product/*/*/tests/**/*.{ts,tsx}\",\n        \"**/product/games/*/*/tests/**/*.{ts,tsx}\"",
+    "count": 2
+  },
+  {
+    "file": "biome.json",
+    "find": "\"**/libs/game-matchmaking-*/src/**/*.{ts,tsx}\"",
+    "replace": "\"**/product/**/game-matchmaking-*/src/**/*.{ts,tsx}\""
+  },
+  {
+    "file": "biome.json",
+    "find": "\"**/libs/game-session-*/src/**/*.{ts,tsx}\"",
+    "replace": "\"**/product/**/game-session-*/src/**/*.{ts,tsx}\""
+  },
+  {
+    "file": "biome.json",
+    "find": "\"**/libs/spaces-*/src/**/*.{ts,tsx}\"",
+    "replace": "\"**/product/**/spaces-*/src/**/*.{ts,tsx}\""
+  },
+  {
+    "file": "biome.json",
+    "find": "\"**/pkgs/**/*.{ts,tsx}\"",
+    "replace": "\"**/platform/**/*.{ts,tsx}\"",
+    "count": 22
+  },
+  {
+    "file": "biome.json",
+    "find": "\"**/pkgs/**/*.{tsx}\"",
+    "replace": "\"**/platform/**/*.{tsx}\""
+  },
+  {
+    "file": "biome.json",
+    "find": "\"**/pkgs/**/mutations/**/*.{ts,tsx}\"",
+    "replace": "\"**/platform/**/mutations/**/*.{ts,tsx}\""
+  },
+  {
+    "file": "biome.json",
+    "find": "\"**/pkgs/**/src/**/*.tsx\"",
+    "replace": "\"**/platform/**/src/**/*.tsx\"",
+    "count": 2
+  },
+  {
+    "file": "biome.json",
+    "find": "\"**/pkgs/**/src/**/*.{ts,tsx}\"",
+    "replace": "\"**/platform/**/src/**/*.{ts,tsx}\"",
+    "count": 11
+  },
+  {
+    "file": "biome.json",
+    "find": "\"**/pkgs/*-shared-ts/src/**/*.{ts,tsx}\"",
+    "replace": "\"**/platform/*/*-shared/src/**/*.{ts,tsx}\"",
+    "count": 2
+  },
+  {
+    "file": "biome.json",
+    "find": "\"**/pkgs/*-shared-ts/src/*.{ts,tsx}\"",
+    "replace": "\"**/platform/*/*-shared/src/*.{ts,tsx}\"",
+    "count": 2
+  },
+  {
+    "file": "biome.json",
+    "find": "\"**/pkgs/*/src/**/*.{ts,tsx}\"",
+    "replace": "\"**/platform/*/*/src/**/*.{ts,tsx}\"",
+    "count": 2
+  },
+  {
+    "file": "biome.json",
+    "find": "\"**/pkgs/*/tests/**/*.{ts,tsx}\"",
+    "replace": "\"**/platform/*/*/tests/**/*.{ts,tsx}\"",
+    "count": 2
+  },
+  {
+    "file": "biome.json",
+    "find": "\"**/pkgs/turn-game-*/src/**/*.{ts,tsx}\"",
+    "replace": "\"**/platform/**/turn-game-{client,server,shared}/src/**/*.{ts,tsx}\",\n        \"**/product/**/turn-game-{client,server,shared}/src/**/*.{ts,tsx}\""
+  },
+  {
+    "file": "tsconfig.json",
+    "find": "    \"pkgs/*/tests/**/*.ts\",\n    \"pkgs/*/tests/**/*.tsx\",\n",
+    "replace": "    \"platform/*/*/tests/**/*.ts\",\n    \"platform/*/*/tests/**/*.tsx\",\n"
+  },
+  {
+    "file": "tsconfig.json",
+    "find": "    \"libs/*/tests/**/*.ts\",\n    \"libs/*/tests/**/*.tsx\",\n",
+    "replace": "    \"product/*/*/tests/**/*.ts\",\n    \"product/*/*/tests/**/*.tsx\",\n    \"product/games/*/*/tests/**/*.ts\",\n    \"product/games/*/*/tests/**/*.tsx\",\n"
+  },
+  {
+    "file": "knip.json",
+    "find": "\"libs/*-harness-ts\": {\n      \"entry\": [\"tests/steps/index.ts\", \"tests/steps/*.steps.ts\"]\n    }",
+    "replace": "\"product/*/*-harness\": {\n      \"entry\": [\"tests/steps/index.ts\", \"tests/steps/*.steps.ts\"]\n    },\n    \"product/games/*/*-harness\": {\n      \"entry\": [\"tests/steps/index.ts\", \"tests/steps/*.steps.ts\"]\n    }"
+  },
+  {
+    "file": "knip.json",
+    "find": "\"pkgs/*-harness-ts\": {\n      \"entry\": [\"tests/steps/index.ts\", \"tests/steps/*.steps.ts\"]\n    }",
+    "replace": "\"platform/*/*-harness\": {\n      \"entry\": [\"tests/steps/index.ts\", \"tests/steps/*.steps.ts\"]\n    }"
+  },
+  {
+    "file": "oxlint.config.mts",
+    "find": "'^@pkgs/ui$'",
+    "replace": "'^@platform/ui$'"
+  },
+  {
+    "file": "oxlint.config.mts",
+    "find": "exported by @pkgs/ui.",
+    "replace": "exported by @platform/ui."
+  },
+  {
+    "file": "libs/release-gate-harness-ts/turbo.json",
+    "find": "\"!$TURBO_ROOT$/libs/**\"",
+    "replace": "\"!$TURBO_ROOT$/{product/*/*-{shared,server,client,harness,swift},product/games/*/*-{shared,server,client,harness,swift}}/**\"",
+    "count": 2
+  },
+  {
+    "file": "libs/release-gate-harness-ts/turbo.json",
+    "find": "\"!$TURBO_ROOT$/pkgs/**\"",
+    "replace": "\"!$TURBO_ROOT$/platform/*/*-{shared,server,client,harness,swift}/**\"",
+    "count": 2
+  },
+  {
+    "file": "libs/release-gate-harness-ts/turbo.json",
+    "find": "\"$TURBO_ROOT$/libs/**/*.feature\"",
+    "replace": "\"$TURBO_ROOT$/product/**/*.feature\""
+  },
+  {
+    "file": "libs/release-gate-harness-ts/turbo.json",
+    "find": "\"$TURBO_ROOT$/libs/**/*.qnt\"",
+    "replace": "\"$TURBO_ROOT$/product/**/*.qnt\""
+  },
+  {
+    "file": "libs/release-gate-harness-ts/turbo.json",
+    "find": "\"$TURBO_ROOT$/libs/*-scenarios-harness-ts/regressions/*.json\"",
+    "replace": "\"$TURBO_ROOT$/{product/*/*-scenarios-harness,product/games/*/*-scenarios-harness,platform/*/*-scenarios-harness}/regressions/*.json\""
+  },
+  {
+    "file": "libs/release-gate-harness-ts/turbo.json",
+    "find": "\"$TURBO_ROOT$/libs/*/.cache/spec-inputs/**\"",
+    "replace": "\"$TURBO_ROOT$/{product/*/*,product/games/*/*}/.cache/spec-inputs/**\""
+  },
+  {
+    "file": "libs/release-gate-harness-ts/turbo.json",
+    "find": "\"$TURBO_ROOT$/libs/*/package.json\"",
+    "replace": "\"$TURBO_ROOT$/{product/*/*,product/games/*/*}/package.json\"",
+    "count": 3
+  },
+  {
+    "file": "libs/release-gate-harness-ts/turbo.json",
+    "find": "\"$TURBO_ROOT$/libs/*/src/**\"",
+    "replace": "\"$TURBO_ROOT$/{product/*/*,product/games/*/*}/src/**\""
+  },
+  {
+    "file": "libs/release-gate-harness-ts/turbo.json",
+    "find": "\"$TURBO_ROOT$/libs/*/tests/alloy/**\"",
+    "replace": "\"$TURBO_ROOT$/{product/*/*,product/games/*/*}/tests/alloy/**\"",
+    "count": 3
+  },
+  {
+    "file": "libs/release-gate-harness-ts/turbo.json",
+    "find": "\"$TURBO_ROOT$/libs/*/tests/dmn/**\"",
+    "replace": "\"$TURBO_ROOT$/{product/*/*,product/games/*/*}/tests/dmn/**\"",
+    "count": 3
+  },
+  {
+    "file": "libs/release-gate-harness-ts/turbo.json",
+    "find": "\"$TURBO_ROOT$/libs/*/tests/openslo/**\"",
+    "replace": "\"$TURBO_ROOT$/{product/*/*,product/games/*/*}/tests/openslo/**\"",
+    "count": 3
+  },
+  {
+    "file": "libs/release-gate-harness-ts/turbo.json",
+    "find": "\"$TURBO_ROOT$/libs/*/tests/quint/**\"",
+    "replace": "\"$TURBO_ROOT$/{product/*/*,product/games/*/*}/tests/quint/**\"",
+    "count": 3
+  },
+  {
+    "file": "libs/release-gate-harness-ts/turbo.json",
+    "find": "\"$TURBO_ROOT$/libs/*/tests/steps/**\"",
+    "replace": "\"$TURBO_ROOT$/{product/*/*,product/games/*/*}/tests/steps/**\"",
+    "count": 3
+  },
+  {
+    "file": "libs/release-gate-harness-ts/turbo.json",
+    "find": "\"$TURBO_ROOT$/libs/*/turbo.json\"",
+    "replace": "\"$TURBO_ROOT$/{product/*/*,product/games/*/*}/turbo.json\"",
+    "count": 2
+  },
+  {
+    "file": "libs/release-gate-harness-ts/turbo.json",
+    "find": "\"$TURBO_ROOT$/pkgs/**/*.feature\"",
+    "replace": "\"$TURBO_ROOT$/platform/**/*.feature\""
+  },
+  {
+    "file": "libs/release-gate-harness-ts/turbo.json",
+    "find": "\"$TURBO_ROOT$/pkgs/**/*.qnt\"",
+    "replace": "\"$TURBO_ROOT$/platform/**/*.qnt\""
+  },
+  {
+    "file": "libs/release-gate-harness-ts/turbo.json",
+    "find": "\"$TURBO_ROOT$/pkgs/*/.cache/spec-inputs/**\"",
+    "replace": "\"$TURBO_ROOT$/platform/*/*/.cache/spec-inputs/**\""
+  },
+  {
+    "file": "libs/release-gate-harness-ts/turbo.json",
+    "find": "\"$TURBO_ROOT$/pkgs/*/package.json\"",
+    "replace": "\"$TURBO_ROOT$/platform/*/*/package.json\"",
+    "count": 3
+  },
+  {
+    "file": "libs/release-gate-harness-ts/turbo.json",
+    "find": "\"$TURBO_ROOT$/pkgs/*/src/**\"",
+    "replace": "\"$TURBO_ROOT$/platform/*/*/src/**\""
+  },
+  {
+    "file": "libs/release-gate-harness-ts/turbo.json",
+    "find": "\"$TURBO_ROOT$/pkgs/*/tests/alloy/**\"",
+    "replace": "\"$TURBO_ROOT$/platform/*/*/tests/alloy/**\"",
+    "count": 3
+  },
+  {
+    "file": "libs/release-gate-harness-ts/turbo.json",
+    "find": "\"$TURBO_ROOT$/pkgs/*/tests/dmn/**\"",
+    "replace": "\"$TURBO_ROOT$/platform/*/*/tests/dmn/**\"",
+    "count": 3
+  },
+  {
+    "file": "libs/release-gate-harness-ts/turbo.json",
+    "find": "\"$TURBO_ROOT$/pkgs/*/tests/openslo/**\"",
+    "replace": "\"$TURBO_ROOT$/platform/*/*/tests/openslo/**\"",
+    "count": 3
+  },
+  {
+    "file": "libs/release-gate-harness-ts/turbo.json",
+    "find": "\"$TURBO_ROOT$/pkgs/*/tests/quint/**\"",
+    "replace": "\"$TURBO_ROOT$/platform/*/*/tests/quint/**\"",
+    "count": 3
+  },
+  {
+    "file": "libs/release-gate-harness-ts/turbo.json",
+    "find": "\"$TURBO_ROOT$/pkgs/*/tests/steps/**\"",
+    "replace": "\"$TURBO_ROOT$/platform/*/*/tests/steps/**\"",
+    "count": 3
+  },
+  {
+    "file": "libs/release-gate-harness-ts/turbo.json",
+    "find": "\"$TURBO_ROOT$/pkgs/*/turbo.json\"",
+    "replace": "\"$TURBO_ROOT$/platform/*/*/turbo.json\"",
+    "count": 2
+  },
+  {
+    "file": "libs/release-gate-harness-ts/turbo.json",
+    "find": "\"$TURBO_ROOT$/{apps,libs,pkgs}/**/*.checks.ts\"",
+    "replace": "\"$TURBO_ROOT$/{apps,product,platform}/**/*.checks.ts\""
+  },
+  {
+    "file": "libs/release-gate-harness-ts/turbo.json",
+    "find": "\"$TURBO_ROOT$/{apps,libs,pkgs}/**/*.itf.json\"",
+    "replace": "\"$TURBO_ROOT$/{apps,product,platform}/**/*.itf.json\""
+  },
+  {
+    "file": "libs/release-gate-harness-ts/turbo.json",
+    "find": "\"$TURBO_ROOT$/{apps,libs,pkgs}/**/*.test.{ts,tsx}\"",
+    "replace": "\"$TURBO_ROOT$/{apps,product,platform}/**/*.test.{ts,tsx}\""
+  },
+  {
+    "file": "libs/release-gate-harness-ts/turbo.json",
+    "find": "\"$TURBO_ROOT$/{apps,libs,pkgs}/*/biome-scope.json\"",
+    "replace": "\"$TURBO_ROOT$/{apps/*,product/*/*,product/games/*/*,platform/*/*}/biome-scope.json\""
+  },
+  {
+    "file": "libs/release-gate-harness-ts/turbo.json",
+    "find": "\"$TURBO_ROOT$/{apps,libs,pkgs}/*/tests/quint/**\"",
+    "replace": "\"$TURBO_ROOT$/{apps/*,product/*/*,product/games/*/*,platform/*/*}/tests/quint/**\""
+  },
+  {
+    "file": "libs/tools-harness-ts/turbo.json",
+    "find": "\"!$TURBO_ROOT$/{apps,libs,pkgs}/*/*/**/*\"",
+    "replace": "\"!$TURBO_ROOT$/{apps/*,product/*/*-{shared,server,client,harness,swift},product/games/*/*-{shared,server,client,harness,swift},platform/*/*-{shared,server,client,harness,swift}}/*/**/*\""
+  },
+  {
+    "file": "libs/tools-harness-ts/turbo.json",
+    "find": "\"!$TURBO_ROOT$/{apps,libs,pkgs}/*/[!t]*\"",
+    "replace": "\"!$TURBO_ROOT$/{apps/*,product/*/*-{shared,server,client,harness,swift},product/games/*/*-{shared,server,client,harness,swift},platform/*/*-{shared,server,client,harness,swift}}/[!t]*\""
+  },
+  {
+    "file": "libs/tools-harness-ts/turbo.json",
+    "find": "\"!$TURBO_ROOT$/{apps,libs,pkgs}/*/t[!u]*\"",
+    "replace": "\"!$TURBO_ROOT$/{apps/*,product/*/*-{shared,server,client,harness,swift},product/games/*/*-{shared,server,client,harness,swift},platform/*/*-{shared,server,client,harness,swift}}/t[!u]*\""
+  },
+  {
+    "file": "libs/tools-harness-ts/turbo.json",
+    "find": "\"$TURBO_ROOT$/libs/*/package.json\"",
+    "replace": "\"$TURBO_ROOT$/{product/*/*,product/games/*/*}/package.json\"",
+    "count": 3
+  },
+  {
+    "file": "libs/tools-harness-ts/turbo.json",
+    "find": "\"$TURBO_ROOT$/libs/*/src/**\"",
+    "replace": "\"$TURBO_ROOT$/{product/*/*,product/games/*/*}/src/**\""
+  },
+  {
+    "file": "libs/tools-harness-ts/turbo.json",
+    "find": "\"$TURBO_ROOT$/libs/*/tests/alloy/**\"",
+    "replace": "\"$TURBO_ROOT$/{product/*/*,product/games/*/*}/tests/alloy/**\""
+  },
+  {
+    "file": "libs/tools-harness-ts/turbo.json",
+    "find": "\"$TURBO_ROOT$/libs/*/tests/dmn/**\"",
+    "replace": "\"$TURBO_ROOT$/{product/*/*,product/games/*/*}/tests/dmn/**\""
+  },
+  {
+    "file": "libs/tools-harness-ts/turbo.json",
+    "find": "\"$TURBO_ROOT$/libs/*/tests/openslo/**\"",
+    "replace": "\"$TURBO_ROOT$/{product/*/*,product/games/*/*}/tests/openslo/**\""
+  },
+  {
+    "file": "libs/tools-harness-ts/turbo.json",
+    "find": "\"$TURBO_ROOT$/libs/*/tests/quint/**\"",
+    "replace": "\"$TURBO_ROOT$/{product/*/*,product/games/*/*}/tests/quint/**\""
+  },
+  {
+    "file": "libs/tools-harness-ts/turbo.json",
+    "find": "\"$TURBO_ROOT$/libs/*/tests/steps/**\"",
+    "replace": "\"$TURBO_ROOT$/{product/*/*,product/games/*/*}/tests/steps/**\""
+  },
+  {
+    "file": "libs/tools-harness-ts/turbo.json",
+    "find": "\"$TURBO_ROOT$/libs/*/turbo.json\"",
+    "replace": "\"$TURBO_ROOT$/{product/*/*,product/games/*/*}/turbo.json\""
+  },
+  {
+    "file": "libs/tools-harness-ts/turbo.json",
+    "find": "\"$TURBO_ROOT$/pkgs/*/package.json\"",
+    "replace": "\"$TURBO_ROOT$/platform/*/*/package.json\"",
+    "count": 3
+  },
+  {
+    "file": "libs/tools-harness-ts/turbo.json",
+    "find": "\"$TURBO_ROOT$/pkgs/*/src/**\"",
+    "replace": "\"$TURBO_ROOT$/platform/*/*/src/**\""
+  },
+  {
+    "file": "libs/tools-harness-ts/turbo.json",
+    "find": "\"$TURBO_ROOT$/pkgs/*/tests/alloy/**\"",
+    "replace": "\"$TURBO_ROOT$/platform/*/*/tests/alloy/**\""
+  },
+  {
+    "file": "libs/tools-harness-ts/turbo.json",
+    "find": "\"$TURBO_ROOT$/pkgs/*/tests/dmn/**\"",
+    "replace": "\"$TURBO_ROOT$/platform/*/*/tests/dmn/**\""
+  },
+  {
+    "file": "libs/tools-harness-ts/turbo.json",
+    "find": "\"$TURBO_ROOT$/pkgs/*/tests/openslo/**\"",
+    "replace": "\"$TURBO_ROOT$/platform/*/*/tests/openslo/**\""
+  },
+  {
+    "file": "libs/tools-harness-ts/turbo.json",
+    "find": "\"$TURBO_ROOT$/pkgs/*/tests/quint/**\"",
+    "replace": "\"$TURBO_ROOT$/platform/*/*/tests/quint/**\""
+  },
+  {
+    "file": "libs/tools-harness-ts/turbo.json",
+    "find": "\"$TURBO_ROOT$/pkgs/*/tests/steps/**\"",
+    "replace": "\"$TURBO_ROOT$/platform/*/*/tests/steps/**\""
+  },
+  {
+    "file": "libs/tools-harness-ts/turbo.json",
+    "find": "\"$TURBO_ROOT$/pkgs/*/turbo.json\"",
+    "replace": "\"$TURBO_ROOT$/platform/*/*/turbo.json\""
+  },
+  {
+    "file": "libs/tools-harness-ts/turbo.json",
+    "find": "\"$TURBO_ROOT$/{apps,libs,pkgs,mise-tasks}/**/*.{py,rb,go,rs,java,kt,kts,php,pl,lua,c,cc,cpp,cxx,h,hpp,cs,scala,dart,zig,ex,exs,clj,groovy,gradle,jl,hs,ml,mm}\"",
+    "replace": "\"$TURBO_ROOT$/{apps,product,platform,mise-tasks}/**/*.{py,rb,go,rs,java,kt,kts,php,pl,lua,c,cc,cpp,cxx,h,hpp,cs,scala,dart,zig,ex,exs,clj,groovy,gradle,jl,hs,ml,mm}\""
+  },
+  {
+    "file": "libs/tools-harness-ts/turbo.json",
+    "find": "\"$TURBO_ROOT$/{apps,libs,pkgs}/*/biome-scope.json\"",
+    "replace": "\"$TURBO_ROOT$/{apps/*,product/*/*,product/games/*/*,platform/*/*}/biome-scope.json\"",
+    "count": 2
+  },
+  {
+    "file": "libs/tools-harness-ts/turbo.json",
+    "find": "\"$TURBO_ROOT$/{apps,libs,pkgs}/*/docs/**\"",
+    "replace": "\"$TURBO_ROOT$/{apps/*,product/*/*,product/games/*/*,platform/*/*}/docs/**\""
+  },
+  {
+    "file": "libs/tools-harness-ts/turbo.json",
+    "find": "\"$TURBO_ROOT$/{apps,libs,pkgs}/*/package.json\"",
+    "replace": "\"$TURBO_ROOT$/{apps/*,product/*/*,product/games/*/*,platform/*/*}/package.json\"",
+    "count": 2
+  },
+  {
+    "file": "libs/tools-harness-ts/turbo.json",
+    "find": "\"$TURBO_ROOT$/{apps,libs,pkgs}/*/src/**\"",
+    "replace": "\"$TURBO_ROOT$/{apps/*,product/*/*,product/games/*/*,platform/*/*}/src/**\""
+  },
+  {
+    "file": "libs/tools-harness-ts/turbo.json",
+    "find": "\"$TURBO_ROOT$/{apps,libs,pkgs}/*/turbo.json\"",
+    "replace": "\"$TURBO_ROOT$/{apps/*,product/*/*,product/games/*/*,platform/*/*}/turbo.json\""
+  },
+  {
+    "file": "libs/tools-harness-ts/turbo.json",
+    "find": "\"$TURBO_ROOT$/{apps,libs,pkgs}/*/{LICENSE,LICENCE,License,Licence,license,licence,COPYING,Copying,copying,UNLICENSE,Unlicense,unlicense}*\"",
+    "replace": "\"$TURBO_ROOT$/{apps/*,product/*/*,product/games/*/*,platform/*/*}/{LICENSE,LICENCE,License,Licence,license,licence,COPYING,Copying,copying,UNLICENSE,Unlicense,unlicense}*\""
+  },
+  {
+    "file": "libs/tools-harness-ts/turbo.json",
+    "find": "\"$TURBO_ROOT$/{apps,libs,pkgs}/*/{package-lock.json,npm-shrinkwrap.json,yarn.lock,pnpm-lock.yaml,pnpm-workspace.yaml,Pipfile,Pipfile.lock,requirements*.txt,pyproject.toml,poetry.lock,go.mod,go.sum,Cargo.toml,Cargo.lock,Gemfile,Gemfile.lock,composer.json,pom.xml,build.gradle,build.gradle.kts,Dockerfile*,docker-compose*.yml,docker-compose*.yaml,.python-version,.ruby-version,.nvmrc}\"",
+    "replace": "\"$TURBO_ROOT$/{apps/*,product/*/*,product/games/*/*,platform/*/*}/{package-lock.json,npm-shrinkwrap.json,yarn.lock,pnpm-lock.yaml,pnpm-workspace.yaml,Pipfile,Pipfile.lock,requirements*.txt,pyproject.toml,poetry.lock,go.mod,go.sum,Cargo.toml,Cargo.lock,Gemfile,Gemfile.lock,composer.json,pom.xml,build.gradle,build.gradle.kts,Dockerfile*,docker-compose*.yml,docker-compose*.yaml,.python-version,.ruby-version,.nvmrc}\""
+  },
+  {
+    "file": "libs/tools-harness-ts/turbo.json",
+    "find": "\"$TURBO_ROOT$/{libs,pkgs}/tsconfig.json\"",
+    "replace": "\"$TURBO_ROOT$/{product,platform}/tsconfig.json\""
+  },
+  {
+    "file": "pkgs/ui-root-harness-ts/turbo.json",
+    "find": "\"$TURBO_ROOT$/libs/tsconfig.json\"",
+    "replace": "\"$TURBO_ROOT$/product/tsconfig.json\""
+  },
+  {
+    "file": "pkgs/ui-root-harness-ts/turbo.json",
+    "find": "\"$TURBO_ROOT$/pkgs/tsconfig.json\"",
+    "replace": "\"$TURBO_ROOT$/platform/tsconfig.json\""
+  },
+  {
+    "file": "turbo.json",
+    "find": "\"libs/*/.cache/spec-inputs/**\"",
+    "replace": "\"{product/*/*,product/games/*/*}/.cache/spec-inputs/**\""
+  },
+  {
+    "file": "turbo.json",
+    "find": "\"libs/*/STEPS_CATALOG.md\"",
+    "replace": "\"{product/*/*,product/games/*/*}/STEPS_CATALOG.md\""
+  },
+  {
+    "file": "turbo.json",
+    "find": "\"libs/*/package.json\"",
+    "replace": "\"{product/*/*,product/games/*/*}/package.json\""
+  },
+  {
+    "file": "turbo.json",
+    "find": "\"pkgs/*/.cache/spec-inputs/**\"",
+    "replace": "\"platform/*/*/.cache/spec-inputs/**\""
+  },
+  {
+    "file": "turbo.json",
+    "find": "\"pkgs/*/STEPS_CATALOG.md\"",
+    "replace": "\"platform/*/*/STEPS_CATALOG.md\""
+  },
+  {
+    "file": "turbo.json",
+    "find": "\"pkgs/*/package.json\"",
+    "replace": "\"platform/*/*/package.json\""
+  },
+  {
+    "file": "turbo.json",
+    "find": "\"{apps,libs,pkgs}/*/package.json\"",
+    "replace": "\"{apps/*,product/*/*,product/games/*/*,platform/*/*}/package.json\""
+  },
+  {
+    "file": "turbo.json",
+    "find": "\"{apps,libs,pkgs}/*/src/**/*.steps.ts\"",
+    "replace": "\"{apps/*,product/*/*,product/games/*/*,platform/*/*}/src/**/*.steps.ts\""
+  },
+  {
+    "file": "turbo.json",
+    "find": "\"{apps,libs,pkgs}/*/tests/quint/replays.json\"",
+    "replace": "\"{apps/*,product/*/*,product/games/*/*,platform/*/*}/tests/quint/replays.json\""
+  },
+  {
+    "file": "turbo.json",
+    "find": "\"{apps,libs,pkgs}/*/tests/{steps,quint,dmn,alloy,openslo}/**/*.ts\"",
+    "replace": "\"{apps/*,product/*/*,product/games/*/*,platform/*/*}/tests/{steps,quint,dmn,alloy,openslo}/**/*.ts\""
+  },
+  {
+    "file": ".gitleaks.toml",
+    "find": "[[allowlists]]\ndescription = \"Cloudflare resource ids in libs/infra-shared-ts/tofu env files\"",
+    "replace": "[[allowlists]]\ndescription = \"Cloudflare resource ids in libs/infra-shared-ts/tofu env files, at its path before the reorganization\"\ntargetRules = [\"generic-api-key\"]\ncondition = \"AND\"\npaths = ['''(?:^|/)libs/infra-shared-ts/tofu/envs/[a-z0-9-]+\\.tfvars\\.json$''']\nregexes = ['''\"[a-z_]+\":\\s*\"[0-9a-f]{32}/[0-9a-f]{32,40}\"''']\nregexTarget = \"line\"\n\n[[allowlists]]\ndescription = \"Cloudflare resource ids in libs/infra-shared-ts/tofu env files\""
+  },
+  {
+    "file": ".gitleaks.toml",
+    "find": "[[allowlists]]\ndescription = \"Fixed in-memory OAuth handoff signing fixture\"",
+    "replace": "[[allowlists]]\ndescription = \"Fixed in-memory OAuth handoff signing fixture, at its path before the reorganization\"\ntargetRules = [\"generic-api-key\"]\ncondition = \"AND\"\npaths = ['''^pkgs/auth-inhouse-server-ts/tests/oauth-cross-origin-handoff\\.test\\.ts$''']\nregexes = ['''^handoff-test-secret-0123456789abcdef$''']\nregexTarget = \"secret\"\n\n[[allowlists]]\ndescription = \"Fixed in-memory OAuth handoff signing fixture\""
+  },
+  {
+    "file": ".gitleaks.toml",
+    "find": "[[allowlists]]\ndescription = \"Fixed in-memory IdP route audit signing fixture\"",
+    "replace": "[[allowlists]]\ndescription = \"Fixed in-memory IdP route audit signing fixture, at its path before the reorganization\"\ntargetRules = [\"generic-api-key\"]\ncondition = \"AND\"\npaths = ['''^pkgs/auth-inhouse-server-ts/tests/notification-routes\\.test\\.ts$''']\nregexes = ['''^notification-routes-secret-0123456789$''']\nregexTarget = \"secret\"\n\n[[allowlists]]\ndescription = \"Fixed in-memory IdP route audit signing fixture\""
+  },
+  {
+    "file": ".gitleaks.toml",
+    "find": "[[allowlists]]\ndescription = \"Word Tiles lexicon keys (word list id and checksum prefix)\"",
+    "replace": "[[allowlists]]\ndescription = \"Word Tiles lexicon keys (word list id and checksum prefix), at its path before the reorganization\"\ntargetRules = [\"generic-api-key\"]\ncondition = \"AND\"\npaths = ['''^libs/word-tiles-shared-ts/src/word-tiles-lexicon\\.ts$''']\nregexes = ['''^\\s*key:\\s*'[a-z0-9]+\\.[0-9a-f]{12}',?$''']\nregexTarget = \"line\"\n\n[[allowlists]]\ndescription = \"Word Tiles lexicon keys (word list id and checksum prefix)\""
+  },
+  {
+    "file": ".gitleaks.toml",
+    "find": "paths = ['''^libs/[a-z0-9-]+-harness-ts/fixtures/snapshots/[a-z0-9-]+\\.json$''']",
+    "replace": "paths = ['''^(?:libs/[a-z0-9-]+-harness-ts|product/(?:games/)?[a-z0-9-]+/[a-z0-9-]+-harness)/fixtures/snapshots/[a-z0-9-]+\\.json$''']"
+  },
+  {
+    "file": ".gitleaks.toml",
+    "find": "paths = ['''^pkgs/billing-providers-server-ts/tests/provider-modules\\.test\\.ts$''']",
+    "replace": "paths = ['''^pkgs/billing-providers-server-ts/tests/provider-modules\\.test\\.ts$''']"
+  },
+  {
+    "file": ".gitguardian.yaml",
+    "find": "  ignored-paths:\n",
+    "replace": "  ignored-paths:\n    - \"libs/chess-puzzle-harness-ts/fixtures/snapshots/**\"\n"
+  },
+  {
+    "file": ".gitignore",
+    "find": "/libs/*/jsconfig.json\n/pkgs/*/jsconfig.json\n",
+    "replace": "/product/*/*/jsconfig.json\n/product/games/*/*/jsconfig.json\n/platform/*/*/jsconfig.json\n"
+  },
+  {
+    "file": ".gitignore",
+    "find": "/.overnight/\n",
+    "replace": "/.overnight/\n\n/libs/\n/pkgs/\n/apps/product-ts/\n/apps/product-api-ts/\n/apps/product-client-ts/\n/apps/product-client-swift/\n/apps/harness-ts/\n/apps/review-harness-ts/\n/apps/synthetic-population-worker-ts/\n"
+  }
+]

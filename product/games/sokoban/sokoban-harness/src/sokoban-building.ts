@@ -1,0 +1,191 @@
+import { assert } from '@platform/assert-shared/singleton';
+import { defineAction } from '@platform/test-runtime-shared/define-action';
+import {
+  openBuilder,
+  settleBuilder,
+} from '@product/game-puzzle-harness/builder-session';
+import { workingDefinitionOnDevice } from '@product/game-puzzle-harness/content-game-reads';
+import {
+  type ContentScreenPlace,
+  openContentPlace,
+  showContentHome,
+} from '@product/game-puzzle-harness/content-screen-places';
+import { fireEvent } from '@solidjs/testing-library';
+import { createSokobanDraft } from './sokoban-fixtures';
+import { type LayoutTable, layoutDefinition } from './sokoban-layout';
+import { screensOf, type View, waitFor } from './sokoban-screen';
+import type { SokobanHarness } from './sokoban-system';
+
+const ALICE = 'alice:phone';
+const BEFORE = new WeakMap<SokobanHarness, string>();
+
+function buildingDocument(s: SokobanHarness): string {
+  const id = s.editors.get(ALICE)?.documentId;
+  if (id === undefined) throw new Error('Alice is not building a board');
+  return id;
+}
+
+export async function openSokobanBuilder(
+  s: SokobanHarness,
+  place: ContentScreenPlace = 'board'
+): Promise<View> {
+  const view = await openBuilder(s, ALICE, buildingDocument(s));
+  await openContentPlace((ready) => waitFor(s, ready), view, place);
+  if (place === 'board')
+    await waitFor(s, () => view.queryByTestId('sokoban-editor-board') !== null);
+  return view;
+}
+
+export async function builtDefinition(s: SokobanHarness): Promise<string> {
+  return (await workingDefinitionOnDevice(s, ALICE, buildingDocument(s))) ?? '';
+}
+
+async function editInBuilder(
+  s: SokobanHarness,
+  act: (view: View) => void
+): Promise<void> {
+  const view = await openSokobanBuilder(s);
+  BEFORE.set(s, await builtDefinition(s));
+  act(view);
+  await settleBuilder(s, ALICE);
+}
+
+export const ownSokobanDraft = defineAction({
+  pool: false,
+  name: 'ownSokobanDraft',
+  act: async (s: SokobanHarness, title: string, table: LayoutTable) => {
+    await createSokobanDraft(s, ALICE, {
+      title,
+      definition: layoutDefinition(table),
+    });
+  },
+});
+
+export const buildSokobanBoard = defineAction<SokobanHarness, [LayoutTable]>({
+  name: 'buildSokobanBoard',
+  weight: (s) =>
+    s.builders.size === 0 && screensOf(s, 'bob:phone').play === null ? 3 : 0,
+  args: [
+    [
+      ['', 'A', 'B', 'C', 'D', 'E'],
+      ['1', 'worker', 'floor', 'floor', 'crate', 'goal'],
+    ],
+  ],
+  act: async (s: SokobanHarness, table: LayoutTable) => {
+    await createSokobanDraft(s, ALICE, {
+      title: 'Warehouse',
+      definition: layoutDefinition(table),
+    });
+    await openSokobanBuilder(s);
+  },
+});
+
+export type SokobanTool =
+  | 'wall'
+  | 'floor'
+  | 'goal'
+  | 'outside'
+  | 'worker'
+  | 'crate'
+  | 'remove-crate'
+  | 'erase';
+
+function editSquare(
+  s: SokobanHarness,
+  tool: SokobanTool,
+  square: string
+): Promise<void> {
+  return editInBuilder(s, (view) => {
+    fireEvent.click(view.getByTestId(`sokoban-tool-${tool}`));
+    fireEvent.click(view.getByTestId(`sokoban-square-${square}`));
+  });
+}
+
+export const editSokobanSquare = defineAction<
+  SokobanHarness,
+  [SokobanTool, string]
+>({
+  name: 'editSokobanSquare',
+  weight: (s) => (s.builders.has(ALICE) ? 6 : 0),
+  sample: () => (rng) => [
+    rng.next() < 0.5 ? 'wall' : 'floor',
+    rng.next() < 0.5 ? 'B1' : 'C1',
+  ],
+  act: editSquare,
+});
+
+export const resizeSokobanBoard = defineAction({
+  pool: false,
+  name: 'resizeSokobanBoard',
+  act: (s: SokobanHarness, columns: number, rows: number) =>
+    editInBuilder(s, (view) => {
+      if (view.queryByTestId('sokoban-resize') === null)
+        fireEvent.click(view.getByTestId('sokoban-size-toggle'));
+      fireEvent.input(view.getByLabelText('Columns'), {
+        target: { value: String(columns) },
+      });
+      fireEvent.input(view.getByLabelText('Rows'), {
+        target: { value: String(rows) },
+      });
+      fireEvent.click(view.getByTestId('sokoban-resize'));
+    }),
+});
+
+export async function boardBeforeEdit(s: SokobanHarness): Promise<string> {
+  return BEFORE.get(s) ?? (await builtDefinition(s));
+}
+
+export async function builderSays(s: SokobanHarness) {
+  const view = await openSokobanBuilder(s);
+  return {
+    refusal:
+      view.queryByTestId('sokoban-edit-refusal')?.getAttribute('data-code') ??
+      null,
+    corrections: ['needs_worker', 'needs_crate', 'crate_goal_mismatch'].filter(
+      (code) => view.queryByTestId(`sokoban-correction-${code}`) !== null
+    ),
+    ready: view.queryByTestId('sokoban-ready') !== null,
+    removed:
+      view.queryByTestId('sokoban-removed')?.getAttribute('data-removed') ?? '',
+  };
+}
+
+const PIECES = ['worker', 'crate'];
+
+export async function previewWords(
+  s: SokobanHarness
+): Promise<readonly (readonly string[])[]> {
+  const view = await openSokobanBuilder(s, 'preview');
+  await waitFor(s, () => view.queryByTestId('sokoban-preview') !== null);
+  const board = view.getByTestId('sokoban-preview');
+  const columns = Number(board.style.getPropertyValue('--tile-board-columns'));
+  const words = [
+    ...board.querySelectorAll('[data-testid^="sokoban-preview-tile-"]'),
+  ].map((tile) => {
+    const [terrain, piece] = (tile.getAttribute('aria-label') ?? '')
+      .replace(/^[A-T]\d+: /, '')
+      .split(', ');
+    if (piece === undefined || !PIECES.includes(piece)) return terrain ?? '';
+    return terrain === 'goal' ? `${piece} on goal` : piece;
+  });
+  await showContentHome((ready) => waitFor(s, ready), view, 'builder');
+  assert.positiveInteger(
+    columns,
+    'Sokoban preview columns must be a positive integer'
+  );
+  const rowCount = Math.ceil(words.length / columns);
+  assert.nonNegativeInteger(
+    rowCount,
+    'Sokoban preview row count must be a non-negative integer'
+  );
+  return Array.from({ length: rowCount }, (_, row) =>
+    words.slice(row * columns, (row + 1) * columns)
+  );
+}
+
+export const SOKOBAN_BUILDING_ACTIONS = [
+  ownSokobanDraft,
+  buildSokobanBoard,
+  editSokobanSquare,
+  resizeSokobanBoard,
+] as const;

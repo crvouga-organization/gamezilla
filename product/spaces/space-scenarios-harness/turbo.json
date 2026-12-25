@@ -1,0 +1,27 @@
+{
+  "$schema": "https://v2-11-3.turborepo.dev/schema.json",
+  "extends": ["//"],
+  "tasks": {
+    "src": {
+      "dependsOn": [
+        "@platform/assert-shared#src",
+        "@platform/db-schema-shared#src",
+        "@platform/deterministic-scenario-shared#src",
+        "@platform/logger-shared#src",
+        "@platform/outbox-shared#src",
+        "@platform/room-shared#src",
+        "@platform/sql-shared#src",
+        "@platform/sync-engine-harness#src",
+        "@platform/sync-engine-shared#src",
+        "@platform/test-runtime-shared#src",
+        "@product/game-session-shared#src",
+        "@product/permissions-server#src",
+        "@product/permissions-shared#src",
+        "@product/space-realtime-scenarios-harness#src",
+        "@product/spaces-harness#src",
+        "@product/spaces-server#src",
+        "@product/spaces-shared#src"
+      ]
+    }
+  }
+}

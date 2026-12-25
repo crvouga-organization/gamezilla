@@ -1,0 +1,32 @@
+{
+  "name": "@platform/sql-cli-prod-server",
+  "version": "0.0.0",
+  "private": true,
+  "exports": {
+    "./*": [
+      "./src/*.ts",
+      "./src/*.tsx",
+      "./src/*.d.ts"
+    ]
+  },
+  "scripts": {
+    "lint": "bun run ../../build/workspace-cli-harness/scripts/lint-package.ts",
+    "tc": "tsc --noEmit --incremental --tsBuildInfoFile .cache/tc.tsbuildinfo -p ./tsconfig.tc.json"
+  },
+  "dependencies": {
+    "@platform/clock-shared": "workspace:*",
+    "@platform/fs-server": "workspace:*",
+    "@platform/object-store-node-fs-server": "workspace:*",
+    "@platform/object-store-shared": "workspace:*",
+    "@platform/sql-cli-prod-shared": "workspace:*",
+    "@platform/sql-client-postgres-server": "workspace:*",
+    "@platform/sql-client-shared": "workspace:*"
+  },
+  "devDependencies": {
+    "@types/bun": "catalog:",
+    "@typescript/native": "catalog:",
+    "typescript": "catalog:"
+  },
+  "category": "server",
+  "language": "typescript"
+}

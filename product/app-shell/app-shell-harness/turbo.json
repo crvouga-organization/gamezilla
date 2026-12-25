@@ -1,0 +1,119 @@
+{
+  "$schema": "https://turborepo.com/schema.json",
+  "extends": ["//"],
+  "tasks": {
+    "test": {
+      "inputs": [
+        "$TURBO_EXTENDS$",
+        "$TURBO_ROOT$/product/journeys/specs/journeys.yaml",
+        "$TURBO_ROOT$/product/developer-tools/specs/product.machine.json",
+        "$TURBO_ROOT$/.github/workflows/deploy.yml",
+        "$TURBO_ROOT$/.github/workflows/pr-checks.yml",
+        "$TURBO_ROOT$/.github/workflows/verify-pr.yml",
+        "$TURBO_ROOT$/product/infrastructure/infra-shared/tofu/modules/repository/main.tf",
+        "$TURBO_ROOT$/product/infrastructure/infra-shared/tofu/modules/repository/required-checks/*.json",
+        "$TURBO_ROOT$/platform/build/workspace-cli-harness/workspace/prepare.sh",
+        "$TURBO_ROOT$/platform/build/workspace-cli-harness/workspace/setup.sh",
+        "$TURBO_ROOT$/product/journeys/specs/multiplayer-game.feature"
+      ]
+    },
+    "test:spec:0": {
+      "inputs": ["$TURBO_EXTENDS$"]
+    },
+    "test:spec:1": {
+      "inputs": ["$TURBO_EXTENDS$"]
+    },
+    "test:spec:2": {
+      "inputs": ["$TURBO_EXTENDS$"]
+    },
+    "test:spec:3": {
+      "inputs": ["$TURBO_EXTENDS$"]
+    },
+    "test:spec:4": {
+      "inputs": ["$TURBO_EXTENDS$"]
+    },
+    "test:spec:5": {
+      "inputs": ["$TURBO_EXTENDS$"]
+    },
+    "test:spec:6": {
+      "inputs": ["$TURBO_EXTENDS$"]
+    },
+    "test:spec:7": {
+      "inputs": ["$TURBO_EXTENDS$"]
+    },
+    "test:spec:8": {
+      "inputs": ["$TURBO_EXTENDS$"]
+    },
+    "test:spec:9": {
+      "inputs": [
+        "$TURBO_EXTENDS$",
+        "$TURBO_ROOT$/.github/workflows/deploy.yml",
+        "$TURBO_ROOT$/.github/workflows/pr-checks.yml",
+        "$TURBO_ROOT$/.github/workflows/verify-pr.yml",
+        "$TURBO_ROOT$/product/infrastructure/infra-shared/tofu/modules/repository/main.tf",
+        "$TURBO_ROOT$/product/infrastructure/infra-shared/tofu/modules/repository/required-checks/*.json",
+        "$TURBO_ROOT$/platform/build/workspace-cli-harness/workspace/prepare.sh",
+        "$TURBO_ROOT$/platform/build/workspace-cli-harness/workspace/setup.sh"
+      ]
+    },
+    "test:spec:10": {
+      "inputs": [
+        "$TURBO_EXTENDS$",
+        "$TURBO_ROOT$/.github/workflows/deploy.yml",
+        "$TURBO_ROOT$/.github/workflows/pr-checks.yml",
+        "$TURBO_ROOT$/.github/workflows/verify-pr.yml",
+        "$TURBO_ROOT$/product/infrastructure/infra-shared/tofu/modules/repository/main.tf",
+        "$TURBO_ROOT$/product/infrastructure/infra-shared/tofu/modules/repository/required-checks/*.json"
+      ]
+    },
+    "test:spec:11": {
+      "inputs": ["$TURBO_EXTENDS$"]
+    },
+    "src": {
+      "dependsOn": [
+        "@platform/a11y-shared#src",
+        "@platform/assert-shared#src",
+        "@platform/conformance-server#src",
+        "@platform/conformance-shared#src",
+        "@platform/fs-server#src",
+        "@platform/gherkin-shared#src",
+        "@platform/sql-shared#src",
+        "@platform/turn-game-shared#src",
+        "@platform/ui-testing-shared#src",
+        "@product/account-privacy-harness#src",
+        "@product/app-module-client#src",
+        "@product/app-module-shared#src",
+        "@product/app-root-client#src",
+        "@product/app-root-shared#src",
+        "@product/app-shell-client#src",
+        "@product/app-shell-server#src",
+        "@product/app-shell-shared#src",
+        "@product/battleship-harness#src",
+        "@product/billing-harness#src",
+        "@product/billing-shared#src",
+        "@product/chess-board-core-shared#src",
+        "@product/chess-puzzle-harness#src",
+        "@product/chess-root-harness#src",
+        "@product/connect-four-harness#src",
+        "@product/feedback-harness#src",
+        "@product/friends-harness#src",
+        "@product/game-catalog-shared#src",
+        "@product/game-matchmaking-harness#src",
+        "@product/game-plugins-shared#src",
+        "@product/game-puzzle-harness#src",
+        "@product/game-session-harness#src",
+        "@product/game-session-shared#src",
+        "@product/hearts-shared#src",
+        "@product/numberlink-harness#src",
+        "@product/pong-harness#src",
+        "@product/profile-harness#src",
+        "@product/quoridor-harness#src",
+        "@product/search-harness#src",
+        "@product/sokoban-harness#src",
+        "@product/spaces-harness#src",
+        "@product/test-ids-shared#src",
+        "@product/test-world-harness#src"
+      ]
+    }
+  }
+}

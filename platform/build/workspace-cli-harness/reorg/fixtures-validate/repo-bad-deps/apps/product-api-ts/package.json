@@ -1,0 +1,7 @@
+{
+  "name": "@apps/product-api-ts",
+  "version": "0.0.0",
+  "private": true,
+  "category": "server",
+  "language": "typescript"
+}

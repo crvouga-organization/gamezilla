@@ -1,0 +1,4 @@
+{
+  "summary": "Offline space creation was blocked despite local-first hosting. The host must enter immediately and keep the same space on reconnect.",
+  "regressionTest": "product/spaces/specs/space-needs-connection.feature"
+}

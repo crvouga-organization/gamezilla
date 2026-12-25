@@ -1,0 +1,21 @@
+{
+  "plugin:./platform/build/workspace-cli-harness/biome-plugins/no-sync-engine-terminology.grit": [
+    "**/product/app-shell/app-root-server/src/**/*.{ts,tsx}"
+  ],
+  "plugin:./platform/build/workspace-cli-harness/biome-plugins/import-access-model.grit": [
+    "!**/product/app-shell/app-root-server/src/create-server.ts",
+    "!**/product/app-shell/app-root-server/src/browser-telemetry-ingress.ts"
+  ],
+  "plugin:./platform/build/workspace-cli-harness/biome-plugins/observability-boundary-imports.grit": [
+    "!**/product/app-shell/app-root-server/src/create-server.ts",
+    "!**/product/app-shell/app-root-server/src/browser-telemetry-ingress.ts",
+    "!**/product/app-shell/app-root-server/src/request-db-middleware.ts",
+    "!**/product/app-shell/app-root-server/src/outbox-drain.ts",
+    "!**/product/app-shell/app-root-server/src/request-telemetry.ts",
+    "!**/product/app-shell/app-root-server/src/room-route.ts",
+    "!**/product/app-shell/app-root-server/src/open-request-db-postgres.ts"
+  ],
+  "plugin:./platform/build/workspace-cli-harness/biome-plugins/observability-no-worker-runtime.grit": [
+    "!**/product/app-shell/app-root-server/src/room-route.ts"
+  ]
+}

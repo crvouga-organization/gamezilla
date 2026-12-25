@@ -1,0 +1,4 @@
+{
+  "summary": "Phone touch guidance always showed the full keyboard grammar above the board.",
+  "regressionTest": "product/games/chess/chess-board-client/tests/board-guidance.test.tsx"
+}

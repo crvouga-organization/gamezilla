@@ -1,0 +1,52 @@
+{
+  "name": "@product/observatory-server",
+  "version": "0.0.0",
+  "private": true,
+  "exports": {
+    "./*": [
+      "./src/*.ts",
+      "./src/*.tsx",
+      "./src/*.d.ts"
+    ]
+  },
+  "scripts": {
+    "lint": "bun run ../../../platform/build/workspace-cli-harness/scripts/lint-package.ts",
+    "tc": "tsc --noEmit --incremental --tsBuildInfoFile .cache/tc.tsbuildinfo -p ./tsconfig.tc.json",
+    "test": "bun test tests"
+  },
+  "dependencies": {
+    "@hono/zod-validator": "catalog:",
+    "@platform/clock-shared": "workspace:*",
+    "@platform/pubsub-shared": "workspace:*",
+    "@platform/sql-client-shared": "workspace:*",
+    "@platform/sql-shared": "workspace:*",
+    "@platform/sync-engine-server": "workspace:*",
+    "@platform/sync-engine-shared": "workspace:*",
+    "@platform/uuid-shared": "workspace:*",
+    "@product/app-module-shared": "workspace:*",
+    "@product/app-pubsub-server": "workspace:*",
+    "@product/app-root-shared": "workspace:*",
+    "@product/auth-shared": "workspace:*",
+    "@product/observatory-shared": "workspace:*",
+    "@product/permissions-server": "workspace:*",
+    "@product/permissions-shared": "workspace:*",
+    "@product/profile-shared": "workspace:*",
+    "hono": "catalog:"
+  },
+  "devDependencies": {
+    "@platform/db-schema-shared": "workspace:*",
+    "@platform/db-schema-sqlite-shared": "workspace:*",
+    "@platform/property-shared": "workspace:*",
+    "@platform/sql-client-sqlite-server": "workspace:*",
+    "@platform/sql-client-sqlite-shared": "workspace:*",
+    "@platform/sync-engine-results-shared": "workspace:*",
+    "@product/app-config-shared": "workspace:*",
+    "@product/billing-shared": "workspace:*",
+    "@types/bun": "catalog:",
+    "@typescript/native": "catalog:",
+    "fast-check": "catalog:",
+    "typescript": "catalog:"
+  },
+  "category": "server",
+  "language": "typescript"
+}

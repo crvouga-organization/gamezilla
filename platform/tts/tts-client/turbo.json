@@ -1,0 +1,19 @@
+{
+  "$schema": "https://v2-11-3.turborepo.dev/schema.json",
+  "extends": ["//"],
+  "tasks": {
+    "src": {
+      "dependsOn": [
+        "@platform/assert-shared#src",
+        "@platform/async-shared#src",
+        "@platform/http-context-client#src",
+        "@platform/object-store-client#src",
+        "@platform/object-store-shared#src",
+        "@platform/solid-context-client#src",
+        "@platform/sounds-client#src",
+        "@platform/sounds-shared#src",
+        "@platform/tts-shared#src"
+      ]
+    }
+  }
+}

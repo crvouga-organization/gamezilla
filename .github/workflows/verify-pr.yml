@@ -142,6 +142,19 @@ jobs:
             }
           }
 
+          function workspaceOwner(path, workspaces) {
+            for (let slash = path.lastIndexOf('/'); slash > 0; slash = path.lastIndexOf('/', slash - 1)) {
+              const dir = path.slice(0, slash);
+              if (Object.hasOwn(workspaces, dir)) return dir;
+            }
+          }
+
+          let workspacesPromise;
+          function readWorkspaces() {
+            return workspacesPromise ??= prefetched('pr-lock', 'contents/bun.lock?ref=' + PR_HEAD)
+              .then(lock => JSON.parse(lock.replace(/,(?=\s*[}\]])/g, '')).workspaces);
+          }
+
           function expand(sources, workspaces) {
             const reverse = new Map();
             for (const [dir, pkg] of Object.entries(workspaces)) {
@@ -161,27 +174,27 @@ jobs:
             if (count > 100) return 12;
             const files = JSON.parse(await prefetched('pr-files', 'pulls/' + NUMBER + '/files?per_page=100'));
             if (files.length !== count) return 12;
+            const workspaces = await readWorkspaces();
             const direct = new Set(), sources = new Set();
             for (const { filename, previous_filename, status: fileStatus } of files) {
               for (const path of [filename, previous_filename].filter(Boolean)) {
-                if (path === 'libs/srp-lint-harness-ts/srp-ratchet.json') return 12;
+                if (path === 'platform/build/srp-lint-harness/srp-ratchet.json') return 12;
                 if (!path.includes('/') && !path.endsWith('.md')) return 12;
-                const match = /^((?:apps|libs|pkgs)\/[^/]+)\/(.*)$/.exec(path);
-                if (!match) {
+                const dir = workspaceOwner(path, workspaces);
+                if (!dir) {
                   if (path === previous_filename || fileStatus === 'removed') return 12;
                   continue;
                 }
-                direct.add(match[1]);
+                direct.add(dir);
                 if (path === previous_filename || fileStatus === 'removed' ||
-                    /^(src\/|scripts\/|tofu\/(?!modules\/repository\/)|(?:package|turbo)\.json$)/.test(match[2])) sources.add(match[1]);
+                    /^(src\/|scripts\/|tofu\/(?!modules\/repository\/)|(?:package|turbo)\.json$)/.test(path.slice(dir.length + 1))) sources.add(dir);
               }
             }
             if (!sources.size) return direct.size <= 3 ? 1 : Math.min(12, direct.size);
-            const lock = await prefetched('pr-lock', 'contents/bun.lock?ref=' + PR_HEAD);
-            expand(sources, JSON.parse(lock.replace(/,(?=\s*[}\]])/g, '')).workspaces);
+            expand(sources, workspaces);
             const reached = new Set([...direct, ...sources]);
             const reach = reached.size;
-            const harnesses = [...reached].filter(dir => dir.endsWith('-harness-ts')).length;
+            const harnesses = [...reached].filter(dir => workspaces[dir].name.endsWith('-harness')).length;
             if (reach > 64 || harnesses >= 16) return 12;
             if (harnesses >= 10 && reach > 12) return 8;
             console.log(count, 'changed files reach', reach, 'workspaces');
@@ -202,9 +215,12 @@ jobs:
                 !(Date.parse(run.created_at) > Date.now() - 3600000)) return Infinity;
             if (!(Date.parse(run.updated_at) - Date.parse(run.created_at) <= 60000)) return Infinity;
             if (delta.status !== 'ahead' || delta.files.length > 6) return Infinity;
-            const narrow = /^(?:mise-tasks\/ci-contracts$|[.]github\/workflows\/verify-pr[.]yml$|libs\/tools-harness-ts\/scripts\/|(?:apps|libs|pkgs)\/[^/]+\/tests\/)/;
-            if (!delta.files.every(file => narrow.test(file.filename) &&
-                (!file.previous_filename || narrow.test(file.previous_filename)))) return Infinity;
+            const narrow = path =>
+              path === 'mise-tasks/ci-contracts' || path === '.github/workflows/verify-pr.yml' ||
+              path.startsWith('platform/build/workspace-cli-harness/scripts/') ||
+              /^(?:apps\/[^/]+|product\/(?:games\/[^/]+|(?!games\/)[^/]+)\/[^/]+|platform\/[^/]+\/[^/]+)\/tests\//.test(path);
+            if (!delta.files.every(file => narrow(file.filename) &&
+                (!file.previous_filename || narrow(file.previous_filename)))) return Infinity;
             const page = JSON.parse(await read('actions/runs/' + run.id + '/jobs?per_page=100', 2000));
             if (page.total_count !== page.jobs.length) return Infinity;
             const shards = page.jobs.filter(job => job.name.startsWith('verify:shards ('));
@@ -266,7 +282,7 @@ jobs:
               *) docs=false ;;
             esac
             case "$path" in
-              libs/infra-server-ts/*|libs/infra-shared-ts/*) infra=true ;;
+              product/infrastructure/infra-server/*|product/infrastructure/infra-shared/*) infra=true ;;
             esac
           done < "$RUNNER_TEMP/changed"
           echo "docs=$docs" >> "$GITHUB_OUTPUT"
@@ -290,7 +306,7 @@ jobs:
           PR_LABELS: ${{ toJSON(github.event.pull_request.labels.*.name) }}
           PR_TITLE: ${{ github.event.pull_request.title }}
           PR_BODY: ${{ github.event.pull_request.body }}
-        run: bun libs/tools-harness-ts/scripts/verify-pr-preflight.ts
+        run: bun product/developer-tools/release-gate-harness/scripts/verify-pr-preflight.ts
       - &contracts
         name: Enforce CI contracts
         if: (env.VERIFY_PR_SHARD == 'contracts' || env.VERIFY_PR_SHARD == '1/1') && steps.scope.outputs.docs != 'true'
@@ -298,7 +314,7 @@ jobs:
       - &metrics
         name: Measure critical coverage and mutation outcomes
         if: always() && !cancelled() && (env.VERIFY_PR_SHARD == 'contracts' || env.VERIFY_PR_SHARD == '1/1') && steps.scope.outputs.docs == 'false'
-        run: bun libs/harness-ts/scripts/factory-metrics.ts
+        run: bun product/developer-tools/test-world-harness/scripts/factory-metrics.ts
       - &reports
         name: Retain critical verification measurements
         if: always() && !cancelled() && (env.VERIFY_PR_SHARD == 'contracts' || env.VERIFY_PR_SHARD == '1/1') && steps.scope.outputs.docs == 'false'
@@ -344,8 +360,10 @@ jobs:
         with:
           path: |
             apps/*/.cache/tc.tsbuildinfo
-            libs/*-harness-ts/.cache/tc.tsbuildinfo
-            libs/*-client-ts/.cache/tc.tsbuildinfo
+            product/*/*-harness/.cache/tc.tsbuildinfo
+            product/games/*/*-harness/.cache/tc.tsbuildinfo
+            product/*/*-client/.cache/tc.tsbuildinfo
+            product/games/*/*-client/.cache/tc.tsbuildinfo
           key: tc-v1-${{ runner.os }}-${{ runner.arch }}-${{ env.PR_BASE }}
           restore-keys: tc-v1-${{ runner.os }}-${{ runner.arch }}-
       - name: Run the pull request gate
@@ -355,10 +373,10 @@ jobs:
         run: &gate |
           if [[ "$DOCS_ONLY" == true ]]; then
             [[ "$VERIFY_PR_SHARD" == 1/* ]] || exit 0
-            exec bun libs/tools-harness-ts/scripts/verify-secrets.ts
+            exec bun platform/build/workspace-cli-harness/scripts/verify-secrets.ts
           fi
-          trap 'bun libs/harness-ts/scripts/factory-metrics.ts' EXIT
-          bun run libs/secrets-server-ts/scripts/secrets-run.ts --fixture -- bun run libs/tools-harness-ts/scripts/turbo-ci-run.ts verify:ci
+          trap 'bun product/developer-tools/test-world-harness/scripts/factory-metrics.ts' EXIT
+          bun run product/infrastructure/infra-secrets-server/scripts/secrets-run.ts --fixture -- bun run platform/build/workspace-cli-harness/scripts/turbo-ci-run.ts verify:ci
       - name: Confirm completion within the workflow deadline
         run: 'true'
 

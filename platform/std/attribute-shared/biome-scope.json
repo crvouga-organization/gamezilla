@@ -1,0 +1,6 @@
+{
+  "plugin:./platform/build/workspace-cli-harness/biome-plugins/import-no-ui-framework.grit": [
+    "**/platform/std/attribute-shared/src/**/*.{ts,tsx}",
+    "**/platform/std/attribute-shared/tests/**/*.{ts,tsx}"
+  ]
+}

@@ -1,0 +1,11 @@
+{
+  "plugin:./platform/build/workspace-cli-harness/biome-plugins/no-bare-fs.grit": [
+    "!**/product/infrastructure/infra-database-server/src/dev-vars.ts"
+  ],
+  "plugin:./platform/build/workspace-cli-harness/biome-plugins/no-wall-io-defaults.grit": [
+    "!**/product/infrastructure/infra-database-server/src/database-url-policy-tooling.ts"
+  ],
+  "plugin:./platform/build/workspace-cli-harness/biome-plugins/import-shared-no-wall-io.grit": [
+    "!**/product/infrastructure/infra-database-server/src/**"
+  ]
+}

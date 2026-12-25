@@ -1,0 +1,21 @@
+import type { ClientRequestAuth } from '@product/auth-shared/client-request-auth';
+import { useCurrentAccountId } from './use-current-account-id';
+import { useDeviceId } from './use-device-id';
+import { useFreshAuthToken } from './use-fresh-auth-token';
+
+export function useClientRequestAuth(): ClientRequestAuth {
+  const sessionToken = useFreshAuthToken();
+  const deviceId = useDeviceId();
+  const accountId = useCurrentAccountId();
+  return {
+    get sessionToken() {
+      return sessionToken();
+    },
+    get deviceId() {
+      return deviceId();
+    },
+    get accountId() {
+      return accountId();
+    },
+  };
+}

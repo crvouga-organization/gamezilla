@@ -1,0 +1,167 @@
+import { expect, test } from 'bun:test';
+import { renderWithI18n } from '@platform/bun-test-solid-client/render';
+import { ClockProvider } from '@platform/clock-client/solid';
+import { createHarnessClock } from '@platform/clock-shared/harness-clock';
+import { asKeyword } from '@platform/keyword-shared/keyword';
+import { KvProvider, type KvProviderProps } from '@platform/kv-client/solid';
+import { ThemeProvider } from '@platform/ui-client/theme-context';
+import { sokobanGameClient } from '@product/sokoban-client/sokoban-game-client';
+import { SokobanPlayerView as SokobanPlayer } from '@product/sokoban-client/sokoban-player';
+import { MAXIMUM_BOARD } from '@product/sokoban-client/sokoban-player.example';
+import {
+  holdToRepeat,
+  largeBoardView,
+  tapToStep,
+} from '@product/sokoban-client/sokoban-preferences';
+import { sokobanSettings } from '@product/sokoban-client/sokoban-settings';
+import { sokobanPuzzleContent } from '@product/sokoban-shared/sokoban-puzzle-content';
+import { fireEvent } from '@solidjs/testing-library';
+import { createSignal, flush } from 'solid-js';
+
+const CORRIDOR = JSON.stringify({ format: 1, rows: ['#@$ .'] });
+type Kv = KvProviderProps['value'];
+type Key = Parameters<Kv['get']>[0];
+type Record = Parameters<Kv['put']>[1];
+type Saved = ReadonlyArray<
+  readonly [{ readonly storageKey: Key }, boolean | string]
+>;
+
+function savedKv(saved: Saved = []): Kv {
+  const value = asKeyword('ui.prefs/value');
+  const records = new Map<Key, Record>(
+    saved.map(([preference, kept]) => [
+      preference.storageKey,
+      { [value]: kept },
+    ])
+  );
+  const kv: Kv = {
+    get: (key) => Promise.resolve(records.get(key) ?? null),
+    put: (key, record) => {
+      records.set(key, record);
+      return Promise.resolve();
+    },
+    zap: (key) => {
+      records.delete(key);
+      return Promise.resolve();
+    },
+    tx: (fn) => fn(kv),
+  };
+  return kv;
+}
+
+async function player(saved: Saved = [], definition = CORRIDOR) {
+  const time = createHarnessClock();
+  const rules = sokobanPuzzleContent.rules;
+  const start = rules.initial(definition);
+  if (!start.accepted) throw new Error('board refused');
+  const [state, setState] = createSignal(start.state);
+  const actions: string[] = [];
+  const view = renderWithI18n(() => (
+    <ClockProvider clock={time.clock} timers={time.timers}>
+      <KvProvider value={savedKv(saved)}>
+        <ThemeProvider fixedLayout={{ width: 390, height: 844 }}>
+          <SokobanPlayer
+            onReturnToLibrary={() => undefined}
+            definition={definition}
+            state={state()}
+            disabled={false}
+            onAction={(action) => {
+              const next = rules.apply(definition, state(), action);
+              if (!next.accepted) throw new Error('refused move');
+              actions.push(action);
+              setState(next.state);
+            }}
+          />
+        </ThemeProvider>
+      </KvProvider>
+    </ClockProvider>
+  ));
+  await Promise.resolve();
+  await Promise.resolve();
+  flush();
+  return { view, actions, time, board: view.getByTestId('sokoban-board') };
+}
+
+function tapAt(board: HTMLElement, x: number): void {
+  board.getBoundingClientRect = () => new DOMRect(0, 0, 500, 100);
+  fireEvent.pointerDown(board, { clientX: x, clientY: 50 });
+  fireEvent.pointerUp(board, { clientX: x, clientY: 50 });
+}
+
+test('the game client is defined with its settings, controls and board, each with its own preferences', () => {
+  expect(sokobanGameClient.id).toBe('sokoban');
+  expect(sokobanSettings.rows.map((row) => row.key)).toEqual([
+    'controls',
+    'board',
+  ]);
+  const named = sokobanSettings.rows.map((row) =>
+    row.opens.kind === 'preferences'
+      ? row.opens.preferences.map((preference) => preference.name)
+      : []
+  );
+  expect(named).toEqual([
+    ['hold-to-repeat', 'tap-to-step'],
+    ['large-board-view'],
+  ]);
+});
+
+test('every preference keeps today’s behavior until it is changed', () => {
+  expect(holdToRepeat.default).toBe(true);
+  expect(tapToStep.default).toBe(true);
+  expect(largeBoardView.default).toBe('whole');
+});
+
+test('keyboard repeat respects the saved preference without an external pad', async () => {
+  for (const repeat of [false, true]) {
+    const { board, view, actions } = await player([[holdToRepeat, repeat]]);
+    expect(view.queryByTestId('sokoban-move')).toBeNull();
+    fireEvent.keyDown(board, { key: 'ArrowRight' });
+    fireEvent.keyDown(board, { key: 'ArrowRight', repeat: true });
+    expect(actions).toHaveLength(repeat ? 2 : 1);
+    view.unmount();
+  }
+});
+
+test('a tap beside the worker steps by default and does nothing when turned off', async () => {
+  const on = await player();
+  tapAt(on.board, 250);
+  expect(on.actions).toEqual(['r']);
+  on.view.unmount();
+  const off = await player([[tapToStep, false]]);
+  tapAt(off.board, 250);
+  expect(off.actions).toEqual([]);
+  fireEvent.keyDown(off.board, { key: 'ArrowRight' });
+  expect(off.actions).toEqual(['r']);
+  off.view.unmount();
+});
+
+test('a large board opens whole by default and close to the worker when chosen', async () => {
+  const whole = await player([], MAXIMUM_BOARD);
+  expect(whole.board.getAttribute('aria-label')).toBe('Sokoban board');
+  whole.view.unmount();
+  const closer = await player([[largeBoardView, 'closer']], MAXIMUM_BOARD);
+  expect(closer.board.getAttribute('aria-label')).toBe(
+    'Sokoban board, close view around the worker'
+  );
+  fireEvent.click(
+    closer.view.getByRole('button', { name: 'Show whole board' })
+  );
+  expect(closer.board.getAttribute('aria-label')).toBe('Sokoban board');
+  closer.view.unmount();
+});
+
+test('a board that fits the screen has no close view to start in', async () => {
+  const small = await player([[largeBoardView, 'closer']]);
+  expect(small.board.getAttribute('aria-label')).toBe('Sokoban board');
+  small.view.unmount();
+});
+
+test('an interrupted touch never repeats or submits a move', async () => {
+  const { board, view, actions, time } = await player();
+  fireEvent.pointerDown(board, { clientX: 10, clientY: 20 });
+  time.clock.advance(800);
+  fireEvent(board.ownerDocument, new Event('visibilitychange'));
+  fireEvent.pointerUp(board, { clientX: 150, clientY: 20 });
+  expect(actions).toEqual([]);
+  view.unmount();
+});

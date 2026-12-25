@@ -1,0 +1,38 @@
+[
+  {
+    "file": "libs/tools-harness-ts/cache-hygiene.json",
+    "find": "\"@libs/scenario-catalog-harness-ts#test\": {\n      \"patterns\": 3,\n",
+    "replace": "\"@product/scenario-catalog-harness#test\": {\n      \"patterns\": 10,\n",
+    "count": 1
+  },
+  {
+    "file": "libs/tools-harness-ts/cache-hygiene.json",
+    "find": "\"@pkgs/db-schema-root-harness-ts#test\": {\n      \"patterns\": 1,\n",
+    "replace": "\"@platform/db-schema-harness#test\": {\n      \"patterns\": 4,\n",
+    "count": 1
+  },
+  {
+    "file": "libs/tools-harness-ts/scripts/git-sync.test.ts",
+    "find": "expect(message).toBe('chore(friends-harness-ts): update 2 files');",
+    "replace": "expect(message).toBe('chore(friends): update 2 files');",
+    "count": 1
+  },
+  {
+    "file": "libs/tools-harness-ts/scripts/workflow-cache.test.ts",
+    "find": "    'libs/*-harness-ts/.cache/tc.tsbuildinfo',\n    'libs/*-client-ts/.cache/tc.tsbuildinfo',\n",
+    "replace": "    'product/*/*-harness/.cache/tc.tsbuildinfo',\n    'product/games/*/*-harness/.cache/tc.tsbuildinfo',\n    'product/*/*-client/.cache/tc.tsbuildinfo',\n    'product/games/*/*-client/.cache/tc.tsbuildinfo',\n",
+    "count": 1
+  },
+  {
+    "file": "libs/release-gate-harness-ts/scripts/turbo-verify-graph.test.ts",
+    "find": "      '$TURBO_ROOT$/libs/*/turbo.json',\n    ])",
+    "replace": "      '$TURBO_ROOT$/{product/*/*,product/games/*/*}/turbo.json',\n      '$TURBO_ROOT$/platform/*/*/turbo.json',\n    ])",
+    "count": 1
+  },
+  {
+    "file": "libs/tools-harness-ts/catalog/lingui-scope.ts",
+    "find": "export const LINGUI_CATALOG_SOURCES = [\n  'libs/account-privacy-client-ts/src',\n  'libs/app-config-client-ts/src',\n  'libs/app-env-client-ts/src',\n  'libs/app-root-client-ts/src',\n  'libs/auth-client-ts/src',\n  'libs/battleship-client-ts/src',\n  'libs/billing-client-ts/src',\n  'libs/chess-puzzle-client-ts/src',\n  'libs/chess-root-client-ts/src',\n  'libs/chess-study-client-ts/src',\n  'libs/connect-four-client-ts/src',\n  'libs/friends-client-ts/src',\n  'libs/game-matchmaking-client-ts/src',\n  'libs/game-menu-client-ts/src',\n  'libs/game-puzzle-client-ts/src',\n  'libs/game-session-client-ts/src',\n  'libs/hearts-client-ts/src',\n  'libs/how-to-play-client-ts/src',\n  'libs/light-cycles-client-ts/src',\n  'libs/notifications-client-ts/src',\n  'libs/numberlink-client-ts/src',\n  'libs/observatory-client-ts/src',\n  'libs/permissions-client-ts/src',\n  'libs/pong-client-ts/src',\n  'libs/profile-client-ts/src',\n  'libs/puzzle-builder-client-ts/src',\n  'libs/puzzle-draft-client-ts/src',\n  'libs/puzzle-pack-builder-client-ts/src',\n  'libs/puzzle-publication-client-ts/src',\n  'libs/puzzle-workspace-client-ts/src',\n  'libs/quick-play-client-ts/src',\n  'libs/quoridor-client-ts/src',\n  'libs/runtime-client-ts/src',\n  'libs/search-client-ts/src',\n  'libs/sokoban-client-ts/src',\n  'libs/spaces-client-ts/src',\n  'libs/word-tiles-client-ts/src',\n  'pkgs/battleship-board-client-ts/src',\n  'pkgs/chess-board-root-client-ts/src',\n  'pkgs/collab-ui-client-ts/src',\n  'pkgs/design-system-client-ts/src',\n  'pkgs/game-board-ui-client-ts/src',\n  'pkgs/game-companion-client-ts/src',\n  'pkgs/game-ui-client-ts/src',\n  'pkgs/quoridor-board-client-ts/src',\n  'pkgs/sokoban-board-client-ts/src',\n  'pkgs/space-ui-client-ts/src',\n  'pkgs/ui-catalog-client-ts/src',\n  'pkgs/ui-devtools-client-ts/src',\n  'pkgs/ui-records-client-ts/src',\n  'pkgs/ui-root-client-ts/src',\n  'pkgs/ui-semantic-client-ts/src',\n] as const;",
+    "replace": "export const LINGUI_CATALOG_SOURCES = [\n  'platform/ui/design-system-client/src',\n  'platform/ui/ui-catalog-client/src',\n  'platform/ui/ui-client/src',\n  'platform/ui/ui-devtools-client/src',\n  'platform/ui/ui-semantic-client/src',\n  'product/app-shell/app-config-client/src',\n  'product/app-shell/app-env-client/src',\n  'product/app-shell/app-root-client/src',\n  'product/app-shell/app-shell-client/src',\n  'product/app-shell/ui-records-client/src',\n  'product/auth/auth-client/src',\n  'product/billing/billing-client/src',\n  'product/friends/friends-client/src',\n  'product/games/battleship/battleship-board-client/src',\n  'product/games/battleship/battleship-client/src',\n  'product/games/chess/chess-board-client/src',\n  'product/games/chess/chess-puzzle-client/src',\n  'product/games/chess/chess-root-client/src',\n  'product/games/chess/chess-study-client/src',\n  'product/games/connect-four/connect-four-client/src',\n  'product/games/hearts/hearts-client/src',\n  'product/games/light-cycles/light-cycles-client/src',\n  'product/games/numberlink/numberlink-client/src',\n  'product/games/pong/pong-client/src',\n  'product/games/quoridor/quoridor-board-client/src',\n  'product/games/quoridor/quoridor-client/src',\n  'product/games/sokoban/sokoban-board-client/src',\n  'product/games/sokoban/sokoban-client/src',\n  'product/games/word-tiles/word-tiles-client/src',\n  'product/notifications/notifications-client/src',\n  'product/observatory/observatory-client/src',\n  'product/permissions/permissions-client/src',\n  'product/play/game-board-ui-client/src',\n  'product/play/game-companion-client/src',\n  'product/play/game-matchmaking-client/src',\n  'product/play/game-menu-client/src',\n  'product/play/game-puzzle-client/src',\n  'product/play/game-session-client/src',\n  'product/play/game-ui-client/src',\n  'product/play/how-to-play-client/src',\n  'product/play/quick-play-client/src',\n  'product/profile/account-privacy-client/src',\n  'product/profile/profile-client/src',\n  'product/puzzles/puzzle-builder-client/src',\n  'product/puzzles/puzzle-draft-client/src',\n  'product/puzzles/puzzle-pack-builder-client/src',\n  'product/puzzles/puzzle-publication-client/src',\n  'product/puzzles/puzzle-workspace-client/src',\n  'product/search/search-client/src',\n  'product/spaces/collab-ui-client/src',\n  'product/spaces/space-ui-client/src',\n  'product/spaces/spaces-client/src',\n] as const;",
+    "count": 1
+  }
+]

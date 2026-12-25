@@ -1,0 +1,30 @@
+language js
+
+file($body) where {
+  $body <: or {
+    includes "sx",
+    includes "frameSx",
+    includes "fieldSx",
+    includes "contentContainerStyle",
+    includes "columnWrapperStyle"
+  },
+  $body <: contains bubble JsxAttribute(name=$n) as $attr where {
+    or {
+      $n <: "sx" where {
+        register_diagnostic(span=$attr, message="Do not pass sx= — the Sx abstraction is removed; use Solid class / style.", severity="error")
+      },
+      $n <: "frameSx" where {
+        register_diagnostic(span=$attr, message="Do not pass frameSx= — use class / style on the scroll frame (and contentClass on the content).", severity="error")
+      },
+      $n <: "fieldSx" where {
+        register_diagnostic(span=$attr, message="Do not pass fieldSx= — use fieldClass / fieldStyle.", severity="error")
+      },
+      $n <: "contentContainerStyle" where {
+        register_diagnostic(span=$attr, message="Do not pass contentContainerStyle= — use contentClass / contentStyle on @platform/ui scroll/list hosts.", severity="error")
+      },
+      $n <: "columnWrapperStyle" where {
+        register_diagnostic(span=$attr, message="Do not pass columnWrapperStyle= — use @platform/ui hosts.", severity="error")
+      }
+    }
+  }
+}

@@ -1,0 +1,124 @@
+import {
+  API_URL,
+  LOCAL_PREVIEW_API_ORIGIN,
+  VITE_API_URL,
+  VITE_COMMIT_DATE,
+  VITE_COMMIT_HASH,
+} from '@product/infra-secrets-shared/api-url';
+import {
+  AUTH_SECRET,
+  SYNTHETIC_MONITOR_TOKEN,
+  WEB_CLIENT_GOOGLE_CLIENT_ID,
+  WEB_CLIENT_GOOGLE_CLIENT_SECRET,
+} from '@product/infra-secrets-shared/auth-secrets';
+import { CLOUDFLARE_ACCOUNT_ID } from '@product/infra-secrets-shared/cf-account-id';
+import { CLOUDFLARE_API_TOKEN } from '@product/infra-secrets-shared/cf-api-token';
+import { HYPERDRIVE_ID } from '@product/infra-secrets-shared/hyperdrive-id';
+import {
+  FEEDBACK_GITHUB_TOKEN,
+  GITHUB_ADMIN_TOKEN,
+  PLANETSCALE_SERVICE_TOKEN,
+  PLANETSCALE_SERVICE_TOKEN_ID,
+  TOFU_STATE_ACCESS_KEY_ID,
+  TOFU_STATE_PASSPHRASE,
+  TOFU_STATE_SECRET_ACCESS_KEY,
+} from '@product/infra-secrets-shared/infra-secrets';
+import { Secret } from '@product/infra-secrets-shared/secret';
+import { SHARED_DATA_SECRETS } from '@product/infra-secrets-shared/shared-data-credentials';
+import { ELEVEN_LABS_API_KEY } from '@product/infra-secrets-shared/tts-secrets';
+import { TURBO_TOKEN } from '@product/infra-secrets-shared/turbo-token';
+import { BILLING_VENDOR_SECRETS } from './billing-vendor-secrets';
+import { DATABASE_URL } from './db-url';
+import {
+  CLOUDFLARE_ANALYTICS_TOKEN,
+  OBS_READONLY_DATABASE_URL,
+} from './observability-secrets';
+import { PRODUCT_IDENTITY_JSON } from './product-identity-secret';
+import {
+  S3_ACCESS_KEY_ID,
+  S3_BUCKET,
+  S3_ENDPOINT,
+  S3_REGION,
+  S3_SECRET_ACCESS_KEY,
+} from './s3-credentials';
+
+const ADSENSE_CLIENT_ID = new Secret({
+  name: 'ADSENSE_CLIENT_ID',
+  hint: 'AdSense publisher ID in ca-pub format',
+  optional: true,
+  pushToApiWorker: true,
+  validate: async ({ secretValue }) => {
+    if (!/^ca-pub-\d{16}$/.test(secretValue.trim())) {
+      throw new Error('ADSENSE_CLIENT_ID must be a ca-pub publisher ID.');
+    }
+  },
+});
+
+export const SECRETS: readonly Secret[] = [
+  PRODUCT_IDENTITY_JSON,
+  ADSENSE_CLIENT_ID,
+  ...['ADSENSE_H5_ENABLED', 'ADMOB_ANDROID_UNIT', 'ADMOB_IOS_UNIT'].map(
+    (name) =>
+      new Secret({
+        name,
+        optional: true,
+        pushToApiWorker: true,
+        hint: 'Google rewarded games configuration',
+        validate: async ({ secretValue }) => {
+          if (
+            name === 'ADSENSE_H5_ENABLED'
+              ? !['true', 'false'].includes(secretValue)
+              : !/^ca-app-pub-\d{16}\/\d{10}$/.test(secretValue)
+          )
+            throw new Error('Invalid Google reward configuration.');
+        },
+      })
+  ),
+  CLOUDFLARE_API_TOKEN,
+  CLOUDFLARE_ANALYTICS_TOKEN,
+  CLOUDFLARE_ACCOUNT_ID,
+  DATABASE_URL,
+  HYPERDRIVE_ID,
+  AUTH_SECRET,
+  SYNTHETIC_MONITOR_TOKEN,
+  WEB_CLIENT_GOOGLE_CLIENT_ID,
+  WEB_CLIENT_GOOGLE_CLIENT_SECRET,
+  ...BILLING_VENDOR_SECRETS,
+  TURBO_TOKEN,
+  S3_ACCESS_KEY_ID,
+  S3_SECRET_ACCESS_KEY,
+  S3_BUCKET,
+  S3_ENDPOINT,
+  S3_REGION,
+  ...SHARED_DATA_SECRETS,
+  ELEVEN_LABS_API_KEY,
+  OBS_READONLY_DATABASE_URL,
+  API_URL,
+  VITE_API_URL,
+  LOCAL_PREVIEW_API_ORIGIN,
+  VITE_COMMIT_HASH,
+  VITE_COMMIT_DATE,
+  TOFU_STATE_PASSPHRASE,
+  TOFU_STATE_ACCESS_KEY_ID,
+  TOFU_STATE_SECRET_ACCESS_KEY,
+  PLANETSCALE_SERVICE_TOKEN_ID,
+  PLANETSCALE_SERVICE_TOKEN,
+  FEEDBACK_GITHUB_TOKEN,
+  GITHUB_ADMIN_TOKEN,
+];
+
+export function getSecretMap(): readonly Secret[] {
+  return SECRETS;
+}
+
+export function getRegistrySecretNames(): ReadonlySet<string> {
+  return new Set(SECRETS.map((s) => s.name));
+}
+
+export function getApiWorkerSecrets(): readonly Secret[] {
+  return SECRETS.filter((s) => s.pushToApiWorker);
+}
+
+export function getTofuManagedSecrets(): readonly Secret[] {
+  return SECRETS.filter((s) => s.managedBy === 'tofu');
+}

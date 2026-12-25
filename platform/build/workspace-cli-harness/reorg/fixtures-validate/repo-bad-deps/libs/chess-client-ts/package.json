@@ -1,0 +1,10 @@
+{
+  "name": "@libs/chess-client-ts",
+  "version": "0.0.0",
+  "private": true,
+  "peerDependencies": {
+    "@apps/product-api-ts": "workspace:*"
+  },
+  "category": "client",
+  "language": "typescript"
+}

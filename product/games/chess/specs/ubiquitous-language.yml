@@ -1,0 +1,1302 @@
+# The ubiquitous language of the Chess context: chess puzzles played in a
+# space, game sessions, and the chessboard they are played on. Chess rules are cited from the FIDE Laws of Chess, not redefined.
+# Terms other contexts own are borrowed (from: <domain>) with the spelling the
+# context map in “Product behavior and evidence” publishes.
+context: Chess
+purpose: >-
+  game sessions with configurable White and Black, and an endless feed of chess puzzles a person solves in their space, with
+  friends watching, that keeps an honest puzzle rating and a game log of every
+  puzzle played, online or offline. Both are played on a chessboard whose position
+  and settings belong to the person embedding it: pieces, selection and feedback
+  stay coherent as those change.
+
+terms:
+  - term: pair people up
+    from: matchmaking
+  - term: person
+    from: kernel
+  - term: device
+    from: kernel
+  - term: connection
+    from: kernel
+  - term: environment
+    from: kernel
+  - term: block someone
+    from: friends
+  - term: account deletion
+    from: profile
+  # --- Borrowed -------------------------------------------------------------
+
+  - term: guest
+    from: profile
+  - term: account
+    from: profile
+  - term: leave
+    from: spaces
+  - term: stop a space
+    from: spaces
+  - term: sign in
+    from: profile
+  - term: control
+    from: app-shell
+  - term: Plus
+    from: billing
+  - term: Plus member
+    from: billing
+  - term: free account
+    from: billing
+  - term: space
+    from: spaces
+  - term: host
+    from: spaces
+  - term: join
+    from: spaces
+  - term: space link
+    from: spaces
+  - term: lobby
+    from: spaces
+  - term: return to a space
+    from: spaces
+  - term: start a space
+    from: spaces
+  - term: idle
+    from: spaces
+  - term: friend
+    from: friends
+  - term: Google
+    from: profile
+  - term: sounds
+    from: app-shell
+    forms: [sound, silence, silent, turned sounds off, turned sounds on, turns sounds off, turns sounds on]
+
+  # The shared kernel's "the app", named in this context's model.
+  - term: the app
+    from: kernel
+
+  # --- Where a person is in a space ------------------------------------------
+
+  - term: game
+    definition: >-
+      Something a space plays together, chosen by its host; everyone in the
+      space is taken to it without doing anything, on every device they
+      have in the space. A guest cannot choose a different one. A later
+      choice by the host replaces the earlier one everywhere in the space.
+      Chess is one.
+    published: true
+
+  - term: chess
+    definition: >-
+      The game whose puzzles this context is about. In a space, chess offers
+      its chess choices; playing puzzles is one of them. The host picks chess
+      for the space; a guest cannot.
+    published: true
+
+  - term: space view
+    definition: >-
+      What a person in a space is looking at: the space's game choice, the
+      chess choices, or the board. What a space plays belongs to the space,
+      so everyone in it has the host's view, on every device they have in
+      the space. Going idle does not change what the space is showing.
+    avoid: [screen, menu, page]
+
+  - term: game choice
+    definition: >-
+      Where a space's host picks the game the space plays, and where everyone
+      in the space starts.
+
+  - term: first-try solve
+    definition: >-
+      Completing a Study tactic without a hint or a wrong move. Each attempt
+      counts once. Starting over begins a new attempt. The tactic results list
+      orders attempted exercises by the fraction solved on the first try.
+  - term: take back turn
+    definition: >-
+      In Study against a local bot, restore the position just before the
+      person's last move, including the castling rights and check counts.
+      Cancel a pending reply or undo the completed reply along with that move.
+      The line played before the bot joined stays intact.
+  - term: Study
+    definition: >-
+      A local board where one person can play both sides, try a variation,
+      practise a line, or exchange a position or game. Study never changes a rating.
+  - term: opening repertoire
+    definition: >-
+      A set of replies the local bot prefers from the ordinary starting board.
+      Classical meets e4 with e5 and d4 with d5. Counterplay meets e4 with c5
+      and d4 with Nf6. Outside the known lines the bot searches for a move.
+  - term: evaluation bar
+    definition: >-
+      A guide next to the suggested moves in standard Study. The light part
+      grows when the top line favours White. The score is in pawns from
+      White’s perspective, or names the side with a forced mate and its distance.
+  - term: Chess960
+    definition: >-
+      A Study game starting from one of 960 numbered layouts. The bishops
+      start on opposite colours and the king starts between the two rooks.
+      Castling ends with the king on c and rook on d, or king on g and rook
+      on f. Neither piece may have moved and the king must have a safe path.
+      A saved game identifies castling rights by the original rook files.
+  - term: King of the Hill
+    definition: >-
+      A Study game where a legal king move to d4, e4, d5 or e5 also wins.
+      Bare kings can still race to the centre.
+  - term: Three-Check
+    definition: >-
+      A Study game where delivering a third check also wins. Rewinding a
+      move restores the check count and each count matters for repetition.
+  - term: chess choices
+    definition: >-
+      Chess's own starting point in a space, between the game choice and the
+      board; a solver steps back here from the board and goes back to the
+      puzzles from here.
+
+  - term: board
+    definition: >-
+      The chessboard a puzzle is played on, as each person in the space sees
+      it. It faces the solver's side, shows the last move, and shows the
+      puzzle's state; a watcher's board agrees with the host's. In a game
+      session each participant's board faces their own side, and everyone
+      else's board faces White.
+    published: true
+
+  - term: play puzzles
+    definition: >-
+      Solve puzzles from the puzzle feed on the board in a space. A person
+      opens puzzles from the game choice, and goes back to the puzzles from
+      the chess choices, finding any unfinished puzzle as they left it.
+    forms:
+      - plays puzzles
+      - playing puzzles
+      - open puzzles
+      - opens puzzles
+      - opened puzzles
+      - go back to the puzzles
+      - goes back to the puzzles
+
+  - term: leave the puzzle
+    definition: >-
+      Step back from the board to the chess choices. An unfinished puzzle
+      waits, as it was, for the solver to go back to the puzzles; a finished
+      one does not, and going back starts the next puzzle.
+    forms: [leaves the puzzle, left the puzzle, leaving the puzzle]
+
+  # --- Puzzles and the feed --------------------------------------------------
+
+  - term: puzzle
+    definition: >-
+      A chess position whose objective is to find the solution or deliver
+      checkmate, played on the board. Each
+      puzzle has a rating of its own, which is how hard it is.
+    avoid: [problem, exercise]
+    published: true
+
+  - term: puzzle's own rating
+    definition: >-
+      How hard a puzzle is, as a rating on the same scale as the puzzle
+      rating. It is hidden while the puzzle is being solved, shows once the
+      puzzle is over, and shows beside the puzzle in the game log.
+    forms: [own rating]
+
+  - term: puzzle pool
+    definition: >-
+      Every puzzle that can be served. The puzzle feed chooses from it.
+    forms: [pool]
+
+  - term: add puzzles
+    from: play
+
+  - term: puzzle file
+    from: play
+
+  - term: Lichess file
+    definition: >-
+      Chess's puzzle file: chess puzzles as Lichess shares them with
+      everyone. Only a Lichess file can be saved as chess's puzzle file.
+    forms:
+      - saved Lichess file
+      - saves a Lichess file
+      - saved a Lichess file
+      - provide a Lichess file
+      - save another Lichess file
+
+  - term: broken puzzle
+    definition: >-
+      A chess puzzle from the Lichess file that cannot go in the pool: its line holds an
+      illegal move, castles without the right to, or ends on the opponent's
+      move; it starts from a position that could never happen in chess; or it
+      copies another puzzle already in the pool. It never reaches anyone.
+    forms: [broken puzzles, broken]
+    avoid: [rejected puzzle, invalid puzzle, malformed]
+
+  - term: low-quality puzzle
+    definition: >-
+      A puzzle below the quality bar: a popularity below 50, or played fewer
+      than 5 times. The puzzle feed never serves one; a puzzle with a
+      popularity of exactly 50 that was played exactly 5 times is served.
+    forms: [quality bar, low-quality]
+
+  - term: popularity
+    definition: >-
+      How much the people who played a puzzle liked it. A puzzle needs a
+      popularity of at least 50 to be served.
+
+  - term: retired puzzle
+    definition: >-
+      A puzzle taken out of the puzzle feed. It is never served again, but
+      it stays in the game log and still opens in review.
+    forms: [retired]
+
+  - term: puzzle feed
+    definition: >-
+      The endless run of puzzles a solver plays in their space: finish one and
+      the next is ready at once, never the one just played. It serves unplayed
+      puzzles in the rating window first, then the unplayed puzzle nearest
+      the feed target; a puzzle played on one of the solver's devices is not
+      served on another. Once every puzzle is played it comes round to the one
+      attempted longest ago, unrated.
+    forms: [feed, feed's]
+    avoid: [queue, playlist]
+
+  - term: feed settings
+    definition: >-
+      A solver's choices for their puzzle feed: the history filter, a puzzle
+      theme, and the feed target. Only a person with an account can change
+      them; each choice is saved as it changes, sticks after the app closes
+      and follows the person to their other devices.
+    forms: [feed choices, unsaved feed settings]
+
+  - term: history filter
+    definition: >-
+      Which puzzles the feed may serve by whether the solver has played them:
+      "Unseen" (the default), "Any", "Seen" for played puzzles, or "Failed"
+      for puzzles whose first attempt failed. "Failed" puzzles come back
+      unrated; with no failed attempt the feed is empty and the solver is told
+      why.
+    forms: [feed history]
+
+  - term: puzzle theme
+    definition: >-
+      A kind of puzzle, such as "zugzwang" or "fork". A puzzle has one or more
+      themes; they are hidden while it is being solved and show once it is
+      over. Limiting the feed to a theme serves only puzzles with it, sticks
+      like other feed choices, and empties the feed when no puzzle fits.
+    forms: [theme, theme filter, puzzle's themes]
+
+  - term: feed target
+    definition: >-
+      The rating the puzzle feed serves puzzles near. It is automatic (the
+      puzzle rating after the last result, plus the rating offset) or custom
+      (a fixed rating from 400 to 3000).
+    forms:
+      - target
+      - feed targets
+      - automatic target
+      - custom target
+      - custom feed target
+    avoid: [difficulty]
+
+  - term: rating offset
+    definition: >-
+      How far above or below the puzzle rating an automatic feed target sits,
+      in steps of 50, from −400 to +400.
+    forms: [feed rating offset]
+
+  - term: rating window
+    definition: >-
+      The ratings around the feed target the feed serves unplayed puzzles
+      from: within 100 of the feed target once the puzzle rating has settled,
+      within 200 while it is provisional. With no unplayed puzzle in it, the
+      unplayed puzzle nearest the feed target comes next.
+    avoid: [band]
+
+  # --- Solving ---------------------------------------------------------------
+
+  - term: solver
+    definition: >-
+      The person solving the puzzle on the board: the host, when a space has
+      watchers. The board faces the solver's side.
+    avoid: [puzzler]
+
+  - term: attempt
+    definition: >-
+      One play of one puzzle, from its start until it is solved, failed or
+      abandoned. The first wrong move is the attempt's outcome, and a retry
+      continues the same attempt. Leaving the puzzle or closing the app does
+      not end it.
+    avoid: [session]
+
+  - term: puzzle state
+    definition: >-
+      Where the puzzle on a board stands, as the board tells it: being solved
+      (the solver is asked to find the next move), a wrong move played,
+      solved, skipped, or its solution shown.
+
+  - term: line
+    definition: >-
+      A puzzle's whole sequence of moves, from the opponent's setup move to
+      its end. "Move N of the line" is the position after its Nth move.
+
+  - term: setup move
+    definition: >-
+      The opponent's first move of the line, already played when the puzzle
+      opens.
+
+  - term: opponent
+    definition: >-
+      The side the solver plays against in a puzzle; its setup move and its
+      replies play by themselves. In multiplayer chess it is the multiplayer
+      opponent.
+
+  - term: prompt
+    definition: >-
+      What the board asks the solver, such as "Your turn — find the best move
+      for White". While the puzzle is being solved, the solver is asked to
+      find the next move.
+    forms: [prompted, asked to find the next move]
+
+  - term: solution
+    definition: >-
+      The solver's moves in the line. Every correct way to finish counts:
+      another mate on the final move, a faster mate, or the same moves in
+      another order.
+
+  - term: solution move
+    definition: The next move of the solution, from where the board stands.
+    forms: [asks to see the solution move, asked to see the solution move, correct move]
+
+  - term: solve
+    definition: >-
+      Finish a puzzle with the solution or any legal checkmate. A solved puzzle is over, and
+      its pieces can no longer be moved.
+    forms: [solves, solved, solving]
+    published: true
+
+  - term: wrong move
+    definition: >-
+      A legal move that is not the solution. The solver is told at once, the
+      attempt is failed from then on, and pieces cannot be moved until a
+      retry. It earns half credit, like a hint.
+    forms: [wrong]
+    avoid: [mistake, blunder]
+
+  - term: hint
+    definition: >-
+      Help while solving, after the idea: the first highlights the piece to
+      move, the second shows the solution move. A puzzle solved after a hint
+      earns half credit.
+    forms: [asks for a hint, asks for another hint, asked for a hint]
+
+  - term: idea
+    definition: >-
+      The first help on a chess puzzle: a sentence on what kind of move to
+      look for, proved from the position, before any piece is highlighted. It
+      is free, and it says what the hint after it costs.
+    forms: [ideas]
+
+  - term: half credit
+    definition: >-
+      A solve after a hint and a wrong move earn equal credit, less than
+      a clean solve. With the same starting rating and uncertainty on the
+      same puzzle, both change the rating equally. For a settled rating of
+      1500 and a puzzle rated 1300, both lower the rating. Neither ever
+      raises it: on a harder puzzle both leave the rating as it was. At the
+      floor of 400 both leave the rating at 400.
+
+  - term: retry the puzzle
+    definition: >-
+      After a wrong move, continue at the position already reached. After a
+      solve, a shown solution or a skip, play the same puzzle from its start.
+      It continues the same attempt, so its first outcome does not change.
+    forms: [retries the puzzle, retried the puzzle, retrying the puzzle]
+
+  - term: show the solution
+    definition: >-
+      Have the rest of the line play out on the board (the revealed
+      solution). The puzzle is over and the attempt is failed.
+    forms:
+      - shows the solution
+      - shown the solution
+      - showing the solution
+      - shown solution
+      - revealed
+      - revealed solution
+      - revealed line
+
+  - term: skip
+    definition: >-
+      Give up on a puzzle being solved. It is over, and the attempt is
+      abandoned.
+    forms: [skips, skipped, skipping]
+
+  - term: failed attempt
+    definition: >-
+      An attempt's outcome once a wrong move was played or the solution was
+      shown, however the puzzle ends afterwards.
+    avoid: [loss]
+
+  - term: puzzle is over
+    definition: >-
+      A puzzle is over once it is solved, skipped or its solution shown. Its
+      pieces can no longer be moved, and the host may move on.
+
+  - term: abandoned attempt
+    definition: An attempt's outcome when the puzzle was skipped.
+
+  - term: move on
+    definition: >-
+      Go from a puzzle that is over to the next puzzle in the feed, never the
+      one just played. Only the host is offered it; asking twice at once
+      still moves on one puzzle, and it works offline.
+    forms:
+      - moves on
+      - moved on
+      - moving on
+      - asks for another puzzle
+      - asks for the next puzzle
+      - asking for the next puzzle
+
+  - term: auto-advance
+    definition: >-
+      A solver's setting to move on by itself a set time after a solve.
+    forms: [advance]
+
+  - term: puzzle clock
+    definition: >-
+      How long the current attempt has run. It runs while the puzzle is being
+      solved and stops when the puzzle is over.
+    forms: [clock, seconds pass]
+
+  - term: haptic
+    definition: >-
+      A buzz the solver feels from their device: the success haptic on a
+      solve, the error haptic on a wrong move.
+
+  # --- Watching --------------------------------------------------------------
+
+  - term: watcher
+    definition: >-
+      Someone in a space watching its game session, multiplayer game or the host's puzzle.
+      In a game session they have no accepted side and cannot move pieces. Their board agrees with
+      the host's, even after arriving mid-puzzle or losing the connection. A
+      watcher may make a suggestion but never drives the puzzle and is never
+      rated for it. In a multiplayer game a watcher may flip the board or
+      review an earlier position on their own device, which changes nobody
+      else's board.
+    forms: [watch, watches, watched, watching]
+    avoid: [spectator, viewer, observer]
+
+  - term: suggestion
+    definition: >-
+      A move a watcher proposes. The host and every watcher see it; it does
+      not move the puzzle, and the host's next move clears it.
+    forms: [suggest, suggests, suggested]
+
+  # --- Rating, stats and the game log ------------------------------------------
+
+  - term: puzzle rating
+    definition: >-
+      A solver's running rating, moved by every rated attempt, online or
+      offline. Every device shows the same one. A new solver starts at the
+      seed rating, provisional. Solving a puzzle whose own rating is above
+      the solver's gains more than solving an easier one; failing an easier
+      puzzle costs more than failing a harder one. Time taken never changes
+      it.
+    forms: [rating, rating gain, puzzle ratings]
+    avoid: [score, elo]
+
+  - term: seed rating
+    definition: The puzzle rating every solver starts at, 1500.
+
+  - term: rating change
+    definition: >-
+      How much one rated attempt moved the solver's puzzle rating, shown as
+      soon as the outcome is decided. A clean solve earns full credit. Skipping
+      or showing the solution earns no credit. Only a clean solve raises the
+      rating: half credit lowers it on an easier puzzle and leaves it
+      unchanged on a harder one. No result takes the rating below 400 or
+      above 3000. An unrated attempt is marked as
+      such. A watcher sees no rating change.
+    forms: [rating changes]
+    avoid: [delta, rating diff, rating difference]
+
+  - term: rating floor
+    definition: >-
+      400, the lowest a puzzle rating goes. Failing at the rating floor leaves
+      the rating at 400.
+
+  - term: rating ceiling
+    definition: >-
+      3000, the highest a puzzle rating goes. Solving at the rating ceiling
+      leaves the rating at 3000.
+
+  - term: provisional
+    definition: >-
+      A puzzle rating or multiplayer rating that has not yet settled, shown
+      with a trailing "?" (for example "1500?"). A puzzle rating moves
+      further for each puzzle than a settled rating does.
+
+  - term: settle
+    definition: >-
+      A puzzle rating settles once enough rated attempts have been played,
+      and a multiplayer rating once enough rated multiplayer games have been
+      played at its speed; it then loses its "?".
+    forms: [settles, settled, settling]
+
+  - term: rated attempt
+    definition: >-
+      An attempt that moves the puzzle rating: a solver's first attempt at a
+      puzzle, ever. A repeat of an already-played puzzle is unrated, and a
+      watcher is never rated.
+    forms: [rated, unrated, rated puzzle]
+
+  - term: stats
+    definition: >-
+      A solver's puzzle rating, puzzles played and solved, accuracy, and how
+      the rating moved over time. They count each puzzle's rated attempt
+      only.
+    avoid: [statistics, scoreboard]
+
+  - term: accuracy
+    definition: The share of rated attempts solved, as a whole percentage.
+
+  - term: game log
+    definition: >-
+      A solver's list of every puzzle they played, each recorded as solved,
+      failed or abandoned with the puzzle's own rating and its rating change
+      (or that it was unrated), and each opening in review.
+    avoid: [puzzle history]
+
+  - term: review
+    definition: >-
+      Stepping through a played puzzle's whole line from the game log. It
+      opens on the final position; stepping one move animates and jumping
+      snaps straight to a position. The current move is highlighted in the
+      review's move list, in algebraic notation. In a multiplayer game,
+      reviewing is looking at an earlier position of that game on one's own
+      device.
+    forms: [reviews, reviewing, reviewed]
+    avoid: [replay, analysis]
+
+  # --- The daily puzzle limit --------------------------------------------------
+
+  - term: daily puzzle limit
+    definition: >-
+      The 20 rated puzzles a guest may start in a day; free accounts and Plus
+      members have none. A puzzle under way when it is reached can still be
+      finished; the next does not start, and the guest is invited to sign in.
+      It holds the same offline, and a new day brings a fresh allowance.
+    forms: [puzzle limit, daily limit, limit, allowance, daily allowance]
+    avoid: [quota, cap]
+
+  - term: puzzle start
+    definition: >-
+      One use of a guest's daily puzzle limit, spent when a rated puzzle first
+      starts. Going back to a puzzle already started spends none.
+
+  # --- Chess rules (FIDE) ------------------------------------------------------
+
+  - term: move
+    source: FIDE Laws of Chess, Article 3 (the moves of the pieces)
+    forms: [moves, moved, moving, plays]
+  - term: capture
+    source: FIDE Laws of Chess, Article 3.1.1 (removing an opposing piece as part of a move)
+    forms: [captures, captured, capturing]
+  - term: piece
+    source: FIDE Laws of Chess, Article 2.2
+  - term: to move
+    source: FIDE Laws of Chess, Article 1.1 (having the move)
+  - term: illegal move
+    source: FIDE Laws of Chess, Article 3.10
+  - term: check
+    source: FIDE Laws of Chess, Article 3.9
+  - term: checkmate
+    source: FIDE Laws of Chess, Article 5.1.1
+    forms: [mate, checkmated]
+  - term: mate in two
+    definition: >-
+      A puzzle whose solver checkmates on their second move.
+  - term: castling
+    source: FIDE Laws of Chess, Article 3.8.2
+    forms: [castle, castles, castled, kingside, queenside, kingside castling, queenside castling]
+  - term: en passant
+    source: FIDE Laws of Chess, Article 3.7.3.1
+  - term: promotion
+    source: FIDE Laws of Chess, Article 3.7.5.1
+    forms: [promote, promotes, promoted, promoting, asks which piece, asked which piece]
+  - term: underpromotion
+    source: FIDE Laws of Chess, Article 3.7.5.1 (promotion to a piece other than a queen)
+  - term: capture-promotion
+    source: FIDE Laws of Chess, Articles 3.7.5.1 and 3.1 (a promotion that captures)
+  - term: algebraic notation
+    source: FIDE Laws of Chess, Appendix C
+
+  - term: keyboard
+    from: app-shell
+    forms: [left arrow, right arrow, arrow keys, keyboard's square, moves the keyboard one square]
+  # --- Multiplayer chess -------------------------------------------------------
+
+  - term: multiplayer chess
+    definition: >-
+      A rated game of ordinary chess between two people with accounts,
+      played at the time control both of them chose, within spaces. People
+      in either space may watch the same game, including guests, but only
+      its matched people may move, resign or abort. It is separate from the
+      puzzle a space is playing. Each person can have one unfinished
+      multiplayer game, across all devices. White starts; both people see
+      their colour, their multiplayer opponent, both multiplayer clocks and
+      the same board. Colours follow the colour balance and stay fixed for
+      the game. Each person and every watcher may flip the board or review
+      an earlier position on their own device, which changes nothing for
+      anyone else. Guests in either space see that same multiplayer move
+      list, those same multiplayer clocks and the same multiplayer result.
+      Copying the game record from either space, or from another device,
+      copies that one game.
+    forms: [multiplayer game, multiplayer games, multiplayer board, multiplayer boards]
+    published: true
+
+  - term: multiplayer opponent
+    definition: >-
+      The other person in someone's multiplayer game, shown with their
+      username and their multiplayer rating for the game's speed.
+    forms: [multiplayer opponents, multiplayer opponent's]
+    published: true
+
+  - term: time control
+    definition: >-
+      How fast a multiplayer game is played. Most are written as the minutes
+      each side starts with plus the seconds of increment each move earns:
+      1+0 and 2+1 (bullet); 3+0, 3+2, 5+0 and 5+3 (blitz); 10+0, 10+5 and
+      15+10 (rapid); 30+0 and 30+20 (classical). A daily time control is
+      written as the days each person has for every move: 1 day, 3 days or
+      7 days per move (daily). Finding a chess opponent needs exactly one
+      of these, and people are paired only with someone who chose the same
+      one. No multiplayer game is untimed.
+    forms:
+      - time controls
+      - increment
+      - offered time control
+      - daily time control
+      - daily time controls
+      - day per move
+      - days per move
+    avoid: [time format, game mode, pace]
+    published: true
+
+  - term: find a chess opponent
+    definition: >-
+      From a space, ask matchmaking for another person available for a
+      multiplayer game at one chosen time control. People are paired only
+      with someone who chose the same time control, by their multiplayer
+      ratings for its speed, with the rating range growing as matchmaking
+      defines it. Blocking in either direction prevents a new pairing. A
+      participant of an active game session finishes it before finding a
+      chess opponent. While looking, a person sees their time control and
+      how long they have been looking. Signing out on one device leaves an
+      accepted search available on the person's other devices.
+    forms:
+      - finds a chess opponent
+      - finding a chess opponent
+      - chess opponent
+      - chess opponents
+      - looking for a chess opponent
+      - looking for chess opponents
+      - looking for other chess opponents
+      - began looking
+      - chess opponent search
+      - opponent search
+      - search
+
+  - term: colour balance
+    definition: >-
+      How many more of their finished multiplayer games a person has played
+      as White than as Black; aborted games do not count. When two people
+      are matched, the one with the greater colour balance plays Black; when
+      the balances are equal, either may be White. A multiplayer rematch
+      swaps the colours instead.
+    forms: [colour balances, colour, colours]
+    avoid: [color, side preference]
+
+  - term: multiplayer turn
+    definition: >-
+      The person whose side may move next. A legal move changes the board,
+      joins the multiplayer move list and passes the turn exactly once. A
+      move for a position the device is not showing never moves a piece,
+      nor does a move after the game is over. The person's other device
+      can play the move for the position it is showing, and that move
+      joins the multiplayer move list once. An offline person sees the
+      last accepted board and cannot send a move, resignation, abort or offer
+      for later.
+    forms: [turn, turns, plays a multiplayer move, repeats a multiplayer move, plays, repeats that multiplayer move]
+
+  - term: multiplayer move list
+    definition: >-
+      The moves of one multiplayer game in algebraic notation, shown to both
+      people and every watcher and kept with its result. Choosing a move in
+      it shows the earlier position after that move.
+    forms: [multiplayer move lists]
+
+  - term: multiplayer clock
+    definition: >-
+      The time each side has left in a multiplayer game, shown to both
+      people and every watcher. Outside a daily game each side starts with the time control's
+      minutes, and neither clock runs until both people have made their
+      first move; then only the side to move spends time, even while they
+      are disconnected, and each legal move adds the time control's
+      increment to the person who made it. In a daily game the side to move
+      has the time control's days for every move, counted from the moment it
+      became their turn; White's days for the first move run from the start
+      of the game. Making a move hands the full days to the other person:
+      unused time is never saved up, and no move earns an increment. The
+      side that is not to move shows the full days. A running clock that is
+      nearly used up is shown as low on time. When shared play is unavailable
+      to everyone, both clocks pause and everyone is told they are paused.
+      This includes daily games and time allowed for the first moves.
+      Resuming keeps the accepted board and time left, gives no increment
+      for returning, and never rates an unfinished game. A person whose own
+      device alone is offline continues to spend the ordinary time on turn.
+    forms:
+      - multiplayer clocks
+      - seconds pass in multiplayer chess
+      - second passes in multiplayer chess
+      - seconds have passed in multiplayer chess
+      - hours pass in multiplayer chess
+      - day passes in multiplayer chess
+      - days pass in multiplayer chess
+      - day has passed in multiplayer chess
+      - days have passed in multiplayer chess
+    avoid: [timer]
+
+  - term: run out of time
+    definition: >-
+      A multiplayer clock reaching zero for the side to move. That person
+      loses at once, even if their move arrives at that moment, unless their
+      multiplayer opponent cannot checkmate by any series of legal moves,
+      which makes it a multiplayer draw (FIDE Laws of Chess, Article 6.9).
+      In a daily game this holds once both people have made their first
+      move; before that, the time running out is missing the first move.
+    forms: [runs out of time, ran out of time, running out of time, has run out]
+
+  - term: multiplayer result
+    definition: >-
+      The permanent win or draw both people see when the multiplayer game
+      is over. Checkmate wins for the mating side; resignation wins for the
+      other side; running out of time loses. An accepted multiplayer draw
+      offer draws by agreement. Stalemate, insufficient mating material, the
+      same position for the third time, or fifty moves by each side without
+      a pawn move or capture draw the game automatically. Once over, the
+      board cannot move. Disconnection alone never ends a game, but a
+      disconnected person's multiplayer clock keeps running on their turn.
+      An aborted game is over without a result.
+    forms: [multiplayer game is over, multiplayer draw, multiplayer win, drawn, drawn by agreement, finished multiplayer game]
+    published: true
+
+  - term: offer a multiplayer rematch
+    definition: >-
+      After a finished multiplayer game, one of its two people asking the
+      other to play again: a new multiplayer game between them at the same
+      time control with colours swapped, without a new search. Offering a
+      rematch back accepts it. An aborted game has none, and it is refused
+      once either person is in another unfinished game. The offer ends when
+      either person declines it or finds a chess opponent.
+    forms:
+      - offers a multiplayer rematch
+      - offered a multiplayer rematch
+      - offered someone a multiplayer rematch
+      - multiplayer rematch
+      - multiplayer rematch offer
+
+  - term: accept the multiplayer rematch
+    definition: >-
+      The person offered a multiplayer rematch agreeing to it, which starts
+      the new multiplayer game at once.
+    forms: [accepts the multiplayer rematch, accepted the multiplayer rematch]
+
+  - term: resign multiplayer chess
+    definition: >-
+      Give up the unfinished multiplayer game once both people have made
+      their first move; before that, resigning is refused and the person is
+      told to abort the multiplayer game instead. From then on either person
+      may resign regardless of turn; repeating the same resignation keeps
+      its result. Confirming account deletion gives up that person's
+      unfinished game, or aborts it if both people have not yet moved, and
+      stops their opponent search before their account disappears.
+    forms: [resigns multiplayer chess, resigned multiplayer chess]
+
+  - term: multiplayer rating
+    definition: >-
+      A person's strength at one speed of multiplayer chess. Every account
+      has a separate bullet, blitz, rapid, classical and daily rating, each
+      starting at 1500 and provisional until it settles; puzzle ratings never
+      supply or receive it. Finding a chess opponent uses the rating for the chosen
+      time control's speed. Every finished multiplayer game moves both
+      people's rating for its speed once, as Mark Glickman's Glicko-2 rating
+      system works it out; an aborted game moves none. Each person sees
+      their multiplayer opponent's rating when the game starts and their own
+      rating move after the result.
+    source: Mark Glickman, "Example of the Glicko-2 system", Boston University (how a result moves the ratings)
+    forms:
+      - multiplayer ratings
+      - bullet rating
+      - blitz rating
+      - rapid rating
+      - classical rating
+      - bullet ratings
+      - blitz ratings
+      - rapid ratings
+      - classical ratings
+      - daily rating
+      - daily ratings
+    avoid: [elo, ladder points]
+
+  - term: last known multiplayer board
+    definition: >-
+      The accepted board, multiplayer clocks, offers and result shown before
+      a device went offline. They stay visible until a connection brings the
+      accepted outcome back.
+
+  - term: earlier position
+    definition: >-
+      A position a game was in before its latest move. In a multiplayer
+      game, whether unfinished, over or aborted, each of its people and
+      every watcher can review any earlier position on their own device:
+      choose a move in the multiplayer move list, step back or forward one
+      move, which the keyboard's left and right arrows do too, or go to the
+      start. Their board then shows that position, marked as an earlier
+      position, and no piece can be moved on it; their multiplayer clocks,
+      turn, offers and result keep showing the game as it really stands.
+      Reviewing one is private to the device, never moves a piece and needs
+      no connection: with none it uses the last known multiplayer board. A
+      move accepted meanwhile joins the multiplayer move list and leaves
+      the board on the position the person chose. A person listening to
+      the app is told which earlier position they are reviewing.
+    forms: [earlier positions]
+    avoid: [past position, old position]
+
+  - term: current position
+    definition: >-
+      The position after a game's latest accepted move: the game as it
+      really stands. A multiplayer board shows it unless its person is
+      reviewing an earlier position, and one step returns them to it. Once
+      the game is over it is the final position.
+    forms:
+      - return to the current position
+      - returns to the current position
+      - returning to the current position
+      - final position
+    avoid: [live position, latest position]
+
+  - term: game record
+    definition: >-
+      A finished multiplayer game written out the way other chess programs
+      read one: White's and Black's usernames as everyone sees them now, or
+      a stand-in name where one is shown; the multiplayer result, written
+      1-0 when White won, 0-1 when Black won and 1/2-1/2 for a draw; the
+      time control; and every move in algebraic notation. Once a multiplayer game is over
+      with a multiplayer result, each of its people and anyone watching can
+      copy its game record, or copy just its final position. A guest in
+      either space, and either person on another device, copies that same
+      one. Being idle or losing the connection adds nothing to it. An unfinished
+      game offers neither, so nobody is handed an easy way to ask a chess
+      program for help during the game, and an aborted game offers neither.
+    source: Portable Game Notation for the game record and Forsyth-Edwards Notation for the final position
+    forms: [game records, copy the game record, copies the game record, copy the final position, copies the final position, copied]
+    avoid: [PGN, download]
+
+  - term: flip the board
+    definition: >-
+      Turn one's own multiplayer board around to see it from the other
+      side, and flip it back the same way. The two people's names,
+      multiplayer ratings and multiplayer clocks change places with it, so
+      each stays beside its own pieces. A multiplayer board starts from the
+      person's own side, and a watcher's from White's side; every new
+      multiplayer game, a multiplayer rematch too, starts that way again.
+      Flipping is private to the device, never moves a piece or changes
+      whose turn it is, and needs no connection.
+    forms: [flips the board, flipped the board, flipping the board, flipping, flipped]
+    avoid: [rotate, switch sides]
+
+  # --- game sessions --------------------------------------------------------
+
+  - term: game session
+    definition: One unrated standard game of chess in a space, with White and Black each
+      chosen as a person, a bot, an invitation, an open place or a closed side before start.
+      The host is its creator and need not participate. The usual starting position is used;
+      other variants and starting positions are not offered. The game may be timed or untimed.
+      The host can create, configure and play without a connection when no other person holds
+      a side or invitation. Choices involving another person need a connection.
+      Agreed choices and moves remain available on return.
+    forms:
+    - game sessions
+    - game session's
+    published: true
+  - term: side
+    definition: White or Black in a game session or a multiplayer game. In a game session each
+      has one choice of participant, and one person cannot be accepted or invited on both sides.
+    forms:
+    - sides
+    - White
+    - Black
+  - term: participant
+    definition: A person who accepted one side, or a bot chosen for one side. The creator
+      is a participant only when accepted on a side. Watching never gives control of a participant.
+    forms:
+    - participants
+  - term: bot
+    definition: A chess opponent that plays legal moves by itself for its own side. Either
+      or both sides may be bots, including identical bots. There are no strength or personality
+      choices. A bot stops when the game ends.
+    forms:
+    - bots
+  - term: closed side
+    definition: An unoccupied side nobody may claim until the creator opens it or chooses
+      a participant. A closed side prevents starting.
+    forms:
+    - closed sides
+    - closed
+    - closes
+  - term: invitation
+    definition: A side reserved by the creator for a person already in the space, who alone
+      may accept or decline it before start. The invited person is shown it; nobody outside
+      the space is. It is not a participant until accepted. Declining or revoking makes the
+      side open and the invited person no longer sees it; replacement removes the offer. An
+      earlier offer cannot survive new choices. The creator cannot invite someone when either
+      of them has blocked the other, and is only told that person cannot be invited.
+    forms:
+    - invitations
+    - invited
+    - invites
+    - reserved
+    - revoked
+    - revokes
+  - term: take a side
+    definition: The creator choosing themselves for one side before start. Replacing a choice
+      clears readiness; taking the same accepted side again changes nothing.
+    forms:
+    - takes
+    - take
+  - term: assign a bot
+    definition: The creator choosing a bot for one side before start. Replacing any earlier
+      choice removes it and clears people's readiness; choosing the same bot again changes
+      nothing.
+    forms:
+    - assigns
+    - assigned
+    - replaced
+    - replaces
+  - term: readiness
+    definition: A participating person agreeing to the current sides and time choice before
+      start. Every changed choice clears all people's readiness. Bots need no confirmation.
+      A person may withdraw readiness before start.
+    forms:
+    - ready
+    - not ready
+    - becomes ready
+    - become ready
+    - no longer ready
+  - term: swap sides
+    definition: The creator exchanging all of White's and Black's choices before start. Any
+      people must become ready again.
+    forms:
+    - swaps
+    - swapped
+    - swapping
+  - term: game session status
+    definition: Whether a game session is configuring, active, completed or cancelled. A new
+      game follows a terminal game without reviving it.
+    forms:
+    - configuring
+    - active
+    - completed
+    - cancelled
+    - started
+    - finished
+    - startable
+  - term: game session choices
+    definition: The sides and time choice agreed before start. Start requires two participants
+      and every person ready. Starting freezes these choices. Choices that have since changed
+      cannot be replaced by an earlier attempt.
+    forms:
+    - choices
+    - earlier choices
+  - term: time choice
+    definition: An untimed game, or the same whole number of minutes from 1 to 180 for both
+      sides with a whole number of seconds increment from 0 to 60. Untimed games have no
+      increment; no delay or different times for the sides are offered.
+    forms:
+    - untimed
+    - timed
+  - term: game session outcome
+    definition: 'The final result: White wins, Black wins, a draw or cancellation with no
+      winner. Wins say checkmate, resignation, time, or the other participant staying away.
+      Every game is unrated and never changes puzzle progress. A finished result cannot be
+      replaced by a later action.'
+    forms:
+    - winner
+    - unrated
+    - resignation
+    - on time
+    - wins
+  - term: draw offer
+    definition: One participating person asking the other to agree to a draw in an active
+      game between two people. Only the other person accepts or declines; playing a move
+      clears the offer. After a declined offer, the person who offered may offer again only
+      once they have played their next move. Bots are not offered draws.
+    forms:
+    - offered a draw
+    - offers a draw
+    - accepts the draw
+    - declines the draw
+  - term: rematch
+    definition: A separate configuring game session after completion or cancellation, with
+      accepted participants swapped and the same time choice. Invitations are not inherited
+      and absent people become open places. People must agree again; the earlier game keeps
+      its outcome and move list.
+    forms:
+    - rematches
+  - term: game session refusal
+    definition: 'Why a person''s choice cannot take effect: authority, lifecycle, participant
+      relationship, a block, readiness, time choice, a draw offer just declined, an opponent
+      who may still return, changed choices or no connection. A refusal caused by a block
+      never says who blocked whom. No refused choice changes a side, starts play or happens
+      later on its own.'
+    forms:
+    - refusal
+  - term: game session move list
+    definition: The moves of one game in algebraic notation, kept with its final outcome.
+      Reviewing a played move shows that position without moving the live game; a move that
+      was never played cannot be reviewed.
+    forms:
+    - move list
+    published: true
+
+  - term: side control
+    definition: Who may move for a side in a game session, exclusively its accepted person
+      or chosen bot.
+    forms:
+    - control
+    - controls
+    - controller
+  - term: listen to the app
+    from: app-shell
+  - term: repetition
+    definition: The same position with the same side to move and the same rights appearing
+      again. The third appearance completes a game session as a draw.
+    forms:
+    - repeated
+    - second repetition
+    - third repetition
+  - term: stalemate
+    definition: The side to move is not in check but has no legal move. The game session ends
+      as a draw.
+    forms: [stalemated]
+  - term: mating material
+    definition: Pieces remaining that can produce checkmate, including help from the other
+      side's pieces. A bare king has none. Without it, running out of time cannot award a
+      win; in a game session, resignation cannot either.
+    forms:
+    - insufficient mating material
+    - remaining material
+    - bare king
+    - bare kings
+  - term: fifty moves
+    definition: Fifty moves by each side without a pawn move or capture end a game session
+      as a draw. A legal mating move completes checkmate before this draw.
+    forms:
+    - fiftieth
+    - quiet move
+    - quiet moves
+  - term: Puzzle Assistant
+    definition: >-
+      The talking character beside the board. Its observation explains the
+      current puzzle without claiming a chess fact it cannot establish.
+      Its words remain available without sound or movement.
+    forms: [assistant, assistant's, commentary]
+
+  - term: observation
+    definition: >-
+      One useful, justified explanation of the board or a proposed move.
+      A wrong move is described as a possibility because the board keeps
+      the position before it. Puzzle labels alone never justify a claim.
+    forms: [observations]
+
+  - term: hanging piece
+    definition: >-
+      A piece the opponent can legally capture without a legal recapture
+      of that attacker. The assistant names the piece and its square.
+    forms: [hanging knight, hanging rook, hanging bishop, hanging queen, hanging pawn]
+
+  - term: fork
+    definition: >-
+      One piece attacks at least two opposing pieces at once. The assistant
+      describes a knight fork only when two of its targets are kings,
+      queens or rooks, and a pinned knight cannot make the claimed captures.
+    forms: [forked]
+
+  - term: mute
+    definition: Stop the assistant's voice while keeping its words available.
+    forms: [muted, mutes, unmute, unmutes]
+
+  - term: reduced motion
+    definition: A person's choice to avoid decorative movement in the app.
+
+  - term: speech
+    definition: The assistant's observation spoken aloud; it never delays play.
+    forms: [speaking, speaks, spoken]
+
+  - term: first result
+    definition: >-
+      The first solved, failed or abandoned outcome recorded for a solver's
+      puzzle. If devices act apart, the outcome counted first is kept, and
+      every device of the account shows it.
+
+  - term: resume a chess puzzle
+    definition: >-
+      Return to a chess puzzle at its kept position.
+    forms: [resumed]
+
+  # --- The chessboard --------------------------------------------------------
+  # A reusable board with its own position and settings. The rules of chess,
+  # its pieces' moves and the keyboard are defined once above.
+
+  - term: activity
+    definition: The use presenting the chessboard and supplying its position and choices.
+  - term: chessboard
+    definition: A square chess board with eight files and eight ranks, usable on its own or within another activity.
+    forms: [chessboards, board, closes the chessboard, first chessboard, second chessboard, first board, second board, starts a chessboard]
+  - term: position
+    definition: Where each chess piece stands and whose turn it is.
+    forms: [displayed position, unusable position, starts a chessboard with an unusable position]
+  - term: king
+    source: FIDE Laws of Chess, Article 3.8
+  - term: queen
+    source: FIDE Laws of Chess, Article 3.4
+  - term: rook
+    source: FIDE Laws of Chess, Article 3.3
+  - term: bishop
+    source: FIDE Laws of Chess, Article 3.2
+  - term: knight
+    source: FIDE Laws of Chess, Article 3.6
+  - term: pawn
+    source: FIDE Laws of Chess, Article 3.7
+  - term: square
+    definition: One of the chessboard's sixty-four places, named by file and rank.
+  - term: selection
+    definition: The piece chosen to move and its permitted destinations.
+    forms: [selected, selects, select, deselects, deselected]
+  - term: drag
+    definition: Holding a piece and carrying it towards a destination; cancelling returns it without a move.
+    forms: [drags, dragging, dragged, drops, dropping, dropped, cancels the drag, begins dragging, switches away from the chessboard's activity]
+  - term: board settings
+    definition: Choices supplied by the activity embedding the chessboard; changes take effect at once.
+  - term: sound
+    definition: Chessboard feedback heard for moves when enabled; disabling prevents delayed feedback too.
+    forms: [sounds, silent, silence]
+  - term: orientation
+    definition: Which side faces the person; changing it never changes the position.
+  - term: interactivity
+    definition: Whether pieces may be moved; disabling cancels selection, dragging and promotion choices.
+    forms: [interactive]
+  - term: animation
+    definition: A piece sliding to its new square, with a captured piece remaining underneath until it arrives. A replacement position slides each piece to where it now stands and leaves no captured piece behind; one that interrupts an arrival places its pieces at once.
+    forms: [animations, animating, animated, capture remnant, arrival, arrivals, interrupted arrival, replay a completed move]
+  - term: visibility
+    definition: Whether the chessboard's activity is visible; hidden chessboards settle without replaying old motion when shown again.
+    forms: [visible, hidden, becomes visible, becomes hidden]
+  - term: resize
+    definition: A change in space for the chessboard; a held piece is put down when width changes, and becoming a preview abandons selection and promotion too.
+    forms: [resizes, resized, narrows the available space, narrows the chessboard, widens the chessboard]
+  - term: Space key
+    definition: The keyboard key that chooses its current chessboard square, selecting, deselecting or completing a move.
+    forms: [Space, chooses the keyboard's square with Space]
+  - term: Enter key
+    definition: Another keyboard key that chooses its current chessboard square, selecting, deselecting or completing a move.
+    forms: [Enter, chooses the keyboard's square with Enter]
+  - term: legal destination
+    definition: A square a selected piece may move to under the rules of chess, keeping its own king safe.
+  - term: last move
+    definition: The source and destination squares marked for the latest completed move.
+  - term: capture destination
+    definition: A selected piece's legal capture square, offered with a ring before the move, including an en passant square where the captured pawn does not stand.
+  - term: illegal destination
+    definition: A square that is not a legal destination for the chosen piece.
+  - term: pinned piece
+    definition: A piece protecting its own king from an opposing piece; it may move only while that king remains safe.
+    forms: [pinned]
+  - term: dead position
+    source: FIDE Laws of Chess, Article 5.2.2 (neither side can reach checkmate by any legal sequence)
+    forms: [dead, drawn, draw, dead-position draw]
+  - term: promotion choice
+    definition: The queen, rook, bishop or knight chosen to replace a pawn at the last rank; until decided or cancelled, no other piece can move.
+    forms: [pending promotion, pending promotion choice, chooses the promotion]
+  - term: cancel promotion
+    definition: Abandon an unfinished promotion, keeping the pawn on its source square and offering no move to the activity.
+    forms: [cancels the promotion, cancelled promotion, cancels the promotion with Escape]
+  - term: automatic queen promotion
+    definition: A board setting that replaces future last-rank pawn requests with a queen immediately; changing it preserves an already pending explicit choice.
+  - term: end sound
+    definition: The sound announcing that the chessboard has reached a position with no further moves, including checkmate and stalemate.
+  - term: fixed width
+    definition: The exact board width chosen by the activity, taking precedence over its available space.
+  - term: available space
+    definition: The width offered by the activity for a board without a fixed width.
+    forms: [available width, narrows the available space]
+  - term: pixel
+    definition: A unit of displayed width, measured independently of the screen's sharpness.
+    forms: [pixels]
+  - term: supported width
+    definition: Any board width from 196 through 16384 pixels, including fractional widths; the activity may still disable moves.
+  - term: preview
+    definition: A chessboard retaining its position and square meanings while offering no moves because its width is outside the supported range; unusable space offers no input either.
+    forms: [previews, room to move]
+  - term: coordinates
+    definition: The eight file names and eight rank names identifying the chessboard's squares; hiding them never changes a position.
+    forms: [coordinate]
+  - term: legal destination marks
+    definition: Dots for legal quiet destinations and rings for legal capture destinations; hiding them preserves selection and legal meaning.
+    forms: [quiet destination dot, capture ring, legal marking, legal marks]
+  - term: last move marks
+    definition: Optional markings of the latest completed move's source and destination; hiding them never changes its position.
+  - term: board colors
+    definition: The activity's chosen colors for the chessboard's squares, preserving pieces and unfinished choices.
+    forms: [green and cream board colors, square colors, board color choices, changing colors, earlier colors]
+  - term: move announcement
+    definition: The current move's spoken description, including check or a finished game; an unrelated replacement position clears the earlier announcement.
+  - term: activity annotations
+    definition: Arrows, colored square fills, rings and named badges supplied by the activity; personal annotation changes never remove them.
+    forms: [activity annotation, square annotations, square marks, supplies colored arrows, supplies square annotations, removes its annotations, fill, fills, ring, rings, badge, badges, line styles]
+  - term: primary color
+    definition: The activity's usual green for an arrow without a chosen color and for every personal arrow.
+    forms: [primary green, default appearance, chosen color, chosen colors, arrow's identity and color]
+  - term: danger color
+    definition: The red appearance the activity can choose for an arrow.
+    forms: [danger]
+  - term: feedback badge
+    definition: An activity's tick, cross or two exclamation marks on a square; usual appearances are green, red and blue respectively, at the upper-right unless another placement, color or a name is chosen.
+    forms: [feedback badges, feedback mark, feedback marks, tick, cross, exclamation marks, upper-right, centered tick, usual feedback badges, gold tick, usual symbols and colors, 'symbols, colors', feedback color]
+  - term: personal annotations
+    definition: Arrows and circles Alice adds without moving pieces; choosing any square removes these marks while preserving the activity's annotations, even when new drawing is disabled.
+    forms: [personal annotation, personal marks, personal arrows and circles]
+  - term: personal arrow
+    definition: Alice's mark from one named square to another; drawing an existing arrow again removes it, and completed changes offer personal arrows alone to the activity.
+    forms: [personal arrows, draws a personal arrow, begins drawing a personal arrow, finishes drawing the personal arrow, unfinished personal arrow]
+  - term: cancel personal arrow
+    definition: Abandon unfinished drawing without adding an arrow or announcing completed annotation changes.
+    forms: [cancels the personal arrow]
+  - term: personal circle
+    definition: Alice's ring around a named square; marking the same square again removes it, announces only the current personal arrows, and never makes a move.
+    forms: [personal circles, marks e4 with a personal circle]
+  - term: premove
+    definition: A waiting-side move queued for a future opponent reply, shown with a translucent destination preview while its real piece remains at source.
+    forms: [premoves, queues the premove, queue a premove, queues a premove, queue moves, wants to queue a, queues the same waiting-side premove, queued premoves, drags a premove, enable premoves, disable premoves]
+  - term: opponent reply
+    definition: A legal move supplied by the activity that completes at most the first queued premove; an invalidated premove disappears without another move being offered.
+    forms: [reply, replies, supplies Black's reply, supplies a reply that invalidates the premove]
+  - term: cancel premoves
+    definition: Abandon all queued waiting-side moves and their previews without moving their real pieces.
+    forms: [cancels premoves, cancels premoves with Escape]
+  - term: file
+    source: FIDE Laws of Chess, Article 2.4 (the eight vertical columns)
+    forms: [files]
+  - term: rank
+    source: FIDE Laws of Chess, Article 2.4 (the eight horizontal rows)
+    forms: [ranks]

@@ -1,0 +1,4 @@
+{
+  "summary": "The scrollable game status after a Word Tiles pass or exchange had no keyboard-accessible control.",
+  "regressionTest": "product/developer-tools/storybook-harness/tests/storybook/word-tiles/integration.checks.ts"
+}

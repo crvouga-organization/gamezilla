@@ -1,0 +1,113 @@
+import type { Timers } from '@platform/clock-shared/types';
+
+import type { Move } from './types';
+
+export type ChessMoveSoundPlayer = {
+  readonly playMove: () => void;
+  readonly playCapture: () => void;
+  readonly playCheck: () => void;
+  readonly playCheckmate: () => void;
+  readonly playStalemate: () => void;
+  readonly playCastle: () => void;
+  readonly playPromote: () => void;
+  readonly playIllegal: () => void;
+  readonly playGameEnd: () => void;
+};
+
+export type PostMoveAudio = {
+  readonly inCheck: boolean;
+  readonly isGameOver: boolean;
+  readonly isCheckmate?: boolean | undefined;
+  readonly isStalemate?: boolean | undefined;
+};
+
+export const PROMOTE_AFTER_CAPTURE_MS = 120;
+export const CHECK_AFTER_PRIMARY_MS = 160;
+export const GAME_END_AFTER_CHECK_MS = 220;
+
+export type MoveSoundStep = {
+  readonly atMs: number;
+  readonly sound: keyof ChessMoveSoundPlayer;
+};
+
+function primarySteps(move: Move, captureDelayMs: number): MoveSoundStep[] {
+  if (move.promotion) {
+    if (move.captured) {
+      return [
+        { atMs: captureDelayMs, sound: 'playCapture' },
+        {
+          atMs: captureDelayMs + PROMOTE_AFTER_CAPTURE_MS,
+          sound: 'playPromote',
+        },
+      ];
+    }
+    return [{ atMs: 0, sound: 'playPromote' }];
+  }
+  if (move.castle) return [{ atMs: 0, sound: 'playCastle' }];
+  if (move.captured) return [{ atMs: captureDelayMs, sound: 'playCapture' }];
+  return [{ atMs: 0, sound: 'playMove' }];
+}
+
+export function planMoveSounds(args: {
+  move: Move;
+  post: PostMoveAudio;
+  captureDelayMs: number;
+}): readonly MoveSoundStep[] {
+  const steps = primarySteps(args.move, args.captureDelayMs);
+  const last = steps[steps.length - 1];
+  const primaryOffsetMs = last === undefined ? 0 : last.atMs;
+  const followUpBase = primaryOffsetMs + CHECK_AFTER_PRIMARY_MS;
+  if (args.post.inCheck) steps.push({ atMs: followUpBase, sound: 'playCheck' });
+  if (args.post.isGameOver) {
+    const gameEndAt =
+      followUpBase + (args.post.inCheck ? GAME_END_AFTER_CHECK_MS : 0);
+    const sound: keyof ChessMoveSoundPlayer = args.post.isCheckmate
+      ? 'playCheckmate'
+      : args.post.isStalemate
+        ? 'playStalemate'
+        : 'playGameEnd';
+    steps.push({ atMs: gameEndAt, sound });
+  }
+  return steps;
+}
+
+export type MoveSoundScheduler = {
+  readonly apply: (
+    move: Move,
+    post: PostMoveAudio,
+    options: { captureDelayMs: number }
+  ) => void;
+  readonly dispose: () => void;
+};
+
+export function createMoveSoundScheduler(
+  player: ChessMoveSoundPlayer,
+  timers: Timers
+): MoveSoundScheduler {
+  let pending: unknown[] = [];
+  const clearAll = () => {
+    for (const handle of pending) timers.clearTimeout(handle);
+    pending = [];
+  };
+  return {
+    apply(move, post, options) {
+      clearAll();
+      for (const step of planMoveSounds({
+        move,
+        post,
+        captureDelayMs: options.captureDelayMs,
+      })) {
+        if (step.atMs <= 0) {
+          player[step.sound]();
+          continue;
+        }
+        pending.push(
+          timers.setTimeout(() => {
+            player[step.sound]();
+          }, step.atMs)
+        );
+      }
+    },
+    dispose: clearAll,
+  };
+}

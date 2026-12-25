@@ -1,4 +1,0 @@
-{
-  "summary": "The ten-game picker and game headers displayed generic emoji instead of each game's custom board miniature.",
-  "regressionTest": "pkgs/ui-root-harness-ts/tests/game-tile-art.test.tsx"
-}

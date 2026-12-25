@@ -1,0 +1,201 @@
+import { describe, expect, test } from 'bun:test';
+import type { Timers } from '@platform/clock-shared/types';
+import type {
+  ClientTransport,
+  ClientTransportHandlers,
+} from '@platform/room-shared/transport';
+import {
+  partitionAwareRoomTransport,
+  ROOM_HEARTBEAT_MS,
+} from '@product/test-world-harness/partition-aware-room-transport';
+
+type FakeServer = {
+  readonly live: Set<number>;
+  readonly received: unknown[];
+};
+
+function fakeConnection(server: FakeServer, id: number): ClientTransport {
+  const handlers: ClientTransportHandlers[] = [];
+  let open = false;
+  return {
+    get isConnected() {
+      return open;
+    },
+    connect() {
+      server.live.add(id);
+      open = true;
+      for (const h of handlers) h.onOpen?.();
+    },
+    sendJson(payload) {
+      server.received.push(payload);
+    },
+    subscribe: () => () => undefined,
+    onHandlers(h) {
+      handlers.push(h);
+      return () => undefined;
+    },
+    destroy() {
+      server.live.delete(id);
+      open = false;
+    },
+  };
+}
+
+const TIMER_PASS_LIMIT = 100_000;
+
+function manualTimers(): Timers & { readonly advance: (ms: number) => void } {
+  let now = 0;
+  const intervals = new Map<
+    number,
+    { fn: () => void; ms: number; at: number }
+  >();
+  let next = 1;
+  return {
+    setTimeout: () => 0,
+    clearTimeout: () => undefined,
+    setInterval: (fn, ms) => {
+      const id = next++;
+      intervals.set(id, { fn, ms, at: now + ms });
+      return id;
+    },
+    clearInterval: (handle) => {
+      if (typeof handle === 'number') intervals.delete(handle);
+    },
+    advance(ms) {
+      const until = now + ms;
+      for (let pass = 0; pass < TIMER_PASS_LIMIT; pass++) {
+        const due = [...intervals.values()].filter((i) => i.at <= until);
+        if (due.length === 0) {
+          now = until;
+          return;
+        }
+        for (const i of due) {
+          now = i.at;
+          i.at += i.ms;
+          i.fn();
+        }
+      }
+      throw new Error('manual timers did not settle');
+    },
+  };
+}
+
+function setup() {
+  const server: FakeServer = { live: new Set(), received: [] };
+  const timers = manualTimers();
+  let reachable = true;
+  let opened = 0;
+  const events: string[] = [];
+  const transport = partitionAwareRoomTransport({
+    open: () => fakeConnection(server, ++opened),
+    reachable: () => reachable,
+    timers,
+  });
+  transport.onHandlers({
+    onOpen: () => events.push('open'),
+    onClose: () => events.push('close'),
+  });
+  return {
+    server,
+    timers,
+    transport,
+    events,
+    setReachable: (value: boolean) => {
+      reachable = value;
+    },
+  };
+}
+
+const SUITE = 'partition-aware room transport';
+
+describe(SUITE, () => {
+  // regression: room-short-partition-loses-commands
+  test('an unsent frame closes even a partition shorter than one heartbeat', async () => {
+    const t = setup();
+    await t.transport.connect();
+    t.setReachable(false);
+    t.transport.sendJson({ command: 'offline solve' });
+    t.setReachable(true);
+    expect(t.transport.isConnected).toBe(false);
+    expect(t.events).toEqual(['open', 'close']);
+    t.timers.advance(ROOM_HEARTBEAT_MS);
+    expect(t.events).toEqual(['open', 'close', 'open']);
+    expect(t.server.received).toEqual([]);
+  });
+
+  test('a partition drops the connection within a heartbeat, and nothing is sent across it', async () => {
+    const t = setup();
+    await t.transport.connect();
+    expect(t.server.live.size).toBe(1);
+
+    t.setReachable(false);
+    t.transport.sendJson({ lost: true });
+    t.timers.advance(ROOM_HEARTBEAT_MS);
+    expect(t.server.live.size).toBe(0);
+    expect(t.transport.isConnected).toBe(false);
+    expect(t.server.received).toEqual([]);
+    expect(t.events).toEqual(['open', 'close']);
+  });
+});
+
+describe(SUITE, () => {
+  test('healing reconnects exactly once', async () => {
+    const t = setup();
+    await t.transport.connect();
+    t.setReachable(false);
+    t.timers.advance(ROOM_HEARTBEAT_MS * 3);
+    t.setReachable(true);
+    t.timers.advance(ROOM_HEARTBEAT_MS * 3);
+    expect(t.server.live.size).toBe(1);
+    expect(t.transport.isConnected).toBe(true);
+    expect(t.events).toEqual(['open', 'close', 'open']);
+  });
+
+  test('connecting while cut off fails, then joins once the network is back', async () => {
+    const t = setup();
+    t.setReachable(false);
+    await expect(t.transport.connect()).rejects.toThrow('unreachable');
+    expect(t.server.live.size).toBe(0);
+    t.setReachable(true);
+    t.timers.advance(ROOM_HEARTBEAT_MS);
+    expect(t.server.live.size).toBe(1);
+  });
+
+  test('a reconnect that fails is retried on the next heartbeat', async () => {
+    const server: FakeServer = { live: new Set(), received: [] };
+    const timers = manualTimers();
+    let reachable = true;
+    let opened = 0;
+    const transport = partitionAwareRoomTransport({
+      open: () => {
+        opened += 1;
+        const conn = fakeConnection(server, opened);
+        return opened === 2
+          ? { ...conn, connect: () => Promise.reject(new Error('refused')) }
+          : conn;
+      },
+      reachable: () => reachable,
+      timers,
+    });
+    await transport.connect();
+    reachable = false;
+    timers.advance(ROOM_HEARTBEAT_MS);
+    reachable = true;
+    timers.advance(ROOM_HEARTBEAT_MS);
+    await Promise.resolve();
+    await Promise.resolve();
+    expect(server.live.size).toBe(0);
+    timers.advance(ROOM_HEARTBEAT_MS);
+    expect(server.live.size).toBe(1);
+    expect(transport.isConnected).toBe(true);
+  });
+
+  test('destroy leaves the room and stops the heartbeat', async () => {
+    const t = setup();
+    await t.transport.connect();
+    t.transport.destroy();
+    expect(t.server.live.size).toBe(0);
+    t.timers.advance(ROOM_HEARTBEAT_MS * 5);
+    expect(t.server.live.size).toBe(0);
+  });
+});

@@ -1,0 +1,4 @@
+{
+  "summary": "Placing a Quoridor wall required leaving the board to choose its orientation.",
+  "regressionTest": "product/games/quoridor/quoridor-client/tests/quoridor-direct-play.test.tsx"
+}

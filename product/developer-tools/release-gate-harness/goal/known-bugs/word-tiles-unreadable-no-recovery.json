@@ -1,0 +1,4 @@
+{
+  "summary": "Unreadable Word Tiles position offered update advice without an actionable recovery link.",
+  "regressionTest": "product/games/word-tiles/word-tiles-client/tests/word-tiles-board.test.tsx"
+}

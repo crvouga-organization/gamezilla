@@ -1,0 +1,20 @@
+[
+  {
+    "file": "libs/srp-lint-harness-ts/srp-ratchet.json",
+    "find": "    \"SRP-PKG-NAME\": 1,\n",
+    "replace": "",
+    "count": 1
+  },
+  {
+    "file": "libs/tools-harness-ts/scripts/agent-text.ts",
+    "find": "  'docs/audits/bdd/inventory.md': 90112,",
+    "replace": "  'docs/audits/bdd/inventory.md': 96256,",
+    "count": 1
+  },
+  {
+    "file": "libs/tools-harness-ts/scripts/agent-text.ts",
+    "find": "  'docs/audits/bdd/findings.md': 57344,",
+    "replace": "  'docs/audits/bdd/findings.md': 59392,",
+    "count": 1
+  }
+]

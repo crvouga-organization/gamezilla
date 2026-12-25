@@ -1,0 +1,30 @@
+{
+  "$schema": "https://v2-11-3.turborepo.dev/schema.json",
+  "extends": ["//"],
+  "tasks": {
+    "src": {
+      "dependsOn": [
+        "@platform/assert-shared#src",
+        "@platform/outbox-shared#src",
+        "@platform/room-shared#src",
+        "@platform/sql-client-shared#src",
+        "@platform/sql-shared#src",
+        "@platform/sync-engine-results-shared#src",
+        "@platform/sync-engine-server#src",
+        "@platform/sync-engine-shared#src",
+        "@platform/turn-game-shared#src",
+        "@product/app-module-shared#src",
+        "@product/game-matchmaking-shared#src",
+        "@product/game-matchmaking-upkeep-shared#src",
+        "@product/game-session-app-module-shared#src",
+        "@product/game-session-shared#src",
+        "@product/notifications-server#src",
+        "@product/notifications-shared#src",
+        "@product/permissions-server#src",
+        "@product/permissions-shared#src",
+        "@product/profile-shared#src",
+        "@product/spaces-shared#src"
+      ]
+    }
+  }
+}

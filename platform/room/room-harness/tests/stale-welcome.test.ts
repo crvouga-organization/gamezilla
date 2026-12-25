@@ -1,0 +1,34 @@
+import { expect, test } from 'bun:test';
+import { MAX_WELCOME_ENTRIES_PER_FRAME } from '@platform/room-shared/bounds';
+import { ROOM_WIRE_KIND, WIRE_VERSION } from '@platform/room-shared/wire';
+import { openClient, tallyEntry } from './client-rig';
+
+function batch(fromSeq: number, count: number, lastSeq: number) {
+  return {
+    v: WIRE_VERSION,
+    kind: ROOM_WIRE_KIND.welcome,
+    fromSeq,
+    lastSeq,
+    entries: Array.from({ length: count }, (_, i) =>
+      tallyEntry(fromSeq + 1 + i, 'bob', 1)
+    ),
+  };
+}
+
+// regression: room-stale-partial-welcome-resets-replica
+test('a stale duplicate of a partial welcome leaves the caught-up part and the catch-up goes on', async () => {
+  const rig = await openClient();
+  rig.transport.connect();
+  const total = MAX_WELCOME_ENTRIES_PER_FRAME * 2 + 7;
+  const first = batch(0, MAX_WELCOME_ENTRIES_PER_FRAME, total);
+  rig.transport.deliver(first);
+  expect(rig.room.diagnostics.sequence()).toBe(MAX_WELCOME_ENTRIES_PER_FRAME);
+  rig.transport.deliver(first);
+  expect(rig.room.diagnostics.sequence()).toBe(MAX_WELCOME_ENTRIES_PER_FRAME);
+  rig.transport.deliver(
+    batch(MAX_WELCOME_ENTRIES_PER_FRAME, MAX_WELCOME_ENTRIES_PER_FRAME, total)
+  );
+  rig.transport.deliver(batch(MAX_WELCOME_ENTRIES_PER_FRAME * 2, 7, total));
+  expect(rig.room.diagnostics.sequence()).toBe(total);
+  expect(rig.errors).toEqual([]);
+});

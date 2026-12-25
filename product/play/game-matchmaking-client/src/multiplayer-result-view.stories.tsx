@@ -1,0 +1,287 @@
+import { Narrative } from '@platform/ui-semantic-client/semantic-content';
+import { Status } from '@platform/ui-semantic-client/semantic-status';
+import { expect, userEvent, within } from 'storybook/test';
+import type { Meta, StoryObj } from 'storybook-solidjs-vite';
+import { MatchmakingScreenView } from './matchmaking-screen-view';
+import {
+  renderStory,
+  STORY_FINISHED_GAME,
+  STORY_PARAMETERS,
+  StoryAvatar,
+  storyArgs,
+} from './matchmaking-screen-view.example';
+import type { MultiplayerResultShown } from './multiplayer-result-card';
+
+function caption(reason: string, change: number) {
+  return {
+    caption: reason,
+    rating: (
+      <Status
+        subject="fact"
+        meaning={
+          change > 0 ? 'success' : change < 0 ? 'destructive' : 'neutral'
+        }
+        label={
+          change === 0
+            ? 'Rating unchanged'
+            : `Rating ${change > 0 ? '+' : ''}${change}`
+        }
+      />
+    ),
+  };
+}
+
+function ratingAfter(before: number, score: string): string {
+  if (score === '1') return String(before + 8);
+  if (score === '0') return String(before - 8);
+  return String(before);
+}
+
+function duel(own: string, theirs: string): MultiplayerResultShown['players'] {
+  return [
+    {
+      id: 'white',
+      name: 'alice',
+      avatar: <StoryAvatar who="alice" purpose="result" />,
+      score: own,
+      winner: own === '1',
+      detail: (
+        <Narrative purpose="metadata">{ratingAfter(1500, own)}</Narrative>
+      ),
+    },
+    {
+      id: 'black',
+      name: 'Bob',
+      avatar: <StoryAvatar who="bob" purpose="result" />,
+      score: theirs,
+      winner: theirs === '1',
+      detail: (
+        <Narrative purpose="metadata">{ratingAfter(1487, theirs)}</Narrative>
+      ),
+    },
+  ];
+}
+
+const won = (): MultiplayerResultShown => ({
+  players: duel('1', '0'),
+  verdict: 'won',
+  title: 'You won',
+  ...caption('By resignation.', 8),
+});
+
+const meta = {
+  id: 'screens-matchmaking-result',
+  title: 'Screens/Space/Matchmaking/Result',
+  component: MatchmakingScreenView,
+  tags: ['autodocs'],
+  parameters: STORY_PARAMETERS,
+  render: (args) => renderStory({ result: won() })(args),
+  args: {
+    ...storyArgs(),
+    stage: 'finished',
+    game: STORY_FINISHED_GAME,
+  },
+} satisfies Meta<typeof MatchmakingScreenView>;
+export default meta;
+type Story = StoryObj<typeof meta>;
+
+/** The game is over: the result card over the final board, a rematch or a new opponent under it. */
+export const AfterTheGame: Story = {};
+
+/** A rematch offered to the person is the one filled command. */
+export const RematchOffered: Story = {
+  render: (args) =>
+    renderStory({
+      result: {
+        verdict: 'lost',
+        players: duel('0', '1'),
+        title: 'You lost',
+        ...caption('By resignation. Bob offered you a rematch.', -8),
+      },
+    })(args),
+  args: { game: { ...STORY_FINISHED_GAME, rematch: 'answer' } },
+};
+
+/** A drawn game says so, in its own tone. */
+export const Drawn: Story = {
+  render: (args) =>
+    renderStory({
+      result: {
+        verdict: 'drawn',
+        players: duel('½', '½'),
+        title: 'The game was drawn',
+        ...caption('Drawn by agreement.', 0),
+      },
+    })(args),
+};
+
+/**
+ * An aborted game has no result to rematch and no record to keep: aborted
+ * on a missed first move, its board is empty and it has nothing to review.
+ */
+export const Aborted: Story = {
+  render: (args) =>
+    renderStory({
+      shown: 0,
+      result: {
+        verdict: 'aborted',
+        title: 'The game was aborted',
+        caption: "The first move wasn't made in time.",
+      },
+    })(args),
+  args: {
+    game: {
+      ...STORY_FINISHED_GAME,
+      rematch: 'none',
+      record: null,
+      moves: { moves: [], shownPly: 0, reviewing: null, heading: 'Column' },
+    },
+  },
+};
+
+/** A watcher reads the result and may step through the moves. */
+export const Watching: Story = {
+  render: (args) =>
+    renderStory({
+      watching: true,
+      result: {
+        verdict: 'observed',
+        title: 'alice won',
+        caption: 'By resignation.',
+      },
+    })(args),
+  args: {
+    game: { ...STORY_FINISHED_GAME, rematch: 'none', newOpponent: false },
+  },
+};
+
+/** A rematch offered by this person waits calmly for the opponent's answer. */
+export const RematchRequested: Story = {
+  args: { game: { ...STORY_FINISHED_GAME, rematch: 'offered' } },
+};
+
+/** A bigger game finds new players and shows rematch agreement progress. */
+export const ManyPlayers: Story = {
+  args: {
+    title: 'Hearts',
+    game: {
+      ...STORY_FINISHED_GAME,
+      players: 4,
+      rematch: 'offered',
+      rematchVotes: { agreed: 2, total: 4 },
+    },
+  },
+};
+
+/** Offline: a rematch waits for the connection. */
+export const Offline: Story = { args: { online: false } };
+
+/** A new search was refused: finish the other game first. */
+export const CommandRefused: Story = {
+  args: { error: 'Multiplayer game could not accept that command.' },
+};
+
+/** Review a finished game in its moves sheet and copy its record. */
+export const OpenMoves: Story = {
+  play: async ({ args, canvasElement }) => {
+    const canvas = within(canvasElement);
+    const dialog = await canvas.findByRole('dialog', { name: 'Game over' });
+    await userEvent.click(
+      await within(dialog).findByTestId('multiplayer-open-moves')
+    );
+    const copy = await canvas.findByTestId('multiplayer-copy-game-record');
+    await userEvent.click(copy);
+    await expect(args.commands.copy).toHaveBeenCalledWith(
+      STORY_FINISHED_GAME.record?.record
+    );
+    await expect(
+      await canvas.findByRole('button', { name: 'Back one move' })
+    ).toBeVisible();
+  },
+};
+
+/** Seeking a new opponent is the result's one filled command. */
+export const NewOpponent: Story = {
+  play: async ({ args, canvasElement }) => {
+    const canvas = within(canvasElement);
+    const dialog = await canvas.findByRole('dialog', { name: 'Game over' });
+    await userEvent.click(
+      await within(dialog).findByTestId('multiplayer-new-opponent')
+    );
+    await expect(args.commands.newOpponent).toHaveBeenCalled();
+  },
+};
+
+/** The person lost on time: the result, the rating it cost, and a rematch to offer. */
+export const LostOnTime: Story = {
+  render: (args) =>
+    renderStory({
+      result: {
+        verdict: 'lost',
+        players: duel('0', '1'),
+        title: 'You lost',
+        ...caption('Red ran out of time.', -9),
+      },
+    })(args),
+};
+
+/** A casual game says its result left the rating alone. */
+export const Casual: Story = {
+  render: (args) =>
+    renderStory({
+      result: {
+        verdict: 'won',
+        players: duel('1', '0'),
+        title: 'You won',
+        caption: 'By resignation.',
+        rating: (
+          <Status
+            subject="result"
+            meaning="neutral"
+            label="Casual game, rating unchanged"
+          />
+        ),
+      },
+    })(args),
+  args: { game: { ...STORY_FINISHED_GAME, stakes: 'casual' } },
+};
+
+/** The win of a person who waited a minute for somebody who left. */
+export const WonByStaying: Story = {
+  render: (args) =>
+    renderStory({
+      result: { ...won(), ...caption('The other player stayed away.', 8) },
+    })(args),
+};
+
+/** The others finished the game; leaving it counts as a loss. */
+export const LeftBeforeTheEnd: Story = {
+  render: (args) =>
+    renderStory({
+      result: {
+        verdict: 'lost',
+        title: 'You lost',
+        ...caption('You left before the end, so it counts as a loss.', -8),
+      },
+    })(args),
+  args: {
+    title: 'Hearts',
+    game: { ...STORY_FINISHED_GAME, players: 4, rematch: 'none' },
+  },
+};
+
+/** The last person at the table wins when everybody else left. */
+export const EveryoneElseLeft: Story = {
+  render: (args) =>
+    renderStory({
+      result: {
+        verdict: 'won',
+        title: 'You won',
+        ...caption('Everyone else left.', 8),
+      },
+    })(args),
+  args: {
+    title: 'Hearts',
+    game: { ...STORY_FINISHED_GAME, players: 4, rematch: 'none' },
+  },
+};

@@ -1,0 +1,166 @@
+import { expect, test } from 'bun:test';
+import { ROOM_PRESENCE_IDENTITY } from '@platform/room-shared/builtin';
+import { hostedSpaceId } from '@product/game-matchmaking-harness/multiplayer-spaces';
+import { establishGameSession } from '@product/game-session-harness/game-session-lineup';
+import type { TurnHarnessGame } from '@product/game-session-harness/harness-game';
+import {
+  type PrivateSetupCheckpoint,
+  privateSetupCheckpoint,
+  privateSetupWireFromCheckpoint,
+} from '@product/game-session-harness/private-setup-checkpoint';
+import {
+  deviceRowsOf,
+  roomHistorySentTo,
+} from '@product/game-session-harness/private-setup-observation';
+import { SpaceAwayChanged } from '@product/spaces-shared/space-members-messages';
+import type { OpenHarness } from '@product/test-world-harness/open-harness';
+import { openConformanceHarness } from '../../conformance-world';
+import { forEveryTurnGame } from '../game-suite';
+
+function knownSetups(game: TurnHarnessGame) {
+  const setups = game.fixtures.setups;
+  if (setups === undefined) throw new Error(`${game.label} names no setups`);
+  return setups;
+}
+
+function anotherSetup(game: TurnHarnessGame, than: string): string {
+  const setup = game.shared.turnGame.rules.setup;
+  if (setup === undefined) throw new Error(`${game.label} has no setups`);
+  for (let draw = 0; draw < 64; draw += 1) {
+    const drawn = setup.random(() => (draw + 0.5) / 64);
+    if (drawn !== than) return drawn;
+  }
+  throw new Error(`${game.label} draws no other setup`);
+}
+
+function withObservedPresence(checkpoint: PrivateSetupCheckpoint) {
+  const creator = checkpoint.people.find(
+    (person) => person.actor === checkpoint.creator
+  );
+  if (creator === undefined) throw new Error('No creator in paired checkpoint');
+  // regression: private-setup-independent-bootstrap
+  const actor = { id: ROOM_PRESENCE_IDENTITY, clientId: 'scheduler' };
+  const prefix = [
+    {
+      seq: checkpoint.room.lastSeq + 1,
+      event: SpaceAwayChanged({
+        away: { [creator.identity]: checkpoint.at + 2 },
+      }),
+      actor,
+      ts: checkpoint.at + 2,
+    },
+    {
+      seq: checkpoint.room.lastSeq + 2,
+      event: SpaceAwayChanged({ away: {} }),
+      actor,
+      ts: checkpoint.at + 100,
+    },
+  ];
+  return {
+    ...checkpoint,
+    at: checkpoint.at + 100,
+    room: {
+      ...checkpoint.room,
+      lastSeq: checkpoint.room.lastSeq + 2,
+      entries: [...checkpoint.room.entries, ...prefix],
+    },
+  };
+}
+
+async function sentTo(s: OpenHarness, actor: string): Promise<string> {
+  const spaceId = await s.read(hostedSpaceId, 'alice');
+  if (spaceId === null) throw new Error('Alice hosts no space');
+  return s.read(roomHistorySentTo, actor, spaceId);
+}
+
+async function hiddenSetupLeavesWireUnchanged(
+  game: TurnHarnessGame
+): Promise<void> {
+  await using s = await openConformanceHarness();
+  await s.apply(establishGameSession, game.shared.id, {
+    watchers: ['carol'],
+    ready: false,
+    active: false,
+  });
+  const checkpoint = withObservedPresence(
+    await s.read(privateSetupCheckpoint, 'alice', ['alice', 'bob', 'carol'])
+  );
+  const seen: string[] = [];
+  for (const black of [
+    knownSetups(game).black,
+    anotherSetup(game, knownSetups(game).black),
+  ]) {
+    seen.push(
+      await s.read(privateSetupWireFromCheckpoint, checkpoint, {
+        setups: { alice: knownSetups(game).white, bob: black },
+        observers: ['alice', 'carol'],
+      })
+    );
+  }
+  for (const entry of checkpoint.room.entries.slice(-2))
+    expect(seen[0]).toContain(JSON.stringify(entry.event));
+  expect(seen[1]).toBe(seen[0]);
+}
+
+forEveryTurnGame(
+  import.meta.path,
+  (game) => {
+    const setups = () => knownSetups(game);
+    const opening = () => game.fixtures.firstSideVictory.slice(0, 2);
+
+    test('each person receives their own setup alone; a watcher receives none', async () => {
+      await using s = await openConformanceHarness();
+      await s.apply(establishGameSession, game.shared.id, {
+        watchers: ['carol'],
+        moves: opening(),
+      });
+      const { white, black } = setups();
+      const alice = await sentTo(s, 'alice');
+      const bob = await sentTo(s, 'bob');
+      const carol = await sentTo(s, 'carol');
+      expect([alice.includes(white), alice.includes(black)]).toEqual([
+        true,
+        false,
+      ]);
+      expect([bob.includes(white), bob.includes(black)]).toEqual([false, true]);
+      expect([carol.includes(white), carol.includes(black)]).toEqual([
+        false,
+        false,
+      ]);
+      for (const [person, own] of [
+        ['alice', white],
+        ['bob', black],
+        ['carol', null],
+      ] as const) {
+        const rows = await s.read(deviceRowsOf, person);
+        for (const hidden of [white, black])
+          if (hidden !== own) expect(rows).not.toContain(hidden);
+      }
+    }, 240_000);
+
+    test("a bot's setup reaches nobody, the creator included", async () => {
+      await using s = await openConformanceHarness();
+      await s.apply(establishGameSession, game.shared.id, {
+        second: 'bot',
+        watchers: ['carol'],
+      });
+      const { white } = setups();
+      for (const person of ['alice', 'carol']) {
+        const sent = await sentTo(s, person);
+        const chosen = [...sent.matchAll(/"setup":"([^"]*)"/g)].map(
+          (m) => m[1]
+        );
+        expect(chosen).toEqual(person === 'alice' ? [white] : []);
+      }
+    }, 240_000);
+
+    // regression: private-setup-independent-bootstrap
+    // regression: space-join-announcement-optimistic-race
+    test(
+      "what a person receives does not change when only the other side's hidden setup does",
+      () => hiddenSetupLeavesWireUnchanged(game),
+      240_000
+    );
+  },
+  ['a private setup', 'two seats']
+);

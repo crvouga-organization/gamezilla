@@ -3,18 +3,21 @@ import { createHash } from 'node:crypto';
 import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import {
+  productSpecFile,
+  specTreeFiles,
+} from '../../../platform/spec-languages/conformance-server/src/spec-locations';
+import { isSpecPath } from '../../../platform/spec-languages/conformance-shared/src/spec-paths';
+import {
   cell,
   check,
   HERE,
   isRecord,
-  posixRel,
   ROOT,
   type Row,
   repairRows,
   sameSet,
   sha256,
   unique,
-  walkFiles,
   writeLine,
 } from './verify-io';
 
@@ -115,7 +118,7 @@ function checkReleaseRow(
   const path = cell(row, 'feature');
   check(
     existsSync(join(ROOT, path)) &&
-      path.startsWith('specs/') &&
+      isSpecPath(path) &&
       path.endsWith('.feature'),
     path
   );
@@ -186,11 +189,9 @@ function verifyDecisionRepairs(): {
 } {
   const decisions = repairRows('comparison-results', 'path', 'obligation');
   const gaps = repairRows('server-gaps', 'path', 'obligation', 'input');
-  const dmnFiles = walkFiles(join(ROOT, 'specs')).filter((f) =>
-    f.endsWith('.dmn')
-  );
+  const dmnFiles = specTreeFiles(ROOT).filter((path) => path.endsWith('.dmn'));
   const hashes = new Map(
-    dmnFiles.map((file) => [posixRel(ROOT, file), sha256(readFileSync(file))])
+    dmnFiles.map((path) => [path, sha256(readFileSync(join(ROOT, path)))])
   );
   const paths = new Set([...decisions.values()].map((r) => r['path'] ?? ''));
   check(sameSet(new Set(hashes.keys()), paths), 'decision file coverage');
@@ -251,11 +252,12 @@ function verifyRouteRepairs(): {
   readonly verified: number;
 } {
   const routes = repairRows('route-results', 'route');
-  const specsDir = join(ROOT, 'specs');
   const model = createHash('sha256')
-    .update(readFileSync(join(specsDir, 'product.machine.json')))
+    .update(
+      readFileSync(join(ROOT, productSpecFile(ROOT, 'product.machine.json')))
+    )
     .update(Uint8Array.from([0]))
-    .update(readFileSync(join(specsDir, 'journeys.yaml')))
+    .update(readFileSync(join(ROOT, productSpecFile(ROOT, 'journeys.yaml'))))
     .digest('hex');
   check(
     sameSet(

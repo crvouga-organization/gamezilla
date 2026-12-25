@@ -1,6 +1,0 @@
-{
-  "plugin:./libs/tools-harness-ts/biome-plugins/import-no-ui-framework.grit": [
-    "**/pkgs/http-client-shared-ts/src/origin-availability.ts",
-    "**/pkgs/http-client-shared-ts/src/types.ts"
-  ]
-}

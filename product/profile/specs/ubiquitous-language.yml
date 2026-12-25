@@ -1,0 +1,428 @@
+# The ubiquitous language of Identity: every word its specs use for who a
+# person is to the product. Other contexts borrow the published terms (guest,
+# account, sign in, sign out, sign-in method, username, avatar, profile, no
+# longer allowed, stand-in name, stop allowing, start allowing) with
+# `from: profile`; see the context map in “Product behavior and evidence”.
+context: Identity
+purpose: >-
+  Who a person is to the product: a guest with a username and avatar from
+  the moment they arrive, and an account they can sign in to on any device
+  with Google or Apple, and never lose their way back into.
+
+terms:
+  - term: personal data
+    definition: >-
+      Information about an identifiable person that the app keeps: their
+      profile and sign-in methods, devices, preferences, friendships,
+      requests and blocks, spaces, puzzle attempts and progress, inbox
+      items, and membership and payment history. It includes information
+      observed from their use of the app as well as what they supplied.
+    forms: [personal data's]
+    published: true
+
+  - term: account deletion
+    definition: >-
+      A person permanently giving up their account after proving it is theirs
+      and confirming the consequences. The account cannot be used again;
+      their ordinary personal data is erased within 30 days. A later sign-in
+      starts afresh instead of recovering the deleted account.
+    forms: [delete their account, deletes their account, deleted account, deleted accounts, confirms account deletion, account deletion has been confirmed, confirmed deletion]
+    published: true
+
+  - term: personal-data export
+    definition: >-
+      A private copy of the person's personal data, ready within 24 hours
+      after they ask. It includes a readable summary and reusable detail,
+      and is available to that recently proven account for 7 days after it
+      becomes ready. It never contains another person's private data.
+    forms: [personal-data exports, export, exports, export's]
+    published: true
+
+  - term: retention
+    definition: >-
+      How long personal data is kept and why. Ordinary account data lasts
+      while the person keeps the account and is erased within 30 days of
+      deletion; exports last 7 days after becoming ready. Minimum payment
+      records and a specific legal preservation obligation are exceptions
+      disclosed to the person, with their purpose and end condition.
+    forms: [retention period, retention periods]
+    published: true
+
+  - term: recently proven account
+    definition: >-
+      An account whose person completed signing in with a connected sign-in
+      method within the last 10 minutes. Deletion and export require this
+      proof again when those 10 minutes are over.
+    forms: [recently proven accounts]
+    published: true
+
+  # Published language
+
+  - term: guest
+    definition: >-
+      A person using the app without an account. A guest already has a
+      username, an avatar and a profile of their own, and keeps them when
+      they sign in.
+    forms: [guests, guest's]
+    avoid: [anonymous user, logged-out user]
+    published: true
+
+  - term: account
+    definition: >-
+      Who a person is to the product once they have signed in: their profile,
+      their sign-in methods, and every device signed into it. A person's first
+      sign in with an outside account nothing signs into yet starts a new
+      account, unless it is an address match for one they already have.
+    forms: [accounts, account's]
+    avoid: [user account, login, app account]
+    published: true
+
+  - term: sign in
+    definition: >-
+      Get into an account on a device with one of its sign-in methods. Signing
+      in needs a connection. A guest who signs in keeps their profile; a
+      person signing back in gets their account's profile back.
+    forms: [signs in, signed in, signing in, sign-in, sign-ins, signed-in]
+    avoid: [log in, logs in, logged in, logging in, sign up, signs up]
+    published: true
+
+  - term: sign out
+    definition: >-
+      Leave an account on one device. It happens at once, with or without a
+      connection; the person's other devices stay signed in.
+    forms: [signs out, signed out, signing out]
+    avoid: [log out, logs out, logged out, logout]
+    published: true
+
+  - term: sign-in method
+    definition: >-
+      A way a person gets into their account: Google or Apple, each through
+      one outside account. An account has at most one of each, and always
+      keeps at least one.
+    forms: [sign-in methods]
+    avoid: [way in, ways in, way to sign in, login method, auth method]
+    published: true
+
+  - term: username
+    definition: >-
+      The name a person goes by, shown as @name: unique regardless of letter
+      case and saved in lowercase. Every newcomer gets one of their own.
+      Connected devices show the same shared name under the naming rules
+      they know. A person can choose a name offline under the rules their
+      device knows; it appears for them at once and is shared when the
+      connection returns. Until then, other people keep the last shared name.
+    forms: [usernames, username's]
+    avoid: [handle, display name, nickname, screen name]
+    published: true
+
+  - term: avatar
+    definition: >-
+      The picture on a person's profile: an avatar style drawn from an avatar
+      seed. Every newcomer starts with one of their own.
+    forms: [avatars, avatar's]
+    avoid: [profile picture, profile photo, profile image]
+    published: true
+
+  - term: profile
+    definition: >-
+      How a person shows up to everyone: their username and avatar. It goes
+      with their account to every device they sign in on.
+    forms: [profiles, profile's]
+    avoid: [user profile]
+    published: true
+
+  # Signing in and out
+
+  - term: sign out everywhere
+    definition: >-
+      Sign an account out on every device at once, for when a device is lost.
+      A device that is offline shows it once it is back online. Each device
+      signed out this way, other than the one it was done from, tells the
+      person they were signed out and offers to sign in again; changes it
+      had not shared yet are not kept, and it says so.
+    forms: [signs out everywhere, signed out everywhere, signing out everywhere]
+    avoid: [end sessions, revoke sessions, log out everywhere]
+
+  - term: abandon signing in
+    definition: >-
+      Start signing in and change one's mind, or give up on it offline. The
+      person stays exactly as they were, and can sign in whenever they are
+      ready.
+    forms: [abandons signing in, abandoned signing in, abandoning signing in]
+    avoid: [cancel sign-in]
+
+  - term: the devices on an account
+    definition: >-
+      The list of every device signed into a person's account, which they can
+      open to see where they are signed in; it marks the device they are
+      using. A device that signs out leaves it. A guest looking for it is
+      asked to sign in.
+    forms: [their devices, devices on their account]
+    avoid: [sessions, active sessions]
+
+  # Outside accounts
+
+  - term: Google
+    definition: >-
+      One of the two sign-in methods: signing in with a Google account.
+    forms: [Google's, Google sign-in]
+    published: true
+
+  - term: Apple
+    definition: >-
+      One of the two sign-in methods: signing in with an Apple account.
+    forms: [Apple's, Apple sign-in]
+    published: true
+
+  - term: outside account
+    definition: >-
+      A person's own account with Google or with Apple, which the app does not
+      run: their Google account or their Apple account. Each signs into at
+      most one account in the app.
+    forms: [outside accounts]
+    avoid: [identity, provider account, third-party account, external account]
+
+  - term: Google account
+    definition: >-
+      A person's own account with Google, outside the app. Signing in with
+      Google uses it.
+    forms: [Google accounts]
+
+  - term: Apple account
+    definition: >-
+      A person's own account with Apple, outside the app. Signing in with
+      Apple uses it. At Apple, a person can hide its address from the app,
+      stop using Sign in with Apple for the app, or delete it; either of the
+      last two signs them out of the app.
+    forms: [Apple accounts]
+
+  - term: Sign in with Apple
+    definition: >-
+      Apple's own name for signing in with an Apple account. A person who
+      stops using it for the app is signed out, and signing in with Apple
+      later still gets them into the same account.
+
+  - term: connect a sign-in method
+    definition: >-
+      While signed in, add the sign-in method the account is missing by
+      signing in with an outside account ("Alice connects Apple"). An outside
+      account that already signs into another account cannot be connected,
+      and the person is told it belongs to another account.
+    forms: [connects Apple, connected Apple, connect that Apple account, connects Google]
+    avoid: [link an account, linked account]
+
+  - term: remove a sign-in method
+    definition: >-
+      Take one of an account's two sign-in methods off it. The last one
+      cannot be removed.
+    forms: [removes Apple, remove Apple, remove Google, removes Google, can be removed, cannot be removed]
+    avoid: [unlink]
+
+  - term: the same address
+    definition: >-
+      Two outside accounts, one with Google and one with Apple, with one email
+      address. Google or Apple tells the app whether an address is verified.
+    forms: [same address]
+    avoid: [same email]
+
+  - term: hidden address
+    definition: >-
+      An Apple account's address the person chose to hide from the app. It
+      matches no other outside account.
+    forms: [hides their address, hide their address]
+
+  - term: unverified address
+    definition: >-
+      An address Google or Apple has not confirmed belongs to the person.
+    forms: [unverified addresses]
+
+  - term: address match
+    definition: >-
+      A new outside account at the same verified address as the outside
+      account of an existing account that has no sign-in method from the
+      same company yet. It joins that account instead of starting a new one.
+      At an unverified address the person is first asked to prove the match
+      by confirming it with the other sign-in method; keeping the accounts
+      separate starts a new account.
+    forms: [address matches, account match, confirms the match, asked to prove the account match, asked to prove an unverified address match]
+
+  # Usernames and avatars
+
+  - term: newcomer
+    definition: >-
+      A person opening the app for the first time, on a fresh device. They
+      arrive as a guest with a username and avatar of their own.
+    forms: [newcomers]
+
+  - term: rename themselves
+    published: true
+    definition: >-
+      Change one's own username ("Alice renames themselves to @alice_w").
+    forms: [renames themselves, renamed themselves, renaming themselves, rename oneself]
+
+  - term: username change
+    definition: >-
+      A person saving a new username for themselves. It is saved on their
+      device, or refused under the rules the device knows. Saving the username
+      they already have is simply saved. An offline choice is shared when
+      the connection returns. If another person has claimed it or the rules
+      no longer allow it, the change is refused with its reason and the last
+      shared username returns. Once the result shows, they can right away
+      make another one.
+    forms: [username changes]
+
+  - term: refused username change
+    definition: >-
+      A username change that is not saved. The person is told why: it is
+      shorter than 3 characters, longer than 32, uses more than letters,
+      numbers and _, is not allowed,
+      is taken by someone else in any letter case, or comes moments after
+      their last change. A refusal on the device leaves its username as it
+      was. A refusal of an offline choice when it is shared restores the last
+      shared username. A refused choice does not count as a change.
+    forms: [refused username changes, username change is refused, username change refused]
+    avoid: [rejected, invalid username]
+
+  - term: not allowed
+    definition: >-
+      Said of a name the rules refuse. For a username: an offensive word,
+      however it is disguised (letters swapped for numbers or symbols,
+      repeated, accented or split up), or a name that passes someone off as
+      the team. A name that only holds such a word inside an ordinary word,
+      such as Scunthorpe, is allowed. These standing rules never change; the
+      team can also stop allowing other names on top of them.
+    avoid: [banned, blocked, censored, moderated, inappropriate]
+
+  - term: no longer allowed
+    definition: >-
+      Said of a username saved before the rules stopped allowing it. The
+      person keeps it: it is never changed or taken away. Once a device
+      learns the changed rules, it shows a stand-in name, and the person
+      is told so until they rename themselves. An offline device keeps
+      applying its known rules. Saving a name the device knows is not
+      allowed is refused.
+    avoid: [banned, flagged, censored, moderated]
+    published: true
+
+  - term: stop allowing
+    definition: >-
+      The team changing the rules so a name is no longer allowed. Names
+      already saved are kept, never rewritten, and shown differently once a
+      device learns the new rules: a username shows as its
+      person's stand-in name. Each context that borrows this says how its own
+      names show. An offline device keeps applying its known rules until its
+      connection returns. Stopping a name that is already not allowed changes
+      nothing.
+    forms: [stops allowing, stopped allowing, has stopped allowing]
+    avoid: [ban, block a name]
+    published: true
+
+  - term: start allowing
+    definition: >-
+      The team changing the rules back so a name it stopped allowing is
+      allowed again. A name kept while it was not allowed is shown as it was
+      once a device learns the changed rules. Only a name the team itself
+      stopped allowing can be allowed again: what the standing rules refuse
+      stays not allowed.
+    forms: [starts allowing, started allowing]
+    published: true
+
+  - term: stand-in name
+    definition: >-
+      The name everyone sees in place of a username that is no longer
+      allowed: made-up words and a number ("Brave Tiger 482"), never written
+      with @. It is the same every time for that person and goes away once
+      they rename themselves.
+    forms: [stand-in names]
+    avoid: [alias, placeholder name, fake name, hidden name]
+    published: true
+
+  - term: draft
+    definition: >-
+      A change to a profile a person has started but not saved. Leaving
+      without saving drops it, and the profile keeps what was saved.
+    forms: [drafts]
+    avoid: [unsaved changes]
+
+  - term: avatar seed
+    definition: >-
+      The word an avatar is drawn from ("seed" for short); the same seed and
+      avatar style always draw the same avatar.
+    forms: [avatar seeds, seed, seeds]
+
+  - term: avatar style
+    definition: >-
+      The look an avatar is drawn in, such as Bottts ("style" for short).
+    forms: [avatar styles, style, styles]
+
+  # What Identity tells other contexts
+
+  - term: identity event
+    definition: >-
+      Something that happened to who a person is, which the rest of the
+      product hears about: a person signed in, signed out, or changed their
+      username.
+    forms: [identity events]
+
+  - term: lose the connection
+    definition: >-
+      A person's device goes offline for a while, until the connection comes
+      back. Offline, they can still sign out and choose a username; signing
+      in and connecting or removing a sign-in method need a connection.
+      Once back online, the device shows what everyone else sees again.
+    forms: [loses the connection, lost the connection, loses their connection]
+
+  - term: asked to sign in
+    definition: >-
+      Told that what a guest wants needs an account, and offered to sign in.
+    forms: [is asked to sign in]
+
+  - term: leave without saving
+    definition: >-
+      Stop editing a profile without saving the draft. The draft is dropped
+      and the profile keeps what was saved.
+    forms: [leaves without saving, leaving without saving, left without saving]
+
+  - term: the time on their clock
+    definition: >-
+      The time of day the person goes by, where they are, such as half past
+      six in the evening Mountain time. It is the clock on their own device.
+    forms:
+      - the time on her clock
+      - the time on his clock
+      - time on their clock
+      - the time on the person's clock
+      - the time on the clock
+    avoid: [timestamp, UTC, timezone offset]
+
+  - term: where their connection appeared
+    definition: >-
+      The place the app saw the person's connection come from. It can differ
+      from the place where the person lives and from the time on their clock.
+    forms: [where her connection appeared, where his connection appeared, connection appeared]
+    avoid: [IP address, geolocation, VPN, geo]
+
+  # Borrowed from App.
+  - term: address
+    from: app-shell
+  - term: trail
+    from: app-shell
+  - term: run into trouble
+    from: app-shell
+
+  - term: space
+    from: spaces
+  - term: host
+    from: spaces
+  - term: stop a space
+    from: spaces
+  - term: payment record
+    from: billing
+  - term: Plus
+    from: billing
+  - term: Plus credit
+    from: billing
+
+  - term: progress
+    definition: >-
+      The play and results kept as part of a person’s account data.

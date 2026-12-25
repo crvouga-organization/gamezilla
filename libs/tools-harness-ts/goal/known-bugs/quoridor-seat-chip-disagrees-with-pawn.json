@@ -1,4 +1,0 @@
-{
-  "summary": "Quoridor seat chips used theme player colors, so in the dark theme each chip disagreed with its pawn on the sand board (the black square pawn showed a white chip).",
-  "regressionTest": "pkgs/game-ui-client-ts/tests/participant-identity.test.ts"
-}

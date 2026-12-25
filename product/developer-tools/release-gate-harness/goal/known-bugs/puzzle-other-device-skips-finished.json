@@ -1,0 +1,4 @@
+{
+  "summary": "A second device opening puzzles must select an unplayed puzzle while the device that played the finished attempt can reopen its result.",
+  "regressionTest": "product/play/specs/puzzle-selection.feature"
+}

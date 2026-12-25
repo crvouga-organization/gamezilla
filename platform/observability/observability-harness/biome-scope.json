@@ -1,0 +1,14 @@
+{
+  "plugin:./platform/build/workspace-cli-harness/biome-plugins/observability-boundary-imports.grit": [
+    "!**/platform/observability/observability-harness/tests/**"
+  ],
+  "plugin:./platform/build/workspace-cli-harness/biome-plugins/observability-no-browser-runtime.grit": [
+    "!**/platform/observability/observability-harness/tests/**"
+  ],
+  "plugin:./platform/build/workspace-cli-harness/biome-plugins/observability-no-node-runtime.grit": [
+    "!**/platform/observability/observability-harness/tests/**"
+  ],
+  "plugin:./platform/build/workspace-cli-harness/biome-plugins/observability-no-worker-runtime.grit": [
+    "!**/platform/observability/observability-harness/tests/**"
+  ]
+}

@@ -1,0 +1,50 @@
+{
+  "name": "@product/match-scenarios-harness",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "exports": {
+    "./*": "./src/*.ts"
+  },
+  "scripts": {
+    "lint": "bun run ../../../platform/build/workspace-cli-harness/scripts/lint-package.ts",
+    "tc": "tsc --noEmit --incremental --tsBuildInfoFile .cache/tc.tsbuildinfo -p ./tsconfig.tc.json",
+    "test": "bun test --tsconfig-override ../../../tsconfig.json --conditions=browser --conditions=development --timeout 120000 tests/deleted-player.test.ts tests/remembered-play.test.ts tests/regression.test.ts tests/exploratory-pairs.test.ts tests/exploratory-groups.test.ts",
+    "test:contract:0": "bun test --tsconfig-override ../../../tsconfig.json --conditions=browser --conditions=development --timeout 120000 tests/play-defects.test.ts",
+    "test:contract:1": "bun test --tsconfig-override ../../../tsconfig.json --conditions=browser --conditions=development --timeout 120000 tests/ending-defects.test.ts",
+    "test:contract:2": "bun test --tsconfig-override ../../../tsconfig.json --conditions=browser --conditions=development --timeout 120000 tests/record-defects.test.ts",
+    "test:contract:3": "bun test --tsconfig-override ../../../tsconfig.json --conditions=browser --conditions=development --timeout 120000 tests/search-defects.test.ts",
+    "test:contract:4": "bun test --tsconfig-override ../../../tsconfig.json --conditions=browser --conditions=development --timeout 120000 tests/later-defects.test.ts tests/group-defects.test.ts",
+    "test:exploratory": "bun test --tsconfig-override ../../../tsconfig.json --conditions=browser --conditions=development --timeout 120000 tests/exploratory-pairs.test.ts tests/exploratory-groups.test.ts",
+    "test:regression": "bun test --tsconfig-override ../../../tsconfig.json --conditions=browser --conditions=development --timeout 120000 tests/regression.test.ts"
+  },
+  "dependencies": {
+    "@platform/assert-shared": "workspace:*",
+    "@platform/deterministic-scenario-shared": "workspace:*",
+    "@platform/sql-client-shared": "workspace:*",
+    "@platform/sql-shared": "workspace:*",
+    "@platform/sync-engine-shared": "workspace:*",
+    "@platform/test-runtime-shared": "workspace:*",
+    "@platform/turn-game-shared": "workspace:*",
+    "@product/app-shell-shared": "workspace:*",
+    "@product/command-server-harness": "workspace:*",
+    "@product/game-matchmaking-client": "workspace:*",
+    "@product/game-matchmaking-shared": "workspace:*",
+    "@product/game-scenarios-harness": "workspace:*",
+    "@product/game-session-server": "workspace:*",
+    "@product/game-session-shared": "workspace:*",
+    "@product/permissions-shared": "workspace:*",
+    "@product/spaces-shared": "workspace:*"
+  },
+  "devDependencies": {
+    "@platform/exploratory-testing-shared": "workspace:*",
+    "@platform/regression-testing-harness": "workspace:*",
+    "@platform/room-shared": "workspace:*",
+    "@types/bun": "catalog:",
+    "@typescript/native": "catalog:",
+    "typescript": "catalog:"
+  },
+  "category": "harness",
+  "gameRegistry": true,
+  "language": "typescript"
+}

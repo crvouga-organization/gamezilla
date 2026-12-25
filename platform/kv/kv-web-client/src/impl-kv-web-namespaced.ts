@@ -1,0 +1,23 @@
+import { deviceStorageArea } from '@platform/browser-client/web-storage-area';
+import type { StorageArea } from '@platform/browser-shared/storage-area';
+import {
+  clearPrefix,
+  entriesWithPrefix,
+} from '@platform/browser-shared/storage-area';
+import { KvImplWeb } from './impl-kv-web';
+
+export class KvImplWebNamespaced extends KvImplWeb {
+  constructor(namespace: string, area: StorageArea = deviceStorageArea) {
+    super(`${namespace}.`, area);
+  }
+}
+
+export function clearNamespacedKvWeb(namespace: string): void {
+  if (deviceStorageArea.isAvailable())
+    clearPrefix(deviceStorageArea, `${namespace}.`);
+}
+
+export function dumpNamespacedKvWeb(namespace: string): Record<string, string> {
+  if (!deviceStorageArea.isAvailable()) return {};
+  return entriesWithPrefix(deviceStorageArea, `${namespace}.`);
+}

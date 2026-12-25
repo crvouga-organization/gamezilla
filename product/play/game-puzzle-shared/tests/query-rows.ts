@@ -1,0 +1,23 @@
+import type { SqlClient } from '@platform/sql-client-shared/interface';
+import { retypeSql, type Sql, type Value } from '@platform/sql-shared/sql';
+import type { QueryRow } from '@platform/sync-engine-shared/v2';
+
+export function rowQuery(query: Sql<unknown>): Sql<QueryRow> {
+  return retypeSql<QueryRow>(query);
+}
+
+export function rowsOf(
+  db: Pick<SqlClient, 'query'>
+): (query: Sql<unknown>) => Promise<QueryRow[]> {
+  return (query) => db.query(rowQuery(query));
+}
+
+export function sqliteBindings(
+  values: readonly Value[]
+): (string | number | null)[] {
+  return values.map((value) => {
+    if (typeof value === 'string' || typeof value === 'number') return value;
+    if (value === null) return null;
+    throw new Error(`value cannot be bound to sqlite: ${String(value)}`);
+  });
+}

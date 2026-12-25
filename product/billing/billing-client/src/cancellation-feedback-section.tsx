@@ -1,0 +1,99 @@
+import { useLingui } from '@platform/lingui-solid-client/macro';
+import sql from '@platform/sql-shared/sql';
+import { createQuery } from '@platform/sync-engine-client/create-query';
+import { useMutationClient } from '@platform/sync-engine-client/mutation-client-context';
+import { useSyncEngine } from '@platform/sync-engine-client/sync-engine-context';
+import { explained } from '@platform/ui-semantic-client/semantic-content';
+import { useMyId } from '@product/auth-client/use-current-user';
+import type {
+  CancellationFeedback,
+  CancellationReason,
+} from '@product/billing-shared/cancellation-feedback';
+import { governingRow } from '@product/billing-shared/governing-row';
+import { shareCancellationFeedbackMutation } from '@product/billing-shared/share-cancellation-feedback-mutation';
+import { useCan } from '@product/permissions-client/use-can';
+import { PERMISSION } from '@product/permissions-shared/permission-catalog';
+import type { JSX } from '@solidjs/web';
+import { createMemo, Show } from 'solid-js';
+import { CancellationFeedbackForm } from './cancellation-feedback-form';
+import { useFeedbackDelivery } from './use-feedback-delivery';
+
+type FeedbackQueryRow = {
+  id: string;
+  status: string | null;
+  current_period_end: string | null;
+  cancel_at_period_end: boolean | number | null;
+  canceled_at: string | null;
+  reason: CancellationReason | null;
+  comment: string | null;
+};
+
+function canceledGoverning(
+  rows: readonly FeedbackQueryRow[]
+): FeedbackQueryRow | null {
+  const governing = governingRow(rows);
+  if (governing === null) return null;
+  if (governing.cancel_at_period_end) return governing;
+  return governing.status === 'ended' && governing.canceled_at !== null
+    ? governing
+    : null;
+}
+
+/** Reads only the acting person's canceled membership and optional answer. */
+export function CancellationFeedbackSection(): JSX.Element {
+  const { t } = useLingui();
+  const myId = useMyId();
+  const canManage = useCan(PERMISSION.billingManage);
+  const engine = useSyncEngine();
+  const mutations = useMutationClient();
+  const { rows, isLoading } = createQuery(
+    () => sql<FeedbackQueryRow>`
+    SELECT membership.id, membership.status, membership.current_period_end,
+      membership.cancel_at_period_end, membership.canceled_at,
+      feedback.reason, feedback.comment
+    FROM billing_subscriptions AS membership
+    LEFT JOIN billing_cancellation_feedback AS feedback
+      ON feedback.subscription_id = membership.id AND feedback.deleted_at IS NULL
+    WHERE membership.account_id = ${myId()} AND membership.deleted_at IS NULL
+    ORDER BY membership.updated_at DESC, membership.id ASC, feedback.id ASC LIMIT 50
+  `
+  );
+  const row = createMemo(() =>
+    isLoading() ? null : canceledGoverning(rows())
+  );
+  const delivery = useFeedbackDelivery(() => row()?.id ?? '');
+  const saved = (): CancellationFeedback | null => {
+    if (delivery.isLoading()) return null;
+    const rejected = delivery.rejectedAnswer();
+    if (rejected !== null) return rejected;
+    const current = row();
+    return current?.reason === null || current?.reason === undefined
+      ? null
+      : { reason: current.reason, comment: current.comment ?? '' };
+  };
+  const save = async (
+    id: string,
+    answer: CancellationFeedback
+  ): Promise<void> => {
+    const result = await mutations.mutate(shareCancellationFeedbackMutation, {
+      subscriptionId: id,
+      ...answer,
+    });
+    if (!result.ok)
+      throw explained(
+        result.failures[0]?.message ?? t`Feedback could not be saved`
+      );
+  };
+  return (
+    <Show when={canManage() && row()?.id} keyed>
+      {(id) => (
+        <CancellationFeedbackForm
+          saved={saved()}
+          online={engine.status().online}
+          delivery={delivery.status()}
+          onSave={(answer) => save(id, answer)}
+        />
+      )}
+    </Show>
+  );
+}

@@ -1,0 +1,68 @@
+import {
+  type DailyPuzzles,
+  dailyPuzzleIdOf,
+  lastDailyDayOf,
+} from '@platform/turn-game-shared/daily-puzzles';
+import {
+  type DailyResultRow,
+  type DailyStanding,
+  dailyStanding,
+} from '@product/game-puzzle-daily-shared/daily-results';
+import { type Accessor, createMemo } from 'solid-js';
+import { usePuzzleGame } from './puzzle-game-context';
+import { useDailyResults, useUtcToday } from './use-daily-results';
+
+export type CatalogueDaily = {
+  readonly id: string;
+  readonly standing: DailyStanding;
+};
+
+type DailySource = {
+  readonly gameId: string;
+  readonly daily: DailyPuzzles | undefined;
+  readonly today: number | null;
+  readonly rows: readonly DailyResultRow[];
+};
+
+export function todaysPuzzle(source: DailySource): CatalogueDaily | null {
+  const { gameId, daily, today, rows } = source;
+  if (daily === undefined || today === null) return null;
+  const id = dailyPuzzleIdOf(daily, today);
+  return id === null
+    ? null
+    : { id, standing: dailyStanding(rows, gameId, today, today) };
+}
+
+export function dailyPuzzleStanding(
+  source: DailySource,
+  puzzleId: string | null
+): DailyStanding | null {
+  const { gameId, daily, today, rows } = source;
+  if (daily === undefined || today === null || puzzleId === null) return null;
+  const day = lastDailyDayOf(daily, puzzleId, today);
+  return day === null ? null : dailyStanding(rows, gameId, day, today);
+}
+
+function useDailySource(): Accessor<DailySource> {
+  const { gameId, game } = usePuzzleGame();
+  const today = useUtcToday();
+  const results = useDailyResults();
+  return () => ({
+    gameId,
+    daily: game.puzzles.daily,
+    today: today(),
+    rows: results.rows(),
+  });
+}
+
+export function useTodaysPuzzle(): Accessor<CatalogueDaily | null> {
+  const source = useDailySource();
+  return createMemo(() => todaysPuzzle(source()));
+}
+
+export function useDailyPuzzleStanding(
+  puzzleId: Accessor<string | null>
+): Accessor<DailyStanding | null> {
+  const source = useDailySource();
+  return createMemo(() => dailyPuzzleStanding(source(), puzzleId()));
+}

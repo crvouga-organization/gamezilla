@@ -1,0 +1,16 @@
+language js
+
+file($body) where {
+  $body <: or {
+    includes "product/",
+    includes "apps/"
+  },
+  $body <: contains bubble or {
+    JsModuleSource() as $src,
+    JsImportCallExpression() as $call where { $call <: `import($src)` },
+    JsCallExpression() as $call where { $call <: `require($src)` }
+  } where {
+    $src <: r"^['\"](?:@(?:product|apps)/|(?:\.\./)+(?:product|apps)/)[^'\"]*['\"]$",
+    register_diagnostic(span=$src, message="platform/ must not import product/ or apps/ (tier boundary). Platform packages depend only on platform packages.", severity="error")
+  }
+}

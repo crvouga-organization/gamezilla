@@ -1,0 +1,126 @@
+import type { Message } from '@platform/message-shared/message';
+import type { RoomState } from '@platform/room-shared/types';
+import type {
+  GameSide,
+  TurnGames,
+} from '@platform/turn-game-shared/game-rules';
+import type { GameCommandContext } from '@product/spaces-shared/game';
+import type { GameSessionChoice } from './game-session-choice';
+import {
+  ChangeLocalGameSession,
+  PlayGameSessionBot,
+} from './game-session-commands';
+import { rematchPosition } from './game-session-configuration';
+import {
+  creatorAloneInGameSession,
+  gameSessionHand,
+  gameSessionHandsRules,
+} from './game-session-hands';
+import { gameSessionBots } from './game-session-position';
+import type { GameSession } from './game-session-state';
+import { GameSessionsAttr, gameSessionTerminal } from './game-session-state';
+
+export function soloGameSession(
+  game: GameSession | null,
+  rules: TurnGames
+): boolean {
+  return (
+    game === null ||
+    (rules.forPosition(game.fen).setup === undefined &&
+      creatorAloneInGameSession(game))
+  );
+}
+
+export function localGameSessionChoiceAllowed(
+  game: GameSession | null,
+  choice: GameSessionChoice,
+  rules: TurnGames
+): boolean {
+  return soloGameSession(game, rules) && choice.operation !== 'invite';
+}
+
+function dealtPosition(
+  game: GameSession | null,
+  choice: GameSessionChoice,
+  rules: TurnGames
+): string | null {
+  if (game === null) return null;
+  if (choice.operation === 'start' && game.status === 'configuring')
+    return game.fen;
+  return choice.operation === 'rematch' && gameSessionTerminal(game)
+    ? rematchPosition(game, rules)
+    : null;
+}
+
+function withDealDraws(
+  state: RoomState,
+  payload: Message,
+  random: GameCommandContext['random'],
+  rules: TurnGames
+): Message {
+  if (!ChangeLocalGameSession.is(payload)) return payload;
+  const { choice } = payload.payload;
+  const game = GameSessionsAttr.from(state).current;
+  const dealt = dealtPosition(game, choice, rules);
+  if (game === null || dealt === null) return payload;
+  const hands = gameSessionHandsRules(game, rules);
+  if (hands === undefined || payload.payload.draws !== undefined)
+    return payload;
+  const draws: number[] = [];
+  hands.deal(dealt, () => {
+    const draw = random();
+    draws.push(draw);
+    return draw;
+  });
+  return ChangeLocalGameSession({ ...payload.payload, draws });
+}
+
+function botTurnMove(
+  state: RoomState,
+  game: GameSession,
+  side: GameSide,
+  turn: {
+    readonly rules: TurnGames;
+    readonly random: GameCommandContext['random'];
+  }
+): string | null {
+  const { rules, random } = turn;
+  if (game.standIns.includes(side)) return null;
+  const hands = gameSessionHandsRules(game, rules);
+  const hand = hands === undefined ? null : gameSessionHand(state, game, side);
+  if (hands !== undefined && hand === null) return null;
+  const move =
+    gameSessionBots(game, rules).choose?.(
+      game.fen,
+      game.difficulty[side],
+      random,
+      hand
+    ) ?? null;
+  if (move === null) throw new Error('active bot game has no legal move');
+  return move;
+}
+
+export function prepareLocalGameSessionCommand(
+  state: RoomState,
+  payload: Message,
+  turn: { at: number; random: GameCommandContext['random'] },
+  rules: TurnGames
+): Message {
+  const { at, random } = turn;
+  if (!PlayGameSessionBot.is(payload) || 'move' in payload.payload)
+    return withDealDraws(state, payload, random, rules);
+  const game = GameSessionsAttr.from(state).current;
+  if (
+    game?.status !== 'active' ||
+    game.moves.length !== payload.payload.ply ||
+    (game.rewound && game.revision !== payload.payload.revision) ||
+    game.id !== payload.payload.gameId
+  )
+    return payload;
+  const move = botTurnMove(state, game, payload.payload.side, {
+    rules,
+    random,
+  });
+  if (move === null) return payload;
+  return PlayGameSessionBot({ ...payload.payload, at, move });
+}

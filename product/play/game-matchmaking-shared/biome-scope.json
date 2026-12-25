@@ -1,0 +1,11 @@
+{
+  "plugin:./platform/build/workspace-cli-harness/biome-plugins/text-must-be-trans.grit": [
+    "**/product/play/game-matchmaking-shared/src/**/*.{ts,tsx}"
+  ],
+  "plugin:./platform/build/workspace-cli-harness/biome-plugins/text-must-be-trans-children.grit": [
+    "**/product/play/game-matchmaking-shared/src/**/*.{ts,tsx}"
+  ],
+  "plugin:./platform/build/workspace-cli-harness/biome-plugins/no-tier-words-puzzle.grit": [
+    "**/product/play/game-matchmaking-shared/src/**/*.{ts,tsx}"
+  ]
+}

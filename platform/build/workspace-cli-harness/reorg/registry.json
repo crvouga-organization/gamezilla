@@ -1,0 +1,3605 @@
+{
+  "contexts": [
+    {
+      "id": "play",
+      "tier": "product",
+      "test": "A game may import it and it imports no game: sessions, finding an opponent, puzzle attempts, the game menu, how-to-play and the shared game UI.",
+      "specsFrom": "specs/play"
+    },
+    {
+      "id": "games",
+      "tier": "product",
+      "test": "It is one of the games. A game never imports another game.",
+      "specsFrom": null
+    },
+    {
+      "id": "game-catalog",
+      "tier": "product",
+      "test": "It works across all the games and so imports them: the set of game plugins, the catalog and the cross-game scenarios.",
+      "specsFrom": null
+    },
+    {
+      "id": "puzzles",
+      "tier": "product",
+      "test": "It authors puzzles: builder, draft, packs and publication.",
+      "specsFrom": "specs/puzzles"
+    },
+    {
+      "id": "auth",
+      "tier": "product",
+      "test": "It decides what an account is in this product and what a signed-in person may reach.",
+      "specsFrom": "specs/auth"
+    },
+    {
+      "id": "billing",
+      "tier": "product",
+      "test": "It decides what the product sells and who has access to it.",
+      "specsFrom": "specs/billing"
+    },
+    {
+      "id": "friends",
+      "tier": "product",
+      "test": "It is about people befriending each other.",
+      "specsFrom": "specs/friends"
+    },
+    {
+      "id": "profile",
+      "tier": "product",
+      "test": "It is about a person's profile and their personal data, including export and deletion.",
+      "specsFrom": "specs/profile"
+    },
+    {
+      "id": "spaces",
+      "tier": "product",
+      "test": "It is about spaces: the rooms people gather and play in.",
+      "specsFrom": "specs/spaces"
+    },
+    {
+      "id": "feedback",
+      "tier": "product",
+      "test": "It collects, stores or shows feedback people send about the product.",
+      "specsFrom": "specs/feedback"
+    },
+    {
+      "id": "notifications",
+      "tier": "product",
+      "test": "It tells a person that something happened in the product.",
+      "specsFrom": null
+    },
+    {
+      "id": "search",
+      "tier": "product",
+      "test": "It finds people or things inside the product.",
+      "specsFrom": null
+    },
+    {
+      "id": "permissions",
+      "tier": "product",
+      "test": "It states the product's access model: capabilities, quotas and who may do what.",
+      "specsFrom": null
+    },
+    {
+      "id": "moderation",
+      "tier": "product",
+      "test": "It states the product's content rules: reserved names and refused terms.",
+      "specsFrom": null
+    },
+    {
+      "id": "app-shell",
+      "tier": "product",
+      "test": "It surrounds every feature: boot, settings, working offline and the composition of the app.",
+      "specsFrom": "specs/app-shell"
+    },
+    {
+      "id": "brand",
+      "tier": "product",
+      "test": "It states the product's name, identity and brand.",
+      "specsFrom": null
+    },
+    {
+      "id": "infrastructure",
+      "tier": "product",
+      "test": "It deploys, configures or watches this product's environments.",
+      "specsFrom": null
+    },
+    {
+      "id": "journeys",
+      "tier": "product",
+      "test": "It checks a critical journey through the whole product.",
+      "specsFrom": "specs/journeys"
+    },
+    {
+      "id": "observatory",
+      "tier": "product",
+      "test": "It is the administration site for watching how people use the product.",
+      "specsFrom": "specs/observatory"
+    },
+    {
+      "id": "developer-tools",
+      "tier": "product",
+      "test": "It is a tool for the people who build this product and it knows the product.",
+      "specsFrom": "specs/developer-tools"
+    },
+    {
+      "id": "shared-kernel",
+      "tier": "product",
+      "test": "It is vocabulary every product context shares. Specs only.",
+      "specsFrom": null
+    },
+    {
+      "id": "std",
+      "tier": "platform",
+      "test": "It would fit in a language's standard library: no I/O service and no domain.",
+      "specsFrom": null
+    },
+    {
+      "id": "system",
+      "tier": "platform",
+      "test": "It wraps the host: file system, OS, git, HTTP, the browser, NDJSON streams.",
+      "specsFrom": null
+    },
+    {
+      "id": "db",
+      "tier": "platform",
+      "test": "It defines or migrates a database schema or its indexes.",
+      "specsFrom": "specs/db"
+    },
+    {
+      "id": "sql",
+      "tier": "platform",
+      "test": "It runs SQL against an engine.",
+      "specsFrom": null
+    },
+    {
+      "id": "kv",
+      "tier": "platform",
+      "test": "It implements a key-value store.",
+      "specsFrom": null
+    },
+    {
+      "id": "object-store",
+      "tier": "platform",
+      "test": "It implements an object store.",
+      "specsFrom": null
+    },
+    {
+      "id": "secrets",
+      "tier": "platform",
+      "test": "It stores, reads or protects secrets.",
+      "specsFrom": null
+    },
+    {
+      "id": "policy",
+      "tier": "platform",
+      "test": "It evaluates roles, subjects and quotas without knowing what they protect.",
+      "specsFrom": null
+    },
+    {
+      "id": "text-safety",
+      "tier": "platform",
+      "test": "It checks text for obscenity, unsafe links or unsafe Unicode without knowing a product's rules.",
+      "specsFrom": null
+    },
+    {
+      "id": "payments",
+      "tier": "platform",
+      "test": "It takes recurring payments through a payment provider without knowing what is being sold.",
+      "specsFrom": null
+    },
+    {
+      "id": "sign-in",
+      "tier": "platform",
+      "test": "It proves who a person is without knowing what a product does with an account.",
+      "specsFrom": null
+    },
+    {
+      "id": "room",
+      "tier": "platform",
+      "test": "It implements the room protocol.",
+      "specsFrom": "specs/room"
+    },
+    {
+      "id": "pubsub",
+      "tier": "platform",
+      "test": "It implements the publish and subscribe protocol.",
+      "specsFrom": null
+    },
+    {
+      "id": "outbox",
+      "tier": "platform",
+      "test": "It implements the transactional outbox.",
+      "specsFrom": null
+    },
+    {
+      "id": "sync-engine",
+      "tier": "platform",
+      "test": "It implements the sync engine protocol.",
+      "specsFrom": "specs/sync-engine"
+    },
+    {
+      "id": "matchmaking",
+      "tier": "platform",
+      "test": "It implements the matchmaking protocol or the ratings it uses.",
+      "specsFrom": "specs/matchmaking"
+    },
+    {
+      "id": "turn-game",
+      "tier": "platform",
+      "test": "It implements the turn-based game protocol without knowing any particular game.",
+      "specsFrom": null
+    },
+    {
+      "id": "observability",
+      "tier": "platform",
+      "test": "It emits, collects or queries logs, traces and metrics.",
+      "specsFrom": null
+    },
+    {
+      "id": "ui",
+      "tier": "platform",
+      "test": "It draws or styles without knowing a product screen.",
+      "specsFrom": null
+    },
+    {
+      "id": "i18n",
+      "tier": "platform",
+      "test": "It implements translation or locale-aware formatting.",
+      "specsFrom": null
+    },
+    {
+      "id": "tts",
+      "tier": "platform",
+      "test": "It implements text to speech.",
+      "specsFrom": null
+    },
+    {
+      "id": "sounds",
+      "tier": "platform",
+      "test": "It implements sound playback or generation.",
+      "specsFrom": null
+    },
+    {
+      "id": "device",
+      "tier": "platform",
+      "test": "It implements a device capability.",
+      "specsFrom": null
+    },
+    {
+      "id": "spec-languages",
+      "tier": "platform",
+      "test": "It parses or runs a specification language: Gherkin, DMN, OpenSLO, Quint, Alloy, conformance.",
+      "specsFrom": null
+    },
+    {
+      "id": "testing",
+      "tier": "platform",
+      "test": "It is used only to write or run tests.",
+      "specsFrom": null
+    },
+    {
+      "id": "build",
+      "tier": "platform",
+      "test": "It runs only at build or development time.",
+      "specsFrom": null
+    },
+    {
+      "id": "battleship",
+      "tier": "product",
+      "test": "It is part of the game battleship.",
+      "specsFrom": "specs/battleship",
+      "game": true
+    },
+    {
+      "id": "chess",
+      "tier": "product",
+      "test": "It is part of the game chess.",
+      "specsFrom": "specs/chess",
+      "game": true
+    },
+    {
+      "id": "connect-four",
+      "tier": "product",
+      "test": "It is part of the game connect-four.",
+      "specsFrom": "specs/connect-four",
+      "game": true
+    },
+    {
+      "id": "hearts",
+      "tier": "product",
+      "test": "It is part of the game hearts.",
+      "specsFrom": "specs/hearts",
+      "game": true
+    },
+    {
+      "id": "light-cycles",
+      "tier": "product",
+      "test": "It is part of the game light-cycles.",
+      "specsFrom": "specs/light-cycles",
+      "game": true
+    },
+    {
+      "id": "numberlink",
+      "tier": "product",
+      "test": "It is part of the game numberlink.",
+      "specsFrom": "specs/numberlink",
+      "game": true
+    },
+    {
+      "id": "pong",
+      "tier": "product",
+      "test": "It is part of the game pong.",
+      "specsFrom": "specs/pong",
+      "game": true
+    },
+    {
+      "id": "quoridor",
+      "tier": "product",
+      "test": "It is part of the game quoridor.",
+      "specsFrom": "specs/quoridor",
+      "game": true
+    },
+    {
+      "id": "sokoban",
+      "tier": "product",
+      "test": "It is part of the game sokoban.",
+      "specsFrom": "specs/sokoban",
+      "game": true
+    },
+    {
+      "id": "word-tiles",
+      "tier": "product",
+      "test": "It is part of the game word-tiles.",
+      "specsFrom": "specs/word-tiles",
+      "game": true
+    }
+  ],
+  "packages": [
+    {
+      "oldPath": "libs/account-privacy-client-ts",
+      "oldName": "@libs/account-privacy-client-ts",
+      "tier": "product",
+      "context": "profile",
+      "newName": "account-privacy-client"
+    },
+    {
+      "oldPath": "libs/account-privacy-harness-ts",
+      "oldName": "@libs/account-privacy-harness-ts",
+      "tier": "product",
+      "context": "profile",
+      "newName": "account-privacy-harness"
+    },
+    {
+      "oldPath": "libs/account-privacy-server-ts",
+      "oldName": "@libs/account-privacy-server-ts",
+      "tier": "product",
+      "context": "profile",
+      "newName": "account-privacy-server"
+    },
+    {
+      "oldPath": "libs/account-privacy-shared-ts",
+      "oldName": "@libs/account-privacy-shared-ts",
+      "tier": "product",
+      "context": "profile",
+      "newName": "account-privacy-shared"
+    },
+    {
+      "oldPath": "libs/account-scenarios-harness-ts",
+      "oldName": "@libs/account-scenarios-harness-ts",
+      "tier": "platform",
+      "context": "sign-in",
+      "newName": "sign-in-scenarios-harness",
+      "note": "tier change; renamed from account-scenarios-harness"
+    },
+    {
+      "oldPath": "libs/app-config-client-ts",
+      "oldName": "@libs/app-config-client-ts",
+      "tier": "product",
+      "context": "app-shell",
+      "newName": "app-config-client"
+    },
+    {
+      "oldPath": "libs/app-config-server-ts",
+      "oldName": "@libs/app-config-server-ts",
+      "tier": "product",
+      "context": "app-shell",
+      "newName": "app-config-server"
+    },
+    {
+      "oldPath": "libs/app-config-shared-ts",
+      "oldName": "@libs/app-config-shared-ts",
+      "tier": "product",
+      "context": "app-shell",
+      "newName": "app-config-shared"
+    },
+    {
+      "oldPath": "libs/app-env-client-ts",
+      "oldName": "@libs/app-env-client-ts",
+      "tier": "product",
+      "context": "app-shell",
+      "newName": "app-env-client"
+    },
+    {
+      "oldPath": "libs/app-root-client-ts",
+      "oldName": "@libs/app-root-client-ts",
+      "tier": "product",
+      "context": "app-shell",
+      "newName": "app-root-client"
+    },
+    {
+      "oldPath": "libs/app-root-server-ts",
+      "oldName": "@libs/app-root-server-ts",
+      "tier": "product",
+      "context": "app-shell",
+      "newName": "app-root-server"
+    },
+    {
+      "oldPath": "libs/app-root-shared-ts",
+      "oldName": "@libs/app-root-shared-ts",
+      "tier": "product",
+      "context": "app-shell",
+      "newName": "app-root-shared"
+    },
+    {
+      "oldPath": "libs/arcade-scenarios-harness-ts",
+      "oldName": "@libs/arcade-scenarios-harness-ts",
+      "tier": "product",
+      "context": "game-catalog",
+      "newName": "arcade-scenarios-harness"
+    },
+    {
+      "oldPath": "libs/auth-client-ts",
+      "oldName": "@libs/auth-client-ts",
+      "tier": "product",
+      "context": "auth",
+      "newName": "auth-client"
+    },
+    {
+      "oldPath": "libs/auth-server-ts",
+      "oldName": "@libs/auth-server-ts",
+      "tier": "product",
+      "context": "auth",
+      "newName": "auth-server"
+    },
+    {
+      "oldPath": "libs/auth-shared-ts",
+      "oldName": "@libs/auth-shared-ts",
+      "tier": "product",
+      "context": "auth",
+      "newName": "auth-shared"
+    },
+    {
+      "oldPath": "libs/battleship-client-ts",
+      "oldName": "@libs/battleship-client-ts",
+      "tier": "product",
+      "context": "games",
+      "game": "battleship",
+      "newName": "battleship-client"
+    },
+    {
+      "oldPath": "libs/battleship-harness-ts",
+      "oldName": "@libs/battleship-harness-ts",
+      "tier": "product",
+      "context": "games",
+      "game": "battleship",
+      "newName": "battleship-harness"
+    },
+    {
+      "oldPath": "libs/battleship-shared-ts",
+      "oldName": "@libs/battleship-shared-ts",
+      "tier": "product",
+      "context": "games",
+      "game": "battleship",
+      "newName": "battleship-shared"
+    },
+    {
+      "oldPath": "libs/billing-client-ts",
+      "oldName": "@libs/billing-client-ts",
+      "tier": "product",
+      "context": "billing",
+      "newName": "billing-client"
+    },
+    {
+      "oldPath": "libs/billing-harness-ts",
+      "oldName": "@libs/billing-harness-ts",
+      "tier": "product",
+      "context": "billing",
+      "newName": "billing-harness"
+    },
+    {
+      "oldPath": "libs/billing-server-ts",
+      "oldName": "@libs/billing-server-ts",
+      "tier": "product",
+      "context": "billing",
+      "newName": "billing-server"
+    },
+    {
+      "oldPath": "libs/billing-shared-ts",
+      "oldName": "@libs/billing-shared-ts",
+      "tier": "product",
+      "context": "billing",
+      "newName": "billing-shared"
+    },
+    {
+      "oldPath": "libs/browser-database-scenarios-harness-ts",
+      "oldName": "@libs/browser-database-scenarios-harness-ts",
+      "tier": "platform",
+      "context": "sql",
+      "newName": "browser-database-scenarios-harness",
+      "note": "tier change"
+    },
+    {
+      "oldPath": "libs/browser-device-scenarios-harness-ts",
+      "oldName": "@libs/browser-device-scenarios-harness-ts",
+      "tier": "product",
+      "context": "app-shell",
+      "newName": "browser-device-scenarios-harness"
+    },
+    {
+      "oldPath": "libs/chess-game-shared-ts",
+      "oldName": "@libs/chess-game-shared-ts",
+      "tier": "product",
+      "context": "games",
+      "game": "chess",
+      "newName": "chess-game-shared"
+    },
+    {
+      "oldPath": "libs/chess-puzzle-client-ts",
+      "oldName": "@libs/chess-puzzle-client-ts",
+      "tier": "product",
+      "context": "games",
+      "game": "chess",
+      "newName": "chess-puzzle-client"
+    },
+    {
+      "oldPath": "libs/chess-puzzle-harness-ts",
+      "oldName": "@libs/chess-puzzle-harness-ts",
+      "tier": "product",
+      "context": "games",
+      "game": "chess",
+      "newName": "chess-puzzle-harness"
+    },
+    {
+      "oldPath": "libs/chess-puzzle-server-ts",
+      "oldName": "@libs/chess-puzzle-server-ts",
+      "tier": "product",
+      "context": "games",
+      "game": "chess",
+      "newName": "chess-puzzle-server"
+    },
+    {
+      "oldPath": "libs/chess-puzzle-shared-ts",
+      "oldName": "@libs/chess-puzzle-shared-ts",
+      "tier": "product",
+      "context": "games",
+      "game": "chess",
+      "newName": "chess-puzzle-shared"
+    },
+    {
+      "oldPath": "libs/chess-root-client-ts",
+      "oldName": "@libs/chess-root-client-ts",
+      "tier": "product",
+      "context": "games",
+      "game": "chess",
+      "newName": "chess-root-client"
+    },
+    {
+      "oldPath": "libs/chess-root-harness-ts",
+      "oldName": "@libs/chess-root-harness-ts",
+      "tier": "product",
+      "context": "games",
+      "game": "chess",
+      "newName": "chess-root-harness"
+    },
+    {
+      "oldPath": "libs/chess-rules-shared-ts",
+      "oldName": "@libs/chess-rules-shared-ts",
+      "tier": "product",
+      "context": "games",
+      "game": "chess",
+      "newName": "chess-match-shared",
+      "note": "renamed from chess-rules-shared"
+    },
+    {
+      "oldPath": "libs/chess-study-client-ts",
+      "oldName": "@libs/chess-study-client-ts",
+      "tier": "product",
+      "context": "games",
+      "game": "chess",
+      "newName": "chess-study-client"
+    },
+    {
+      "oldPath": "libs/command-scenarios-harness-ts",
+      "oldName": "@libs/command-scenarios-harness-ts",
+      "tier": "product",
+      "context": "app-shell",
+      "newName": "command-scenarios-harness"
+    },
+    {
+      "oldPath": "libs/command-server-harness-ts",
+      "oldName": "@libs/command-server-harness-ts",
+      "tier": "product",
+      "context": "app-shell",
+      "newName": "command-server-harness"
+    },
+    {
+      "oldPath": "libs/competitive-intelligence-harness-ts",
+      "oldName": "@libs/competitive-intelligence-harness-ts",
+      "tier": "product",
+      "context": "developer-tools",
+      "newName": "competitive-intelligence-harness"
+    },
+    {
+      "oldPath": "libs/competitive-intelligence-shared-ts",
+      "oldName": "@libs/competitive-intelligence-shared-ts",
+      "tier": "product",
+      "context": "developer-tools",
+      "newName": "competitive-intelligence-shared"
+    },
+    {
+      "oldPath": "libs/connect-four-client-ts",
+      "oldName": "@libs/connect-four-client-ts",
+      "tier": "product",
+      "context": "games",
+      "game": "connect-four",
+      "newName": "connect-four-client"
+    },
+    {
+      "oldPath": "libs/connect-four-harness-ts",
+      "oldName": "@libs/connect-four-harness-ts",
+      "tier": "product",
+      "context": "games",
+      "game": "connect-four",
+      "newName": "connect-four-harness"
+    },
+    {
+      "oldPath": "libs/connect-four-shared-ts",
+      "oldName": "@libs/connect-four-shared-ts",
+      "tier": "product",
+      "context": "games",
+      "game": "connect-four",
+      "newName": "connect-four-shared"
+    },
+    {
+      "oldPath": "libs/db-server-ts",
+      "oldName": "@libs/db-server-ts",
+      "tier": "product",
+      "context": "infrastructure",
+      "newName": "infra-database-server",
+      "note": "renamed from db-server"
+    },
+    {
+      "oldPath": "libs/db-shared-ts",
+      "oldName": "@libs/db-shared-ts",
+      "tier": "product",
+      "context": "infrastructure",
+      "newName": "infra-storage-shared",
+      "note": "renamed from db-shared"
+    },
+    {
+      "oldPath": "libs/exploratory-findings-server-ts",
+      "oldName": "@libs/exploratory-findings-server-ts",
+      "tier": "product",
+      "context": "developer-tools",
+      "newName": "exploratory-findings-server"
+    },
+    {
+      "oldPath": "libs/exploratory-operations-harness-ts",
+      "oldName": "@libs/exploratory-operations-harness-ts",
+      "tier": "product",
+      "context": "developer-tools",
+      "newName": "exploratory-operations-harness"
+    },
+    {
+      "oldPath": "libs/exploratory-self-test-harness-ts",
+      "oldName": "@libs/exploratory-self-test-harness-ts",
+      "tier": "product",
+      "context": "developer-tools",
+      "newName": "exploratory-self-test-harness"
+    },
+    {
+      "oldPath": "libs/exploratory-testing-harness-ts",
+      "oldName": "@libs/exploratory-testing-harness-ts",
+      "tier": "product",
+      "context": "developer-tools",
+      "newName": "exploratory-testing-harness"
+    },
+    {
+      "oldPath": "libs/friends-client-ts",
+      "oldName": "@libs/friends-client-ts",
+      "tier": "product",
+      "context": "friends",
+      "newName": "friends-client"
+    },
+    {
+      "oldPath": "libs/friends-harness-ts",
+      "oldName": "@libs/friends-harness-ts",
+      "tier": "product",
+      "context": "friends",
+      "newName": "friends-harness"
+    },
+    {
+      "oldPath": "libs/friends-server-ts",
+      "oldName": "@libs/friends-server-ts",
+      "tier": "product",
+      "context": "friends",
+      "newName": "friends-server"
+    },
+    {
+      "oldPath": "libs/friends-shared-ts",
+      "oldName": "@libs/friends-shared-ts",
+      "tier": "product",
+      "context": "friends",
+      "newName": "friends-shared"
+    },
+    {
+      "oldPath": "libs/game-catalog-shared-ts",
+      "oldName": "@libs/game-catalog-shared-ts",
+      "tier": "product",
+      "context": "game-catalog",
+      "newName": "game-catalog-shared"
+    },
+    {
+      "oldPath": "libs/game-matchmaking-client-ts",
+      "oldName": "@libs/game-matchmaking-client-ts",
+      "tier": "product",
+      "context": "play",
+      "newName": "game-matchmaking-client"
+    },
+    {
+      "oldPath": "libs/game-matchmaking-harness-ts",
+      "oldName": "@libs/game-matchmaking-harness-ts",
+      "tier": "product",
+      "context": "play",
+      "newName": "game-matchmaking-harness"
+    },
+    {
+      "oldPath": "libs/game-matchmaking-search-shared-ts",
+      "oldName": "@libs/game-matchmaking-search-shared-ts",
+      "tier": "product",
+      "context": "play",
+      "newName": "game-matchmaking-search-shared"
+    },
+    {
+      "oldPath": "libs/game-matchmaking-shared-ts",
+      "oldName": "@libs/game-matchmaking-shared-ts",
+      "tier": "product",
+      "context": "play",
+      "newName": "game-matchmaking-shared"
+    },
+    {
+      "oldPath": "libs/game-matchmaking-upkeep-shared-ts",
+      "oldName": "@libs/game-matchmaking-upkeep-shared-ts",
+      "tier": "product",
+      "context": "play",
+      "newName": "game-matchmaking-upkeep-shared"
+    },
+    {
+      "oldPath": "libs/game-menu-client-ts",
+      "oldName": "@libs/game-menu-client-ts",
+      "tier": "product",
+      "context": "play",
+      "newName": "game-menu-client"
+    },
+    {
+      "oldPath": "libs/game-puzzle-catalogue-shared-ts",
+      "oldName": "@libs/game-puzzle-catalogue-shared-ts",
+      "tier": "product",
+      "context": "puzzles",
+      "newName": "puzzle-import-shared",
+      "note": "renamed from game-puzzle-catalogue-shared"
+    },
+    {
+      "oldPath": "libs/game-puzzle-client-ts",
+      "oldName": "@libs/game-puzzle-client-ts",
+      "tier": "product",
+      "context": "play",
+      "newName": "game-puzzle-client"
+    },
+    {
+      "oldPath": "libs/game-puzzle-daily-shared-ts",
+      "oldName": "@libs/game-puzzle-daily-shared-ts",
+      "tier": "product",
+      "context": "play",
+      "newName": "game-puzzle-daily-shared"
+    },
+    {
+      "oldPath": "libs/game-puzzle-harness-ts",
+      "oldName": "@libs/game-puzzle-harness-ts",
+      "tier": "product",
+      "context": "play",
+      "newName": "game-puzzle-harness"
+    },
+    {
+      "oldPath": "libs/game-puzzle-server-ts",
+      "oldName": "@libs/game-puzzle-server-ts",
+      "tier": "product",
+      "context": "puzzles",
+      "newName": "puzzle-catalogue-server",
+      "note": "renamed from game-puzzle-server"
+    },
+    {
+      "oldPath": "libs/game-puzzle-shared-ts",
+      "oldName": "@libs/game-puzzle-shared-ts",
+      "tier": "product",
+      "context": "play",
+      "newName": "game-puzzle-shared"
+    },
+    {
+      "oldPath": "libs/game-scenarios-harness-ts",
+      "oldName": "@libs/game-scenarios-harness-ts",
+      "tier": "product",
+      "context": "game-catalog",
+      "newName": "game-scenarios-harness"
+    },
+    {
+      "oldPath": "libs/game-session-client-ts",
+      "oldName": "@libs/game-session-client-ts",
+      "tier": "product",
+      "context": "play",
+      "newName": "game-session-client"
+    },
+    {
+      "oldPath": "libs/game-session-formal-harness-ts",
+      "oldName": "@libs/game-session-formal-harness-ts",
+      "tier": "product",
+      "context": "play",
+      "newName": "game-session-formal-harness"
+    },
+    {
+      "oldPath": "libs/game-session-harness-ts",
+      "oldName": "@libs/game-session-harness-ts",
+      "tier": "product",
+      "context": "play",
+      "newName": "game-session-harness"
+    },
+    {
+      "oldPath": "libs/game-session-server-ts",
+      "oldName": "@libs/game-session-server-ts",
+      "tier": "product",
+      "context": "play",
+      "newName": "game-session-server"
+    },
+    {
+      "oldPath": "libs/game-session-shared-ts",
+      "oldName": "@libs/game-session-shared-ts",
+      "tier": "product",
+      "context": "play",
+      "newName": "game-session-shared"
+    },
+    {
+      "oldPath": "libs/game-session-sub-shared-ts",
+      "oldName": "@libs/game-session-sub-shared-ts",
+      "tier": "product",
+      "context": "play",
+      "newName": "game-session-app-module-shared",
+      "note": "renamed from game-session-sub-shared"
+    },
+    {
+      "oldPath": "libs/game-simulation-protocol-shared-ts",
+      "oldName": "@libs/game-simulation-protocol-shared-ts",
+      "tier": "product",
+      "context": "play",
+      "newName": "game-simulation-protocol-shared"
+    },
+    {
+      "oldPath": "libs/game-simulation-shared-ts",
+      "oldName": "@libs/game-simulation-shared-ts",
+      "tier": "product",
+      "context": "play",
+      "newName": "game-simulation-shared"
+    },
+    {
+      "oldPath": "libs/games-client-ts",
+      "oldName": "@libs/games-client-ts",
+      "tier": "product",
+      "context": "game-catalog",
+      "newName": "game-plugins-client",
+      "note": "renamed from games-client"
+    },
+    {
+      "oldPath": "libs/games-harness-ts",
+      "oldName": "@libs/games-harness-ts",
+      "tier": "product",
+      "context": "game-catalog",
+      "newName": "game-plugins-harness",
+      "note": "renamed from games-harness"
+    },
+    {
+      "oldPath": "libs/games-shared-ts",
+      "oldName": "@libs/games-shared-ts",
+      "tier": "product",
+      "context": "game-catalog",
+      "newName": "game-plugins-shared",
+      "note": "renamed from games-shared"
+    },
+    {
+      "oldPath": "libs/harness-ts",
+      "oldName": "@libs/harness-ts",
+      "tier": "product",
+      "context": "developer-tools",
+      "newName": "test-world-harness",
+      "note": "renamed from harness"
+    },
+    {
+      "oldPath": "libs/hearts-client-ts",
+      "oldName": "@libs/hearts-client-ts",
+      "tier": "product",
+      "context": "games",
+      "game": "hearts",
+      "newName": "hearts-client"
+    },
+    {
+      "oldPath": "libs/hearts-harness-ts",
+      "oldName": "@libs/hearts-harness-ts",
+      "tier": "product",
+      "context": "games",
+      "game": "hearts",
+      "newName": "hearts-harness"
+    },
+    {
+      "oldPath": "libs/hearts-shared-ts",
+      "oldName": "@libs/hearts-shared-ts",
+      "tier": "product",
+      "context": "games",
+      "game": "hearts",
+      "newName": "hearts-shared"
+    },
+    {
+      "oldPath": "libs/how-to-play-client-ts",
+      "oldName": "@libs/how-to-play-client-ts",
+      "tier": "product",
+      "context": "play",
+      "newName": "how-to-play-client"
+    },
+    {
+      "oldPath": "libs/infra-cost-shared-ts",
+      "oldName": "@libs/infra-cost-shared-ts",
+      "tier": "product",
+      "context": "infrastructure",
+      "newName": "infra-cost-shared"
+    },
+    {
+      "oldPath": "libs/infra-report-shared-ts",
+      "oldName": "@libs/infra-report-shared-ts",
+      "tier": "product",
+      "context": "infrastructure",
+      "newName": "infra-report-shared"
+    },
+    {
+      "oldPath": "libs/infra-server-ts",
+      "oldName": "@libs/infra-server-ts",
+      "tier": "product",
+      "context": "infrastructure",
+      "newName": "infra-server"
+    },
+    {
+      "oldPath": "libs/infra-shared-ts",
+      "oldName": "@libs/infra-shared-ts",
+      "tier": "product",
+      "context": "infrastructure",
+      "newName": "infra-shared"
+    },
+    {
+      "oldPath": "libs/infrastructure-scenarios-harness-ts",
+      "oldName": "@libs/infrastructure-scenarios-harness-ts",
+      "tier": "platform",
+      "context": "testing",
+      "newName": "storage-and-pubsub-scenarios-harness",
+      "note": "tier change; renamed from infrastructure-scenarios-harness"
+    },
+    {
+      "oldPath": "libs/journey-scenarios-harness-ts",
+      "oldName": "@libs/journey-scenarios-harness-ts",
+      "tier": "product",
+      "context": "journeys",
+      "newName": "journey-scenarios-harness"
+    },
+    {
+      "oldPath": "libs/light-cycles-client-ts",
+      "oldName": "@libs/light-cycles-client-ts",
+      "tier": "product",
+      "context": "games",
+      "game": "light-cycles",
+      "newName": "light-cycles-client"
+    },
+    {
+      "oldPath": "libs/light-cycles-harness-ts",
+      "oldName": "@libs/light-cycles-harness-ts",
+      "tier": "product",
+      "context": "games",
+      "game": "light-cycles",
+      "newName": "light-cycles-harness"
+    },
+    {
+      "oldPath": "libs/light-cycles-shared-ts",
+      "oldName": "@libs/light-cycles-shared-ts",
+      "tier": "product",
+      "context": "games",
+      "game": "light-cycles",
+      "newName": "light-cycles-shared"
+    },
+    {
+      "oldPath": "libs/live-game-scenarios-harness-ts",
+      "oldName": "@libs/live-game-scenarios-harness-ts",
+      "tier": "product",
+      "context": "play",
+      "newName": "live-game-scenarios-harness"
+    },
+    {
+      "oldPath": "libs/match-scenarios-harness-ts",
+      "oldName": "@libs/match-scenarios-harness-ts",
+      "tier": "product",
+      "context": "game-catalog",
+      "newName": "match-scenarios-harness"
+    },
+    {
+      "oldPath": "libs/membership-scenarios-harness-ts",
+      "oldName": "@libs/membership-scenarios-harness-ts",
+      "tier": "product",
+      "context": "billing",
+      "newName": "membership-scenarios-harness"
+    },
+    {
+      "oldPath": "libs/moderation-client-ts",
+      "oldName": "@libs/moderation-client-ts",
+      "tier": "product",
+      "context": "moderation",
+      "newName": "moderation-client"
+    },
+    {
+      "oldPath": "libs/moderation-shared-ts",
+      "oldName": "@libs/moderation-shared-ts",
+      "tier": "product",
+      "context": "moderation",
+      "newName": "moderation-shared"
+    },
+    {
+      "oldPath": "libs/notifications-client-ts",
+      "oldName": "@libs/notifications-client-ts",
+      "tier": "product",
+      "context": "notifications",
+      "newName": "notifications-client"
+    },
+    {
+      "oldPath": "libs/notifications-harness-ts",
+      "oldName": "@libs/notifications-harness-ts",
+      "tier": "product",
+      "context": "notifications",
+      "newName": "notifications-harness"
+    },
+    {
+      "oldPath": "libs/notifications-server-ts",
+      "oldName": "@libs/notifications-server-ts",
+      "tier": "product",
+      "context": "notifications",
+      "newName": "notifications-server"
+    },
+    {
+      "oldPath": "libs/notifications-shared-ts",
+      "oldName": "@libs/notifications-shared-ts",
+      "tier": "product",
+      "context": "notifications",
+      "newName": "notifications-shared"
+    },
+    {
+      "oldPath": "libs/numberlink-client-ts",
+      "oldName": "@libs/numberlink-client-ts",
+      "tier": "product",
+      "context": "games",
+      "game": "numberlink",
+      "newName": "numberlink-client"
+    },
+    {
+      "oldPath": "libs/numberlink-harness-ts",
+      "oldName": "@libs/numberlink-harness-ts",
+      "tier": "product",
+      "context": "games",
+      "game": "numberlink",
+      "newName": "numberlink-harness"
+    },
+    {
+      "oldPath": "libs/numberlink-shared-ts",
+      "oldName": "@libs/numberlink-shared-ts",
+      "tier": "product",
+      "context": "games",
+      "game": "numberlink",
+      "newName": "numberlink-shared"
+    },
+    {
+      "oldPath": "libs/observability-server-ts",
+      "oldName": "@libs/observability-server-ts",
+      "tier": "product",
+      "context": "infrastructure",
+      "newName": "infra-observability-server",
+      "note": "renamed from observability-server"
+    },
+    {
+      "oldPath": "libs/observability-shared-ts",
+      "oldName": "@libs/observability-shared-ts",
+      "tier": "product",
+      "context": "infrastructure",
+      "newName": "infra-observability-shared",
+      "note": "renamed from observability-shared"
+    },
+    {
+      "oldPath": "libs/observatory-actions-harness-ts",
+      "oldName": "@libs/observatory-actions-harness-ts",
+      "tier": "product",
+      "context": "observatory",
+      "newName": "observatory-actions-harness"
+    },
+    {
+      "oldPath": "libs/observatory-client-ts",
+      "oldName": "@libs/observatory-client-ts",
+      "tier": "product",
+      "context": "observatory",
+      "newName": "observatory-client"
+    },
+    {
+      "oldPath": "libs/observatory-harness-ts",
+      "oldName": "@libs/observatory-harness-ts",
+      "tier": "product",
+      "context": "observatory",
+      "newName": "observatory-harness"
+    },
+    {
+      "oldPath": "libs/observatory-server-ts",
+      "oldName": "@libs/observatory-server-ts",
+      "tier": "product",
+      "context": "observatory",
+      "newName": "observatory-server"
+    },
+    {
+      "oldPath": "libs/observatory-shared-ts",
+      "oldName": "@libs/observatory-shared-ts",
+      "tier": "product",
+      "context": "observatory",
+      "newName": "observatory-shared"
+    },
+    {
+      "oldPath": "libs/permissions-client-ts",
+      "oldName": "@libs/permissions-client-ts",
+      "tier": "product",
+      "context": "permissions",
+      "newName": "permissions-client"
+    },
+    {
+      "oldPath": "libs/permissions-harness-ts",
+      "oldName": "@libs/permissions-harness-ts",
+      "tier": "product",
+      "context": "permissions",
+      "newName": "permissions-harness"
+    },
+    {
+      "oldPath": "libs/permissions-server-ts",
+      "oldName": "@libs/permissions-server-ts",
+      "tier": "product",
+      "context": "permissions",
+      "newName": "permissions-server"
+    },
+    {
+      "oldPath": "libs/permissions-shared-ts",
+      "oldName": "@libs/permissions-shared-ts",
+      "tier": "product",
+      "context": "permissions",
+      "newName": "permissions-shared"
+    },
+    {
+      "oldPath": "libs/pong-client-ts",
+      "oldName": "@libs/pong-client-ts",
+      "tier": "product",
+      "context": "games",
+      "game": "pong",
+      "newName": "pong-client"
+    },
+    {
+      "oldPath": "libs/pong-harness-ts",
+      "oldName": "@libs/pong-harness-ts",
+      "tier": "product",
+      "context": "games",
+      "game": "pong",
+      "newName": "pong-harness"
+    },
+    {
+      "oldPath": "libs/pong-shared-ts",
+      "oldName": "@libs/pong-shared-ts",
+      "tier": "product",
+      "context": "games",
+      "game": "pong",
+      "newName": "pong-shared"
+    },
+    {
+      "oldPath": "libs/product-brand-shared-ts",
+      "oldName": "@libs/product-brand-shared-ts",
+      "tier": "product",
+      "context": "brand",
+      "newName": "product-brand-shared"
+    },
+    {
+      "oldPath": "libs/product-identity",
+      "oldName": "@libs/product-identity",
+      "tier": "product",
+      "context": "brand",
+      "newName": "product-identity-shared-neutral",
+      "note": "renamed from product-identity"
+    },
+    {
+      "oldPath": "libs/product-identity-shared-ts",
+      "oldName": "@libs/product-identity-shared-ts",
+      "tier": "product",
+      "context": "brand",
+      "newName": "product-identity-shared"
+    },
+    {
+      "oldPath": "libs/profile-client-ts",
+      "oldName": "@libs/profile-client-ts",
+      "tier": "product",
+      "context": "profile",
+      "newName": "profile-client"
+    },
+    {
+      "oldPath": "libs/profile-harness-ts",
+      "oldName": "@libs/profile-harness-ts",
+      "tier": "product",
+      "context": "profile",
+      "newName": "profile-harness"
+    },
+    {
+      "oldPath": "libs/profile-shared-ts",
+      "oldName": "@libs/profile-shared-ts",
+      "tier": "product",
+      "context": "profile",
+      "newName": "profile-shared"
+    },
+    {
+      "oldPath": "libs/pubsub-server-ts",
+      "oldName": "@libs/pubsub-server-ts",
+      "tier": "product",
+      "context": "app-shell",
+      "newName": "app-pubsub-server",
+      "note": "renamed from pubsub-server"
+    },
+    {
+      "oldPath": "libs/puzzle-builder-client-ts",
+      "oldName": "@libs/puzzle-builder-client-ts",
+      "tier": "product",
+      "context": "puzzles",
+      "newName": "puzzle-builder-client"
+    },
+    {
+      "oldPath": "libs/puzzle-draft-client-ts",
+      "oldName": "@libs/puzzle-draft-client-ts",
+      "tier": "product",
+      "context": "puzzles",
+      "newName": "puzzle-draft-client"
+    },
+    {
+      "oldPath": "libs/puzzle-models-harness-ts",
+      "oldName": "@libs/puzzle-models-harness-ts",
+      "tier": "product",
+      "context": "game-catalog",
+      "newName": "puzzle-models-harness"
+    },
+    {
+      "oldPath": "libs/puzzle-pack-builder-client-ts",
+      "oldName": "@libs/puzzle-pack-builder-client-ts",
+      "tier": "product",
+      "context": "puzzles",
+      "newName": "puzzle-pack-builder-client"
+    },
+    {
+      "oldPath": "libs/puzzle-publication-client-ts",
+      "oldName": "@libs/puzzle-publication-client-ts",
+      "tier": "product",
+      "context": "puzzles",
+      "newName": "puzzle-publication-client"
+    },
+    {
+      "oldPath": "libs/puzzle-scenarios-harness-ts",
+      "oldName": "@libs/puzzle-scenarios-harness-ts",
+      "tier": "product",
+      "context": "game-catalog",
+      "newName": "puzzle-scenarios-harness"
+    },
+    {
+      "oldPath": "libs/puzzle-workspace-client-ts",
+      "oldName": "@libs/puzzle-workspace-client-ts",
+      "tier": "product",
+      "context": "puzzles",
+      "newName": "puzzle-workspace-client"
+    },
+    {
+      "oldPath": "libs/quick-play-client-ts",
+      "oldName": "@libs/quick-play-client-ts",
+      "tier": "product",
+      "context": "play",
+      "newName": "quick-play-client"
+    },
+    {
+      "oldPath": "libs/quoridor-client-ts",
+      "oldName": "@libs/quoridor-client-ts",
+      "tier": "product",
+      "context": "games",
+      "game": "quoridor",
+      "newName": "quoridor-client"
+    },
+    {
+      "oldPath": "libs/quoridor-harness-ts",
+      "oldName": "@libs/quoridor-harness-ts",
+      "tier": "product",
+      "context": "games",
+      "game": "quoridor",
+      "newName": "quoridor-harness"
+    },
+    {
+      "oldPath": "libs/quoridor-shared-ts",
+      "oldName": "@libs/quoridor-shared-ts",
+      "tier": "product",
+      "context": "games",
+      "game": "quoridor",
+      "newName": "quoridor-shared"
+    },
+    {
+      "oldPath": "libs/realtime-scenarios-harness-ts",
+      "oldName": "@libs/realtime-scenarios-harness-ts",
+      "tier": "product",
+      "context": "spaces",
+      "newName": "space-realtime-scenarios-harness",
+      "note": "renamed from realtime-scenarios-harness"
+    },
+    {
+      "oldPath": "libs/regression-corpus-harness-ts",
+      "oldName": "@libs/regression-corpus-harness-ts",
+      "tier": "product",
+      "context": "developer-tools",
+      "newName": "regression-corpus-harness"
+    },
+    {
+      "oldPath": "libs/release-gate-harness-ts",
+      "oldName": "@libs/release-gate-harness-ts",
+      "tier": "product",
+      "context": "developer-tools",
+      "newName": "release-gate-harness"
+    },
+    {
+      "oldPath": "libs/room-app-server-ts",
+      "oldName": "@libs/room-app-server-ts",
+      "tier": "product",
+      "context": "app-shell",
+      "newName": "room-app-server"
+    },
+    {
+      "oldPath": "libs/room-app-shared-ts",
+      "oldName": "@libs/room-app-shared-ts",
+      "tier": "product",
+      "context": "app-shell",
+      "newName": "room-app-shared"
+    },
+    {
+      "oldPath": "libs/runtime-client-ts",
+      "oldName": "@libs/runtime-client-ts",
+      "tier": "product",
+      "context": "app-shell",
+      "newName": "app-shell-client",
+      "note": "renamed from runtime-client"
+    },
+    {
+      "oldPath": "libs/runtime-harness-ts",
+      "oldName": "@libs/runtime-harness-ts",
+      "tier": "product",
+      "context": "app-shell",
+      "newName": "app-shell-harness",
+      "note": "renamed from runtime-harness"
+    },
+    {
+      "oldPath": "libs/runtime-server-ts",
+      "oldName": "@libs/runtime-server-ts",
+      "tier": "product",
+      "context": "app-shell",
+      "newName": "app-shell-server",
+      "note": "renamed from runtime-server"
+    },
+    {
+      "oldPath": "libs/runtime-shared-ts",
+      "oldName": "@libs/runtime-shared-ts",
+      "tier": "product",
+      "context": "app-shell",
+      "newName": "app-shell-shared",
+      "note": "renamed from runtime-shared"
+    },
+    {
+      "oldPath": "libs/scenario-catalog-harness-ts",
+      "oldName": "@libs/scenario-catalog-harness-ts",
+      "tier": "product",
+      "context": "developer-tools",
+      "newName": "scenario-catalog-harness"
+    },
+    {
+      "oldPath": "libs/scenario-player-harness-ts",
+      "oldName": "@libs/scenario-player-harness-ts",
+      "tier": "product",
+      "context": "developer-tools",
+      "newName": "scenario-player-harness"
+    },
+    {
+      "oldPath": "libs/search-client-ts",
+      "oldName": "@libs/search-client-ts",
+      "tier": "product",
+      "context": "search",
+      "newName": "search-client"
+    },
+    {
+      "oldPath": "libs/search-harness-ts",
+      "oldName": "@libs/search-harness-ts",
+      "tier": "product",
+      "context": "search",
+      "newName": "search-harness"
+    },
+    {
+      "oldPath": "libs/search-shared-ts",
+      "oldName": "@libs/search-shared-ts",
+      "tier": "product",
+      "context": "search",
+      "newName": "search-shared"
+    },
+    {
+      "oldPath": "libs/secrets-server-ts",
+      "oldName": "@libs/secrets-server-ts",
+      "tier": "product",
+      "context": "infrastructure",
+      "newName": "infra-secrets-server",
+      "note": "renamed from secrets-server"
+    },
+    {
+      "oldPath": "libs/secrets-shared-ts",
+      "oldName": "@libs/secrets-shared-ts",
+      "tier": "product",
+      "context": "infrastructure",
+      "newName": "infra-secrets-shared",
+      "note": "renamed from secrets-shared"
+    },
+    {
+      "oldPath": "libs/service-scenarios-harness-ts",
+      "oldName": "@libs/service-scenarios-harness-ts",
+      "tier": "platform",
+      "context": "testing",
+      "newName": "service-scenarios-harness",
+      "note": "tier change"
+    },
+    {
+      "oldPath": "libs/sokoban-client-ts",
+      "oldName": "@libs/sokoban-client-ts",
+      "tier": "product",
+      "context": "games",
+      "game": "sokoban",
+      "newName": "sokoban-client"
+    },
+    {
+      "oldPath": "libs/sokoban-harness-ts",
+      "oldName": "@libs/sokoban-harness-ts",
+      "tier": "product",
+      "context": "games",
+      "game": "sokoban",
+      "newName": "sokoban-harness"
+    },
+    {
+      "oldPath": "libs/sokoban-mechanics-shared-ts",
+      "oldName": "@libs/sokoban-mechanics-shared-ts",
+      "tier": "product",
+      "context": "games",
+      "game": "sokoban",
+      "newName": "sokoban-mechanics-shared"
+    },
+    {
+      "oldPath": "libs/sokoban-shared-ts",
+      "oldName": "@libs/sokoban-shared-ts",
+      "tier": "product",
+      "context": "games",
+      "game": "sokoban",
+      "newName": "sokoban-shared"
+    },
+    {
+      "oldPath": "libs/space-scenarios-harness-ts",
+      "oldName": "@libs/space-scenarios-harness-ts",
+      "tier": "product",
+      "context": "spaces",
+      "newName": "space-scenarios-harness"
+    },
+    {
+      "oldPath": "libs/spaces-client-ts",
+      "oldName": "@libs/spaces-client-ts",
+      "tier": "product",
+      "context": "spaces",
+      "newName": "spaces-client"
+    },
+    {
+      "oldPath": "libs/spaces-device-shared-ts",
+      "oldName": "@libs/spaces-device-shared-ts",
+      "tier": "product",
+      "context": "spaces",
+      "newName": "spaces-device-shared"
+    },
+    {
+      "oldPath": "libs/spaces-harness-ts",
+      "oldName": "@libs/spaces-harness-ts",
+      "tier": "product",
+      "context": "spaces",
+      "newName": "spaces-harness"
+    },
+    {
+      "oldPath": "libs/spaces-server-ts",
+      "oldName": "@libs/spaces-server-ts",
+      "tier": "product",
+      "context": "spaces",
+      "newName": "spaces-server"
+    },
+    {
+      "oldPath": "libs/spaces-shared-ts",
+      "oldName": "@libs/spaces-shared-ts",
+      "tier": "product",
+      "context": "spaces",
+      "newName": "spaces-shared"
+    },
+    {
+      "oldPath": "libs/srp-lint-harness-ts",
+      "oldName": "@libs/srp-lint-harness-ts",
+      "tier": "platform",
+      "context": "build",
+      "newName": "srp-lint-harness",
+      "note": "tier change"
+    },
+    {
+      "oldPath": "libs/storage-scenarios-harness-ts",
+      "oldName": "@libs/storage-scenarios-harness-ts",
+      "tier": "platform",
+      "context": "db",
+      "newName": "storage-scenarios-harness",
+      "note": "tier change"
+    },
+    {
+      "oldPath": "libs/sub-client-ts",
+      "oldName": "@libs/sub-client-ts",
+      "tier": "product",
+      "context": "app-shell",
+      "newName": "app-module-client",
+      "note": "renamed from sub-client"
+    },
+    {
+      "oldPath": "libs/sub-shared-ts",
+      "oldName": "@libs/sub-shared-ts",
+      "tier": "product",
+      "context": "app-shell",
+      "newName": "app-module-shared",
+      "note": "renamed from sub-shared"
+    },
+    {
+      "oldPath": "libs/test-ids-shared-ts",
+      "oldName": "@libs/test-ids-shared-ts",
+      "tier": "product",
+      "context": "app-shell",
+      "newName": "test-ids-shared"
+    },
+    {
+      "oldPath": "libs/tools-harness-ts",
+      "oldName": "@libs/tools-harness-ts",
+      "tier": "platform",
+      "context": "build",
+      "newName": "workspace-cli-harness",
+      "note": "tier change; renamed from tools-harness"
+    },
+    {
+      "oldPath": "libs/turn-game-scenarios-harness-ts",
+      "oldName": "@libs/turn-game-scenarios-harness-ts",
+      "tier": "product",
+      "context": "game-catalog",
+      "newName": "turn-game-scenarios-harness"
+    },
+    {
+      "oldPath": "libs/ui-identity-harness-ts",
+      "oldName": "@libs/ui-identity-harness-ts",
+      "tier": "product",
+      "context": "developer-tools",
+      "newName": "ui-identity-harness"
+    },
+    {
+      "oldPath": "libs/user-search-client-ts",
+      "oldName": "@libs/user-search-client-ts",
+      "tier": "product",
+      "context": "search",
+      "newName": "user-search-client"
+    },
+    {
+      "oldPath": "libs/user-search-shared-ts",
+      "oldName": "@libs/user-search-shared-ts",
+      "tier": "product",
+      "context": "search",
+      "newName": "user-search-shared"
+    },
+    {
+      "oldPath": "libs/walkthrough-harness-ts",
+      "oldName": "@libs/walkthrough-harness-ts",
+      "tier": "product",
+      "context": "developer-tools",
+      "newName": "walkthrough-harness"
+    },
+    {
+      "oldPath": "libs/web-dev-env-server-ts",
+      "oldName": "@libs/web-dev-env-server-ts",
+      "tier": "product",
+      "context": "developer-tools",
+      "newName": "web-dev-env-server"
+    },
+    {
+      "oldPath": "libs/word-tiles-client-ts",
+      "oldName": "@libs/word-tiles-client-ts",
+      "tier": "product",
+      "context": "games",
+      "game": "word-tiles",
+      "newName": "word-tiles-client"
+    },
+    {
+      "oldPath": "libs/word-tiles-harness-ts",
+      "oldName": "@libs/word-tiles-harness-ts",
+      "tier": "product",
+      "context": "games",
+      "game": "word-tiles",
+      "newName": "word-tiles-harness"
+    },
+    {
+      "oldPath": "libs/word-tiles-shared-ts",
+      "oldName": "@libs/word-tiles-shared-ts",
+      "tier": "product",
+      "context": "games",
+      "game": "word-tiles",
+      "newName": "word-tiles-shared"
+    },
+    {
+      "oldPath": "pkgs/a11y-harness-ts",
+      "oldName": "@pkgs/a11y-harness-ts",
+      "tier": "platform",
+      "context": "ui",
+      "newName": "a11y-harness"
+    },
+    {
+      "oldPath": "pkgs/a11y-shared-ts",
+      "oldName": "@pkgs/a11y-shared-ts",
+      "tier": "platform",
+      "context": "ui",
+      "newName": "a11y-shared"
+    },
+    {
+      "oldPath": "pkgs/alloy-server-ts",
+      "oldName": "@pkgs/alloy-server-ts",
+      "tier": "platform",
+      "context": "spec-languages",
+      "newName": "alloy-server"
+    },
+    {
+      "oldPath": "pkgs/alloy-shared-ts",
+      "oldName": "@pkgs/alloy-shared-ts",
+      "tier": "platform",
+      "context": "spec-languages",
+      "newName": "alloy-shared"
+    },
+    {
+      "oldPath": "pkgs/assert-root-shared-ts",
+      "oldName": "@pkgs/assert-root-shared-ts",
+      "tier": "platform",
+      "context": "std",
+      "newName": "assert-shared",
+      "note": "renamed from assert-root-shared"
+    },
+    {
+      "oldPath": "pkgs/assistant-shared-ts",
+      "oldName": "@pkgs/assistant-shared-ts",
+      "tier": "product",
+      "context": "play",
+      "newName": "game-assistant-shared",
+      "note": "tier change; renamed from assistant-shared"
+    },
+    {
+      "oldPath": "pkgs/async-local-harness-ts",
+      "oldName": "@pkgs/async-local-harness-ts",
+      "tier": "platform",
+      "context": "std",
+      "newName": "async-local-harness"
+    },
+    {
+      "oldPath": "pkgs/async-local-shared-ts",
+      "oldName": "@pkgs/async-local-shared-ts",
+      "tier": "platform",
+      "context": "std",
+      "newName": "async-local-shared"
+    },
+    {
+      "oldPath": "pkgs/async-root-client-ts",
+      "oldName": "@pkgs/async-root-client-ts",
+      "tier": "platform",
+      "context": "std",
+      "newName": "async-client",
+      "note": "renamed from async-root-client"
+    },
+    {
+      "oldPath": "pkgs/async-root-shared-ts",
+      "oldName": "@pkgs/async-root-shared-ts",
+      "tier": "platform",
+      "context": "std",
+      "newName": "async-shared",
+      "note": "renamed from async-root-shared"
+    },
+    {
+      "oldPath": "pkgs/attribute-shared-ts",
+      "oldName": "@pkgs/attribute-shared-ts",
+      "tier": "platform",
+      "context": "std",
+      "newName": "attribute-shared"
+    },
+    {
+      "oldPath": "pkgs/auth-inhouse-client-ts",
+      "oldName": "@pkgs/auth-inhouse-client-ts",
+      "tier": "platform",
+      "context": "sign-in",
+      "newName": "sign-in-inhouse-client",
+      "note": "renamed from auth-inhouse-client"
+    },
+    {
+      "oldPath": "pkgs/auth-inhouse-harness-ts",
+      "oldName": "@pkgs/auth-inhouse-harness-ts",
+      "tier": "platform",
+      "context": "sign-in",
+      "newName": "sign-in-inhouse-harness",
+      "note": "renamed from auth-inhouse-harness"
+    },
+    {
+      "oldPath": "pkgs/auth-inhouse-server-ts",
+      "oldName": "@pkgs/auth-inhouse-server-ts",
+      "tier": "platform",
+      "context": "sign-in",
+      "newName": "sign-in-inhouse-server",
+      "note": "renamed from auth-inhouse-server"
+    },
+    {
+      "oldPath": "pkgs/auth-inhouse-shared-ts",
+      "oldName": "@pkgs/auth-inhouse-shared-ts",
+      "tier": "platform",
+      "context": "sign-in",
+      "newName": "sign-in-inhouse-shared",
+      "note": "renamed from auth-inhouse-shared"
+    },
+    {
+      "oldPath": "pkgs/auth-root-client-ts",
+      "oldName": "@pkgs/auth-root-client-ts",
+      "tier": "platform",
+      "context": "sign-in",
+      "newName": "sign-in-client",
+      "note": "renamed from auth-root-client"
+    },
+    {
+      "oldPath": "pkgs/auth-root-harness-ts",
+      "oldName": "@pkgs/auth-root-harness-ts",
+      "tier": "platform",
+      "context": "sign-in",
+      "newName": "sign-in-harness",
+      "note": "renamed from auth-root-harness"
+    },
+    {
+      "oldPath": "pkgs/auth-root-shared-ts",
+      "oldName": "@pkgs/auth-root-shared-ts",
+      "tier": "platform",
+      "context": "sign-in",
+      "newName": "sign-in-shared",
+      "note": "renamed from auth-root-shared"
+    },
+    {
+      "oldPath": "pkgs/battleship-board-client-ts",
+      "oldName": "@pkgs/battleship-board-client-ts",
+      "tier": "product",
+      "context": "games",
+      "game": "battleship",
+      "newName": "battleship-board-client",
+      "note": "tier change"
+    },
+    {
+      "oldPath": "pkgs/billing-paddle-harness-ts",
+      "oldName": "@pkgs/billing-paddle-harness-ts",
+      "tier": "platform",
+      "context": "payments",
+      "newName": "payments-paddle-harness",
+      "note": "renamed from billing-paddle-harness"
+    },
+    {
+      "oldPath": "pkgs/billing-paddle-shared-ts",
+      "oldName": "@pkgs/billing-paddle-shared-ts",
+      "tier": "platform",
+      "context": "payments",
+      "newName": "payments-paddle-shared",
+      "note": "renamed from billing-paddle-shared"
+    },
+    {
+      "oldPath": "pkgs/billing-providers-server-ts",
+      "oldName": "@pkgs/billing-providers-server-ts",
+      "tier": "platform",
+      "context": "payments",
+      "newName": "payments-providers-server",
+      "note": "renamed from billing-providers-server"
+    },
+    {
+      "oldPath": "pkgs/billing-root-harness-ts",
+      "oldName": "@pkgs/billing-root-harness-ts",
+      "tier": "platform",
+      "context": "payments",
+      "newName": "payments-harness",
+      "note": "renamed from billing-root-harness"
+    },
+    {
+      "oldPath": "pkgs/billing-root-shared-ts",
+      "oldName": "@pkgs/billing-root-shared-ts",
+      "tier": "platform",
+      "context": "payments",
+      "newName": "payments-shared",
+      "note": "renamed from billing-root-shared"
+    },
+    {
+      "oldPath": "pkgs/billing-store-server-ts",
+      "oldName": "@pkgs/billing-store-server-ts",
+      "tier": "platform",
+      "context": "payments",
+      "newName": "payments-app-stores-server",
+      "note": "renamed from billing-store-server"
+    },
+    {
+      "oldPath": "pkgs/billing-stripe-harness-ts",
+      "oldName": "@pkgs/billing-stripe-harness-ts",
+      "tier": "platform",
+      "context": "payments",
+      "newName": "payments-stripe-harness",
+      "note": "renamed from billing-stripe-harness"
+    },
+    {
+      "oldPath": "pkgs/billing-stripe-server-ts",
+      "oldName": "@pkgs/billing-stripe-server-ts",
+      "tier": "platform",
+      "context": "payments",
+      "newName": "payments-stripe-server",
+      "note": "renamed from billing-stripe-server"
+    },
+    {
+      "oldPath": "pkgs/billing-stripe-shared-ts",
+      "oldName": "@pkgs/billing-stripe-shared-ts",
+      "tier": "platform",
+      "context": "payments",
+      "newName": "payments-stripe-shared",
+      "note": "renamed from billing-stripe-shared"
+    },
+    {
+      "oldPath": "pkgs/browser-client-ts",
+      "oldName": "@pkgs/browser-client-ts",
+      "tier": "platform",
+      "context": "system",
+      "newName": "browser-client"
+    },
+    {
+      "oldPath": "pkgs/browser-contract-harness-ts",
+      "oldName": "@pkgs/browser-contract-harness-ts",
+      "tier": "platform",
+      "context": "system",
+      "newName": "browser-contract-harness"
+    },
+    {
+      "oldPath": "pkgs/browser-model-harness-ts",
+      "oldName": "@pkgs/browser-model-harness-ts",
+      "tier": "platform",
+      "context": "system",
+      "newName": "browser-model-harness"
+    },
+    {
+      "oldPath": "pkgs/browser-root-shared-ts",
+      "oldName": "@pkgs/browser-root-shared-ts",
+      "tier": "platform",
+      "context": "system",
+      "newName": "browser-shared",
+      "note": "renamed from browser-root-shared"
+    },
+    {
+      "oldPath": "pkgs/bun-test-solid-client-ts",
+      "oldName": "@pkgs/bun-test-solid-client-ts",
+      "tier": "platform",
+      "context": "testing",
+      "newName": "bun-test-solid-client"
+    },
+    {
+      "oldPath": "pkgs/cache-shared-ts",
+      "oldName": "@pkgs/cache-shared-ts",
+      "tier": "platform",
+      "context": "std",
+      "newName": "cache-shared"
+    },
+    {
+      "oldPath": "pkgs/chess-board-core-shared-ts",
+      "oldName": "@pkgs/chess-board-core-shared-ts",
+      "tier": "product",
+      "context": "games",
+      "game": "chess",
+      "newName": "chess-board-core-shared",
+      "note": "tier change"
+    },
+    {
+      "oldPath": "pkgs/chess-board-root-client-ts",
+      "oldName": "@pkgs/chess-board-root-client-ts",
+      "tier": "product",
+      "context": "games",
+      "game": "chess",
+      "newName": "chess-board-client",
+      "note": "tier change; renamed from chess-board-root-client"
+    },
+    {
+      "oldPath": "pkgs/chess-board-root-harness-ts",
+      "oldName": "@pkgs/chess-board-root-harness-ts",
+      "tier": "product",
+      "context": "games",
+      "game": "chess",
+      "newName": "chess-board-harness",
+      "note": "tier change; renamed from chess-board-root-harness"
+    },
+    {
+      "oldPath": "pkgs/chess-board-root-shared-ts",
+      "oldName": "@pkgs/chess-board-root-shared-ts",
+      "tier": "product",
+      "context": "games",
+      "game": "chess",
+      "newName": "chess-board-shared",
+      "note": "tier change; renamed from chess-board-root-shared"
+    },
+    {
+      "oldPath": "pkgs/chess-companion-shared-ts",
+      "oldName": "@pkgs/chess-companion-shared-ts",
+      "tier": "product",
+      "context": "games",
+      "game": "chess",
+      "newName": "chess-companion-shared",
+      "note": "tier change"
+    },
+    {
+      "oldPath": "pkgs/chess-rules-shared-ts",
+      "oldName": "@pkgs/chess-rules-shared-ts",
+      "tier": "product",
+      "context": "games",
+      "game": "chess",
+      "newName": "chess-rules-shared",
+      "note": "tier change"
+    },
+    {
+      "oldPath": "pkgs/clock-client-ts",
+      "oldName": "@pkgs/clock-client-ts",
+      "tier": "platform",
+      "context": "std",
+      "newName": "clock-client"
+    },
+    {
+      "oldPath": "pkgs/clock-shared-swift",
+      "oldName": "@pkgs/clock-shared-swift",
+      "tier": "platform",
+      "context": "std",
+      "newName": "clock-shared-swift"
+    },
+    {
+      "oldPath": "pkgs/clock-shared-ts",
+      "oldName": "@pkgs/clock-shared-ts",
+      "tier": "platform",
+      "context": "std",
+      "newName": "clock-shared"
+    },
+    {
+      "oldPath": "pkgs/collab-root-shared-ts",
+      "oldName": "@pkgs/collab-root-shared-ts",
+      "tier": "platform",
+      "context": "room",
+      "newName": "collab-shared",
+      "note": "renamed from collab-root-shared"
+    },
+    {
+      "oldPath": "pkgs/collab-ui-client-ts",
+      "oldName": "@pkgs/collab-ui-client-ts",
+      "tier": "product",
+      "context": "spaces",
+      "newName": "collab-ui-client",
+      "note": "tier change"
+    },
+    {
+      "oldPath": "pkgs/colors-shared-ts",
+      "oldName": "@pkgs/colors-shared-ts",
+      "tier": "platform",
+      "context": "ui",
+      "newName": "colors-shared"
+    },
+    {
+      "oldPath": "pkgs/conformance-server-ts",
+      "oldName": "@pkgs/conformance-server-ts",
+      "tier": "platform",
+      "context": "spec-languages",
+      "newName": "conformance-server"
+    },
+    {
+      "oldPath": "pkgs/conformance-shared-ts",
+      "oldName": "@pkgs/conformance-shared-ts",
+      "tier": "platform",
+      "context": "spec-languages",
+      "newName": "conformance-shared"
+    },
+    {
+      "oldPath": "pkgs/database-url-policy-server-ts",
+      "oldName": "@pkgs/database-url-policy-server-ts",
+      "tier": "platform",
+      "context": "sql",
+      "newName": "database-url-policy-server"
+    },
+    {
+      "oldPath": "pkgs/database-url-policy-shared-ts",
+      "oldName": "@pkgs/database-url-policy-shared-ts",
+      "tier": "platform",
+      "context": "sql",
+      "newName": "database-url-policy-shared"
+    },
+    {
+      "oldPath": "pkgs/db-indexes-formal-harness-ts",
+      "oldName": "@pkgs/db-indexes-formal-harness-ts",
+      "tier": "platform",
+      "context": "db",
+      "newName": "db-indexes-formal-harness"
+    },
+    {
+      "oldPath": "pkgs/db-indexes-postgres-harness-ts",
+      "oldName": "@pkgs/db-indexes-postgres-harness-ts",
+      "tier": "platform",
+      "context": "db",
+      "newName": "db-indexes-postgres-harness"
+    },
+    {
+      "oldPath": "pkgs/db-indexes-postgres-shared-ts",
+      "oldName": "@pkgs/db-indexes-postgres-shared-ts",
+      "tier": "platform",
+      "context": "db",
+      "newName": "db-indexes-postgres-shared"
+    },
+    {
+      "oldPath": "pkgs/db-indexes-root-harness-ts",
+      "oldName": "@pkgs/db-indexes-root-harness-ts",
+      "tier": "platform",
+      "context": "db",
+      "newName": "db-indexes-harness",
+      "note": "renamed from db-indexes-root-harness"
+    },
+    {
+      "oldPath": "pkgs/db-indexes-root-shared-ts",
+      "oldName": "@pkgs/db-indexes-root-shared-ts",
+      "tier": "platform",
+      "context": "db",
+      "newName": "db-indexes-shared",
+      "note": "renamed from db-indexes-root-shared"
+    },
+    {
+      "oldPath": "pkgs/db-indexes-sqlite-harness-ts",
+      "oldName": "@pkgs/db-indexes-sqlite-harness-ts",
+      "tier": "platform",
+      "context": "db",
+      "newName": "db-indexes-sqlite-harness"
+    },
+    {
+      "oldPath": "pkgs/db-indexes-sqlite-shared-ts",
+      "oldName": "@pkgs/db-indexes-sqlite-shared-ts",
+      "tier": "platform",
+      "context": "db",
+      "newName": "db-indexes-sqlite-shared"
+    },
+    {
+      "oldPath": "pkgs/db-migrate-shared-ts",
+      "oldName": "@pkgs/db-migrate-shared-ts",
+      "tier": "platform",
+      "context": "db",
+      "newName": "db-seed-shared",
+      "note": "renamed from db-migrate-shared"
+    },
+    {
+      "oldPath": "pkgs/db-schema-postgres-server-ts",
+      "oldName": "@pkgs/db-schema-postgres-server-ts",
+      "tier": "platform",
+      "context": "db",
+      "newName": "db-schema-postgres-server"
+    },
+    {
+      "oldPath": "pkgs/db-schema-postgres-shared-ts",
+      "oldName": "@pkgs/db-schema-postgres-shared-ts",
+      "tier": "platform",
+      "context": "db",
+      "newName": "db-schema-postgres-shared"
+    },
+    {
+      "oldPath": "pkgs/db-schema-root-harness-ts",
+      "oldName": "@pkgs/db-schema-root-harness-ts",
+      "tier": "platform",
+      "context": "db",
+      "newName": "db-schema-harness",
+      "note": "renamed from db-schema-root-harness"
+    },
+    {
+      "oldPath": "pkgs/db-schema-root-shared-ts",
+      "oldName": "@pkgs/db-schema-root-shared-ts",
+      "tier": "platform",
+      "context": "db",
+      "newName": "db-schema-shared",
+      "note": "renamed from db-schema-root-shared"
+    },
+    {
+      "oldPath": "pkgs/db-schema-sqlite-harness-ts",
+      "oldName": "@pkgs/db-schema-sqlite-harness-ts",
+      "tier": "platform",
+      "context": "db",
+      "newName": "db-schema-sqlite-harness"
+    },
+    {
+      "oldPath": "pkgs/db-schema-sqlite-shared-ts",
+      "oldName": "@pkgs/db-schema-sqlite-shared-ts",
+      "tier": "platform",
+      "context": "db",
+      "newName": "db-schema-sqlite-shared"
+    },
+    {
+      "oldPath": "pkgs/design-system-client-ts",
+      "oldName": "@pkgs/design-system-client-ts",
+      "tier": "platform",
+      "context": "ui",
+      "newName": "design-system-client"
+    },
+    {
+      "oldPath": "pkgs/deterministic-scenario-shared-ts",
+      "oldName": "@pkgs/deterministic-scenario-shared-ts",
+      "tier": "platform",
+      "context": "testing",
+      "newName": "deterministic-scenario-shared"
+    },
+    {
+      "oldPath": "pkgs/dev-owner-server-ts",
+      "oldName": "@pkgs/dev-owner-server-ts",
+      "tier": "platform",
+      "context": "build",
+      "newName": "dev-owner-server"
+    },
+    {
+      "oldPath": "pkgs/device-capacitor-client-ts",
+      "oldName": "@pkgs/device-capacitor-client-ts",
+      "tier": "platform",
+      "context": "device",
+      "newName": "device-capacitor-client"
+    },
+    {
+      "oldPath": "pkgs/device-client-ts",
+      "oldName": "@pkgs/device-client-ts",
+      "tier": "platform",
+      "context": "device",
+      "newName": "device-client"
+    },
+    {
+      "oldPath": "pkgs/device-shared-ts",
+      "oldName": "@pkgs/device-shared-ts",
+      "tier": "platform",
+      "context": "device",
+      "newName": "device-shared"
+    },
+    {
+      "oldPath": "pkgs/dialogue-root-shared-ts",
+      "oldName": "@pkgs/dialogue-root-shared-ts",
+      "tier": "platform",
+      "context": "std",
+      "newName": "response-rules-shared",
+      "note": "renamed from dialogue-root-shared"
+    },
+    {
+      "oldPath": "pkgs/dmn-server-ts",
+      "oldName": "@pkgs/dmn-server-ts",
+      "tier": "platform",
+      "context": "spec-languages",
+      "newName": "dmn-server"
+    },
+    {
+      "oldPath": "pkgs/dmn-shared-ts",
+      "oldName": "@pkgs/dmn-shared-ts",
+      "tier": "platform",
+      "context": "spec-languages",
+      "newName": "dmn-shared"
+    },
+    {
+      "oldPath": "pkgs/entity-store-harness-ts",
+      "oldName": "@pkgs/entity-store-harness-ts",
+      "tier": "platform",
+      "context": "db",
+      "newName": "entity-store-harness"
+    },
+    {
+      "oldPath": "pkgs/entity-store-shared-ts",
+      "oldName": "@pkgs/entity-store-shared-ts",
+      "tier": "platform",
+      "context": "db",
+      "newName": "entity-store-shared"
+    },
+    {
+      "oldPath": "pkgs/equal-shared-ts",
+      "oldName": "@pkgs/equal-shared-ts",
+      "tier": "platform",
+      "context": "std",
+      "newName": "equal-shared"
+    },
+    {
+      "oldPath": "pkgs/experience-coverage-harness-ts",
+      "oldName": "@pkgs/experience-coverage-harness-ts",
+      "tier": "product",
+      "context": "developer-tools",
+      "newName": "experience-coverage-harness",
+      "note": "tier change"
+    },
+    {
+      "oldPath": "pkgs/experience-harness-ts",
+      "oldName": "@pkgs/experience-harness-ts",
+      "tier": "product",
+      "context": "developer-tools",
+      "newName": "experience-harness",
+      "note": "tier change"
+    },
+    {
+      "oldPath": "pkgs/exploratory-testing-shared-ts",
+      "oldName": "@pkgs/exploratory-testing-shared-ts",
+      "tier": "platform",
+      "context": "testing",
+      "newName": "exploratory-testing-shared"
+    },
+    {
+      "oldPath": "pkgs/feedback-client-ts",
+      "oldName": "@pkgs/feedback-client-ts",
+      "tier": "product",
+      "context": "feedback",
+      "newName": "feedback-client",
+      "note": "tier change"
+    },
+    {
+      "oldPath": "pkgs/feedback-harness-ts",
+      "oldName": "@pkgs/feedback-harness-ts",
+      "tier": "product",
+      "context": "feedback",
+      "newName": "feedback-harness",
+      "note": "tier change"
+    },
+    {
+      "oldPath": "pkgs/feedback-server-ts",
+      "oldName": "@pkgs/feedback-server-ts",
+      "tier": "product",
+      "context": "feedback",
+      "newName": "feedback-server",
+      "note": "tier change"
+    },
+    {
+      "oldPath": "pkgs/feedback-shared-ts",
+      "oldName": "@pkgs/feedback-shared-ts",
+      "tier": "product",
+      "context": "feedback",
+      "newName": "feedback-shared",
+      "note": "tier change"
+    },
+    {
+      "oldPath": "pkgs/fs-server-ts",
+      "oldName": "@pkgs/fs-server-ts",
+      "tier": "platform",
+      "context": "system",
+      "newName": "fs-server"
+    },
+    {
+      "oldPath": "pkgs/game-board-ui-client-ts",
+      "oldName": "@pkgs/game-board-ui-client-ts",
+      "tier": "product",
+      "context": "play",
+      "newName": "game-board-ui-client",
+      "note": "tier change"
+    },
+    {
+      "oldPath": "pkgs/game-companion-client-ts",
+      "oldName": "@pkgs/game-companion-client-ts",
+      "tier": "product",
+      "context": "play",
+      "newName": "game-companion-client",
+      "note": "tier change"
+    },
+    {
+      "oldPath": "pkgs/game-companion-shared-ts",
+      "oldName": "@pkgs/game-companion-shared-ts",
+      "tier": "product",
+      "context": "play",
+      "newName": "game-companion-shared",
+      "note": "tier change"
+    },
+    {
+      "oldPath": "pkgs/game-sensory-client-ts",
+      "oldName": "@pkgs/game-sensory-client-ts",
+      "tier": "product",
+      "context": "play",
+      "newName": "game-sensory-client",
+      "note": "tier change"
+    },
+    {
+      "oldPath": "pkgs/game-ui-client-ts",
+      "oldName": "@pkgs/game-ui-client-ts",
+      "tier": "product",
+      "context": "play",
+      "newName": "game-ui-client",
+      "note": "tier change"
+    },
+    {
+      "oldPath": "pkgs/gherkin-server-ts",
+      "oldName": "@pkgs/gherkin-server-ts",
+      "tier": "platform",
+      "context": "spec-languages",
+      "newName": "gherkin-server"
+    },
+    {
+      "oldPath": "pkgs/gherkin-shared-ts",
+      "oldName": "@pkgs/gherkin-shared-ts",
+      "tier": "platform",
+      "context": "spec-languages",
+      "newName": "gherkin-shared"
+    },
+    {
+      "oldPath": "pkgs/git-shared-ts",
+      "oldName": "@pkgs/git-shared-ts",
+      "tier": "platform",
+      "context": "system",
+      "newName": "git-shared"
+    },
+    {
+      "oldPath": "pkgs/glicko2-shared-ts",
+      "oldName": "@pkgs/glicko2-shared-ts",
+      "tier": "platform",
+      "context": "matchmaking",
+      "newName": "glicko2-shared"
+    },
+    {
+      "oldPath": "pkgs/glob-match-shared-ts",
+      "oldName": "@pkgs/glob-match-shared-ts",
+      "tier": "platform",
+      "context": "std",
+      "newName": "glob-match-shared"
+    },
+    {
+      "oldPath": "pkgs/harness-console-client-ts",
+      "oldName": "@pkgs/harness-console-client-ts",
+      "tier": "product",
+      "context": "developer-tools",
+      "newName": "test-console-client",
+      "note": "tier change; renamed from harness-console-client"
+    },
+    {
+      "oldPath": "pkgs/harness-console-shared-ts",
+      "oldName": "@pkgs/harness-console-shared-ts",
+      "tier": "platform",
+      "context": "testing",
+      "newName": "test-console-shared",
+      "note": "renamed from harness-console-shared"
+    },
+    {
+      "oldPath": "pkgs/harness-root-shared-ts",
+      "oldName": "@pkgs/harness-root-shared-ts",
+      "tier": "platform",
+      "context": "testing",
+      "newName": "test-runtime-shared",
+      "note": "renamed from harness-root-shared"
+    },
+    {
+      "oldPath": "pkgs/hearts-board-client-ts",
+      "oldName": "@pkgs/hearts-board-client-ts",
+      "tier": "product",
+      "context": "games",
+      "game": "hearts",
+      "newName": "hearts-board-client",
+      "note": "tier change"
+    },
+    {
+      "oldPath": "pkgs/http-client-client-ts",
+      "oldName": "@pkgs/http-client-client-ts",
+      "tier": "platform",
+      "context": "system",
+      "newName": "http-context-client",
+      "note": "renamed from http-client-client"
+    },
+    {
+      "oldPath": "pkgs/http-client-shared-ts",
+      "oldName": "@pkgs/http-client-shared-ts",
+      "tier": "platform",
+      "context": "system",
+      "newName": "http-client-shared"
+    },
+    {
+      "oldPath": "pkgs/i18n-shared-ts",
+      "oldName": "@pkgs/i18n-shared-ts",
+      "tier": "platform",
+      "context": "i18n",
+      "newName": "i18n-shared"
+    },
+    {
+      "oldPath": "pkgs/intl-format-client-ts",
+      "oldName": "@pkgs/intl-format-client-ts",
+      "tier": "platform",
+      "context": "i18n",
+      "newName": "intl-format-client"
+    },
+    {
+      "oldPath": "pkgs/keyword-shared-ts",
+      "oldName": "@pkgs/keyword-shared-ts",
+      "tier": "platform",
+      "context": "std",
+      "newName": "keyword-shared"
+    },
+    {
+      "oldPath": "pkgs/kv-postgres-harness-ts",
+      "oldName": "@pkgs/kv-postgres-harness-ts",
+      "tier": "platform",
+      "context": "kv",
+      "newName": "kv-postgres-harness"
+    },
+    {
+      "oldPath": "pkgs/kv-postgres-shared-ts",
+      "oldName": "@pkgs/kv-postgres-shared-ts",
+      "tier": "platform",
+      "context": "kv",
+      "newName": "kv-postgres-shared"
+    },
+    {
+      "oldPath": "pkgs/kv-root-client-ts",
+      "oldName": "@pkgs/kv-root-client-ts",
+      "tier": "platform",
+      "context": "kv",
+      "newName": "kv-client",
+      "note": "renamed from kv-root-client"
+    },
+    {
+      "oldPath": "pkgs/kv-root-shared-ts",
+      "oldName": "@pkgs/kv-root-shared-ts",
+      "tier": "platform",
+      "context": "kv",
+      "newName": "kv-shared",
+      "note": "renamed from kv-root-shared"
+    },
+    {
+      "oldPath": "pkgs/kv-web-client-ts",
+      "oldName": "@pkgs/kv-web-client-ts",
+      "tier": "platform",
+      "context": "kv",
+      "newName": "kv-web-client"
+    },
+    {
+      "oldPath": "pkgs/layout-stability-shared-ts",
+      "oldName": "@pkgs/layout-stability-shared-ts",
+      "tier": "platform",
+      "context": "observability",
+      "newName": "layout-stability-shared"
+    },
+    {
+      "oldPath": "pkgs/lingui-solid-client-ts",
+      "oldName": "@pkgs/lingui-solid-client-ts",
+      "tier": "platform",
+      "context": "i18n",
+      "newName": "lingui-solid-client"
+    },
+    {
+      "oldPath": "pkgs/logger-client-ts",
+      "oldName": "@pkgs/logger-client-ts",
+      "tier": "platform",
+      "context": "observability",
+      "newName": "logger-client"
+    },
+    {
+      "oldPath": "pkgs/logger-shared-ts",
+      "oldName": "@pkgs/logger-shared-ts",
+      "tier": "platform",
+      "context": "observability",
+      "newName": "logger-shared"
+    },
+    {
+      "oldPath": "pkgs/matchmaking-formal-harness-ts",
+      "oldName": "@pkgs/matchmaking-formal-harness-ts",
+      "tier": "platform",
+      "context": "matchmaking",
+      "newName": "matchmaking-formal-harness"
+    },
+    {
+      "oldPath": "pkgs/matchmaking-root-harness-ts",
+      "oldName": "@pkgs/matchmaking-root-harness-ts",
+      "tier": "platform",
+      "context": "matchmaking",
+      "newName": "matchmaking-harness",
+      "note": "renamed from matchmaking-root-harness"
+    },
+    {
+      "oldPath": "pkgs/matchmaking-root-server-ts",
+      "oldName": "@pkgs/matchmaking-root-server-ts",
+      "tier": "platform",
+      "context": "matchmaking",
+      "newName": "matchmaking-server",
+      "note": "renamed from matchmaking-root-server"
+    },
+    {
+      "oldPath": "pkgs/matchmaking-root-shared-ts",
+      "oldName": "@pkgs/matchmaking-root-shared-ts",
+      "tier": "platform",
+      "context": "matchmaking",
+      "newName": "matchmaking-shared",
+      "note": "renamed from matchmaking-root-shared"
+    },
+    {
+      "oldPath": "pkgs/matchmaking-sql-server-ts",
+      "oldName": "@pkgs/matchmaking-sql-server-ts",
+      "tier": "platform",
+      "context": "matchmaking",
+      "newName": "matchmaking-sql-server"
+    },
+    {
+      "oldPath": "pkgs/matchmaking-sql-shared-ts",
+      "oldName": "@pkgs/matchmaking-sql-shared-ts",
+      "tier": "platform",
+      "context": "matchmaking",
+      "newName": "matchmaking-sql-shared"
+    },
+    {
+      "oldPath": "pkgs/message-shared-ts",
+      "oldName": "@pkgs/message-shared-ts",
+      "tier": "platform",
+      "context": "std",
+      "newName": "message-shared"
+    },
+    {
+      "oldPath": "pkgs/moderation-shared-ts",
+      "oldName": "@pkgs/moderation-shared-ts",
+      "tier": "platform",
+      "context": "text-safety",
+      "newName": "text-safety-shared",
+      "note": "renamed from moderation-shared"
+    },
+    {
+      "oldPath": "pkgs/ndjson-client-ts",
+      "oldName": "@pkgs/ndjson-client-ts",
+      "tier": "platform",
+      "context": "system",
+      "newName": "ndjson-client"
+    },
+    {
+      "oldPath": "pkgs/ndjson-harness-ts",
+      "oldName": "@pkgs/ndjson-harness-ts",
+      "tier": "platform",
+      "context": "system",
+      "newName": "ndjson-harness"
+    },
+    {
+      "oldPath": "pkgs/ndjson-server-ts",
+      "oldName": "@pkgs/ndjson-server-ts",
+      "tier": "platform",
+      "context": "system",
+      "newName": "ndjson-server"
+    },
+    {
+      "oldPath": "pkgs/ndjson-shared-ts",
+      "oldName": "@pkgs/ndjson-shared-ts",
+      "tier": "platform",
+      "context": "system",
+      "newName": "ndjson-shared"
+    },
+    {
+      "oldPath": "pkgs/notification-adapter-shared-ts",
+      "oldName": "@pkgs/notification-adapter-shared-ts",
+      "tier": "platform",
+      "context": "system",
+      "newName": "notification-adapter-shared"
+    },
+    {
+      "oldPath": "pkgs/object-store-node-fs-server-ts",
+      "oldName": "@pkgs/object-store-node-fs-server-ts",
+      "tier": "platform",
+      "context": "object-store",
+      "newName": "object-store-node-fs-server"
+    },
+    {
+      "oldPath": "pkgs/object-store-node-fs-shared-ts",
+      "oldName": "@pkgs/object-store-node-fs-shared-ts",
+      "tier": "platform",
+      "context": "object-store",
+      "newName": "object-store-node-fs-shared"
+    },
+    {
+      "oldPath": "pkgs/object-store-opfs-client-ts",
+      "oldName": "@pkgs/object-store-opfs-client-ts",
+      "tier": "platform",
+      "context": "object-store",
+      "newName": "object-store-opfs-client"
+    },
+    {
+      "oldPath": "pkgs/object-store-opfs-shared-ts",
+      "oldName": "@pkgs/object-store-opfs-shared-ts",
+      "tier": "platform",
+      "context": "object-store",
+      "newName": "object-store-opfs-shared"
+    },
+    {
+      "oldPath": "pkgs/object-store-root-client-ts",
+      "oldName": "@pkgs/object-store-root-client-ts",
+      "tier": "platform",
+      "context": "object-store",
+      "newName": "object-store-client",
+      "note": "renamed from object-store-root-client"
+    },
+    {
+      "oldPath": "pkgs/object-store-root-shared-ts",
+      "oldName": "@pkgs/object-store-root-shared-ts",
+      "tier": "platform",
+      "context": "object-store",
+      "newName": "object-store-shared",
+      "note": "renamed from object-store-root-shared"
+    },
+    {
+      "oldPath": "pkgs/object-store-s3-server-ts",
+      "oldName": "@pkgs/object-store-s3-server-ts",
+      "tier": "platform",
+      "context": "object-store",
+      "newName": "object-store-s3-server"
+    },
+    {
+      "oldPath": "pkgs/object-store-s3-shared-ts",
+      "oldName": "@pkgs/object-store-s3-shared-ts",
+      "tier": "platform",
+      "context": "object-store",
+      "newName": "object-store-s3-shared"
+    },
+    {
+      "oldPath": "pkgs/observability-archive-shared-ts",
+      "oldName": "@pkgs/observability-archive-shared-ts",
+      "tier": "platform",
+      "context": "observability",
+      "newName": "observability-archive-shared"
+    },
+    {
+      "oldPath": "pkgs/observability-cli-server-ts",
+      "oldName": "@pkgs/observability-cli-server-ts",
+      "tier": "product",
+      "context": "infrastructure",
+      "newName": "observability-cli-server",
+      "note": "tier change"
+    },
+    {
+      "oldPath": "pkgs/observability-cli-shared-ts",
+      "oldName": "@pkgs/observability-cli-shared-ts",
+      "tier": "platform",
+      "context": "observability",
+      "newName": "observability-cli-shared"
+    },
+    {
+      "oldPath": "pkgs/observability-mcp-shared-ts",
+      "oldName": "@pkgs/observability-mcp-shared-ts",
+      "tier": "platform",
+      "context": "observability",
+      "newName": "observability-mcp-shared"
+    },
+    {
+      "oldPath": "pkgs/observability-root-client-ts",
+      "oldName": "@pkgs/observability-root-client-ts",
+      "tier": "platform",
+      "context": "observability",
+      "newName": "observability-client",
+      "note": "renamed from observability-root-client"
+    },
+    {
+      "oldPath": "pkgs/observability-root-harness-ts",
+      "oldName": "@pkgs/observability-root-harness-ts",
+      "tier": "platform",
+      "context": "observability",
+      "newName": "observability-harness",
+      "note": "renamed from observability-root-harness"
+    },
+    {
+      "oldPath": "pkgs/observability-root-server-ts",
+      "oldName": "@pkgs/observability-root-server-ts",
+      "tier": "platform",
+      "context": "observability",
+      "newName": "observability-server",
+      "note": "renamed from observability-root-server"
+    },
+    {
+      "oldPath": "pkgs/observability-root-shared-ts",
+      "oldName": "@pkgs/observability-root-shared-ts",
+      "tier": "platform",
+      "context": "observability",
+      "newName": "observability-shared",
+      "note": "renamed from observability-root-shared"
+    },
+    {
+      "oldPath": "pkgs/observability-runtime-shared-ts",
+      "oldName": "@pkgs/observability-runtime-shared-ts",
+      "tier": "platform",
+      "context": "observability",
+      "newName": "observability-runtime-shared"
+    },
+    {
+      "oldPath": "pkgs/openslo-server-ts",
+      "oldName": "@pkgs/openslo-server-ts",
+      "tier": "platform",
+      "context": "spec-languages",
+      "newName": "openslo-server"
+    },
+    {
+      "oldPath": "pkgs/openslo-shared-ts",
+      "oldName": "@pkgs/openslo-shared-ts",
+      "tier": "platform",
+      "context": "spec-languages",
+      "newName": "openslo-shared"
+    },
+    {
+      "oldPath": "pkgs/os-server-ts",
+      "oldName": "@pkgs/os-server-ts",
+      "tier": "platform",
+      "context": "system",
+      "newName": "os-server"
+    },
+    {
+      "oldPath": "pkgs/os-shared-ts",
+      "oldName": "@pkgs/os-shared-ts",
+      "tier": "platform",
+      "context": "system",
+      "newName": "os-shared"
+    },
+    {
+      "oldPath": "pkgs/outbox-formal-harness-ts",
+      "oldName": "@pkgs/outbox-formal-harness-ts",
+      "tier": "platform",
+      "context": "outbox",
+      "newName": "outbox-formal-harness"
+    },
+    {
+      "oldPath": "pkgs/outbox-harness-ts",
+      "oldName": "@pkgs/outbox-harness-ts",
+      "tier": "platform",
+      "context": "outbox",
+      "newName": "outbox-harness"
+    },
+    {
+      "oldPath": "pkgs/outbox-shared-ts",
+      "oldName": "@pkgs/outbox-shared-ts",
+      "tier": "platform",
+      "context": "outbox",
+      "newName": "outbox-shared"
+    },
+    {
+      "oldPath": "pkgs/permissions-shared-ts",
+      "oldName": "@pkgs/permissions-shared-ts",
+      "tier": "platform",
+      "context": "policy",
+      "newName": "policy-shared",
+      "note": "renamed from permissions-shared"
+    },
+    {
+      "oldPath": "pkgs/polyfill-shared-ts",
+      "oldName": "@pkgs/polyfill-shared-ts",
+      "tier": "platform",
+      "context": "std",
+      "newName": "polyfill-shared"
+    },
+    {
+      "oldPath": "pkgs/postgres-emulates-server-ts",
+      "oldName": "@pkgs/postgres-emulates-server-ts",
+      "tier": "platform",
+      "context": "sql",
+      "newName": "postgres-emulates-server"
+    },
+    {
+      "oldPath": "pkgs/postgres-local-shared-ts",
+      "oldName": "@pkgs/postgres-local-shared-ts",
+      "tier": "platform",
+      "context": "sql",
+      "newName": "postgres-local-shared"
+    },
+    {
+      "oldPath": "pkgs/postgres-sqlite-compat-shared-ts",
+      "oldName": "@pkgs/postgres-sqlite-compat-shared-ts",
+      "tier": "platform",
+      "context": "sql",
+      "newName": "postgres-sqlite-compat-shared"
+    },
+    {
+      "oldPath": "pkgs/property-shared-ts",
+      "oldName": "@pkgs/property-shared-ts",
+      "tier": "platform",
+      "context": "testing",
+      "newName": "property-shared"
+    },
+    {
+      "oldPath": "pkgs/pubsub-contract-harness-ts",
+      "oldName": "@pkgs/pubsub-contract-harness-ts",
+      "tier": "platform",
+      "context": "pubsub",
+      "newName": "pubsub-contract-harness"
+    },
+    {
+      "oldPath": "pkgs/pubsub-root-shared-ts",
+      "oldName": "@pkgs/pubsub-root-shared-ts",
+      "tier": "platform",
+      "context": "pubsub",
+      "newName": "pubsub-shared",
+      "note": "renamed from pubsub-root-shared"
+    },
+    {
+      "oldPath": "pkgs/pubsub-websocket-harness-ts",
+      "oldName": "@pkgs/pubsub-websocket-harness-ts",
+      "tier": "platform",
+      "context": "pubsub",
+      "newName": "pubsub-websocket-harness"
+    },
+    {
+      "oldPath": "pkgs/pubsub-websocket-server-ts",
+      "oldName": "@pkgs/pubsub-websocket-server-ts",
+      "tier": "platform",
+      "context": "pubsub",
+      "newName": "pubsub-websocket-server"
+    },
+    {
+      "oldPath": "pkgs/pubsub-websocket-shared-ts",
+      "oldName": "@pkgs/pubsub-websocket-shared-ts",
+      "tier": "platform",
+      "context": "pubsub",
+      "newName": "pubsub-websocket-shared"
+    },
+    {
+      "oldPath": "pkgs/quint-server-ts",
+      "oldName": "@pkgs/quint-server-ts",
+      "tier": "platform",
+      "context": "spec-languages",
+      "newName": "quint-server"
+    },
+    {
+      "oldPath": "pkgs/quint-shared-ts",
+      "oldName": "@pkgs/quint-shared-ts",
+      "tier": "platform",
+      "context": "spec-languages",
+      "newName": "quint-shared"
+    },
+    {
+      "oldPath": "pkgs/quoridor-board-client-ts",
+      "oldName": "@pkgs/quoridor-board-client-ts",
+      "tier": "product",
+      "context": "games",
+      "game": "quoridor",
+      "newName": "quoridor-board-client",
+      "note": "tier change"
+    },
+    {
+      "oldPath": "pkgs/regression-testing-harness-ts",
+      "oldName": "@pkgs/regression-testing-harness-ts",
+      "tier": "platform",
+      "context": "testing",
+      "newName": "regression-testing-harness"
+    },
+    {
+      "oldPath": "pkgs/resource-naming-shared-ts",
+      "oldName": "@pkgs/resource-naming-shared-ts",
+      "tier": "platform",
+      "context": "build",
+      "newName": "resource-naming-shared"
+    },
+    {
+      "oldPath": "pkgs/room-adapter-bun-harness-ts",
+      "oldName": "@pkgs/room-adapter-bun-harness-ts",
+      "tier": "platform",
+      "context": "room",
+      "newName": "room-adapter-bun-harness"
+    },
+    {
+      "oldPath": "pkgs/room-adapter-bun-server-ts",
+      "oldName": "@pkgs/room-adapter-bun-server-ts",
+      "tier": "platform",
+      "context": "room",
+      "newName": "room-adapter-bun-server"
+    },
+    {
+      "oldPath": "pkgs/room-adapter-durable-object-harness-ts",
+      "oldName": "@pkgs/room-adapter-durable-object-harness-ts",
+      "tier": "platform",
+      "context": "room",
+      "newName": "room-adapter-durable-object-harness"
+    },
+    {
+      "oldPath": "pkgs/room-adapter-durable-object-server-ts",
+      "oldName": "@pkgs/room-adapter-durable-object-server-ts",
+      "tier": "platform",
+      "context": "room",
+      "newName": "room-adapter-durable-object-server"
+    },
+    {
+      "oldPath": "pkgs/room-adapter-durable-object-shared-ts",
+      "oldName": "@pkgs/room-adapter-durable-object-shared-ts",
+      "tier": "platform",
+      "context": "room",
+      "newName": "room-adapter-durable-object-shared"
+    },
+    {
+      "oldPath": "pkgs/room-adapter-memory-shared-ts",
+      "oldName": "@pkgs/room-adapter-memory-shared-ts",
+      "tier": "platform",
+      "context": "room",
+      "newName": "room-adapter-memory-shared"
+    },
+    {
+      "oldPath": "pkgs/room-adapter-web-shared-ts",
+      "oldName": "@pkgs/room-adapter-web-shared-ts",
+      "tier": "platform",
+      "context": "room",
+      "newName": "room-adapter-web-shared"
+    },
+    {
+      "oldPath": "pkgs/room-formal-harness-ts",
+      "oldName": "@pkgs/room-formal-harness-ts",
+      "tier": "platform",
+      "context": "room",
+      "newName": "room-formal-harness"
+    },
+    {
+      "oldPath": "pkgs/room-root-client-ts",
+      "oldName": "@pkgs/room-root-client-ts",
+      "tier": "platform",
+      "context": "room",
+      "newName": "room-client",
+      "note": "renamed from room-root-client"
+    },
+    {
+      "oldPath": "pkgs/room-root-harness-ts",
+      "oldName": "@pkgs/room-root-harness-ts",
+      "tier": "platform",
+      "context": "room",
+      "newName": "room-harness",
+      "note": "renamed from room-root-harness"
+    },
+    {
+      "oldPath": "pkgs/room-root-server-ts",
+      "oldName": "@pkgs/room-root-server-ts",
+      "tier": "platform",
+      "context": "room",
+      "newName": "room-server",
+      "note": "renamed from room-root-server"
+    },
+    {
+      "oldPath": "pkgs/room-root-shared-ts",
+      "oldName": "@pkgs/room-root-shared-ts",
+      "tier": "platform",
+      "context": "room",
+      "newName": "room-shared",
+      "note": "renamed from room-root-shared"
+    },
+    {
+      "oldPath": "pkgs/s3-server-ts",
+      "oldName": "@pkgs/s3-server-ts",
+      "tier": "platform",
+      "context": "object-store",
+      "newName": "s3-server"
+    },
+    {
+      "oldPath": "pkgs/secret-store-shared-ts",
+      "oldName": "@pkgs/secret-store-shared-ts",
+      "tier": "platform",
+      "context": "secrets",
+      "newName": "secret-store-shared"
+    },
+    {
+      "oldPath": "pkgs/secret-string-harness-ts",
+      "oldName": "@pkgs/secret-string-harness-ts",
+      "tier": "platform",
+      "context": "secrets",
+      "newName": "secret-string-harness"
+    },
+    {
+      "oldPath": "pkgs/secret-string-shared-ts",
+      "oldName": "@pkgs/secret-string-shared-ts",
+      "tier": "platform",
+      "context": "secrets",
+      "newName": "secret-string-shared"
+    },
+    {
+      "oldPath": "pkgs/secrets-config-server-ts",
+      "oldName": "@pkgs/secrets-config-server-ts",
+      "tier": "platform",
+      "context": "secrets",
+      "newName": "secrets-config-server"
+    },
+    {
+      "oldPath": "pkgs/secrets-config-shared-ts",
+      "oldName": "@pkgs/secrets-config-shared-ts",
+      "tier": "platform",
+      "context": "secrets",
+      "newName": "secrets-config-shared"
+    },
+    {
+      "oldPath": "pkgs/secure-storage-root-client-ts",
+      "oldName": "@pkgs/secure-storage-root-client-ts",
+      "tier": "platform",
+      "context": "secrets",
+      "newName": "secure-storage-client",
+      "note": "renamed from secure-storage-root-client"
+    },
+    {
+      "oldPath": "pkgs/secure-storage-root-shared-ts",
+      "oldName": "@pkgs/secure-storage-root-shared-ts",
+      "tier": "platform",
+      "context": "secrets",
+      "newName": "secure-storage-shared",
+      "note": "renamed from secure-storage-root-shared"
+    },
+    {
+      "oldPath": "pkgs/secure-storage-web-client-ts",
+      "oldName": "@pkgs/secure-storage-web-client-ts",
+      "tier": "platform",
+      "context": "secrets",
+      "newName": "secure-storage-web-client"
+    },
+    {
+      "oldPath": "pkgs/sokoban-board-client-ts",
+      "oldName": "@pkgs/sokoban-board-client-ts",
+      "tier": "product",
+      "context": "games",
+      "game": "sokoban",
+      "newName": "sokoban-board-client",
+      "note": "tier change"
+    },
+    {
+      "oldPath": "pkgs/solid-context-client-ts",
+      "oldName": "@pkgs/solid-context-client-ts",
+      "tier": "platform",
+      "context": "ui",
+      "newName": "solid-context-client"
+    },
+    {
+      "oldPath": "pkgs/sounds-client-ts",
+      "oldName": "@pkgs/sounds-client-ts",
+      "tier": "platform",
+      "context": "sounds",
+      "newName": "sounds-client"
+    },
+    {
+      "oldPath": "pkgs/sounds-server-ts",
+      "oldName": "@pkgs/sounds-server-ts",
+      "tier": "product",
+      "context": "play",
+      "newName": "sounds-catalog-server",
+      "note": "tier change; renamed from sounds-server"
+    },
+    {
+      "oldPath": "pkgs/sounds-shared-ts",
+      "oldName": "@pkgs/sounds-shared-ts",
+      "tier": "platform",
+      "context": "sounds",
+      "newName": "sounds-shared"
+    },
+    {
+      "oldPath": "pkgs/space-ui-client-ts",
+      "oldName": "@pkgs/space-ui-client-ts",
+      "tier": "product",
+      "context": "spaces",
+      "newName": "space-ui-client",
+      "note": "tier change"
+    },
+    {
+      "oldPath": "pkgs/sql-cli-harness-ts",
+      "oldName": "@pkgs/sql-cli-harness-ts",
+      "tier": "platform",
+      "context": "sql",
+      "newName": "sql-cli-harness"
+    },
+    {
+      "oldPath": "pkgs/sql-cli-prod-server-ts",
+      "oldName": "@pkgs/sql-cli-prod-server-ts",
+      "tier": "platform",
+      "context": "sql",
+      "newName": "sql-cli-prod-server"
+    },
+    {
+      "oldPath": "pkgs/sql-cli-prod-shared-ts",
+      "oldName": "@pkgs/sql-cli-prod-shared-ts",
+      "tier": "platform",
+      "context": "sql",
+      "newName": "sql-cli-prod-shared"
+    },
+    {
+      "oldPath": "pkgs/sql-cli-shared-ts",
+      "oldName": "@pkgs/sql-cli-shared-ts",
+      "tier": "platform",
+      "context": "sql",
+      "newName": "sql-cli-shared"
+    },
+    {
+      "oldPath": "pkgs/sql-client-contract-harness-ts",
+      "oldName": "@pkgs/sql-client-contract-harness-ts",
+      "tier": "platform",
+      "context": "sql",
+      "newName": "sql-client-contract-harness"
+    },
+    {
+      "oldPath": "pkgs/sql-client-postgres-server-ts",
+      "oldName": "@pkgs/sql-client-postgres-server-ts",
+      "tier": "platform",
+      "context": "sql",
+      "newName": "sql-client-postgres-server"
+    },
+    {
+      "oldPath": "pkgs/sql-client-postgres-shared-ts",
+      "oldName": "@pkgs/sql-client-postgres-shared-ts",
+      "tier": "platform",
+      "context": "sql",
+      "newName": "sql-client-postgres-shared"
+    },
+    {
+      "oldPath": "pkgs/sql-client-root-client-ts",
+      "oldName": "@pkgs/sql-client-root-client-ts",
+      "tier": "platform",
+      "context": "sql",
+      "newName": "sql-context-client",
+      "note": "renamed from sql-client-root-client"
+    },
+    {
+      "oldPath": "pkgs/sql-client-root-harness-ts",
+      "oldName": "@pkgs/sql-client-root-harness-ts",
+      "tier": "platform",
+      "context": "sql",
+      "newName": "sql-client-harness",
+      "note": "renamed from sql-client-root-harness"
+    },
+    {
+      "oldPath": "pkgs/sql-client-root-shared-ts",
+      "oldName": "@pkgs/sql-client-root-shared-ts",
+      "tier": "platform",
+      "context": "sql",
+      "newName": "sql-client-shared",
+      "note": "renamed from sql-client-root-shared"
+    },
+    {
+      "oldPath": "pkgs/sql-client-sqlite-root-client-ts",
+      "oldName": "@pkgs/sql-client-sqlite-root-client-ts",
+      "tier": "platform",
+      "context": "sql",
+      "newName": "sql-client-sqlite-client",
+      "note": "renamed from sql-client-sqlite-root-client"
+    },
+    {
+      "oldPath": "pkgs/sql-client-sqlite-root-server-ts",
+      "oldName": "@pkgs/sql-client-sqlite-root-server-ts",
+      "tier": "platform",
+      "context": "sql",
+      "newName": "sql-client-sqlite-server",
+      "note": "renamed from sql-client-sqlite-root-server"
+    },
+    {
+      "oldPath": "pkgs/sql-client-sqlite-root-shared-ts",
+      "oldName": "@pkgs/sql-client-sqlite-root-shared-ts",
+      "tier": "platform",
+      "context": "sql",
+      "newName": "sql-client-sqlite-shared",
+      "note": "renamed from sql-client-sqlite-root-shared"
+    },
+    {
+      "oldPath": "pkgs/sql-client-sqlite-web-client-ts",
+      "oldName": "@pkgs/sql-client-sqlite-web-client-ts",
+      "tier": "platform",
+      "context": "sql",
+      "newName": "sql-client-sqlite-web-client"
+    },
+    {
+      "oldPath": "pkgs/sql-client-sqlite-web-server-ts",
+      "oldName": "@pkgs/sql-client-sqlite-web-server-ts",
+      "tier": "platform",
+      "context": "sql",
+      "newName": "sql-client-sqlite-web-server"
+    },
+    {
+      "oldPath": "pkgs/sql-client-sqlite-web-shared-ts",
+      "oldName": "@pkgs/sql-client-sqlite-web-shared-ts",
+      "tier": "platform",
+      "context": "sql",
+      "newName": "sql-client-sqlite-web-shared"
+    },
+    {
+      "oldPath": "pkgs/sql-root-harness-ts",
+      "oldName": "@pkgs/sql-root-harness-ts",
+      "tier": "platform",
+      "context": "sql",
+      "newName": "sql-harness",
+      "note": "renamed from sql-root-harness"
+    },
+    {
+      "oldPath": "pkgs/sql-root-shared-ts",
+      "oldName": "@pkgs/sql-root-shared-ts",
+      "tier": "platform",
+      "context": "sql",
+      "newName": "sql-shared",
+      "note": "renamed from sql-root-shared"
+    },
+    {
+      "oldPath": "pkgs/sync-engine-client-ts",
+      "oldName": "@pkgs/sync-engine-client-ts",
+      "tier": "platform",
+      "context": "sync-engine",
+      "newName": "sync-engine-client"
+    },
+    {
+      "oldPath": "pkgs/sync-engine-harness-ts",
+      "oldName": "@pkgs/sync-engine-harness-ts",
+      "tier": "platform",
+      "context": "sync-engine",
+      "newName": "sync-engine-harness"
+    },
+    {
+      "oldPath": "pkgs/sync-engine-results-shared-ts",
+      "oldName": "@pkgs/sync-engine-results-shared-ts",
+      "tier": "platform",
+      "context": "sync-engine",
+      "newName": "sync-engine-results-shared"
+    },
+    {
+      "oldPath": "pkgs/sync-engine-server-ts",
+      "oldName": "@pkgs/sync-engine-server-ts",
+      "tier": "platform",
+      "context": "sync-engine",
+      "newName": "sync-engine-server"
+    },
+    {
+      "oldPath": "pkgs/sync-engine-shared-ts",
+      "oldName": "@pkgs/sync-engine-shared-ts",
+      "tier": "platform",
+      "context": "sync-engine",
+      "newName": "sync-engine-shared"
+    },
+    {
+      "oldPath": "pkgs/sync-engine-snapshots-client-ts",
+      "oldName": "@pkgs/sync-engine-snapshots-client-ts",
+      "tier": "platform",
+      "context": "sync-engine",
+      "newName": "sync-engine-snapshots-client"
+    },
+    {
+      "oldPath": "pkgs/tailwind-harness-ts",
+      "oldName": "@pkgs/tailwind-harness-ts",
+      "tier": "platform",
+      "context": "ui",
+      "newName": "tailwind-harness"
+    },
+    {
+      "oldPath": "pkgs/tailwind-shared-ts",
+      "oldName": "@pkgs/tailwind-shared-ts",
+      "tier": "platform",
+      "context": "ui",
+      "newName": "tailwind-shared"
+    },
+    {
+      "oldPath": "pkgs/ts-reset-shared-ts",
+      "oldName": "@pkgs/ts-reset-shared-ts",
+      "tier": "platform",
+      "context": "std",
+      "newName": "ts-reset-shared"
+    },
+    {
+      "oldPath": "pkgs/tts-elevenlabs-server-ts",
+      "oldName": "@pkgs/tts-elevenlabs-server-ts",
+      "tier": "product",
+      "context": "play",
+      "newName": "companion-audio-server",
+      "note": "tier change; renamed from tts-elevenlabs-server"
+    },
+    {
+      "oldPath": "pkgs/tts-elevenlabs-shared-ts",
+      "oldName": "@pkgs/tts-elevenlabs-shared-ts",
+      "tier": "platform",
+      "context": "tts",
+      "newName": "tts-elevenlabs-shared"
+    },
+    {
+      "oldPath": "pkgs/tts-root-client-ts",
+      "oldName": "@pkgs/tts-root-client-ts",
+      "tier": "platform",
+      "context": "tts",
+      "newName": "tts-client",
+      "note": "renamed from tts-root-client"
+    },
+    {
+      "oldPath": "pkgs/tts-root-server-ts",
+      "oldName": "@pkgs/tts-root-server-ts",
+      "tier": "platform",
+      "context": "tts",
+      "newName": "tts-server",
+      "note": "renamed from tts-root-server"
+    },
+    {
+      "oldPath": "pkgs/tts-root-shared-ts",
+      "oldName": "@pkgs/tts-root-shared-ts",
+      "tier": "platform",
+      "context": "tts",
+      "newName": "tts-shared",
+      "note": "renamed from tts-root-shared"
+    },
+    {
+      "oldPath": "pkgs/turn-game-client-ts",
+      "oldName": "@pkgs/turn-game-client-ts",
+      "tier": "product",
+      "context": "play",
+      "newName": "turn-game-client",
+      "note": "tier change"
+    },
+    {
+      "oldPath": "pkgs/turn-game-shared-ts",
+      "oldName": "@pkgs/turn-game-shared-ts",
+      "tier": "platform",
+      "context": "turn-game",
+      "newName": "turn-game-shared"
+    },
+    {
+      "oldPath": "pkgs/ui-audit-harness-ts",
+      "oldName": "@pkgs/ui-audit-harness-ts",
+      "tier": "product",
+      "context": "developer-tools",
+      "newName": "ui-audit-harness",
+      "note": "tier change"
+    },
+    {
+      "oldPath": "pkgs/ui-catalog-client-ts",
+      "oldName": "@pkgs/ui-catalog-client-ts",
+      "tier": "platform",
+      "context": "ui",
+      "newName": "ui-catalog-client"
+    },
+    {
+      "oldPath": "pkgs/ui-devtools-client-ts",
+      "oldName": "@pkgs/ui-devtools-client-ts",
+      "tier": "platform",
+      "context": "ui",
+      "newName": "ui-devtools-client"
+    },
+    {
+      "oldPath": "pkgs/ui-devtools-shared-ts",
+      "oldName": "@pkgs/ui-devtools-shared-ts",
+      "tier": "platform",
+      "context": "ui",
+      "newName": "ui-devtools-shared"
+    },
+    {
+      "oldPath": "pkgs/ui-evidence-client-ts",
+      "oldName": "@pkgs/ui-evidence-client-ts",
+      "tier": "platform",
+      "context": "ui",
+      "newName": "ui-evidence-client"
+    },
+    {
+      "oldPath": "pkgs/ui-evidence-server-ts",
+      "oldName": "@pkgs/ui-evidence-server-ts",
+      "tier": "platform",
+      "context": "ui",
+      "newName": "ui-evidence-server"
+    },
+    {
+      "oldPath": "pkgs/ui-evidence-shared-ts",
+      "oldName": "@pkgs/ui-evidence-shared-ts",
+      "tier": "platform",
+      "context": "ui",
+      "newName": "ui-evidence-shared"
+    },
+    {
+      "oldPath": "pkgs/ui-quality-harness-ts",
+      "oldName": "@pkgs/ui-quality-harness-ts",
+      "tier": "product",
+      "context": "developer-tools",
+      "newName": "ui-quality-harness",
+      "note": "tier change"
+    },
+    {
+      "oldPath": "pkgs/ui-quality-shared-ts",
+      "oldName": "@pkgs/ui-quality-shared-ts",
+      "tier": "product",
+      "context": "developer-tools",
+      "newName": "ui-quality-shared",
+      "note": "tier change"
+    },
+    {
+      "oldPath": "pkgs/ui-records-client-ts",
+      "oldName": "@pkgs/ui-records-client-ts",
+      "tier": "product",
+      "context": "app-shell",
+      "newName": "ui-records-client",
+      "note": "tier change"
+    },
+    {
+      "oldPath": "pkgs/ui-recovery-client-ts",
+      "oldName": "@pkgs/ui-recovery-client-ts",
+      "tier": "platform",
+      "context": "ui",
+      "newName": "ui-recovery-client"
+    },
+    {
+      "oldPath": "pkgs/ui-root-client-ts",
+      "oldName": "@pkgs/ui-root-client-ts",
+      "tier": "platform",
+      "context": "ui",
+      "newName": "ui-client",
+      "note": "renamed from ui-root-client"
+    },
+    {
+      "oldPath": "pkgs/ui-root-harness-ts",
+      "oldName": "@pkgs/ui-root-harness-ts",
+      "tier": "product",
+      "context": "developer-tools",
+      "newName": "storybook-harness",
+      "note": "tier change; renamed from ui-root-harness"
+    },
+    {
+      "oldPath": "pkgs/ui-root-shared-ts",
+      "oldName": "@pkgs/ui-root-shared-ts",
+      "tier": "platform",
+      "context": "ui",
+      "newName": "ui-shared",
+      "note": "renamed from ui-root-shared"
+    },
+    {
+      "oldPath": "pkgs/ui-semantic-client-swift",
+      "oldName": "@pkgs/ui-semantic-client-swift",
+      "tier": "product",
+      "context": "app-shell",
+      "newName": "ui-semantic-client-swift",
+      "note": "tier change"
+    },
+    {
+      "oldPath": "pkgs/ui-semantic-client-ts",
+      "oldName": "@pkgs/ui-semantic-client-ts",
+      "tier": "platform",
+      "context": "ui",
+      "newName": "ui-semantic-client"
+    },
+    {
+      "oldPath": "pkgs/ui-shell-client-ts",
+      "oldName": "@pkgs/ui-shell-client-ts",
+      "tier": "product",
+      "context": "app-shell",
+      "newName": "ui-shell-client",
+      "note": "tier change"
+    },
+    {
+      "oldPath": "pkgs/ui-testing-bun-webview-harness-ts",
+      "oldName": "@pkgs/ui-testing-bun-webview-harness-ts",
+      "tier": "platform",
+      "context": "testing",
+      "newName": "ui-testing-bun-webview-harness"
+    },
+    {
+      "oldPath": "pkgs/ui-testing-bun-webview-server-ts",
+      "oldName": "@pkgs/ui-testing-bun-webview-server-ts",
+      "tier": "platform",
+      "context": "testing",
+      "newName": "ui-testing-bun-webview-server"
+    },
+    {
+      "oldPath": "pkgs/ui-testing-bun-webview-shared-ts",
+      "oldName": "@pkgs/ui-testing-bun-webview-shared-ts",
+      "tier": "platform",
+      "context": "testing",
+      "newName": "ui-testing-bun-webview-shared"
+    },
+    {
+      "oldPath": "pkgs/ui-testing-root-shared-ts",
+      "oldName": "@pkgs/ui-testing-root-shared-ts",
+      "tier": "platform",
+      "context": "testing",
+      "newName": "ui-testing-shared",
+      "note": "renamed from ui-testing-root-shared"
+    },
+    {
+      "oldPath": "pkgs/ui-testing-solid-dom-client-ts",
+      "oldName": "@pkgs/ui-testing-solid-dom-client-ts",
+      "tier": "platform",
+      "context": "testing",
+      "newName": "ui-testing-solid-dom-client"
+    },
+    {
+      "oldPath": "pkgs/ui-testing-solid-dom-shared-ts",
+      "oldName": "@pkgs/ui-testing-solid-dom-shared-ts",
+      "tier": "platform",
+      "context": "testing",
+      "newName": "ui-testing-solid-dom-shared"
+    },
+    {
+      "oldPath": "pkgs/ui-tools-server-ts",
+      "oldName": "@pkgs/ui-tools-server-ts",
+      "tier": "platform",
+      "context": "ui",
+      "newName": "ui-tools-server"
+    },
+    {
+      "oldPath": "pkgs/uuid-client-ts",
+      "oldName": "@pkgs/uuid-client-ts",
+      "tier": "platform",
+      "context": "std",
+      "newName": "uuid-client"
+    },
+    {
+      "oldPath": "pkgs/uuid-shared-ts",
+      "oldName": "@pkgs/uuid-shared-ts",
+      "tier": "platform",
+      "context": "std",
+      "newName": "uuid-shared"
+    },
+    {
+      "oldPath": "pkgs/vite-exports-server-ts",
+      "oldName": "@pkgs/vite-exports-server-ts",
+      "tier": "platform",
+      "context": "build",
+      "newName": "vite-exports-server"
+    },
+    {
+      "oldPath": "pkgs/vite-workspace-resolver-server-ts",
+      "oldName": "@pkgs/vite-workspace-resolver-server-ts",
+      "tier": "product",
+      "context": "app-shell",
+      "newName": "app-shell-vite-server",
+      "note": "tier change; renamed from vite-workspace-resolver-server"
+    },
+    {
+      "oldPath": "pkgs/word-filter-shared-ts",
+      "oldName": "@pkgs/word-filter-shared-ts",
+      "tier": "platform",
+      "context": "text-safety",
+      "newName": "word-filter-shared"
+    }
+  ],
+  "apps": [
+    {
+      "oldPath": "apps/harness-ts",
+      "oldName": "@apps/harness-ts",
+      "newName": "developer-console"
+    },
+    {
+      "oldPath": "apps/product-api-ts",
+      "oldName": "@apps/product-api-ts",
+      "newName": "api"
+    },
+    {
+      "oldPath": "apps/product-client-swift",
+      "oldName": "@apps/product-client-swift",
+      "newName": "client-swift"
+    },
+    {
+      "oldPath": "apps/product-client-ts",
+      "oldName": "@apps/product-client-ts",
+      "newName": "client"
+    },
+    {
+      "oldPath": "apps/product-ts",
+      "oldName": "@apps/product-ts",
+      "newName": "stack"
+    },
+    {
+      "oldPath": "apps/review-harness-ts",
+      "oldName": "@apps/review-harness-ts",
+      "newName": "review-console"
+    }
+  ],
+  "specFiles": [
+    {
+      "from": "specs/journeys.yaml",
+      "to": "product/journeys/specs/journeys.yaml"
+    },
+    {
+      "from": "specs/ubiquitous-language.yml",
+      "to": "product/shared-kernel/specs/ubiquitous-language.yml"
+    },
+    {
+      "from": "specs/conformance.yaml",
+      "to": "product/developer-tools/specs/conformance.yaml"
+    },
+    {
+      "from": "specs/product.machine.json",
+      "to": "product/developer-tools/specs/product.machine.json"
+    }
+  ],
+  "deleted": [],
+  "removeAfterMove": ["libs/tsconfig.json", "pkgs/tsconfig.json"]
+}

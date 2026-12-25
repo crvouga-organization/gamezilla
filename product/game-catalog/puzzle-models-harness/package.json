@@ -1,0 +1,34 @@
+{
+  "name": "@product/puzzle-models-harness",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "exports": {
+    "./*": "./src/*.ts"
+  },
+  "scripts": {
+    "lint": "bun run ../../../platform/build/workspace-cli-harness/scripts/lint-package.ts",
+    "tc": "tsc --noEmit --incremental --tsBuildInfoFile .cache/tc.tsbuildinfo -p ./tsconfig.tc.json"
+  },
+  "dependencies": {
+    "@platform/assert-shared": "workspace:*",
+    "@platform/deterministic-scenario-shared": "workspace:*",
+    "@platform/turn-game-shared": "workspace:*",
+    "@product/game-scenarios-harness": "workspace:*",
+    "@product/numberlink-harness": "workspace:*",
+    "@product/numberlink-shared": "workspace:*",
+    "@product/sokoban-mechanics-shared": "workspace:*",
+    "@product/sokoban-shared": "workspace:*",
+    "@product/turn-game-scenarios-harness": "workspace:*",
+    "@product/word-tiles-shared": "workspace:*",
+    "fast-check": "catalog:"
+  },
+  "devDependencies": {
+    "@types/bun": "catalog:",
+    "@typescript/native": "catalog:",
+    "typescript": "catalog:"
+  },
+  "category": "harness",
+  "gameRegistry": true,
+  "language": "typescript"
+}

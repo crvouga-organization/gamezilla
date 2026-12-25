@@ -1,8 +1,17 @@
 // @io-wall-ok filesystem process
 import { spawnSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
-import { readdirSync, readFileSync } from 'node:fs';
-import { join, relative, resolve } from 'node:path';
+import { readFileSync } from 'node:fs';
+import { join, resolve } from 'node:path';
+import {
+  contextSpecPath,
+  productSpecFile,
+  specTreeFiles,
+} from '../../../platform/spec-languages/conformance-server/src/spec-locations';
+import {
+  contextSpecAt,
+  productSpecFileAt,
+} from '../../../platform/spec-languages/conformance-shared/src/spec-paths';
 
 export const HERE = resolve(import.meta.dirname);
 export const ROOT = resolve(HERE, '../../..');
@@ -26,29 +35,8 @@ export function sha256(bytes: Uint8Array): string {
   return createHash('sha256').update(bytes).digest('hex');
 }
 
-export function posixRel(base: string, target: string): string {
-  return relative(base, target).replaceAll('\\', '/');
-}
-
 export function cell(row: Row, column: string): string {
   return row[column] ?? '';
-}
-
-export function walkFiles(rootDir: string): string[] {
-  const out: string[] = [];
-  const stack: string[] = [rootDir];
-  const maxEntries = 100_000;
-  for (let steps = 0; steps < maxEntries && stack.length > 0; steps += 1) {
-    const dir = stack.pop();
-    if (dir === undefined) break;
-    for (const entry of readdirSync(dir, { withFileTypes: true })) {
-      const full = join(dir, entry.name);
-      if (entry.isDirectory()) stack.push(full);
-      else if (entry.isFile()) out.push(full);
-    }
-  }
-  check(stack.length === 0, `walkFiles exceeded ${String(maxEntries)} dirs`);
-  return out;
 }
 
 export function readTsv(filePath: string, name: string): Row[] {
@@ -137,13 +125,37 @@ export function parseStringArray(raw: string | undefined): readonly string[] {
 export function readPhysicalHashes(workingTree: boolean): Map<string, string> {
   if (workingTree) {
     return new Map(
-      walkFiles(join(ROOT, 'specs')).map((file) => [
-        posixRel(ROOT, file),
-        sha256(readFileSync(file)),
+      specTreeFiles(ROOT).map((path) => [
+        path,
+        sha256(readFileSync(join(ROOT, path))),
       ])
     );
   }
   return readGitSpecsHashes(ANCHOR_REVISION);
+}
+
+const RENAMED_CONTEXTS: Readonly<Record<string, string>> = {
+  'chess-board': 'chess',
+  'db-indexes': 'db',
+  games: 'play',
+  runtime: 'app-shell',
+};
+
+function currentPath(anchorPath: string): string {
+  const name = productSpecFileAt(anchorPath);
+  if (name !== null) return productSpecFile(ROOT, name);
+  const spec = contextSpecAt(anchorPath);
+  if (spec === null) return anchorPath;
+  const folded = spec.context === 'chess-board';
+  const file =
+    folded && spec.file === 'ubiquitous-language.yml'
+      ? `board-${spec.file}`
+      : spec.file;
+  return contextSpecPath(
+    ROOT,
+    RENAMED_CONTEXTS[spec.context] ?? spec.context,
+    file
+  );
 }
 
 function readGitSpecsHashes(revision: string): Map<string, string> {
@@ -177,7 +189,7 @@ function parseCatFileBatch(
     const size = Number(header.split(' ')[2]);
     check(Number.isFinite(size), `invalid size for ${path}: ${header}`);
     const start = nl + 1;
-    out.set(path, sha256(buf.subarray(start, start + size)));
+    out.set(currentPath(path), sha256(buf.subarray(start, start + size)));
     offset = start + size + 1;
   }
   return out;

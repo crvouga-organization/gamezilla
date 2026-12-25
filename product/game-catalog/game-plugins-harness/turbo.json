@@ -1,0 +1,773 @@
+{
+  "$schema": "https://turborepo.com/schema.json",
+  "extends": ["//"],
+  "tasks": {
+    "test": {
+      "dependsOn": ["^src", "generate:feature-variants"],
+      "inputs": [
+        "$TURBO_DEFAULT$",
+        "!**/*.md",
+        "$TURBO_ROOT$/turbo-platform-key.json",
+        "$TURBO_ROOT$/product/play/specs/**",
+        "$TURBO_ROOT$/product/play/specs/*.feature",
+        "$TURBO_ROOT$/apps/{api,client,developer-console,stack}/package.json",
+        "$TURBO_ROOT$/product/app-shell/{app-shell-client,app-shell-harness,app-shell-server,app-shell-shared,command-scenarios-harness,command-server-harness,room-app-server}/package.json",
+        "$TURBO_ROOT$/product/developer-tools/competitive-intelligence-harness/package.json",
+        "$TURBO_ROOT$/product/game-catalog/{arcade-scenarios-harness,game-catalog-shared,game-plugins-client,game-plugins-harness,game-plugins-shared,game-scenarios-harness,match-scenarios-harness,puzzle-models-harness,puzzle-scenarios-harness,turn-game-scenarios-harness}/package.json",
+        "$TURBO_ROOT$/product/games/battleship/{battleship-board-client,battleship-client,battleship-harness,battleship-shared}/package.json",
+        "$TURBO_ROOT$/product/games/chess/{chess-board-client,chess-board-core-shared,chess-board-harness,chess-board-shared,chess-companion-shared,chess-game-shared,chess-match-shared,chess-puzzle-client,chess-puzzle-harness,chess-puzzle-server,chess-puzzle-shared,chess-root-client,chess-root-harness,chess-rules-shared,chess-study-client}/package.json",
+        "$TURBO_ROOT$/product/games/connect-four/{connect-four-client,connect-four-harness,connect-four-shared}/package.json",
+        "$TURBO_ROOT$/product/games/hearts/{hearts-board-client,hearts-client,hearts-harness,hearts-shared}/package.json",
+        "$TURBO_ROOT$/product/games/light-cycles/{light-cycles-client,light-cycles-harness,light-cycles-shared}/package.json",
+        "$TURBO_ROOT$/product/games/numberlink/{numberlink-client,numberlink-harness,numberlink-shared}/package.json",
+        "$TURBO_ROOT$/product/games/pong/{pong-client,pong-harness,pong-shared}/package.json",
+        "$TURBO_ROOT$/product/games/quoridor/{quoridor-board-client,quoridor-client,quoridor-harness,quoridor-shared}/package.json",
+        "$TURBO_ROOT$/product/games/sokoban/{sokoban-board-client,sokoban-client,sokoban-harness,sokoban-mechanics-shared,sokoban-shared}/package.json",
+        "$TURBO_ROOT$/product/games/word-tiles/{word-tiles-client,word-tiles-harness,word-tiles-shared}/package.json",
+        "$TURBO_ROOT$/product/journeys/journey-scenarios-harness/package.json",
+        "$TURBO_ROOT$/product/observatory/observatory-harness/package.json",
+        "$TURBO_ROOT$/product/spaces/spaces-shared/package.json"
+      ],
+      "env": ["HARNESS_FIDELITY", "PBT_NUM_RUNS", "PBT_RANDOM", "FC_SEED"],
+      "outputLogs": "errors-only",
+      "outputs": []
+    },
+    "test:contract:0": {
+      "inputs": [
+        "src/**",
+        "tests/conformance-world.ts",
+        "tests/conformance/game-suite.ts",
+        "tests/conformance/rules/**",
+        "tests/conformance/simulation/**",
+        "tests/reference-game/**",
+        "tests/probes/**",
+        "!tests/reference-game/**/*.test.ts",
+        "!tests/probes/**/*.test.ts",
+        "$TURBO_ROOT$/turbo-platform-key.json",
+        "$TURBO_ROOT$/product/play/specs/**",
+        "$TURBO_ROOT$/apps/{api,client,developer-console,stack}/package.json",
+        "$TURBO_ROOT$/product/app-shell/{app-shell-client,app-shell-harness,app-shell-server,app-shell-shared,command-scenarios-harness,command-server-harness,room-app-server}/package.json",
+        "$TURBO_ROOT$/product/developer-tools/competitive-intelligence-harness/package.json",
+        "$TURBO_ROOT$/product/game-catalog/{arcade-scenarios-harness,game-catalog-shared,game-plugins-client,game-plugins-harness,game-plugins-shared,game-scenarios-harness,match-scenarios-harness,puzzle-models-harness,puzzle-scenarios-harness,turn-game-scenarios-harness}/package.json",
+        "$TURBO_ROOT$/product/games/battleship/{battleship-board-client,battleship-client,battleship-harness,battleship-shared}/package.json",
+        "$TURBO_ROOT$/product/games/chess/{chess-board-client,chess-board-core-shared,chess-board-harness,chess-board-shared,chess-companion-shared,chess-game-shared,chess-match-shared,chess-puzzle-client,chess-puzzle-harness,chess-puzzle-server,chess-puzzle-shared,chess-root-client,chess-root-harness,chess-rules-shared,chess-study-client}/package.json",
+        "$TURBO_ROOT$/product/games/connect-four/{connect-four-client,connect-four-harness,connect-four-shared}/package.json",
+        "$TURBO_ROOT$/product/games/hearts/{hearts-board-client,hearts-client,hearts-harness,hearts-shared}/package.json",
+        "$TURBO_ROOT$/product/games/light-cycles/{light-cycles-client,light-cycles-harness,light-cycles-shared}/package.json",
+        "$TURBO_ROOT$/product/games/numberlink/{numberlink-client,numberlink-harness,numberlink-shared}/package.json",
+        "$TURBO_ROOT$/product/games/pong/{pong-client,pong-harness,pong-shared}/package.json",
+        "$TURBO_ROOT$/product/games/quoridor/{quoridor-board-client,quoridor-client,quoridor-harness,quoridor-shared}/package.json",
+        "$TURBO_ROOT$/product/games/sokoban/{sokoban-board-client,sokoban-client,sokoban-harness,sokoban-mechanics-shared,sokoban-shared}/package.json",
+        "$TURBO_ROOT$/product/games/word-tiles/{word-tiles-client,word-tiles-harness,word-tiles-shared}/package.json",
+        "$TURBO_ROOT$/product/journeys/journey-scenarios-harness/package.json",
+        "$TURBO_ROOT$/product/observatory/observatory-harness/package.json",
+        "$TURBO_ROOT$/product/spaces/spaces-shared/package.json"
+      ]
+    },
+    "test:contract:1": {
+      "inputs": [
+        "src/**",
+        "tests/conformance-world.ts",
+        "tests/conformance/game-suite.ts",
+        "tests/conformance/game-sessions/**",
+        "tests/reference-game/**",
+        "tests/probes/**",
+        "!tests/reference-game/**/*.test.ts",
+        "!tests/probes/**/*.test.ts",
+        "$TURBO_ROOT$/turbo-platform-key.json",
+        "$TURBO_ROOT$/product/play/specs/**",
+        "$TURBO_ROOT$/apps/{api,client,developer-console,stack}/package.json",
+        "$TURBO_ROOT$/product/app-shell/{app-shell-client,app-shell-harness,app-shell-server,app-shell-shared,command-scenarios-harness,command-server-harness,room-app-server}/package.json",
+        "$TURBO_ROOT$/product/developer-tools/competitive-intelligence-harness/package.json",
+        "$TURBO_ROOT$/product/game-catalog/{arcade-scenarios-harness,game-catalog-shared,game-plugins-client,game-plugins-harness,game-plugins-shared,game-scenarios-harness,match-scenarios-harness,puzzle-models-harness,puzzle-scenarios-harness,turn-game-scenarios-harness}/package.json",
+        "$TURBO_ROOT$/product/games/battleship/{battleship-board-client,battleship-client,battleship-harness,battleship-shared}/package.json",
+        "$TURBO_ROOT$/product/games/chess/{chess-board-client,chess-board-core-shared,chess-board-harness,chess-board-shared,chess-companion-shared,chess-game-shared,chess-match-shared,chess-puzzle-client,chess-puzzle-harness,chess-puzzle-server,chess-puzzle-shared,chess-root-client,chess-root-harness,chess-rules-shared,chess-study-client}/package.json",
+        "$TURBO_ROOT$/product/games/connect-four/{connect-four-client,connect-four-harness,connect-four-shared}/package.json",
+        "$TURBO_ROOT$/product/games/hearts/{hearts-board-client,hearts-client,hearts-harness,hearts-shared}/package.json",
+        "$TURBO_ROOT$/product/games/light-cycles/{light-cycles-client,light-cycles-harness,light-cycles-shared}/package.json",
+        "$TURBO_ROOT$/product/games/numberlink/{numberlink-client,numberlink-harness,numberlink-shared}/package.json",
+        "$TURBO_ROOT$/product/games/pong/{pong-client,pong-harness,pong-shared}/package.json",
+        "$TURBO_ROOT$/product/games/quoridor/{quoridor-board-client,quoridor-client,quoridor-harness,quoridor-shared}/package.json",
+        "$TURBO_ROOT$/product/games/sokoban/{sokoban-board-client,sokoban-client,sokoban-harness,sokoban-mechanics-shared,sokoban-shared}/package.json",
+        "$TURBO_ROOT$/product/games/word-tiles/{word-tiles-client,word-tiles-harness,word-tiles-shared}/package.json",
+        "$TURBO_ROOT$/product/journeys/journey-scenarios-harness/package.json",
+        "$TURBO_ROOT$/product/observatory/observatory-harness/package.json",
+        "$TURBO_ROOT$/product/spaces/spaces-shared/package.json"
+      ]
+    },
+    "test:contract:2": {
+      "inputs": [
+        "src/**",
+        "tests/conformance-world.ts",
+        "tests/conformance/game-suite.ts",
+        "tests/conformance/matchmaking/**",
+        "tests/reference-game/**",
+        "tests/probes/**",
+        "!tests/reference-game/**/*.test.ts",
+        "!tests/probes/**/*.test.ts",
+        "$TURBO_ROOT$/turbo-platform-key.json",
+        "$TURBO_ROOT$/product/play/specs/**",
+        "$TURBO_ROOT$/apps/{api,client,developer-console,stack}/package.json",
+        "$TURBO_ROOT$/product/app-shell/{app-shell-client,app-shell-harness,app-shell-server,app-shell-shared,command-scenarios-harness,command-server-harness,room-app-server}/package.json",
+        "$TURBO_ROOT$/product/developer-tools/competitive-intelligence-harness/package.json",
+        "$TURBO_ROOT$/product/game-catalog/{arcade-scenarios-harness,game-catalog-shared,game-plugins-client,game-plugins-harness,game-plugins-shared,game-scenarios-harness,match-scenarios-harness,puzzle-models-harness,puzzle-scenarios-harness,turn-game-scenarios-harness}/package.json",
+        "$TURBO_ROOT$/product/games/battleship/{battleship-board-client,battleship-client,battleship-harness,battleship-shared}/package.json",
+        "$TURBO_ROOT$/product/games/chess/{chess-board-client,chess-board-core-shared,chess-board-harness,chess-board-shared,chess-companion-shared,chess-game-shared,chess-match-shared,chess-puzzle-client,chess-puzzle-harness,chess-puzzle-server,chess-puzzle-shared,chess-root-client,chess-root-harness,chess-rules-shared,chess-study-client}/package.json",
+        "$TURBO_ROOT$/product/games/connect-four/{connect-four-client,connect-four-harness,connect-four-shared}/package.json",
+        "$TURBO_ROOT$/product/games/hearts/{hearts-board-client,hearts-client,hearts-harness,hearts-shared}/package.json",
+        "$TURBO_ROOT$/product/games/light-cycles/{light-cycles-client,light-cycles-harness,light-cycles-shared}/package.json",
+        "$TURBO_ROOT$/product/games/numberlink/{numberlink-client,numberlink-harness,numberlink-shared}/package.json",
+        "$TURBO_ROOT$/product/games/pong/{pong-client,pong-harness,pong-shared}/package.json",
+        "$TURBO_ROOT$/product/games/quoridor/{quoridor-board-client,quoridor-client,quoridor-harness,quoridor-shared}/package.json",
+        "$TURBO_ROOT$/product/games/sokoban/{sokoban-board-client,sokoban-client,sokoban-harness,sokoban-mechanics-shared,sokoban-shared}/package.json",
+        "$TURBO_ROOT$/product/games/word-tiles/{word-tiles-client,word-tiles-harness,word-tiles-shared}/package.json",
+        "$TURBO_ROOT$/product/journeys/journey-scenarios-harness/package.json",
+        "$TURBO_ROOT$/product/observatory/observatory-harness/package.json",
+        "$TURBO_ROOT$/product/spaces/spaces-shared/package.json"
+      ]
+    },
+    "test:contract:3": {
+      "inputs": [
+        "src/**",
+        "tests/conformance-world.ts",
+        "tests/conformance/game-suite.ts",
+        "tests/conformance/history/**",
+        "tests/reference-game/**",
+        "tests/probes/**",
+        "!tests/reference-game/**/*.test.ts",
+        "!tests/probes/**/*.test.ts",
+        "$TURBO_ROOT$/turbo-platform-key.json",
+        "$TURBO_ROOT$/product/play/specs/**",
+        "$TURBO_ROOT$/apps/{api,client,developer-console,stack}/package.json",
+        "$TURBO_ROOT$/product/app-shell/{app-shell-client,app-shell-harness,app-shell-server,app-shell-shared,command-scenarios-harness,command-server-harness,room-app-server}/package.json",
+        "$TURBO_ROOT$/product/developer-tools/competitive-intelligence-harness/package.json",
+        "$TURBO_ROOT$/product/game-catalog/{arcade-scenarios-harness,game-catalog-shared,game-plugins-client,game-plugins-harness,game-plugins-shared,game-scenarios-harness,match-scenarios-harness,puzzle-models-harness,puzzle-scenarios-harness,turn-game-scenarios-harness}/package.json",
+        "$TURBO_ROOT$/product/games/battleship/{battleship-board-client,battleship-client,battleship-harness,battleship-shared}/package.json",
+        "$TURBO_ROOT$/product/games/chess/{chess-board-client,chess-board-core-shared,chess-board-harness,chess-board-shared,chess-companion-shared,chess-game-shared,chess-match-shared,chess-puzzle-client,chess-puzzle-harness,chess-puzzle-server,chess-puzzle-shared,chess-root-client,chess-root-harness,chess-rules-shared,chess-study-client}/package.json",
+        "$TURBO_ROOT$/product/games/connect-four/{connect-four-client,connect-four-harness,connect-four-shared}/package.json",
+        "$TURBO_ROOT$/product/games/hearts/{hearts-board-client,hearts-client,hearts-harness,hearts-shared}/package.json",
+        "$TURBO_ROOT$/product/games/light-cycles/{light-cycles-client,light-cycles-harness,light-cycles-shared}/package.json",
+        "$TURBO_ROOT$/product/games/numberlink/{numberlink-client,numberlink-harness,numberlink-shared}/package.json",
+        "$TURBO_ROOT$/product/games/pong/{pong-client,pong-harness,pong-shared}/package.json",
+        "$TURBO_ROOT$/product/games/quoridor/{quoridor-board-client,quoridor-client,quoridor-harness,quoridor-shared}/package.json",
+        "$TURBO_ROOT$/product/games/sokoban/{sokoban-board-client,sokoban-client,sokoban-harness,sokoban-mechanics-shared,sokoban-shared}/package.json",
+        "$TURBO_ROOT$/product/games/word-tiles/{word-tiles-client,word-tiles-harness,word-tiles-shared}/package.json",
+        "$TURBO_ROOT$/product/journeys/journey-scenarios-harness/package.json",
+        "$TURBO_ROOT$/product/observatory/observatory-harness/package.json",
+        "$TURBO_ROOT$/product/spaces/spaces-shared/package.json"
+      ]
+    },
+    "test:contract:4": {
+      "inputs": [
+        "src/**",
+        "tests/conformance-world.ts",
+        "tests/conformance/game-suite.ts",
+        "tests/conformance/puzzles/**",
+        "tests/reference-game/**",
+        "tests/probes/**",
+        "!tests/reference-game/**/*.test.ts",
+        "!tests/probes/**/*.test.ts",
+        "$TURBO_ROOT$/turbo-platform-key.json",
+        "$TURBO_ROOT$/product/play/specs/**",
+        "$TURBO_ROOT$/apps/{api,client,developer-console,stack}/package.json",
+        "$TURBO_ROOT$/product/app-shell/{app-shell-client,app-shell-harness,app-shell-server,app-shell-shared,command-scenarios-harness,command-server-harness,room-app-server}/package.json",
+        "$TURBO_ROOT$/product/developer-tools/competitive-intelligence-harness/package.json",
+        "$TURBO_ROOT$/product/game-catalog/{arcade-scenarios-harness,game-catalog-shared,game-plugins-client,game-plugins-harness,game-plugins-shared,game-scenarios-harness,match-scenarios-harness,puzzle-models-harness,puzzle-scenarios-harness,turn-game-scenarios-harness}/package.json",
+        "$TURBO_ROOT$/product/games/battleship/{battleship-board-client,battleship-client,battleship-harness,battleship-shared}/package.json",
+        "$TURBO_ROOT$/product/games/chess/{chess-board-client,chess-board-core-shared,chess-board-harness,chess-board-shared,chess-companion-shared,chess-game-shared,chess-match-shared,chess-puzzle-client,chess-puzzle-harness,chess-puzzle-server,chess-puzzle-shared,chess-root-client,chess-root-harness,chess-rules-shared,chess-study-client}/package.json",
+        "$TURBO_ROOT$/product/games/connect-four/{connect-four-client,connect-four-harness,connect-four-shared}/package.json",
+        "$TURBO_ROOT$/product/games/hearts/{hearts-board-client,hearts-client,hearts-harness,hearts-shared}/package.json",
+        "$TURBO_ROOT$/product/games/light-cycles/{light-cycles-client,light-cycles-harness,light-cycles-shared}/package.json",
+        "$TURBO_ROOT$/product/games/numberlink/{numberlink-client,numberlink-harness,numberlink-shared}/package.json",
+        "$TURBO_ROOT$/product/games/pong/{pong-client,pong-harness,pong-shared}/package.json",
+        "$TURBO_ROOT$/product/games/quoridor/{quoridor-board-client,quoridor-client,quoridor-harness,quoridor-shared}/package.json",
+        "$TURBO_ROOT$/product/games/sokoban/{sokoban-board-client,sokoban-client,sokoban-harness,sokoban-mechanics-shared,sokoban-shared}/package.json",
+        "$TURBO_ROOT$/product/games/word-tiles/{word-tiles-client,word-tiles-harness,word-tiles-shared}/package.json",
+        "$TURBO_ROOT$/product/journeys/journey-scenarios-harness/package.json",
+        "$TURBO_ROOT$/product/observatory/observatory-harness/package.json",
+        "$TURBO_ROOT$/product/spaces/spaces-shared/package.json"
+      ]
+    },
+    "test:spec:0": {
+      "inputs": ["$TURBO_EXTENDS$"]
+    },
+    "test:spec:1": {
+      "inputs": ["$TURBO_EXTENDS$"]
+    },
+    "test:spec:2": {
+      "inputs": ["$TURBO_EXTENDS$"]
+    },
+    "test:spec:3": {
+      "inputs": ["$TURBO_EXTENDS$"]
+    },
+    "test:spec:4": {
+      "inputs": ["$TURBO_EXTENDS$"]
+    },
+    "test:spec:5": {
+      "inputs": ["$TURBO_EXTENDS$"]
+    },
+    "test:spec:6": {
+      "inputs": ["$TURBO_EXTENDS$"]
+    },
+    "test:spec:7": {
+      "inputs": ["$TURBO_EXTENDS$"]
+    },
+    "test:spec:8": {
+      "inputs": ["$TURBO_EXTENDS$"]
+    },
+    "test:spec:9": {
+      "inputs": ["$TURBO_EXTENDS$"]
+    },
+    "test:spec:10": {
+      "inputs": ["$TURBO_EXTENDS$"]
+    },
+    "test:spec:11": {
+      "inputs": ["$TURBO_EXTENDS$"]
+    },
+    "test:spec:12": {
+      "inputs": ["$TURBO_EXTENDS$"]
+    },
+    "test:spec:13": {
+      "inputs": ["$TURBO_EXTENDS$"]
+    },
+    "test:spec:14": {
+      "inputs": ["$TURBO_EXTENDS$"]
+    },
+    "test:spec:15": {
+      "inputs": ["$TURBO_EXTENDS$"]
+    },
+    "test:spec:16": {
+      "inputs": ["$TURBO_EXTENDS$"]
+    },
+    "test:spec:17": {
+      "inputs": ["$TURBO_EXTENDS$"]
+    },
+    "test:spec:18": {
+      "inputs": ["$TURBO_EXTENDS$"]
+    },
+    "test:spec:19": {
+      "inputs": ["$TURBO_EXTENDS$"]
+    },
+    "test:spec:20": {
+      "inputs": ["$TURBO_EXTENDS$"]
+    },
+    "test:spec:21": {
+      "inputs": ["$TURBO_EXTENDS$"]
+    },
+    "test:spec:22": {
+      "inputs": ["$TURBO_EXTENDS$"]
+    },
+    "test:spec:23": {
+      "inputs": ["$TURBO_EXTENDS$"]
+    },
+    "test:spec:24": {
+      "inputs": ["$TURBO_EXTENDS$"]
+    },
+    "test:spec:25": {
+      "inputs": ["$TURBO_EXTENDS$"]
+    },
+    "test:spec:26": {
+      "inputs": ["$TURBO_EXTENDS$"]
+    },
+    "test:spec:27": {
+      "inputs": ["$TURBO_EXTENDS$"]
+    },
+    "test:spec:28": {
+      "inputs": ["$TURBO_EXTENDS$"]
+    },
+    "test:spec:29": {
+      "inputs": ["$TURBO_EXTENDS$"]
+    },
+    "test:spec:30": {
+      "inputs": ["$TURBO_EXTENDS$"]
+    },
+    "test:spec:31": {
+      "inputs": ["$TURBO_EXTENDS$"]
+    },
+    "test:spec:32": {
+      "inputs": ["$TURBO_EXTENDS$"]
+    },
+    "test:spec:33": {
+      "inputs": ["$TURBO_EXTENDS$"]
+    },
+    "test:spec:34": {
+      "inputs": ["$TURBO_EXTENDS$"]
+    },
+    "test:spec:35": {
+      "inputs": ["$TURBO_EXTENDS$"]
+    },
+    "test:spec:36": {
+      "inputs": ["$TURBO_EXTENDS$"]
+    },
+    "test:spec:37": {
+      "inputs": ["$TURBO_EXTENDS$"]
+    },
+    "test:spec:38": {
+      "inputs": ["$TURBO_EXTENDS$"]
+    },
+    "test:spec:39": {
+      "inputs": ["$TURBO_EXTENDS$"]
+    },
+    "test:spec:40": {
+      "inputs": ["$TURBO_EXTENDS$"]
+    },
+    "test:spec:41": {
+      "inputs": ["$TURBO_EXTENDS$"]
+    },
+    "test:spec:42": {
+      "inputs": ["$TURBO_EXTENDS$"]
+    },
+    "test:spec:43": {
+      "inputs": ["$TURBO_EXTENDS$"]
+    },
+    "test:spec:44": {
+      "inputs": ["$TURBO_EXTENDS$"]
+    },
+    "test:spec:45": {
+      "inputs": ["$TURBO_EXTENDS$"]
+    },
+    "test:spec:46": {
+      "inputs": ["$TURBO_EXTENDS$"]
+    },
+    "test:spec:47": {
+      "inputs": ["$TURBO_EXTENDS$"]
+    },
+    "test:spec:48": {
+      "inputs": ["$TURBO_EXTENDS$"]
+    },
+    "test:spec:49": {
+      "inputs": ["$TURBO_EXTENDS$"]
+    },
+    "test:spec:50": {
+      "inputs": ["$TURBO_EXTENDS$"]
+    },
+    "test:spec:51": {
+      "inputs": ["$TURBO_EXTENDS$"]
+    },
+    "test:spec:52": {
+      "inputs": ["$TURBO_EXTENDS$"]
+    },
+    "test:spec:53": {
+      "inputs": ["$TURBO_EXTENDS$"]
+    },
+    "test:spec:54": {
+      "inputs": ["$TURBO_EXTENDS$"]
+    },
+    "test:spec:55": {
+      "inputs": ["$TURBO_EXTENDS$"]
+    },
+    "test:spec:56": {
+      "inputs": ["$TURBO_EXTENDS$"]
+    },
+    "test:spec:57": {
+      "inputs": ["$TURBO_EXTENDS$"]
+    },
+    "test:spec:58": {
+      "inputs": ["$TURBO_EXTENDS$"]
+    },
+    "test:spec:59": {
+      "inputs": ["$TURBO_EXTENDS$"]
+    },
+    "test:spec:60": {
+      "inputs": ["$TURBO_EXTENDS$"]
+    },
+    "test:spec:61": {
+      "inputs": ["$TURBO_EXTENDS$"]
+    },
+    "test:spec:62": {
+      "inputs": ["$TURBO_EXTENDS$"]
+    },
+    "test:spec:63": {
+      "inputs": ["$TURBO_EXTENDS$"]
+    },
+    "test:spec:64": {
+      "inputs": ["$TURBO_EXTENDS$"]
+    },
+    "test:spec:65": {
+      "inputs": ["$TURBO_EXTENDS$"]
+    },
+    "test:spec:66": {
+      "inputs": ["$TURBO_EXTENDS$"]
+    },
+    "test:spec:67": {
+      "inputs": ["$TURBO_EXTENDS$"]
+    },
+    "test:spec:68": {
+      "inputs": ["$TURBO_EXTENDS$"]
+    },
+    "test:spec:69": {
+      "inputs": ["$TURBO_EXTENDS$"]
+    },
+    "test:spec:70": {
+      "inputs": ["$TURBO_EXTENDS$"]
+    },
+    "test:spec:71": {
+      "inputs": ["$TURBO_EXTENDS$"]
+    },
+    "test:spec:72": {
+      "inputs": ["$TURBO_EXTENDS$"]
+    },
+    "test:spec:73": {
+      "inputs": ["$TURBO_EXTENDS$"]
+    },
+    "test:spec:74": {
+      "inputs": ["$TURBO_EXTENDS$"]
+    },
+    "test:spec:75": {
+      "inputs": ["$TURBO_EXTENDS$"]
+    },
+    "test:spec:76": {
+      "inputs": ["$TURBO_EXTENDS$"]
+    },
+    "test:spec:77": {
+      "inputs": ["$TURBO_EXTENDS$"]
+    },
+    "test:spec:78": {
+      "inputs": ["$TURBO_EXTENDS$"]
+    },
+    "test:spec:79": {
+      "inputs": ["$TURBO_EXTENDS$"]
+    },
+    "test:spec:80": {
+      "inputs": ["$TURBO_EXTENDS$"]
+    },
+    "test:spec:81": {
+      "inputs": ["$TURBO_EXTENDS$"]
+    },
+    "test:spec:82": {
+      "inputs": ["$TURBO_EXTENDS$"]
+    },
+    "test:spec:83": {
+      "inputs": ["$TURBO_EXTENDS$"]
+    },
+    "test:spec:84": {
+      "inputs": ["$TURBO_EXTENDS$"]
+    },
+    "test:spec:85": {
+      "inputs": ["$TURBO_EXTENDS$"]
+    },
+    "test:spec:86": {
+      "inputs": ["$TURBO_EXTENDS$"]
+    },
+    "test:spec:87": {
+      "inputs": ["$TURBO_EXTENDS$"]
+    },
+    "test:spec:88": {
+      "inputs": ["$TURBO_EXTENDS$"]
+    },
+    "test:spec:89": {
+      "inputs": ["$TURBO_EXTENDS$"]
+    },
+    "test:spec:90": {
+      "inputs": ["$TURBO_EXTENDS$"]
+    },
+    "test:spec:91": {
+      "inputs": ["$TURBO_EXTENDS$"]
+    },
+    "test:spec:92": {
+      "inputs": ["$TURBO_EXTENDS$"]
+    },
+    "test:spec:93": {
+      "inputs": ["$TURBO_EXTENDS$"]
+    },
+    "test:spec:94": {
+      "inputs": ["$TURBO_EXTENDS$"]
+    },
+    "test:spec:95": {
+      "inputs": ["$TURBO_EXTENDS$"]
+    },
+    "test:spec:96": {
+      "inputs": ["$TURBO_EXTENDS$"]
+    },
+    "test:spec:97": {
+      "inputs": ["$TURBO_EXTENDS$"]
+    },
+    "test:spec:98": {
+      "inputs": ["$TURBO_EXTENDS$"]
+    },
+    "test:spec:99": {
+      "inputs": ["$TURBO_EXTENDS$"]
+    },
+    "test:spec:100": {
+      "inputs": ["$TURBO_EXTENDS$"]
+    },
+    "test:spec:101": {
+      "inputs": ["$TURBO_EXTENDS$"]
+    },
+    "test:spec:102": {
+      "inputs": ["$TURBO_EXTENDS$"]
+    },
+    "test:spec:103": {
+      "inputs": ["$TURBO_EXTENDS$"]
+    },
+    "test:spec:104": {
+      "inputs": ["$TURBO_EXTENDS$"]
+    },
+    "test:spec:105": {
+      "inputs": ["$TURBO_EXTENDS$"]
+    },
+    "test:spec:106": {
+      "inputs": ["$TURBO_EXTENDS$"]
+    },
+    "test:spec:107": {
+      "inputs": ["$TURBO_EXTENDS$"]
+    },
+    "test:spec:108": {
+      "inputs": ["$TURBO_EXTENDS$"]
+    },
+    "test:spec:109": {
+      "inputs": ["$TURBO_EXTENDS$"]
+    },
+    "test:spec:110": {
+      "inputs": ["$TURBO_EXTENDS$"]
+    },
+    "test:spec:111": {
+      "inputs": ["$TURBO_EXTENDS$"]
+    },
+    "test:spec:112": {
+      "inputs": ["$TURBO_EXTENDS$"]
+    },
+    "test:spec:113": {
+      "inputs": ["$TURBO_EXTENDS$"]
+    },
+    "src": {
+      "dependsOn": [
+        "@platform/assert-shared#src",
+        "@platform/turn-game-shared#src",
+        "@product/battleship-harness#src",
+        "@product/chess-root-harness#src",
+        "@product/connect-four-harness#src",
+        "@product/game-session-harness#src",
+        "@product/hearts-harness#src",
+        "@product/light-cycles-harness#src",
+        "@product/numberlink-shared#src",
+        "@product/pong-harness#src",
+        "@product/quoridor-harness#src",
+        "@product/sokoban-shared#src",
+        "@product/word-tiles-harness#src"
+      ]
+    },
+    "generate:feature-variants": {
+      "dependsOn": [
+        "^src",
+        "//#task:i18n:compile",
+        "//#task:sounds:generate",
+        "//#task:tokens:generate",
+        "@platform/object-store-s3-server#generate:browser",
+        "@product/release-gate-harness#generate:identity"
+      ],
+      "inputs": [
+        "$TURBO_DEFAULT$",
+        "!**/*.md",
+        "$TURBO_ROOT$/product/play/specs/*.feature"
+      ],
+      "outputs": [".cache/feature-variants.json"]
+    },
+    "test:spec:114": {
+      "inputs": ["$TURBO_EXTENDS$"]
+    },
+    "test:spec:115": {
+      "inputs": ["$TURBO_EXTENDS$"]
+    },
+    "test:spec:116": {
+      "inputs": ["$TURBO_EXTENDS$"]
+    },
+    "test:spec:117": {
+      "inputs": ["$TURBO_EXTENDS$"]
+    },
+    "test:spec:118": {
+      "inputs": ["$TURBO_EXTENDS$"]
+    },
+    "test:spec:119": {
+      "inputs": ["$TURBO_EXTENDS$"]
+    },
+    "test:spec:120": {
+      "inputs": ["$TURBO_EXTENDS$"]
+    },
+    "test:spec:121": {
+      "inputs": ["$TURBO_EXTENDS$"]
+    },
+    "test:spec:122": {
+      "inputs": ["$TURBO_EXTENDS$"]
+    },
+    "test:spec:123": {
+      "inputs": ["$TURBO_EXTENDS$"]
+    },
+    "test:spec:124": {
+      "inputs": ["$TURBO_EXTENDS$"]
+    },
+    "test:spec:125": {
+      "inputs": ["$TURBO_EXTENDS$"]
+    },
+    "test:spec:126": {
+      "inputs": ["$TURBO_EXTENDS$"]
+    },
+    "test:spec:127": {
+      "inputs": ["$TURBO_EXTENDS$"]
+    },
+    "test:spec:128": {
+      "inputs": ["$TURBO_EXTENDS$"]
+    },
+    "test:spec:129": {
+      "inputs": ["$TURBO_EXTENDS$"]
+    },
+    "test:spec:130": {
+      "inputs": ["$TURBO_EXTENDS$"]
+    },
+    "test:spec:131": {
+      "inputs": ["$TURBO_EXTENDS$"]
+    },
+    "test:spec:132": {
+      "inputs": ["$TURBO_EXTENDS$"]
+    },
+    "test:spec:133": {
+      "inputs": ["$TURBO_EXTENDS$"]
+    },
+    "test:spec:134": {
+      "inputs": ["$TURBO_EXTENDS$"]
+    },
+    "test:spec:135": {
+      "inputs": ["$TURBO_EXTENDS$"]
+    },
+    "test:spec:136": {
+      "inputs": ["$TURBO_EXTENDS$"]
+    },
+    "test:spec:137": {
+      "inputs": ["$TURBO_EXTENDS$"]
+    },
+    "test:spec:138": {
+      "inputs": ["$TURBO_EXTENDS$"]
+    },
+    "test:spec:139": {
+      "inputs": ["$TURBO_EXTENDS$"]
+    },
+    "test:spec:140": {
+      "inputs": ["$TURBO_EXTENDS$"]
+    },
+    "test:spec:141": {
+      "inputs": ["$TURBO_EXTENDS$"]
+    },
+    "test:spec:142": {
+      "inputs": ["$TURBO_EXTENDS$"]
+    },
+    "test:spec:143": {
+      "inputs": ["$TURBO_EXTENDS$"]
+    },
+    "test:spec:144": {
+      "inputs": ["$TURBO_EXTENDS$"]
+    },
+    "test:spec:145": {
+      "inputs": ["$TURBO_EXTENDS$"]
+    },
+    "test:spec:146": {
+      "inputs": ["$TURBO_EXTENDS$"]
+    },
+    "test:spec:147": {
+      "inputs": ["$TURBO_EXTENDS$"]
+    },
+    "test:spec:148": {
+      "inputs": ["$TURBO_EXTENDS$"]
+    },
+    "test:spec:149": {
+      "inputs": ["$TURBO_EXTENDS$"]
+    },
+    "test:spec:150": {
+      "inputs": ["$TURBO_EXTENDS$"]
+    },
+    "test:spec:151": {
+      "inputs": ["$TURBO_EXTENDS$"]
+    },
+    "test:spec:152": {
+      "inputs": ["$TURBO_EXTENDS$"]
+    },
+    "test:spec:153": {
+      "inputs": ["$TURBO_EXTENDS$"]
+    },
+    "test:spec:154": {
+      "inputs": ["$TURBO_EXTENDS$"]
+    },
+    "test:spec:155": {
+      "inputs": ["$TURBO_EXTENDS$"]
+    },
+    "test:spec:156": {
+      "inputs": ["$TURBO_EXTENDS$"]
+    },
+    "test:spec:157": {
+      "inputs": ["$TURBO_EXTENDS$"]
+    },
+    "test:spec:158": {
+      "inputs": ["$TURBO_EXTENDS$"]
+    },
+    "test:spec:159": {
+      "inputs": ["$TURBO_EXTENDS$"]
+    },
+    "test:spec:160": {
+      "inputs": ["$TURBO_EXTENDS$"]
+    },
+    "test:spec:161": {
+      "inputs": ["$TURBO_EXTENDS$"]
+    },
+    "test:spec:162": {
+      "inputs": ["$TURBO_EXTENDS$"]
+    },
+    "test:spec:163": {
+      "inputs": ["$TURBO_EXTENDS$"]
+    },
+    "test:spec:164": {
+      "inputs": ["$TURBO_EXTENDS$"]
+    },
+    "test:spec:165": {
+      "inputs": ["$TURBO_EXTENDS$"]
+    },
+    "test:spec:166": {
+      "inputs": ["$TURBO_EXTENDS$"]
+    },
+    "test:spec:167": {
+      "inputs": ["$TURBO_EXTENDS$"]
+    },
+    "test:spec:168": {
+      "inputs": ["$TURBO_EXTENDS$"]
+    },
+    "test:spec:169": {
+      "inputs": ["$TURBO_EXTENDS$"]
+    },
+    "test:spec:170": {
+      "inputs": ["$TURBO_EXTENDS$"]
+    },
+    "test:spec:171": {
+      "inputs": ["$TURBO_EXTENDS$"]
+    },
+    "test:spec:172": {
+      "inputs": ["$TURBO_EXTENDS$"]
+    },
+    "test:contract": {
+      "dependsOn": ["^src"],
+      "inputs": [
+        "$TURBO_DEFAULT$",
+        "!**/*.md",
+        "$TURBO_ROOT$/turbo-platform-key.json",
+        "$TURBO_ROOT$/product/play/specs/**",
+        "$TURBO_ROOT$/apps/{api,client,developer-console,stack}/package.json",
+        "$TURBO_ROOT$/product/app-shell/{app-shell-client,app-shell-harness,app-shell-server,app-shell-shared,command-scenarios-harness,command-server-harness,room-app-server}/package.json",
+        "$TURBO_ROOT$/product/developer-tools/competitive-intelligence-harness/package.json",
+        "$TURBO_ROOT$/product/game-catalog/{arcade-scenarios-harness,game-catalog-shared,game-plugins-client,game-plugins-harness,game-plugins-shared,game-scenarios-harness,match-scenarios-harness,puzzle-models-harness,puzzle-scenarios-harness,turn-game-scenarios-harness}/package.json",
+        "$TURBO_ROOT$/product/games/battleship/{battleship-board-client,battleship-client,battleship-harness,battleship-shared}/package.json",
+        "$TURBO_ROOT$/product/games/chess/{chess-board-client,chess-board-core-shared,chess-board-harness,chess-board-shared,chess-companion-shared,chess-game-shared,chess-match-shared,chess-puzzle-client,chess-puzzle-harness,chess-puzzle-server,chess-puzzle-shared,chess-root-client,chess-root-harness,chess-rules-shared,chess-study-client}/package.json",
+        "$TURBO_ROOT$/product/games/connect-four/{connect-four-client,connect-four-harness,connect-four-shared}/package.json",
+        "$TURBO_ROOT$/product/games/hearts/{hearts-board-client,hearts-client,hearts-harness,hearts-shared}/package.json",
+        "$TURBO_ROOT$/product/games/light-cycles/{light-cycles-client,light-cycles-harness,light-cycles-shared}/package.json",
+        "$TURBO_ROOT$/product/games/numberlink/{numberlink-client,numberlink-harness,numberlink-shared}/package.json",
+        "$TURBO_ROOT$/product/games/pong/{pong-client,pong-harness,pong-shared}/package.json",
+        "$TURBO_ROOT$/product/games/quoridor/{quoridor-board-client,quoridor-client,quoridor-harness,quoridor-shared}/package.json",
+        "$TURBO_ROOT$/product/games/sokoban/{sokoban-board-client,sokoban-client,sokoban-harness,sokoban-mechanics-shared,sokoban-shared}/package.json",
+        "$TURBO_ROOT$/product/games/word-tiles/{word-tiles-client,word-tiles-harness,word-tiles-shared}/package.json",
+        "$TURBO_ROOT$/product/journeys/journey-scenarios-harness/package.json",
+        "$TURBO_ROOT$/product/observatory/observatory-harness/package.json",
+        "$TURBO_ROOT$/product/spaces/spaces-shared/package.json"
+      ],
+      "env": ["HARNESS_FIDELITY", "PBT_NUM_RUNS", "PBT_RANDOM", "FC_SEED"],
+      "outputLogs": "errors-only",
+      "outputs": []
+    }
+  }
+}

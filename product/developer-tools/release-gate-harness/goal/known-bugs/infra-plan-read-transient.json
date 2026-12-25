@@ -1,0 +1,4 @@
+{
+  "summary": "A provider client error while reading a secret failed the drift check as if the environment had been changed by hand. The plan produced no diff; the provider connection dropped. Fixed: a plan read that fails with a transient provider error is tried again.",
+  "regressionTest": "product/infrastructure/infra-shared/tests/plan-retry.test.ts"
+}

@@ -1,0 +1,91 @@
+{
+  "$schema": "https://v2-11-3.turborepo.dev/schema.json",
+  "extends": ["//"],
+  "tasks": {
+    "src": {
+      "dependsOn": [
+        "@platform/assert-shared#src",
+        "@platform/clock-shared#src",
+        "@platform/fs-server#src",
+        "@platform/os-server#src",
+        "@product/infra-shared#src",
+        "@product/product-brand-shared#src",
+        "@product/product-identity-shared#src"
+      ]
+    },
+    "apply:foundation": {
+      "cache": false,
+      "dependsOn": ["@platform/workspace-cli-harness#install:cli"]
+    },
+    "apply:edge": {
+      "cache": false
+    },
+    "lint:tofu": {
+      "cache": false
+    },
+    "test": {
+      "dependsOn": ["^src"],
+      "inputs": [
+        "$TURBO_DEFAULT$",
+        "!**/*.md",
+        "$TURBO_ROOT$/mise.toml",
+        "$TURBO_ROOT$/product/infrastructure/infra-shared/tofu/**",
+        "$TURBO_ROOT$/product/infrastructure/infra-shared/policy/**",
+        "$TURBO_ROOT$/.github/workflows/**"
+      ],
+      "env": ["HARNESS_FIDELITY", "PBT_NUM_RUNS", "PBT_RANDOM", "FC_SEED"],
+      "outputLogs": "errors-only",
+      "outputs": []
+    },
+    "drift:fleet": {
+      "cache": false,
+      "passThroughEnv": ["*"]
+    },
+    "unlock:foundation": {
+      "cache": false,
+      "passThroughEnv": ["*"]
+    },
+    "unlock:repository-policy": {
+      "cache": false,
+      "passThroughEnv": ["*"]
+    },
+    "plan:repository-policy": {
+      "cache": false,
+      "passThroughEnv": ["*"]
+    },
+    "apply:repository-policy": {
+      "cache": false,
+      "passThroughEnv": ["*"]
+    },
+    "drift:repository-policy": {
+      "cache": false,
+      "passThroughEnv": ["*"]
+    },
+    "verify:repository-policy": {
+      "inputs": [
+        "scripts/verify-repository-policy.ts",
+        "src/tofu-layout.ts",
+        "$TURBO_ROOT$/product/infrastructure/infra-shared/policy/**",
+        "$TURBO_ROOT$/product/infrastructure/infra-shared/tofu/modules/repository/**",
+        "$TURBO_ROOT$/mise.toml"
+      ],
+      "outputs": []
+    },
+    "apply:bootstrap": {
+      "cache": false,
+      "passThroughEnv": ["*"]
+    },
+    "apply:fleet": {
+      "cache": false,
+      "passThroughEnv": ["*"]
+    },
+    "apply:restore-drill": {
+      "cache": false,
+      "passThroughEnv": ["*"]
+    },
+    "verify:restore-drill": {
+      "cache": false,
+      "passThroughEnv": ["*"]
+    }
+  }
+}

@@ -1,0 +1,15 @@
+{
+  "extends": "../../../tsconfig.base.json",
+  "include": [
+    "../../std/ts-reset-shared/src/ts-reset.ts",
+    "../../ui/ui-client/src/css-modules.d.ts",
+    "../../ui/ui-client/src/lucide-icons.d.ts",
+    "../../ui/ui-client/src/lingui-augmentation.ts",
+    "./catalog/**/*.ts",
+    "./holdouts/**/*.ts",
+    "./naming/**/*.ts",
+    "./reorg/**/*.ts",
+    "./scripts/**/*.ts"
+  ],
+  "exclude": ["node_modules"]
+}

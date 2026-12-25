@@ -1,0 +1,4 @@
+{
+  "summary": "A restart between cache reconstruction and replay left queued offline edits invisible on the next boot.",
+  "regressionTest": "platform/sync-engine/sync-engine-harness/tests/cache-recovery.test.ts"
+}

@@ -1,0 +1,5 @@
+{
+  "plugin:./platform/build/workspace-cli-harness/biome-plugins/import-no-ui-framework.grit": [
+    "**/product/play/companion-audio-server/src/**/*.{ts,tsx}"
+  ]
+}

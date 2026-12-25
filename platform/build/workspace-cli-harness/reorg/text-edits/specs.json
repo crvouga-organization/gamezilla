@@ -1,0 +1,74 @@
+[
+  {
+    "file": "turbo.json",
+    "find": "\"specs/**\",",
+    "replace": "\"product/*/specs/**\",\n        \"product/games/*/specs/**\",\n        \"platform/*/specs/**\",",
+    "count": 2
+  },
+  {
+    "file": "libs/tools-harness-ts/turbo.json",
+    "find": "\"$TURBO_ROOT$/specs/**\",",
+    "replace": "\"$TURBO_ROOT$/product/*/specs/**\",\n        \"$TURBO_ROOT$/product/games/*/specs/**\",\n        \"$TURBO_ROOT$/platform/*/specs/**\","
+  },
+  {
+    "file": "libs/release-gate-harness-ts/turbo.json",
+    "find": "\"$TURBO_ROOT$/specs/**\",",
+    "replace": "\"$TURBO_ROOT$/product/*/specs/**\",\n        \"$TURBO_ROOT$/product/games/*/specs/**\",\n        \"$TURBO_ROOT$/platform/*/specs/**\",",
+    "count": 3
+  },
+  {
+    "file": "libs/release-gate-harness-ts/turbo.json",
+    "find": "\"$TURBO_ROOT$/specs/**/*.feature\",",
+    "replace": "\"$TURBO_ROOT$/product/*/specs/**/*.feature\",\n        \"$TURBO_ROOT$/product/games/*/specs/**/*.feature\",\n        \"$TURBO_ROOT$/platform/*/specs/**/*.feature\","
+  },
+  {
+    "file": "libs/tools-harness-ts/turbo.json",
+    "find": "\"$TURBO_ROOT$/specs/**/*.openslo.yaml\",",
+    "replace": "\"$TURBO_ROOT$/product/*/specs/**/*.openslo.yaml\",\n        \"$TURBO_ROOT$/product/games/*/specs/**/*.openslo.yaml\",\n        \"$TURBO_ROOT$/platform/*/specs/**/*.openslo.yaml\","
+  },
+  {
+    "file": "libs/observability-server-ts/turbo.json",
+    "find": "\"$TURBO_ROOT$/specs/**\",",
+    "replace": "\"$TURBO_ROOT$/product/*/specs/**\",\n        \"$TURBO_ROOT$/product/games/*/specs/**\",\n        \"$TURBO_ROOT$/platform/*/specs/**\","
+  },
+  {
+    "file": "libs/observability-server-ts/turbo.json",
+    "find": "\"$TURBO_ROOT$/specs/**/*.openslo.yaml\",",
+    "replace": "\"$TURBO_ROOT$/product/*/specs/**/*.openslo.yaml\",\n        \"$TURBO_ROOT$/product/games/*/specs/**/*.openslo.yaml\",\n        \"$TURBO_ROOT$/platform/*/specs/**/*.openslo.yaml\","
+  },
+  {
+    "file": "libs/scenario-catalog-harness-ts/turbo.json",
+    "find": "\"$TURBO_ROOT$/specs/**\",",
+    "replace": "\"$TURBO_ROOT$/product/*/specs/**\",\n        \"$TURBO_ROOT$/product/games/*/specs/**\",\n        \"$TURBO_ROOT$/platform/*/specs/**\","
+  },
+  {
+    "file": "libs/permissions-shared-ts/turbo.json",
+    "find": "\"$TURBO_ROOT$/specs/*/*.dmn\"",
+    "replace": "\"$TURBO_ROOT$/product/*/specs/*.dmn\",\n        \"$TURBO_ROOT$/product/games/*/specs/*.dmn\",\n        \"$TURBO_ROOT$/platform/*/specs/*.dmn\""
+  },
+  {
+    "file": "libs/permissions-harness-ts/turbo.json",
+    "find": "\"$TURBO_ROOT$/specs/*/*.dmn\"",
+    "replace": "\"$TURBO_ROOT$/product/*/specs/*.dmn\",\n        \"$TURBO_ROOT$/product/games/*/specs/*.dmn\",\n        \"$TURBO_ROOT$/platform/*/specs/*.dmn\""
+  },
+  {
+    "file": "libs/permissions-harness-ts/tests/spec-inputs.test.ts",
+    "find": "'$TURBO_ROOT$/specs/*/*.dmn',",
+    "replace": "'$TURBO_ROOT$/product/*/specs/*.dmn',\n      '$TURBO_ROOT$/product/games/*/specs/*.dmn',\n      '$TURBO_ROOT$/platform/*/specs/*.dmn',"
+  },
+  {
+    "file": "libs/tools-harness-ts/scripts/cache-hygiene.test.ts",
+    "find": "'$TURBO_ROOT$/specs/**',",
+    "replace": "'$TURBO_ROOT$/product/*/specs/**',\n    '$TURBO_ROOT$/product/games/*/specs/**',\n    '$TURBO_ROOT$/platform/*/specs/**',"
+  },
+  {
+    "file": "libs/release-gate-harness-ts/scripts/turbo-verify-graph.test.ts",
+    "find": "'$TURBO_ROOT$/specs/**',",
+    "replace": "'$TURBO_ROOT$/product/*/specs/**',\n      '$TURBO_ROOT$/product/games/*/specs/**',\n      '$TURBO_ROOT$/platform/*/specs/**',"
+  },
+  {
+    "file": "libs/tools-harness-ts/scripts/reuse-shared-release.sh",
+    "find": "':(exclude,glob)specs/**/*.feature'",
+    "replace": "':(exclude,glob)product/*/specs/**/*.feature' ':(exclude,glob)product/games/*/specs/**/*.feature' ':(exclude,glob)platform/*/specs/**/*.feature'"
+  }
+]

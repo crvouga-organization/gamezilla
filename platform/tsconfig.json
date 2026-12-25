@@ -1,0 +1,14 @@
+{
+  "extends": "../tsconfig.paths.json",
+  "compilerOptions": {
+    "jsx": "preserve",
+    "jsxImportSource": "@solidjs/web"
+  },
+  "include": [
+    "std/ts-reset-shared/src/ts-reset.ts",
+    "testing/bun-test-solid-client/src/jest-dom.d.ts",
+    "*/*-client/src/**/*.ts",
+    "*/*-client/src/**/*.tsx"
+  ],
+  "exclude": ["*/*/node_modules/**"]
+}

@@ -1,0 +1,33 @@
+{
+  "$schema": "https://turborepo.com/schema.json",
+  "extends": ["//"],
+  "tasks": {
+    "test": {
+      "inputs": [
+        "$TURBO_EXTENDS$",
+        "$TURBO_ROOT$/product/developer-tools/specs/conformance.yaml",
+        "$TURBO_ROOT$/product/*/specs/*.dmn",
+        "$TURBO_ROOT$/product/games/*/specs/*.dmn",
+        "$TURBO_ROOT$/platform/*/specs/*.dmn"
+      ]
+    },
+    "src": {
+      "dependsOn": [
+        "@platform/assert-shared#src",
+        "@platform/db-schema-shared#src",
+        "@platform/db-schema-sqlite-shared#src",
+        "@platform/dmn-shared#src",
+        "@platform/payments-shared#src",
+        "@platform/policy-shared#src",
+        "@platform/sql-client-shared#src",
+        "@platform/sql-client-sqlite-shared#src",
+        "@platform/sql-shared#src",
+        "@platform/sync-engine-shared#src",
+        "@product/app-config-shared#src",
+        "@product/app-module-shared#src",
+        "@product/auth-shared#src",
+        "@product/moderation-shared#src"
+      ]
+    }
+  }
+}

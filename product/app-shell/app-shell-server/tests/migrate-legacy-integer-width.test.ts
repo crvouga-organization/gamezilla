@@ -1,0 +1,79 @@
+import { describe, expect, test } from 'bun:test';
+import { createEmulatesPostgresSqlClient } from '@platform/sql-client-postgres-server/impl-emulates-postgres';
+import { unsafe } from '@platform/sql-shared/sql';
+import { migrateHarnessPostgres } from '@product/app-shell-server/migrate-harness-postgres';
+import { appSchema } from '@product/app-shell-shared/app-schema';
+import { appPostgresDbScope } from '@product/infra-storage-shared/scope';
+
+function declaredIntegerColumns(): { table: string; column: string }[] {
+  const snapshot = appSchema.snapshot();
+  const out: { table: string; column: string }[] = [];
+  for (const [table, columns] of Object.entries(snapshot.tables)) {
+    for (const [column, type] of Object.entries(columns)) {
+      if (
+        type === 'integer' &&
+        snapshot.physicalOverrides[table]?.[column]?.postgres === undefined
+      ) {
+        out.push({ table, column });
+      }
+    }
+  }
+  for (const [table, columns] of Object.entries(snapshot.retiredColumns)) {
+    for (const [column, retired] of Object.entries(columns)) {
+      if (retired.type === 'integer') out.push({ table, column });
+    }
+  }
+  return out;
+}
+
+async function udtNames(
+  sqlClient: ReturnType<typeof createEmulatesPostgresSqlClient>['sqlClient']
+): Promise<Map<string, string>> {
+  const rows = await sqlClient.query<{
+    table_name: string;
+    column_name: string;
+    udt_name: string;
+  }>(
+    unsafe(`
+      SELECT table_name, column_name, udt_name
+      FROM information_schema.columns
+      WHERE table_schema = current_schema()
+    `)
+  );
+  return new Map(
+    rows.map((r) => [`${r.table_name}.${r.column_name}`, r.udt_name])
+  );
+}
+
+describe('migrate: legacy int4 integer columns', () => {
+  test('widens every declared integer column narrowed to int4', async () => {
+    const { sqlClient, pool } = createEmulatesPostgresSqlClient({
+      seed: 1,
+      dbScope: appPostgresDbScope(),
+    });
+    const now = () => 0;
+    await migrateHarnessPostgres({ sqlClient, pool, now });
+
+    const columns = declaredIntegerColumns();
+    expect(columns.length).toBeGreaterThan(0);
+    for (const { table, column } of columns) {
+      await sqlClient.run(
+        unsafe(`ALTER TABLE "${table}" ALTER COLUMN "${column}" TYPE integer`)
+      );
+    }
+    const narrowed = await udtNames(sqlClient);
+    for (const { table, column } of columns) {
+      expect(narrowed.get(`${table}.${column}`)).toBe('int4');
+    }
+
+    await migrateHarnessPostgres({ sqlClient, pool, now });
+
+    const widened = await udtNames(sqlClient);
+    for (const { table, column } of columns) {
+      expect(`${table}.${column}=${widened.get(`${table}.${column}`)}`).toBe(
+        `${table}.${column}=int8`
+      );
+    }
+    await sqlClient.disconnect();
+  }, 30_000);
+});

@@ -1,0 +1,34 @@
+import type { ServiceContext } from './dev-services';
+
+export const DEVELOPMENT_PLAN: ServiceContext['plan'] = {
+  options: {
+    instanceId: 'dev',
+    apiNodes: 2,
+    skipLocalSeed: false,
+    withS3: true,
+    observabilityBackend: 'native',
+    withWeb: true,
+    webPort: 5428,
+    frozenWeb: false,
+    testHooks: false,
+    keepData: true,
+    productionDatabase: false,
+    edgeLatencyMs: 0,
+    idpStateMode: 'memory',
+    idpStatePath: null,
+  },
+  dataDir: '/retained-local-data',
+  apiOrigin: 'http://127.0.0.1:53434',
+  webOrigin: 'http://127.0.0.1:5428',
+  ports: {
+    api: 53434,
+    google: 53435,
+    apple: 53436,
+    billing: 53437,
+    postgres: 53438,
+    s3: 53440,
+    web: 5428,
+    observability: { collector: 53445 },
+    apiNodes: [53448, 53449],
+  },
+};

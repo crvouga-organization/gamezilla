@@ -1,0 +1,241 @@
+import { describe, expect, test } from 'bun:test';
+import { present } from '@platform/assert-shared/present';
+import {
+  decodeHearts,
+  encodeHearts,
+  passDirection,
+  passTarget,
+  SEATS,
+} from '@product/hearts-shared/hearts-position';
+import { heartsRules } from '@product/hearts-shared/hearts-rules';
+import {
+  cardsOf,
+  holdDealStart,
+  SUITS_DEAL,
+  SUITS_HANDS,
+  suitsDealPlays,
+} from './hearts-deals';
+import { finished, handOf, newTable, pass, play, turn } from './hearts-table';
+
+const hands = present(heartsRules.hands, 'heartsRules.hands');
+const commit = present(hands.commit, 'hands.commit');
+const legal = (position: string, _side: string, hand: string) =>
+  hands.proposals(position, hand);
+const positionOf = (text: string) =>
+  present(decodeHearts(text), 'a Hearts position');
+
+function holdTable(scores: readonly number[]) {
+  return newTable(SUITS_DEAL, holdDealStart(scores));
+}
+
+const passes = {
+  white: '2C3C4C',
+  black: '2D3D4D',
+  red: '2S3S4S',
+  blue: '2H3H4H',
+};
+
+test.each([
+  ['missing a card', SUITS_DEAL.replace('AC|', '|')],
+  ['uneven despite containing all 52 cards', SUITS_DEAL.replace('AC|', '|AC')],
+] as const)('a restored deal %s cannot resolve passes', (_, hidden) => {
+  const initial = heartsRules.initial();
+  expect(() => commit.resolve(initial, passes, hidden)).toThrow(
+    'thirteen cards per hand'
+  );
+  for (const side of ['white', 'black'] as const) {
+    const hand = hands.hand(hidden, side);
+    if (hand.length === 26) continue;
+    expect(hands.proposals(initial, hand)).toEqual([]);
+    expect(commit.accept(initial, side, hand, passes[side])).toEqual({
+      refusal: 'no passing now',
+    });
+  }
+});
+
+test('restored pass commitments must still belong to the corresponding hidden hands', () => {
+  const initial = heartsRules.initial();
+  const stale = { ...passes, white: '5S6S7S' };
+  expect(() => commit.resolve(initial, stale, SUITS_DEAL)).toThrow(
+    'white cannot pass cards outside its hand'
+  );
+  const resolved = commit.resolve(initial, passes, SUITS_DEAL);
+  expect(resolved.action).toBe('pass:black');
+  expect(hands.hand(resolved.hidden, 'black')).toContain('2C3C4C');
+  expect(hands.hand(resolved.hidden, 'red')).toContain('5S6S7S');
+});
+
+describe('passing', () => {
+  test('passing repeats left, right, across and hold by deal', () => {
+    expect([1, 2, 3, 4, 5, 6, 7, 8].map(passDirection)).toEqual([
+      'left',
+      'right',
+      'across',
+      'hold',
+      'left',
+      'right',
+      'across',
+      'hold',
+    ]);
+    expect(SEATS.map((seat) => passTarget(seat, 1))).toEqual([1, 2, 3, 0]);
+    expect(SEATS.map((seat) => passTarget(seat, 2))).toEqual([3, 0, 1, 2]);
+    expect(SEATS.map((seat) => passTarget(seat, 3))).toEqual([2, 3, 0, 1]);
+  });
+
+  test('every side passes three distinct cards of its own hand, once', () => {
+    const table = newTable(SUITS_DEAL);
+    expect(pass(table, 'white', '2C3C')).toBe(false);
+    expect(pass(table, 'white', '2C2C3C')).toBe(false);
+    expect(pass(table, 'white', '2C3C2D')).toBe(false);
+    expect(pass(table, 'white', '4C3C2C')).toBe(true);
+    expect(table.commitments.white).toBe('2C3C4C');
+    expect(pass(table, 'white', '5C6C7C')).toBe(false);
+    expect(play(table, '2C')).toBe(false);
+    expect(table.actions).toEqual([]);
+  });
+
+  test('the cards change hands at once after the fourth pass, and the two of clubs leads', () => {
+    const table = newTable(SUITS_DEAL);
+    pass(table, 'white', 'AC2C3C');
+    pass(table, 'black', '2D3D4D');
+    pass(table, 'red', 'QSKSAS');
+    expect(table.actions).toEqual([]);
+    pass(table, 'blue', '2H3H4H');
+    expect(table.actions).toEqual(['pass:black']);
+    expect(handOf(table, 'black')).toContain('2C');
+    expect(handOf(table, 'white')).toContain('2H');
+    expect(handOf(table, 'blue')).toContain('QS');
+    expect(handOf(table, 'red')).toContain('2D');
+    expect(handOf(table, 'white')).not.toContain('AC');
+    expect(turn(table)).toBe('black');
+    expect(table.steps.at(-1)?.label).toBe('Cards passed left');
+  });
+
+  test('a deal without passing starts with the two of clubs at once', () => {
+    const table = holdTable([0, 0, 0, 0]);
+    expect(commit.sides(table.position)).toEqual([]);
+    expect(pass(table, 'white', '2C3C4C')).toBe(false);
+    expect(play(table, '2C')).toBe(true);
+  });
+});
+
+describe('playing cards', () => {
+  test('the two of clubs leads the first trick', () => {
+    const position = holdDealStart([0, 0, 0, 0]);
+    expect(legal(position, 'white', SUITS_HANDS.white)).toEqual(['2C']);
+    const table = holdTable([0, 0, 0, 0]);
+    expect(play(table, '3C')).toBe(false);
+    expect(play(table, '2C')).toBe(true);
+  });
+
+  test('a player follows the led suit when they can', () => {
+    const position = encodeHearts({
+      ...positionOf(holdDealStart([0, 0, 0, 0])),
+      plays: ['2C'],
+    });
+    const hand = [...cardsOf('C', '3K'), ...cardsOf('H', 'A')].join('');
+    expect(legal(position, 'black', hand)).toEqual(cardsOf('C', '3K'));
+  });
+
+  test('the first trick holds back hearts and the queen of spades unless nothing else is left', () => {
+    const position = encodeHearts({
+      ...positionOf(holdDealStart([0, 0, 0, 0])),
+      plays: ['2C'],
+    });
+    const mixed = [...cardsOf('D', '23'), ...cardsOf('H', 'AK'), 'QS'].join('');
+    expect(legal(position, 'black', mixed)).toEqual(['2D', '3D']);
+    const pointsOnly = [...cardsOf('H', '23456789TJQK'), 'QS'].join('');
+    expect(legal(position, 'black', pointsOnly)).toHaveLength(13);
+  });
+
+  test('hearts are led only once broken, unless only hearts remain, and the queen of spades alone does not break them', () => {
+    const afterQueen = encodeHearts({
+      ...positionOf(holdDealStart([0, 0, 0, 0])),
+      plays: ['2C', '3C', 'QS', '4C'],
+    });
+    const leader = heartsRules.play(
+      encodeHearts({
+        ...positionOf(holdDealStart([0, 0, 0, 0])),
+        plays: ['2C', '3C', 'QS'],
+      }),
+      '4C',
+      '',
+      []
+    )?.turn;
+    expect(leader).toBe('blue');
+    const hand = [...cardsOf('H', 'AK'), ...cardsOf('D', '5')].join('');
+    expect(legal(afterQueen, 'blue', hand)).toEqual(['5D']);
+    expect(legal(afterQueen, 'blue', cardsOf('H', 'KA').join(''))).toEqual([
+      'KH',
+      'AH',
+    ]);
+  });
+
+  test('the highest card of the led suit wins and its player leads next', () => {
+    const table = holdTable([0, 0, 0, 0]);
+    for (const card of ['2C', '2D', '2S', '2H'])
+      expect(play(table, card)).toBe(true);
+    expect(turn(table)).toBe('white');
+    expect(play(table, '2D')).toBe(false);
+  });
+});
+
+describe('scoring and the match', () => {
+  test('taking all twenty-six points shoots the moon: zero for the shooter, twenty-six for each other', () => {
+    const table = holdTable([0, 0, 0, 0]);
+    for (const card of suitsDealPlays().slice(0, -1)) play(table, card);
+    expect(heartsRules.play(table.position, 'AH', '', [])).toBeNull();
+    expect(play(table, 'AH')).toBe(true);
+    expect(table.actions.at(-1)).toBe('AH+deal');
+    expect(decodeHearts(table.position)).toMatchObject({
+      deal: 5,
+      phase: 'pass',
+      scores: [0, 26, 26, 26],
+      last: [0, 26, 26, 26],
+    });
+  });
+
+  test('the match ends at the end of a deal once a score reaches 100, and the lowest score wins', () => {
+    const table = holdTable([0, 74, 80, 99]);
+    for (const card of suitsDealPlays()) expect(play(table, card)).toBe(true);
+    expect(finished(table)).toBe(true);
+    expect(table.steps.at(-1)).toMatchObject({
+      winner: 'white',
+      reason: 'lowest score',
+    });
+    expect(decodeHearts(table.position)?.scores).toEqual([0, 100, 106, 125]);
+  });
+
+  test('tied lowest scores are joint winners', () => {
+    const table = holdTable([50, 24, 80, 99]);
+    for (const card of suitsDealPlays()) play(table, card);
+    expect(table.steps.at(-1)?.winner).toEqual(['white', 'black']);
+  });
+
+  test('a finished match accepts no further play or passing', () => {
+    const table = holdTable([0, 74, 80, 99]);
+    for (const card of suitsDealPlays()) play(table, card);
+    const done = table.position;
+    expect(heartsRules.legal(done)).toEqual([]);
+    expect(commit.sides(done)).toEqual([]);
+    expect(heartsRules.play(done, 'pass:white', '', [])).toBeNull();
+    expect(heartsRules.play(done, '2C', '', [])).toBeNull();
+    expect(hands.resolve(done, '2C', SUITS_DEAL)).toHaveProperty('refusal');
+  });
+
+  test('the next deal keeps the cumulative scores and the passing cycle', () => {
+    const table = holdTable([10, 20, 30, 40]);
+    for (const card of suitsDealPlays().slice(0, -1)) play(table, card);
+    expect(play(table, 'AH')).toBe(true);
+    expect(table.actions.at(-1)).toBe('AH+deal');
+    expect(decodeHearts(table.position)).toMatchObject({
+      deal: 5,
+      phase: 'pass',
+      scores: [10, 46, 56, 66],
+      plays: [],
+    });
+    expect(commit.sides(table.position)).toHaveLength(4);
+    for (const side of ['white', 'black', 'red', 'blue'] as const)
+      expect(handOf(table, side)).toHaveLength(26);
+  });
+});

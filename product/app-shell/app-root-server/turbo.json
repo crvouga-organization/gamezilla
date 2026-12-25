@@ -1,0 +1,49 @@
+{
+  "$schema": "https://v2-11-3.turborepo.dev/schema.json",
+  "extends": ["//"],
+  "tasks": {
+    "src": {
+      "dependsOn": [
+        "@platform/assert-shared#src",
+        "@platform/clock-shared#src",
+        "@platform/http-client-shared#src",
+        "@platform/kv-postgres-shared#src",
+        "@platform/logger-shared#src",
+        "@platform/notification-adapter-shared#src",
+        "@platform/object-store-s3-server#src",
+        "@platform/object-store-s3-shared#src",
+        "@platform/object-store-shared#src",
+        "@platform/observability-server#src",
+        "@platform/observability-shared#src",
+        "@platform/outbox-shared#src",
+        "@platform/pubsub-shared#src",
+        "@platform/pubsub-websocket-server#src",
+        "@platform/room-shared#src",
+        "@platform/secret-store-shared#src",
+        "@platform/sign-in-shared#src",
+        "@platform/sql-client-postgres-server#src",
+        "@platform/sql-client-shared#src",
+        "@platform/sql-shared#src",
+        "@platform/sync-engine-results-shared#src",
+        "@platform/sync-engine-server#src",
+        "@platform/sync-engine-shared#src",
+        "@platform/tts-server#src",
+        "@platform/uuid-shared#src",
+        "@product/app-config-server#src",
+        "@product/app-config-shared#src",
+        "@product/app-module-shared#src",
+        "@product/app-pubsub-server#src",
+        "@product/app-root-shared#src",
+        "@product/auth-server#src",
+        "@product/auth-shared#src",
+        "@product/infra-observability-shared#src",
+        "@product/infra-storage-shared#src",
+        "@product/moderation-shared#src",
+        "@product/permissions-server#src",
+        "@product/permissions-shared#src",
+        "@product/product-identity-shared#src",
+        "@product/room-app-shared#src"
+      ]
+    }
+  }
+}

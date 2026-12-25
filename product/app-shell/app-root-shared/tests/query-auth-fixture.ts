@@ -1,0 +1,107 @@
+import type { AuthServerPort } from '@platform/sign-in-shared/auth-server-port';
+import type { SqlClient } from '@platform/sql-client-shared/interface';
+import {
+  createHarnessAdapters,
+  type HarnessAdapters,
+} from '@platform/uuid-shared/harness-adapters';
+import { resolveSessionReplayAuth } from '@product/app-root-shared/query-auth';
+import {
+  type ApiRequestAsyncStore,
+  apiRequestAsyncLocalStorage,
+} from '@product/app-root-shared/request-scope';
+import { SessionAuth } from '@product/auth-shared/session-middleware';
+
+export const DEVICE = 'f362fe7c-d338-4893-b6f9-6654cc3b746d';
+
+const START_MS = 1_000;
+
+function unused(): never {
+  throw new Error('port is not used by session replay auth');
+}
+
+const unusedSqlClient: SqlClient = {
+  connect: unused,
+  disconnect: unused,
+  query: unused,
+  run: unused,
+  transaction: unused,
+  prepare: unused,
+};
+
+const unusedPorts: Pick<
+  ApiRequestAsyncStore,
+  'objectStore' | 'kv' | 'secretStore' | 'http'
+> = {
+  objectStore: {
+    get: unused,
+    put: unused,
+    head: unused,
+    delete: unused,
+    deleteMany: unused,
+    getUri: unused,
+    listKeys: unused,
+    withPrefix: unused,
+  },
+  kv: { get: unused, put: unused, zap: unused, tx: unused },
+  secretStore: {
+    getRequired: unused,
+    getOptional: unused,
+    getRequiredMany: unused,
+    getOptionalMany: unused,
+    setSecret: unused,
+  },
+  http: { fetch: unused },
+};
+
+const NO_AUTH_SERVER: AuthServerPort = {
+  provider: 'query-auth-fixture',
+  verifySessionToken: async () => null,
+  getUser: async () => null,
+  deleteUser: async () => {},
+};
+
+const time: HarnessAdapters = createHarnessAdapters({
+  seed: 1,
+  startMs: START_MS,
+});
+
+class StubSessionAuth extends SessionAuth {
+  constructor(
+    private readonly resolveStubbedContext: () => Promise<
+      Readonly<Record<string, unknown>>
+    >
+  ) {
+    super(NO_AUTH_SERVER, time);
+  }
+
+  override resolveAuthContext(): Promise<Readonly<Record<string, unknown>>> {
+    return this.resolveStubbedContext();
+  }
+}
+
+function requestStore(
+  resolveAuthContext: () => Promise<Readonly<Record<string, unknown>>>
+): ApiRequestAsyncStore {
+  return {
+    ...unusedPorts,
+    sqlClient: unusedSqlClient,
+    sessionAuth: new StubSessionAuth(resolveAuthContext),
+    clock: time.clock,
+    timers: time.timers,
+    createId: time.createId,
+  };
+}
+
+export function resolveWith(
+  resolveAuthContext: () => Promise<Readonly<Record<string, unknown>>>,
+  headers: HeadersInit = {
+    authorization: 'Bearer valid-session',
+    'x-anon-id': DEVICE,
+  }
+) {
+  return apiRequestAsyncLocalStorage.run(requestStore(resolveAuthContext), () =>
+    resolveSessionReplayAuth(
+      new Request('http://example.test/api/query', { headers })
+    )
+  );
+}
