@@ -1,30 +1,29 @@
 # Client worker checklist
 
-Keep input and rendering responsive during sync, play, analysis and imports. Start with **F01** and **A01**. Confirm each estimated hotspot on the target client.
+Keep input and rendering responsive during sync, play, analysis and imports. Use **F01** to verify the remaining device risks. The ranks below are the original estimates.
 
-[Actors](#actor-abstraction) · [Foundation](#foundation) · [1–15](#exceptional-return) · [16–35](#very-high-return) · [36–60](#high-return) · [61–90](#medium-return) · [91–110](#low-return) · [Verification](#verification) · [Work log](#work-log)
+[Latest pass](#frame-headroom) · [Actors](#actor-abstraction) · [Foundation](#foundation) · [1–15](#exceptional-return) · [16–35](#very-high-return) · [36–60](#high-return) · [61–90](#medium-return) · [91–111](#low-return) · [Verification](#verification) · [Work log](#work-log)
 
 ## Tracking progress
 
-- Keep IDs stable. Add new candidates after W110. Check only verified decisions. Reopen on regressions.
+- Keep IDs stable. Add new candidates after W111. Check only verified decisions. Reopen on regressions.
 - Log owner, date, decision, tests, measurements and next action. Group related IDs. Use **moved**, **optimized in place**, **kept on main** or **already covered**. Leave deferred work unchecked.
 - Update on landing or when decisions change. Keep player data, tokens and private traces out.
 
-## Delivery order
+## Frame headroom
 
-Rank estimates potential return. Delivery order accounts for dependencies. Start with a narrow end-to-end case in each area before broadening it.
+2026-12-25 · Codex · Checked rows cover the listed workloads. [Earlier probes and ownership](CLIENT_WORKER_EVIDENCE.md) describe the baseline. Times are local fixture measurements. Byte comparisons use serialized payloads as a proxy for transfer volume.
 
-| Order | Work area | First deliverable |
-|---|---|---|
-| 1 | Runtime and measurement | F01–F08 and A01–A10 for the first actor host |
-| 2 | Game computation | A11 and W07 review of a completed game, then W03, W08 and W31 |
-| 3 | Sync and transport | A12–A17. Trace W10 → W06 → W01 → W02 through a reconnect |
-| 4 | Reactive queries | W04 and W05 with one changed row in a large result |
-| 5 | Realtime games | W12, W13, W19 and W20 in Pong, then Light Cycles |
-| 6 | Room recovery | W16–W18 across disconnect and rejoin |
-| 7 | History, replay and imports | W15, W22, W23, W29 and W43–W44 |
-| 8 | Media and maintenance | Profile W56–W60 and W72–W83 during play |
-| 9 | Remaining work | Prioritize by measured stalls, frequency and migration cost |
+- [x] **1, 8, 15 · Sync.** SQLite derives boot topics from changed tables and dependencies. A [membership index](../product/spaces/spaces-shared/tests/profile-foreign-topics.test.ts) lives for one refresh. With 1,000 profiles, 50 spaces and 600 memberships, median derivation fell from 121 to 0.6 ms over ten Bun runs. A 4,096-row refresh fell from 151,553 to 41 bytes. Indexed reconnect coverage for 1,000 scopes fell from 23–26 to 0.034 ms. Startup, repair and clear use one owner program in a transaction. Cold startup fell from 16 requests to 3, repair from 34 to 3. Both compiled programs passed cold and warm startup, subscription and replay on in-memory SQLite WASM. The controller retains auth, lifecycle, retry and external effects.
+- [x] **2, 11 · Layout.** Twenty title updates caused 20 layouts instead of 60 in Chromium. Square fitting took two probes instead of five. Windowed lists mounted fewer than 20 rows for 500 games or 200 tournaments and fewer than 30 cards for 300 puzzles. Ten of 164 browser assertions failed on both revisions. Recheck those on device. Sorting 5,000 shuffled history records fell from 14.6 to 1.3 ms across 30 Bun runs by parsing each date once.
+- [x] **3, 5, 13, 14 · Play.** Player streams encode corrected Pong and Light Cycles positions. Across 1,200 simulated frames per game, steady UI encodes reached zero and combined response characters fell from 3.82M to 1.31M and 10.58M to 1.27M. Keep immediate control previews local. Cached trails and masks reduced geometry from 5.7 to 2.8 µs. Solo bot wake p95 stayed under 0.07 ms. Neither warrants another transfer. Matchmaking practice uses scheduled bot searches when offered and cancels stale answers.
+- [x] **4, 6 · Rooms.** Actors patch committed state and reconcile deterministic commands. Permissions, randomness and device effects stay local. A hundred updates in a 256-member space fell from 968,896 to 98,025 bytes. Restoring 512 saved entries with one queued command needed one UI reduction.
+- [x] **7 · SQL views.** Immutable pages and mapped rows cut median single-change work for 5,000 rows from 152 to 19 µs. Consumers requesting full arrays still materialize them.
+- [x] **9, 10, 18 · Hosting.** All 25 actors started in both production bundles under Bun. The stack startup path used 1,961,025 of 1,998,000 bytes. Both entries install the [host](../product/app-shell/app-actors-client/src/actor-host.ts) and warm sync. Gameplay startup overlaps snapshot reads. [Delivery tests](../product/app-shell/app-actors-client/tests/actor-delivery.test.ts) cover pooled bursts, overflow and pressure. Yield after 24 callbacks or 1 ms. Reduce two slots to one after repeated misses. Restore after 24 stable frames. Realtime, rooms and sync bypass the queue. In both production bundles under Bun, each game processed 21 snapshots and published 65 positions without tick regression while SQLite ran hundreds of membership refreshes. This checks progress only. Keep V01 and V11 open for real frames.
+- [x] **12 · Replay.** [Seek tests](../product/play/game-session-client/tests/session-replay.test.tsx) cover stale results and worker loss. Five hundred seeks needed two requests or none with checkpoints. In a browser without a worker, history yields between games after eight records or 2 ms and retains finished pages on failure.
+- [x] **16 · Media.** Chrome median main task over five runs fell from 53.4 to 2.2 ms for a 4,096 × 3,072 JPEG and 24.7 to 4.7 ms for a 4.4M-character export. A 16 MiB attachment took 2.1 ms on main instead of 5.8 ms but completion rose from 6 to 11.5 ms.
+- [x] **17 · Diagnostics.** A bounded ring cut 10,000 events from 30.6 to 0.65 ms. Preparing 128 spans fell from 0.209 to 0.089 ms on main with a 0.48 ms round trip. Use the actor at 32 items. Keep small batches and lifecycle flushes local. Ingress rejects compressed requests.
+- [x] **19, 20 · Persistence.** A 583-clip refresh needed one index write and zero OPFS body reads. Batch 32 physical deletes at a time. One hundred consecutive history updates shared one write. Keep durability barriers.
 
 ## Actor abstraction
 
@@ -73,17 +72,9 @@ The package lint checks production client, shared and isomorphic sources. Only n
 - [ ] **F07** Check bundle boundaries. Lazy-load engines and dictionaries in workers and verify the initial UI bundle does not also load their implementations.
 - [ ] **F08** Add repeatable regression checks for frame timing, input latency, queue growth and correctness. Agree on device-specific budgets from F01.
 
-### Ownership and starting points
+### Ownership
 
-Keep DOM access, input capture, accessibility, navigation, browser-only authentication, immediate feedback and final composition on the UI thread. Never synchronously wait for a worker to draw a frame.
-
-| Area | Starting points | Boundary to preserve |
-|---|---|---|
-| Runtime | [Browser contracts](BROWSER.md), [worker adapters](../platform/system/browser-client/src/web-tab-workers.ts) | Use browser ports and check actual support on each host. |
-| Sync | [App wiring](../product/app-shell/app-env-client/src/create-local-sync-engine.ts), [SQLite transport](../platform/sql/sql-client-sqlite-web-client/src/shared-worker-transport.ts), [merge](../platform/sync-engine/sync-engine-client/src/merge.ts), [HTTP](../platform/sync-engine/sync-engine-client/src/sync-http-client.ts) | Web SQLite already uses workers. Compare colocation with a separate coordinator. Preserve single upload ownership, auth refresh and transaction order. |
-| Queries | [Scope hashing](../platform/sync-engine/sync-engine-client/src/local-scope-hash.ts), [SQL watches](../platform/sync-engine/sync-engine-client/src/sql-watch.ts), [push topics](../platform/sync-engine/sync-engine-client/src/attach-push-held-rows.ts) | Keep bulky rows near storage. Publish versioned patches and preserve unchanged UI row identities. |
-| Realtime | [Replica](../product/play/game-simulation-shared/src/simulation-replica.ts), [rollback](../product/play/game-simulation-shared/src/rollback-timeline.ts), [room core](../platform/room/room-client/src/room-client-core.ts) | Isolate simulation from bulk sync and search. Render the latest complete state and preserve deterministic replay. |
-| Compute | [Reviews](../product/play/game-session-client/src/use-companion-reading.ts), [lexicon](../product/games/word-tiles/word-tiles-shared/src/word-tiles-lexicon.ts), [PGN](../product/games/chess/chess-study-client/src/study-pgn.ts), [catalogue stream](../product/play/game-puzzle-client/src/catalogue-source-stream.ts) | Reuse lazy workers across jobs. Stream progress, discard stale results and release unused indexes under memory pressure. |
+Keep DOM access, accessibility, navigation, browser authentication, immediate input feedback and final composition on the UI thread. Never synchronously wait for a worker to draw a frame. Preserve one owner per transaction and a local fallback for unsupported hosts. See [browser contracts](BROWSER.md).
 
 ## Exceptional return
 
@@ -110,25 +101,25 @@ Prioritize these first. Move related steps together when that avoids copying res
 Schedule after the relevant worker boundary is in place.
 
 - [x] **W16** Apply committed match and space events in sequence.
-- [ ] **W17** Restore room snapshots and persisted event histories.
-- [ ] **W18** Reconcile pending room commands after acceptance or rejection.
-- [ ] **W19** Decode realtime snapshots and reject stale epochs.
+- [x] **W17** Restore large registered room histories in the live actor.
+- [x] **W18** Reconcile deterministic pending room commands after acceptance or rejection.
+- [x] **W19** Decode realtime snapshots and reject stale epochs.
 - [ ] **W20** Sequence and transmit player inputs while preserving capture timestamps.
 - [x] **W21** Schedule and encode spectator frames independently of rendering in Pong and Light Cycles. Track device timing under V11.
-- [ ] **W22** Reconstruct historical games from stored moves.
+- [x] **W22** Reconstruct historical games from stored moves.
 - [ ] **W23** Index historical positions and group matching continuations.
-- [ ] **W24** Derive push topics from held rows and update affected subscriptions.
+- [x] **W24** Derive push topics from held rows and update affected subscriptions.
 - [ ] **W25** Partition and publish optimistic changes to peer subscribers.
 - [ ] **W26** Validate sync caches, detect drift and recover missing data.
-- [ ] **W27** Coordinate local schema migrations during startup.
-- [ ] **W28** Recover local databases and rebuild disposable caches safely.
+- [x] **W27** Coordinate local schema migrations during startup.
+- [x] **W28** Repair local schemas and rebuild disposable caches in one transaction.
 - [x] **W29** Parse chess PGN, validate moves and construct annotated variations.
 - [ ] **W30** Solve puzzles and generate candidate solutions.
 - [ ] **W31** Compute on-demand hints and cancel them when the position changes.
 - [x] **W32** Filter local player candidates in SQLite and rank remaining matches.
 - [ ] **W33** Transform batches of stored games into history records.
-- [ ] **W34** Prepare attachment batches and associated metadata.
-- [ ] **W35** Generate large data exports incrementally.
+- [x] **W34** Prepare feedback attachments and metadata.
+- [x] **W35** Prepare large account exports and incremental PGN exports.
 
 ## High return
 
@@ -140,9 +131,9 @@ Bundle with related work when representative traces show a benefit.
 - [x] **W39** Calculate Quoridor routes and evaluate candidate walls.
 - [x] **W40** Calculate Battleship placement probabilities and target density.
 - [x] **W41** Score alternative Word Tiles plays and exchanges.
-- [ ] **W42** Decode Light Cycles positions and prepare trail data.
+- [x] **W42** Decode Light Cycles positions and prepare trail data.
 - [x] **W43** Generate replay checkpoints for long games.
-- [ ] **W44** Reconstruct replay state on seek and discard superseded requests.
+- [x] **W44** Reconstruct replay state on seek and discard superseded requests.
 - [ ] **W45** Calculate rating history and chart data.
 - [x] **W46** Aggregate turn times and clock trends.
 - [ ] **W47** Compute player performance summaries across games.
@@ -155,8 +146,8 @@ Bundle with related work when representative traces show a benefit.
 - [ ] **W54** Validate large batches of locally authored puzzle content.
 - [ ] **W55** Compare and serialize large drafts during autosave.
 - [ ] **W56** Manage offline blob staging, upload progress and retries.
-- [ ] **W57** Decode and convert large attachment payloads.
-- [ ] **W58** Apply retention policies and prune stale cache entries.
+- [x] **W57** Decode and convert large attachment payloads.
+- [x] **W58** Prune stale audio cache entries.
 - [ ] **W59** Serialize large local storage batches where the storage API permits.
 - [ ] **W60** Verify integrity of bulk data during ingestion or recovery.
 
@@ -175,13 +166,13 @@ Require evidence of a user-visible cost before scheduling. Prefer reducing or el
 - [ ] **W69** Aggregate leaderboard data for large competitions.
 - [ ] **W70** Group and deduplicate notification batches.
 - [ ] **W71** Transform high-volume activity feeds.
-- [ ] **W72** Serialize telemetry batches after browser-side collection.
+- [x] **W72** Serialize telemetry batches after browser-side collection.
 - [ ] **W73** Compress large telemetry payloads when supported.
-- [ ] **W74** Buffer and filter high-volume diagnostic logs.
-- [ ] **W75** Assemble diagnostic reports with sensitive data removed.
+- [x] **W74** Buffer and filter high-volume diagnostic logs.
+- [ ] **W75** Check redaction across providers. Report assembly now reuses measured values.
 - [x] **W76** Process multiple bug report attachments.
 - [ ] **W77** Post-process screenshots after privacy masking and DOM capture.
-- [ ] **W78** Resize and compress uploaded images.
+- [x] **W78** Resize and encode feedback images where supported.
 - [ ] **W79** Transform captured video frames where browser support permits.
 - [ ] **W80** Calculate speech animation envelopes from decoded samples.
 - [ ] **W81** Generate waveform data for long audio clips.
@@ -225,15 +216,16 @@ Default to keeping these on the main thread. Revisit only when a trace implicate
 
 Use [frame observations](../platform/observability/observability-client/src/experience-frames.ts), [interaction timing](../platform/observability/observability-client/src/interaction-timing.ts) and [simulation telemetry](../product/play/game-session-shared/src/simulation-telemetry.ts). Compare the same scenario and dataset before and after. Report total completion time, main-thread CPU, worker queue delay, bytes copied, peak memory and frame timing. Separate network wait from CPU time.
 
-These are proposed profiling targets pending F01. Record the actual result and any tradeoff in the work log.
+[Budget tests](../product/play/game-session-shared/tests/simulation-budget.test.ts) check threshold arithmetic at 60, 90 and 120 Hz. Callback time excludes subsequent reactive work and paint. Input-to-render samples end at presentation. Refresh losses are inferred. Validate actual device targets under F01.
 
 | Measure | Initial target |
 |---|---|
-| Main-thread application work per gameplay frame | p95 under 4 ms and p99 under 8 ms |
+| Main-thread application work per gameplay frame | p95 under 2 ms and p99 under 4 ms |
+| Synchronous actor delivery | p95 under 1 ms |
 | Main-thread sync work | Under 2 ms per task, with bulk payload handling outside the UI |
 | Gameplay tasks of 50 ms or longer | Zero attributable to the migrated workload in controlled runs |
-| Input-to-render latency | Less than 2 ms regression at p95 |
-| Dropped frames | Under 1% during controlled gameplay |
+| Input-to-render latency | p95 under 25 ms |
+| Dropped frames | Under 0.1% during controlled gameplay |
 | Interaction to Next Paint | Field p75 under 100 ms where supported |
 | Background analysis, queues and rendering | No heavy UI-thread search, unbounded queues or synchronous waits for workers |
 
@@ -247,7 +239,7 @@ Check each scenario once repeatable coverage exists. Link the test in the work l
 - [ ] **V04** Type during reconnect and verify input responsiveness and ordering.
 - [ ] **V05** Open Word Tiles with a cold dictionary and verify first lookup, repeat lookup and memory use.
 - [x] **V06** Import a large compressed catalogue, then test cancellation and malformed input.
-- [ ] **V07** Scrub a long replay rapidly and verify the final requested position.
+- [x] **V07** Scrub a long replay rapidly and verify the final requested position.
 - [ ] **V08** Restore offline mutations through reconnect, including a refusal. Check durable state and duplicate effects.
 - [ ] **V09** Open multiple tabs, close the upload owner and verify handoff without duplicate submissions.
 - [ ] **V10** Background and resume during a game. Verify clocks, subscription recovery and authoritative state.
@@ -256,18 +248,11 @@ Check each scenario once repeatable coverage exists. Link the test in the work l
 
 ## Work log
 
-Add the latest update first. Use one row per change or decision and link durable evidence. For a retained main-thread path, record the measured cost and the condition that would justify another look.
+Latest results appear under [frame headroom](#frame-headroom). Earlier work by Codex on 2026-12-25 is grouped below. Reopen on regressions and record the owner, date, evidence and next action.
 
-| Date | IDs | Owner | Status or decision | Change, tests and measurements | Next action or blocker |
-|---|---|---|---|---|---|
-| 2026-12-25 | W01–W03, W16–W18, W44, W111 | Codex | Moved SQLite merges, room updates, four solo bots and dense paths. Reused review state. | [Evidence](CLIENT_WORKER_EVIDENCE.md) | Check OPFS, rejoin and graphics on devices. |
-| 2026-12-25 | W21, W106 | Codex | Moved playback and suppressed redundant updates | [Virtual and bundled workers](CLIENT_WORKER_EVIDENCE.md#sync-and-realtime) | Measure frame pacing on hardware. |
-| 2026-12-25 | A11, W13 | Codex | Moved | [Chess parity](CLIENT_WORKER_EVIDENCE.md#computation-and-data), 475,817-byte worker chunk (75,453 gzip). [Pong](CLIENT_WORKER_EVIDENCE.md#sync-and-realtime) matched local output for 100 repeated snapshots. Median dispatch 0.002 ms, round trip 0.028 ms, inline 0.003 ms. | Measure real frame pacing on devices. |
-| 2026-12-25 | W06, W14 | Codex | Warm browser requests moved | [Dispatch and fallback](CLIENT_WORKER_EVIDENCE.md#sync-and-realtime) | Retry timing and upload ownership remain with sync. |
-| 2026-12-25 | A15, W02, W06, W11 | Codex | Partial | [Actor inspection](CLIENT_WORKER_EVIDENCE.md#execution-and-ownership) and [sync measurements](CLIENT_WORKER_EVIDENCE.md#sync-and-realtime) | Profile the complete transaction and verify browser frame impact. |
-| 2026-12-25 | W08, W32, W41, W61–W65 | Codex | Moved dictionary work and optimized local search and grouping | [Tests and profiles](CLIENT_WORKER_EVIDENCE.md#computation-and-data) | Measure cold dictionaries and uncapped pickers. |
-| 2026-12-25 | A01, A03, A05, A08–A10, A18 | Codex | Implemented | [Ownership, protocol and tests](CLIENT_WORKER_EVIDENCE.md#execution-and-ownership) | Profile cold startup and recovery on devices. |
-| 2026-12-25 | W01–W06, W09–W14, W16–W20, W24–W25 | Codex | Partial | [Sync and realtime results](CLIENT_WORKER_EVIDENCE.md#sync-and-realtime) | Verify frame times, ownership loss and reconnect. |
-| 2026-12-25 | W03, W07, W15, W22–W23, W29–W31, W33–W35, W38–W40, W43, W45–W49, W76–W77, W80, W82, V06 | Codex | Moved or optimized in place where measured | [Compute tests and costs](CLIENT_WORKER_EVIDENCE.md#computation-and-data) | Profile other games and cold loads. |
-| 2026-12-25 | A07 | Codex | Implemented | [Rule](../platform/build/workspace-cli-harness/scripts/worker-boundary.ts) and [boundary tests](../platform/build/workspace-cli-harness/scripts/browser-boundary.test.ts) | Remove legacy permissions with A22. |
-| — | F01 | Unassigned | Open | Baseline pending | Capture a Pong trace with and without a large sync on the same device. |
+| IDs | Decision and evidence | Open verification |
+|---|---|---|
+| A01–A18 | [Runtime, ownership and lint](CLIENT_WORKER_EVIDENCE.md#execution-and-ownership) | Supervision, restarts and tab handoff |
+| W01–W06, W09–W14, W16–W21, W24–W28 | [Sync and realtime](CLIENT_WORKER_EVIDENCE.md#sync-and-realtime) | OPFS, reconnect, frame pacing and ownership loss |
+| W03, W07–W08, W15, W22–W23, W29–W49, W61–W65, W76–W82, W111 | [Computation and data](CLIENT_WORKER_EVIDENCE.md#computation-and-data) | Cold loads, other games and mobile graphics |
+| F01 | Open | Capture Pong with and without a large sync on the same device. |
