@@ -13,7 +13,12 @@ import {
 } from '@pkgs/fs-server-ts/workspaces';
 import { slashPath } from '@pkgs/os-shared-ts/slash-path';
 import { createCoverageMap, type FileCoverage } from 'istanbul-lib-coverage';
-import { changedFiles, coverageRange, git } from './critical-changes';
+import {
+  changedFiles,
+  collectChanged,
+  coverageRange,
+  git,
+} from './critical-changes';
 import { coverageWorkspaces } from './critical-dependencies';
 import {
   buildInitialMap,
@@ -24,7 +29,11 @@ import { measureShards } from './critical-workers';
 
 const root = findWorkspaceRoot(import.meta.dirname);
 
-export { addedLines, coverageRange } from './critical-changes';
+export {
+  addedLines,
+  coverageRange,
+  intersectsChanges,
+} from './critical-changes';
 export { scheduleCoverage } from './critical-workers';
 
 type Counts = readonly [number, number];
@@ -113,39 +122,6 @@ async function collect(sources: Sources, width: number) {
   } finally {
     removeTree(dir);
   }
-}
-
-export function intersectsChanges(
-  first: number,
-  last: number,
-  lines: ReadonlySet<number>
-): boolean {
-  if (
-    !Number.isSafeInteger(first) ||
-    !Number.isSafeInteger(last) ||
-    last < first ||
-    last - first > 1_000_000
-  )
-    throw new Error('Invalid statement range');
-  for (let line = first; line <= last; line++) if (lines.has(line)) return true;
-  return false;
-}
-
-function collectChanged(
-  file: FileCoverage,
-  lines: Set<number> | undefined,
-  misses: string[]
-): Counts {
-  let total = 0;
-  let hit = 0;
-  for (const [id, range] of Object.entries(file.statementMap)) {
-    if (lines && !intersectsChanges(range.start.line, range.end.line, lines))
-      continue;
-    total++;
-    if ((file.s[id] ?? 0) > 0) hit++;
-    else misses.push(file.path + '#' + String(range.start.line));
-  }
-  return [hit, total];
 }
 
 export async function measures(
@@ -248,7 +224,7 @@ export function criticalInputs(names: readonly string[]) {
   const range = coverageRange(
     process.env,
     head,
-    git('show', '-s', '--format=%P', 'HEAD').trim()
+    git('log', '-1', '--format=%P', 'HEAD').trim()
   );
   return { head, range, digest };
 }
