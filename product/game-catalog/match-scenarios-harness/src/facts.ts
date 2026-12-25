@@ -11,6 +11,12 @@ import { PEOPLE, spaceOf } from './people';
 import type { Secrets } from './rulings';
 import { NO_SECRETS } from './rulings';
 
+type Projection = Search & {
+  readonly person: string;
+  readonly standing: string;
+  readonly match: string | null;
+};
+
 type Search = {
   readonly id: string;
   readonly choice: string;
@@ -34,6 +40,7 @@ export type Notice = {
 export type Facts = {
   readonly games: ReadonlyMap<string, MultiplayerGame>;
   readonly secrets: ReadonlyMap<string, string>;
+  readonly projections: ReadonlyMap<string, Projection>;
   readonly searches: ReadonlyMap<string, Search>;
   readonly playing: ReadonlyMap<string, string>;
   readonly ratings: ReadonlyMap<string, Rating>;
@@ -94,6 +101,7 @@ const EXPERTS = expertsIn(seatsByPool());
 export const FIRST_FACTS: Facts = {
   games: new Map(),
   secrets: new Map(),
+  projections: new Map(),
   searches: new Map(),
   playing: new Map(),
   ratings: new Map(
@@ -182,11 +190,11 @@ export async function readFacts(tx: SqlTx): Promise<Facts> {
     SELECT game_id AS game, ${HIDDEN} AS side, hidden AS secret
       FROM chess_multiplayer_hidden WHERE deleted_at IS NULL`
   );
-  const searches = await tx.query(sql<Search & { readonly person: string }>`
+  const projections = await tx.query(sql<Projection>`
     SELECT owner_id AS person, search_id AS id, time_control AS choice,
-           joined_at_ms AS "sinceMs"
+           joined_at_ms AS "sinceMs", standing, match_id AS "match"
       FROM chess_opponent_searches
-     WHERE standing = ${'waiting'} AND deleted_at IS NULL`);
+     WHERE deleted_at IS NULL`);
   const playing = await tx.query(sql<{ person: string; game: string | null }>`
     SELECT owner_id AS person, game_id AS game
       FROM chess_multiplayer_players WHERE deleted_at IS NULL`);
@@ -204,7 +212,12 @@ export async function readFacts(tx: SqlTx): Promise<Facts> {
     secrets: new Map(
       secrets.map(({ game, side, secret }) => [secretKey(game, side), secret])
     ),
-    searches: new Map(searches.map((search) => [search.person, search])),
+    projections: new Map(projections.map((row) => [row.person, row])),
+    searches: new Map(
+      projections
+        .filter((row) => row.standing === 'waiting')
+        .map(({ person, id, choice, sinceMs }) => [person, { id, choice, sinceMs }])
+    ),
     playing: new Map(playing.map(({ person, game }) => [person, game ?? ''])),
     ratings: new Map(
       ratings.map(({ person, pool, rating, games: rated }) => [

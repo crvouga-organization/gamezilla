@@ -78,6 +78,36 @@ export function pairingDoubts(
       ];
 }
 
+export function assignmentDoubts(
+  game: Account,
+  before: Facts,
+  after: Facts
+): readonly Doubt[] {
+  const people = new Set([...game.seats, ...after.projections.keys(), ...after.playing.keys()]);
+  const errors = [...people].flatMap((person) => {
+    const waiting = before.searches.get(person);
+    const result = after.projections.get(person);
+    const playing = after.playing.get(person);
+    const seated = game.seats.includes(person);
+    const correct = seated
+      ? waiting !== undefined &&
+        result?.standing === 'matched' &&
+        result.id === waiting.id &&
+        result.choice === game.choice &&
+        result.match === game.id &&
+        playing === game.id
+      : result?.match !== game.id && playing !== game.id;
+    return correct ? [] : [{ person, seated, waiting, result, playing }];
+  });
+  if (errors.length === 0 && new Set(game.seats).size === game.seats.length)
+    return [];
+  return [{
+    invariant: INVARIANT.assignment,
+    claim: 'the match and the search or player records disagree about a seat',
+    evidence: { game: game.id, choice: game.choice, seats: game.seats, errors },
+  }];
+}
+
 function balanceOf(person: string, games: readonly Account[]): number {
   return games
     .filter(
