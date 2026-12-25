@@ -10,6 +10,7 @@ import {
   readWorkspaceModel,
   type WorkspacePackage,
 } from '@libs/tools-harness-ts/workspace-model';
+import { readWorkspaces, workspaceByName } from '@pkgs/fs-server-ts/workspaces';
 
 export type Tier = NonNullable<WorkspacePackage['tier']>;
 
@@ -76,6 +77,11 @@ export function listPackagePlans(repoRoot: string): PackagePlan[] {
     });
   }
   return plans;
+}
+
+export function packageDirs(repoRoot: string): (name: string) => string {
+  const workspaces = readWorkspaces(repoRoot);
+  return (name) => workspaceByName(workspaces, name).directory;
 }
 
 const MAX_SOURCE_DIRECTORIES = 100_000;
