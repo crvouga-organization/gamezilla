@@ -1,12 +1,9 @@
 import type { Timers } from '@platform/clock-shared/types';
-import { isEqual } from '@platform/equal-shared/is-equal';
-import type {
-  SqlClient,
-  WatchPatch,
-} from '@platform/sql-client-shared/interface';
+import type { SqlClient } from '@platform/sql-client-shared/interface';
 import { queryProjector } from '@platform/sql-client-shared/interface';
 import type { Sql } from '@platform/sql-shared/sql';
 import { errorChainMessageMatches } from '@platform/sync-engine-shared/error-cause-chain';
+import { WatchRows } from './sql-watch-rows';
 import type { TableChangeBus } from './table-change-bus';
 
 export type ScheduleNotify = (notify: () => void) => void;
@@ -18,6 +15,7 @@ const notifySynchronously: ScheduleNotify = (notify) => notify();
 
 export type SqlWatchHandle<T extends Record<string, unknown>> = {
   readonly getSnapshot: () => readonly T[];
+  readonly getRows: () => WatchRows<T>;
   readonly getHydrated: () => boolean;
   readonly isCurrent: () => boolean;
   readonly subscribe: (listener: () => void) => () => void;
@@ -56,7 +54,7 @@ export type SqlWatchArgs<T extends Record<string, unknown>> = {
   readonly query: Sql<T>;
   readonly timers: Pick<Timers, 'setTimeout' | 'clearTimeout'>;
   readonly scheduleNotify?: ScheduleNotify;
-  readonly initialSnapshot?: readonly T[] | undefined;
+  readonly initialSnapshot?: readonly T[] | WatchRows<T> | undefined;
 };
 
 type WatchState<T extends Record<string, unknown>> = {
@@ -65,7 +63,7 @@ type WatchState<T extends Record<string, unknown>> = {
   readonly listeners: Set<() => void>;
   readonly dependencies: ReadonlySet<string>;
   readonly rerun: () => void;
-  snapshot: readonly T[];
+  snapshot: WatchRows<T>;
   hydrated: boolean;
   closed: boolean;
   reading: boolean;
@@ -98,50 +96,14 @@ function scheduleRetry<T extends Record<string, unknown>>(
   }, delay);
 }
 
-function sameRow(
-  previous: Record<string, unknown>,
-  next: Record<string, unknown>
-): boolean {
-  if (previous === next) return true;
-  if (
-    Object.getPrototypeOf(previous) !== Object.prototype ||
-    Object.getPrototypeOf(next) !== Object.prototype
-  )
-    return isEqual(previous, next);
-  const keys = Object.keys(previous);
-  const nextKeys = Object.keys(next);
-  if (keys.length !== nextKeys.length) return false;
-  for (const [i, key] of keys.entries()) {
-    if (key !== nextKeys[i]) return isEqual(previous, next);
-    const left = previous[key];
-    const right = next[key];
-    if (Object.is(left, right)) continue;
-    if (typeof left !== 'object' || typeof right !== 'object') return false;
-    return isEqual(previous, next);
-  }
-  return true;
-}
-
 function publishRows<T extends Record<string, unknown>>(
   watch: WatchState<T>,
-  next: readonly T[]
+  next: WatchRows<T> | null
 ): void {
-  if (!watch.hydrated || watch.snapshot.length === 0) {
-    if (watch.hydrated && next.length === 0) return;
-    watch.snapshot = next;
-    watch.hydrated = true;
-    notifyListeners(watch);
-    return;
-  }
-  let changed = watch.snapshot.length !== next.length;
-  const shared = next.map((row, index) => {
-    const previous = watch.snapshot[index];
-    if (previous !== undefined && sameRow(previous, row)) return previous;
-    changed = true;
-    return row;
-  });
-  if (!changed) return;
-  watch.snapshot = shared;
+  if (next === null) throw new TypeError('Expected SQL watch rows');
+  clearRetry(watch);
+  if (watch.hydrated && next === watch.snapshot) return;
+  watch.snapshot = next;
   watch.hydrated = true;
   notifyListeners(watch);
 }
@@ -182,19 +144,17 @@ async function readProjected<T extends Record<string, unknown>>(
     projection: { kind: 'watch', base, version },
   });
   if (watch.closed) return forget(watch, version);
-  clearRetry(watch);
-  watch.version = version;
-  if (isRows<T>(result)) return publishRows(watch, result);
-  const next = applyWatchPatch(watch.snapshot, base, result);
-  if (next === null) {
-    watch.version = null;
-    forget(watch, version);
-    const rows = await db.query(query);
-    if (!watch.closed) publishRows(watch, rows);
-  } else if (next !== watch.snapshot) {
-    watch.snapshot = next;
-    notifyListeners(watch);
+  const next = Array.isArray(result)
+    ? watch.snapshot.replace(result)
+    : watch.snapshot.patch(base, result);
+  if (next !== null) {
+    watch.version = version;
+    return publishRows(watch, next);
   }
+  watch.version = null;
+  forget(watch, version);
+  const rows = await db.query(query);
+  if (!watch.closed) publishRows(watch, watch.snapshot.replace(rows));
 }
 
 async function refreshWatch<T extends Record<string, unknown>>(
@@ -211,8 +171,7 @@ async function refreshWatch<T extends Record<string, unknown>>(
     if (projector !== undefined) return await readProjected(watch, projector);
     const rows = await watch.args.db.query(watch.args.query);
     if (watch.closed) return;
-    clearRetry(watch);
-    publishRows(watch, rows);
+    publishRows(watch, watch.snapshot.replace(rows));
   } catch (error) {
     if (watch.closed) return;
     scheduleRetry(watch);
@@ -259,7 +218,7 @@ export function createSqlWatch<T extends Record<string, unknown>>(
     rerun: () => {
       void refreshWatch(watch).catch(logWatchError);
     },
-    snapshot: args.initialSnapshot ?? [],
+    snapshot: WatchRows.initial(args.initialSnapshot ?? []),
     hydrated: hasWarmSnapshot,
     closed: false,
     reading: false,
@@ -274,7 +233,8 @@ export function createSqlWatch<T extends Record<string, unknown>>(
   if (!hasWarmSnapshot) watch.rerun();
 
   return {
-    getSnapshot: () => watch.snapshot,
+    getSnapshot: () => watch.snapshot.array(),
+    getRows: () => watch.snapshot,
     getHydrated: () => watch.hydrated,
     isCurrent: () =>
       watch.hydrated &&
@@ -287,63 +247,4 @@ export function createSqlWatch<T extends Record<string, unknown>>(
     },
     close: () => closeWatch(watch, disposeBus),
   };
-}
-
-type Row = Record<string, unknown>;
-function isRow<T extends Row>(value: unknown): value is T {
-  return typeof value === 'object' && value !== null && !Array.isArray(value);
-}
-
-function isRows<T extends Row>(value: unknown): value is T[] {
-  return Array.isArray(value) && value.every(isRow);
-}
-
-function validPatch<T extends Row>(
-  value: unknown,
-  base: string | null
-): value is WatchPatch<T> {
-  return (
-    base !== null &&
-    isRow(value) &&
-    value['base'] === base &&
-    typeof value['length'] === 'number' &&
-    Number.isSafeInteger(value['length']) &&
-    value['length'] >= 0 &&
-    Array.isArray(value['changes']) &&
-    value['changes'].every(
-      (change: unknown) =>
-        Array.isArray(change) &&
-        change.length === 2 &&
-        Number.isSafeInteger(change[0]) &&
-        (Number.isSafeInteger(change[1]) || isRow(change[1]))
-    )
-  );
-}
-
-function applyWatchPatch<T extends Row>(
-  previous: readonly T[],
-  base: string | null,
-  value: unknown
-): readonly T[] | null {
-  if (!validPatch<T>(value, base)) return null;
-  const { length, changes } = value;
-  if (length === previous.length && changes.length === 0) return previous;
-  if (length > previous.length + changes.length) return null;
-  return patchRows(previous, value);
-}
-
-function patchRows<T extends Row>(
-  previous: readonly T[],
-  { length, changes }: WatchPatch<T>
-): readonly T[] | null {
-  const next = previous.slice(0, length);
-  let last = -1;
-  for (const [index, change] of changes) {
-    if (index <= last || index >= length || index > next.length) return null;
-    const row = typeof change === 'number' ? previous[change] : change;
-    if (row === undefined) return null;
-    next[index] = row;
-    last = index;
-  }
-  return next.length === length ? next : null;
 }

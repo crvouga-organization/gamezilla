@@ -157,10 +157,9 @@ function useAlreadyRatedPuzzle(): {
   readonly alreadyRated: (puzzleId: string) => boolean;
   readonly isLoading: Accessor<boolean>;
 } {
-  const { events, isLoading } = usePuzzleRatingEvents();
+  const { hasPuzzle, isLoading } = usePuzzleRatingEvents();
   return {
-    alreadyRated: (puzzleId) =>
-      events().some((event) => event.puzzleId === puzzleId),
+    alreadyRated: hasPuzzle,
     isLoading,
   };
 }
