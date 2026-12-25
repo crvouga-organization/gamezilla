@@ -142,3 +142,23 @@ test('walkthrough recording runs journeys in parallel so a full scope fits the o
     valueAt(workflow, 'jobs', 'walkthroughs-record', 'timeout-minutes')
   ).toBe(60);
 });
+
+// regression: mobile-ios-cold-launch-starved-runner
+test('the iOS offline startup suite gets a second attempt when a starved simulator misses its cold launch', () => {
+  const text = readFileSync(join(ROOT, '.github/workflows/mobile.yml'), 'utf8');
+  const offline = text
+    .split('\n')
+    .find((line) =>
+      /run_tests \d+ .*-skip-testing:.*GoogleSignInTests/.test(line)
+    );
+  expect(offline).toBeDefined();
+  expect(offline).toContain('-retry-tests-on-failure -test-iterations 2');
+  // The retry never loosens the launch deadlines the suite asserts.
+  const suite = readFileSync(
+    join(ROOT, 'apps/client/ios/App/tests/offline-startup.swift'),
+    'utf8'
+  );
+  expect(suite).toContain('waitForExistence(timeout: 25)');
+  expect(suite).toContain('XCTAssertLessThan(coldAfterLaunch, 20');
+  expect(suite).toContain('XCTAssertLessThan(warmAfterLaunch, 20');
+});
