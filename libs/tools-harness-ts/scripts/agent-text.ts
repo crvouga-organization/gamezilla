@@ -168,7 +168,7 @@ export const HARNESS_CONFIG_PATHS: readonly string[] =
 const DANGLING_DOC_SKIP_PATHS: readonly RegExp[] = [/\.test\.[cm]?[jt]sx?$/];
 
 const DANGLING_DOC_EXACT_SKIP: ReadonlySet<string> = new Set([
-  'libs/release-gate-harness-ts/scripts/verify-spec-ownership.ts',
+  'libs/tools-harness-ts/scripts/spec-ownership.ts',
 ]);
 
 const DANGLING_DOC_PATTERNS: readonly RegExp[] = [

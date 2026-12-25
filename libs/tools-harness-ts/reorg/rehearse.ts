@@ -1,33 +1,27 @@
 #!/usr/bin/env bun
-// @io-wall-ok clock environment filesystem process
-import { spawnSync } from 'node:child_process';
-import { closeSync, mkdirSync, openSync, rmSync, writeSync } from 'node:fs';
+// @io-wall-ok clock filesystem process
+import { closeSync, mkdirSync, openSync, rmSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
 import { parseArgs } from 'node:util';
+import {
+  execute,
+  GATE_STEPS,
+  type Run,
+  type Step,
+  TREE_STEPS,
+} from './rehearsal-steps';
 import {
   openRehearsal,
   removeRehearsal,
   resetRehearsal,
   resolveScratch,
 } from './rehearsal-worktree';
-import { listFiles, repositoryRoot } from './repository';
+import { repositoryRoot } from './repository';
 
-const STEP_TIMEOUT_MS = 45 * 60 * 1000;
-const UNQUEUED = { CI: 'true' };
-const PULL_REQUEST_STAGE = { ...UNQUEUED, VERIFY_CI_STAGE: 'pr' };
+const STEPS = [...TREE_STEPS, ...GATE_STEPS];
 
-interface Step {
-  readonly name: string;
-  readonly command: (run: Run) => readonly string[] | undefined;
-  readonly env?: Readonly<Record<string, string>>;
-  readonly stopsRun?: boolean;
-}
-
-interface Run {
-  readonly directory: string;
+interface LoggedRun extends Run {
   readonly logs: string;
-  readonly overrides: readonly string[];
-  readonly registry: readonly string[];
 }
 
 interface Outcome {
@@ -37,129 +31,22 @@ interface Outcome {
   readonly log: string;
 }
 
-function workspaceTool(
-  { directory }: Run,
-  path: string,
-  ...args: readonly string[]
-): readonly string[] | undefined {
-  const [engine] = listFiles(
-    directory,
-    '--',
-    ':(glob)**/reorg/completeness-check.ts'
-  );
-  return engine === undefined
-    ? undefined
-    : [join(dirname(dirname(engine)), path), ...args];
-}
-
-const STEPS: readonly Step[] = [
-  { name: 'install', command: () => ['install', '--frozen-lockfile'] },
-  {
-    name: 'reorg-check',
-    command: ({ overrides }) => ['run', 'reorg', '--check', ...overrides],
-  },
-  {
-    name: 'reorg-write',
-    stopsRun: true,
-    command: ({ overrides }) => [
-      'run',
-      'reorg',
-      '--write',
-      '--purge-ignored',
-      '--no-install',
-      '--no-generate',
-      '--no-format',
-      ...overrides,
-    ],
-  },
-  { name: 'reinstall', command: () => ['install'] },
-  { name: 'generate', command: () => ['run', 'generate'] },
-  {
-    name: 'cache-sync',
-    env: UNQUEUED,
-    command: () => ['run', 'cache:sync'],
-  },
-  {
-    name: 'format',
-    command: (run) => workspaceTool(run, 'reorg/format.ts'),
-  },
-  {
-    name: 'completeness',
-    command: (run) =>
-      workspaceTool(
-        run,
-        'reorg/completeness-check.ts',
-        '--base',
-        'HEAD',
-        ...run.registry
-      ),
-  },
-  {
-    name: 'lint-naming',
-    env: UNQUEUED,
-    command: () => ['run', 'lint:naming'],
-  },
-  {
-    name: 'lint-root',
-    env: PULL_REQUEST_STAGE,
-    command: () => ['run', 'lint:root'],
-  },
-  {
-    name: 'types',
-    env: UNQUEUED,
-    command: (run) => workspaceTool(run, 'scripts/type-batch.ts', '--all'),
-  },
-  {
-    name: 'types-rest',
-    env: UNQUEUED,
-    command: (run) => workspaceTool(run, 'reorg/types-rest.ts'),
-  },
-];
-
-function stepEnvironment(run: Run, step: Step): NodeJS.ProcessEnv {
-  const inherited = Object.entries(process.env).filter(
-    ([name]) => name !== 'CI' && !name.startsWith('GIT_')
-  );
-  return {
-    ...Object.fromEntries(inherited),
-    MISE_TRUSTED_CONFIG_PATHS: run.directory,
-    ...step.env,
-  };
-}
-
-function logFile(run: Run, step: Step): string {
+function logFile(run: LoggedRun, step: Step): string {
   return join(run.logs, `${step.name}.log`);
 }
 
-function execute(run: Run, step: Step, output: number): boolean {
-  const command = step.command(run);
-  if (command === undefined) {
-    writeSync(output, 'git tracks no reorg tools in the rehearsal\n');
-    return false;
-  }
-  process.stdout.write(`[rehearse] ${step.name}: bun ${command.join(' ')}\n`);
-  const { status, error } = spawnSync(process.execPath, [...command], {
-    cwd: run.directory,
-    env: stepEnvironment(run, step),
-    stdio: ['ignore', output, output],
-    timeout: STEP_TIMEOUT_MS,
-  });
-  if (error) writeSync(output, `${error.message}\n`);
-  return status === 0;
-}
-
-function runStep(run: Run, step: Step): Outcome {
+function runStep(run: LoggedRun, step: Step): Outcome {
   const log = logFile(run, step);
   const started = performance.now();
   const output = openSync(log, 'w');
-  const result = execute(run, step, output) ? 'PASS' : 'FAIL';
+  const result = execute(run, step, output, 'rehearse') ? 'PASS' : 'FAIL';
   closeSync(output);
   const seconds = Math.round((performance.now() - started) / 1000);
   process.stdout.write(`[rehearse] ${result} ${step.name}\n`);
   return { step: step.name, result, seconds, log };
 }
 
-function runSteps(run: Run, steps: readonly Step[]): readonly Outcome[] {
+function runSteps(run: LoggedRun, steps: readonly Step[]): readonly Outcome[] {
   for (const step of steps) rmSync(logFile(run, step), { force: true });
   const outcomes: Outcome[] = [];
   let stopped = false;
@@ -221,7 +108,7 @@ function main(): void {
   const textEdits = flags['text-edits']
     ? ['--text-edits', resolve(flags['text-edits'])]
     : [];
-  const run: Run = {
+  const run: LoggedRun = {
     directory,
     logs: `${directory}-logs`,
     registry,

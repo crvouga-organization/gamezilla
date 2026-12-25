@@ -1838,6 +1838,10 @@
       "cache": false,
       "passThroughEnv": ["*"]
     },
+    "//#task:reorg:assemble": {
+      "cache": false,
+      "passThroughEnv": ["*"]
+    },
     "//#task:reorg:rehearse": {
       "cache": false,
       "passThroughEnv": ["*"]

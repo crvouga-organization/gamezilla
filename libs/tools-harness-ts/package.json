@@ -40,6 +40,7 @@
     "./secrets-scan-range": "./scripts/secrets-scan-range.ts",
     "./solver-slots": "./scripts/solver-slots.ts",
     "./source-imports": "./scripts/source-imports.ts",
+    "./spec-ownership": "./scripts/spec-ownership.ts",
     "./spec-path": "./scripts/spec-path.ts",
     "./step-registration-globs": "./scripts/step-registration-globs.ts",
     "./sync-agent-commands": "./scripts/sync-agent-commands.ts",
