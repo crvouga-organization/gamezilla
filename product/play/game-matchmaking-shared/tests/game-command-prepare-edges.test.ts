@@ -447,15 +447,27 @@ test('prepareGameCommand propagates unexpected room and database failures', asyn
   }
 });
 
-test('a prepared decision never takes the record back behind a later offer in the same room revision', async () => {
+type RecordedAfterRoom = {
+  readonly draw_offer_by: string;
+  readonly outcome: string;
+  readonly revision: number;
+};
+
+async function recordedAfterRoomMoved(
+  requestId: string,
+  shownBy: (moved: MatchRoomGame, actorId: string) => MatchRoomGame
+): Promise<{
+  readonly row: RecordedAfterRoom | undefined;
+  readonly actorId: string;
+}> {
   const { db, env } = await openEdgeFixture();
   try {
-    const base = { spaceId: 'space-1', gameId: 'game-1', requestId: 'r-late' };
+    const base = { spaceId: 'space-1', gameId: 'game-1', requestId };
     const moved = roomGame(env.actorId, { revision: 1 });
-    const offered = { ...moved, draw_offer_by: env.actorId };
+    const shown = shownBy(moved, env.actorId);
     const rooms = makeRooms({
       send: async () => ({ ok: true, state: { [MATCH_GAME_KEY]: moved } }),
-      read: async () => ({ [MATCH_GAME_KEY]: offered }),
+      read: async () => ({ [MATCH_GAME_KEY]: shown }),
     });
     const simEnv = { ...env, turnGames: SIM_GAMES, rooms };
     const prepared = await resignMultiplayerMutation.prepare?.(
@@ -470,47 +482,36 @@ test('a prepared decision never takes the record back behind a later offer in th
       base
     );
     const [row] = await db.query(
-      sql<{
-        draw_offer_by: string;
-        revision: number;
-      }>`SELECT draw_offer_by, revision FROM chess_multiplayer_games WHERE id = ${'game-1'}`
+      sql<RecordedAfterRoom>`SELECT draw_offer_by, outcome, revision FROM chess_multiplayer_games WHERE id = ${'game-1'}`
     );
-    expect(row).toEqual({ draw_offer_by: env.actorId, revision: 1 });
+    return { row, actorId: env.actorId };
   } finally {
     await db.disconnect();
   }
+}
+
+test('a prepared decision never takes the record back behind a later offer in the same room revision', async () => {
+  const { row, actorId } = await recordedAfterRoomMoved(
+    'r-late',
+    (moved, by) => ({ ...moved, draw_offer_by: by })
+  );
+  expect(row).toMatchObject({ draw_offer_by: actorId, revision: 1 });
+});
+
+test('a prepared decision never takes the record back behind a result that the room has reached in the same revision', async () => {
+  const { row } = await recordedAfterRoomMoved('r-ended', (moved) => ({
+    ...moved,
+    outcome: 'draw',
+    reason: 'agreement',
+  }));
+  expect(row).toMatchObject({ outcome: 'draw', revision: 1 });
 });
 
 test('a prepared decision keeps its own state when the room has moved past its revision', async () => {
-  const { db, env } = await openEdgeFixture();
-  try {
-    const base = { spaceId: 'space-1', gameId: 'game-1', requestId: 'r-ahead' };
-    const moved = roomGame(env.actorId, { revision: 1 });
-    const offered = { ...moved, revision: 2, draw_offer_by: env.actorId };
-    const rooms = makeRooms({
-      send: async () => ({ ok: true, state: { [MATCH_GAME_KEY]: moved } }),
-      read: async () => ({ [MATCH_GAME_KEY]: offered }),
-    });
-    const simEnv = { ...env, turnGames: SIM_GAMES, rooms };
-    const prepared = await resignMultiplayerMutation.prepare?.(
-      { tx: db, env: simEnv },
-      base
-    );
-    await db.run(
-      sql`UPDATE chess_multiplayer_games SET revision = ${1}, draw_offer_by = ${env.actorId} WHERE id = ${'game-1'}`
-    );
-    await resignMultiplayerMutation.run(
-      { tx: db, env: simEnv, prepared },
-      base
-    );
-    const [row] = await db.query(
-      sql<{
-        draw_offer_by: string;
-        revision: number;
-      }>`SELECT draw_offer_by, revision FROM chess_multiplayer_games WHERE id = ${'game-1'}`
-    );
-    expect(row?.revision).toBe(1);
-  } finally {
-    await db.disconnect();
-  }
+  const { row } = await recordedAfterRoomMoved('r-ahead', (moved, by) => ({
+    ...moved,
+    revision: 2,
+    draw_offer_by: by,
+  }));
+  expect(row?.revision).toBe(1);
 });

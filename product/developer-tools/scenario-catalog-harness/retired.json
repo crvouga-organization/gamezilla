@@ -113,5 +113,10 @@
     "retired": "regression configure-synthetic-population-with-nul-refused-before-rights",
     "reason": "The synthetic population was removed, including the configureSyntheticPopulation input whose validation this case exercised.",
     "evidence": "fc8a9a7eae deleted product/app-shell/command-scenarios-harness/regressions/configure-synthetic-population-with-nul-refused-before-rights.json together with the configuration schema in config.ts in synthetic-population-shared-ts."
+  },
+  {
+    "retired": "regression prepared-draw-older-than-record",
+    "reason": "The corpus keeps one active case per fingerprint, and the case prepared-draw-older-than-record-after-room-ended (issue 3743) has the same fingerprint (747990d754383a7c) and the same broken contract (matched-game.record-keeps-what-the-room-decided), with a shorter history that fails on main before the followRoomWithinRevision fix for a room that has ended.",
+    "evidence": "product/game-catalog/match-scenarios-harness/regressions/prepared-draw-older-than-record.json is marked superseded by prepared-draw-older-than-record-after-room-ended. Its history (a prepared draw decision recorded after later draw votes while the room is still ongoing) still passes when replayed and is still checked by 'a prepared decision never takes the record back behind a later offer in the same room revision' in product/play/game-matchmaking-shared/tests/game-command-prepare-edges.test.ts; the new case and its unit test fail without the fix."
   }
 ]
