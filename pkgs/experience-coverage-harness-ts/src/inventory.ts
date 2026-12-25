@@ -10,6 +10,7 @@ import {
   workspaceOwner,
   workspaceTier,
 } from '@pkgs/fs-server-ts/workspaces';
+import { isFeaturePackage } from '@pkgs/ui-quality-shared-ts/component-packages';
 import ts from 'typescript';
 import { discoverRoutes } from './inventory-routes';
 import type { StoryCatalogEntry } from './scoring';
@@ -150,7 +151,10 @@ function storyEvidence(
 
 const workspaces = readWorkspaces(root).filter(
   (workspace) =>
-    workspaceTier(workspace) === 'product' &&
+    isFeaturePackage({
+      name: workspace.name,
+      tier: workspaceTier(workspace),
+    }) &&
     workspaceCategory(workspace) === 'client' &&
     workspace.manifest['language'] === 'typescript'
 );

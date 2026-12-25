@@ -24,6 +24,7 @@ import {
   workspaceOwner,
   workspaceTier,
 } from '@pkgs/fs-server-ts/workspaces';
+import { isFeaturePackage } from '@pkgs/ui-quality-shared-ts/component-packages';
 import { type CoveredFunction, markExecuted } from '../src/executed-ranges';
 import { renderSites } from '../src/render-sites';
 import { stateCoverage } from '../src/state-coverage';
@@ -38,7 +39,10 @@ import {
 const root = findWorkspaceRoot(import.meta.dirname);
 const workspaces = readWorkspaces(root).filter(
   (workspace) =>
-    workspaceTier(workspace) === 'product' &&
+    isFeaturePackage({
+      name: workspace.name,
+      tier: workspaceTier(workspace),
+    }) &&
     workspaceCategory(workspace) === 'client' &&
     workspace.manifest['language'] === 'typescript'
 );

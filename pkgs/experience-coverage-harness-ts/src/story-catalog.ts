@@ -6,6 +6,7 @@ import {
   workspaceOwner,
   workspaceTier,
 } from '@pkgs/fs-server-ts/workspaces';
+import { isFeaturePackage } from '@pkgs/ui-quality-shared-ts/component-packages';
 import { matchChangedStoryIds } from '@pkgs/ui-quality-shared-ts/presets';
 import { expandVisualScenarios, formFactorForWidth } from './manifest';
 import {
@@ -82,7 +83,10 @@ function isProductClientSource(file: string): boolean {
   const workspace = ownerOf(file);
   return (
     workspace !== undefined &&
-    workspaceTier(workspace) === 'product' &&
+    isFeaturePackage({
+      name: workspace.name,
+      tier: workspaceTier(workspace),
+    }) &&
     workspaceCategory(workspace) === 'client' &&
     file.startsWith(workspace.path + '/src/')
   );

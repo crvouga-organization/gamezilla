@@ -4,10 +4,16 @@ import { resolve } from 'node:path';
 import {
   findWorkspaceRoot,
   readWorkspaces,
+  workspaceByName,
+  workspaceCategory,
   workspaceFiles,
   workspaceOwner,
   workspaceTier,
 } from '@pkgs/fs-server-ts/workspaces';
+import {
+  isFeaturePackage,
+  PRODUCT_COMPONENT_PACKAGES,
+} from '@pkgs/ui-quality-shared-ts/component-packages';
 
 const ROOT = findWorkspaceRoot(import.meta.dirname);
 const WORKSPACES = readWorkspaces(ROOT).filter(
@@ -72,15 +78,14 @@ function isProductScreenPackage(path: string): boolean {
   const workspace = ownerOf(path);
   return (
     workspace !== undefined &&
-    workspaceTier(workspace) === 'product' &&
-    !BOARD_COMPONENT_PACKAGES.has(workspace.name)
+    isFeaturePackage({ name: workspace.name, tier: workspaceTier(workspace) })
   );
 }
 
-const BOARD_COMPONENT_PACKAGES = new Set([
-  '@pkgs/chess-board-root-client-ts',
-  '@pkgs/battleship-board-client-ts',
-]);
+test('every named component package is a client workspace', () => {
+  for (const name of PRODUCT_COMPONENT_PACKAGES)
+    expect(workspaceCategory(workspaceByName(WORKSPACES, name))).toBe('client');
+});
 
 test('product screen stories use Screens/<Area>/<Screen>', () => {
   expect(

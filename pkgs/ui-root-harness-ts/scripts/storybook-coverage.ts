@@ -11,6 +11,7 @@ import {
   workspaceTier,
 } from '@pkgs/fs-server-ts/workspaces';
 import { slashPath } from '@pkgs/os-shared-ts/slash-path';
+import { isComponentPackage } from '@pkgs/ui-quality-shared-ts/component-packages';
 import ts from 'typescript';
 import { isStorybookSource } from '../storybook/entrypoints';
 import { visualScenarios } from '../storybook/scenarios';
@@ -165,9 +166,12 @@ type ComponentCoverageState = {
   documented: boolean;
 };
 
-function isPlatformSource(path: string): boolean {
+function isComponentSource(path: string): boolean {
   const owner = ownerOf(path);
-  return owner !== undefined && workspaceTier(owner) === 'platform';
+  return (
+    owner !== undefined &&
+    isComponentPackage({ name: owner.name, tier: workspaceTier(owner) })
+  );
 }
 
 function reportComponentGaps(
@@ -175,7 +179,7 @@ function reportComponentGaps(
   name: string,
   state: ComponentCoverageState
 ): void {
-  const required = isPlatformSource(path) || name.endsWith('ScreenView');
+  const required = isComponentSource(path) || name.endsWith('ScreenView');
   const provider = name.endsWith('Provider');
   if (required && !state.coverage.length && !provider)
     errors.push(

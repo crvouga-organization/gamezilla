@@ -5,6 +5,7 @@ import {
   workspaceCategory,
   workspaceTier,
 } from '@pkgs/fs-server-ts/workspaces';
+import { isFeaturePackage } from '@pkgs/ui-quality-shared-ts/component-packages';
 import ts from 'typescript';
 import {
   componentModule,
@@ -89,7 +90,7 @@ export function affectedStories(
     if (
       !file.endsWith('.stories.tsx') &&
       (owner === undefined ||
-        workspaceTier(owner) !== 'product' ||
+        !isFeaturePackage({ name: owner.name, tier: workspaceTier(owner) }) ||
         workspaceCategory(owner) !== 'client' ||
         !file.startsWith(owner.path + '/src/') ||
         !/\.tsx?$/.test(file))
@@ -151,6 +152,8 @@ function namedForward(node: ts.Node): node is ts.ExportDeclaration & {
 }
 
 const TESTING_WORKSPACES = new Set([
+  '@pkgs/ui-root-harness-ts',
+  '@pkgs/chess-board-root-harness-ts',
   '@pkgs/ui-testing-root-shared-ts',
   '@pkgs/ui-testing-solid-dom-client-ts',
 ]);
@@ -163,8 +166,8 @@ export function testingEntrypoint(
   const owner = storyWorkspaceOf(path);
   return (
     owner !== undefined &&
-    workspaceTier(owner) === 'platform' &&
-    (workspaceCategory(owner) === 'harness' ||
+    ((workspaceTier(owner) === 'platform' &&
+      workspaceCategory(owner) === 'harness') ||
       TESTING_WORKSPACES.has(owner.name)) &&
     name.includes('/testing/') &&
     targets.get(name)?.includes('/tests/') === true
