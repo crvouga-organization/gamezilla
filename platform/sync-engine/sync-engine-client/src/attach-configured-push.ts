@@ -12,6 +12,7 @@ import type {
 import { isResultQuery } from '@platform/sync-engine-shared/queries-types';
 import type { TopicMap } from '@platform/sync-engine-shared/topic-map';
 import { attachPush } from './attach-push';
+import type { HeldTopicProgram } from './held-topic-program';
 import type { MergeApplierDeps } from './merge';
 import type { OutboundLiveBuffer } from './optimistic-fanout';
 import type { SubscriptionRuntime } from './subscription-runtime';
@@ -24,6 +25,7 @@ export type SyncEnginePushOptions = {
   readonly rowImageFanout?: boolean;
   readonly bufferOutboundLive?: boolean;
   readonly topicMap?: TopicMap;
+  readonly heldTopicProgram?: HeldTopicProgram | undefined;
   readonly defaultEntryChannel?: (
     params: unknown,
     ctx: QueryChannelsCtx
@@ -120,6 +122,7 @@ function bindConfiguredPush(
       state.rereadTopics = reread;
     },
     ...(topicMap !== undefined ? { topicMap } : {}),
+    heldTopicProgram: push.heldTopicProgram,
     ...(push.defaultEntryChannel !== undefined
       ? { defaultEntryChannel: push.defaultEntryChannel }
       : {}),

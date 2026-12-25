@@ -1,118 +1,21 @@
 import type { PubSub, PubSubStatus } from '@platform/pubsub-shared/interface';
 import type { Topic } from '@platform/pubsub-shared/topic';
-import type { SqlClient } from '@platform/sql-client-shared/interface';
-import sql from '@platform/sql-shared/sql';
 import { warnPush } from '@platform/sync-engine-shared/is-pubsub-closed-error';
 import { clearRemovedPushApplied } from '@platform/sync-engine-shared/push-applied';
-import type { QueryChannelsCtx } from '@platform/sync-engine-shared/queries-types';
 import { commitPendingPushSeqs, handlePush } from './attach-push-handle';
-import { deriveScopeRowTopics } from './attach-push-held-rows';
+import { planTopics, type TableTopics } from './attach-push-held-rows';
+import { refreshHeldTopics } from './held-topic-program';
 import type {
   AttachPushOptions,
   PushSubscriptions,
 } from './push-subscriptions';
 import { createPushSubscriptions } from './push-subscriptions';
-import type { ActiveSubscription } from './subscription-runtime';
-
-async function countPendingMutations(db: SqlClient): Promise<number> {
-  const rows = await db.query(sql<{ c: number | string }>`
-    SELECT COUNT(*) AS c FROM sync_engine_mutations
-    WHERE deleted_at IS NULL
-  `);
-  return Number(rows[0]?.c ?? 0);
-}
-
-function scheduleTopicSync(bag: PushSubscriptions): void {
-  bag.membershipRemakePending = true;
-  void flushTopicSync(bag);
-}
-
-async function flushTopicSync(bag: PushSubscriptions): Promise<void> {
-  if (bag.disposed || !bag.membershipRemakePending || bag.remakeFlushInFlight) {
-    return;
-  }
-  bag.remakeFlushInFlight = true;
-  try {
-    if (bag.disposed) return;
-    const pending = await countPendingMutations(bag.options.db);
-    if (bag.disposed) return;
-    if (pending > 0) {
-      return;
-    }
-    await refreshHeldRowTopics(bag);
-    if (bag.disposed) return;
-    bag.membershipRemakePending = false;
-    syncTopics(bag);
-  } catch (error) {
-    warnPush('[push] held-row topic refresh failed', error);
-  } finally {
-    bag.remakeFlushInFlight = false;
-  }
-}
-
-async function refreshHeldRowTopics(bag: PushSubscriptions): Promise<void> {
-  const derived = await deriveScopeRowTopics({
-    db: bag.options.db,
-    queryRegistry: bag.options.queryRegistry,
-    topicMap: bag.options.topicMap,
-    defaultEntryChannel: bag.options.defaultEntryChannel,
-    channelsCtx: bag.options.getChannelsCtx(),
-    active: bag.options.runtime.listActive(),
-  });
-  bag.scopeRowTopics.clear();
-  for (const [scope, topics] of derived) {
-    bag.scopeRowTopics.set(scope, topics);
-  }
-}
-
-function entryTopicsFor(
-  bag: PushSubscriptions,
-  sub: ActiveSubscription,
-  ctx: QueryChannelsCtx
-): readonly Topic[] {
-  const query = bag.options.queryRegistry[sub.name];
-  if (query?.entryChannel === false) return [];
-  return (
-    query?.entryChannel?.(sub.params, ctx) ??
-    bag.options.defaultEntryChannel?.(sub.params, ctx) ??
-    []
-  );
-}
-
-function addDesiredScope(
-  desired: Map<Topic, Set<string>>,
-  topic: Topic,
-  scope: string
-): void {
-  let scopes = desired.get(topic);
-  if (scopes === undefined) {
-    scopes = new Set();
-    desired.set(topic, scopes);
-  }
-  scopes.add(scope);
-}
-
-function collectDesiredTopics(bag: PushSubscriptions): Map<Topic, Set<string>> {
-  const ctx = bag.options.getChannelsCtx();
-  const desired = new Map<Topic, Set<string>>();
-  for (const sub of bag.options.runtime.listActive()) {
-    const channels = [
-      ...entryTopicsFor(bag, sub, ctx),
-      ...(bag.scopeRowTopics.get(sub.scope) ?? []),
-    ].filter((topic) => bag.options.canSubscribe?.(topic, ctx) ?? true);
-    for (const topic of channels) addDesiredScope(desired, topic, sub.scope);
-  }
-  return desired;
-}
-
-function topicKey(desired: Map<Topic, Set<string>>): string {
-  return [...desired.keys()].sort().join('\0');
-}
 
 function clearTopicState(bag: PushSubscriptions): void {
   for (const unsub of bag.topicUnsubs.values()) unsub();
   bag.topicUnsubs.clear();
   bag.topicToScopes.clear();
+  bag.coveredScopes = new Set();
 }
 
 function subscribeTopic(bag: PushSubscriptions, topic: Topic): void {
@@ -129,7 +32,7 @@ function subscribeTopic(bag: PushSubscriptions, topic: Topic): void {
 
 function remake(
   bag: PushSubscriptions,
-  desired: Map<Topic, Set<string>>
+  { desired, covered }: ReturnType<typeof planTopics>
 ): void {
   if (bag.disposed) return;
   clearTopicState(bag);
@@ -142,26 +45,25 @@ function remake(
   }
   bag.pubsub = bag.options.remakePubSub();
   bag.options.onPubSubChanged?.(bag.pubsub);
-  bag.lastTopicKey = topicKey(desired);
+  bag.coveredScopes = covered;
   bindStatus(bag, bag.pubsub);
   for (const [topic, scopes] of desired) {
     bag.topicToScopes.set(topic, scopes);
     subscribeTopic(bag, topic);
   }
-  void clearRemovedPushApplied(bag.options.db, new Set(desired.keys()), {
-    now: bag.options.now,
-  }).catch((error) => {
-    if (bag.disposed) return;
-    warnPush('[push] clearRemovedPushApplied failed', error);
-  });
+  clearRemovedTopics(bag);
 }
 
-function scopesWithTopics(bag: PushSubscriptions): Set<string> {
-  const scopes = new Set<string>();
-  for (const topicScopes of bag.topicToScopes.values()) {
-    for (const scope of topicScopes) scopes.add(scope);
-  }
-  return scopes;
+function clearRemovedTopics(bag: PushSubscriptions): void {
+  void clearRemovedPushApplied(
+    bag.options.db,
+    new Set(bag.topicUnsubs.keys()),
+    {
+      now: bag.options.now,
+    }
+  ).catch((error) => {
+    if (!bag.disposed) warnPush('[push] clearRemovedPushApplied failed', error);
+  });
 }
 
 function wakeForAddedTopics(
@@ -177,16 +79,18 @@ function wakeForAddedTopics(
   bag.options.runtime.wakeScopes([...addedScopes]);
 }
 
-function syncTopicsIncremental(
+function syncTopics(
   bag: PushSubscriptions,
-  desired: Map<Topic, Set<string>>
+  { desired, covered }: ReturnType<typeof planTopics>
 ): void {
   const addedScopes = new Set<string>();
-  const liveBefore = scopesWithTopics(bag);
+  const liveBefore = bag.coveredScopes;
+  let removed = false;
 
-  for (const topic of [...bag.topicUnsubs.keys()]) {
+  for (const [topic, unsubscribe] of bag.topicUnsubs) {
     if (desired.has(topic)) continue;
-    bag.topicUnsubs.get(topic)?.();
+    unsubscribe();
+    removed = true;
     bag.topicUnsubs.delete(topic);
     bag.topicToScopes.delete(topic);
   }
@@ -198,31 +102,12 @@ function syncTopicsIncremental(
     for (const scope of scopes) addedScopes.add(scope);
   }
 
-  bag.lastTopicKey = topicKey(desired);
-  void clearRemovedPushApplied(bag.options.db, new Set(desired.keys()), {
-    now: bag.options.now,
-  }).catch((error) => {
-    if (bag.disposed) return;
-    warnPush('[push] clearRemovedPushApplied failed', error);
-  });
-
+  bag.coveredScopes = covered;
+  if (removed || addedScopes.size > 0) clearRemovedTopics(bag);
   if (bag.pubsub.status() !== 'connected') {
     for (const scope of addedScopes) bag.awaitingAck.add(scope);
   }
   wakeForAddedTopics(bag, addedScopes, liveBefore);
-}
-
-function syncTopics(bag: PushSubscriptions): void {
-  if (bag.disposed) return;
-  const desired = collectDesiredTopics(bag);
-  const nextKey = topicKey(desired);
-  if (nextKey === bag.lastTopicKey && bag.topicUnsubs.size === desired.size) {
-    for (const [topic, scopes] of desired) {
-      bag.topicToScopes.set(topic, scopes);
-    }
-    return;
-  }
-  syncTopicsIncremental(bag, desired);
 }
 
 function onStatus(bag: PushSubscriptions, next: PubSubStatus): void {
@@ -235,13 +120,13 @@ function onStatus(bag: PushSubscriptions, next: PubSubStatus): void {
 }
 
 function rereadForStatus(bag: PushSubscriptions, next: PubSubStatus): void {
-  const awaited = [...bag.awaitingAck];
-  bag.awaitingAck.clear();
   const link =
     next === 'connected' ? (bag.pubsub.connection?.() ?? null) : null;
   const sameLink = link !== null && link === bag.connection;
   bag.connection = link;
-  if (sameLink) bag.options.runtime.wakeScopes(awaited);
+  const awaited = sameLink ? [...bag.awaitingAck] : null;
+  bag.awaitingAck.clear();
+  if (awaited) bag.options.runtime.wakeScopes(awaited);
   else bag.options.runtime.wakeAll();
 }
 
@@ -257,6 +142,7 @@ function disposePushSubscriptions(bag: PushSubscriptions): void {
   if (bag.disposed) return;
   bag.disposed = true;
   bag.options.runtime.setPushCovers(null);
+  bag.options.runtime.setAfterSweep(null);
   clearTopicState(bag);
   bag.unbindStatus?.();
   bag.unbindStatus = null;
@@ -264,14 +150,67 @@ function disposePushSubscriptions(bag: PushSubscriptions): void {
   bag.disposers.length = 0;
 }
 
-function tablesOverlapSubscribe(
-  tables: ReadonlySet<string>,
-  subscribe: ReadonlySet<string>
-): boolean {
-  for (const table of tables) {
-    if (subscribe.has(table)) return true;
+function bindTopicRefresh(bag: PushSubscriptions): void {
+  const { options } = bag;
+  let actor: string | undefined;
+  let topics: TableTopics = new Map();
+  const changed = new Set<string>();
+  let pending = false;
+  let queued = false;
+  let tail = Promise.resolve();
+
+  async function flush() {
+    queued = false;
+    if (bag.disposed) return;
+    const active = options.runtime.listActive();
+    for (let attempt = 0; attempt < 2; attempt++) {
+      const ctx = options.getChannelsCtx();
+      const next = await refreshHeldTopics(bag, active, ctx.actorId, {
+        changed:
+          options.onTablesChanged && actor === ctx.actorId ? changed : null,
+        previous: topics,
+      });
+      if (bag.disposed || queued || !next) return;
+      if (ctx.actorId !== options.getChannelsCtx().actorId) continue;
+      syncTopics(bag, planTopics(options, active, ctx, next));
+      if (queued) return;
+      topics = next;
+      actor = ctx.actorId;
+      changed.clear();
+      pending = false;
+      return;
+    }
   }
-  return false;
+
+  function schedule() {
+    if (bag.disposed || queued) return;
+    pending = true;
+    queued = true;
+    tail = tail.then(flush).catch((error) => {
+      if (!bag.disposed)
+        warnPush('[push] held-row topic refresh failed', error);
+    });
+  }
+
+  options.onBindTopicRefresh?.(() => {
+    actor = undefined;
+    schedule();
+  });
+  if (options.onTablesChanged) {
+    bag.disposers.push(
+      options.onTablesChanged((tables) => {
+        let refresh = pending && tables.has('sync_engine_mutations');
+        for (const table of tables) {
+          if (!bag.subscribeTables.has(table)) continue;
+          changed.add(table);
+          refresh = true;
+        }
+        if (refresh) schedule();
+      })
+    );
+  }
+  bag.disposers.push(options.runtime.onSubscriptionsChange(schedule));
+  schedule();
 }
 
 export function attachPush(options: AttachPushOptions): () => void {
@@ -284,42 +223,25 @@ export function attachPush(options: AttachPushOptions): () => void {
   });
   options.runtime.setPushCovers(
     (scope) =>
-      bag.pubsub.status() === 'connected' && scopesWithTopics(bag).has(scope)
+      bag.pubsub.status() === 'connected' && bag.coveredScopes.has(scope)
   );
-  options.onBindTopicRefresh?.(() => {
-    if (!bag.disposed) scheduleTopicSync(bag);
-  });
   options.onBindTopicReread?.((topics) => {
     if (bag.disposed) return;
-    const missed = new Set(topics);
-    options.runtime.wakeScopes(
-      [...bag.topicToScopes]
-        .filter(([topic]) => missed.has(topic))
-        .flatMap(([, scopes]) => [...scopes])
-    );
+    const scopes = new Set<string>();
+    for (const topic of topics) {
+      for (const scope of bag.topicToScopes.get(topic) ?? []) scopes.add(scope);
+    }
+    options.runtime.wakeScopes([...scopes]);
   });
-  if (options.onTablesChanged !== undefined) {
-    bag.disposers.push(
-      options.onTablesChanged((tables) => {
-        if (bag.disposed) return;
-        if (tablesOverlapSubscribe(tables, bag.subscribeTables)) {
-          scheduleTopicSync(bag);
-        }
-        if (tables.has('sync_engine_mutations')) {
-          void flushTopicSync(bag).catch((error) => {
-            if (bag.disposed) return;
-            warnPush('[push] flushTopicSync failed', error);
-          });
-        }
-      })
-    );
-  }
-  remake(bag, collectDesiredTopics(bag));
-  scheduleTopicSync(bag);
-  bag.disposers.push(
-    options.runtime.onSubscriptionsChange(() => {
-      scheduleTopicSync(bag);
-    })
+  remake(
+    bag,
+    planTopics(
+      options,
+      options.runtime.listActive(),
+      options.getChannelsCtx(),
+      new Map()
+    )
   );
+  bindTopicRefresh(bag);
   return () => disposePushSubscriptions(bag);
 }
