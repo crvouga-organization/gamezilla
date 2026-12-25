@@ -123,12 +123,16 @@ test('common choices are inline and themes open on demand', () => {
     'Target rating: 1500'
   );
   fireEvent.click(screen.getByTestId('chess-puzzle-feed-offset-increase'));
+  fireEvent.click(screen.getByTestId('puzzle-rating'));
   fireEvent.click(screen.getByTestId('chess-puzzle-feed-mode-custom'));
+  fireEvent.click(screen.getByTestId('puzzle-history'));
   fireEvent.click(screen.getByTestId('chess-puzzle-feed-history-seen'));
   expect(shown('chess-puzzle-feed-theme-pin')).toBe(false);
+  fireEvent.click(screen.getByTestId('puzzle-more-settings'));
   fireEvent.click(screen.getByTestId('puzzle-theme-settings'));
   fireEvent.click(screen.getByTestId('chess-puzzle-feed-theme-pin'));
   fireEvent.click(screen.getByTestId('puzzle-theme-settings-close'));
+  fireEvent.click(screen.getByTestId('puzzle-advance'));
   fireEvent.click(
     screen.getByTestId('chess-puzzle-feed-auto-advance-immediate')
   );

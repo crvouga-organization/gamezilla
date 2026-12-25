@@ -1,5 +1,5 @@
 import { useLingui } from '@platform/lingui-solid-client/macro';
-import { Choice } from '@platform/ui-semantic-client/semantic-selection';
+import { SetupChoice } from '@platform/ui-semantic-client/semantic-selection';
 import type {
   GameClientAction,
   GameQuickActionKind,
@@ -56,8 +56,7 @@ export function GameSetupMode(props: {
   return (
     <Show when={mode !== null && supported().length > 1 ? mode : undefined}>
       {(choice) => (
-        <Choice
-          purpose="mode"
+        <SetupChoice
           label={label()}
           options={supported().map(({ key, label }) => ({
             key,

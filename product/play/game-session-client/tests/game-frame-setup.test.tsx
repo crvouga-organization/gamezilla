@@ -2,6 +2,7 @@ import { afterEach, expect, test } from 'bun:test';
 import { renderWithI18n } from '@platform/bun-test-solid-client/render';
 import type { GameOptionGroup } from '@platform/turn-game-shared/game-frame';
 import type { GameSide } from '@platform/turn-game-shared/game-rules';
+import { TaskContext } from '@platform/ui-semantic-client/testing';
 import { GameFrameOptions } from '@product/game-session-client/game-frame-options';
 import {
   frameStartLine,
@@ -182,12 +183,14 @@ function renderOptions(editable: boolean) {
       };
     });
   renderWithI18n(() => (
-    <GameFrameOptions
-      options={[TARGET, SIZE]}
-      position={position()}
-      editable={editable}
-      apply={apply}
-    />
+    <TaskContext>
+      <GameFrameOptions
+        options={[TARGET, SIZE]}
+        position={position()}
+        editable={editable}
+        apply={apply}
+      />
+    </TaskContext>
   ));
   return { applied, settle: () => settle() };
 }
@@ -218,8 +221,9 @@ test('the host steps a count option, which applies the choice it encodes', async
   expect(value.getAttribute('aria-valuenow')).toBe('5');
 });
 
-test('the host picks a choice option as a chip', () => {
+test('the host picks a choice option from a select', () => {
   const options = renderOptions(true);
+  fireEvent.click(screen.getByTestId('game-session-option-size'));
   fireEvent.click(screen.getByTestId('game-session-option-size-l'));
   expect(options.applied).toEqual(['size=l']);
 });
@@ -229,7 +233,7 @@ test('someone who may not set the game up reads every option, with no control', 
   expect(screen.queryByTestId('game-session-option-target-score-value')).toBe(
     null
   );
-  expect(screen.queryByTestId('game-session-option-size-l')).toBe(null);
+  expect(screen.queryByTestId('game-session-option-size')).toBe(null);
   expect(screen.getByText('Round wins to win')).toBeTruthy();
   expect(screen.getByText('3')).toBeTruthy();
   expect(screen.getByText('Small')).toBeTruthy();

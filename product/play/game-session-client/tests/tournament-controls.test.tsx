@@ -183,7 +183,7 @@ function renderTournament(options: MountOptions) {
     const spaceGames = createMemo(() => ({ current: null, history: [] }));
     return (
       <ClockProvider clock={time.clock} timers={time.timers}>
-        <TaskContext scope="content">
+        <TaskContext>
           <ModerationProvider rules={shippedModerationRules()}>
             <SyncEngineProvider value={syncEngine}>
               <TurnGamesProvider
@@ -253,6 +253,21 @@ test('create tournament is a solid primary CTA and scoring and rules is a disclo
   expect(
     screen.getByText(/Win 3 · Shared win 2 · Draw 1 · Loss 0/)
   ).toBeInTheDocument();
+});
+
+test('the host can fold away a scheduled start without losing the delay', () => {
+  const { sent } = renderTournament({ host: true });
+  const settings = screen.getByTestId('tournament-settings');
+  expect(settings).toHaveAttribute('aria-expanded', 'false');
+  fireEvent.click(settings);
+  fireEvent.click(screen.getByTestId('tournament-delay'));
+  fireEvent.click(screen.getByTestId('tournament-delay-60'));
+  fireEvent.click(settings);
+  expect(settings).toHaveAttribute('aria-expanded', 'false');
+  fireEvent.click(screen.getByTestId('tournament-create'));
+  expect(sent).toEqual([
+    { operation: 'create', game: 'race', delayMinutes: 60 },
+  ]);
 });
 
 test('registration, close, and live fixture controls render as solid or outlined buttons rather than ghost text', () => {

@@ -7,7 +7,11 @@ import {
 import type { ProductHarness } from '@product/test-world-harness/harness';
 import type { TurnHarnessGame } from './harness-game';
 import { turnHarnessGameOf } from './harness-game-of';
-import { showPuzzleSetup, startPuzzles } from './puzzle-places';
+import {
+  showMorePuzzleSettings,
+  showPuzzleSetup,
+  startPuzzles,
+} from './puzzle-places';
 import { readPuzzleOnBoard } from './puzzle-probe';
 import { pressEmptyFeedAction, waitNextPuzzle } from './puzzle-screen';
 import { isEmptyFeedShown } from './puzzle-screen-observations';
@@ -48,10 +52,13 @@ async function pressDone(s: ProductHarness, actorId: string): Promise<void> {
 async function chooseOnSetup(
   s: ProductHarness,
   actorId: string,
+  trigger: string,
   handle: string
 ): Promise<void> {
   await showPuzzleSetup(s, actorId);
+  if (trigger === 'puzzle-advance') await showMorePuzzleSettings(s, actorId);
   const ui = await actorUi(s, actorId);
+  await ui.get(trigger).tap({ timeoutMs: WAIT_MS });
   await ui.get(handle).tap({ timeoutMs: WAIT_MS });
 }
 
@@ -88,13 +95,23 @@ export const savePuzzleFeedSettings = scenarioAction({
 export const setPuzzleFeedHistory = scenarioAction({
   name: 'setPuzzleFeedHistory',
   act: (s, actorId: string, filter: FeedHistoryFilter) =>
-    chooseOnSetup(s, actorId, Handles.chessPuzzleFeedHistorySegment(filter)),
+    chooseOnSetup(
+      s,
+      actorId,
+      'puzzle-history',
+      Handles.chessPuzzleFeedHistorySegment(filter)
+    ),
 });
 
 export const setPuzzleFeedMode = scenarioAction({
   name: 'setPuzzleFeedMode',
   act: (s, actorId: string, mode: FeedMode) =>
-    chooseOnSetup(s, actorId, Handles.chessPuzzleFeedModeSegment(mode)),
+    chooseOnSetup(
+      s,
+      actorId,
+      'puzzle-rating',
+      Handles.chessPuzzleFeedModeSegment(mode)
+    ),
 });
 
 export const setPuzzleFeedAutoAdvance = scenarioAction({
@@ -103,6 +120,7 @@ export const setPuzzleFeedAutoAdvance = scenarioAction({
     chooseOnSetup(
       s,
       actorId,
+      'puzzle-advance',
       Handles.chessPuzzleFeedAutoAdvanceSegment(setting)
     ),
 });
@@ -130,6 +148,7 @@ async function pickFeedTheme(
 ): Promise<void> {
   await showPuzzleSetup(s, actorId);
   const ui = await actorUi(s, actorId);
+  await showMorePuzzleSettings(s, actorId);
   await ui.get('puzzle-theme-settings').tap({ timeoutMs: WAIT_MS });
   await ui.get(Handles.chessPuzzleFeedThemeSearch).clear();
   await ui
@@ -259,28 +278,15 @@ export async function readFeedModalPool(
   };
 }
 
-async function isChosen(
-  s: ProductHarness,
-  actorId: string,
-  handle: string
-): Promise<boolean> {
-  const ui = await actorUi(s, actorId);
-  const node = ui.get(handle);
-  if (!(await node.isVisible())) return false;
-  return (await node.attribute('aria-checked')) === 'true';
-}
-
 export async function readFeedTargetLabel(
   s: ProductHarness,
   actorId: string
 ): Promise<{ mode: FeedMode; rating: number } | null> {
-  const custom = await isChosen(
-    s,
-    actorId,
-    Handles.chessPuzzleFeedModeSegment('custom')
-  );
+  const ui = await actorUi(s, actorId);
+  const mode = await ui.get('puzzle-rating').attribute('data-value');
+  if (mode !== 'custom' && mode !== 'auto') return null;
   const rating = await readFeedModalTargetRating(s, actorId);
-  return rating === null ? null : { mode: custom ? 'custom' : 'auto', rating };
+  return rating === null ? null : { mode, rating };
 }
 
 const HISTORY_LABELS: readonly (readonly [FeedHistoryFilter, string])[] = [
@@ -294,12 +300,10 @@ export async function readFeedHistoryLabel(
   s: ProductHarness,
   actorId: string
 ): Promise<string | null> {
-  for (const [filter, label] of HISTORY_LABELS)
-    if (
-      await isChosen(s, actorId, Handles.chessPuzzleFeedHistorySegment(filter))
-    )
-      return label;
-  return null;
+  const filter = await (await actorUi(s, actorId))
+    .get('puzzle-history')
+    .attribute('data-value');
+  return HISTORY_LABELS.find(([key]) => key === filter)?.[1] ?? null;
 }
 
 const ADVANCES: readonly FeedAutoAdvance[] = ['off', 'after1s', 'immediate'];
@@ -308,16 +312,11 @@ export async function readFeedAutoAdvance(
   s: ProductHarness,
   actorId: string
 ): Promise<FeedAutoAdvance | null> {
-  for (const advance of ADVANCES)
-    if (
-      await isChosen(
-        s,
-        actorId,
-        Handles.chessPuzzleFeedAutoAdvanceSegment(advance)
-      )
-    )
-      return advance;
-  return null;
+  await showMorePuzzleSettings(s, actorId);
+  const value = await (await actorUi(s, actorId))
+    .get('puzzle-advance')
+    .attribute('data-value');
+  return ADVANCES.find((advance) => advance === value) ?? null;
 }
 
 export async function isFeedLimitedToTheme(
@@ -327,6 +326,7 @@ export async function isFeedLimitedToTheme(
   theme: string
 ): Promise<boolean> {
   const ui = await actorUi(s, actorId);
+  await showMorePuzzleSettings(s, actorId);
   if (!(await ui.get('puzzle-theme-settings').isVisible())) return false;
   await ui.get('puzzle-theme-settings').tap({ timeoutMs: WAIT_MS });
   const chosen: string[] = [];

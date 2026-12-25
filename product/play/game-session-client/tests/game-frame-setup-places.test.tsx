@@ -100,10 +100,10 @@ function theLobbyPart3(): void {
     );
     expect(shown('game-session-white-choices')).toBe(false);
     expect(screen.getByTestId('game-session-white').tagName).not.toBe('BUTTON');
-    expect(shown('game-session-white-take')).toBe(false);
-    expect(shown('game-session-black-take')).toBe(false);
+    expect(shown('game-session-white-holder')).toBe(false);
+    expect(shown('game-session-black-holder')).toBe(false);
     fireEvent.click(screen.getByTestId('game-session-black-choices'));
-    expect(shown('game-session-black-take')).toBe(true);
+    expect(shown('game-session-black-holder')).toBe(true);
   });
 }
 
@@ -327,6 +327,7 @@ function aSeatPart1(): void {
     const text = (id: string) => screen.getByTestId(id).textContent ?? '';
     expect(screen.queryByTestId('game-session-black-bot')).toBeNull();
     expect(screen.queryByTestId('custom-black-difficulty-medium')).toBeNull();
+    fireEvent.click(screen.getByTestId('game-session-black-holder'));
     expect(screen.getByTestId('game-session-black-local')).toBeTruthy();
     expect(text('game-session-black-invitable')).toContain('jordan');
     expect(text('game-session-black-take')).toContain('Me');
@@ -350,15 +351,16 @@ function aSeatPart2(): void {
       })
     );
     fireEvent.click(screen.getByTestId('game-session-black-choices'));
+    fireEvent.click(screen.getByTestId('game-session-black-holder'));
     fireEvent.click(screen.getByTestId('game-session-black-open'));
     expect(chosen).toEqual([{ operation: 'open', side: 'black' }]);
-    expect(screen.getByTestId('game-session-black-take')).toBeDisabled();
-    fireEvent.click(screen.getByTestId('game-session-black-close'));
+    expect(screen.getByTestId('game-session-black-holder')).toBeDisabled();
+    fireEvent.click(screen.getByTestId('game-session-black-holder'));
     expect(chosen).toHaveLength(1);
     accept();
     await Promise.resolve();
     await Promise.resolve();
-    expect(screen.queryByTestId('game-session-black-take')).toBeNull();
+    expect(screen.queryByTestId('game-session-black-holder')).toBeNull();
   });
 }
 
@@ -371,10 +373,11 @@ function aSeatPart3(): void {
       })
     );
     fireEvent.click(screen.getByTestId('game-session-black-choices'));
+    fireEvent.click(screen.getByTestId('game-session-black-holder'));
     fireEvent.click(screen.getByTestId('game-session-black-open'));
     await Promise.resolve();
     await Promise.resolve();
-    expect(screen.getByTestId('game-session-black-open')).not.toBeDisabled();
+    expect(screen.getByTestId('game-session-black-holder')).not.toBeDisabled();
     expect(screen.getByTestId('game-session-error').textContent).toContain(
       'Only the host may change who sits here.'
     );
@@ -484,6 +487,10 @@ test.each([0, 5])(
     edit('minutes', '181');
     edit('increment', '61');
     edit('minutes', '10');
+    if (base > 0) {
+      fireEvent.click(screen.getByTestId('game-session-time'));
+      fireEvent.click(screen.getByTestId('game-session-timed'));
+    }
     await Promise.resolve();
     expect(chosen).toEqual([]);
     expect(screen.getByText(/The table keeps its previous clock/)).toBeTruthy();
@@ -493,6 +500,7 @@ test.each([0, 5])(
       expect(
         screen.getByText('Choose Timed to apply this clock.')
       ).toBeTruthy();
+      fireEvent.click(screen.getByTestId('game-session-time'));
       fireEvent.click(screen.getByTestId('game-session-timed'));
     }
     await Promise.resolve();

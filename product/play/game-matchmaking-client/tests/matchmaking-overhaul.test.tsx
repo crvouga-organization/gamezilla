@@ -85,6 +85,7 @@ describe('time control picker UX', () => {
         ],
       },
     });
+    screen.getByTestId('multiplayer-clock-select').click();
     expect(document.body.textContent).toContain('1623');
     expect(document.body.textContent).toContain('1488?');
     expect(document.body.textContent).toContain('Max time per move');

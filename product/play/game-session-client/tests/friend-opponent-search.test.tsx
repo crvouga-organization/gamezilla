@@ -174,7 +174,7 @@ test('seat search keeps seated players disabled and sends the selected user to t
   expect(screen.getByText('No matching players')).toBeVisible();
   expect(screen.queryByTestId(invite)).toBeNull();
   expect(screen.queryByTestId(seated)).toBeNull();
-  expect(screen.getByTestId('game-session-black-open')).toBeVisible();
+  expect(screen.getByTestId('game-session-black-holder')).toBeVisible();
   search(seatSearch, '');
   expect(screen.queryByText('No matching players')).toBeNull();
   expect(screen.getAllByTestId(invite)).toHaveLength(4);

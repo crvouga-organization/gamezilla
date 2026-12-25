@@ -55,7 +55,10 @@ test.each(modes)(
     await ui.get(Handles.gameModes).expect.hidden();
     await ui.get(Handles.gameChoice('vs-human')).expect.visible();
     await s.apply(openGameChoice, 'alice', 'vs-human');
-    if (game !== mode) await s.apply(tap, Handles.gameMode(mode));
+    if (game !== mode) {
+      await s.apply(tap, Handles.gameModes);
+      await s.apply(tap, Handles.gameMode(mode));
+    }
     expect(await ui.get(Handles.gameModes).isVisible()).toBe(
       game === 'quoridor'
     );
@@ -65,6 +68,7 @@ test.each(modes)(
       seats === 4
     );
     await s.apply(tap, 'game-session-black-choices');
+    await ui.get('game-session-black-holder').tap();
     await ui.get('game-session-black-open').expect.visible();
     expect(await ui.get('game-session-black-bot').isVisible()).toBe(false);
     const current = await s.read(
@@ -84,7 +88,10 @@ test.each(modes)(
     await ui.get(Handles.gameChoice('multiplayer')).expect.visible();
     await s.apply(openGameChoice, 'alice', 'multiplayer');
     await ui.get('multiplayer-find').expect.visible();
-    if (game !== mode) await s.apply(tap, Handles.gameMode(mode));
+    if (game !== mode) {
+      await s.apply(tap, Handles.gameModes);
+      await s.apply(tap, Handles.gameMode(mode));
+    }
     expect(await ui.get(Handles.gameModes).isVisible()).toBe(
       game === 'quoridor'
     );
@@ -131,6 +138,7 @@ test.each(['pong', 'light-cycles'])(
     await using s = await openGameMenu(game);
     const ui = await s.read((world) => actorUi(world, 'alice'));
     await s.apply(tap, Handles.gameChoice('vs-human'));
+    await s.apply(tap, 'friend-device');
     await s.apply(tap, 'friend-device-local');
     await s.apply(tap, 'game-session-create');
     await ui.get('game-session-board').expect.visible();
@@ -189,6 +197,22 @@ test.each(['vs-human', 'vs-bot'])(
   },
   120_000
 );
+
+test('Chess offers custom increments and 5+3 under More time controls', async () => {
+  await using s = await openGameMenu('chess');
+  const ui = await s.read(actorUi, 'alice');
+  await s.apply(tap, Handles.gameChoice('multiplayer'));
+  await ui.get('multiplayer-clock-select').tap();
+  await ui.get('chess-increment').expect.hidden();
+  await ui.get('multiplayer-time-control-5-3').expect.hidden();
+  await ui.get('multiplayer-more-clocks').tap();
+  await ui.get('chess-increment').expect.visible();
+  await ui.get('multiplayer-time-control-5-0').tap();
+  await s.apply(requestGameOpponent, 'alice', '5+3');
+  expect((await s.read(multiplayerView, 'alice')).search?.time_control).toBe(
+    '5+3'
+  );
+}, 120_000);
 
 test('Stop search returns to setup', async () => {
   await using s = await openGameMenu('chess');

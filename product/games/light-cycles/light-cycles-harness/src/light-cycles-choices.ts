@@ -118,14 +118,20 @@ export const chooseBot = scenarioAction({
       LIGHT_CYCLES_SIDES[index],
       'LIGHT_CYCLES_SIDES[index]'
     );
-    const button = `play-bots-${side}-difficulty-${level}`;
+    const strength = `play-bots-${side}-difficulty`;
     if (
-      await openGameSessionPlace(s, actor, `play-bots-${side}-choices`, button)
+      await openGameSessionPlace(
+        s,
+        actor,
+        `play-bots-${side}-choices`,
+        strength
+      )
     ) {
-      const chosen = await (await actorUi(s, actor))
-        .get(button)
-        .attribute('data-selected');
-      if (chosen !== 'true') await tapSettled(s, actor, button);
+      const trigger = (await actorUi(s, actor)).get(strength);
+      if ((await trigger.attribute('data-value')) !== level) {
+        await trigger.tap();
+        await tapSettled(s, actor, `${strength}-${level}`);
+      }
     } else
       await chooseGameSession(s, actor, {
         operation: 'difficulty',

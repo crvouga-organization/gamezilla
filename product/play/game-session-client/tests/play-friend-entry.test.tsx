@@ -36,8 +36,10 @@ test('Play a Friend submits chosen settings in one action', () => {
   expect(screen.getByTestId('play-friend-mode').textContent).toContain(
     'Play with friends'
   );
-  fireEvent.click(screen.getByText('3+2'));
-  fireEvent.click(screen.getByText('One device'));
+  fireEvent.click(screen.getByTestId('friend-time'));
+  fireEvent.click(screen.getByTestId('friend-time-3+2'));
+  fireEvent.click(screen.getByTestId('friend-device'));
+  fireEvent.click(screen.getByTestId('friend-device-local'));
   fireEvent.click(screen.getByTestId('game-session-create'));
   expect(chosen).toEqual([
     { person: undefined, input: { local: true, minutes: 3, increment: 2 } },

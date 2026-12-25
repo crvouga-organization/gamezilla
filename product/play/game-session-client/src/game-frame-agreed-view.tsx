@@ -1,8 +1,10 @@
+import { t } from '@lingui/core/macro';
 import { Trans } from '@platform/lingui-solid-client/macro';
 import type { GameOptionGroup } from '@platform/turn-game-shared/game-frame';
 import { Collection } from '@platform/ui-semantic-client/semantic-collection';
 import { Narrative } from '@platform/ui-semantic-client/semantic-content';
 import { Section } from '@platform/ui-semantic-client/semantic-section';
+import { SetupChoice } from '@platform/ui-semantic-client/semantic-selection';
 import { GameInformation } from '@product/game-ui-client/game-activity';
 import { MatchSettings } from '@product/game-ui-client/game-subject';
 import type { JSX } from '@solidjs/web';
@@ -126,42 +128,34 @@ function ClockModeSection(props: {
   readonly increment: string;
   readonly onChoose: Props['onChoose'];
 }): JSX.Element {
+  const selected = () => (props.clock.minutes === 0 ? 'untimed' : 'timed');
   return (
-    <Collection scope="topic" title={<Trans>Clock</Trans>}>
-      <FrameChoiceRow
-        choices={props.choices}
-        id="game-session-untimed"
-        title={<Trans>Play untimed</Trans>}
-        caption={<Trans>No clock for either side</Trans>}
-        selected={props.clock.minutes === 0}
-        operation={() => props.onChoose({ operation: 'untimed' })}
-      />
-      <FrameChoiceRow
-        choices={props.choices}
-        id="game-session-timed"
-        disabled={!validClock(props.minutes, props.increment)}
-        title={<Trans>Timed</Trans>}
-        caption={
-          <Show
-            when={validClock(props.minutes, props.increment)}
-            fallback={<Trans>Check the clock settings below.</Trans>}
-          >
-            <Trans>
-              {props.minutes} minutes a side, plus {props.increment} seconds a
-              move
-            </Trans>
-          </Show>
-        }
-        selected={props.clock.minutes > 0}
-        operation={() =>
-          props.onChoose({
-            operation: 'clock',
-            minutes: Number(props.minutes),
-            increment: Number(props.increment),
-          })
-        }
-      />
-    </Collection>
+    <SetupChoice
+      label={t`Time control`}
+      dataSet={{ testid: 'game-session-time' }}
+      value={selected()}
+      disabled={
+        props.choices.pending() !== null ||
+        (props.clock.minutes === 0 &&
+          !validClock(props.minutes, props.increment))
+      }
+      options={[
+        { key: 'untimed', label: t`Untimed`, testid: 'game-session-untimed' },
+        { key: 'timed', label: t`Timed`, testid: 'game-session-timed' },
+      ]}
+      change={(mode) => {
+        if (mode === selected()) return;
+        props.choices.choose(mode, () =>
+          mode === 'untimed'
+            ? props.onChoose({ operation: 'untimed' })
+            : props.onChoose({
+                operation: 'clock',
+                minutes: Number(props.minutes),
+                increment: Number(props.increment),
+              })
+        );
+      }}
+    />
   );
 }
 

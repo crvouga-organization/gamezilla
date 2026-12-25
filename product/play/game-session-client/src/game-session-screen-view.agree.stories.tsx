@@ -107,7 +107,7 @@ export const ClockInvalid: Story = {
       inputWithin(await page.findByTestId('game-session-minutes'))
     );
     await expect(
-      await page.findByText('Check the clock settings below.')
+      await page.findByText(/The table keeps its previous clock/)
     ).toBeVisible();
   },
 };

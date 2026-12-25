@@ -5,7 +5,7 @@ import type { GamePositionRules } from '@platform/turn-game-shared/game-rules';
 import { Action } from '@platform/ui-semantic-client/semantic-action';
 import { Narrative } from '@platform/ui-semantic-client/semantic-content';
 import { Section } from '@platform/ui-semantic-client/semantic-section';
-import { Choice } from '@platform/ui-semantic-client/semantic-selection';
+import { SetupChoice } from '@platform/ui-semantic-client/semantic-selection';
 import {
   type Tournament,
   tournamentPosition,
@@ -120,15 +120,18 @@ export function TournamentOptions(props: {
   choice: ReturnType<typeof createTournamentOptions>;
 }) {
   const choice = props.choice;
+  const selected = () => (choice.draft() ? 'fixed' : 'any');
   return (
     <Show when={choice.game()} keyed>
       {(game) => (
         <Section purpose="form">
-          <Choice
-            purpose="mode"
-            label={<Trans>Game rules</Trans>}
-            value={choice.draft() ? 'fixed' : 'any'}
-            change={choice.change}
+          <SetupChoice
+            dataSet={{ testid: 'tournament-variant-choice' }}
+            label={t`Game rules`}
+            value={selected()}
+            change={(mode) => {
+              if (mode !== selected()) choice.change(mode);
+            }}
             options={[
               {
                 key: 'any',

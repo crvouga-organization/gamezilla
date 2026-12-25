@@ -106,8 +106,8 @@ function loadingNode(state: LoadingState, id: string): DriverNode {
   return {
     get: loadingUnused,
     attribute: async (name) => {
-      if (name === 'aria-pressed')
-        return String(id === CLOCK_CHOICE + state.selected.replace('+', '-'));
+      if (id === 'multiplayer-clock-select' && name === 'data-value')
+        return state.selected;
       return state.ongoing ? 'ongoing' : null;
     },
     tapAt: loadingUnused,

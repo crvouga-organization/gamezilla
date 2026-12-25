@@ -9,6 +9,8 @@ import { hostTournament, joinTournamentSpace } from './tournament-ui';
 test('a Chess tournament accepts entrants but waits five minutes before the host can start and pair them', async () => {
   await using s = await openConformanceHarness({ mode: 'fast' });
   const { alice, link } = await hostTournament(s, 'chess');
+  await alice.get('tournament-settings').tap();
+  await alice.get('tournament-delay').tap();
   await alice.get('tournament-delay-5').tap();
   const earliestStart = (await s.read(readGameSessionTime)) + 5 * 60_000;
   await alice.get('tournament-create').tap();

@@ -3,7 +3,7 @@ import { Trans } from '@platform/lingui-solid-client/macro';
 import { Narrative } from '@platform/ui-semantic-client/semantic-content';
 import { Quantity } from '@platform/ui-semantic-client/semantic-field';
 import { Section } from '@platform/ui-semantic-client/semantic-section';
-import { Choice } from '@platform/ui-semantic-client/semantic-selection';
+import { SetupChoice } from '@platform/ui-semantic-client/semantic-selection';
 import type { PuzzleFeedMode } from '@product/game-puzzle-shared/feed-config';
 import {
   clampPuzzleFeedAutoOffset,
@@ -32,9 +32,9 @@ function TargetMode(props: { readonly feed: FeedProps }): JSX.Element {
   const choose = (mode: PuzzleFeedMode): void =>
     props.feed.feed.onChange({ mode });
   return (
-    <Choice
-      purpose="preference"
-      label={<Trans>Rating</Trans>}
+    <SetupChoice
+      dataSet={{ testid: 'puzzle-rating' }}
+      label={t`Rating`}
       value={props.feed.feed.config.mode}
       change={choose}
       options={[

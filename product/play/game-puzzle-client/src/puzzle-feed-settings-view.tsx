@@ -1,5 +1,9 @@
+import { t } from '@lingui/core/macro';
 import { Trans } from '@platform/lingui-solid-client/macro';
-import { Narrative } from '@platform/ui-semantic-client/semantic-content';
+import {
+  Details,
+  Narrative,
+} from '@platform/ui-semantic-client/semantic-content';
 import { Section } from '@platform/ui-semantic-client/semantic-section';
 import {
   Loading,
@@ -21,7 +25,7 @@ import { PuzzleFeedThemesView } from './puzzle-feed-themes-view';
 import type { PuzzleFeedSettingsModel } from './puzzle-play-screen-model';
 
 /**
- * What the feed serves, every setting inline and saved as it changes, and
+ * What the feed serves, settings saved as they change, and
  * how many puzzles fit. Customizing is for accounts; a guest is told how
  * to get one instead.
  */
@@ -50,10 +54,16 @@ export function PuzzleFeedSettingsView(props: {
           </Narrative>
           <PuzzleFeedTargetView feed={props.feed} />
           <PuzzleFeedHistoryView feed={props.feed} />
-          <Show when={props.feed.themes !== null}>
-            <PuzzleFeedThemesView feed={props.feed} />
-          </Show>
-          <PuzzleFeedAdvanceView feed={props.feed} />
+          <Details
+            purpose="alternatives"
+            title={t`More puzzle settings`}
+            toggleTestId="puzzle-more-settings"
+          >
+            <Show when={props.feed.themes !== null}>
+              <PuzzleFeedThemesView feed={props.feed} />
+            </Show>
+            <PuzzleFeedAdvanceView feed={props.feed} />
+          </Details>
         </Section>
       </Match>
     </Switch>

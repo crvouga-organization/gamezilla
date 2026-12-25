@@ -55,12 +55,12 @@ test('opening another seat switches the inline choices without a modal scrim', (
   fireEvent.click(white);
   expect(white).toHaveAttribute('aria-expanded', 'true');
   expect(shown('game-session-white-release')).toBe(true);
-  expect(shown('game-session-black-open')).toBe(false);
+  expect(shown('game-session-black-holder')).toBe(false);
   fireEvent.click(black);
   expect(white).toHaveAttribute('aria-expanded', 'false');
   expect(black).toHaveAttribute('aria-expanded', 'true');
   expect(shown('game-session-white-release')).toBe(false);
-  expect(shown('game-session-black-open')).toBe(true);
+  expect(shown('game-session-black-holder')).toBe(true);
   expect(document.querySelector('[data-component="ModalScrim"]')).toBeNull();
 });
 

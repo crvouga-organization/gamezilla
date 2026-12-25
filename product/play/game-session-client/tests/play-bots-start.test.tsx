@@ -204,8 +204,9 @@ function soloBotSetupPart2(): void {
     expect(screen.getByTestId('play-bots-black-person').textContent).toBe(
       'Bot (medium)'
     );
-    const medium = screen.getByTestId('play-bots-black-difficulty-medium');
-    expect(medium instanceof HTMLInputElement && medium.checked).toBe(true);
+    const strength = screen.getByTestId('play-bots-black-difficulty');
+    expect(strength.textContent).toContain('Medium');
+    fireEvent.click(strength);
     fireEvent.click(screen.getByTestId('play-bots-black-difficulty-hard'));
     expect(chosen).toEqual([
       { operation: 'difficulty', side: 'black', difficulty: 'hard' },
@@ -352,7 +353,8 @@ describe('pre-setup game options', () => {
       })
     );
     expect(shown('play-bots-white')).toBe(false);
-    expect(shown('game-session-option-arena-labyrinth')).toBe(true);
+    expect(shown('game-session-option-arena-labyrinth')).toBe(false);
+    fireEvent.click(screen.getByTestId('game-session-option-arena'));
     fireEvent.click(screen.getByTestId('game-session-option-arena-labyrinth'));
     expect(chosen).toEqual([{ operation: 'rules', choice: 'labyrinth' }]);
 
@@ -360,10 +362,8 @@ describe('pre-setup game options', () => {
     expect(toggle.textContent).toContain('Round wins to win: 3 · Classic');
     fireEvent.click(toggle);
     expect(shown('game-session-players')).toBe(false);
-    expect(shown('game-session-option-speed-hyper')).toBe(true);
-    expect(
-      screen.getAllByTestId('game-session-option-arena-open')
-    ).toHaveLength(1);
+    expect(shown('game-session-option-speed')).toBe(true);
+    expect(screen.getAllByTestId('game-session-option-arena')).toHaveLength(1);
   });
 
   test('friend pre-setup surfaces Arena inline and exposes secondary rules before opening a table', () => {
@@ -377,11 +377,12 @@ describe('pre-setup game options', () => {
         },
       })
     );
-    expect(shown('game-session-option-arena-labyrinth')).toBe(true);
+    expect(shown('game-session-option-arena-labyrinth')).toBe(false);
+    fireEvent.click(screen.getByTestId('game-session-option-arena'));
     fireEvent.click(screen.getByTestId('game-session-option-arena-labyrinth'));
     expect(chosen).toEqual([{ operation: 'rules', choice: 'labyrinth' }]);
     fireEvent.click(screen.getByTestId('game-session-options'));
-    expect(shown('game-session-option-speed-hyper')).toBe(true);
+    expect(shown('game-session-option-speed')).toBe(true);
     expect(shown('game-session-players')).toBe(false);
   });
 });

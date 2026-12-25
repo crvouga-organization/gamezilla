@@ -30,11 +30,13 @@ test.each([
     await ui.get(Handles.gameChoice('vs-human')).expect.visible();
     await s.apply(openGameSessions, 'alice', id);
     const local = ui.get('friend-device-local');
+    await ui.get('friend-device').tap();
     await local.expect.text('One device');
     await local.tap();
     if (id.startsWith('quoridor'))
       expect(await selectedSetupMode(ui, id)).toBe(true);
     await ui.get('play-friend-opponents').expect.hidden();
+    await ui.get('friend-time').tap();
     await ui.get('friend-time-3+2').tap();
     const start = ui.get('game-session-create');
     await start.expect.text('Start game');
@@ -94,11 +96,12 @@ test.each([
     if (id.startsWith('word-tiles'))
       expect(await selectedSetupMode(ui, id)).toBe(true);
     await ui.get('play-friend-opponents').expect.visible();
-    await ui.get('friend-device-local').expect.hidden();
+    await ui.get('friend-device').expect.hidden();
     const create = ui.get('game-session-create');
     await create.expect.text('Open table for anyone here');
     await create.tap();
     await ui.get('game-session-black-choices').tap();
+    await ui.get('game-session-black-holder').tap();
     await ui.get('game-session-black-open').expect.visible();
     await ui.get('game-session-black-local').expect.hidden();
   },

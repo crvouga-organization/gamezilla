@@ -51,14 +51,27 @@ type Story = StoryObj<Omit<typeof meta, 'component'>>;
 const press = async (canvasElement: HTMLElement, testId: string) =>
   userEvent.click(await within(canvasElement).findByTestId(testId));
 
+async function choose(
+  canvasElement: HTMLElement,
+  trigger: string,
+  option: string
+) {
+  await press(canvasElement, trigger);
+  await press(canvasElement.ownerDocument.body, option);
+}
+
 /** The host sets up a round robin: every pair plays once, under any rules and clock. */
 export const NewRoundRobin: Story = {};
 
 /** An Arena asks how long it runs, and the scoring rules are open to read. */
 export const NewArena: Story = {
   play: async ({ canvasElement, args }) => {
-    await press(canvasElement, 'tournament-format-arena');
-    await press(canvasElement, 'tournament-duration-30');
+    await choose(canvasElement, 'tournament-format', 'tournament-format-arena');
+    await choose(
+      canvasElement,
+      'tournament-duration',
+      'tournament-duration-30'
+    );
     await press(canvasElement, 'tournament-rules');
     await press(canvasElement, 'tournament-create');
     await expect(args.onSend).toHaveBeenCalledWith({
@@ -74,11 +87,16 @@ export const NewArena: Story = {
 export const NewCustomSwiss: Story = {
   play: async ({ canvasElement, args }) => {
     const canvas = within(canvasElement);
-    await press(canvasElement, 'tournament-format-swiss');
-    await press(canvasElement, 'tournament-rules-fixed');
+    await choose(canvasElement, 'tournament-format', 'tournament-format-swiss');
+    await press(canvasElement, 'tournament-settings');
+    await choose(
+      canvasElement,
+      'tournament-variant-choice',
+      'tournament-rules-fixed'
+    );
     await press(canvasElement, 'game-session-option-target-increase');
-    await press(canvasElement, 'tournament-delay-custom');
-    await press(canvasElement, 'tournament-time-custom');
+    await choose(canvasElement, 'tournament-delay', 'tournament-delay-custom');
+    await choose(canvasElement, 'tournament-time', 'tournament-time-custom');
     await expect(
       canvas.getByRole('button', { name: 'Reset game rules' })
     ).toBeVisible();
@@ -98,7 +116,7 @@ export const NewCustomSwiss: Story = {
 export const NewFourPlayerArena: Story = {
   args: { fourSeats: true },
   play: async ({ canvasElement }) => {
-    await press(canvasElement, 'tournament-format-arena');
+    await choose(canvasElement, 'tournament-format', 'tournament-format-arena');
     await press(canvasElement, 'tournament-rules');
     const rule = await within(canvasElement).findByText(
       /Resigning ends your Arena run/
@@ -111,15 +129,24 @@ export const NewFourPlayerArena: Story = {
 export const NewInvalidSettings: Story = {
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
-    await press(canvasElement, 'tournament-rules-fixed');
-    await press(canvasElement, 'game-session-option-scoring-team');
-    await press(canvasElement, 'tournament-delay-custom');
+    await press(canvasElement, 'tournament-settings');
+    await choose(
+      canvasElement,
+      'tournament-variant-choice',
+      'tournament-rules-fixed'
+    );
+    await choose(
+      canvasElement,
+      'game-session-option-scoring',
+      'game-session-option-scoring-team'
+    );
+    await choose(canvasElement, 'tournament-delay', 'tournament-delay-custom');
     const delay = inputWithin(
       await canvas.findByTestId('tournament-delay-minutes')
     );
     await userEvent.clear(delay);
     await userEvent.type(delay, '0');
-    await press(canvasElement, 'tournament-time-custom');
+    await choose(canvasElement, 'tournament-time', 'tournament-time-custom');
     const minutes = inputWithin(
       await canvas.findByTestId('friend-custom-minutes')
     );

@@ -4,7 +4,7 @@ import {
   Collection,
   Entry,
 } from '@platform/ui-semantic-client/semantic-collection';
-import { Choice } from '@platform/ui-semantic-client/semantic-selection';
+import { SetupChoice } from '@platform/ui-semantic-client/semantic-selection';
 import { GameCommand } from '@product/game-ui-client/game-command';
 import { PreparationStep } from '@product/game-ui-client/game-menu-screen';
 import type { JSX } from '@solidjs/web';
@@ -167,13 +167,17 @@ export function FriendTerms(props: FriendChoices): JSX.Element {
   return (
     <>
       <Show when={props.session.canCreate && props.session.entry?.local}>
-        <Choice
-          purpose="mode"
-          label={<Trans>Play on</Trans>}
+        <SetupChoice
+          dataSet={{ testid: 'friend-device' }}
+          label={t`Play on`}
           value={where()}
           change={setWhere}
           options={[
-            { key: 'space', label: t`Separate devices` },
+            {
+              key: 'space',
+              label: t`Separate devices`,
+              testid: 'friend-device-space',
+            },
             {
               key: 'local',
               label: t`One device`,

@@ -18,10 +18,11 @@ export async function chooseGameMode(
   ui: { get(testId: string): DriverNode },
   gameId: string
 ): Promise<boolean> {
-  const mode = ui.get(Handles.gameMode(gameId));
-  if (!(await mode.isVisible())) return false;
-  if ((await mode.attribute('aria-checked')) === 'true') return false;
-  await mode.tap();
+  const trigger = ui.get(Handles.gameModes);
+  if (!(await trigger.isVisible()) || (await selectedSetupMode(ui, gameId)))
+    return false;
+  await trigger.tap();
+  await ui.get(Handles.gameMode(gameId)).tap();
   return true;
 }
 
@@ -29,10 +30,7 @@ export async function selectedSetupMode(
   ui: { get(testId: string): DriverNode },
   gameId: string
 ): Promise<boolean> {
-  return (
-    (await ui.get(Handles.gameMode(gameId)).attribute('aria-checked')) ===
-    'true'
-  );
+  return (await ui.get(Handles.gameModes).attribute('data-value')) === gameId;
 }
 
 export async function setUpGameMode(

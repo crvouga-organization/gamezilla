@@ -1,12 +1,26 @@
 import { expect, mock, test } from 'bun:test';
-
 import { renderWithI18n } from '@platform/bun-test-solid-client/render';
+import { ClockProvider } from '@platform/clock-client/solid';
+import { createHarnessClock } from '@platform/clock-shared/harness-clock';
+import { TaskContext } from '@platform/ui-semantic-client/testing';
 import { fireEvent, screen } from '@solidjs/testing-library';
+import type { JSX } from '@solidjs/web';
 import { GameSetupMode, GameSetupModeContext } from '../src/game-setup-mode';
 
-test('the game mode is picked from chips, not a tab bar', () => {
+function renderSetup(content: () => JSX.Element) {
+  const time = createHarnessClock();
+  return renderWithI18n(() => (
+    <ClockProvider clock={time.clock} timers={time.timers}>
+      <TaskContext viewport={{ width: 390, height: 844 }}>
+        {content()}
+      </TaskContext>
+    </ClockProvider>
+  ));
+}
+
+test('mode shows the current game and opens supported alternatives', () => {
   const onSelect = mock((_game: string) => {});
-  renderWithI18n(() => (
+  renderSetup(() => (
     <GameSetupModeContext
       value={{
         segments: [
@@ -20,20 +34,20 @@ test('the game mode is picked from chips, not a tab bar', () => {
       <GameSetupMode activity="vs-bot" />
     </GameSetupModeContext>
   ));
-  const group = screen.getByRole('radiogroup', { name: 'Mode' });
-  expect(group.closest('[data-component="ChipGroup"]')).not.toBeNull();
-  expect(screen.queryByRole('tablist')).toBeNull();
-  expect(screen.getByRole('radio', { name: 'Duel' })).toHaveAttribute(
-    'aria-checked',
+  const trigger = screen.getByRole('button', { name: 'Mode Duel' });
+  expect(screen.queryByRole('option')).toBeNull();
+  fireEvent.click(trigger);
+  expect(screen.getByRole('option', { name: 'Duel' })).toHaveAttribute(
+    'aria-selected',
     'true'
   );
-  fireEvent.click(screen.getByRole('radio', { name: 'Trio' }));
+  fireEvent.click(screen.getByRole('option', { name: 'Trio' }));
   expect(onSelect).toHaveBeenCalledWith('trio');
 });
 
-test('a player-count family labels its setup chips Players while rule variants stay Mode', () => {
+test('a player-count family labels its selector Players while rule variants stay Mode', () => {
   const onSelect = mock((_game: string) => {});
-  const view = renderWithI18n(() => (
+  const view = renderSetup(() => (
     <GameSetupModeContext
       value={{
         segments: [
@@ -48,12 +62,12 @@ test('a player-count family labels its setup chips Players while rule variants s
       <GameSetupMode activity="vs-bot" />
     </GameSetupModeContext>
   ));
-  expect(screen.getByRole('radiogroup', { name: 'Players' })).toBeTruthy();
-  fireEvent.click(screen.getByRole('radio', { name: '3 players' }));
+  fireEvent.click(screen.getByRole('button', { name: 'Players 2 players' }));
+  fireEvent.click(screen.getByRole('option', { name: '3 players' }));
   expect(onSelect).toHaveBeenCalledWith('race-3');
   view.unmount();
 
-  renderWithI18n(() => (
+  renderSetup(() => (
     <GameSetupModeContext
       value={{
         segments: [
@@ -68,5 +82,5 @@ test('a player-count family labels its setup chips Players while rule variants s
       <GameSetupMode activity="vs-bot" />
     </GameSetupModeContext>
   ));
-  expect(screen.getByRole('radiogroup', { name: 'Mode' })).toBeTruthy();
+  expect(screen.getByRole('button', { name: 'Mode Classic' })).toBeTruthy();
 });

@@ -1,6 +1,5 @@
 import { t } from '@lingui/core/macro';
-import { Trans } from '@platform/lingui-solid-client/macro';
-import { Choice } from '@platform/ui-semantic-client/semantic-selection';
+import { SetupChoice } from '@platform/ui-semantic-client/semantic-selection';
 import { createSignal, Show } from 'solid-js';
 import { ClockTimeFields, validClock } from './clock-time-fields';
 
@@ -44,9 +43,11 @@ export function ClockChoice(props: {
   const prefix = props.choices.flexible ? 'tournament-time-' : 'friend-time-';
   return (
     <>
-      <Choice
-        purpose="mode"
-        label={<Trans>Time control</Trans>}
+      <SetupChoice
+        dataSet={{
+          testid: props.choices.flexible ? 'tournament-time' : 'friend-time',
+        }}
+        label={t`Time control`}
         value={time()}
         change={setTime}
         options={[

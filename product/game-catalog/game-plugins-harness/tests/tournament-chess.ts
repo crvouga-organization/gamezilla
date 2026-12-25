@@ -47,7 +47,9 @@ export async function playFirstFixture(s: OpenHarness, alice: Driver) {
 export async function playArenaGame(s: OpenHarness) {
   const link = await openChessSpace(s, ['bob']);
   const alice = await openTournament(s, 'alice');
+  await alice.get('tournament-format').tap();
   await alice.get('tournament-format-arena').tap();
+  await alice.get('tournament-duration').tap();
   await alice.get('tournament-duration-5').tap();
   await alice.get('tournament-create').tap();
   await alice.get('tournament-registration').expect.visible();

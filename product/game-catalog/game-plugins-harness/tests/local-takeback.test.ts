@@ -20,7 +20,9 @@ async function startLocalGame(
   await s.apply(startSpace, 'alice');
   await s.apply(openGameSessions, 'alice', id);
   const ui = await s.read(actorUi, 'alice');
+  await ui.get('friend-device').tap();
   await ui.get('friend-device-local').tap();
+  await ui.get('friend-time').tap();
   await ui.get('friend-time-' + clock).tap();
   await ui.get('game-session-create').tap();
   await ui.get('game-session-board').expect.visible();

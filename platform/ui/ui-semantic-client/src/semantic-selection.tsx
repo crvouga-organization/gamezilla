@@ -1,9 +1,13 @@
 import type { LocalizedString } from '@platform/i18n-shared/localized-string';
+import { Button } from '@platform/ui-client/button';
 import { Checkbox } from '@platform/ui-client/checkbox';
 import { Chip } from '@platform/ui-client/chip';
 import { ChipGroup } from '@platform/ui-client/chip-group';
-import { CheckIcon } from '@platform/ui-client/icons';
+import { createFocusTarget } from '@platform/ui-client/focus';
+import { Grid } from '@platform/ui-client/grid';
+import { CheckIcon, ChevronDownIcon } from '@platform/ui-client/icons';
 import { Pressable } from '@platform/ui-client/pressable';
+import { ResponsiveSurface } from '@platform/ui-client/responsive-surface';
 import { SegmentedControl } from '@platform/ui-client/segmented-control';
 import { Select } from '@platform/ui-client/select';
 import { StackHorizontal, StackVertical } from '@platform/ui-client/stack';
@@ -12,6 +16,7 @@ import {
   type ProgressionListItem,
 } from '@platform/ui-client/step-track';
 import { P } from '@platform/ui-client/text';
+import { useLayoutMode } from '@platform/ui-client/use-layout-mode';
 import type {
   SelectOption,
   SelectRenderOption,
@@ -130,15 +135,107 @@ export function Membership(
   );
 }
 
-export type Alternative<K extends string> = {
+export type Alternative<K extends string, Label = string> = {
   key: K;
-  label: string;
+  label: Label;
   testid?: string | undefined;
 };
 
-type Alternatives<K extends string> = Named & {
-  options: readonly Alternative<K>[];
+type Alternatives<K extends string, Label = string> = Named & {
+  options: readonly Alternative<K, Label>[];
 };
+
+/** Keep setup compact and show one current value, even for two choices. */
+export function SetupChoice<K extends string>(
+  props: Alternatives<K, JSX.Element> & Value<K>
+): JSX.Element {
+  const layout = useLayoutMode();
+  return (
+    <Select
+      label={props.label}
+      aria-label={props.accessibleName}
+      surfaceTitle={
+        layout() === 'compact'
+          ? (props.label ?? props.accessibleName)
+          : undefined
+      }
+      triggerDataSet={{ ...props.dataSet, value: props.value }}
+      options={props.options.map(({ key, label, testid }) => ({
+        value: key,
+        label,
+        dataSet: testid ? { testid } : undefined,
+      }))}
+      value={props.value}
+      onValueChange={props.change}
+      disabled={props.disabled}
+    />
+  );
+}
+
+/** A grouped picker can include a custom value editor alongside its presets. */
+export function SetupPicker(props: {
+  title: string;
+  value: JSX.Element;
+  dataSet: Tracking & { readonly value: string };
+  children: (close: () => void) => JSX.Element;
+}): JSX.Element {
+  const layout = useLayoutMode();
+  const [open, setOpen] = createSignal(false);
+  const anchor = createFocusTarget();
+  const close = () => {
+    setOpen(false);
+    if (layout() === 'wide') anchor.focus({ preventScroll: true });
+  };
+  const trigger = (press: () => void, controls?: () => string | undefined) => (
+    <Button
+      title={props.value}
+      size="lg"
+      fullWidth
+      intent="neutral"
+      variant="outline"
+      endIcon={<ChevronDownIcon size="md" />}
+      aria-haspopup="dialog"
+      aria-expanded={open()}
+      aria-controls={controls?.()}
+      focusTarget={anchor.target}
+      onClick={press}
+      dataSet={props.dataSet}
+    />
+  );
+  return (
+    <Show
+      when={layout() === 'compact'}
+      fallback={
+        <Popover
+          label={props.title}
+          open={open()}
+          onOpenChange={setOpen}
+          anchorWidth="fill"
+          trigger={(button) =>
+            trigger(button.onPress, () => button['aria-controls'])
+          }
+        >
+          <StackVertical gap="md" padding="md">
+            {props.children(close)}
+          </StackVertical>
+        </Popover>
+      }
+    >
+      {trigger(() => setOpen(true))}
+      <ResponsiveSurface title={props.title} visible={open()} onClose={close}>
+        <StackVertical gap="md">{props.children(close)}</StackVertical>
+      </ResponsiveSurface>
+    </Show>
+  );
+}
+
+export function PresetGrid(props: { children: JSX.Element }): JSX.Element {
+  return (
+    <Grid columns={3} gap="sm">
+      {props.children}
+    </Grid>
+  );
+}
 
 /** One of a small set of named alternatives that can be compared directly. */
 export function Choice<K extends string>(

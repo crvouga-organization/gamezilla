@@ -12,6 +12,7 @@ async function expectNoClock(s: OpenHarness) {
   const ui = await s.read(actorUi, 'alice');
   await ui.get('play-friend-mode').expect.visible();
   for (const id of [
+    'friend-time',
     'friend-time-custom',
     'friend-time-none',
     'friend-time-3+2',
@@ -35,9 +36,10 @@ async function checkEntry(s: OpenHarness, id: string, local: boolean) {
   await ui.get('play-friend-opponents').expect.visible();
   await expectNoClock(s);
   if (!local) {
-    await oneDevice.expect.hidden();
+    await ui.get('friend-device').expect.hidden();
     return;
   }
+  await ui.get('friend-device').tap();
   await oneDevice.expect.text('One device');
   await oneDevice.tap();
   await create.expect.text('Start game');

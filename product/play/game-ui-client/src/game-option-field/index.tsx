@@ -1,8 +1,8 @@
 import { t } from '@lingui/core/macro';
 import { Trans } from '@platform/lingui-solid-client/macro';
-import { ChipGroup } from '@platform/ui-client/chip-group';
 import { NumberStepper } from '@platform/ui-client/number-stepper';
 import { Phrase } from '@platform/ui-semantic-client/semantic-content';
+import { SetupChoice } from '@platform/ui-semantic-client/semantic-selection';
 import type { ComponentDataSet } from '@platform/ui-shared/component-id';
 import { dataAttrs } from '@platform/ui-shared/component-id';
 import type { JSX } from '@solidjs/web';
@@ -85,15 +85,15 @@ function ChoiceOption(props: { field: GameOptionChoiceField }): JSX.Element {
       when={props.field.readOnly !== true}
       fallback={<ReadOnlyOption label={props.field.label} value={chosen()} />}
     >
-      <ChipGroup
+      <SetupChoice
         label={props.field.label}
         options={props.field.options.map((option) => ({
           key: option.value,
           label: option.label,
           testid: option.testId,
         }))}
-        selected={props.field.value}
-        onSelect={(value) => props.field.onChange(value)}
+        value={props.field.value}
+        change={(value) => props.field.onChange(value)}
         dataSet={testIdSet(props.field.testId)}
       />
     </Show>
@@ -145,8 +145,7 @@ function CountOption(props: { field: GameOptionCountField }): JSX.Element {
 /**
  * `GameOptionField` -- one setting of a game while it is set up.
  *
- * - `kind: 'choice'`: one of a few named values, as a single-select
- *   `ChipGroup` (a radio group).
+ * - `kind: 'choice'`: one of a few named values, in a responsive selector.
  * - `kind: 'count'`: a number in a range, as a `NumberStepper`, with an
  *   optional `message` under it (the range, or why a value is not allowed).
  *

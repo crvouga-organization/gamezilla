@@ -8,7 +8,9 @@ import { SearchGuide } from '@product/game-ui-client/game-menu-screen';
 import type { JSX } from '@solidjs/web';
 
 /** What a search does, in three short points, available from setup. */
-export function MultiplayerGuideView(): JSX.Element {
+export function MultiplayerGuideView(props: {
+  children: JSX.Element;
+}): JSX.Element {
   return (
     <SearchGuide>
       <Collection
@@ -44,6 +46,7 @@ export function MultiplayerGuideView(): JSX.Element {
           }
         />
       </Collection>
+      {props.children}
     </SearchGuide>
   );
 }

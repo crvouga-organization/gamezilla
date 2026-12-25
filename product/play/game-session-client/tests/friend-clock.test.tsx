@@ -63,7 +63,8 @@ test.each(widths)(
   'at %ipx invalid time blocks invitations and open tables until a preset is selected',
   (width) => {
     const { sent } = friendEntry(width);
-    fireEvent.click(screen.getByText('Custom'));
+    fireEvent.click(screen.getByTestId('friend-time'));
+    fireEvent.click(screen.getByTestId('friend-time-custom'));
     edit('increment', '0');
     for (const value of ['', '0', '181', '1.5']) {
       edit('minutes', value);
@@ -84,7 +85,8 @@ test.each(widths)(
       screen.getByText('Enter a whole number from 0 to 60.')
     ).toBeVisible();
     expect(sent).toEqual([]);
-    fireEvent.click(screen.getByText('3+2'));
+    fireEvent.click(screen.getByTestId('friend-time'));
+    fireEvent.click(screen.getByTestId('friend-time-3+2'));
     noCustomFields();
     expect(openTable()).not.toBeDisabled();
     fireEvent.click(invite());
@@ -101,7 +103,8 @@ test.each(widths)(
   'at %ipx a one-press invite uses the corrected custom time',
   (width) => {
     const { sent } = friendEntry(width);
-    fireEvent.click(screen.getByText('Custom'));
+    fireEvent.click(screen.getByTestId('friend-time'));
+    fireEvent.click(screen.getByTestId('friend-time-custom'));
     edit('minutes', '');
     blocked();
     edit('minutes', '17');
@@ -123,10 +126,12 @@ test.each([
   'local play accepts a clock at the allowed limits %o',
   ({ width, minutes, increment }) => {
     const { sent } = friendEntry(width);
-    fireEvent.click(screen.getByText('Custom'));
+    fireEvent.click(screen.getByTestId('friend-time'));
+    fireEvent.click(screen.getByTestId('friend-time-custom'));
     edit('minutes', String(minutes));
     edit('increment', String(increment));
-    fireEvent.click(screen.getByText('One device'));
+    fireEvent.click(screen.getByTestId('friend-device'));
+    fireEvent.click(screen.getByTestId('friend-device-local'));
     expect(screen.queryByTestId('play-friend-challenge')).toBeNull();
     fireEvent.click(openTable());
     expect(sent).toEqual([
@@ -155,7 +160,8 @@ test('a game without clocks opens an untimed table with no time choices', () => 
 
 test('switching to an untimed mode drops invalid custom time and re-enables invitations', () => {
   const { sent, setSupported } = friendEntry(1440);
-  fireEvent.click(screen.getByText('Custom'));
+  fireEvent.click(screen.getByTestId('friend-time'));
+  fireEvent.click(screen.getByTestId('friend-time-custom'));
   edit('minutes', '0');
   blocked();
   setSupported(false);

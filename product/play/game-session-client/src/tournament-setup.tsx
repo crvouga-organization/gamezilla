@@ -1,7 +1,10 @@
 import { t } from '@lingui/core/macro';
 import { Trans } from '@platform/lingui-solid-client/macro';
 import { Action } from '@platform/ui-semantic-client/semantic-action';
-import { Narrative } from '@platform/ui-semantic-client/semantic-content';
+import {
+  Details,
+  Narrative,
+} from '@platform/ui-semantic-client/semantic-content';
 import { Section } from '@platform/ui-semantic-client/semantic-section';
 import type { Tournament } from '@product/game-session-shared/space-tournament';
 import type { JSX } from '@solidjs/web';
@@ -74,15 +77,25 @@ function TournamentSetupForm(props: {
       <Show when={model.arena()}>
         <ArenaDuration minutes={draft.minutes()} change={draft.setMinutes} />
       </Show>
-      <TournamentOptions choice={draft.rules} />
-      <Section purpose="description">
-        <StartDelay choice={draft.start} />
-      </Section>
       <Show when={model.timed()}>
         <Section purpose="description">
           <ClockChoice choices={draft.choice} />
         </Section>
       </Show>
+      <Details
+        purpose="alternatives"
+        title={
+          draft.start.delay() === null || draft.rules.selection() === null
+            ? t`Check game rules and start time`
+            : t`Game rules and start time`
+        }
+        toggleTestId="tournament-settings"
+      >
+        <Section purpose="form">
+          <TournamentOptions choice={draft.rules} />
+          <StartDelay choice={draft.start} />
+        </Section>
+      </Details>
       <Action
         purpose="primary"
         scope="step"

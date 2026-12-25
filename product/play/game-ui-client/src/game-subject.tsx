@@ -1,5 +1,6 @@
+import { t } from '@lingui/core/macro';
+import { SetupChoice } from '@platform/ui-semantic-client/semantic-selection';
 import { createMemo } from 'solid-js';
-import { type GameChoice, GameChoiceGrid } from './game-choice-grid';
 import { GameSetupDetails } from './game-lobby/index';
 import { CurrentGame, gameMotif } from './game-tile/index';
 
@@ -468,43 +469,21 @@ type Strength = {
   selected: BotDifficulty | null | undefined;
   choose: (level: BotDifficulty) => void;
 };
-function strengthChoice(side: string, level: BotDifficulty): GameChoice {
-  const dataSet = { testid: `play-bots-${side}-difficulty-${level}` };
-  switch (level) {
-    case 'easy':
-      return {
-        value: level,
-        title: <Trans>Easy</Trans>,
-        detail: <Trans>Forgiving</Trans>,
-        dataSet,
-      };
-    case 'medium':
-      return {
-        value: level,
-        title: <Trans>Medium</Trans>,
-        detail: <Trans>Balanced</Trans>,
-        dataSet,
-      };
-    case 'hard':
-      return {
-        value: level,
-        title: <Trans>Hard</Trans>,
-        detail: <Trans>Relentless</Trans>,
-        dataSet,
-      };
-  }
-}
-
 function OpponentStrength(props: { strength: Strength }) {
+  const id = () => `play-bots-${props.strength.side}-difficulty`;
   return (
     <Show when={props.strength.levels.length > 1}>
-      <GameChoiceGrid
-        label={<Trans>Strength</Trans>}
-        choices={props.strength.levels.map((each) =>
-          strengthChoice(props.strength.side, each)
-        )}
+      <SetupChoice
+        label={t`Strength`}
+        dataSet={{ testid: id() }}
+        options={props.strength.levels.map((key) => ({
+          key,
+          label:
+            key === 'easy' ? t`Easy` : key === 'medium' ? t`Medium` : t`Hard`,
+          testid: `${id()}-${key}`,
+        }))}
         value={props.strength.selected ?? ''}
-        onChange={(value) => {
+        change={(value) => {
           const difficulty = props.strength.levels.find(
             (each) => each === value
           );

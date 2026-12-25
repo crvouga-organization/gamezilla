@@ -71,6 +71,16 @@ function placeRow(input: GameSessionInput, probe: GameSessionProbe): string {
   return '';
 }
 
+function setupSelector(input: GameSessionInput): string | null {
+  if (input.operation === 'untimed') return 'game-session-time';
+  if (
+    'side' in input &&
+    ['take', 'open', 'local', 'close'].includes(input.operation)
+  )
+    return `game-session-${input.side}-holder`;
+  return null;
+}
+
 async function revealControl(
   s: ProductHarness,
   actor: string,
@@ -86,7 +96,18 @@ async function revealControl(
   ) {
     await ui.get('game-session-new').tap();
   } else if (row === '') await closeGameSessionSheets(s, actor);
-  else await openGameSessionPlace(s, actor, row, target);
+  else {
+    const selector = setupSelector(input);
+    await openGameSessionPlace(s, actor, row, selector ?? target);
+    if (
+      selector !== null &&
+      (await controlUsable(s, actor, selector)) &&
+      (await ui.get(selector).attribute('data-value')) !== input.operation
+    ) {
+      await ui.get(selector).tap();
+      if (!(await ui.get(target).isVisible())) await ui.key('escape');
+    }
+  }
   if (
     input.operation === 'clock' &&
     (await ui.get('game-session-minutes').isVisible())

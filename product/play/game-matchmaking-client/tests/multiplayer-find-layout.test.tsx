@@ -7,11 +7,13 @@ afterEach(cleanup);
 
 const WIDTHS = [390, 1440];
 
-test('a game with clock choices shows every clock inline, the chosen one pressed', () => {
+test('a game with clock choices opens clock presets on demand, the chosen one pressed', () => {
   mountScreen({
     stage: 'idle',
     props: { find: { players: 2, timed: true, timeControl: '5+0' } },
   });
+  expect(screen.queryByTestId('multiplayer-time-control-5-0')).toBeNull();
+  screen.getByTestId('multiplayer-clock-select').click();
   expect(
     screen
       .getByTestId('multiplayer-time-control-5-0')
@@ -24,11 +26,10 @@ test('a game with clock choices shows every clock inline, the chosen one pressed
     screen.getByTestId('multiplayer-time-control-3-2')
   );
   screen.getByTestId('multiplayer-time-control-10-0').click();
-  expect(
-    screen
-      .getByTestId('multiplayer-time-control-10-0')
-      .getAttribute('aria-pressed')
-  ).toBe('true');
+  expect(screen.getByTestId('multiplayer-clock-select')).toHaveAttribute(
+    'data-value',
+    '10+0'
+  );
   expect(screen.getByTestId('multiplayer-find-rated').textContent).toBe(
     'Rated match'
   );
@@ -74,6 +75,8 @@ test('what is played opens the screen as one compact card, and the one command i
     expect(find.getAttribute('data-size')).toBe('lg');
     expect(screen.queryByText('Find someone to play with.')).toBeNull();
     expect(screen.queryByText('This search finds')).toBeNull();
+    expect(screen.queryByTestId('multiplayer-find-space')).toBeNull();
+    screen.getByTestId('multiplayer-guide').click();
     const note = screen.getByTestId('multiplayer-find-space');
     expect(dock?.contains(note)).toBe(false);
     expect(note.textContent).toContain('opens in this space');
@@ -173,6 +176,7 @@ test('a bigger game says how many players it finds, and names its command so', (
     stage: 'idle',
     props: { find: { players: 4, timed: false, timeControl: '5+0' } },
   });
+  screen.getByTestId('multiplayer-guide').click();
   expect(
     screen.getByText(
       'A game needs 4 players including you. Find 3 other players.'
@@ -278,15 +282,19 @@ test('the chosen clock is said per player in plain words, and follows the pace a
   const budget = () =>
     screen.getByTestId('multiplayer-clock-budget').textContent;
   expect(budget()).toBe('5 min each. No time added per move.');
+  screen.getByTestId('multiplayer-clock-select').click();
+  screen.getByTestId('multiplayer-more-clocks').click();
   screen.getByTestId('multiplayer-time-control-5-3').click();
   expect(budget()).toBe(
     '5 min each, plus 3 sec per move. About 14 min in total.'
   );
+  screen.getByTestId('multiplayer-clock-select').click();
   screen.getByTestId('multiplayer-time-control-3d').click();
   expect(budget()).toBe(
     'Up to 3 days for each move. You can leave and come back.'
   );
   view.set({ find: { players: 4, timed: true, timeControl: '2+1' } });
+  screen.getByTestId('multiplayer-clock-select').click();
   screen.getByTestId('multiplayer-time-control-2-1').click();
   expect(budget()).toContain('About 11 min in total');
   view.set({ find: { players: 4, timed: false, timeControl: '2+1' } });
@@ -304,6 +312,7 @@ test('a game with clocks says each rating beside its speed, and what a "?" means
       ],
     },
   });
+  screen.getByTestId('multiplayer-clock-select').click();
   const blitz = screen.getByTestId('multiplayer-rating-blitz');
   expect(blitz.getAttribute('data-component')).toBe('MenuSection');
   expect(blitz.querySelector('h2, h3, h4')?.textContent).toBe(
@@ -340,6 +349,8 @@ test('time control, preset, and increment inputs render directly without card pa
       },
     },
   });
+  screen.getByTestId('multiplayer-clock-select').click();
+  screen.getByTestId('multiplayer-more-clocks').click();
   const selected = screen.getByTestId('multiplayer-time-control-5-0');
   const unselected = screen.getByTestId('multiplayer-time-control-3-2');
   const preset = screen.getByTestId('multiplayer-preset-salvo');
@@ -366,8 +377,9 @@ test('time control, preset, and increment inputs render directly without card pa
   expect(filled).toEqual(['multiplayer-find']);
 
   preset.click();
-  expect(preset.getAttribute('aria-pressed')).toBe('true');
-  expect(selected.getAttribute('aria-pressed')).toBe('false');
+  expect(screen.getByTestId('multiplayer-clock-select')).toHaveTextContent(
+    'Salvo 10×10'
+  );
 });
 
 test('holding search while the space room syncs disables Find without flashing the offline dock line', () => {
@@ -418,10 +430,8 @@ test('casual or rated is chosen with the other settings, and the line under it s
           screen.getByTestId('multiplayer-stakes-note')
         ) & Node.DOCUMENT_POSITION_FOLLOWING
     ).toBeTruthy();
-    expect(
-      screen.getByRole('radiogroup', { name: 'Casual or rated' })
-    ).toBeTruthy();
-    expect(choice('casual').getAttribute('aria-checked')).toBe('true');
+    screen.getByTestId('multiplayer-stakes').click();
+    expect(choice('casual').getAttribute('aria-selected')).toBe('true');
     expect(screen.getByTestId('multiplayer-stakes-note').textContent).toBe(
       'Your rating stays the same, win or lose.'
     );
@@ -429,7 +439,10 @@ test('casual or rated is chosen with the other settings, and the line under it s
       'Casual match'
     );
     choice('rated').click();
-    expect(choice('rated').getAttribute('aria-checked')).toBe('true');
+    expect(screen.getByTestId('multiplayer-stakes')).toHaveAttribute(
+      'data-value',
+      'rated'
+    );
     expect(screen.getByTestId('multiplayer-stakes-note').textContent).toBe(
       players === 2
         ? 'Your rating changes if your opponent also chose Rated.'

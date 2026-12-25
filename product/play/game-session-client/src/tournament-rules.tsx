@@ -5,7 +5,7 @@ import {
   Narrative,
 } from '@platform/ui-semantic-client/semantic-content';
 import { Section } from '@platform/ui-semantic-client/semantic-section';
-import { Choice } from '@platform/ui-semantic-client/semantic-selection';
+import { SetupChoice } from '@platform/ui-semantic-client/semantic-selection';
 import type { Tournament } from '@product/game-session-shared/space-tournament';
 import { Show } from 'solid-js';
 import { TournamentVariant } from './tournament-options';
@@ -39,9 +39,9 @@ export function FormatChoice(props: {
   change: (value: string) => void;
 }) {
   return (
-    <Choice
-      purpose="mode"
-      label={<Trans>Format</Trans>}
+    <SetupChoice
+      dataSet={{ testid: 'tournament-format' }}
+      label={t`Format`}
       value={props.format}
       change={props.change}
       options={[

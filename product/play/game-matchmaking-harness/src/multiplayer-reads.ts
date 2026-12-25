@@ -204,8 +204,26 @@ export async function shownMultiplayerText(
   target: string
 ): Promise<string | null> {
   await bringToFront(s, actor);
-  return onMultiplayerPlace(s, actor, multiplayerPlaceHolding(target), () =>
-    multiplayerText(s, actor, target)
+  return onMultiplayerPlace(
+    s,
+    actor,
+    multiplayerPlaceHolding(target),
+    async () => {
+      const ui = await actorUi(s, actor);
+      const clock = ui.get('multiplayer-clock-select');
+      if (
+        !target.startsWith('multiplayer-rating-') ||
+        !(await clock.isVisible()) ||
+        (await ui.get(target).isVisible())
+      )
+        return multiplayerText(s, actor, target);
+      await clock.tap();
+      try {
+        return await multiplayerText(s, actor, target);
+      } finally {
+        await ui.key('escape');
+      }
+    }
   );
 }
 

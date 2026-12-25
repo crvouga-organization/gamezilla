@@ -2,7 +2,10 @@ import {
   defaultMatchChoice,
   matchChoiceOf,
 } from '@product/game-matchmaking-shared/match-choice';
-import { timeControlKey } from '@product/game-matchmaking-shared/time-control';
+import {
+  TIME_CONTROLS,
+  timeControlKey,
+} from '@product/game-matchmaking-shared/time-control';
 import { startSpace } from '@product/spaces-harness/space-actions';
 import { tapSpaceBarControl } from '@product/spaces-harness/space-bar-gestures';
 import { Handles } from '@product/test-ids-shared/handles';
@@ -33,7 +36,11 @@ import {
 } from './multiplayer-commands';
 import { MULTIPLAYER_SCREEN, openMultiplayerPlace } from './multiplayer-places';
 import { multiplayerView } from './multiplayer-reads';
-import { clockChoiceOf, requestGameOpponent } from './multiplayer-search-ui';
+import {
+  clockChoiceOf,
+  openClockPicker,
+  requestGameOpponent,
+} from './multiplayer-search-ui';
 import { multiplayerSpaceId } from './multiplayer-spaces';
 import { holdOpponentPool } from './opponent-pool-hold';
 import { present } from './present-value';
@@ -49,7 +56,7 @@ export const seekGameOpponent = scenarioAction({
     await ui.get(Handles.gameChoices).expect.visible();
     await ui.get(Handles.gameChoice('multiplayer')).tap();
     if (gameFamilyOf(s, gameId) !== gameId) {
-      await ui.get(Handles.gameMode(gameId)).expect.visible();
+      await ui.get(Handles.gameModes).expect.visible();
       await setUpGameMode(s, ui, gameId);
     }
     const matched = s.harness.composition.app.turnGames.capability(
@@ -380,7 +387,10 @@ async function seekFromFindingAnOpponent(
     return;
   }
   await openMultiplayerPlace(s, actor, 'home');
-  if (!(await choice.isVisible())) {
+  if (
+    !TIME_CONTROLS.some((clock) => clock.id === clockChoiceOf(timeControl)) ||
+    !(await ui.get('multiplayer-clock-select').isVisible())
+  ) {
     await Promise.resolve(
       sendMultiplayerCommand.act(s, actor, {
         name: 'findChessOpponent',
@@ -390,6 +400,7 @@ async function seekFromFindingAnOpponent(
     return;
   }
   await forgetMultiplayerReply(s, actor);
+  await openClockPicker(ui, timeControl);
   await choice.tap();
   if (await isFindOfflineBlocked(ui)) return;
   await ui.get('multiplayer-find').tap();

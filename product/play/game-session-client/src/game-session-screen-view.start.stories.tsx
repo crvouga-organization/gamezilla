@@ -174,9 +174,9 @@ export const KingOfTheHill: Story = {
   ),
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
-    await expect(
-      canvas.getByRole('radio', { name: 'King of the Hill' })
-    ).toBeChecked();
+    await expect(canvas.getByTestId('game-modes')).toHaveTextContent(
+      'King of the Hill'
+    );
     await expect(canvas.getByTestId('game-session-create')).toBeVisible();
   },
 };
