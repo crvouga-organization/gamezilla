@@ -4,8 +4,8 @@ import { HttpNetworkError } from '@platform/http-client-shared/http-network-erro
 import { assertProperty } from '@platform/property-shared/assert-property';
 import { SqlClientImplBunSqlite } from '@platform/sql-client-sqlite-server/impl-bun-sqlite';
 import { createLocalSyncEngine } from '@platform/sync-engine-client/create-local-sync-engine';
-import { SyncHttpServerError } from '@platform/sync-engine-client/sync-http-server-error';
 import { exampleLocalSchema } from '@platform/sync-engine-harness/local-schema';
+import { SyncHttpServerError } from '@platform/sync-engine-wire-client/sync-http-server-error';
 import fc from 'fast-check';
 
 async function settle(): Promise<void> {

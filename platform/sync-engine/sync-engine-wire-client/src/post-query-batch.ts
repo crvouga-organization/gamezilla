@@ -2,17 +2,11 @@ import type {
   QueryRequestItem,
   QueryResponse,
 } from '@platform/sync-engine-shared/v2';
-
 import {
   extractResponses,
   validateWireQueryBatch,
-} from '@platform/sync-engine-wire-client/query-wire-response';
-import {
-  encodedQuery,
-  queryChunks,
-} from '@platform/sync-engine-wire-client/sync-wire-client';
-
-export { validateWireQueryBatch } from '@platform/sync-engine-wire-client/query-wire-response';
+} from './query-wire-response';
+import { encodedQuery, queryChunks } from './sync-wire-client';
 
 const MAX_CONCURRENT_BATCHES = 3;
 

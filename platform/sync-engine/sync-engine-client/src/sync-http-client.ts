@@ -15,6 +15,9 @@ import {
   SYNC_PROTOCOL_HEADER,
   SYNC_PROTOCOL_VERSION,
 } from '@platform/sync-engine-shared/v2';
+import { postQueriesVia } from '@platform/sync-engine-wire-client/post-query-batch';
+import { createBlobTransport } from '@platform/sync-engine-wire-client/sync-blob-transport';
+import { SyncHttpServerError } from '@platform/sync-engine-wire-client/sync-http-server-error';
 import {
   decodeSync,
   encodedUpload,
@@ -22,10 +25,7 @@ import {
 } from '@platform/sync-engine-wire-client/sync-wire-client';
 import { validMutationResponse } from '@platform/sync-engine-wire-client/valid-mutation-response';
 import type { MutationUploadRow } from './mutation-upload-queue';
-import { postQueriesVia } from './post-query-batch';
 import type { QueryRequest } from './subscription-runtime';
-import { createBlobTransport } from './sync-blob-transport';
-import { SyncHttpServerError } from './sync-http-server-error';
 
 export type SyncHttpFetch = (
   input: RequestInfo | URL,

@@ -189,15 +189,21 @@ function checkEvictions(evicted: unknown, input: ResultMergeInput): void {
     throw new ProgramRollback('stale');
 }
 
-function checkedResult(reply: ProgramResult, work: RequestedWork) {
-  const { outcome, changed, rebased, peerEmpty } = reply;
+function checkSchemaReply(
+  reply: ProgramResult,
+  work: Extract<Work, { kind: 'schema' }>
+): void {
   if (
-    work.kind === 'schema' &&
-    (outcome !== 'applied' ||
-      reply['targetVersion'] !== work.targetVersion ||
-      reply['action'] !== work.action)
+    reply['outcome'] !== 'applied' ||
+    reply['targetVersion'] !== work.targetVersion ||
+    reply['action'] !== work.action
   )
     throw new Error('Invalid local schema program response');
+}
+
+function checkedResult(reply: ProgramResult, work: RequestedWork) {
+  const { outcome, changed, rebased, peerEmpty } = reply;
+  if (work.kind === 'schema') checkSchemaReply(reply, work);
   if (outcome === 'stale') throw new ProgramRollback('stale');
   if (
     outcome !== 'applied' ||

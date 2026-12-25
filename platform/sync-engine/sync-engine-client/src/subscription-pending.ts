@@ -12,8 +12,8 @@ import type {
   QueryResponse,
 } from '@platform/sync-engine-shared/v2';
 import type { RetentionLimits } from '@platform/sync-engine-snapshots-client/result-retention';
+import type * as queryRetry from '@platform/sync-engine-wire-client/query-network-retry';
 import type { MergeApplierDeps } from './merge';
-import type * as queryRetry from './query-network-retry';
 
 export type QueryRequest = QueryRequestItem;
 

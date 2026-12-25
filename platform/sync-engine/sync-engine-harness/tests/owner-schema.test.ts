@@ -8,8 +8,8 @@ import { createLocalSyncEngine } from '@platform/sync-engine-client/create-local
 import { SCHEMA_EPOCH } from '@platform/sync-engine-client/local-schema';
 import {
   getLocalSchemaTargetVersion,
-  migrateLocalSchema,
   type MigrateLocalSchemaOptions,
+  migrateLocalSchema,
 } from '@platform/sync-engine-client/local-schema-migrate';
 import {
   type MergeProgramInput,
@@ -19,6 +19,7 @@ import { runLocalSchemaProgram } from '@platform/sync-engine-client/run-local-sc
 import { runMergeProgram } from '@platform/sync-engine-client/run-merge-program';
 import { exampleLocalSchema } from '@platform/sync-engine-harness/local-schema';
 import { setNote } from '@platform/sync-engine-harness/mutations';
+import { isWireRecord } from '@platform/sync-engine-harness/wire-record';
 
 function openOffline(db: SqlClient, options: MigrateLocalSchemaOptions = {}) {
   const time = createHarnessClock({
@@ -57,17 +58,15 @@ function openOffline(db: SqlClient, options: MigrateLocalSchemaOptions = {}) {
 
 function isSchemaInput(value: unknown): value is MergeProgramInput {
   return (
-    typeof value === 'object' &&
-    value !== null &&
+    isWireRecord(value) &&
     'identity' in value &&
     'clientId' in value &&
     'nowIso' in value &&
     'gamesLoaded' in value &&
     'work' in value &&
-    typeof value.work === 'object' &&
-    value.work !== null &&
-    'kind' in value.work &&
-    value.work.kind === 'schema'
+    isWireRecord(value['work']) &&
+    'kind' in value['work'] &&
+    value['work']['kind'] === 'schema'
   );
 }
 
@@ -75,6 +74,16 @@ type Fault = 'unavailable' | 'wrong version' | 'lost reply' | 'replay failure';
 
 function remote(raw: SqlClient, fault?: Fault) {
   const calls: string[] = [];
+  const replay = (client: SqlClient, input: MergeProgramInput) =>
+    runMergeProgram(
+      client,
+      input,
+      () => 'id',
+      async () => {
+        if (fault === 'replay failure') throw new Error('failed during replay');
+        return { registry: { setNote }, services: {} };
+      }
+    );
   const db: SqlClient = {
     connect: () => raw.connect(),
     disconnect: () => raw.disconnect(),
@@ -99,17 +108,7 @@ function remote(raw: SqlClient, fault?: Fault) {
             tx,
             structuredClone(input),
             exampleLocalSchema,
-            (client, replay) =>
-              runMergeProgram(
-                client,
-                replay,
-                () => 'id',
-                async () => {
-                  if (fault === 'replay failure')
-                    throw new Error('failed during replay');
-                  return { registry: { setNote }, services: {} };
-                }
-              )
+            replay
           );
           if (fault === 'lost reply') throw new Error('owner lost');
           if (fault === 'wrong version') return { ...result, targetVersion: 0 };
