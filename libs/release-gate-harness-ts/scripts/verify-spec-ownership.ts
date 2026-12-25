@@ -126,10 +126,14 @@ function verifyStagedOwnership(): readonly string[] {
   );
 }
 
+// A commit that moves the tree lists far more than spawnSync's 1 MiB default.
+const GIT_OUTPUT_LIMIT = 256 * 1024 * 1024;
+
 function git(args: readonly string[]): string {
   const result = spawnSync('git', [...args], {
     cwd: REPO_ROOT,
     encoding: 'utf8',
+    maxBuffer: GIT_OUTPUT_LIMIT,
   });
   if (result.status !== 0) {
     throw new Error(`git ${args.join(' ')} failed: ${result.stderr}`);
