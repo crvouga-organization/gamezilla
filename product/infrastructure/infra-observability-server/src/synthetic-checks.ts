@@ -3,6 +3,23 @@ import type { MetricContract } from '@platform/observability-shared/metric-contr
 import { otlpGaugeRequest } from '@platform/observability-shared/otlp-gauge';
 import { technicalName } from '@product/product-identity-shared/technical-names';
 
+export const MATCHMAKING_CHECKS = [
+  'journeys.matchmaking-battleship',
+  'journeys.matchmaking-chess',
+  'journeys.matchmaking-connect-four',
+  'journeys.matchmaking-hearts',
+  'journeys.matchmaking-light-cycles',
+  'journeys.matchmaking-light-cycles-3',
+  'journeys.matchmaking-light-cycles-4',
+  'journeys.matchmaking-pong',
+  'journeys.matchmaking-quoridor',
+  'journeys.matchmaking-quoridor-four',
+  'journeys.matchmaking-quoridor-hill',
+  'journeys.matchmaking-word-tiles',
+  'journeys.matchmaking-word-tiles-3',
+  'journeys.matchmaking-word-tiles-4',
+] as const;
+
 export const SYNTHETIC_CHECKS = [
   'auth.sign-in',
   'battleship.battleship-health',
@@ -22,6 +39,7 @@ export const SYNTHETIC_CHECKS = [
   'journeys.hearts-start',
   'journeys.join-and-offline',
   'journeys.light-cycles-start',
+  ...MATCHMAKING_CHECKS,
   'journeys.multiplayer-game',
   'journeys.numberlink-packs',
   'journeys.pong-game',

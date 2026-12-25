@@ -62,3 +62,27 @@ test('short landscape rails leave space for the gap between each pair of seats',
     /\.playerRail\[data-seats-4plus="true"\] \{\s*padding-inline: 0;/
   );
 });
+
+test('compact multiplayer seats reserve a full name row before profiles arrive', () => {
+  const sheet = read(SHEET);
+  const arena =
+    sheet
+      .split(
+        '.playerRail[data-seats-3plus="true"] [data-profile-id] .chipFrame,'
+      )[1]
+      ?.split('@container')[0] ?? '';
+  expect(arena).toMatch(/& \.chipFacts \{\s*min-height: var\(--ui-space-xl\);/);
+  expect(arena).toMatch(
+    /& \.chipNameLine \{\s*min-height: var\(--ui-space-6\);/
+  );
+  expect(sheet).toMatch(/\.chipName \* \{[^}]*line-height: inherit;/);
+  expect(sheet).toMatch(
+    /\.chipName \[data-component="Badge"\] \{\s*vertical-align: middle;/
+  );
+});
+
+test('a changing multiplayer username takes the space left by the rating', () => {
+  const sheet = read(SHEET);
+  expect(sheet).toMatch(/& > span \{[^}]*display: flex;/);
+  expect(sheet).toMatch(/> span:first-child \{[^}]*flex: 1;/);
+});

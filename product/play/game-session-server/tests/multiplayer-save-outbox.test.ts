@@ -487,10 +487,10 @@ test('form-opponent-match pipelines waiting partition check and retry search loo
   expect(outcome?.notifyUserIds).toEqual([]);
   expect(tracked.waves()).toBeLessThanOrEqual(2);
   const partitionsWave = tracked.statements.find((entry) =>
-    entry.sql.includes('SELECT DISTINCT w.partition_signature')
+    entry.sql.includes('GROUP BY partition_signature, group_size')
   )?.wave;
   const waitingWave = tracked.statements.find((entry) =>
-    entry.sql.includes('FROM matchmaking_waiting AS w')
+    entry.sql.includes('JOIN chess_opponent_searches AS s')
   )?.wave;
   expect(partitionsWave).toBe(1);
   expect(waitingWave).toBe(1);

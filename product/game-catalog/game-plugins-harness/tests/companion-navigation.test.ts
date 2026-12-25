@@ -21,6 +21,7 @@ async function seekWhileThinking(
   labels: readonly string[]
 ) {
   const path = ui.get('companion-analysis-path');
+  await path.expect.visible();
   const root = present(await path.text(), 'empty variation');
   const first = present(labels[0], 'first move');
   const recorded = ui.get('companion-analysis-recorded');

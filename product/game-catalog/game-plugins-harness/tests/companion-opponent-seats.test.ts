@@ -34,6 +34,7 @@ async function openPractice(s: OpenHarness, id: string) {
   const original = present(await position(), 'original replay position');
   await ui.get('companion-analysis-open').tap();
   const path = ui.get('companion-analysis-path');
+  await path.expect.visible();
   const root = present(await path.text(), 'empty variation');
   const turn = ui.get('companion-analysis-turn');
   await ui.get('companion-opponent-start').tap();

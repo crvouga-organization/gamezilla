@@ -6,6 +6,7 @@ import './billing.steps';
 import './bug-reports.steps';
 import './client-config.steps';
 import './connect-four.steps';
+import './matchmaking-health.steps';
 import './contexts-health.steps';
 import './data-copies.steps';
 import './quoridor.steps';

@@ -7,6 +7,7 @@ import { SignInMethodsSection } from '@product/auth-client/sign-in-methods-secti
 import { Handles } from '@product/test-ids-shared/handles';
 
 import { cleanup, screen } from '@solidjs/testing-library';
+import { createSignal, flush } from 'solid-js';
 
 afterEach(cleanup);
 
@@ -53,17 +54,18 @@ test('the only-method note is the methods card last row, on phone and desktop', 
   }
 });
 
-test('the empty-provider loading row keeps a caption so provider rows do not shift Account downward', () => {
+test('Account reserves both captioned rows while the provider configuration syncs', () => {
+  const [ready, setReady] = createSignal(false);
   const time = createHarnessClock();
   renderWithI18n(() => (
     <ClockProvider clock={time.clock} timers={time.timers}>
-      <TaskContext scope="content" viewport={{ width: 390, height: 844 }}>
+      <TaskContext scope="content" viewport={{ width: 390, height: 757 }}>
         <SignInMethodsSection
           methods={{
-            status: 'loading',
+            status: ready() ? 'ready' : 'loading',
             syncFailed: false,
             identities: [],
-            providers: [],
+            providers: ready() ? ['google', 'apple'] : [],
           }}
           removing={null}
           onConnect={() => Promise.resolve()}
@@ -74,8 +76,20 @@ test('the empty-provider loading row keeps a caption so provider rows do not shi
       </TaskContext>
     </ClockProvider>
   ));
-  const title = screen.getByText('Loading your sign-in methods…');
-  const row = title.closest('[data-component="MenuRow"]');
-  expect(row).not.toBeNull();
-  expect(row?.textContent).toContain('Checking…');
+  const rows = () =>
+    screen
+      .getByTestId(Handles.accountSignInMethods)
+      .querySelectorAll('[data-component="MenuRow"]');
+  const loading = Array.from(rows());
+  expect(loading).toHaveLength(2);
+  expect(screen.getByText('Loading your sign-in methods…')).toBeTruthy();
+  expect(screen.getByText('Checking…')).toBeTruthy();
+  expect(loading[1]?.textContent?.trim()).toBe('');
+  setReady(true);
+  flush();
+  expect(
+    screen.getByTestId(Handles.accountSignInMethod('google'))
+  ).toBeTruthy();
+  expect(screen.getByTestId(Handles.accountSignInMethod('apple'))).toBeTruthy();
+  expect(rows()).toHaveLength(loading.length);
 });

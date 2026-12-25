@@ -72,14 +72,16 @@ test('four-player matching covers Hearts and only tests clocks where offered', (
 });
 
 // regression: clockless-games-enrolled-in-matched-game-ready-objective
-test('the matched-game-ready objective holds only games with turns and clock choices', () => {
-  const ids = specificationGames(
+test('automatic delivery covers every matchmaking game including clockless and multiplayer groups', () => {
+  const games = specificationGames(
     'product/play/specs/matched-game-ready.openslo.yaml',
     HARNESS_GAMES
-  ).map((game) => game.shared.id);
-  expect(ids).toContain('chess');
-  expect(ids).not.toContain('pong');
-  expect(ids.filter((id) => id.startsWith('light-cycles'))).toEqual([]);
+  );
+  expect(games.map((game) => game.shared.id)).toEqual(
+    HARNESS_GAMES.filter(
+      (game) => game.shared.registration.capabilities.matchmaking !== undefined
+    ).map((game) => game.shared.id)
+  );
 });
 
 // regression: clockless-games-measured-by-clock-choice-arrival

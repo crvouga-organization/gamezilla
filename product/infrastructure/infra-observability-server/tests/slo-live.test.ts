@@ -9,6 +9,7 @@ import type { ObjectivesBinding } from '@platform/openslo-shared/registry';
 import { integrityRules } from '@product/infra-observability-server/integrity-alerts';
 import { alertingBinding } from '@product/infra-observability-server/slo-alerts';
 import { metricMeasures } from '@product/infra-observability-server/slo-live';
+import { MATCHMAKING_CHECKS } from '@product/infra-observability-server/synthetic-checks';
 import type { Range, Traffic } from './metric-fixtures';
 import { DAY, gauge, httpTraffic, MINUTE, replays } from './metric-fixtures';
 import { readRepoFile } from './specs';
@@ -416,6 +417,7 @@ const games = [
   'journeys.hearts-start',
   'journeys.join-and-offline',
   'journeys.light-cycles-start',
+  ...MATCHMAKING_CHECKS,
   'journeys.multiplayer-game',
   'journeys.numberlink-packs',
   'journeys.pong-game',
@@ -434,7 +436,7 @@ const runs = (brokenFor: number) =>
       attributes: { 'app.synthetic.check': game },
       points: Array.from({ length: 168 }, (_, i) => ({
         atMs: NOW - i * HOUR - 60_000,
-        value: game === 'journeys.pong-game' && i < brokenFor ? 0 : 1,
+        value: game === 'journeys.matchmaking-pong' && i < brokenFor ? 0 : 1,
       })),
     })
   );
@@ -453,7 +455,13 @@ describe('one broken game among the journeys', () => {
         spec: 'live',
         nowMs: () => NOW,
         measure: metricMeasures({
-          source: staticMetricSource(runs(0).slice(1).flat()),
+          source: staticMetricSource(
+            runs(0)
+              .filter(
+                (_, index) => games[index] !== 'journeys.matchmaking-hearts'
+              )
+              .flat()
+          ),
           environment: ENV,
           slis: ['game-journeys-passing'],
         }),
@@ -462,7 +470,7 @@ describe('one broken game among the journeys', () => {
     expect(checked.results[0]?.evaluation.met).toBe(false);
   });
 
-  test('breaks the promise, and pages for that game alone, though fifteen of sixteen checks still pass', async () => {
+  test('breaks the promise, and pages for that game alone, when every other check passes', async () => {
     const judged = (brokenFor: number) =>
       checkObjectiveSpec({
         text: JOURNEYS,

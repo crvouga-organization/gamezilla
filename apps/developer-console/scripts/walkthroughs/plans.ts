@@ -26,6 +26,7 @@ import { decisions } from './actions/decisions';
 import { games } from './actions/games';
 import { local } from './actions/local';
 import { matches } from './actions/matches';
+import { matchmaking } from './actions/matchmaking';
 import { accounts, authenticate, friends, identities } from './actions/people';
 import {
   formMatch,
@@ -65,6 +66,7 @@ export const plans: Plan[] = [
   ...content,
   ...continuity,
   ...matches,
+  ...matchmaking,
   ...decisions,
   ...expansion,
 ];

@@ -4,11 +4,13 @@ import {
   useGameCuePort,
 } from '@product/turn-game-client/game-cue-port';
 import { createEffect } from 'solid-js';
+import type { useMultiplayerData } from './use-multiplayer-data';
 
 export type MatchedGameSeen = {
   readonly seeking: boolean;
   readonly waiting: boolean;
   readonly matched?: boolean | undefined;
+  readonly matchId?: string | null | undefined;
   readonly settled: boolean;
   readonly gameId: string | null;
   readonly playable: boolean;
@@ -47,6 +49,14 @@ function nextSearchingFrom(
   return current === undefined || !wasWaiting ? seen.gameId : current;
 }
 
+function expectedGameId(
+  seen: MatchedGameSeen,
+  pending: string | undefined
+): string | null {
+  const assigned = seen.matched ? seen.matchId : null;
+  return assigned ?? pending ?? seen.gameId;
+}
+
 export function createMatchedGameReady(
   cues: GameCuePort
 ): (seen: MatchedGameSeen) => void {
@@ -62,16 +72,18 @@ export function createMatchedGameReady(
     wasWaiting = seen.seeking && seen.waiting;
     searchHeard(seen, searchingFrom);
     if (!seen.seeking) return;
-    if (searchingFrom === undefined || seen.gameId === null) return;
-    if (seen.gameId === searchingFrom) return;
-    if (pairing?.gameId !== seen.gameId) {
+    if (searchingFrom === undefined) return;
+    const gameId = expectedGameId(seen, pairing?.gameId);
+    if (gameId === null || gameId === searchingFrom) return;
+    if (pairing?.gameId !== gameId) {
+      pairing?.finish(false);
       pairing = {
-        gameId: seen.gameId,
+        gameId,
         finish: beginExperience('matched-game-ready'),
       };
       cues.play('match-found');
     }
-    if (!seen.playable) return;
+    if (!seen.playable || seen.gameId !== gameId) return;
     pairing.finish(true);
     pairing = null;
     searchingFrom = undefined;
@@ -80,4 +92,23 @@ export function createMatchedGameReady(
 
 export function useMatchedGameReady(seen: () => MatchedGameSeen): void {
   createEffect(seen, createMatchedGameReady(useGameCuePort()));
+}
+
+export function useBoardReadiness(
+  data: ReturnType<typeof useMultiplayerData>,
+  boardPending: () => boolean
+) {
+  useMatchedGameReady(() => {
+    const gameId = data.stored()?.id ?? null;
+    return {
+      seeking: data.seeksForSpace(),
+      waiting: data.search()?.standing === 'waiting',
+      matched: data.search()?.standing === 'matched',
+      matchId: data.search()?.match_id,
+      settled: !data.scopeLoading() && !data.loading(),
+      gameId,
+      playable:
+        gameId !== null && data.game()?.id === gameId && !boardPending(),
+    };
+  });
 }

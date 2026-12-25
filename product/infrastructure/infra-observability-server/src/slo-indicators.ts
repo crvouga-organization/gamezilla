@@ -27,6 +27,7 @@ import { RECOVERY_INDICATORS } from './slo-recovery-indicators';
 import { JUDGED_TARGET_INDICATORS } from './slo-target-indicators';
 import type { RecordedCheck } from './synthetic-checks';
 import {
+  MATCHMAKING_CHECKS,
   RESTORE_DRILL_CHECK,
   SYNTHETIC_CHECK_DIMENSION,
   SYNTHETIC_CHECK_METRIC,
@@ -330,6 +331,7 @@ export const INDICATORS: readonly Indicator[] = [
       'journeys.hearts-start',
       'journeys.join-and-offline',
       'journeys.light-cycles-start',
+      ...MATCHMAKING_CHECKS,
       'journeys.multiplayer-game',
       'journeys.numberlink-packs',
       'journeys.pong-game',

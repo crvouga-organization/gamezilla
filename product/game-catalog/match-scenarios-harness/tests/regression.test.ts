@@ -8,6 +8,9 @@ import { regressionSuite } from '@platform/regression-testing-harness/regression
 import { findChessOpponent, timePasses } from '../src/actions';
 import { CHOICES, USUAL_OPENING } from '../src/choices';
 import { INVARIANT } from '../src/doubts';
+import { nextRequestArrivesAgain } from '../src/faults';
+import { truthOf } from '../src/game-ledger';
+import { PEOPLE } from '../src/people';
 import { MATCH_TARGETS, MATCHES } from '../src/targets';
 
 regressionSuite(MATCH_TARGETS, join(import.meta.dir, '..'));
@@ -36,3 +39,34 @@ test('two searches form the same match and run the same checks after replay', as
   expect(executionDigest(replayed)).toBe(executionDigest(played));
   expect(replayed.checks).toEqual(played.checks);
 });
+
+test.each(CHOICES.map((choice) => [choice.id, choice.seats] as const))(
+  '%s forms exactly one match when the final search arrives twice',
+  async (id, seats) => {
+    const target = seats === 2 ? MATCHES.pairs : MATCHES.groups;
+    await using run = await target.open(
+      exampleSetup('duplicate final search', {
+        choices: [id],
+        opening: USUAL_OPENING,
+        begins: 'apart',
+      })
+    );
+    const players = PEOPLE.slice(0, seats);
+    for (const person of players.slice(0, -1))
+      await run.apply(findChessOpponent, `${person}-phone`, id);
+    await run.apply(timePasses, 1000);
+    expect(await run.read(({ ledger }) => ledger.lives.all())).toHaveLength(0);
+    const last = `${present(players.at(-1), 'final player')}-phone`;
+    await run.apply(nextRequestArrivesAgain, last, 50);
+    await run.apply(findChessOpponent, last, id);
+    await run.apply(timePasses, 1000);
+    const matches = await run.read(({ ledger }) =>
+      ledger.lives.all().map(truthOf)
+    );
+    expect(matches).toHaveLength(1);
+    const match = present(matches[0], 'formed match');
+    expect(match.choice).toBe(id);
+    expect([...match.seats].sort()).toEqual([...players].sort());
+    expect((await run.finish()).failure).toBeNull();
+  }
+);

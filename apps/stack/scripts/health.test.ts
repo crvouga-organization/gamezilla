@@ -16,13 +16,18 @@ import {
   objectivesBinding,
 } from '@platform/openslo-shared/registry';
 import { slashPath } from '@platform/os-shared/slash-path';
+import { monitoredGames } from '@product/app-shell-harness/matchmaking-health';
+import {
+  checkOfFeature,
+  MATCHMAKING_CHECKS,
+} from '@product/infra-observability-server/synthetic-checks';
 import { REPO_ROOT, readPackageJson } from '../tests/health/health-fixtures';
 import { runHostLimitTests } from '../tests/health/health-host-limits-suite';
 import { runHealthRunTests } from '../tests/health/health-runs-suite';
 import { runHealthSelectionTests } from '../tests/health/health-selection-suite';
 import { laneRuns, runLanes } from './health';
 import { HOST_LIMITS } from './health-hosts';
-import { allSpecs, parseCli, selectSpecs } from './health-scope';
+import { allSpecs, parseCli, scopedSpecs, selectSpecs } from './health-scope';
 import type { StackManifest } from './manifest';
 import { RELEASE_ENVIRONMENT, releaseSpecs } from './release-selection';
 
@@ -115,6 +120,43 @@ test('the live entry binds the literal Connect Four journey steps', () => {
   expect(result.status, result.stdout + result.stderr).toBe(0);
 });
 
+const matchmakingPaths = monitoredGames.map(
+  ({ rules }) => 'product/journeys/specs/matchmaking-' + rules.id + '.feature'
+);
+
+test('every matchmaking game has its own five-second browser check in Health and Release', () => {
+  expect(matchmakingPaths.length).toBeGreaterThan(0);
+  expect(matchmakingPaths.map(checkOfFeature).sort()).toEqual(
+    [...MATCHMAKING_CHECKS].sort()
+  );
+  for (const paths of [
+    releaseSpecs(),
+    allSpecs(),
+    scopedSpecs(parseCli(['--synthetic'])),
+    scopedSpecs(parseCli(['--release'])),
+  ]) {
+    const selected = paths
+      .map((path) => slashPath(relative(REPO_ROOT, path)))
+      .filter((path) => path.startsWith('product/journeys/specs/matchmaking-'));
+    expect(selected.sort()).toEqual([...matchmakingPaths].sort());
+  }
+  for (const { rules } of monitoredGames) {
+    const path = 'product/journeys/specs/matchmaking-' + rules.id + '.feature';
+    const feature = parseFeature(
+      readFileSync(join(REPO_ROOT, path), 'utf8'),
+      path
+    );
+    expect(
+      feature.scenarios.map((s) => s.steps.map((step) => step.text))
+    ).toEqual([
+      [
+        'the last monitor searches for a ' + rules.id + ' match',
+        'every monitor sees the same ongoing match with a distinct side within 5 seconds',
+      ],
+    ]);
+  }
+});
+
 function assertJourneyBindings(entry: 'live' | 'release'): void {
   const dir = mkdtempSync(join(tmpdir(), 'release-step-registration-'));
   const manifest = join(dir, 'manifest.json');
@@ -135,6 +177,7 @@ function assertJourneyBindings(entry: 'live' | 'release'): void {
   );
   try {
     const steps = [
+      ...matchmakingPaths,
       'product/journeys/specs/battleship-game.feature',
       'product/journeys/specs/quoridor-game.feature',
       'product/games/battleship/specs/battleship-health.feature',
