@@ -7,7 +7,7 @@
   "issue": 3743,
   "failedAt": "16167359349b5c64882b82bd978baacf8919efd4",
   "minimumSteps": 23,
-  "supersededBy": null,
+  "supersededBy": "prepared-draw-older-than-record-after-room-ended",
   "replay": {
     "schema": "scenario-replay",
     "version": 1,
