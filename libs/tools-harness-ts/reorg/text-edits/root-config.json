@@ -605,6 +605,6 @@
   {
     "file": ".gitignore",
     "find": "/.overnight/\n",
-    "replace": "/.overnight/\n\n# Checkouts from before the package reorganization still hold ignored files,\n# secrets among them, under the old roots. Nothing tracked lives there.\n/libs/\n/pkgs/\n/apps/product-ts/\n/apps/product-api-ts/\n/apps/product-client-ts/\n/apps/product-client-swift/\n/apps/harness-ts/\n/apps/review-harness-ts/\n/apps/synthetic-population-worker-ts/\n"
+    "replace": "/.overnight/\n\n/libs/\n/pkgs/\n/apps/product-ts/\n/apps/product-api-ts/\n/apps/product-client-ts/\n/apps/product-client-swift/\n/apps/harness-ts/\n/apps/review-harness-ts/\n/apps/synthetic-population-worker-ts/\n"
   }
 ]
