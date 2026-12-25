@@ -1,5 +1,6 @@
 import type { Capability } from './determinism-catalog';
 import { fileKind, type PolicyFile, parseMarker } from './determinism-policy';
+import { workerBoundaryViolations } from './worker-boundary';
 
 const BROWSER_CAPABILITIES: readonly Capability[] = [
   'storage',
@@ -55,5 +56,9 @@ export function browserBoundaryViolations(input: {
       (path) =>
         `${path}: no longer reaches the browser directly — delete its exception in platform/build/workspace-cli-harness/scripts/browser-boundary.ts and lower MAX_BROWSER_EXCEPTIONS.`
     );
-  return [...direct, ...unused];
+  return [
+    ...direct,
+    ...unused,
+    ...files.flatMap((file) => workerBoundaryViolations(pkg, file)),
+  ];
 }

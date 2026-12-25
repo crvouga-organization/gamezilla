@@ -69,6 +69,8 @@ Defaults: 30 rows, 8,192 UTF-8 bytes, depth 3, 120,000 ms/child (2 h for `--full
 
 ## Integration and measurements
 
+Track off-main-thread work in the [client worker checklist](CLIENT_WORKERS.md).
+
 Use Storybook MCP only for local UI work on port 6006. `bun run agents:sync` maintains client configs. Without discovery, read AGENTS.md and both workspace skills.
 
 `stats` refreshes .cache/agent-imports.json. Source hashes, extractor code, Bun, TypeScript, root configs and lock data invalidate syntax entries. Corrupt JSON rebuilds automatically. Each run reads sources, paths, manifests and resolution live. `inspect Name` combines signature, references and callers in one TypeScript program.

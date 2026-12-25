@@ -244,6 +244,7 @@
         "$TURBO_ROOT$/platform/build/workspace-cli-harness/scripts/determinism-dependencies.ts",
         "$TURBO_ROOT$/platform/build/workspace-cli-harness/scripts/determinism-imports.ts",
         "$TURBO_ROOT$/platform/build/workspace-cli-harness/scripts/browser-boundary.ts",
+        "$TURBO_ROOT$/platform/build/workspace-cli-harness/scripts/worker-boundary.ts",
         "$TURBO_ROOT$/platform/build/workspace-cli-harness/scripts/determinism-lint.ts",
         "$TURBO_ROOT$/platform/build/workspace-cli-harness/scripts/determinism-policy.ts",
         "$TURBO_ROOT$/platform/build/workspace-cli-harness/scripts/intl-formatters.ts",
