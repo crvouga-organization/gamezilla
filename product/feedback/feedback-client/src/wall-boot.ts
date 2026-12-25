@@ -7,6 +7,7 @@ import { createCacheApiObjectStore } from '@platform/object-store-opfs-shared/im
 import { ObjectStoreImplInMemory } from '@platform/object-store-shared/impl-in-memory';
 import { captureEvidence } from '@product/ui-shell-client/evidence';
 import { browserDetails } from './browser-details';
+import { feedbackMedia } from './feedback-media';
 import { mountBugReports } from './mount-bug-reports';
 import type { ConnectionPort } from './ports';
 import {
@@ -112,8 +113,10 @@ export function mountBrowserBugReports(
   host: HTMLElement,
   early: EarlyBugReportEvents
 ) {
-  const { screenshot, normalizeImage, compressVideo } =
-    captureEvidence(document);
+  const { screenshot, normalizeImage, compressVideo } = captureEvidence(
+    document,
+    feedbackMedia
+  );
   const bugReports = mountBugReports({
     window,
     document,

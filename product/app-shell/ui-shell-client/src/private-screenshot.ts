@@ -1,5 +1,6 @@
 import { assert } from '@platform/assert-shared/singleton';
 import type {
+  EvidenceMediaPort,
   ScreenshotAnnotationMark,
   ScreenshotOptions,
   ScreenshotPort,
@@ -264,24 +265,39 @@ async function annotateNativeBytes(args: {
   return encodeCanvas(canvas, options?.signal);
 }
 
-async function tryNativeCapture(
+async function maskedNativeCapture(
   document: Document,
   view: BrowserWindow,
   options: ScreenshotOptions | undefined
-): Promise<ScreenshotFile | null> {
+): Promise<NativeCaptureResult | null> {
   const plugin = nativeCapturePlugin(view);
   if (!plugin || options?.signal?.aborted) return null;
   const restore = hidePrivateRegions(document);
   try {
     await nextFrame(view, options?.signal);
     if (options?.signal?.aborted) return null;
-    const result = await plugin.captureScreen({
+    return await plugin.captureScreen({
       maxWidth: MAX_WIDTH,
       quality: QUALITY,
     });
-    if (options?.signal?.aborted || typeof result.base64 !== 'string')
+  } finally {
+    restore();
+  }
+}
+
+async function tryNativeCapture(
+  document: Document,
+  view: BrowserWindow,
+  options: ScreenshotOptions | undefined,
+  media?: EvidenceMediaPort
+): Promise<ScreenshotFile | null> {
+  try {
+    const result = await maskedNativeCapture(document, view, options);
+    if (options?.signal?.aborted || typeof result?.base64 !== 'string')
       return null;
-    const bytes = decodeBase64(view, result.base64);
+    const decoded = await media?.decodeNative(result.base64, options?.signal);
+    if (options?.signal?.aborted) return null;
+    const bytes = decoded ?? decodeBase64(view, result.base64);
     const contentType =
       typeof result.contentType === 'string' &&
       result.contentType.startsWith('image/')
@@ -296,8 +312,6 @@ async function tryNativeCapture(
     });
   } catch {
     return null;
-  } finally {
-    restore();
   }
 }
 
@@ -378,15 +392,20 @@ function createCaptureOptions(
   };
 }
 
-async function encodeCanvas(
+export async function encodeCanvas(
   canvas: HTMLCanvasElement,
-  signal?: AbortSignal
+  signal?: AbortSignal,
+  quality = QUALITY,
+  maxBytes?: number
 ): Promise<ScreenshotFile | null> {
   const blob = await new Promise<Blob | null>((resolve) =>
-    canvas.toBlob(resolve, 'image/jpeg', QUALITY)
+    canvas.toBlob(resolve, 'image/jpeg', quality)
   );
   if (!blob || signal?.aborted) return null;
+  if (maxBytes !== undefined && (!blob.size || blob.size > maxBytes))
+    return null;
   const buffer = await blob.arrayBuffer();
+  if (signal?.aborted) return null;
   assert.nonNegativeInteger(
     buffer.byteLength,
     'encoded screenshot buffer length must be non-negative'
@@ -399,12 +418,13 @@ async function encodeCanvas(
 
 async function capture(
   document: Document,
-  options: ScreenshotOptions | undefined
+  options: ScreenshotOptions | undefined,
+  media?: EvidenceMediaPort
 ): Promise<ScreenshotFile | null> {
   const view = document.defaultView;
   const signal = options?.signal;
   if (!view || signal?.aborted) return null;
-  const native = await tryNativeCapture(document, view, options);
+  const native = await tryNativeCapture(document, view, options, media);
   if (native !== null || signal?.aborted) return native;
   const [module] = await Promise.all([library(), afterPaint(view, signal)]);
   if (signal?.aborted) return null;
@@ -429,11 +449,14 @@ async function capture(
   }
 }
 
-export function browserScreenshotPort(document: Document): ScreenshotPort & {
+export function browserScreenshotPort(
+  document: Document,
+  media?: EvidenceMediaPort
+): ScreenshotPort & {
   prepare(): void;
 } {
   return {
-    capture: (options) => capture(document, options).catch(() => null),
+    capture: (options) => capture(document, options, media).catch(() => null),
     prepare: () => void library().catch(() => undefined),
   };
 }
