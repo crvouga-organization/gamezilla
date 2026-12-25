@@ -12,16 +12,29 @@ export type Played<T> = {
   readonly replayed: Replayed;
 };
 
+export function replayLanes<T>(plays: readonly Play<T>[]) {
+  const isolated = plays.every(({ fidelity }) => fidelity === 'in-process');
+  const lanes = Map.groupBy(plays, (_, index) => (isolated ? index % 4 : 0));
+  return [...lanes.values()];
+}
+
 export async function playEach<T>(
   plays: readonly Play<T>[]
 ): Promise<readonly Played<T>[]> {
-  if (plays.length === 0) return [];
-  const results = await withScratchFolder((folder) =>
-    playReplays(
-      plays.map(({ key, replay, fidelity }) => ({ key, replay, fidelity })),
-      folder
+  const lanes = await Promise.allSettled(
+    replayLanes(plays).map((lane) =>
+      withScratchFolder((folder) =>
+        playReplays(
+          lane.map(({ key, replay, fidelity }) => ({ key, replay, fidelity })),
+          folder
+        )
+      )
     )
   );
+  const results = lanes.flatMap((lane) => {
+    if (lane.status === 'rejected') throw lane.reason;
+    return lane.value;
+  });
   const byKey = new Map(results.map((replayed) => [replayed.key, replayed]));
   return plays.map(({ key, subject }) => {
     const replayed = byKey.get(key);
