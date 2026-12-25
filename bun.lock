@@ -3841,6 +3841,8 @@
       "dependencies": {
         "@platform/assert-shared": "workspace:*",
         "@platform/async-shared": "workspace:*",
+        "@platform/clock-client": "workspace:*",
+        "@platform/clock-shared": "workspace:*",
         "@platform/http-context-client": "workspace:*",
         "@platform/object-store-client": "workspace:*",
         "@platform/object-store-shared": "workspace:*",
