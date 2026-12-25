@@ -1,4 +1,3 @@
-const ALNUM_ORDER = '0123456789abcdefghijklmnopqrstuvwxyz';
 const MIN_TYPO_LENGTH = 4;
 const TWO_EDIT_LENGTH = 7;
 const MIN_ID_PREFIX_LENGTH = 6;
@@ -22,10 +21,6 @@ export function normalizeSearchQuery(raw: string): string {
 
 export function userSearchHighlightQuery(raw: string): string {
   return raw.trim().replace(/^@+/, '').trim();
-}
-
-export function escapeLikePattern(raw: string): string {
-  return raw.replace(/[!%_]/g, '!$&');
 }
 
 export function collapseSearchSeparators(value: string): string {
@@ -57,25 +52,6 @@ function tokenizeNormalized(normalized: string): readonly string[] {
     .map((part) => part.replace(/^@+/, ''))
     .filter((part) => part.length > 0);
   return rawTokens;
-}
-
-function nextAlnumUpperBound(prefix: string): string | null {
-  for (let i = prefix.length - 1; i >= 0; i -= 1) {
-    const idx = ALNUM_ORDER.indexOf(prefix.charAt(i));
-    if (idx >= 0 && idx < ALNUM_ORDER.length - 1) {
-      return `${prefix.slice(0, i)}${ALNUM_ORDER.charAt(idx + 1)}`;
-    }
-  }
-  return null;
-}
-
-export function usernamePrefixBounds(
-  query: string
-): { readonly lower: string; readonly upper: string | null } | null {
-  const match = /^[0-9a-z]+/.exec(normalizeSearchQuery(query));
-  if (match === null) return null;
-  const lower = match[0];
-  return { lower, upper: nextAlnumUpperBound(lower) };
 }
 
 export function maxEditDistanceForLength(length: number): number {
@@ -367,7 +343,7 @@ function scoreTokens(
 ): number | null {
   if (normalized.length === 0) return null;
   const wholeScore = scoreSingleToken(normalized, candidate);
-  if (tokens.length <= 1) return wholeScore;
+  if (tokens.length === 0 || tokens.length === 1) return wholeScore;
   let sum = 0;
   for (const token of tokens) {
     const tokenScore = scoreSingleToken(token, candidate);

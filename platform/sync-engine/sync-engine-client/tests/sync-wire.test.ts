@@ -62,6 +62,8 @@ test('sync uses the wire actor and survives losing it after a write without repo
         const task = frame?.data;
         if (task && typeof task === 'object' && 'kind' in task)
           tasks.push(task.kind);
+        if (task && typeof task === 'object' && 'bytes' in task)
+          expect(task.bytes).toBeInstanceOf(Blob);
         if (loseReply) server.close();
         else client.post(raw);
       },

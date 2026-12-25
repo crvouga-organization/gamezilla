@@ -2,8 +2,10 @@ import { useLingui } from '@platform/lingui-solid-client/macro';
 import { Action } from '@platform/ui-semantic-client/semantic-action';
 import { Narrative } from '@platform/ui-semantic-client/semantic-content';
 import { Section } from '@platform/ui-semantic-client/semantic-section';
-import { ReplayControls } from '@product/sokoban-board-client/relay-replay';
-import { RelayFloor } from '@product/sokoban-board-client/warehouse';
+import {
+  RelayFloor,
+  ReplayControls,
+} from '@product/sokoban-board-client/warehouse';
 import {
   type RelayAction,
   type RelayRun,

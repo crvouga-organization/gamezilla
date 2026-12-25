@@ -4,8 +4,7 @@
   "private": true,
   "exports": {
     "./warehouse": "./src/warehouse.ts",
-    "./testing": "./src/testing.ts",
-    "./relay-replay": "./src/relay-replay.tsx"
+    "./testing": "./src/testing.ts"
   },
   "scripts": {
     "lint": "bun run ../../../../platform/build/workspace-cli-harness/scripts/lint-package.ts",

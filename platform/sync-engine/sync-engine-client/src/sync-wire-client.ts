@@ -9,7 +9,7 @@ import { raceUntilAborted } from '@platform/sync-engine-snapshots-client/race-un
 import { processWire, syncWire } from './sync-wire';
 
 type Task = Parameters<typeof processWire>[0];
-type Result = ReturnType<typeof processWire>;
+type Result = Awaited<ReturnType<typeof processWire>>;
 const runtime: { worker?: ActorRef<Task, Result> } = {};
 
 async function run(task: Task, signal?: AbortSignal): Promise<Result> {
@@ -92,7 +92,7 @@ export async function decodeSync(
 ): Promise<unknown> {
   const result = await run({
     kind: 'decode',
-    bytes: await response.arrayBuffer(),
+    bytes: await response.blob(),
     queryCount,
   });
   if (result.kind === 'invalid') throw new Error(result.message);

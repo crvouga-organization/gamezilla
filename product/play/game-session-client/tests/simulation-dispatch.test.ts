@@ -46,7 +46,7 @@ test.each(['closed', 'stalled'])(
     let accepted = Promise.withResolvers<void>();
     const options = {
       simulation,
-      gameId: 'pong',
+      gameId: raceGame.registration.rules.id,
       clock: { now: () => now },
       generation: () => 'race',
       isReady: () => true,

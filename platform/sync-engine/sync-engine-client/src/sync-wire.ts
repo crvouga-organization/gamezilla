@@ -14,7 +14,7 @@ import { fitUploadBatch } from './valid-mutation-response';
 type WireTask =
   | { kind: 'queries'; rows: readonly QueryRequestItem[] }
   | { kind: 'mutations'; rows: readonly MutationRequestItem[]; fit: boolean }
-  | { kind: 'decode'; bytes: ArrayBuffer; queryCount: number | undefined };
+  | { kind: 'decode'; bytes: Blob; queryCount: number | undefined };
 
 type Chunk = { count: number; body: string };
 type WireResult =
@@ -54,7 +54,7 @@ function queryBodies(rows: readonly QueryRequestItem[]): Chunk[] {
   return chunks;
 }
 
-export function processWire(task: WireTask): WireResult {
+export async function processWire(task: WireTask): Promise<WireResult> {
   if (task.kind === 'queries')
     return { kind: task.kind, chunks: queryBodies(task.rows) };
   if (task.kind === 'mutations') {
@@ -65,7 +65,9 @@ export function processWire(task: WireTask): WireResult {
     };
   }
   try {
-    const value: unknown = JSON.parse(new TextDecoder().decode(task.bytes));
+    const value: unknown = JSON.parse(
+      new TextDecoder().decode(await task.bytes.arrayBuffer())
+    );
     if (task.queryCount !== undefined)
       validateWireQueryBatch(extractResponses(value), task.queryCount);
     return { kind: task.kind, value };
@@ -94,7 +96,7 @@ export const syncWire: ActorDefinition<WireTask, WireResult> = {
     const { kind, bytes, queryCount, rows, fit } = value;
     if (kind === 'decode')
       return (
-        bytes instanceof ArrayBuffer &&
+        bytes instanceof Blob &&
         (queryCount === undefined || Number.isSafeInteger(queryCount))
       );
     if (!Array.isArray(rows)) return false;

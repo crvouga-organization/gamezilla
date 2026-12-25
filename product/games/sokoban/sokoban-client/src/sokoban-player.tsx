@@ -10,8 +10,8 @@ import {
   type PuzzlePreviewProps,
   usePuzzleLibraryNavigation,
 } from '@product/game-puzzle-client/puzzle-content-client';
-import { ReplayControls } from '@product/sokoban-board-client/relay-replay';
 import {
+  ReplayControls,
   WarehousePreview,
   WarehouseRun,
 } from '@product/sokoban-board-client/warehouse';

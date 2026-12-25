@@ -66,15 +66,7 @@ export class SimulationDispatch {
       'disabled dispatch cannot retain an actor'
     );
     const { gameId, simulation } = this.options;
-    if (
-      this.disabled ||
-      this.actor ||
-      !gameId ||
-      !['pong', 'light-cycles', 'light-cycles-3', 'light-cycles-4'].includes(
-        gameId
-      )
-    )
-      return;
+    if (this.disabled || this.actor || !gameId) return;
     try {
       const actor = openActor(
         simulationActor(gameId + '-simulation', simulation)
