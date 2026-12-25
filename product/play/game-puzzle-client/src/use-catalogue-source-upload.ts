@@ -95,6 +95,7 @@ async function sendSourceFile(
     catalogueSourceStream(file, source, signal),
     { contentType: CATALOGUE_SOURCE_CONTENT_TYPE }
   );
+  signal.throwIfAborted();
   phases.setSending(true);
   phases.setStaging(false);
   const submitted = await mutations.mutate(uploadCatalogueSource, {
