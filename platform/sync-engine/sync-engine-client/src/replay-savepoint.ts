@@ -1,6 +1,3 @@
-import { assert } from '@platform/assert-shared/singleton';
-import { ATTR } from '@platform/observability-shared/attributes';
-import { activeSpan } from '@platform/observability-shared/span';
 import type { SqlClient, SqlTx } from '@platform/sql-client-shared/interface';
 import sql, { raw } from '@platform/sql-shared/sql';
 import { isMutationError } from '@platform/sync-engine-shared/failures';
@@ -215,26 +212,4 @@ export async function replayPendingMutations(args: {
     await tx.run(sql`UPDATE sync_engine_mutations SET cache_replay_required = NULL
       WHERE client_id = ${deps.clientId} AND cache_replay_required = 1 AND deleted_at IS NULL`);
   }
-}
-
-export async function rebasePending(
-  tx: SqlClient,
-  deps: Pick<RebaseDeps, 'registry' | 'env' | 'clientId'>,
-  changed: Set<string>,
-  replay: 'all' | 'marked' = 'all'
-): Promise<boolean> {
-  const pending =
-    consumePreloadedPending(tx, replay) ??
-    (await readPendingMutations(tx, deps.clientId, replay));
-  activeSpan()?.setAttribute(ATTR.APP_SYNC_BATCH_SIZE, pending.length);
-  if (pending.length === 0) return false;
-  for (const row of pending) {
-    assert.ok(row.id.length > 0, 'sync_engine_mutations id must be non-empty');
-    assert.ok(
-      row.name.length > 0,
-      'sync_engine_mutations name must be non-empty'
-    );
-  }
-  await replayPendingMutations({ tx, deps, pending, changed, replay });
-  return true;
 }

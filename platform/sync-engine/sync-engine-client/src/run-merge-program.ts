@@ -8,10 +8,12 @@ import { withFrameworkMutations } from '@platform/sync-engine-shared/with-framew
 import {
   applyFullMerge,
   applyRowImages,
+  denyScope,
   reapplyPendingAfterWipe,
 } from './merge';
 import type { MergeProgramInput } from './merge-program';
 import { isOptimisticPeerCacheKnownEmpty } from './optimistic-peer-rows';
+import { applyResultSnapshotTx, SNAPSHOT_TABLES } from './result-merge';
 import { createTableChangeBus } from './table-change-bus';
 
 type ReplayContext = {
@@ -33,13 +35,49 @@ function transactionView(tx: SqlClient): SqlClient {
   return view;
 }
 
+async function runResult(
+  tx: SqlClient,
+  work: Extract<MergeProgramInput['work'], { kind: 'result' }>,
+  now: () => Date
+) {
+  const evicted = await applyResultSnapshotTx(
+    tx,
+    {
+      ...work.input,
+      isCurrent: () => true,
+      pinned: () => new Set(work.pinned),
+    },
+    now
+  );
+  return {
+    outcome: evicted === undefined ? 'stale' : 'applied',
+    rebased: false,
+    changed: SNAPSHOT_TABLES,
+    peerEmpty: false,
+    evicted,
+  };
+}
+
+function mergeReply(
+  db: SqlClient,
+  changed: ReadonlySet<string>,
+  outcome: 'applied' | 'stale',
+  rebased: boolean
+) {
+  return {
+    outcome,
+    rebased,
+    changed: [...changed],
+    peerEmpty: isOptimisticPeerCacheKnownEmpty(db),
+  };
+}
+
 export async function runMergeProgram(
   tx: SqlClient,
   input: MergeProgramInput,
   createId: () => string,
   load: (gamesLoaded: boolean) => Promise<ReplayContext>
 ) {
-  assert.nonEmptyString(input.clientId, 'Merge program requires a client id');
   assert.string(input.identity.deviceId, 'Merge program requires a device id');
   const db = transactionView(tx);
   const bus = createTableChangeBus();
@@ -52,13 +90,19 @@ export async function runMergeProgram(
     now: () => new Date(input.nowIso),
     createId,
   };
+  const { work } = input;
+  if (work.kind === 'result') return runResult(db, work, env.now);
+  if (work.kind === 'deny') {
+    await denyScope({ db, bus, env }, work.args);
+    return mergeReply(db, changed, 'applied', false);
+  }
+  assert.nonEmptyString(input.clientId, 'Replay requires a client id');
   const registry = async () => {
     const context = await load(input.gamesLoaded);
     Object.assign(env, context.services);
     return withFrameworkMutations(context.registry);
   };
   const deps = { db, bus, registry, env, clientId: input.clientId };
-  const { work } = input;
   let rebased = false;
   let outcome: 'applied' | 'stale' = 'applied';
   switch (work.kind) {
@@ -79,10 +123,5 @@ export async function runMergeProgram(
     default:
       throw new Error('Unknown merge program');
   }
-  return {
-    outcome,
-    rebased,
-    changed: [...changed],
-    peerEmpty: isOptimisticPeerCacheKnownEmpty(db),
-  };
+  return mergeReply(db, changed, outcome, rebased);
 }
