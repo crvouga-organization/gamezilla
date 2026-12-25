@@ -12,6 +12,23 @@
   gap: var(--ui-space-2);
   min-width: 0;
 }
+.terms {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  column-gap: var(--ui-space-2);
+  min-width: 0;
+  color: var(--ui-color-text-secondary);
+}
+.fact {
+  color: inherit;
+  white-space: nowrap;
+}
+.fact + .fact::before {
+  content: "·";
+  margin-inline-end: var(--ui-space-2);
+}
+
 @container game-column (max-width: 879px) {
   .headingTitle h1 {
     font-size: var(--ui-font-size-xl);

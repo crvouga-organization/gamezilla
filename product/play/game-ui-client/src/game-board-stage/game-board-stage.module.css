@@ -4,6 +4,10 @@
   }
 }
 
+.bounded {
+  height: min(70vh, 480px);
+}
+
 .region {
   display: flex;
   flex-direction: column;
