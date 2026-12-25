@@ -1,5 +1,6 @@
 // @io-wall-ok clock network
 
+import { browserSyncFetch } from '@platform/browser-client/sync-post';
 import { webPageLifecycle } from '@platform/browser-client/web-page-lifecycle';
 import { monotonicClock, wallTimers } from '@platform/clock-shared/wall';
 import { bootBrowserObservability } from '@product/app-root-client/boot-browser-observability';
@@ -35,10 +36,13 @@ if (import.meta.hot) import.meta.hot.dispose(actors.dispose);
 
 const offline = wallOfflineNetworkController();
 const platform = await loadPlatformPorts();
-const http = {
+const direct = {
   fetch: (input: RequestInfo | URL, init?: RequestInit) =>
     globalThis.fetch(input, init),
 };
+const sync = platform ? undefined : browserSyncFetch(direct.fetch);
+if (import.meta.hot && sync) import.meta.hot.dispose(sync.dispose);
+const http = sync ?? direct;
 const clientEnv = wallClientEnv({
   http,
   ...(platform && { platform }),

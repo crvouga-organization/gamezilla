@@ -33,6 +33,16 @@ export const DATA_TRANSPORT_OWNERS: readonly DataTransportOwner[] = [
       'operator tooling that publishes the offer to the provider catalog; never ships to a client',
   },
   {
+    path: 'platform/system/browser-client/src/sync-post.ts',
+    category: 'ENGINE_TRANSPORT',
+    reason: 'routes only protocol-tagged sync query and mutation requests',
+  },
+  {
+    path: 'platform/system/browser-client/src/sync-post.actor.ts',
+    category: 'ENGINE_TRANSPORT',
+    reason: 'injects browser fetch into the dedicated sync transport worker',
+  },
+  {
     path: 'apps/client/src/main.tsx',
     category: 'ENGINE_TRANSPORT',
     reason: WALL,

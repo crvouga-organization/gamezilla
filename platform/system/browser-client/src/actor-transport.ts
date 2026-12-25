@@ -65,11 +65,19 @@ function watchdog(timers: Timers) {
   return { clear, arm };
 }
 
+function onFailure(state: { completed: boolean }, reject: Failure): Failure {
+  return (error) => {
+    state.completed = false;
+    reject(error);
+  };
+}
+
+type Session = { timeout: number; active: Set<Failure> };
 function clientPort(
   name: string,
   acquire: Acquire,
   timers: Timers,
-  { timeout, active }: { timeout: number; active: Set<Failure> }
+  { timeout, active }: Session
 ): ActorPort {
   const { port1, port2 } = new MessageChannel();
   const controller = new AbortController();
@@ -77,13 +85,13 @@ function clientPort(
   const { clear, arm } = watchdog(timers);
   let pending = 0;
   const state = { ready: false, completed: false };
-  let fail: Failure = () => {};
+  let fail: Failure;
   const port = endpoint(port1, () => {
     controller.abort();
     active.delete(fail);
     clear();
-    if (!current) return port2.close();
-    returnSlot(current, port1, state.completed && pending === 0);
+    if (current) returnSlot(current, port1, state.completed && pending === 0);
+    else port2.close();
   });
   return {
     ...port,
@@ -95,10 +103,7 @@ function clientPort(
         arm(UNRESPONSIVE_MS, 'Actor worker stalled', fail);
     },
     listen(receive, reject) {
-      fail = (error) => {
-        state.completed = false;
-        reject(error);
-      };
+      fail = onFailure(state, reject);
       active.add(fail);
       arm(timeout, 'Actor worker startup timed out', fail);
       port.listen((data) => {
@@ -114,9 +119,11 @@ function clientPort(
       }, fail);
       void acquire(controller.signal)
         .then((lease) => {
-          if (controller.signal.aborted) return lease.release(false);
-          current = lease;
-          connect(name, lease, port2, fail);
+          if (controller.signal.aborted) lease.release(false);
+          else {
+            current = lease;
+            connect(name, lease, port2, fail);
+          }
         })
         .catch(() => fail(new Error('Actor worker unavailable')));
     },
@@ -159,10 +166,11 @@ export function browserActorHost(
       });
     try {
       const worker = startWorker(url, name);
-      const acquire = async () => ({
-        resource: worker,
-        release: () => worker.terminate(),
-      });
+      const acquire = () =>
+        Promise.resolve({
+          resource: worker,
+          release: () => worker.terminate(),
+        });
       return clientPort(name, acquire, timers, { timeout: timeoutMs, active });
     } catch {
       return null;

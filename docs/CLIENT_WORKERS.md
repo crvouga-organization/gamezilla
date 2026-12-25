@@ -46,7 +46,7 @@ Keep actor identity and state ownership independent of the execution host. Featu
 - [x] **A08** Implement asynchronous local delivery with private state, ordered mailboxes and explicit behavior while a handler awaits I/O. Test reentrancy and avoid actor request cycles.
 - [x] **A09** Build a deterministic host with a virtual clock, controlled delivery and structured cloning. Test the same protocol against local and real worker hosts.
 - [x] **A10** Implement a dedicated worker host with startup handshake, version negotiation, correlated requests, timeouts, cancellation and cleanup. Register implementations locally by ID instead of sending functions.
-- [ ] **A11** Prove W07 in both hosts. Stream verdicts, cancel on navigation and compare outputs with the existing reviewer. Record bundle and latency measurements.
+- [x] **A11** Prove W07 in both hosts. Stream verdicts, cancel on navigation and compare outputs with the existing reviewer. Record bundle and latency measurements.
 - [ ] **A12** Implement supervision for start, suspend, resume, stop and failure. Bound restart attempts, settle outstanding requests, restore state and resubscribe from a verified revision.
 - [ ] **A13** Define overload behavior per message type. Preserve discrete inputs and committed order, persist writes, coalesce replaceable movement and presence, cancel stale searches, recover snapshot gaps and sample telemetry.
 - [ ] **A14** Make retries safe across a crash after commit and before acknowledgement. Use durable mutation IDs and reconciliation. Test that a timeout never triggers a duplicate effect.
@@ -95,14 +95,14 @@ Prioritize these first. Move related steps together when that avoids copying res
 - [ ] **W03** Run bot search and game engine evaluation for local opponents.
 - [x] **W04** Calculate local query result hashes near SQLite.
 - [x] **W05** Compare watched SQL results and publish only changed rows.
-- [ ] **W06** Fetch sync responses, parse payloads and validate them before merging.
+- [x] **W06** Fetch sync responses, parse payloads and validate them before merging.
 - [ ] **W07** Review completed games and stream move grades and alternative lines.
 - [x] **W08** Load and verify Word Tiles dictionaries and build reusable trie indexes.
 - [ ] **W09** Decode WebSocket messages and route pubsub events to subscribers.
 - [x] **W10** Batch, size, serialize and encode outgoing query requests.
 - [ ] **W11** Reconcile active subscriptions and apply refresh responses.
 - [ ] **W12** Run fixed-step realtime physics and game simulation.
-- [ ] **W13** Predict state, roll back late inputs and resimulate affected ticks.
+- [x] **W13** Predict state, roll back late inputs and resimulate affected ticks.
 - [ ] **W14** Send queued mutations and schedule retries without duplicating writes.
 - [x] **W15** Stream compressed catalogue imports through decompression, header checks and upload.
 
@@ -260,6 +260,8 @@ Add the latest update first. Use one row per change or decision and link durable
 
 | Date | IDs | Owner | Status or decision | Change, tests and measurements | Next action or blocker |
 |---|---|---|---|---|---|
+| 2026-12-25 | A11, W13 | Codex | Moved | [Chess parity](CLIENT_WORKER_EVIDENCE.md#computation-and-data), 475,817-byte worker chunk (75,453 gzip). [Pong](CLIENT_WORKER_EVIDENCE.md#sync-and-realtime) matched local output for 100 repeated snapshots. Median dispatch 0.002 ms, round trip 0.028 ms, inline 0.003 ms. | Measure real frame pacing on devices. |
+| 2026-12-25 | W06, W14 | Codex | Warm browser requests moved | [Dispatch and fallback](CLIENT_WORKER_EVIDENCE.md#sync-and-realtime) | Retry timing and upload ownership remain with sync. |
 | 2026-12-25 | A15, W02, W06, W11 | Codex | Partial | [Actor inspection](CLIENT_WORKER_EVIDENCE.md#execution-and-ownership) and [sync measurements](CLIENT_WORKER_EVIDENCE.md#sync-and-realtime) | Profile the complete transaction and verify browser frame impact. |
 | 2026-12-25 | W08, W32, W41, W61–W65 | Codex | Moved dictionary work and optimized local search and grouping | [Tests and profiles](CLIENT_WORKER_EVIDENCE.md#computation-and-data) | Measure cold dictionaries and uncapped pickers. |
 | 2026-12-25 | A01, A03, A05, A08–A10, A18 | Codex | Implemented | [Ownership, protocol and tests](CLIENT_WORKER_EVIDENCE.md#execution-and-ownership) | Profile cold startup and recovery on devices. |
