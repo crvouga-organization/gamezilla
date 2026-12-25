@@ -18,17 +18,17 @@ import {
   SubmitSimulationInput,
 } from './simulation-messages';
 import { SimulationPlayhead } from './simulation-playhead';
-import { simulationPredictionErrors } from './simulation-prediction-errors';
-import { reconcileTimeline } from './simulation-reconcile';
 import type { ReplicaOptions } from './simulation-replica-options';
 import { UNKNOWN_SIMULATION_ORIGIN } from './simulation-replica-origin';
 import {
   acceptedSnapshot,
   arrivalIntervalMs,
+  reconcileTimeline,
   replicaAuthorityTick,
   replicaCommandOutbox,
   replicaInputLead,
   replicaPresentationDelayMs,
+  simulationPredictionErrors,
   startsNewPlayback,
 } from './simulation-replica-snapshots';
 import { SimulationSpectatorPlayback } from './simulation-spectator-playback';
@@ -82,6 +82,10 @@ export class SimulationReplica {
   private requestFrame: ((target: number) => void) | undefined;
 
   offload(request: ((target: number) => void) | undefined): void {
+    assert.ok(
+      request === undefined || typeof request === 'function',
+      'frame requester must be callable'
+    );
     this.requestFrame = request;
     this.remoteWindow = null;
   }
@@ -92,6 +96,7 @@ export class SimulationReplica {
       frame.tick !== this.timeline?.confirmedTick()
     )
       return;
+    assert.nonNegativeInteger(frame.tick, 'prepared tick must be nonnegative');
     this.remoteWindow = frame.watched;
     if (!frame.watched)
       this.timeline.restorePrediction(frame.states, frame.pending);
@@ -196,6 +201,12 @@ export class SimulationReplica {
     state: unknown,
     prepared?: PreparedSimulation
   ): readonly number[] {
+    assert.ok(
+      !prepared ||
+        (prepared.tick === snapshot.tick &&
+          prepared.revision === snapshot.revision),
+      'prepared prediction must match the snapshot'
+    );
     const { simulation, origin } = this.options;
     const { timeline, comparison } = reconcileTimeline(
       simulation,
