@@ -214,17 +214,11 @@ export type DetailPurpose =
 
 export function detailPlan(purpose: DetailPurpose, layout: LayoutMode) {
   switch (purpose) {
-    case 'help':
-      return {
-        task: false,
-        initiallyOpen: false,
-        presentation:
-          layout === 'wide' ? ('modal' as const) : ('responsive' as const),
-      };
     case 'configuration':
       return { task: true, initiallyOpen: layout === 'wide' };
     case 'alternatives':
       return { task: true, initiallyOpen: false };
+    case 'help':
     case 'diagnostics':
     case 'archive':
     case 'reference':

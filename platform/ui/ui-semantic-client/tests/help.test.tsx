@@ -5,7 +5,7 @@ import { Details, Narrative } from '../src/semantic-content';
 import { TaskContext } from './task-context';
 
 for (const [width, placement] of [
-  [390, 'sheetBottomEnter'],
+  [390, 'dialogEnter'],
   [1280, 'dialogEnter'],
 ] as const) {
   test(`optional help opens as ${placement} and closes without leaving the task`, () => {

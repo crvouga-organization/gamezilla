@@ -32,8 +32,8 @@ async function checkEntry(s: OpenHarness, id: string, local: boolean) {
   if (id !== 'pong') expect(await selectedSetupMode(ui, id)).toBe(true);
   const create = ui.get('game-session-create');
   const oneDevice = ui.get('friend-device-local');
-  await create.expect.text('Open table for anyone here');
-  await ui.get('play-friend-opponents').expect.visible();
+  await create.expect.text('Create game');
+  await ui.get('play-friend-challenge').expect.hidden();
   await expectNoClock(s);
   if (!local) {
     await ui.get('friend-device').expect.hidden();
@@ -43,7 +43,7 @@ async function checkEntry(s: OpenHarness, id: string, local: boolean) {
   await oneDevice.expect.text('One device');
   await oneDevice.tap();
   await create.expect.text('Start game');
-  await ui.get('play-friend-opponents').expect.hidden();
+  await ui.get('play-friend-challenge').expect.hidden();
   await expectNoClock(s);
 }
 

@@ -29,6 +29,8 @@ export type SelectProps<T extends SelectValue = string> = {
   label?: JSX.Element | undefined;
   /** Title in the surface; defaults to `label` when set, else `"Choose"`. */
   surfaceTitle?: JSX.Element | undefined;
+  /** The semantic layer chooses placement based on the available room and option count. */
+  surfacePresentation?: 'dropdown' | 'modal' | 'responsive' | undefined;
   /** Content rendered at the top of the surface body (below the title). */
   surfaceExtra?: JSX.Element | undefined;
   disabled?: boolean | undefined;

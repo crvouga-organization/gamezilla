@@ -5,6 +5,7 @@ import { PlacedHeading } from '@platform/ui-client/heading';
 import { IconButton } from '@platform/ui-client/icon-button';
 import { ResponsiveSurface } from '@platform/ui-client/responsive-surface';
 import { Code, P, SwapText, Text } from '@platform/ui-client/text';
+import { useThemeLayout } from '@platform/ui-client/theme-context';
 import { useLayoutMode } from '@platform/ui-client/use-layout-mode';
 import type { JSX } from '@solidjs/web';
 import { createSignal, Show, untrack } from 'solid-js';
@@ -19,6 +20,7 @@ import {
   type Significance,
   significancePolicy,
 } from './content-policy';
+import { surfacePolicy } from './interaction-policy';
 import type { Tracking } from './structure-policy';
 
 type ContentProps = {
@@ -161,7 +163,7 @@ type DetailsProps = {
 };
 
 function HelpDetails(props: DetailsProps): JSX.Element {
-  const layout = useLayoutMode();
+  const { layout } = useThemeLayout();
   const [open, setOpen] = createSignal(false);
   return (
     <>
@@ -183,7 +185,7 @@ function HelpDetails(props: DetailsProps): JSX.Element {
         visible={open()}
         title={props.title}
         size="small"
-        presentation={detailPlan('help', layout()).presentation}
+        presentation={surfacePolicy.panel(layout(), 'help')}
         onClose={() => setOpen(false)}
         dataSet={props.dataSet}
       >
@@ -209,7 +211,7 @@ function HelpDetails(props: DetailsProps): JSX.Element {
 export function Details(props: DetailsProps): JSX.Element {
   const layout = useLayoutMode();
   const initial = untrack(() => detailPlan(props.purpose, layout()));
-  if (initial.presentation) return <HelpDetails {...props} />;
+  if (props.purpose === 'help') return <HelpDetails {...props} />;
   if (initial.task) {
     return (
       <DisclosureCard

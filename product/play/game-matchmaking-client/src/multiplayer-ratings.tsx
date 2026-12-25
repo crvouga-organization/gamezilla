@@ -130,7 +130,7 @@ export function MultiplayerRatingGames(props: {
           purpose="citation"
           testId={`multiplayer-rating-${props.rating.pool}-settles`}
         >
-          <Trans>the “?” goes once your rating settles</Trans>
+          <Trans>“?” means your rating is still an estimate</Trans>
         </Phrase>
       </Show>
     </>

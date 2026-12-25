@@ -1,4 +1,5 @@
 import type { UiCueChoice } from '@platform/ui-client/theme-context';
+import { getBreakpoint } from '@platform/ui-shared/breakpoints';
 import type { JSX } from '@solidjs/web';
 import type { CommandIntent } from './action-policy';
 import type { Tracking } from './structure-policy';
@@ -93,7 +94,7 @@ type SurfacePlan = Pick<
   ResponsiveSurfaceProps,
   'presentation' | 'size' | 'height' | 'maxHeight' | 'kind'
 >;
-export const surfacePlan: Readonly<Record<SurfacePurpose, SurfacePlan>> = {
+const surfacePlan: Readonly<Record<SurfacePurpose, SurfacePlan>> = {
   credentials: { presentation: 'modal' },
   decision: { presentation: 'modal' },
   denial: { presentation: 'modal', size: 'small', kind: 'alert' },
@@ -111,6 +112,24 @@ export const surfacePlan: Readonly<Record<SurfacePurpose, SurfacePlan>> = {
   details: { size: 'large' },
   form: { size: 'medium' },
 };
+
+type Viewport = { width: number; height: number };
+
+function panel(view: Viewport, content: 'help' | 'grouped' | 'directory') {
+  if (content === 'help' && view.height >= 320) return 'modal';
+  if (content === 'grouped' && getBreakpoint(view.width) === 'desktop')
+    return 'modal';
+  return 'responsive';
+}
+
+function choice(view: Viewport, rows: number) {
+  const listHeight = rows * 48;
+  if (listHeight <= Math.min(288, view.height * 0.4)) return 'dropdown';
+  const fitsDialog = listHeight + 96 <= view.height * 0.85;
+  return panel(view, fitsDialog ? 'grouped' : 'directory');
+}
+
+export const surfacePolicy = { defaults: surfacePlan, choice, panel };
 
 export type Consequence =
   | 'destructive'

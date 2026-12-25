@@ -249,9 +249,7 @@ export const HowItWorks: Story = {
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement.ownerDocument.body);
     await userEvent.click(await canvas.findByTestId('multiplayer-guide'));
-    await expect(
-      await canvas.findByText('Casual or rated, you choose')
-    ).toBeVisible();
+    await expect(await canvas.findByText('Cancel a search')).toBeVisible();
   },
 };
 
@@ -430,6 +428,8 @@ export const FleetPresets: Story = {
     await userEvent.click(
       await canvas.findByTestId('multiplayer-clock-select')
     );
+    const presets = await canvas.findByTestId('multiplayer-presets');
+    await userEvent.click(presets);
     const salvo = await canvas.findByTestId('multiplayer-preset-salvo');
     await userEvent.click(salvo);
     await expect(
@@ -522,6 +522,8 @@ export const NothingRatedYet: Story = {
     await userEvent.click(await canvas.findByTestId('multiplayer-clock-guide'));
     await expect(
       await canvas.findByTestId('multiplayer-rating-settles')
-    ).toHaveTextContent('It goes after 12 rated games.');
+    ).toHaveTextContent(
+      'Your rating is an estimate until you’ve played 12 rated games.'
+    );
   },
 };

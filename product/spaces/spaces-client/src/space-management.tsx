@@ -123,6 +123,7 @@ export function SpaceManagement(props: Props): JSX.Element {
         presenceOnly={presenceOnly()}
         people={
           <SpaceMemberRoster
+            onInvited={props.onClose}
             spaceId={props.spaceId}
             visible={props.page.tab === 'people'}
             accessPeople={accessPeople()}

@@ -5,6 +5,7 @@ import type { GameSessionScreenViewProps } from '@product/game-session-client/ga
 import type { GameSessionInput } from '@product/game-session-shared/game-session-choice';
 import { cleanup, fireEvent, screen } from '@solidjs/testing-library';
 import { frameProps, mountFrame } from './frame-fixture';
+import { mountWithPeople } from './friend-people-fixture';
 
 afterEach(cleanup);
 
@@ -55,10 +56,10 @@ test('someone who cannot open a table is told the host does, and is offered no c
   );
 });
 
-test('Play a Friend lists the other people in the space, each one press from a game with them', () => {
+test('People invites the selected person with one press', () => {
   const challenged: string[] = [];
   const chosen: GameSessionInput[] = [];
-  mountFrame(() =>
+  mountWithPeople(() =>
     entryProps({
       canCreate: true,
       opponents: [
@@ -74,7 +75,7 @@ test('Play a Friend lists the other people in the space, each one press from a g
     })
   );
   const people = screen.getAllByTestId('play-friend-challenge');
-  expect(people.map((row) => row.textContent)).toEqual([
+  expect(people.map((row) => row.getAttribute('aria-label'))).toEqual([
     expect.stringContaining('bob'),
     expect.stringContaining('carol'),
   ]);
@@ -82,24 +83,23 @@ test('Play a Friend lists the other people in the space, each one press from a g
   expect(challenged).toEqual(['carol-id']);
   expect(chosen).toEqual([]);
   expect(screen.getByTestId('game-session-create').textContent).toBe(
-    'Open table for anyone here'
+    'Create game'
   );
 });
 
-test('alone in the space, the host can invite a friend', () => {
+test('alone in the space, the host can create a game without an empty roster', () => {
   mountFrame(() => entryProps({ canCreate: true, opponents: [] }));
-  expect(screen.getByTestId('play-friend-nobody').textContent).toContain(
-    'Invite a friend'
-  );
+  expect(screen.queryByTestId('play-friend-nobody')).toBeNull();
+  expect(screen.getByTestId('game-session-create')).toBeEnabled();
   expect(screen.queryByTestId('play-friend-challenge')).toBeNull();
 });
 
 test('someone who cannot open a table is shown nobody to invite', () => {
-  mountFrame(() =>
+  mountWithPeople(() =>
     entryProps({
       canCreate: false,
       opponents: [{ person: 'bob-id', plainName: 'bob', disabled: false }],
     })
   );
-  expect(screen.queryByTestId('play-friend-opponents')).toBeNull();
+  expect(screen.queryByTestId('play-friend-challenge')).toBeNull();
 });

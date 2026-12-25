@@ -124,16 +124,10 @@ function PlayersNeeded(props: {
   return (
     <Show
       when={props.find.timed}
-      fallback={
-        <Trans>
-          A game needs {count()} players including you. Find {count() - 1} other
-          players.
-        </Trans>
-      }
+      fallback={<Trans>We’ll find {count() - 1} more players.</Trans>}
     >
       <Trans>
-        A game needs {count()} players including you. Find {count() - 1} other
-        players at the same clock choice.
+        We’ll find {count() - 1} more players who chose the same time.
       </Trans>
     </Show>
   );
@@ -150,20 +144,10 @@ function MatchNotes(props: {
         </Phrase>{' '}
       </Show>
       <Phrase purpose="citation" testId="multiplayer-find-space">
-        <Show
-          when={props.match.find.players > 2}
-          fallback={
-            <Trans>
-              The game opens in this space, where everyone can watch. Your
-              opponent plays from their own space.
-            </Trans>
-          }
-        >
-          <Trans>
-            The game opens in this space, where everyone can watch. Other
-            players join from their own spaces.
-          </Trans>
-        </Show>
+        <Trans>
+          Everyone in this space can watch. Other players join from their own
+          spaces.
+        </Trans>
       </Phrase>
     </Narrative>
   );
@@ -339,7 +323,7 @@ function MatchGuide(props: { readonly match: FindProps }): JSX.Element {
       <Show when={find().fresh === true}>
         <Narrative purpose="metadata" testId="multiplayer-unavailable">
           <Phrase purpose="citation" update="event">
-            <Trans>No match here yet. Your first search starts one.</Trans>
+            <Trans>Find an opponent to play your first match.</Trans>
           </Phrase>
         </Narrative>
       </Show>

@@ -259,6 +259,7 @@ export function Action(props: ActionProps): JSX.Element {
 }
 
 const operations = {
+  'invite-to-play': UserPlusIcon,
   'randomize-seed': ShuffleIcon,
   'copy-seed': CopyIcon,
   'undo-wall': UndoIcon,

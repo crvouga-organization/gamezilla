@@ -19,6 +19,7 @@ async function playing() {
   run.local.answer();
   await screen.findByText(start);
   expect(screen.getByText('Puzzles ready: 4')).toBeVisible();
+  expect(screen.getByText('How many can you solve in a minute?')).toBeVisible();
   click(start);
   return run;
 }
@@ -161,6 +162,9 @@ test('survival rules are available before the first move', async () => {
   const run = mountSprint('alice', new KvImplInMemory(), 'survival');
   run.local.answer();
   await screen.findByText('Start survival');
+  expect(screen.getByText('How many can you solve in a row?')).toBeVisible();
+  expect(screen.getByText(/Take your time/)).toBeVisible();
+  expect(screen.queryByText('Run history')).toBeNull();
   click('Survival rules');
   expect(
     screen.getByText(/The first wrong move ends your streak/)

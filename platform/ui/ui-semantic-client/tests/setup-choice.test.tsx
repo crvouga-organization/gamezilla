@@ -44,8 +44,15 @@ for (const [width, placement] of [
       for (const field of [mode, time]) {
         field.click();
         flush();
-        expect(view.getByRole('dialog')).toBeDefined();
-        expect(document.querySelector(`.${placement}`)).not.toBeNull();
+        if (field === mode) {
+          expect(
+            document.querySelector('[data-component="Popover"]')
+          ).not.toBeNull();
+          expect(document.querySelector(`.${placement}`)).toBeNull();
+        } else {
+          expect(view.getByRole('dialog')).toBeDefined();
+          expect(document.querySelector(`.${placement}`)).not.toBeNull();
+        }
         (field === mode
           ? view.getByRole('option')
           : view.getByTestId('fast')

@@ -179,6 +179,13 @@ function SelectMenuButton<T extends SelectValue>(props: {
   );
 }
 
+function usesPanel<T extends SelectValue>(config: SelectProps<T>): boolean {
+  if (config.searchable || config.surfaceExtra != null) return true;
+  if (config.surfacePresentation)
+    return config.surfacePresentation !== 'dropdown';
+  return config.surfaceTitle != null;
+}
+
 function selectBody<T extends SelectValue>(
   chrome: SelectChrome<T>
 ): JSX.Element {
@@ -188,11 +195,7 @@ function selectBody<T extends SelectValue>(
       onPick={chrome.onPick}
       listboxId={chrome.listboxId}
       listboxLabel={chrome.name}
-      fill={
-        chrome.props.searchable === true ||
-        chrome.props.surfaceExtra != null ||
-        chrome.props.surfaceTitle != null
-      }
+      fill={usesPanel(chrome.props)}
     />
   );
 }
@@ -227,11 +230,8 @@ function selectControl<T extends SelectValue>(args: {
           <SelectLabel label={args.props.label} />
         </Show>
         <SelectPresentation
-          detailed={
-            args.props.searchable === true ||
-            args.props.surfaceExtra != null ||
-            args.props.surfaceTitle != null
-          }
+          detailed={usesPanel(args.props)}
+          presentation={args.props.surfacePresentation}
           open={args.open()}
           setOpen={args.setOpen}
           trigger={args.trigger}
@@ -246,6 +246,7 @@ function selectControl<T extends SelectValue>(args: {
 
 function SelectPresentation(props: {
   detailed: boolean;
+  presentation: SelectProps['surfacePresentation'];
   open: boolean;
   setOpen: (next: boolean) => void;
   trigger: () => JSX.Element;
@@ -274,7 +275,11 @@ function SelectPresentation(props: {
       {props.trigger()}
       <ResponsiveSurface
         visible={props.open}
-        presentation={layout() === 'wide' ? 'modal' : 'responsive'}
+        presentation={
+          props.presentation === 'responsive' || layout() !== 'wide'
+            ? 'responsive'
+            : 'modal'
+        }
         cues={{ open: 'picker-open' }}
         onClose={() => props.setOpen(false)}
         title={props.title}

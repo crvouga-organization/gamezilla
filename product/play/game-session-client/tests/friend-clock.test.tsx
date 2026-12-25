@@ -4,7 +4,8 @@ import { FRAME_NO_PLAY } from '@product/game-session-client/game-frame-empty';
 import type { FriendSettings } from '@product/game-session-client/use-game-session-choices';
 import { cleanup, fireEvent, screen } from '@solidjs/testing-library';
 import { createSignal, flush } from 'solid-js';
-import { frameProps, mountFrame } from './frame-fixture';
+import { frameProps } from './frame-fixture';
+import { mountWithPeople } from './friend-people-fixture';
 
 afterEach(cleanup);
 
@@ -14,7 +15,7 @@ function friendEntry(width: 390 | 1440, clock = true) {
     settings: FriendSettings | undefined;
   }[] = [];
   const [supported, setSupported] = createSignal(clock);
-  mountFrame(
+  mountWithPeople(
     () =>
       frameProps({
         phase: 'none',
@@ -175,4 +176,16 @@ test('switching to an untimed mode drops invalid custom time and re-enables invi
   expect(sent).toEqual([
     { person: 'bob-id', settings: { local: false, minutes: 0, increment: 0 } },
   ]);
+});
+
+test('invalid time keeps the local Start game label and blocks play', () => {
+  friendEntry(390);
+  fireEvent.click(screen.getByTestId('friend-device'));
+  fireEvent.click(screen.getByTestId('friend-device-local'));
+  fireEvent.click(screen.getByTestId('friend-time'));
+  fireEvent.click(screen.getByTestId('friend-time-custom'));
+  edit('minutes', '0');
+  expect(openTable()).toHaveTextContent('Start game');
+  expect(openTable()).toBeDisabled();
+  expect(screen.queryByTestId('play-friend-challenge')).toBeNull();
 });

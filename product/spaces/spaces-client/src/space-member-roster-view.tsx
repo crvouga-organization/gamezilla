@@ -1,8 +1,9 @@
 import { present } from '@platform/assert-shared/present';
 import { Plural, Trans, useLingui } from '@platform/lingui-solid-client/macro';
 import type { RoomActor } from '@platform/room-shared/types';
-import { Action } from '@platform/ui-semantic-client/semantic-action';
+import { Action, Command } from '@platform/ui-semantic-client/semantic-action';
 import { Phrase } from '@platform/ui-semantic-client/semantic-content';
+import { Field } from '@platform/ui-semantic-client/semantic-field';
 import { Section } from '@platform/ui-semantic-client/semantic-section';
 import { Empty, Loading } from '@platform/ui-semantic-client/semantic-state';
 import { SessionStatus } from '@platform/ui-semantic-client/semantic-status';
@@ -11,14 +12,22 @@ import {
   type PresenceEntry,
 } from '@product/collab-ui-client/presence';
 import { Handles } from '@product/test-ids-shared/handles';
-
 import type { JSX } from '@solidjs/web';
-import { createMemo, Match, mapArray, Show, Switch } from 'solid-js';
+import {
+  createMemo,
+  createSignal,
+  Match,
+  mapArray,
+  Show,
+  Switch,
+} from 'solid-js';
+import { useSpaceGameInvites } from './space-game-invites';
 import type { MemberDevices } from './space-member-devices';
 import type { SpacePerson } from './space-person-view';
 import { SpacePersonAvatar, SpacePersonName } from './space-person-view';
 import type { SpacePresenceFace } from './space-presence-strip-view';
 import { SpaceProbe } from './space-probe';
+import { usePlayerSearch } from './use-player-search';
 
 export type SpaceMemberRow = SpacePresenceFace & {
   readonly isYou: boolean;
@@ -35,6 +44,7 @@ export type SpaceMemberRosterViewProps = {
   readonly presentCount?: number | undefined;
   /** Whether the people list is still loading with no rows yet. */
   readonly loading?: boolean | undefined;
+  readonly onInvited?: (() => void) | undefined;
   /** Action bar shown below the people list (Add person and Share). */
   readonly actions?: JSX.Element;
   /** Opens Share, right under the empty list's invitation when no action bar is shown. */
@@ -188,7 +198,34 @@ function MemberPresence(props: {
   );
 }
 
+function useRosterInvites(props: SpaceMemberRosterViewProps) {
+  const offered = useSpaceGameInvites();
+  const game = () => (props.onInvited ? offered() : null);
+  const [pending, setPending] = createSignal(false);
+  const players = createMemo(
+    () => new Map(game()?.players.map((player) => [player.person, player]))
+  );
+  const invite = (id: string) => {
+    const current = game();
+    if (
+      !current ||
+      current.disabled ||
+      pending() ||
+      players().get(id)?.disabled !== false
+    )
+      return;
+    setPending(true);
+    void current.invite(id).then(props.onInvited, () => setPending(false));
+  };
+  return {
+    players,
+    invite,
+    disabled: () => pending() || game()?.disabled === true,
+  };
+}
+
 type RosterRowArgs = {
+  readonly invites: ReturnType<typeof useRosterInvites>;
   readonly id: string;
   readonly member: () => SpaceMemberRow;
   readonly you: () => string;
@@ -202,7 +239,9 @@ function rosterRow({
   you,
   unnamed,
   onRemove,
+  invites,
 }: RosterRowArgs): PresenceEntry {
+  const { t } = useLingui();
   return {
     get client() {
       return member().actor;
@@ -231,7 +270,20 @@ function rosterRow({
           ? 'idle'
           : 'present';
     },
-    details: <SpaceMemberBadges member={member()} onRemove={onRemove()} />,
+    details: (
+      <Section purpose="summary">
+        <Show when={!member().isYou && invites.players().has(id)}>
+          <Command
+            intent="invite-to-play"
+            label={t`Invite ${member().person?.name || unnamed()} to play`}
+            disabled={invites.disabled() || invites.players().get(id)?.disabled}
+            run={() => invites.invite(id)}
+            dataSet={{ testid: 'play-friend-challenge' }}
+          />
+        </Show>
+        <SpaceMemberBadges member={member()} onRemove={onRemove()} />
+      </Section>
+    ),
     testId: Handles.spaceMemberRow(id),
   };
 }
@@ -280,9 +332,15 @@ function sameIds(
 
 function useStableRosterRows(props: SpaceMemberRosterViewProps) {
   const { t } = useLingui();
+  const invites = useRosterInvites(props);
+  const search = usePlayerSearch(
+    () => props.members,
+    (member) => member.person?.name ?? '',
+    () => invites.players().size
+  );
   const membersById = createMemo(() => {
     const byId = new Map<string, SpaceMemberRow>();
-    for (const member of props.members) {
+    for (const member of search.results()) {
       if (!byId.has(member.actor.id)) byId.set(member.actor.id, member);
     }
     return byId;
@@ -297,6 +355,7 @@ function useStableRosterRows(props: SpaceMemberRosterViewProps) {
     );
     const member = createMemo(() => membersById().get(id) ?? initial);
     return rosterRow({
+      invites,
       id,
       member,
       you: () => t`You`,
@@ -306,17 +365,28 @@ function useStableRosterRows(props: SpaceMemberRosterViewProps) {
   });
   const personOf = (actor: RoomActor): SpacePerson | null =>
     membersById().get(actor.id)?.person ?? null;
-  return { rows, personOf };
+  return { rows, personOf, search };
 }
 
 /** Shows who is in the space, their connection status and the actions available to the viewer. */
 export function SpaceMemberRosterView(
   props: SpaceMemberRosterViewProps
 ): JSX.Element {
-  const { rows, personOf } = useStableRosterRows(props);
+  const { t } = useLingui();
+  const { rows, personOf, search } = useStableRosterRows(props);
   return (
     <Section purpose="workflow">
       {props.actions}
+      <Show when={search.searchable()}>
+        <Field
+          meaning="search"
+          accessibleName={t`Find a player`}
+          placeholder={t`Find a player`}
+          value={search.query() ?? ''}
+          onEdit={search.setQuery}
+          dataSet={{ testid: 'play-friend-search', sensitive: 'true' }}
+        />
+      </Show>
       <Switch
         fallback={
           <RosterEmpty
@@ -325,6 +395,11 @@ export function SpaceMemberRosterView(
           />
         }
       >
+        <Match when={search.query() && rows().length === 0}>
+          <Phrase purpose="metadata">
+            <Trans>No matching players</Trans>
+          </Phrase>
+        </Match>
         <Match when={props.loading === true && rows().length === 0}>
           <Loading scope="item" caption={<Trans>Loading people…</Trans>} />
         </Match>

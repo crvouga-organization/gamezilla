@@ -8,7 +8,6 @@ import { game, mountSprint } from './sprint-fixture';
 afterEach(cleanup);
 
 const start = 'Start 60-second sprint';
-const empty = 'No completed runs on this device yet';
 const one = '1 completed run on this device';
 const key = asKeyword('puzzles.training/sprint-history-v1');
 const runs = asKeyword('puzzles.training/runs');
@@ -56,10 +55,10 @@ test('sprint history compares completed runs, excluding retries and early stops 
   await screen.findByText(trend);
   cleanup();
   await setup(storage, true);
-  await screen.findByText(empty);
+  expect(screen.queryByText('Run history')).toBeNull();
   cleanup();
   await setup(storage, false, 'bob');
-  await screen.findByText(empty);
+  expect(screen.queryByText('Run history')).toBeNull();
   cleanup();
   await setup(storage);
   await screen.findByText(trend);
@@ -193,7 +192,7 @@ test('damaged rows outside the player and game survive a sprint save and restart
   ];
   await storage.put(key, { [runs]: foreign });
   const { move, clock } = await setup(storage);
-  await screen.findByText(empty);
+  expect(screen.queryByText('Run history')).toBeNull();
   click(start);
   move('win');
   const bob = { ...score, owner: 'bob', solved: 7 };

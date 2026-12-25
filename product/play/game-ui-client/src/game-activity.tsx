@@ -8,6 +8,7 @@ import { GameSection } from './game-section/index';
 import { CurrentGame } from './game-tile/index';
 
 export { useResultReveal } from './game-session-layout/game-result-dialog';
+export { PuzzleRunIntro } from './puzzle-run-intro';
 
 type Topic =
   | {

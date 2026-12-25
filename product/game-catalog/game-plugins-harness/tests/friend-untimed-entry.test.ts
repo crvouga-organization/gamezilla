@@ -2,7 +2,10 @@ import { expect, test } from 'bun:test';
 import { openGameSessions } from '@product/game-session-harness/game-navigation';
 import { joinGameSessions } from '@product/game-session-harness/game-session-lineup';
 import { gameSessionView } from '@product/game-session-harness/game-session-probe';
-import { startSpace } from '@product/spaces-harness/space-actions';
+import {
+  openSpaceMembers,
+  startSpace,
+} from '@product/spaces-harness/space-actions';
 import { actorUi } from '@product/test-world-harness/actor-ui';
 import { signInWithGoogle } from '@product/test-world-harness/auth-actions';
 import { bringToFront } from '@product/test-world-harness/observations';
@@ -21,6 +24,7 @@ test('Quoridor sends an untimed invitation in one tap and leaves the table open 
   expect(host.current).toBeNull();
   expect(host.myId).not.toBe(guest.myId);
   const alice = await s.read(actorUi, 'alice');
+  await s.apply(openSpaceMembers, 'alice');
   await alice.get('play-friend-challenge').tap();
   await s.read(bringToFront, 'bob');
   const bob = await s.read(actorUi, 'bob');

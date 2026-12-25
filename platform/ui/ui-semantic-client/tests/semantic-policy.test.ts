@@ -14,7 +14,7 @@ import {
   resolveActionCue,
   responsePlan,
   selectionPolicy,
-  surfacePlan,
+  surfacePolicy,
 } from '../src/interaction-policy';
 
 describe('semantic presentation policies', () => {
@@ -35,7 +35,7 @@ for (const mode of ['compact', 'wide'] as const) {
   test(
     'a decision remains focused and contextual work adapts on ' + mode,
     () => {
-      for (const [purpose, plan] of Object.entries(surfacePlan)) {
+      for (const [purpose, plan] of Object.entries(surfacePolicy.defaults)) {
         const focused = [
           'decision',
           'denial',
@@ -239,4 +239,17 @@ describe('semantic action and option audio cues', () => {
       ).cue
     ).toBe('step-down');
   });
+});
+
+test('a menu fits beside the field, a longer list takes the available edge', () => {
+  const phone = { width: 390, height: 844 };
+  const desktop = { width: 1280, height: 800 };
+  for (const view of [phone, desktop]) {
+    expect(surfacePolicy.choice(view, 2)).toBe('dropdown');
+    expect(surfacePolicy.panel(view, 'help')).toBe('modal');
+    expect(surfacePolicy.choice(view, 24)).toBe('responsive');
+  }
+  expect(surfacePolicy.choice(phone, 7)).toBe('responsive');
+  expect(surfacePolicy.choice(desktop, 7)).toBe('modal');
+  expect(surfacePolicy.choice({ ...phone, height: 360 }, 4)).toBe('responsive');
 });

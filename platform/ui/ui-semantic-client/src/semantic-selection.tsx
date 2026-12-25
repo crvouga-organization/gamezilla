@@ -13,7 +13,7 @@ import {
   type ProgressionListItem,
 } from '@platform/ui-client/step-track';
 import { P } from '@platform/ui-client/text';
-import { useLayoutMode } from '@platform/ui-client/use-layout-mode';
+import { useThemeLayout } from '@platform/ui-client/theme-context';
 import type {
   SelectOption,
   SelectRenderOption,
@@ -27,6 +27,7 @@ import {
   type Named,
   type SelectionPurpose,
   selectionPolicy,
+  surfacePolicy,
   type Value,
 } from './interaction-policy';
 import type { Tracking } from './structure-policy';
@@ -151,7 +152,7 @@ type GroupedChoice = {
 };
 
 function SetupPicker(props: GroupedChoice): JSX.Element {
-  const layout = useLayoutMode();
+  const { layout } = useThemeLayout();
   const [open, setOpen] = createSignal(false);
   const close = () => setOpen(false);
   return (
@@ -167,7 +168,7 @@ function SetupPicker(props: GroupedChoice): JSX.Element {
         title={props.title}
         visible={open()}
         onClose={close}
-        presentation={layout() === 'wide' ? 'modal' : 'responsive'}
+        presentation={surfacePolicy.panel(layout(), 'grouped')}
       >
         <StackVertical gap="lg" dataSet={{ 'setup-picker': 'grouped' }}>
           {props.children(close)}
@@ -179,14 +180,21 @@ function SetupPicker(props: GroupedChoice): JSX.Element {
 
 /** Keep setup compact and show one current value, even for two choices. */
 export function SetupChoice<K extends string>(
-  props: (Alternatives<K, JSX.Element> & Value<K>) | GroupedChoice
+  props:
+    | (Alternatives<K, JSX.Element> &
+        Value<K> & { placeholder?: LocalizedString })
+    | GroupedChoice
 ): JSX.Element {
   if ('children' in props) return <SetupPicker {...props} />;
+  const { layout } = useThemeLayout();
+  const placement = () => surfacePolicy.choice(layout(), props.options.length);
   return (
     <Select
       size="lg"
       label={props.label}
       aria-label={props.accessibleName}
+      placeholder={props.placeholder}
+      surfacePresentation={placement()}
       surfaceTitle={props.label ?? props.accessibleName}
       triggerDataSet={{ ...props.dataSet, value: props.value }}
       options={props.options.map(({ key, label, testid }) => ({

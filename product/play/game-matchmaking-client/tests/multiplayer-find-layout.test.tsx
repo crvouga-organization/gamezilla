@@ -86,8 +86,7 @@ test('what is played opens the screen as one compact card, and the one command i
     expect(screen.getByText('Four in a row wins.')).toBeVisible();
     const note = screen.getByTestId('multiplayer-find-space');
     expect(dock?.contains(note)).toBe(false);
-    expect(note.textContent).toContain('opens in this space');
-    expect(note.textContent).toContain('everyone can watch');
+    expect(note.textContent).toContain('Everyone in this space can watch');
     cleanup();
   }
 });
@@ -107,9 +106,8 @@ test('the guide is available on demand without crowding setup', () => {
         .querySelectorAll('[data-component="MenuRow"]'),
     ].map((point) => point.textContent);
     expect(points).toEqual([
-      'Casual or rated, you chooseA match is rated only when everyone in it chose Rated. Then your rating moves once.',
-      'Stop whenever you likeA search waits until you stop it or are matched.',
-      "Only people you can playNever someone you've blocked, or who blocked you.",
+      'Cancel a searchYou can cancel any time before the game starts.',
+      'Blocked playersYou won’t be matched if either of you blocked the other.',
     ]);
     expect(
       screen.getByTestId('multiplayer-guide-points').querySelector('button')
@@ -136,7 +134,7 @@ test('a provisional rating keeps its "?" quietly, explained once under it', () =
   expect(row.querySelector('[data-component="Badge"]')).toBeNull();
   expect(
     screen.getByTestId('multiplayer-rating-game-settles').textContent
-  ).toBe('the “?” goes once your rating settles');
+  ).toBe('“?” means your rating is still an estimate');
 });
 
 // regression: provisional-rating-loud
@@ -168,9 +166,7 @@ test('a first visit explains the empty match history in help', () => {
   });
   screen.getByTestId('multiplayer-guide').click();
   const told = screen.getByTestId('multiplayer-unavailable');
-  expect(told.textContent).toBe(
-    'No match here yet. Your first search starts one.'
-  );
+  expect(told.textContent).toBe('Find an opponent to play your first match.');
   expect(told.closest('[data-component="Notice"]')).toBeNull();
   expect(told.querySelector('[role="status"]')).not.toBeNull();
   view.set({ find: { players: 2, timed: false, timeControl: '5+0' } });
@@ -183,11 +179,7 @@ test('a bigger game says how many players it finds, and names its command so', (
     props: { find: { players: 4, timed: false, timeControl: '5+0' } },
   });
   screen.getByTestId('multiplayer-guide').click();
-  expect(
-    screen.getByText(
-      'A game needs 4 players including you. Find 3 other players.'
-    )
-  ).toBeTruthy();
+  expect(screen.getByText('We’ll find 3 more players.')).toBeTruthy();
   expect(screen.getByTestId('multiplayer-find').textContent).toContain(
     'Find players'
   );
@@ -363,10 +355,10 @@ test('time control, preset, and increment inputs render directly without card pa
   screen.getByTestId('multiplayer-more-clocks').click();
   const selected = screen.getByTestId('multiplayer-time-control-5-0');
   const unselected = screen.getByTestId('multiplayer-time-control-3-2');
-  const preset = screen.getByTestId('multiplayer-preset-salvo');
+  expect(screen.queryByTestId('multiplayer-preset-salvo')).toBeNull();
   const increment = screen.getByTestId('chess-increment');
 
-  for (const control of [selected, unselected, preset]) {
+  for (const control of [selected, unselected]) {
     expect(control.getAttribute('data-component')).toBe('Chip');
     expect(control.closest('[data-component="MenuList"]')).toBeNull();
     expect(control.closest('.panel')).toBeNull();
@@ -379,11 +371,6 @@ test('time control, preset, and increment inputs render directly without card pa
   expect(screen.queryByText(/Each preset/)).toBeNull();
   expect(selected.getAttribute('aria-pressed')).toBe('true');
   expect(unselected.getAttribute('aria-pressed')).toBe('false');
-  expect(preset.getAttribute('aria-pressed')).toBe('false');
-  expect(
-    screen.getByRole('button', { name: 'Salvo 10×10 · 5 min + 3 sec' })
-  ).toBe(preset);
-
   const filled = [
     ...container.querySelectorAll('button[data-variant="solid"]'),
   ].map((button) => button.getAttribute('data-testid'));
@@ -393,7 +380,11 @@ test('time control, preset, and increment inputs render directly without card pa
   expect(screen.getByText(/Each preset/)).toBeVisible();
   closeHelp();
   expect(screen.queryByText(/Each preset/)).toBeNull();
-  screen.getByTestId('multiplayer-preset-salvo').click();
+  screen.getByTestId('multiplayer-presets').click();
+  const preset = screen.getByTestId('multiplayer-preset-salvo');
+  expect(preset.getAttribute('aria-selected')).toBe('false');
+  expect(preset).toHaveTextContent('Salvo 10×10 · 5 + 3');
+  preset.click();
   expect(screen.getByTestId('multiplayer-clock-select')).toHaveTextContent(
     'Salvo 10×10'
   );

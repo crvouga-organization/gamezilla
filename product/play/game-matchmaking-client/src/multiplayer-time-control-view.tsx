@@ -10,10 +10,7 @@ import {
   Phrase,
 } from '@platform/ui-semantic-client/semantic-content';
 import { Quantity } from '@platform/ui-semantic-client/semantic-field';
-import {
-  Related,
-  Section,
-} from '@platform/ui-semantic-client/semantic-section';
+import { Related } from '@platform/ui-semantic-client/semantic-section';
 import {
   ChoiceOption,
   SetupChoice,
@@ -132,21 +129,18 @@ function PresetSection(props: {
       help={props.help}
       title={<Trans>Game presets</Trans>}
     >
-      <Section purpose="commands">
-        <For each={props.presets}>
-          {(preset) => (
-            <ChoiceOption
-              label={`${preset.name} · ${timeControlChoiceText(preset.id)}`}
-              name={`${preset.name} · ${timeControlWords(preset.id)}`}
-              selected={props.timeControl === preset.id}
-              run={() => props.onChoose(preset.id)}
-              dataSet={{
-                testid: `multiplayer-preset-${preset.id.split('/')[0]}`,
-              }}
-            />
-          )}
-        </For>
-      </Section>
+      <SetupChoice
+        accessibleName={t`Game preset`}
+        placeholder={t`Choose a preset`}
+        value={props.timeControl}
+        dataSet={{ testid: 'multiplayer-presets' }}
+        options={props.presets.map((preset) => ({
+          key: preset.id,
+          label: `${preset.name} · ${timeControlChoiceText(preset.id)}`,
+          testid: `multiplayer-preset-${preset.id.split('/')[0]}`,
+        }))}
+        change={props.onChoose}
+      />
     </Collection>
   );
 }
@@ -158,7 +152,7 @@ function StillSettling(props: {
     <Show when={anyProvisional(props.ratings)}>
       <Narrative purpose="metadata" testId="multiplayer-rating-settles">
         <Trans>
-          A “?” marks a rating that is still settling. It goes after{' '}
+          Your rating is an estimate until you’ve played{' '}
           {MULTIPLAYER_SETTLED_GAMES} rated games.
         </Trans>
       </Narrative>
@@ -191,8 +185,8 @@ function ClockGuide(props: { clock: TimeControlProps }): JSX.Element {
       <Show when={props.clock.presets?.length}>
         <Narrative purpose="metadata">
           <Trans>
-            Each preset is matched separately. Choose a clock without a preset
-            to play the standard rules.
+            Each preset pairs you with players using the same rules. For a
+            standard game, just choose a time.
           </Trans>
         </Narrative>
       </Show>

@@ -317,7 +317,7 @@ export function FrameLobbyPage(
     /** Omit for a lobby with no one command (before any game). */
     readonly dock?: JSX.Element | undefined;
     /**
-     * What the dock's command acts on (the game's settings, who to invite):
+     * The game's agreed settings:
      * a second column beside the lobby on a wide host, with the dock under
      * it. A phone reads it after the lobby's body, over the pinned dock.
      */

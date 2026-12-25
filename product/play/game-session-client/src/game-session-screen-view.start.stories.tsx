@@ -27,15 +27,52 @@ const meta = {
 export default meta;
 type Story = StoryObj<typeof meta>;
 
-/** No game yet: the people in the space, each one press from a game with them, with settings. */
-export const NoGame: Story = {};
-
-/** Pressing a person opens a table and invites them, in one press. */
-export const ChallengePerson: Story = {
-  play: async ({ args, canvasElement }) => {
+/** Choose settings before creating a game. Invitations live in People. */
+export const NoGame: Story = {
+  play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
-    const people = await canvas.findAllByTestId('play-friend-challenge');
-    await expect(people).toHaveLength(2);
+    await expect(
+      await canvas.findByTestId('game-session-create')
+    ).toHaveTextContent('Create game');
+    await expect(canvas.queryByTestId('play-friend-challenge')).toBeNull();
+  },
+};
+
+const peopleStory = {
+  globals: { spaceViewpoint: 'host' },
+  parameters: {
+    storyRoute: {
+      pathname: '/space/story-room',
+      tab: false,
+      spaceBody: 'shell',
+      spaceTitle: 'Connect Four',
+    },
+  },
+};
+
+async function openPeople(canvasElement: HTMLElement) {
+  const canvas = within(canvasElement);
+  await expect(canvas.queryByTestId('play-friend-challenge')).toBeNull();
+  await userEvent.click(await canvas.findByTestId('space-members-button'));
+  const members = within(canvasElement.ownerDocument.body);
+  const people = await members.findAllByTestId('play-friend-challenge');
+  await expect(people).toHaveLength(2);
+  return people;
+}
+
+/** The space's People sheet includes a game invitation for each opponent. */
+export const InviteFromPeople: Story = {
+  ...peopleStory,
+  play: async ({ canvasElement }) => {
+    await openPeople(canvasElement);
+  },
+};
+
+/** Invite someone with the current game settings. */
+export const ChallengePerson: Story = {
+  ...peopleStory,
+  play: async ({ args, canvasElement }) => {
+    const people = await openPeople(canvasElement);
     await userEvent.click(present(people[0], 'first challenge row'));
     await expect(args.onChallenge).toHaveBeenCalledTimes(1);
     await expect(args.onChallenge).toHaveBeenCalledWith(PEOPLE.jordan, {
@@ -47,42 +84,19 @@ export const ChallengePerson: Story = {
   },
 };
 
-/** Alone in the space: the host can share a link or play locally. */
-export const NobodyElse: Story = {
-  args: { opponents: [] },
+/** One device starts play immediately. */
+export const OneDevice: Story = {
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
-    await expect(canvas.getByTestId('play-friend-nobody')).toBeVisible();
-    await expect(canvas.getByTestId('game-session-create')).toBeVisible();
-  },
-};
-
-/** Long usernames end in an ellipsis and never push the invitation mark off the row. */
-export const LongNames: Story = {
-  args: {
-    opponents: [
-      {
-        person: PEOPLE.jordan,
-        plainName: 'jordan_plays_every_single_evening_without_fail',
-        disabled: false,
-      },
-      { person: PEOPLE.morgan, plainName: 'morgan', disabled: false },
-      {
-        person: PEOPLE.robin,
-        plainName: 'robin_the_extraordinarily_patient',
-        disabled: false,
-      },
-    ],
-  },
-};
-
-/** Someone who opens tables but may not invite sees no list: Open table alone. */
-export const MayNotInvite: Story = {
-  args: { opponents: null },
-  play: async ({ canvasElement }) => {
-    const canvas = within(canvasElement);
-    await expect(canvas.queryByTestId('play-friend-opponents')).toBeNull();
-    await expect(canvas.getByTestId('game-session-create')).toBeVisible();
+    await userEvent.click(await canvas.findByTestId('friend-device'));
+    await userEvent.click(
+      await within(canvasElement.ownerDocument.body).findByTestId(
+        'friend-device-local'
+      )
+    );
+    await expect(canvas.getByTestId('game-session-create')).toHaveTextContent(
+      'Start game'
+    );
   },
 };
 

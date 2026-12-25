@@ -12,6 +12,7 @@ import {
   setupProps,
   setupSeat,
 } from './frame-fixture';
+import { mountWithPeople } from './friend-people-fixture';
 
 afterEach(cleanup);
 
@@ -36,7 +37,7 @@ function mountEntry() {
   const [count, setCount] = createSignal(5);
   const [profiles, setProfiles] = createSignal(opponents);
   const sent: (string | undefined)[] = [];
-  mountFrame(() =>
+  mountWithPeople(() =>
     frameProps({
       phase: 'none',
       status: null,
@@ -95,7 +96,7 @@ test('Play a Friend filters profile names and sends the selected invitation to i
   search(entrySearch, 'mO');
   const matches = screen
     .getAllByTestId(challenge)
-    .map((row) => row.textContent);
+    .map((row) => row.getAttribute('aria-label'));
   expect(matches).toHaveLength(2);
   expect(matches).toContainEqual(expect.stringContaining('Morgan'));
   expect(matches).toContainEqual(expect.stringContaining('Mona'));
@@ -107,7 +108,7 @@ test('Play a Friend filters profile names and sends the selected invitation to i
   expect(screen.getAllByTestId(challenge)).toHaveLength(5);
   search(entrySearch, '@moNA');
   const result = screen.getByTestId(challenge);
-  expect(result.textContent).toContain('Mona');
+  expect(result.getAttribute('aria-label')).toContain('Mona');
   expect(sent).toEqual([]);
   fireEvent.click(result);
   expect(sent).toEqual(['user-3']);
@@ -117,7 +118,7 @@ test('refreshing an unrelated profile preserves keyboard focus on the selected o
   const { sent, setProfiles } = mountEntry();
   search(entrySearch, '@Ni');
   const match = screen.getByTestId(challenge);
-  expect(match.textContent).toContain('Nico');
+  expect(match.getAttribute('aria-label')).toContain('Nico');
   match.focus();
   expect(match).toHaveFocus();
   setProfiles(
@@ -129,7 +130,7 @@ test('refreshing an unrelated profile preserves keyboard focus on the selected o
   flush();
   const refreshed = screen.getByTestId(challenge);
   expect(refreshed).toHaveFocus();
-  expect(refreshed.textContent).toContain('Nico');
+  expect(refreshed.getAttribute('aria-label')).toContain('Nico');
   fireEvent.click(refreshed);
   expect(sent).toEqual(['user-2']);
 });
@@ -148,7 +149,7 @@ test('a focused opponent updates their name and availability as the roster chang
   flush();
   expect(screen.getByTestId(challenge)).toBe(nico);
   expect(nico).toHaveFocus();
-  expect(nico.textContent).toContain('Nina');
+  expect(nico.getAttribute('aria-label')).toContain('Nina');
   setCount(4);
   flush();
   expect(screen.getByTestId(entrySearch)).toBeVisible();
@@ -210,7 +211,10 @@ test.each([
   ({ mount, id, row, available }) => {
     const { setCount } = mount();
     search(id, '  @JOSE\u0301 ');
-    expect(screen.getByTestId(row).textContent).toContain('José');
+    const match = screen.getByTestId(row);
+    expect(
+      row === challenge ? match.getAttribute('aria-label') : match.textContent
+    ).toContain('José');
     setCount(4);
     flush();
     expect(screen.queryByTestId(id)).toBeNull();

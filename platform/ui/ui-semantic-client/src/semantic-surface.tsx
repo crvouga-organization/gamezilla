@@ -49,7 +49,7 @@ import {
   confirmationPolicy,
   type SuccessOutcome,
   type SurfacePurpose,
-  surfacePlan,
+  surfacePolicy,
 } from './interaction-policy';
 import { Section } from './semantic-section';
 import type { DenialView } from './semantic-state';
@@ -70,7 +70,7 @@ export type SurfaceProps = {
 };
 
 export function Surface(props: SurfaceProps): JSX.Element {
-  const plan = () => surfacePlan[props.purpose];
+  const plan = () => surfacePolicy.defaults[props.purpose];
   return (
     <ResponsiveSurface
       visible={props.visible}
@@ -360,7 +360,7 @@ export function Refusal(props: {
   const { t } = useLingui();
   const testId = (): string =>
     props.denial.dataSet['testid'] ?? 'permission-denial';
-  const plan = () => surfacePlan.denial;
+  const plan = () => surfacePolicy.defaults.denial;
   return (
     <ResponsiveSurface
       visible={props.visible}
