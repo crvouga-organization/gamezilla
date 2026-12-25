@@ -2,7 +2,6 @@ import { useLingui } from '@platform/lingui-solid-client/macro';
 import { Action, Command } from '@platform/ui-semantic-client/semantic-action';
 import { Narrative } from '@platform/ui-semantic-client/semantic-content';
 import { Section } from '@platform/ui-semantic-client/semantic-section';
-import { RelayFloor } from '@product/sokoban-board-client/warehouse';
 import {
   type Frame,
   powered,
@@ -10,6 +9,7 @@ import {
   type solveRelay,
 } from '@product/sokoban-shared/relay-rules';
 import { createEffect, createMemo, createSignal, For, Show } from 'solid-js';
+import { RelayFloor } from './depot';
 import { requestRelaySolution } from './relay-solver';
 
 function useRelayReplay(props: { rows: string[] }) {
