@@ -344,7 +344,6 @@ class WebSocketPubSub implements PubSub {
       this.options.logger.warn('malformed payload dropped');
       return;
     }
-    // A new subscription cannot receive a frame already in flight at join.
     for (const [handler, joined] of [...set]) {
       if (joined > epoch) continue;
       try {

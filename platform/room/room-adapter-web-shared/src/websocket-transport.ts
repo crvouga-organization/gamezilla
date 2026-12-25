@@ -322,17 +322,10 @@ export class WebSocketRoomTransport implements ClientTransport {
     }
   }
 
-  private attachSocket(resolved: string, generation: number): void {
-    crash.nonEmptyString(
-      resolved,
-      'WebSocketRoomTransport: resolved WebSocket url must be non-empty'
-    );
-    crash.positiveInteger(
-      generation,
-      'WebSocketRoomTransport: attach socket generation must be positive'
-    );
-    if (this.destroyed || generation !== this.openGeneration) return;
-    const ws = new WebSocket(resolved);
+  private createDecoder(
+    ws: WebSocket,
+    generation: number
+  ): OrderedDecoder<unknown> {
     this.frames?.stop();
     const frames = new OrderedDecoder(
       roomDecode,
@@ -344,6 +337,21 @@ export class WebSocketRoomTransport implements ClientTransport {
       this.timers
     );
     this.frames = frames;
+    return frames;
+  }
+
+  private attachSocket(resolved: string, generation: number): void {
+    crash.nonEmptyString(
+      resolved,
+      'WebSocketRoomTransport: resolved WebSocket url must be non-empty'
+    );
+    crash.positiveInteger(
+      generation,
+      'WebSocketRoomTransport: attach socket generation must be positive'
+    );
+    if (this.destroyed || generation !== this.openGeneration) return;
+    const ws = new WebSocket(resolved);
+    const frames = this.createDecoder(ws, generation);
     this.socket = ws;
     this.armConnectTimeout(generation);
 
@@ -370,7 +378,6 @@ export class WebSocketRoomTransport implements ClientTransport {
       if (this.socket !== ws) return;
       const raw =
         typeof ev.data === 'string' ? ev.data : this.decoder.decode(ev.data);
-      // A heartbeat must not wait behind recovery.
       if (raw === PONG_FRAME_TEXT) return this.handleMessage(decodeRoom(raw));
       frames.receive(raw);
     };

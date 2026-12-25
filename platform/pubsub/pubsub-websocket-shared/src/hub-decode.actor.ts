@@ -20,19 +20,22 @@ export function decodeHub(raw: string): DecodedHubFrame {
   }
 }
 
+function validGrants(frame: object): boolean {
+  if (!('topics' in frame)) return false;
+  const value = frame.topics;
+  return (
+    value === null ||
+    (Array.isArray(value) && value.every((topic) => typeof topic === 'string'))
+  );
+}
+
 export const hubDecode: ActorDefinition<string, DecodedHubFrame> = {
   name: 'hub-decode',
   input: (value): value is string => typeof value === 'string',
   output: (value): value is DecodedHubFrame => {
     if (value === null) return true;
     if (typeof value !== 'object' || !('op' in value)) return false;
-    if (value.op === 'grants')
-      return (
-        'topics' in value &&
-        (value.topics === null ||
-          (Array.isArray(value.topics) &&
-            value.topics.every((topic) => typeof topic === 'string')))
-      );
+    if (value.op === 'grants') return validGrants(value);
     return (
       'topic' in value &&
       typeof value.topic === 'string' &&
